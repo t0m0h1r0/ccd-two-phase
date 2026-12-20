@@ -7,10 +7,13 @@ g = json.load(open(os.path.join(O, "geom.json")))
 
 def fw(x): return "丸め" if x <= 1e-12 else ("残る " if x >= 1e-3 else "") + "%.1e" % x
 
-print("## 静的（初期の体積率 n = 32）")
-print("| 行 | L∞ 全て | L∞ 窓だけ | L2 全て | 代わり | S_f | S_f/E1 | 合力 (x, y) |")
-s1 = None
-for r in g["initial"]:
+SF = {}
+for n0 in (32, 64):
+  print("## 静的（初期の体積率 n = %d）" % n0)
+  print("| 行 | L∞ 全て | L∞ 窓だけ | L2 全て | 代わり | S_f | S_f/E1 | 合力 (x, y) |")
+  s1 = None
+  for r in [r for r in g["initial"] if r["n"] == n0]:
+    SF[(r["est"], n0)] = r["Sf"]
     s1 = r["Sf"] if r["est"] == "E1" else s1
     q = r["Sf"] / s1
     print("| %s | %.2e | %s | %.2e | %d/%d (%.0f%%) | %.2e | %.2f %s | %s, %s |" % (r["est"], r["Linf"], "%.2e" % r["Linf_window"] if r["Linf_window"] is not None else "-",
@@ -26,7 +29,7 @@ for est in ESTS:
     fb = [sum(r["fallback"] for r in g["exact"] if r["n"] == n and r["est"] == est) / max(1, sum(r["cells"] for r in g["exact"] if r["n"] == n and r["est"] == est)) for n in ns]
     fl = [g["floor"][str(n)][est] for n in ns]
     s = [math.log2(e[0] / e[1]), math.log2(e[1] / e[2])]
-    readable = [min(e[k], e[k + 1]) >= 1e3 * max(fl[k], fl[k + 1]) for k in (0, 1)]
+    readable = [e[k] >= 1e3 * fl[k] and e[k + 1] >= 1e3 * fl[k + 1] for k in (0, 1)]   # each error vs its own n (line text; E 7878041720)
     if not all(readable):
         w = "丸めに近い：読まない"
     elif s[0] >= 1.8 and s[1] >= 1.8 and abs(s[0] - s[1]) <= 0.4:
@@ -63,7 +66,7 @@ for n, advs in ((32, (True, False)), (64, (True,))):
             many = d["window_cells"] and fb >= 0.25
             def ww(b):
                 if b is None or b is d: return "-"
-                if d["status"] != "DONE": return "止まった（%s）" % d["blew"]
+                if d["status"] != "DONE": return "止まった（%s・%s 段まで）" % (d["blew"], d.get("steps"))
                 x = P / b["parasitic_all"]
                 return "%.3f %s" % (x, "代わりが多い：推定の比べとして読まない" if many else word(x))
             print("| %s | %s | %.6e | %s | %s | %s | %.0f |" % (est, d["status"], P, ww(b1), ww(b2),
@@ -71,3 +74,34 @@ for n, advs in ((32, (True, False)), (64, (True,))):
 for est in ESTS:
     a, b = runs.get((est, True, 32)), runs.get((est, False, 32))
     if a and b: print("移流の有無 %s：P(なし)/P(あり) = %.3f" % (est, b["parasitic_all"] / a["parasitic_all"]))
+
+
+def same(a, b):
+    return abs(a / b - 1.0) <= 0.01
+
+
+print("\n## 主因の読み（手順は #640 に流す前に固定：S_f の順と P の順）")
+for n in (32, 64):
+    rows = []
+    for est in ("E1", "E2", "E3a", "E4"):
+        d = runs.get((est, True, n))
+        if d is None or (est, n) not in SF:
+            continue
+        if d["status"] != "DONE":
+            continue
+        if d["window_cells"] and d["window_fallback"] / d["window_cells"] >= 0.25:
+            continue
+        rows.append((est, SF[(est, n)], d["parasitic_all"]))
+    if len(rows) < 3:
+        print("n = %d：行が足りない（%d 行）：読まない" % (n, len(rows)))
+        continue
+    rev = []
+    for i in range(len(rows)):
+        for j in range(i + 1, len(rows)):
+            a, b = rows[i], rows[j]
+            if same(a[1], b[1]) or same(a[2], b[2]):
+                continue
+            if (a[1] < b[1]) != (a[2] < b[2]):
+                rev.append((a[0], b[0]))
+    print("n = %d：行 %s → %s%s" % (n, "・".join(r[0] for r in rows),
+          "ばらつきの順と寄生流の順が合う" if not rev else "合わない", "" if not rev else "（逆の対：%s）" % "・".join("%s-%s" % p for p in rev)))

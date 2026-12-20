@@ -81,9 +81,10 @@ def geom(out):
     import q0_curvature as Z
     rng = np.random.default_rng(20261218)
     res = {"initial": [], "exact": [], "floor": {}}
-    f = initial_fraction(32, "drop")
-    for est in ESTS:
-        res["initial"].append(static_row(32, f, est))
+    for n0 in (32, 64):          # the line (7877993197) names n = 32 and 64; the first form had 32 only
+        f = initial_fraction(n0, "drop")
+        for est in ESTS:
+            res["initial"].append(static_row(n0, f, est))
     for n in (32, 64, 128):
         offs = rng.random((20, 2)) / n
         for ox, oy in offs:
