@@ -37,18 +37,31 @@ python3 -I formal/check.py selftest                           # 確かめの道�
 ## 定理の表（研究 #684。原文は研究 #145 7953343889 の 3）
 名前は `CrestFormal.Chain.*`（定理 1〜6）と `CrestFormal.Uniform.*`（定理 7）。記号：`M = SᵀS`、`E = aᵀMa/2`、`w` は `(S₊+S₋)w = S₊a₊+S₋a₋` の解。
 
-| 定理 | Lean の名 | 仮定 | 原文との差 | CREST で成るか |
-| --- | --- | --- | --- | --- |
-| 1 | `quad_skew` | `Kᵀ = −K` | なし | 代数。仮定は輸送の作用素の作りに依る〔未確認〕 |
-| 2 (a) | `chain_rule` | 因子 `S±`（長方形でよい）と `w` の関係 | 因子に対称・正方・正則は**要らない** | 因子は Gram 行列の根か求積の値の行列。前後で行の数が同じ事が要る〔未確認〕 |
-| 2 (b) | `exists_psd_sqrt` | `M` が対称半正定値 | Mathlib の平方根 `CFC.sqrt` | 成る（質量の Gram） |
-| 2 (c) | `exists_mid_velocity`、反例 `no_mid_velocity_general_factors` | `S±` が対称半正定値 | 一般の因子では成らない事を足した | 平方根を因子に取れば成る |
-| 3 | `energy_balance`（固定の作用素）、`energy_balance_solution`（実の解） | 2 (a) と `ΔP + A w = 0` | 解の存在は仮定 `IsSolution` に置き、証明していない | 未確認（今の歩は移流と射影の形） |
-| 4 | `energy_conserved(_solution)`、`energy_nonincreasing(_solution)` | 3 と `A+Aᵀ+ΔM = 0`／`≽ 0` | 同上 | 未確認 |
-| 4 の反例 | `no_solution_emptying_cell` | 2 セル・片方が空になる | 条件を満たす作用素でも解が無い（原文に無い足し） | **成らない場合が在る** |
-| 5 | `energy_conserved_subspace`、`symm_quad_zero_iff`、`single_vector_not_enough` | `w = Zq`、射影した式 | 必要性は**2 次形式**についてで、解が全ての `q` を取る事は言わない | 未確認 |
-| 6 | `pressure_work`、`energy_balance_multiplier`、反例 `constraint_not_inherited` | `B w = 0` | 前後の状態が `B a = 0` でも `B w = 0` は出ない事を足した | 中間の `w` への拘束は未確認 |
-| 7 必要 | `conserving_necessary`、`conserving_necessary_multi` | `A c = −ΔMc`、`A+Aᵀ+ΔM = 0` | `Aᵀc = 0` と `cᵀΔMc = 0` | 離散の全質量が厳密に保たれるかに依る〔未確認〕 |
-| 7 必要十分 | `conserving_compatible_iff` | `ΔM` 対称 | **両立 ⇔ `cᵀΔMc = 0`** | 同上 |
-| 7 非増加 | `nonincreasing_compatible_iff` | `ΔM` 対称 | **両立 ⇔ `cᵀΔMc ≤ 0`** | 同上 |
-| 7 多数 | `conserving_sufficient_multi` | `CᵀC` 正則 | 数本の一様流 | 同上 |
+| 定理 | Lean の名 | 仮定 | 原文との差 |
+| --- | --- | --- | --- |
+| 1 | `quad_skew` | `Kᵀ = −K` | なし |
+| 2 (a) | `chain_rule` | 因子 `S±`（長方形でよい）と `w` の関係 | 因子に対称・正方・正則は**要らない** |
+| 2 (b) | `exists_psd_sqrt` | `M` が対称半正定値 | Mathlib の平方根 `CFC.sqrt` |
+| 2 (c) | `exists_mid_velocity`、反例 `no_mid_velocity_general_factors` | `S±` が対称半正定値 | 一般の因子では成らない事を足した |
+| 3 | `energy_balance`（固定の作用素）、`energy_balance_solution`（実の解） | 2 (a) と `ΔP + A w = 0` | 解の存在は仮定 `IsSolution` に置き、証明していない |
+| 4 | `energy_conserved(_solution)`、`energy_nonincreasing(_solution)` | 3 と `A+Aᵀ+ΔM = 0`／`≽ 0` | 同上 |
+| 4 の反例 | `no_solution_emptying_cell` | 2 セル・片方が空になる | 条件を満たす作用素でも解が無い（原文に無い足し） |
+| 5 | `energy_conserved_subspace`、`symm_quad_zero_iff`、`single_vector_not_enough` | `w = Zq`、射影した式 | 必要性は**2 次形式**についてで、解が全ての `q` を取る事は言わない |
+| 6 | `pressure_work`、`energy_balance_multiplier`、反例 `constraint_not_inherited` | `B w = 0` | 前後の状態が `B a = 0` でも `B w = 0` は出ない事を足した |
+| 7 必要 | `conserving_necessary`、`conserving_necessary_multi` | `A c = −ΔMc`、`A+Aᵀ+ΔM = 0` | `Aᵀc = 0` と `cᵀΔMc = 0` |
+| 7 必要十分 | `conserving_compatible_iff` | `ΔM` 対称 | **両立 ⇔ `cᵀΔMc = 0`** |
+| 7 非増加 | `nonincreasing_compatible_iff` | `ΔM` 対称 | **両立 ⇔ `cᵀΔMc ≤ 0`** |
+| 7 多数 | `conserving_sufficient_multi` | `CᵀC` 正則 | 数本の一様流 |
+
+## CREST の表
+**今の CREST の歩は、等式の形 `ΔP + Aw = 0` でなく射影の形。** この定理は、等式の形の採用を勧める物ではない（研究 #482 7947283224：等式の形は進めない）。
+
+| 仮定 | 今の CREST で成るか | 根拠の場所 |
+| --- | --- | --- |
+| 質量の行列が対称半正定値で `M = SᵀS`（定理 2） | 成る（速度の基底の質量の内積の Gram 行列） | 導出（Gram の定義） |
+| 前後で行の数が同じ因子と、`(S₊+S₋)w = S₊a₊+S₋a₋` を満たす中間の `w`（定理 2〜5） | 未確認 | 根拠なし（今の歩は `w` を作らない） |
+| 歩が `ΔP + Aw = 0`（定理 3〜5） | 成らない（射影の形） | 研究 #482 7947283224 |
+| `A + Aᵀ + ΔM = 0` か `≽ 0` を満たす輸送の作用素 `A`（定理 1・4・5） | 未確認（`A` を作っていない） | 根拠なし |
+| 連立の解の存在（定理 3・4 の `IsSolution`） | 空になるセルでは、成らない場合が在る | 研究 #482 7947250981、`no_solution_emptying_cell` |
+| 中間の `w` が拘束 `Bw = 0` を満たす（定理 6） | 未確認（前後の状態の `B a = 0` からは出ない） | `constraint_not_inherited` |
+| 一様流が `Ac = −ΔMc` で、`cᵀΔMc = 0`（定理 7） | 未確認（離散の全質量が厳密に保たれるかに依る） | 根拠なし |
