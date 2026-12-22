@@ -65,3 +65,20 @@ python3 -I formal/check.py selftest                           # 確かめの道�
 | 連立の解の存在（定理 3・4 の `IsSolution`） | 空になるセルでは、成らない場合が在る | 研究 #482 7947250981、`no_solution_emptying_cell` |
 | 中間の `w` が拘束 `Bw = 0` を満たす（定理 6） | 未確認（前後の状態の `B a = 0` からは出ない） | `constraint_not_inherited` |
 | 一様流が `Ac = −ΔMc` で、`cᵀΔMc = 0`（定理 7） | 未確認（離散の全質量が厳密に保たれるかに依る） | 根拠なし |
+
+## 波 1（研究 #685）
+分けて書く：証明した事（数学）／CREST で仮定が成るか／実装と一致するか（どれも照らしていない）。
+
+| # | Lean の名 | 証明した事 | 原文より狭い所 | CREST で仮定が成るか | どの仮定を外すと落ちるか |
+| --- | --- | --- | --- | --- | --- |
+| A1 | `Projection.energy_nonincreasing`・`best_approximation`・`fixes` | 内積の空間の直交射影 | 内積が `ρ` の重みの L² である事は読み | 拘束つきの射影なら成る（実装との照らしは無い） | 直交でない射影：`B8` |
+| A2 | `Projection.balance_determined_iff` | 収支が `(u⁺, 乗数の働き)` だけで決まる ⇔ `w ∈ V` | 乗数は `V` の上の汎関数として書く | 今の空間はセルの指示関数を含まない | `w ∉ V`（定理の「⇒」） |
+| A3 | `Projection.midpoint_energy` | (ii-M) の 1 段の不等式 | 中点の式の解の存在は仮定 | 未確認 | 一体の TR-BDF2：`B9` |
+| A7 | `Finite.rank_le_of_left_null` | 左の零の向きが 1 本 ⇒ 階数 ≤ 行の数 − 1 | 「ちょうど 2Nc−1」は言わない | 法線の行の和が 0 は設計の恒等式（照らしていない） | — |
+| A8 | `Finite.weights_reproduce`・`nB_max` | 重み 3 組が 5 次まで再現、部分和の最大 10・55・181 | `d = 1, 2, 3` だけ | 延長の実装の重みとの照らしは無い | — |
+| A9 | `Projection.projection_norm_mono`・`phasewise_lower_bound` | 抽象の 2 段（部分空間の単調・相ごとの下界の合わせ） | 相ごとの定数 `c_α > 0`、直和への分解は証明していない | 未確認 | — |
+| A10 | `Projection.light_phase_lower_bound` | `‖u‖ ≥ ‖g‖/ρ`、`P_W u = g/ρ` | `W` の上の表現 `g` は仮定に置く | `W ≠ 0`・`g ≠ 0` は測りの問い | `g = 0` なら下界は 0 |
+| B8 | `Projection.constrained_energy_increase`、対 `balance_of_mem` | 2 次元の有理数の例で拘束つきの最良の近似が `‖v‖² = 5 > 1` | 例 1 つ | (A) の型の空間の話 | `w ∈ V` なら起きない |
+| B9 | `TrBdf2.energy_growth_with_moving_constraint` | 2 次元・`A = [[101,10],[10,1]]`・`τ = 2+√2` で `‖y₁‖ > ‖y₀‖` | 部分空間は段ごとに別の直線。滑らかに近い空間では言わない | 今の歩は TR-BDF2 の一体型を使うかに依る〔未確認〕 | 止まった部分空間では縮小（形式化していない） |
+| B10 | `Finite.no_energy_preserving_map` | `rank M₁ < rank M₀` ⇒ エネルギーを保つ線形の写しは無い | `M₁` の半正定値は使わない | 空になるセルで成る | 階数が減らない時は何も言わない |
+| B11 | `Finite.rowColumnEquiv` | 周期 `n×n` で、法線が連続なセルの定数 ≃ 行 `n` ＋列 `n` | 拘束は定数の部分だけ（`S` は連続と仮定） | `S` が相の中で連続な事に依る | 法線の連続を弱くすれば、この結論は出ない |
