@@ -1,0 +1,81 @@
+control: no interface (width=period) N=8: cols 128 null 1  C 0.225  traction·h 0.0796  impulse 0.0796
+control: no interface (width=period) N=16: cols 512 null 1  C 0.225  traction·h 0.0449  impulse 0.0449
+control: no interface (width=period) N=32: cols 2048 null 1  C 0.225  traction·h 0.0247  impulse 0.0247
+(a) 45deg c=0.0h N=8: cols 144 null 1  C 0.229  traction·h 0.0784  impulse 0.1
+(a) 45deg c=0.0h N=16: cols 544 null 1  C 0.227  traction·h 0.0447  impulse 0.0576
+(a) 45deg c=0.0h N=32: cols 2112 null 1  C 0.226  traction·h 0.0247  impulse 0.0322
+(a) 45deg c=0.13h N=8: cols 192 null 3  C 0.385  traction·h 0.356  impulse 0.103
+(a) 45deg c=0.13h N=16: cols 640 null 3  C 0.373  traction·h 0.246  impulse 0.0633
+(a) 45deg c=0.13h N=32: cols 2304 null 3  C 0.368  traction·h 0.17  impulse 0.0396
+(a) 45deg c=0.5h N=8: cols 192 null 3  C 0.301  traction·h 0.13  impulse 0.0918
+(a) 45deg c=0.5h N=16: cols 640 null 3  C 0.295  traction·h 0.0852  impulse 0.0603
+(a) 45deg c=0.5h N=32: cols 2304 null 3  C 0.294  traction·h 0.0568  impulse 0.0402
+(c) grid strip eps=0.5 mid-cell N=8: cols 160 null 1  C 0.249  traction·h 0.128  impulse 0.0806
+(c) grid strip eps=0.5 mid-cell N=16: cols 576 null 1  C 0.239  traction·h 0.0676  impulse 0.0452
+(c) grid strip eps=0.5 mid-cell N=32: cols 2176 null 1  C 0.232  traction·h 0.0354  impulse 0.0248
+(c) grid strip eps=0.1 mid-cell N=8: cols 160 null 1  C 0.251  traction·h 0.167  impulse 0.0806
+(c) grid strip eps=0.1 mid-cell N=16: cols 576 null 1  C 0.239  traction·h 0.0862  impulse 0.0452
+(c) grid strip eps=0.1 mid-cell N=32: cols 2176 null 1  C 0.232  traction·h 0.0444  impulse 0.0248
+(c) grid strip eps=0.01 mid-cell N=8: cols 160 null 1  C 0.251  traction·h 0.481  impulse 0.0806
+(c) grid strip eps=0.01 mid-cell N=16: cols 576 null 1  C 0.239  traction·h 0.241  impulse 0.0452
+(c) grid strip eps=0.01 mid-cell N=32: cols 2176 null 1  C 0.232  traction·h 0.121  impulse 0.0248
+(c) grid strip eps=0.001 mid-cell N=8: cols 160 null 1  C 0.251  traction·h 1.5  impulse 0.0806
+(c) grid strip eps=0.001 mid-cell N=16: cols 576 null 1  C 0.239  traction·h 0.752  impulse 0.0452
+(c) grid strip eps=0.001 mid-cell N=32: cols 2176 null 1  C 0.232  traction·h 0.376  impulse 0.0248
+(c') grid strip eps=0.1 across face N=8: cols 160 null 1  C 0.252  traction·h 0.284  impulse 0.0806
+(c') grid strip eps=0.1 across face N=16: cols 576 null 1  C 0.239  traction·h 0.144  impulse 0.0452
+(c') grid strip eps=0.1 across face N=32: cols 2176 null 1  C 0.232  traction·h 0.0726  impulse 0.0248
+(b) 45deg strip eps=0.1 N=8: cols 192 null 3  C 0.428  traction·h 0.356  impulse 0.101
+(b) 45deg strip eps=0.1 N=16: cols 640 null 3  C 0.415  traction·h 0.246  impulse 0.0631
+(b) 45deg strip eps=0.1 N=32: cols 2304 null 3  C 0.41  traction·h 0.17  impulse 0.0402
+(b') slope-1/2 strip eps=0.1 N=8: cols 224 null 1  C 0.329  traction·h 0.45  impulse 0.0973
+(b') slope-1/2 strip eps=0.1 N=16: cols 704 null 1  C 0.243  traction·h 0.226  impulse 0.0527
+(b') slope-1/2 strip eps=0.1 N=32: cols 2432 null 1  C 0.233  traction·h 0.114  impulse 0.0282
+(c') grid strip eps=0.01 across face N=8: cols 160 null 1  C 0.253  traction·h 0.87  impulse 0.0806
+(c') grid strip eps=0.01 across face N=16: cols 576 null 1  C 0.239  traction·h 0.436  impulse 0.0452
+(c') grid strip eps=0.01 across face N=32: cols 2176 null 1  C 0.232  traction·h 0.218  impulse 0.0248
+(b) 45deg strip eps=0.01 N=8: cols 192 null 3  C 0.453  traction·h 0.717  impulse 0.102
+(b) 45deg strip eps=0.01 N=16: cols 640 null 3  C 0.438  traction·h 0.509  impulse 0.0631
+(b) 45deg strip eps=0.01 N=32: cols 2304 null 3  C 0.433  traction·h 0.36  impulse 0.0396
+(b') slope-1/2 strip eps=0.01 N=8: cols 224 null 1  C 0.348  traction·h 0.893  impulse 0.0976
+(b') slope-1/2 strip eps=0.01 N=16: cols 704 null 1  C 0.243  traction·h 0.447  impulse 0.0528
+(b') slope-1/2 strip eps=0.01 N=32: cols 2432 null 1  C 0.233  traction·h 0.224  impulse 0.0283
+(c') grid strip eps=0.001 across face N=8: cols 160 null 1  C 0.253  traction·h 2.74  impulse 0.0806
+(c') grid strip eps=0.001 across face N=16: cols 576 null 1  C 0.239  traction·h 1.37  impulse 0.0452
+(c') grid strip eps=0.001 across face N=32: cols 2176 null 1  C 0.232  traction·h 0.686  impulse 0.0248
+(b) 45deg strip eps=0.001 N=8: cols 192 null 3  C 0.457  traction·h 2.27  impulse 0.102
+(b) 45deg strip eps=0.001 N=16: cols 640 null 3  C 0.442  traction·h 1.61  impulse 0.0631
+(b) 45deg strip eps=0.001 N=32: cols 2304 null 3  C 0.437  traction·h 1.14  impulse 0.0395
+(b') slope-1/2 strip eps=0.001 N=8: cols 224 null 1  C 0.351  traction·h 2.82  impulse 0.0976
+(b') slope-1/2 strip eps=0.001 N=16: cols 704 null 1  C 0.243  traction·h 1.41  impulse 0.0529
+(b') slope-1/2 strip eps=0.001 N=32: cols 2432 null 1  C 0.233  traction·h 0.705  impulse 0.0283
+45deg closed-form mode N=8: |Mz|/|z| 2.0e-16  nonzeros 48
+45deg closed-form mode N=16: |Mz|/|z| 8.8e-16  nonzeros 96
+45deg closed-form mode N=33: |Mz|/|z| 1.4e-15  nonzeros 198
+S1+S2 45 c=.13: N=8 null 1 C 0.237 imp 0.088 | N=16 null 1 C 0.23 imp 0.0506 | N=32 null 1 C 0.227 imp 0.0283
+S1+S2 45 c=.5: N=8 null 1 C 0.241 imp 0.0792 | N=16 null 1 C 0.233 imp 0.0449 | N=32 null 1 C 0.229 imp 0.0247
+S1+S2 grid eps=1e-3: N=8 null 1 C 0.251 imp 0.0806 | N=16 null 1 C 0.239 imp 0.0452 | N=32 null 1 C 0.232 imp 0.0248
+S1+S2 grid half: N=8 null 1 C 0.252 imp 0.0798 | N=16 null 1 C 0.239 imp 0.045 | N=32 null 1 C 0.232 imp 0.0248
+S1+S2 45 strip 1e-3: N=8 null 1 C 0.26 imp 0.087 | N=16 null 1 C 0.241 imp 0.0503 | N=32 null 1 C 0.233 imp 0.0282
+S1+S2 slope1/2 1e-2: N=8 null 1 C 0.259 imp 0.0822 | N=16 null 1 C 0.241 imp 0.0473 | N=32 null 1 C 0.232 imp 0.0263
+S1+S2 slope1/3: N=8 null 1 C 0.261 imp 0.0799 | N=16 null 1 C 0.244 imp 0.0457 | N=32 null 1 C 0.235 imp 0.0253
+S1+S2 slope2/3: N=8 null 1 C 0.26 imp 0.0848 | N=16 null 1 C 0.243 imp 0.0495 | N=32 null 1 C 0.234 imp 0.0278
+S1+S2 slope -1: N=8 null 1 C 0.237 imp 0.088 | N=16 null 1 C 0.23 imp 0.0506 | N=32 null 1 C 0.227 imp 0.0283
+S1+D 45 c=.13: N=8 null 0 C 0.0552 imp 0.049 | N=16 null 0 C 0.0301 imp 0.0246 | N=32 null 0 C 0.0155 imp 0.0123
+S1+D 45 c=.5: N=8 null 0 C 0.0553 imp 0.0471 | N=16 null 0 C 0.0302 imp 0.0237 | N=32 null 0 C 0.0155 imp 0.0119
+S1+D grid eps=1e-3: N=8 null 0 C 0.0625 imp 0.0474 | N=16 null 0 C 0.0313 imp 0.0237 | N=32 null 0 C 0.0156 imp 0.0119
+S1+D grid half: N=8 null 0 C 0.0625 imp 0.0474 | N=16 null 0 C 0.0313 imp 0.0237 | N=32 null 0 C 0.0156 imp 0.0119
+S1+D 45 strip 1e-3: N=8 null 0 C 0.0628 imp 0.0487 | N=16 null 0 C 0.0314 imp 0.0246 | N=32 null 0 C 0.0157 imp 0.0123
+S1+D slope1/2 1e-2: N=8 null 0 C 0.0605 imp 0.0474 | N=16 null 0 C 0.031 imp 0.0237 | N=32 null 0 C 0.0156 imp 0.0119
+S1+D slope1/3: N=8 null 0 C 0.0578 imp 0.0464 | N=16 null 0 C 0.0303 imp 0.0237 | N=32 null 0 C 0.0155 imp 0.0119
+S1+D slope2/3: N=8 null 0 C 0.0485 imp 0.0458 | N=16 null 0 C 0.0279 imp 0.0236 | N=32 null 0 C 0.0151 imp 0.0119
+S1+D slope -1: N=8 null 0 C 0.0552 imp 0.049 | N=16 null 0 C 0.0301 imp 0.0246 | N=32 null 0 C 0.0155 imp 0.0123
+S1+R 45 c=.13: N=8 null 3 C 0.384 imp 0.103 | N=16 null 3 C 0.372 imp 0.0632 | N=32 null 3 C 0.367 imp 0.0395
+S1+R 45 c=.5: N=8 null 3 C 0.297 imp 0.0908 | N=16 null 3 C 0.292 imp 0.0596 | N=32 null 3 C 0.29 imp 0.0397
+S1+R grid eps=1e-3: N=8 null 1 C 0.251 imp 0.0806 | N=16 null 1 C 0.239 imp 0.0452 | N=32 null 1 C 0.232 imp 0.0248
+S1+R grid half: N=8 null 1 C 0.252 imp 0.0798 | N=16 null 1 C 0.239 imp 0.045 | N=32 null 1 C 0.232 imp 0.0248
+S1+R 45 strip 1e-3: N=8 null 3 C 0.455 imp 0.102 | N=16 null 3 C 0.441 imp 0.063 | N=32 null 3 C 0.436 imp 0.0395
+S1+R slope1/2 1e-2: N=8 null 1 C 0.262 imp 0.0858 | N=16 null 1 C 0.242 imp 0.0488 | N=32 null 1 C 0.233 imp 0.0271
+S1+R slope1/3: N=8 null 1 C 0.268 imp 0.0913 | N=16 null 1 C 0.245 imp 0.0495 | N=32 null 1 C 0.235 imp 0.0265
+S1+R slope2/3: N=8 null 1 C 0.363 imp 0.101 | N=16 null 1 C 0.248 imp 0.0556 | N=32 null 1 C 0.236 imp 0.0302
+S1+R slope -1: N=8 null 3 C 0.384 imp 0.103 | N=16 null 3 C 0.372 imp 0.0632 | N=32 null 3 C 0.367 imp 0.0395
