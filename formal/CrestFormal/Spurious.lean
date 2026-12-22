@@ -70,6 +70,16 @@ theorem light_unbounded : ∀ M : ℝ, ∃ ρL u : ℝ, 0 < ρL ∧ (∀ v : ℝ
   · rw [Real.norm_of_nonneg hp.le]
     linarith [le_abs_self M]
 
+/-- (3) 結びの在る例（`H` 側も動く）：`V = {(v_L, h) : v_L の第 1 成分 = h}`、荷重は `v_L` の第 2 成分。
+解は `u = ((0, 1/ρ_L), 0)` で、`ρ_L → 0` で有界でない。 -/
+theorem coupled_unbounded : ∀ M : ℝ, ∃ (ρL a b h : ℝ), 0 < ρL ∧ a = h ∧
+    (∀ v1 v2 k : ℝ, v1 = k → ρL * (a * v1 + b * v2) + 1 * (h * k) = v2) ∧ M < b := by
+  intro M
+  have hp : (0 : ℝ) < |M| + 1 := by positivity
+  refine ⟨(|M| + 1)⁻¹, 0, |M| + 1, 0, inv_pos.mpr hp, rfl, fun v1 v2 k _ => ?_, ?_⟩
+  · field_simp; ring
+  · linarith [le_abs_self M]
+
 end Two
 
 section Image
@@ -195,6 +205,28 @@ theorem midpoint_value (A R : E →ₗ[ℝ] E) (τ : ℝ) (g S : E) (hS : A S = 
   rw [sub_eq_iff_eq_add] at this
   rw [this]; abel
 
+/-- (4) 段の値 `y_m = (yₙ + yₙ₊₁)/2`：`S − y_m` は `w + (τ/2) A w = Rⁿ S` の解 `w`。 -/
+theorem midpoint_stage_value (A R : E →ₗ[ℝ] E) (τ : ℝ) (g S : E) (hS : A S = g)
+    (hR : ∀ x, R x + (τ / 2) • A (R x) = x - (τ / 2) • A x)
+    (hinj : Function.Injective fun x => x + (τ / 2) • A x)
+    (y : ℕ → E) (h0 : y 0 = 0)
+    (hstep : ∀ n, y (n + 1) - y n + τ • A ((1 / 2 : ℝ) • (y n + y (n + 1))) = τ • g) (n : ℕ) :
+    let w := S - (1 / 2 : ℝ) • (y n + y (n + 1))
+    w + (τ / 2) • A w = (R ^ n) S := by
+  intro w
+  have e1 := midpoint_value A R τ g S hS hR hinj y h0 hstep n
+  have e2 := midpoint_value A R τ g S hS hR hinj y h0 hstep (n + 1)
+  have hw : w = (1 / 2 : ℝ) • ((R ^ n) S + R ((R ^ n) S)) := by
+    simp only [w, e1, e2, pow_succ', Module.End.mul_apply]
+    module_nf
+  set z := (R ^ n) S
+  rw [hw, map_smul, map_add]
+  have h := hR z
+  have : (τ / 2) • A (R z) = z - (τ / 2) • A z - R z := by
+    rw [← h]; abel
+  rw [smul_comm (τ / 2) (1 / 2 : ℝ), smul_add (τ / 2), this]
+  module_nf
+
 end Midpoint
 
 /-! ### A12 -/
@@ -256,6 +288,14 @@ theorem energy_grows_if_maps_differ :
       ym - y0 = τ / 2 * (-(g * k1)) ∧ y1 = 2 * ym - y0 ∧ c1 = c0 + τ * k2 * ym ∧
       y0 ^ 2 / 2 + g * c0 < y1 ^ 2 / 2 + g * c1 :=
   ⟨1, 0, 1, 1, 1, 1, 1, 0, 1, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
+
+/-- (8) の対照：2 つの写像が同じなら（`k₁ = k₂`）、この 1 歩で全エネルギーは保たれる。 -/
+theorem energy_same_maps (g k τ y0 ym y1 c0 c1 : ℝ) (h1 : ym - y0 = τ / 2 * (-(g * k)))
+    (h2 : y1 = 2 * ym - y0) (h3 : c1 = c0 + τ * k * ym) :
+    y1 ^ 2 / 2 + g * c1 = y0 ^ 2 / 2 + g * c0 := by
+  have e : ym = y0 + τ / 2 * (-(g * k)) := by linarith
+  subst h2 h3 e
+  ring
 
 end Energy
 

@@ -101,3 +101,14 @@ python3 -I formal/check.py selftest                           # 確かめの道�
 | (3) | `CcdFacts.exact_to_degree_six` ほか | 6 次まで厳密、7 次・8 次で外れ、この形で係数は一意 | 厳密さは収束の次数でない |
 | (4) | `CcdFacts.symbol_*`・`negative_dissipation_across_jump`・`dissipation_eq_quadratic` | 記号の式と `q ≥ 5`、4 点・比 100 で散逸が負 | μ が一定の時の非負は形式化していない |
 | B2 | `Ends.theorem_A`・`theorem_B` | 端の欠けから定理 A・B を 1 本で | 局所性は有限の台（CCD の指数の裾には当てていない） |
+
+## A11〜A14（研究 #685、B 7959111337）
+| 番号 | Lean の名 | 仮定に残した物・限り |
+| --- | --- | --- |
+| (1)(3) | `Spurious.two_phase_bound`・`light_lower_bound`・`light_unbounded`・`coupled_unbounded` | 荷重の上界 `D_L・D_H` は仮定。ρ に依る荷重では D に ρ が入る |
+| (2) | `Spurious.spurious_zero_iff` | 有限次元。点ごとの連続は特別な場合 |
+| (4) | `Spurious.midpoint_bounds`・`midpoint_value`・`midpoint_stage_value` | 固定の空間・一定の力・解の列の存在は仮定 |
+| (5)〜(8) | `surface_work`・`area_exact`・`total_energy`・`energy_grows_if_maps_differ`・`energy_same_maps` | 長さの離散の勾配と、**重力の厳密な交換**は仮定（今の歩では未解決） |
+| (9)〜(11) | `set_balance`・`residual_le_dist`・`uniform_preserved` | 恒等式。セルの指示関数が空間に無い時は (10) のずれが残る |
+| (12)〜(14) | `Network.solvable_iff`・`cut_necessary`・`cut_lower_bound` | スカラーの十分性（最大流）は形式化していない |
+| (15) | `Network.vector_counterexample`・`vector_lower_bound` | ユークリッドのノルムでは切り口の条件は十分でない（最小の上限 `2/√3`） |
