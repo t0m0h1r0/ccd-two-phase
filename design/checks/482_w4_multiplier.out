@@ -1,0 +1,21 @@
+tool CCD 8 0.0001927829585923746
+tool CCD 16 2.5728632930821504e-06
+tool CCD 32 3.861715036634905e-08
+full p=xy Q=False W4: N=8 |a|=9.67e-01 null (1, 1) spread 1e-16 dimV 192 | N=12 |a|=6.59e-01 null (1, 1) spread 9e-17 dimV 432 | N=16 |a|=4.98e-01 null (1, 1) spread 5e-17 dimV 768 | N=24 |a|=3.34e-01 null (1, 1) spread 6e-17 dimV 1728
+full p=xy Q=True W4: N=8 |a|=7.74e-15 null (15, 15) spread 1e-15 dimV 143 | N=12 |a|=2.09e-14 null (23, 23) spread 2e-15 dimV 311 | N=16 |a|=3.62e-14 null (31, 31) spread 1e-15 dimV 543 | N=24 |a|=3.72e-14 null (47, 47) spread 2e-15 dimV 1199
+full p=xy Q=False W3: N=8 |a|=8.57e-15 null (1, 1) spread 8e-17 dimV 128 | N=12 |a|=1.90e-14 null (1, 1) spread 9e-17 dimV 288 | N=16 |a|=1.82e-14 null (1, 1) spread 1e-16 dimV 512 | N=24 |a|=5.04e-14 null (1, 1) spread 1e-16 dimV 1152
+full p=diag Q=False W4: N=8 |a|=1.37e+00 null (1, 1) spread 1e-16 dimV 192 | N=12 |a|=9.32e-01 null (1, 1) spread 9e-17 dimV 432 | N=16 |a|=7.05e-01 null (1, 1) spread 5e-17 dimV 768 | N=24 |a|=4.73e-01 null (1, 1) spread 6e-17 dimV 1728
+full p=diag Q=True W4: N=8 |a|=1.46e-14 null (15, 15) spread 1e-15 dimV 143 | N=12 |a|=2.69e-14 null (23, 23) spread 2e-15 dimV 311 | N=16 |a|=4.73e-14 null (31, 31) spread 1e-15 dimV 543 | N=24 |a|=5.86e-14 null (47, 47) spread 2e-15 dimV 1199
+full p=diag Q=False W3: N=8 |a|=1.01e-14 null (1, 1) spread 8e-17 dimV 128 | N=12 |a|=2.36e-14 null (1, 1) spread 9e-17 dimV 288 | N=16 |a|=2.95e-14 null (1, 1) spread 1e-16 dimV 512 | N=24 |a|=5.92e-14 null (1, 1) spread 1e-16 dimV 1152
+full p=x Q=False W4: N=8 |a|=9.78e-15 null (1, 1) spread 1e-16 dimV 192 | N=12 |a|=4.62e-14 null (1, 1) spread 9e-17 dimV 432 | N=16 |a|=3.37e-14 null (1, 1) spread 5e-17 dimV 768 | N=24 |a|=8.39e-14 null (1, 1) spread 6e-17 dimV 1728
+full p=x Q=True W4: N=8 |a|=9.52e-15 null (15, 15) spread 1e-15 dimV 143 | N=12 |a|=2.88e-14 null (23, 23) spread 2e-15 dimV 311 | N=16 |a|=3.45e-14 null (31, 31) spread 1e-15 dimV 543 | N=24 |a|=7.80e-14 null (47, 47) spread 2e-15 dimV 1199
+full p=x Q=False W3: N=8 |a|=9.10e-15 null (1, 1) spread 8e-17 dimV 128 | N=12 |a|=3.20e-14 null (1, 1) spread 9e-17 dimV 288 | N=16 |a|=2.90e-14 null (1, 1) spread 1e-16 dimV 512 | N=24 |a|=6.56e-14 null (1, 1) spread 1e-16 dimV 1152
+45deg c=.13 p=xy Q=False W4: N=8 |a|=1.53e+00 null (1, 1) spread 2e-16 dimV 319 | N=12 |a|=1.73e+00 null (1, 1) spread 8e-16 dimV 671 | N=16 |a|=1.74e+00 null (1, 1) spread 2e-15 dimV 1151
+45deg c=.13 p=xy Q=True W4: N=8 |a|=1.79e-08 null (39, 36) spread 7e-02 dimV 170 | N=12 |a|=9.86e-09 null (103, 99) spread 5e-02 dimV 357 | N=16 |a|=4.51e-08 null (194, 190) spread 3e-02 dimV 657
+45deg c=.13 p=xy Q=False W3: N=8 |a|=1.09e+00 null (3, 3) spread 1e-01 dimV 225 | N=12 |a|=9.92e-01 null (3, 3) spread 8e-02 dimV 481 | N=16 |a|=9.34e-01 null (3, 3) spread 6e-02 dimV 833
+45deg c=.13 p=diag Q=False W4: N=8 |a|=2.73e+00 null (1, 1) spread 2e-16 dimV 319 | N=12 |a|=3.34e+00 null (1, 1) spread 8e-16 dimV 671 | N=16 |a|=3.40e+00 null (1, 1) spread 2e-15 dimV 1151
+45deg c=.13 p=diag Q=True W4: N=8 |a|=3.57e-08 null (39, 36) spread 7e-02 dimV 170 | N=12 |a|=1.97e-08 null (103, 99) spread 5e-02 dimV 357 | N=16 |a|=9.02e-08 null (194, 190) spread 3e-02 dimV 657
+45deg c=.13 p=diag Q=False W3: N=8 |a|=2.18e+00 null (3, 3) spread 1e-01 dimV 225 | N=12 |a|=1.98e+00 null (3, 3) spread 8e-02 dimV 481 | N=16 |a|=1.87e+00 null (3, 3) spread 6e-02 dimV 833
+45deg c=.13 p=x Q=False W4: N=8 |a|=2.30e+00 null (1, 1) spread 2e-16 dimV 319 | N=12 |a|=2.45e+00 null (1, 1) spread 8e-16 dimV 671 | N=16 |a|=2.50e+00 null (1, 1) spread 2e-15 dimV 1151
+45deg c=.13 p=x Q=True W4: N=8 |a|=3.21e-09 null (39, 36) spread 7e-02 dimV 170 | N=12 |a|=1.40e-09 null (103, 99) spread 5e-02 dimV 357 | N=16 |a|=1.07e-08 null (194, 190) spread 3e-02 dimV 657
+45deg c=.13 p=x Q=False W3: N=8 |a|=1.23e+00 null (3, 3) spread 1e-01 dimV 225 | N=12 |a|=1.07e+00 null (3, 3) spread 8e-02 dimV 481 | N=16 |a|=1.02e+00 null (3, 3) spread 6e-02 dimV 833
