@@ -195,7 +195,9 @@ def run(N, Ncs, ratios, tol=1e-12, tangential=False):
     rows = []
     for Nc in Ncs:
         Bn, Bt, load = curve(N, Nc, tangential)
-        B = np.vstack([Bn, Bt]) if tangential else Bn
+        # 定数の乗数は厳密な零（∮ dψ = 0）。丸めを白色化で増幅させないよう、行を定数に直交する基底に落とす
+        Qc = np.linalg.qr(np.column_stack([np.ones(Nc), np.eye(Nc)[:, :-1]]))[0][:, 1:]
+        B = np.vstack([Qc.T @ Bn, Qc.T @ Bt]) if tangential else Qc.T @ Bn
         rec = {"N": N, "Nc": Nc, "spacing/h": P * R / Nc * N}
         for r in ratios:
             rho = (1.0, r)
@@ -211,29 +213,10 @@ def run(N, Ncs, ratios, tol=1e-12, tangential=False):
             aw = dw - Z.T @ (Z @ dw)
             # 滑らかな場 w の相対の誤差（ρ のノルム）：‖w‖² − ‖Πw‖²
             norm2 = 0.5 * (rho[0] * np.pi * R * R + rho[1] * (1 - np.pi * R * R))     # ∫ρ|w|²（近似：相の面積 × 1/2）
-            rec[r] = (eL, rank, s[rank - 1] / s[0], np.linalg.norm(aw) ** 2, norm2)
+            # 滑らかな場：拘束が削る分 ‖Z dw‖/‖dw‖（締め付けの量。拘束の無い近似の誤差は別）
+            rec[r] = (eL, rank, s[rank - 1] / s[0], np.linalg.norm(Z @ dw) / np.linalg.norm(dw), len(s))
         rows.append(rec)
     return rows, (T[0].shape[1], T[1].shape[1])
-
-
-def smooth_exact(rho):
-    """∫ρ|w|² を求積で（w = (sin 2πx cos 2πy, −cos 2πx sin 2πy)）。"""
-    N = 64
-    M_in = cell_points(N)
-    f = lambda x, y: (np.sin(P * x) * np.cos(P * y)) ** 2 + (np.cos(P * x) * np.sin(P * y)) ** 2
-    inner = 0.0
-    h = 1.0 / N
-    gx, gw = seg(0.0, h)
-    for i in range(N):
-        for j in range(N):
-            corners = [np.hypot((i + a) * h - CX, (j + b) * h - CY) for a in (0, 1) for b in (0, 1)]
-            if max(corners) <= R:
-                X, Y = np.meshgrid(i * h + gx, j * h + gx, indexing="ij")
-                inner += np.sum(np.outer(gw, gw) * f(X, Y))
-            elif (i, j) in M_in:
-                x, y, w = M_in[(i, j)]
-                inner += np.sum(w * f(x, y))
-    return rho[0] * inner + rho[1] * (0.5 - inner)
 
 
 def main() -> int:
@@ -246,9 +229,8 @@ def main() -> int:
                 line = f"N={N} Nc={rec['Nc']:3d} 間隔/h={rec['spacing/h']:.2f} "
                 for r in ratios:
                     eL, rank, smin, proj, _ = rec[r]
-                    ex = smooth_exact((1.0, r))
-                    line += f"| r={r:.0e} e_L={eL:.2e} 滑らか={np.sqrt(max(ex - proj, 0) / ex):.1e} "
-                line += f"| 階数 {rec[1.0][1]} σmin/σmax={rec[1.0][2]:.1e}"
+                    line += f"| r={r:.0e} e_L={eL:.3e} 滑らか={proj:.1e} "
+                line += f"| 階数 {rec[1.0][1]}/{rec[1.0][4]} σmin/σmax={rec[1.0][2]:.1e}"
                 print(line, flush=True)
     return 0
 
