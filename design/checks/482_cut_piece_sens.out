@@ -1,0 +1,4 @@
+delta=0.3: face: traction 9.6e+00 weighted 1.3e+01  an: traction 7.2e+00 weighted 1.4e+01  at: traction 6.4e+00 weighted 1.2e+01
+delta=0.03: face: traction 9.5e+00 weighted 1.3e+01  an: traction 2.7e+00 weighted 1.3e+01  at: traction 1.8e+00 weighted 3.8e+00
+delta=0.003: face: traction 5.6e+01 weighted 1.0e+02  an: traction 8.5e+00 weighted 1.0e+02  at: traction 1.6e+00 weighted 1.3e+01
+delta=0.0003: face: traction 1.8e+03 weighted 1.1e+02  an: traction 2.8e+01 weighted 1.1e+02  at: traction 1.1e+01 weighted 4.1e+01

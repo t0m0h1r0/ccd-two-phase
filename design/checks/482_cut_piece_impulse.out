@@ -1,0 +1,16 @@
+R=0.25 c=(0.5031,0.4977) N=8: | [S1] null 1 smin 1.2e-02 | [S1+t] null 1 smin 8.0e-05 | [S1S2+t] null 1 smin 3.2e-02 | [P0] null 16 smin 6.1e-03
+R=0.25 c=(0.5031,0.4977) N=16: | [S1] null 1 smin 2.2e-02 | [S1+t] null 1 smin 4.8e-05 | [S1S2+t] null 1 smin 4.6e-02 | [P0] null 32 smin 2.3e-03
+R=0.25 c=(0.5031,0.4977) N=24: | [S1] null 1 smin 5.2e-03 | [S1+t] null 1 smin 3.5e-06 | [S1S2+t] null 1 smin 6.3e-03 | [P0] null 48 smin 7.3e-04
+R=0.25 c=(0.5031,0.4977) N=32: | [S1] null 1 smin 5.0e-03 | [S1+t] null 1 smin 3.3e-05 | [S1S2+t] null 1 smin 6.4e-03 | [P0] null 64 smin 5.7e-04
+R=0.3 c=(0.52,0.47) N=8: | [S1] null 1 smin 1.2e-02 | [S1+t] null 1 smin 6.2e-05 | [S1S2+t] null 1 smin 9.4e-03 | [P0] null 16 smin 5.9e-03
+R=0.3 c=(0.52,0.47) N=16: | [S1] null 1 smin 7.6e-03 | [S1+t] null 1 smin 3.2e-05 | [S1S2+t] null 1 smin 9.7e-03 | [P0] null 32 smin 8.8e-04
+R=0.3 c=(0.52,0.47) N=24: | [S1] null 1 smin 1.1e-02 | [S1+t] null 1 smin 2.7e-08 | [S1S2+t] null 1 smin 8.6e-03 | [P0] null 48 smin 4.3e-04
+R=0.3 c=(0.52,0.47) N=32: | [S1] null 1 smin 7.7e-03 | [S1+t] null 1 smin 3.7e-06 | [S1S2+t] null 1 smin 9.1e-03 | [P0] null 64 smin 4.0e-04
+R=0.25 c=(0.5,0.5) N=8: | [S1] null 1 smin 2.1e-01 | [S1+t] null 1 smin 2.1e-01 | [S1S2+t] null 1 smin 2.0e-01 | [P0] null 13 smin 1.9e-01
+R=0.25 c=(0.5,0.5) N=16: | [S1] null 1 smin 1.2e-01 | [S1+t] null 1 smin 6.2e-02 | [S1S2+t] null 1 smin 1.2e-01 | [P0] null 29 smin 6.3e-02
+R=0.25 c=(0.5,0.5) N=24: | [S1] null 1 smin 8.5e-02 | [S1+t] null 1 smin 9.5e-03 | [S1S2+t] null 1 smin 8.5e-02 | [P0] null 47 smin 3.3e-02
+R=0.25 c=(0.5,0.5) N=32: | [S1] null 1 smin 4.4e-02 | [S1+t] null 1 smin 1.1e-02 | [S1S2+t] null 1 smin 4.6e-02 | [P0] null 61 smin 9.6e-03
+R=0.27 c=(0.513,0.491) N=8: | [S1] null 1 smin 4.9e-03 | [S1+t] null 1 smin 7.2e-06 | [S1S2+t] null 1 smin 1.1e-02 | [P0] null 16 smin 2.5e-03
+R=0.27 c=(0.513,0.491) N=16: | [S1] null 1 smin 9.7e-03 | [S1+t] null 1 smin 9.0e-05 | [S1S2+t] null 1 smin 7.9e-03 | [P0] null 32 smin 2.5e-03
+R=0.27 c=(0.513,0.491) N=24: | [S1] null 1 smin 3.1e-02 | [S1+t] null 1 smin 4.1e-05 | [S1S2+t] null 1 smin 3.0e-02 | [P0] null 48 smin 1.3e-03
+R=0.27 c=(0.513,0.491) N=32: | [S1] null 1 smin 9.3e-03 | [S1+t] null 1 smin 1.7e-05 | [S1S2+t] null 1 smin 7.9e-03 | [P0] null 64 smin 6.4e-04
