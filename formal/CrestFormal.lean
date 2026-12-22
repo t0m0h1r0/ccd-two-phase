@@ -13,3 +13,5 @@ import CrestFormal.CcdFacts
 import CrestFormal.Ends
 import CrestFormal.Spurious
 import CrestFormal.Network
+import CrestFormal.CcdConv
+import CrestFormal.Area
