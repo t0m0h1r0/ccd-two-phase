@@ -115,6 +115,13 @@ PATH_RULES = (
 BODY_NEED = re.compile(r"^\s*要る監修\s*[：:]\s*(.+)$", re.M)
 
 
+# The proofs (user's approval #145 7971488609, scope B #684 7971489309): C writes them, so E alone is the independent review
+# -- only when every changed file is one of these and the branch is C's (c/..., in this repository). Anything else (the
+# checker, the pinned versions, ci/, another writer, an unread branch) keeps the place rules above: formal/ -> both.
+PROOFS = ("formal/CrestFormal/", "formal/CrestFormal.lean", "formal/README.md")
+LEAN_OK = re.compile(r"formal/check\.py.*通った：定理\s*[1-9]\d*")      # one line of E's OK: the Lean check's result
+
+
 def _hit(path, pat):
     """A glob (with "*"), a prefix (a rule ending in "/" -- a directory -- or "_" -- a name prefix such as
     tools/derive_), or else one file, matched exactly (C #522 7693150589 1: README.md.evil is not README.md)."""
@@ -133,10 +140,17 @@ def rule_for(path):
     return "C,E"
 
 
-def required(files=None, extra=()):
+def is_proof(path):
+    return any(_hit(path, p) for p in PROOFS)
+
+
+def required(files=None, extra=(), branch=None):
     """The slots of the reviews needed ("C", "E", "C|E"). files unknown -> both. extra (labels, body) only adds."""
     slots = set()
-    for f in (files or [""]):
+    proofs = bool(files) and (branch or "").startswith("c/") and all(is_proof(f) for f in files)
+    if proofs:
+        slots.add("E")
+    for f in ([] if proofs else files or [""]):
         need = rule_for(f) if files else "C,E"
         slots |= set(need.split(",")) if "|" not in need else {need}
     slots |= {x for x in extra if x in REVIEWERS}
@@ -287,12 +301,23 @@ def _regenerated(path, oa, ob, fetch_head, compare_head):
     return r
 
 
-def decide(head_sha, comments, files=None, extra=(), gate_only=None):
+def lean_reasons(files, comments):
+    """A PR touching the proofs needs the Lean check's success, quoted in E's latest OK (until GitHub runs it)."""
+    if not any(is_proof(f) for f in files or []):
+        return []
+    e = latest_ok(comments, "E")
+    lines = e["body"].split("\n") if e else []
+    if any(LEAN_OK.search(x) and "通らない" not in x for x in lines):
+        return []
+    return ["E：最新の OK の本文に、`formal/check.py` の「通った：定理 N」の行が無い（証明ファイルの PR）"]
+
+
+def decide(head_sha, comments, files=None, extra=(), gate_only=None, branch=None):
     """The reviews the changed places need (required: harness #144's rules), each by one(); gate_only(older_sha) ->
     reasons: an OK naming an older head counts when the only change since is the gate's outputs written again
     (gate_only_reasons)."""
-    reasons = []
-    for slot in required(files, extra):
+    reasons = lean_reasons(files, comments)
+    for slot in required(files, extra, branch):
         if slot == "C|E":
             res = {w: one(head_sha, comments, w) for w in ("C", "E")}
             spoke = {w: r for w, r in res.items() if not r[1].endswith("判定のコメントが無い")}
@@ -676,7 +701,9 @@ def main(argv):
         return 0
     n = argv[0]
     pr = json.loads(subprocess.check_output(["gh", "api", "%s/pulls/%s" % (REPO, n), "--jq",
-                                             "{sha: .head.sha, body: .body, labels: [.labels[].name]}"]))
+                                             "{sha: .head.sha, body: .body, labels: [.labels[].name], "
+                                             "branch: (if .head.repo.full_name == .base.repo.full_name then .head.ref "
+                                             "else null end)}"]))
     head = pr["sha"]
     comments = _get_all("%s/issues/%s/comments" % (REPO, n))
     entries = _files(n)
@@ -693,7 +720,8 @@ def main(argv):
         if not r:
             accepted[h] = full
         return r
-    ok, reasons = decide(head, comments, files, extra, gate_only)
+    branch = pr.get("branch")                 # None for a fork: its branch name does not tell the writer
+    ok, reasons = decide(head, comments, files, extra, gate_only, branch)
     c_ok, e_ok = latest_ok(comments, "C"), latest_ok(comments, "E")
     if c_ok is not None:                      # C's OK exists: its identity line is checked against the head
         first = c_ok["body"].lstrip().split("\n", 1)[0].lower()
@@ -704,7 +732,7 @@ def main(argv):
     reasons += deletions_listed(entries, pr["body"])
     reasons += impact_listed(entries, pr["body"], n)
     ok = not reasons
-    print(json.dumps({"pr": n, "head": head, "ok": ok, "required": required(files, extra), "reasons": reasons},
+    print(json.dumps({"pr": n, "head": head, "ok": ok, "required": required(files, extra, branch), "reasons": reasons},
                      ensure_ascii=False))
     return 0 if ok else 1
 

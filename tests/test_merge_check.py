@@ -833,6 +833,53 @@ def test_file_rules_match_exactly():
     assert MC.rule_for("tools/derive_ccd.py") == "C" and MC.rule_for("design/a/b.md") == "C"
 
 
+PROOFS = ["formal/CrestFormal/CcdFacts.lean", "formal/CrestFormal/a/b.lean", "formal/CrestFormal.lean", "formal/README.md"]
+NOT_PROOFS = ["formal/check.py", "formal/lakefile.toml", "formal/lean-toolchain", "formal/lake-manifest.json", "formal/ci/formal.yml",
+              "formal/.gitignore", "formal/new.py", "formal/README.md.x", "formal/CrestFormal.lean.x", "formal/CrestFormalX/a.lean",
+              "formal/CrestFormal", "x/formal/CrestFormal/a.lean", "tests/test_x.py", "tools/ops/x.py", "README.md", "design/x.md"]
+LEAN = "\n- `python3 -I formal/check.py`：`通った：定理 118・宣言 261`（公理 3 秒）"
+
+
+def _e(body="", verdict="OK", at="2026-12-02T14:01:00Z"):
+    c = _c("E", verdict, at)
+    return {**c, "body": c["body"] + body}
+
+
+def test_proofs_by_c_need_e_only():
+    """User's approval #145 7971488609, scope B #684 7971489309."""
+    for p in PROOFS:
+        assert MC.required([p], branch="c/684-proofs") == ["E"], p
+        for b in (None, "", "a/x", "e/x", "cc/x", "C/x", "x/c/y"):                 # another writer, or unread: both
+            assert MC.required([p], branch=b) == ["C", "E"], (p, b)
+    for p in NOT_PROOFS:                                                        # one other file brings both back
+        assert MC.required(PROOFS + [p], branch="c/684-proofs") in (["C", "E"],), p
+        assert not MC.is_proof(p), p
+    assert MC.required(PROOFS, extra=("C",), branch="c/x") == ["C", "E"]             # a label or the body can still add C
+    assert MC.required(None, branch="c/x") == ["C", "E"] and MC.required([], branch="c/x") == ["C", "E"]
+    assert MC.required(["basilisk_cupy/a.py"], branch="c/x") == ["C"]                # the other rules do not see the branch
+
+
+def test_proofs_merge_only_with_e_and_the_lean_check():
+    c_ok, ok = _c("C", "OK", "2026-12-02T14:00:00Z"), _e(LEAN)
+    kw = dict(files=PROOFS, branch="c/684-proofs")
+    assert MC.decide(H, [ok], **kw)[0]
+    assert not MC.decide(H, [], **kw)[0] and not MC.decide(H, [c_ok], **kw)[0]       # the writer's OK does not count
+    assert not MC.decide(H, [_e()], **kw)[0]                                    # no line of the Lean check
+    for line in ("\n`formal/check.py`：`通らない：定理 3`", "\n`formal/check.py` は流していない", "\n通った：定理 118",
+                 "\n`formal/check.py`：`通った：定理 0`", "\n`formal/check.py`\n通った：定理 118"):
+        assert not MC.decide(H, [_e(line)], **kw)[0], line
+    assert not MC.decide(H, [{**c_ok, "body": c_ok["body"] + LEAN}, _e()], **kw)[0]  # the line must be in E's OK
+    assert not MC.decide(H, [ok, _e("", "要修正", "2026-12-02T15:00:00Z")], **kw)[0]
+    assert not MC.decide(H, [ok, _e("", "OK", "2026-12-02T15:00:00Z")], **kw)[0]     # only the latest OK is read
+    assert not MC.decide("b" * 40, [ok], **kw)[0]                               # another head
+    mixed = dict(files=PROOFS + ["formal/check.py"], branch="c/684-proofs")
+    assert not MC.decide(H, [ok], **mixed)[0] and MC.decide(H, [c_ok, ok], **mixed)[0]
+    assert not MC.decide(H, [c_ok, _e()], **mixed)[0]                           # the Lean check there too
+    other = dict(files=PROOFS, branch="a/x")
+    assert not MC.decide(H, [ok], **other)[0] and MC.decide(H, [c_ok, ok], **other)[0]
+    assert MC.decide(H, [c_ok, _e()], files=["formal/check.py"], branch="c/x")[0]       # not a proof: as before
+
+
 def test_the_rules_files_need_c_and_e():
     """C #522 7693150589 2: the files that decide the reviews and the merge need C and E; the rest of tools/ops/ is E."""
     for p in ("tools/ops/merge_check.py", "tools/ops/merge_pr.sh", "tools/ops/post_checked.sh",
