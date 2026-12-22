@@ -198,7 +198,55 @@ def tools() -> int:
     return 1 if bad else 0
 
 
+# ---------------------------------------------------------------- R3-0 の表（E 7956998412 の量）
+R30 = dict(nu=1.0, L=1.0, U=12.5, R=0.25, center=(0.60, 0.55), n=1024)
+
+
+def rk4(x0: np.ndarray, t: float, *, nu: float, L: float, U: float, steps: int) -> np.ndarray:
+    """points の別の積分（固定刻みの古典的 RK4、時間 τ で）。照合用。"""
+    k = 2.0 * np.pi / L
+    h = tg_tau(t, nu, k) / steps
+
+    def f(z):
+        a, b = k * z[:, 0], k * z[:, 1]
+        return U * np.stack([np.sin(a) * np.cos(b), -np.cos(a) * np.sin(b)], axis=1)
+
+    z = np.array(x0, float)
+    for _ in range(steps):
+        k1 = f(z)
+        k2 = f(z + 0.5 * h * k1)
+        k3 = f(z + 0.5 * h * k2)
+        k4 = f(z + h * k3)
+        z = z + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+    return z
+
+
+def r30_table(path: str) -> None:
+    q = R30
+    k = 2 * np.pi / q["L"]
+    T = 1.0 / (2 * q["nu"] * k * k)
+    th = 2 * np.pi * np.arange(q["n"]) / q["n"]
+    x0 = circle(q["center"], q["R"], th)
+    kw = dict(nu=q["nu"], L=q["L"], U=q["U"])
+    lines = ["# R3-0 の界面の参照点（B 7956956774・E 7956998412）。u = U(sin kx cos ky, -cos kx sin ky) exp(-2 nu k^2 t)",
+             f"# nu={q['nu']} L={q['L']} k=2pi/L U={q['U']} R={q['R']} center={q['center']} T=1/(2 nu k^2)={T:.17g}",
+             f"# n={q['n']} theta_i=2 pi i/n（初めの真の円の上の角）。列：t_over_T,i,x,y（物理の位置、周期の折り返しなし）"]
+    for frac in (0.0, 0.5, 1.0):
+        X = points(x0, frac * T, **kw)
+        Y = rk4(x0, frac * T, steps=4000, **kw)
+        Z = rk4(x0, frac * T, steps=8000, **kw)
+        move = np.max(np.linalg.norm(X - x0, axis=1))
+        print(f"t/T={frac}: 点の移動の最大 {move:.6f}・DOP853 と RK4(8000) の差 {np.max(np.abs(X - Z)):.1e}・"
+              f"RK4 の刻み半分の差 {np.max(np.abs(Y - Z)):.1e}・面積の相対の変化 {area(X) / (np.pi * q['R'] ** 2) - 1:.1e}")
+        lines += [f"{frac},{i},{x:.15f},{y:.15f}" for i, (x, y) in enumerate(X)]
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--tools"]:
         sys.exit(tools())
+    if len(sys.argv) == 3 and sys.argv[1] == "--r30":
+        r30_table(sys.argv[2])
+        sys.exit(0)
     print(__doc__)
