@@ -112,3 +112,7 @@ python3 -I formal/check.py selftest                           # 確かめの道�
 | (9)〜(11) | `set_balance`・`residual_le_dist`・`uniform_preserved` | 恒等式。セルの指示関数が空間に無い時は (10) のずれが残る |
 | (12)〜(14) | `Network.solvable_iff`・`cut_necessary`・`cut_lower_bound` | スカラーの十分性（最大流）は形式化していない |
 | (15) | `Network.vector_counterexample`・`vector_lower_bound` | ユークリッドのノルムでは切り口の条件は十分でない（最小の上限 `2/√3`） |
+
+注（B 7959696188）：
+- (15) の `2/√3` の**達成**（最大ノルムがちょうど `2/√3` の `F`）は式の上（#482 7959151902 の 4 節）で、定理ではない。定理は下界 `vector_lower_bound` と、`DF = r` の解が在る事・`‖F_e‖ ≤ 1` の解が無い事。
+- (8) の反例 `energy_grows_if_maps_differ` は力の写像が 0（`k₁ = 0`）の例で、力が在る形の例ではない。
