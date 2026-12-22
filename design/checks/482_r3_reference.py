@@ -243,9 +243,45 @@ def r30_table(path: str) -> None:
         f.write("\n".join(lines) + "\n")
 
 
+# ---------------------------------------------------------------- R3-r の参照（D 7957649195・B 7957669186）
+R3R = dict(L=1.0, R=0.25, rho=(1.0, 1000.0), mu=(1.0, 100.0), q2_over_R2=0.5, tau=0.069)
+
+
+def r3r_setup(p: int = 96):
+    """T = tau R²/ν_内、W = 1/T（T までの回転が 1 rad）、w0 = W·plateau(R, q²)。戻り：(Radial, T, W)。"""
+    q = R3R
+    T = q["tau"] * q["R"] ** 2 / (q["mu"][0] / q["rho"][0])
+    W = 1.0 / T
+    base = plateau(q["R"], q["q2_over_R2"] * q["R"] ** 2)
+    return Radial(q["R"], 2 * q["R"], q["rho"], q["mu"], lambda r: W * base(r), p=p), T, W
+
+
+def r3r_table(path: str) -> None:
+    q = R3R
+    s, T, W = r3r_setup(96)
+    s2, _, _ = r3r_setup(120)
+    r = np.linspace(0.0, q["L"] / 2, 501)
+    lines = ["# R3-r の参照。u_theta = r w(r,t)、u_r = 0、界面は r = R の円のまま。表面張力の跳び sigma/R は圧力の定数。",
+             f"# L={q['L']} R={q['R']} rho(内,外)={q['rho']} mu={q['mu']} q2={q['q2_over_R2']} R^2 T={T:.17g} W=1/T={W:.17g}",
+             "# 列：t_over_T,r,w,p（p は対流の分。r=2R で 0。表面張力の定数は含まない）"]
+    for frac in (0.0, 0.25, 0.5, 1.0):
+        t = frac * T
+        w = s.w(r, t)
+        pr = s.pressure(r, t)
+        d = np.max(np.abs(w - s2.w(r, t))) / W
+        print(f"t/T={frac}: 次数 96/120 の差 {d:.1e}・端 r=L/2 の |w|/W {abs(w[-1]) / W:.1e}・w(R)/W {s.w(np.array([q['R']]), t)[0] / W:.6f}・"
+              f"w(0)/W {w[0] / W:.1e}・エネルギー {s.energy(t):.12e}")
+        lines += [f"{frac},{a:.6f},{b:.15e},{c:.15e}" for a, b, c in zip(r, w, pr)]
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--tools"]:
         sys.exit(tools())
+    if len(sys.argv) == 3 and sys.argv[1] == "--r3r":
+        r3r_table(sys.argv[2])
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == "--r30":
         r30_table(sys.argv[2])
         sys.exit(0)
