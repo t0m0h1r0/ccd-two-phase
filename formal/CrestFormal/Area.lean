@@ -1,5 +1,7 @@
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Analysis.Normed.Group.Basic
 
@@ -16,8 +18,8 @@ theorem det_two (W : Matrix (Fin 2) (Fin 2) ℝ) (a : ℝ) (htr : W.trace = 0)
   have h : (1 + a • W).det = (1 - a • W).det := by
     have t : W 1 1 = -W 0 0 := by
       rw [trace_fin_two] at htr; linarith
-    simp only [det_fin_two, add_apply, sub_apply, smul_apply, one_apply_eq, smul_eq_mul]
-    rw [one_apply_ne (by decide : (0 : Fin 2) ≠ 1), one_apply_ne (by decide : (1 : Fin 2) ≠ 0), t]
+    simp only [det_fin_two, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul]
+    rw [Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1), Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0), t]
     ring
   rw [det_mul, det_nonsing_inv, h, Ring.inverse_eq_inv', inv_mul_cancel₀ hreg]
 
@@ -27,8 +29,8 @@ theorem det_three_diff (W : Matrix (Fin 3) (Fin 3) ℝ) (a : ℝ) (htr : W.trace
   have t : W 2 2 = -W 0 0 - W 1 1 := by
     rw [trace_fin_three] at htr; linarith
   have o : ∀ i j : Fin 3, (1 : Matrix (Fin 3) (Fin 3) ℝ) i j = if i = j then 1 else 0 := fun i j =>
-    one_apply
-  simp only [det_fin_three, add_apply, sub_apply, smul_apply, smul_eq_mul, o]
+    Matrix.one_apply
+  simp only [det_fin_three, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, o]
   simp only [Fin.reduceEq, if_true, if_false, t]
   ring
 
@@ -55,18 +57,18 @@ theorem det_three_counterexample :
     ∃ W : Matrix (Fin 3) (Fin 3) ℝ, W.trace = 0 ∧ (1 - (1 / 4 : ℝ) • W).det ≠ 0 ∧
       ((1 - (1 / 4 : ℝ) • W)⁻¹ * (1 + (1 / 4 : ℝ) • W)).det ≠ 1 := by
   refine ⟨diagonal ![1, 1, -2], ?_, ?_, ?_⟩
-  · simp [trace_fin_three]
+  · rw [trace_diagonal, Fin.sum_univ_three]
     norm_num
   · have e : (1 - (1 / 4 : ℝ) • diagonal ![1, 1, -2] : Matrix (Fin 3) (Fin 3) ℝ)
         = diagonal ![3 / 4, 3 / 4, 3 / 2] := by
-      ext i j; fin_cases i <;> fin_cases j <;> norm_num [diagonal, one_apply]
+      ext i j; fin_cases i <;> fin_cases j <;> norm_num [diagonal, Matrix.one_apply]
     rw [e, det_diagonal, Fin.prod_univ_three]; norm_num
   · have hreg : (1 - (1 / 4 : ℝ) • diagonal ![1, 1, -2] : Matrix (Fin 3) (Fin 3) ℝ).det ≠ 0 := by
       have e : (1 - (1 / 4 : ℝ) • diagonal ![1, 1, -2] : Matrix (Fin 3) (Fin 3) ℝ)
           = diagonal ![3 / 4, 3 / 4, 3 / 2] := by
-        ext i j; fin_cases i <;> fin_cases j <;> norm_num [diagonal, one_apply]
+        ext i j; fin_cases i <;> fin_cases j <;> norm_num [diagonal, Matrix.one_apply]
       rw [e, det_diagonal, Fin.prod_univ_three]; norm_num
-    rw [Ne, det_three_iff _ _ (by norm_num) (by simp [trace_fin_three]; norm_num) hreg,
+    rw [Ne, det_three_iff _ _ (by norm_num) (by rw [trace_diagonal, Fin.sum_univ_three]; norm_num) hreg,
       det_diagonal, Fin.prod_univ_three]
     norm_num
 
@@ -111,13 +113,10 @@ theorem midpoint_map {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Com
     intro a b
     have h1 : a - b = (Φ a - Φ b)
         - τ • (u ((1 / 2 : ℝ) • (a + Φ a)) - u ((1 / 2 : ℝ) • (b + Φ b))) := by
-      conv_rhs => rw [eq a, eq b]
-      rw [← eq a, ← eq b, smul_sub]
-      have ea := eq a; have eb := eq b
-      have : Φ a - Φ b = (a - b) + (τ • u ((1 / 2 : ℝ) • (a + Φ a)) - τ • u ((1 / 2 : ℝ) • (b + Φ b))) := by
-        conv_lhs => rw [ea, eb]
-        rw [← ea, ← eb]; abel
-      rw [this]; abel
+      have gen : ∀ a b A B P Q : E, A = a + P → B = b + Q → a - b = (A - B) - (P - Q) := by
+        intro a b A B P Q h₁ h₂; rw [h₁, h₂]; abel
+      rw [smul_sub]
+      exact gen _ _ _ _ _ _ (eq a) (eq b)
     have h2 := hu ((1 / 2 : ℝ) • (a + Φ a)) ((1 / 2 : ℝ) • (b + Φ b))
     rw [half] at h2
     have h3 : ‖(a + Φ a) - (b + Φ b)‖ ≤ ‖a - b‖ + ‖Φ a - Φ b‖ := by
@@ -147,11 +146,7 @@ theorem midpoint_map {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Com
     set x := ContractingWith.fixedPoint _ (bw y) with hx
     have h : y + (-τ) • u ((1 / 2 : ℝ) • (y + x)) = x := (bw y).fixedPoint_isFixedPt
     rw [add_comm x y]
-    conv_lhs => rw [show y = x + τ • u ((1 / 2 : ℝ) • (y + x)) by
-      conv_rhs => arg 1; rw [← h]
-      rw [neg_smul]; abel]
-    rw [← show y = x + τ • u ((1 / 2 : ℝ) • (y + x)) by
-      conv_rhs => arg 1; rw [← h]
-      rw [neg_smul]; abel]
+    generalize u ((1 / 2 : ℝ) • (y + x)) = U at h ⊢
+    rw [← h, neg_smul]; abel
 
 end CrestFormal.Area
