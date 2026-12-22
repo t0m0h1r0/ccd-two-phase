@@ -35,3 +35,86 @@ python3 -I formal/check.py selftest                           # 確かめの道�
 GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml` は無効の写しで、`.github/workflows/formal.yml` に置いた時から動く（置くのは利用者）。それまでは、入口を手元で流した結果で代える。
 
 知られている限り：Lean 自身の健全性の報告（leanprover/lean4 の 17202・17305）は、この版では直っていない。どちらも環境の操作か標準でない土台が要る物で、(1) と (4) で防ぐ。
+
+## 定理の表（研究 #684。原文は研究 #145 7953343889 の 3）
+名前は `CrestFormal.Chain.*`（定理 1〜6）と `CrestFormal.Uniform.*`（定理 7）。記号：`M = SᵀS`、`E = aᵀMa/2`、`w` は `(S₊+S₋)w = S₊a₊+S₋a₋` の解。
+
+| 定理 | Lean の名 | 仮定 | 原文との差 |
+| --- | --- | --- | --- |
+| 1 | `quad_skew` | `Kᵀ = −K` | なし |
+| 2 (a) | `chain_rule` | 因子 `S±`（長方形でよい）と `w` の関係 | 因子に対称・正方・正則は**要らない** |
+| 2 (b) | `exists_psd_sqrt` | `M` が対称半正定値 | Mathlib の平方根 `CFC.sqrt` |
+| 2 (c) | `exists_mid_velocity`、反例 `no_mid_velocity_general_factors` | `S±` が対称半正定値 | 一般の因子では成らない事を足した |
+| 3 | `energy_balance`（固定の作用素）、`energy_balance_solution`（実の解） | 2 (a) と `ΔP + A w = 0` | 解の存在は仮定 `IsSolution` に置き、証明していない |
+| 4 | `energy_conserved(_solution)`、`energy_nonincreasing(_solution)` | 3 と `A+Aᵀ+ΔM = 0`／`≽ 0` | 同上 |
+| 4 の反例 | `no_solution_emptying_cell` | 2 セル・片方が空になる | 条件を満たす作用素でも解が無い（原文に無い足し） |
+| 5 | `energy_conserved_subspace`、`symm_quad_zero_iff`、`single_vector_not_enough` | `w = Zq`、射影した式 | 必要性は**2 次形式**についてで、解が全ての `q` を取る事は言わない |
+| 6 | `pressure_work`、`energy_balance_multiplier`、反例 `constraint_not_inherited` | `B w = 0` | 前後の状態が `B a = 0` でも `B w = 0` は出ない事を足した |
+| 7 必要 | `conserving_necessary`、`conserving_necessary_multi` | `A c = −ΔMc`、`A+Aᵀ+ΔM = 0` | `Aᵀc = 0` と `cᵀΔMc = 0` |
+| 7 必要十分 | `conserving_compatible_iff` | `ΔM` 対称 | **両立 ⇔ `cᵀΔMc = 0`** |
+| 7 非増加 | `nonincreasing_compatible_iff` | `ΔM` 対称 | **両立 ⇔ `cᵀΔMc ≤ 0`** |
+| 7 多数 | `conserving_sufficient_multi` | `CᵀC` 正則 | 数本の一様流 |
+
+## CREST の表
+**今の CREST の歩は、等式の形 `ΔP + Aw = 0` でなく射影の形。** この定理は、等式の形の採用を勧める物ではない（研究 #482 7947283224：等式の形は進めない）。
+
+| 仮定 | 今の CREST で成るか | 根拠の場所 |
+| --- | --- | --- |
+| 質量の行列が対称半正定値で `M = SᵀS`（定理 2） | 成る（速度の基底の質量の内積の Gram 行列） | 導出（Gram の定義） |
+| 前後で行の数が同じ因子と、`(S₊+S₋)w = S₊a₊+S₋a₋` を満たす中間の `w`（定理 2〜5） | 未確認 | 根拠なし（今の歩は `w` を作らない） |
+| 歩が `ΔP + Aw = 0`（定理 3〜5） | 成らない（射影の形） | 研究 #482 7947283224 |
+| `A + Aᵀ + ΔM = 0` か `≽ 0` を満たす輸送の作用素 `A`（定理 1・4・5） | 未確認（`A` を作っていない） | 根拠なし |
+| 連立の解の存在（定理 3・4 の `IsSolution`） | 空になるセルでは、成らない場合が在る | 研究 #482 7947250981、`no_solution_emptying_cell` |
+| 中間の `w` が拘束 `Bw = 0` を満たす（定理 6） | 未確認（前後の状態の `B a = 0` からは出ない） | `constraint_not_inherited` |
+| 一様流が `Ac = −ΔMc` で、`cᵀΔMc = 0`（定理 7） | 未確認（離散の全質量が厳密に保たれるかに依る） | 根拠なし |
+
+## 波 1（研究 #685）
+分けて書く：証明した事（数学）／CREST で仮定が成るか／実装と一致するか（どれも照らしていない）。
+
+| # | Lean の名 | 証明した事 | 原文より狭い所 | CREST で仮定が成るか | どの仮定を外すと落ちるか |
+| --- | --- | --- | --- | --- | --- |
+| A1 | `Projection.energy_nonincreasing`・`best_approximation`・`fixes` | 内積の空間の直交射影 | 内積が `ρ` の重みの L² である事は読み | 拘束つきの射影なら成る（実装との照らしは無い） | 直交でない射影：`B8` |
+| A2 | `Projection.balance_determined_iff` | 収支が `(u⁺, 乗数の働き)` だけで決まる ⇔ `w ∈ V` | 乗数は `V` の上の汎関数として書く | 今の空間はセルの指示関数を含まない | `w ∉ V`（定理の「⇒」） |
+| A3 | `Projection.midpoint_energy` | (ii-M) の 1 段の不等式 | 中点の式の解の存在は仮定 | 未確認 | 一体の TR-BDF2：`B9` |
+| A7 | `Finite.rank_le_of_left_null` | 左の零の向きが 1 本 ⇒ 階数 ≤ 行の数 − 1 | 「ちょうど 2Nc−1」は言わない | 法線の行の和が 0 は設計の恒等式（照らしていない） | — |
+| A8 | `Finite.weights_reproduce`・`nB_max` | 重み 3 組が 5 次まで再現、部分和の最大 10・55・181 | `d = 1, 2, 3` だけ | 延長の実装の重みとの照らしは無い | — |
+| A9 | `Projection.projection_norm_mono`・`phasewise_lower_bound` | 抽象の 2 段（部分空間の単調・相ごとの下界の合わせ） | 相ごとの定数 `c_α > 0`、直和への分解は証明していない | 未確認 | — |
+| A10 | `Projection.light_phase_lower_bound` | `‖u‖ ≥ ‖g‖/ρ`、`P_W u = g/ρ` | `W` の上の表現 `g` は仮定に置く | `W ≠ 0`・`g ≠ 0` は測りの問い | `g = 0` なら下界は 0 |
+| B8 | `Projection.constrained_energy_increase`、対 `balance_of_mem` | 2 次元の有理数の例で拘束つきの最良の近似が `‖v‖² = 5 > 1` | 例 1 つ | (A) の型の空間の話 | `w ∈ V` なら起きない |
+| B9 | `TrBdf2.energy_growth_with_moving_constraint` | 2 次元・`A = [[101,10],[10,1]]`・`τ = 2+√2` で `‖y₁‖ > ‖y₀‖` | 部分空間は段ごとに別の直線。滑らかに近い空間では言わない | 今の歩は TR-BDF2 の一体型を使うかに依る〔未確認〕 | 止まった部分空間では縮小（形式化していない） |
+| B10 | `Finite.no_energy_preserving_map` | `rank M₁ < rank M₀` ⇒ エネルギーを保つ線形の写しは無い | `M₁` の半正定値は使わない | 空になるセルで成る | 階数が減らない時は何も言わない |
+| B11 | `Finite.rowColumnEquiv` | 周期 `n×n` で、法線が連続なセルの定数 ≃ 行 `n` ＋列 `n` | 拘束は定数の部分だけ（`S` は連続と仮定） | `S` が相の中で連続な事に依る | 法線の連続を弱くすれば、この結論は出ない |
+
+## 波 3（研究 #685、棄却の根拠）と波 1 の足し
+| # | Lean の名 | 証明した事 | 仮定に残した物・限り | 今の CREST が外す仮定 |
+| --- | --- | --- | --- | --- |
+| B5 | `Leak.*` | 漏れの下界（セルの質量 `M` に対する）、対角の尺度の後の条件数の下界 | 後者は重い相で消える結び `c` を仮定 | 対角のセルの質量（状態は係数、エネルギーは Gram） |
+| B2 | `Reading.*` | 端のモーメント `∓1/24` を行の式から導く、有限の台の形の定理 B | CCD の指数の裾に当てる上界 `η` は示していない | 読み `W̃` を持つ MAC の積分の形 |
+| B1 | `Trapezoid.*` | `(ρ_A−ρ_B)(1/8−c) = 0`（塊の幅は任意） | 流束がまとまる事 (p1)・`c = 1/24`・(p2) | 内部の計量が単位 (p1)・発散の形 (p4) |
+| A9 | `Phasewise.theorem_B` | 相の直和と「圧力はその相だけを見る」から全ての密度の下界 | 相ごとの定数の下界は仮定 | — |
+| A10 | `Phasewise.norm_projection_ker_eq_dist` | `‖P_{ker B} c‖ = min_μ ‖c − Bᵀμ‖` | — | — |
+
+## 波 2（研究 #685、CCD と空間 S）と B2 の足し
+`h = 1`、周期。節点の jet の向きは左の節点から `g = (9,72,0,−72,−9)/180`。
+| # | Lean の名 | 証明した事 | 限り |
+| --- | --- | --- | --- |
+| (1) | `CcdSpace.*` | `S` の jet は CCD の 2 行を満たす。逆：2 行を満たす jet は全て `S` の jet（係数は一意、`(g,q)` も一意） | `S` は基底の節点の jet の並びで定義。区分 5 次 Hermite との同一視は片の接続（`pieces_join`）まで |
+| (2) | `CcdFacts.pieces_join`・`partition_of_unity`・`linear_reproduction`・`tau_compact`・`tau_sum`・`stream_divergence` | `C²`・台 6・和 1・1 次の再現・`τ` の台 5 と和 1・発散 0（点ごと） | 面の跳び・界面の文ではない |
+| (3) | `CcdFacts.exact_to_degree_six` ほか | 6 次まで厳密、7 次・8 次で外れ、この形で係数は一意 | 厳密さは収束の次数でない |
+| (4) | `CcdFacts.symbol_*`・`negative_dissipation_across_jump`・`dissipation_eq_quadratic` | 記号の式と `q ≥ 5`、4 点・比 100 で散逸が負 | μ が一定の時の非負は形式化していない |
+| B2 | `Ends.theorem_A`・`theorem_B` | 端の欠けから定理 A・B を 1 本で | 局所性は有限の台（CCD の指数の裾には当てていない） |
+
+## A11〜A14（研究 #685、B 7959111337）
+| 番号 | Lean の名 | 仮定に残した物・限り |
+| --- | --- | --- |
+| (1)(3) | `Spurious.two_phase_bound`・`light_lower_bound`・`light_unbounded`・`coupled_unbounded` | 荷重の上界 `D_L・D_H` は仮定。ρ に依る荷重では D に ρ が入る |
+| (2) | `Spurious.spurious_zero_iff` | 有限次元。点ごとの連続は特別な場合 |
+| (4) | `Spurious.midpoint_bounds`・`midpoint_value`・`midpoint_stage_value` | 固定の空間・一定の力・解の列の存在は仮定 |
+| (5)〜(8) | `surface_work`・`area_exact`・`total_energy`・`energy_grows_if_maps_differ`・`energy_same_maps` | 長さの離散の勾配と、**重力の厳密な交換**は仮定（今の歩では未解決） |
+| (9)〜(11) | `set_balance`・`residual_le_dist`・`uniform_preserved` | 恒等式。セルの指示関数が空間に無い時は (10) のずれが残る |
+| (12)〜(14) | `Network.solvable_iff`・`cut_necessary`・`cut_lower_bound` | スカラーの十分性（最大流）は形式化していない |
+| (15) | `Network.vector_counterexample`・`vector_lower_bound` | ユークリッドのノルムでは切り口の条件は十分でない（最小の上限 `2/√3`） |
+
+注（B 7959696188）：
+- (15) の `2/√3` の**達成**（最大ノルムがちょうど `2/√3` の `F`）は式の上（#482 7959151902 の 4 節）で、定理ではない。定理は下界 `vector_lower_bound` と、`DF = r` の解が在る事・`‖F_e‖ ≤ 1` の解が無い事。
+- (8) の反例 `energy_grows_if_maps_differ` は力の写像が 0（`k₁ = 0`）の例で、力が在る形の例ではない。
