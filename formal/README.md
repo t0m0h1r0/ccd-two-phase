@@ -26,7 +26,7 @@ python3 -I formal/check.py selftest                           # 確かめの道�
 ## 書く時の決まり
 - 証明は `CrestFormal/<名>.lean` に書き、`CrestFormal.lean` で読み込む。`CrestFormal.lean` と、下にファイルを持つ名のファイルは、読み込みだけにする（宣言が在ると落ちる。核の確かめ直しが 1 ファイルずつのため）。
 - 許す公理は `propext`・`Classical.choice`・`Quot.sound` の 3 つだけ。`sorry`・`admit`・自前の公理・`native_decide` は落ちる。
-- 環境を操作する書き方（`run_cmd`・`macro`・`elab`・`import Lean` など）と、行だけの `module` も落ちる。要る時は、入口の側を PR で替える。
+- 環境を操作する書き方（`run_cmd`・`macro`・`elab`・`import Lean` など）と、ファイルの頭の `module` も落ちる（戦術の `module` は使える）。要る時は、入口の側を PR で替える。
 
 ## 「通った」の意味
 入口は、(1) 落とす書き方が無い、(2) きれいな写しで `lake build` が通る、(3) 全ての宣言の公理が 3 つだけ、(4) コンパイルした物を leanchecker が核で確かめ直して通る、の全てが成った時だけ 0 を返す。

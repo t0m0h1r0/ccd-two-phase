@@ -44,8 +44,8 @@ FIXED = ("lean-toolchain", "lakefile.toml", "lake-manifest.json")
 SCAN = re.compile(r"(?<![\w.«])(sorry|admit|native_decide|axiom|unsafe|partial|opaque|initialize|builtin_initialize|run_cmd|run_meta|run_elab|"
                   r"run_tac|elab|elab_rules|macro|macro_rules|syntax|declare_syntax_cat|simproc|dsimproc|eval_expr|prelude|"
                   r"implemented_by|extern|csimp|export|reduceBool|ofReduceBool|trustCompiler)(?![\w'»])|#eval|set_option\s+(?!maxHeartbeats|"
-                  r"maxRecDepth|synthInstance|linter|pp|autoImplicit|relaxedAutoImplicit)|import\s+(?:all\s+)?(?:Lean|Lake|Qq|Aesop|Batteries)\b|^\s*module\s*$")
-#   行だけの `module`：公開しない定理が、公理の一覧から見えなくなる形なので使わない
+                  r"maxRecDepth|synthInstance|linter|pp|autoImplicit|relaxedAutoImplicit)|import\s+(?:all\s+)?(?:Lean|Lake|Qq|Aesop|Batteries)\b")
+MODULE = re.compile(r"\s*module\b")      # ファイルの頭の `module`：公開しない定理が、公理の一覧から見えなくなる形なので使わない（戦術の module は通す）
 BUSY, TIMEOUT, MEMORY = 75, 124, 125
 
 
@@ -271,7 +271,10 @@ def sources(formal: Path) -> list[Path]:
 def scan(formal: Path) -> list[str]:
     bad = []
     for p in sources(formal):
-        for no, ln in enumerate(strip(p.read_text(encoding="utf-8")).split("\n"), 1):
+        text = strip(p.read_text(encoding="utf-8"))
+        if MODULE.match(text):
+            bad.append(f"{p.relative_to(formal)}：落とす書き方：ファイルの頭の module")
+        for no, ln in enumerate(text.split("\n"), 1):
             for m in SCAN.finditer(ln):
                 bad.append(f"{p.relative_to(formal)}:{no}：落とす書き方：{m.group(0).strip()}")
     return bad
@@ -384,6 +387,7 @@ CASES = (                                                     # (名, 本文, �
     ("sorry", GOOD + "theorem s (a : ℕ) : a + 1 = a := by sorry\n", False, "落とす書き方：sorry"),
     ("自前の公理", GOOD + "axiom cheat : (1 : ℕ) = 2\ntheorem t : (1 : ℕ) = 2 := cheat\n", False, "落とす書き方：axiom"),
     ("native_decide", "theorem n : 2 ^ 10 = 1024 := by native_decide\n", False, "落とす書き方：native_decide"),
+    ("戦術の module は落とさない", "theorem m (x y : ℤ) : x + y = y + x := by\n  module\n", True, "通った"),
     ("注と文字列の中の語は落とさない", "/-- sorry /- axiom -/ は注 -/\n" + GOOD + "def msg : String := \"admit \\\" sorry\" -- sorry\n", True, "通った"),
 )
 SKIP = """import Lean
@@ -407,7 +411,7 @@ def selftest(formal: Path, rn: Runner) -> int:
     keep = SCAN
     jobs = [(n, b, ok, w, False, False, "") for n, b, ok, w in CASES] + [(n, b, False, w, True, False, "") for n, b, w in HIDDEN]
     jobs.append(("核を飛ばす書き方", SKIP, False, "落とす書き方：run_cmd", False, False, ""))
-    jobs.append(("公開しない定理を隠す形（module）", "module\n" + GOOD, False, "落とす書き方：module", False, False, ""))
+    jobs.append(("公開しない定理を隠す形（module）", "module\n" + GOOD, False, "ファイルの頭の module", False, False, ""))
     jobs.append(("読み込まれていないファイル", GOOD, False, "読み込まれていない", False, True, ""))
     jobs.append(("上のファイルの宣言（核の確かめ直しが漏れる形）", GOOD, False, "読み込みだけにする", False, False, "theorem top : True := trivial\n"))
     for name, body, ok, want, noscan, orphan, root in jobs:
@@ -417,7 +421,8 @@ def selftest(formal: Path, rn: Runner) -> int:
                 shutil.copyfile(formal / n, f / n)
             (f / LIB).mkdir()
             (f / f"{LIB}.lean").write_text(f"import {LIB}.T\n\n{root}", encoding="utf-8")
-            (f / LIB / "T.lean").write_text("import Mathlib.Data.Nat.Notation\n\n" + body, encoding="utf-8")
+            top, rest = ("module\n\n", body[len("module\n"):]) if body.startswith("module\n") else ("", body)
+            (f / LIB / "T.lean").write_text(f"/- 注 -/\n{top}import Mathlib.Data.Nat.Notation\nimport Mathlib.Tactic.Module\n\n{rest}", encoding="utf-8")
             if orphan:
                 (f / LIB / "U.lean").write_text("theorem u : True := trivial\n", encoding="utf-8")
             if rn.deps is None:
