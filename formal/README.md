@@ -91,3 +91,13 @@ python3 -I formal/check.py selftest                           # 確かめの道�
 | B1 | `Trapezoid.*` | `(ρ_A−ρ_B)(1/8−c) = 0`（塊の幅は任意） | 流束がまとまる事 (p1)・`c = 1/24`・(p2) | 内部の計量が単位 (p1)・発散の形 (p4) |
 | A9 | `Phasewise.theorem_B` | 相の直和と「圧力はその相だけを見る」から全ての密度の下界 | 相ごとの定数の下界は仮定 | — |
 | A10 | `Phasewise.norm_projection_ker_eq_dist` | `‖P_{ker B} c‖ = min_μ ‖c − Bᵀμ‖` | — | — |
+
+## 波 2（研究 #685、CCD と空間 S）と B2 の足し
+`h = 1`、周期。節点の jet の向きは左の節点から `g = (9,72,0,−72,−9)/180`。
+| # | Lean の名 | 証明した事 | 限り |
+| --- | --- | --- | --- |
+| (1) | `CcdSpace.*` | `S` の jet は CCD の 2 行を満たす。逆：2 行を満たす jet は全て `S` の jet（係数は一意、`(g,q)` も一意） | `S` は基底の節点の jet の並びで定義。区分 5 次 Hermite との同一視は片の接続（`pieces_join`）まで |
+| (2) | `CcdFacts.pieces_join`・`partition_of_unity`・`linear_reproduction`・`tau_compact`・`tau_sum`・`stream_divergence` | `C²`・台 6・和 1・1 次の再現・`τ` の台 5 と和 1・発散 0（点ごと） | 面の跳び・界面の文ではない |
+| (3) | `CcdFacts.exact_to_degree_six` ほか | 6 次まで厳密、7 次・8 次で外れ、この形で係数は一意 | 厳密さは収束の次数でない |
+| (4) | `CcdFacts.symbol_*`・`negative_dissipation_across_jump`・`dissipation_eq_quadratic` | 記号の式と `q ≥ 5`、4 点・比 100 で散逸が負 | μ が一定の時の非負は形式化していない |
+| B2 | `Ends.theorem_A`・`theorem_B` | 端の欠けから定理 A・B を 1 本で | 局所性は有限の台（CCD の指数の裾には当てていない） |
