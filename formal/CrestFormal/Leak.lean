@@ -47,4 +47,33 @@ theorem scaled_gram_can_be_identity (R : ℝ) (hR : 0 ≤ R) :
       funext i; exact diagonal_apply_eq _ _
     rw [this]
 
+/-- 対角の尺度の後の条件数の下界：`G` を対角 `D` で挟む 2 つの定数 `lo・hi`（`lo·xᵀDx ≤ xᵀGx ≤ hi·xᵀDx`）は、
+重い相で消える結び `c`（`cᵀGc = ρ_L Q`）が在り、`G_jj = ρ_L a_j + ρ_H b_j` なら、
+`hi / lo ≥ (ρ_H/ρ_L) · (Σ c_j² b_j) / Q`。 -/
+theorem jacobi_condition_lower_bound (G : Matrix n n ℝ) (a b c : n → ℝ) (ρL ρH Q lo hi : ℝ) (j : n)
+    (hρL : 0 < ρL) (hρH : 0 < ρH) (hQ : 0 < Q) (ha : ∀ i, 0 ≤ a i)
+    (hdiag : ∀ i, G i i = ρL * a i + ρH * b i) (hj : 0 < G j j) (hlo : 0 < lo)
+    (hc : c ⬝ᵥ G *ᵥ c = ρL * Q)
+    (hlow : ∀ x : n → ℝ, lo * (x ⬝ᵥ diagonal (fun i => G i i) *ᵥ x) ≤ x ⬝ᵥ G *ᵥ x)
+    (hup : ∀ x : n → ℝ, x ⬝ᵥ G *ᵥ x ≤ hi * (x ⬝ᵥ diagonal (fun i => G i i) *ᵥ x)) :
+    ρH / ρL * (∑ i, c i ^ 2 * b i) / Q ≤ hi / lo := by
+  have h1 : 1 ≤ hi := by
+    have h := hup (Pi.single j 1)
+    simp only [mulVec_single_one, single_one_dotProduct, col_apply, diagonal_apply_eq] at h
+    exact le_of_mul_le_mul_right (by simpa using h) hj
+  have hsum : ρH * (∑ i, c i ^ 2 * b i) ≤ c ⬝ᵥ diagonal (fun i => G i i) *ᵥ c := by
+    rw [Finset.mul_sum]
+    simp only [dotProduct, mulVec_diagonal]
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [hdiag i]
+    nlinarith [mul_nonneg (mul_nonneg hρL.le (ha i)) (sq_nonneg (c i))]
+  have h2 : lo * (ρH * (∑ i, c i ^ 2 * b i)) ≤ ρL * Q :=
+    le_trans (mul_le_mul_of_nonneg_left hsum hlo.le) (hc ▸ hlow c)
+  have h3 : ρH / ρL * (∑ i, c i ^ 2 * b i) / Q ≤ 1 / lo := by
+    have e : ρH / ρL * (∑ i, c i ^ 2 * b i) / Q = (ρH * ∑ i, c i ^ 2 * b i) / (ρL * Q) := by
+      field_simp
+    rw [e, div_le_div_iff₀ (mul_pos hρL hQ) hlo, one_mul, mul_comm]
+    exact h2
+  exact le_trans h3 (div_le_div_of_nonneg_right h1 hlo.le)
+
 end CrestFormal.Leak

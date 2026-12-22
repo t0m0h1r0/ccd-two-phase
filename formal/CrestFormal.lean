@@ -5,3 +5,5 @@ import CrestFormal.Projection
 import CrestFormal.Finite
 import CrestFormal.TrBdf2
 import CrestFormal.Leak
+import CrestFormal.Reading
+import CrestFormal.Trapezoid
