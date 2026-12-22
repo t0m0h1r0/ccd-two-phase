@@ -15,3 +15,6 @@ import CrestFormal.Spurious
 import CrestFormal.Network
 import CrestFormal.CcdConv
 import CrestFormal.Area
+import CrestFormal.EnergyForm
+import CrestFormal.DualBound
+import CrestFormal.StepBound
