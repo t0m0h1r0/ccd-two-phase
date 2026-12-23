@@ -29,3 +29,5 @@ import CrestFormal.StepResidual
 import CrestFormal.RightInverse
 import CrestFormal.SchurCorrection
 import CrestFormal.WindowGlue
+import CrestFormal.BlockNeumann
+import CrestFormal.OverlapSchur
