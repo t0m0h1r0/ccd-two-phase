@@ -1,0 +1,44 @@
+tool square m 4 0.6875000000000004 exact 0.6666666666666666
+tool square m 8 0.6718749999999991 exact 0.6666666666666666
+tool square m 16 0.6679687500000009 exact 0.6666666666666666
+control N=8: pieces 64 kmax 4 null 1 C 0.225 traction*h 0.0797 impulse 0.0797 |a| 1.5e-14
+control N=16: pieces 256 kmax 4 null 1 C 0.225 traction*h 0.045 impulse 0.045 |a| 3.0e-14
+control N=32: pieces 1024 kmax 4 null 1 C 0.225 traction*h 0.0248 impulse 0.0248 |a| 8.2e-14
+45 c=.13 N=8: pieces 96 kmax 5 null 1 C 0.245 traction*h 0.119 impulse 0.0913 |a| 2.2e-14
+45 c=.13 N=16: pieces 320 kmax 5 null 1 C 0.235 traction*h 0.0633 impulse 0.0524 |a| 3.9e-14
+45 c=.13 N=32: pieces 1152 kmax 5 null 1 C 0.23 traction*h 0.0333 impulse 0.0291 |a| 9.0e-14
+45 c=.5 N=8: pieces 96 kmax 5 null 1 C 0.246 traction*h 0.0938 impulse 0.0797 |a| 1.8e-14
+45 c=.5 N=16: pieces 320 kmax 5 null 1 C 0.235 traction*h 0.0514 impulse 0.045 |a| 3.0e-14
+45 c=.5 N=32: pieces 1152 kmax 5 null 1 C 0.23 traction*h 0.0277 impulse 0.0248 |a| 8.2e-14
+45 corner c=.001 N=8: pieces 96 kmax 5 null 1 C 0.245 traction*h 0.537 impulse 0.104 |a| 2.1e-14
+45 corner c=.001 N=16: pieces 320 kmax 5 null 1 C 0.235 traction*h 0.269 impulse 0.0596 |a| 3.5e-14
+45 corner c=.001 N=32: pieces 1152 kmax 5 null 1 C 0.23 traction*h 0.135 impulse 0.0332 |a| 8.2e-14
+grid strip eps=0.1 N=8: pieces 80 kmax 4 null 1 C 0.251 traction*h 0.167 impulse 0.0807 |a| 2.1e-14
+grid strip eps=0.1 N=16: pieces 288 kmax 4 null 1 C 0.239 traction*h 0.0864 impulse 0.0452 |a| 3.3e-14
+grid strip eps=0.1 N=32: pieces 1088 kmax 4 null 1 C 0.232 traction*h 0.0445 impulse 0.0248 |a| 8.2e-14
+45 strip eps=0.1 N=8: pieces 96 kmax 5 null 1 C 0.265 traction*h 0.149 impulse 0.0894 |a| 2.3e-14
+45 strip eps=0.1 N=16: pieces 320 kmax 5 null 1 C 0.245 traction*h 0.0774 impulse 0.0517 |a| 3.5e-14
+45 strip eps=0.1 N=32: pieces 1152 kmax 5 null 1 C 0.235 traction*h 0.0401 impulse 0.0289 |a| 8.2e-14
+slope1/2 strip eps=0.1 N=8: pieces 112 kmax 5 null 1 C 0.263 traction*h 0.23 impulse 0.0843 |a| 2.3e-14
+slope1/2 strip eps=0.1 N=16: pieces 352 kmax 5 null 1 C 0.243 traction*h 0.117 impulse 0.0482 |a| 4.1e-14
+slope1/2 strip eps=0.1 N=32: pieces 1216 kmax 5 null 1 C 0.234 traction*h 0.0594 impulse 0.0268 |a| 9.3e-14
+grid strip eps=0.01 N=8: pieces 80 kmax 4 null 1 C 0.251 traction*h 0.482 impulse 0.0807 |a| 1.9e-14
+grid strip eps=0.01 N=16: pieces 288 kmax 4 null 1 C 0.239 traction*h 0.242 impulse 0.0452 |a| 5.3e-14
+grid strip eps=0.01 N=32: pieces 1088 kmax 4 null 1 C 0.232 traction*h 0.122 impulse 0.0248 |a| 1.0e-13
+45 strip eps=0.01 N=8: pieces 96 kmax 5 null 1 C 0.265 traction*h 0.352 impulse 0.0901 |a| 2.5e-14
+45 strip eps=0.01 N=16: pieces 320 kmax 5 null 1 C 0.245 traction*h 0.177 impulse 0.052 |a| 4.6e-14
+45 strip eps=0.01 N=32: pieces 1152 kmax 5 null 1 C 0.235 traction*h 0.0892 impulse 0.0291 |a| 1.2e-13
+slope1/2 strip eps=0.01 N=8: pieces 112 kmax 5 null 1 C 0.263 traction*h 0.695 impulse 0.0845 |a| 3.3e-14
+slope1/2 strip eps=0.01 N=16: pieces 352 kmax 5 null 1 C 0.243 traction*h 0.348 impulse 0.0483 |a| 5.5e-14
+slope1/2 strip eps=0.01 N=32: pieces 1216 kmax 5 null 1 C 0.234 traction*h 0.174 impulse 0.0268 |a| 1.2e-13
+grid strip eps=0.001 N=8: pieces 80 kmax 4 null 1 C 0.251 traction*h 1.51 impulse 0.0807 |a| 3.2e-14
+grid strip eps=0.001 N=16: pieces 288 kmax 4 null 1 C 0.239 traction*h 0.755 impulse 0.0452 |a| 6.3e-14
+grid strip eps=0.001 N=32: pieces 1088 kmax 4 null 1 C 0.232 traction*h 0.377 impulse 0.0248 |a| 1.5e-13
+45 strip eps=0.001 N=8: pieces 96 kmax 5 null 1 C 0.265 traction*h 1.06 impulse 0.0902 |a| 6.8e-14
+45 strip eps=0.001 N=16: pieces 320 kmax 5 null 1 C 0.245 traction*h 0.529 impulse 0.0521 |a| 7.7e-14
+45 strip eps=0.001 N=32: pieces 1152 kmax 5 null 1 C 0.235 traction*h 0.265 impulse 0.0291 |a| 2.0e-13
+slope1/2 strip eps=0.001 N=8: pieces 112 kmax 5 null 1 C 0.263 traction*h 2.18 impulse 0.0845 |a| 9.8e-14
+slope1/2 strip eps=0.001 N=16: pieces 352 kmax 5 null 1 C 0.243 traction*h 1.09 impulse 0.0483 |a| 1.6e-13
+slope1/2 strip eps=0.001 N=32: pieces 1216 kmax 5 null 1 C 0.234 traction*h 0.546 impulse 0.0268 |a| 3.0e-13
+mass refinement (45 strip eps=.01, N=8): [0.2649, 0.2649, 0.2648]
+mass refinement (slope1/2 strip eps=.001, N=8): [0.2627, 0.2627, 0.2626]
