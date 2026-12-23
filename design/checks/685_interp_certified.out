@@ -1,0 +1,22 @@
+  boxes 10/100  running bound p,q 0.0027  nu 0.0002
+  boxes 20/100  running bound p,q 0.0051  nu 0.0007
+  boxes 30/100  running bound p,q 0.0101  nu 0.0059
+  boxes 40/100  running bound p,q 0.0303  nu 0.0059
+  boxes 50/100  running bound p,q 0.0303  nu 0.0120
+  boxes 60/100  running bound p,q 0.0303  nu 0.0265
+  boxes 70/100  running bound p,q 0.0303  nu 0.0288
+  boxes 80/100  running bound p,q 0.0303  nu 0.0320
+  boxes 90/100  running bound p,q 0.0303  nu 0.0320
+  boxes 100/100  running bound p,q 0.0395  nu 0.0410
+r in [2.356, 2.400]  certified: p,q 0.0395  nu 0.0410  group 0.0570  two phases 0.0922
+  boxes 10/100  running bound p,q 0.0031  nu 0.0002
+  boxes 20/100  running bound p,q 0.0063  nu 0.0008
+  boxes 30/100  running bound p,q 0.0131  nu 0.0065
+  boxes 40/100  running bound p,q 0.0373  nu 0.0065
+  boxes 50/100  running bound p,q 0.0373  nu 0.0149
+  boxes 60/100  running bound p,q 0.0373  nu 0.0337
+  boxes 70/100  running bound p,q 0.0373  nu 0.0383
+  boxes 80/100  running bound p,q 0.0414  nu 0.0561
+  boxes 90/100  running bound p,q 0.0779  nu 0.0742
+  boxes 100/100  running bound p,q 0.1073  nu 0.1111
+r in [2.000, 3.000]  certified: p,q 0.1073  nu 0.1111  group 0.1545  two phases 0.2499
