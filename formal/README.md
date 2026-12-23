@@ -191,3 +191,13 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 | (35) | `RightInverse.right_inverse` | `‖1 − B R₀‖ ≤ q < 1` なら右逆 `R` が在り `‖R g‖ ≤ ‖R₀‖/(1−q)·‖g‖` | データの空間は完備。CREST の空間で `q < 1` となる事は含まない |
 | (36) | `RightInverse.correct_bound`・`correct_id` | 右逆で直すと拘束が 0、`B u = 0` の `u` との差は直す前の差＋`C‖B(v−u)‖` | 右逆の大きさ `C` は仮定 |
 | (37) | `RightInverse.mean_jump` | 重み `ρ_α/(ρ_L+ρ_H)` の平均と跳びで、密度の 2 次形式が交差の項なしに分かれる | 同じ場の値（界面の跡）の恒等式。体積で積分した直しの場のエネルギーの恒等式ではない |
+
+## 拘束つきの最小の直し（研究 #685、B 7985099301）
+`C : V → W` は有限次元の内積の空間の間の 1 次の写像。`V` の内積が質量 `M`、`C*` はその随伴。
+| # | Lean の名 | 証明した事 | 限り |
+| --- | --- | --- | --- |
+| (38) | `SchurCorrection.exists_dual`・`pythagoras`・`min_le`・`min_unique`・`norm_sq_dual` | 値 `C v` の直しは `C* y`（`C C* y = C v`）で取れ、最小でただ 1 つ。`‖C* y‖² = ⟪y, r⟫` | 大きさの h への依り方は含まない |
+| (39) | `SchurCorrection.correct_eq_projection` | `v − C* y` は `ker C` への直交射影 | — |
+| (40) | `SchurCorrection.compatible_iff`・`schur_iff` | 値が取れる条件（`C* z = 0` に直交）。2 組の拘束は Schur の式 `A P A* y = r_A − A c₀` が解ける事と同値 | `P` は `ker B` への直交射影 |
+| (41) | `SchurCorrection.amplification` | `C C*` の固有の向きで分けると、最小の直しの 2 乗は `Σ a_i²/μ_i` | 固有値の下界は含まない。CREST の拘束の固有値がどれだけかは証明していない |
+
