@@ -1,0 +1,7 @@
+kernel: [ 2.15407407 -0.70222222  0.13822222 -0.01303704]  tool c*sigma - 1 at theta = .1, .2: -2.80e-11 -7.08e-09
+r=3.0  p, q (value data): 0.0126   (band end k=pi/r alone: 0.0027)
+r=3.0  nu (derivative data): 0.0089   (band end k=pi/r alone: 0.0048)
+r=3.0  group bound sqrt(e_p^2 + e_nu^2) = 0.0155 ; two phases x 1.618 = 0.0250
+r=2.4  p, q (value data): 0.0296   (band end k=pi/r alone: 0.0129)
+r=2.4  nu (derivative data): 0.0292   (band end k=pi/r alone: 0.0184)
+r=2.4  group bound sqrt(e_p^2 + e_nu^2) = 0.0416 ; two phases x 1.618 = 0.0672
