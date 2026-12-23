@@ -1,0 +1,9 @@
+Nc=32 exact    steps=11 tau=0.0909: spread g 1.13e-08 -> 4.25e-01  drift of (ウ) invariant 1.61e-13
+Nc=32 explicit steps=11 tau=0.0909: spread g 1.13e-08 -> 3.46e-01  drift of (ウ) invariant 9.54e-02
+Nc=32 half     steps=11 tau=0.0909: spread g 1.13e-08 -> 4.18e-01  drift of (ウ) invariant 5.48e-03
+Nc=64 exact    steps=21 tau=0.0476: spread g 6.56e-08 -> 1.00e-01  drift of (ウ) invariant 3.68e-13
+Nc=64 explicit steps=21 tau=0.0476: spread g 6.56e-08 -> 7.35e-02  drift of (ウ) invariant 7.37e-02
+Nc=64 half     steps=21 tau=0.0476: spread g 6.56e-08 -> 9.74e-02  drift of (ウ) invariant 2.09e-03
+Nc=128 exact    steps=41 tau=0.0244: spread g 2.32e-08 -> 9.83e-03  drift of (ウ) invariant 1.80e-12
+Nc=128 explicit steps=41 tau=0.0244: spread g 2.32e-08 -> 1.69e-02  drift of (ウ) invariant 2.96e-02
+Nc=128 half     steps=41 tau=0.0244: spread g 2.32e-08 -> 1.01e-02  drift of (ウ) invariant 5.73e-04
