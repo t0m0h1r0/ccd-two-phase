@@ -40,12 +40,12 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 **Lean が確かめたのは部品の代数だけ**。T7（4 次の収束）の全体も、CREST の全体も、Lean では証明していない。「今の CREST が仮定を満たす」事は、どの行も Lean の外。
 | 定理 | Lean に在る部品 | Lean に無い所（紙・数） |
 | --- | --- | --- |
-| T2 近似 | `CcdSpace.*`、`CcdConv.ccd_first_sixth`・`ccd_second_sixth`、`CcdField.ccd_field`、`CcdTensor.tensor_error`（周期・単相） | 切れたセル・結び・拘束の後の次数 |
+| T2 近似 | `CcdSpace.*`、`CcdConv.ccd_first_sixth`・`ccd_second_sixth`、`CcdField.ccd_field`、`CcdTensor.tensor_error`（周期・単相）、`Finite.weights_reproduce`（結びの重みの再現）、`RightInverse.right_inverse`・`correct_bound`（拘束の右逆。一般の命題） | 切れたセル・結びを入れた後・拘束の後の次数 |
 | 拘束つきの近似と数 (N) | `BlockNeumann.solve2`・`exists_unique_solution`、`OverlapSchur.node_schur`、`Rotation.*` | ε の値（`design/checks/685_*` の区間演算）・曲線への移し |
 | T3 段の解 | `StepExist.step_exists`、`StepExist.segGrad_secant` | 面積の条件つきの形 |
 | T4・T5 保存とエネルギー（定理 D） | `StepTheorem.step_theorem`・`seam_growth`、`StepResidual.step_points`、`Area.midpoint_map`、`Steps.midpoint_area` | 相の質量、Θ、(H1)〜(H7) を実装が満たすか、重力 |
-| T7 収束（187） | `ThreeSpaces.identity`（3 節の恒等式） | (R)・1 次の項の吸収・補題 W・曲線の整合・帰納・定数の全部 |
-| 定理 K・M・P、命題 E・W | 無い | 全部〔紙〕 |
+| T7 収束（187） | `ThreeSpaces.identity`（3 節の恒等式の、比べる相手を 1 歩の間**止めた**形） | 動く相手 `w_m` への移し（E 8005935931）、(R)・1 次の項の吸収・補題 W・曲線の整合・帰納・定数の全部 |
+| 定理 K・M・P、命題 E・W | 無い（E の土台の恒等式だけ、T7 の行） | 残りの全部〔紙〕 |
 | M3 セルごとの運動量 | 成立の証明は無い。在るのは条件・障害の側の `Projection.balance_determined_iff`、`SwitchProjection.budget_forces_mem` ほか | **未判定** |
 
 - `ThreeSpaces.two_reflections`・`drift` は反対の側：空間が任意なら 1 次の項は消せない、という 2 次元の例の回転の部分。
