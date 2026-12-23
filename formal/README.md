@@ -157,6 +157,16 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 | (17) | `Steps.midpoint_area` | 2 次元・`tr Du = 0`・`Ω` 可測 ⇒ `det DΦ = 1`・`vol Φ(Ω) = vol Ω` | 2 次元だけ。周期の領域・2 相（相ごとに写像が違う）は含まない |
 | (18)(19) | `Steps.transport_identity`・`transport_sum` | 2 乗の収支の恒等式と足し上げ | 純輸送だけ。(ii-M) の歩ではない |
 | (20) | `Steps.metric_growth` | `‖e_N‖² ≤ Π(1+δ_n)(‖e₀‖² + Σε_n²)` | 純輸送の形。`δ_n` は (4) で取れる |
-| (21) | `CcdField.ccd_field`・`hasDerivAt_H` | 周期の CCD の節点の jet の区分 5 次の場：全ての点で値 `3h⁶B`・1 階 `10h⁵B`・2 階 `30h⁴B`（`B = M₆+hM₇+h²M₈`） | 1 次元・周期・単相。定数は最良でなく、次数が最良とも言わない。`S′ = H1/h`・`S″ = H2/h²` |
+| (21) | `CcdField.ccd_field`・`hasDerivAt_H` | 周期の CCD の節点の jet の区分 5 次の場（端の値は `H` の式のとおり）：全ての点で値 `3h⁶B`・1 階 `10h⁵B`・2 階 `30h⁴B`（`B = M₆+hM₇+h²M₈`） | 1 次元・周期・単相。定数は最良でなく、次数が最良とも言わない。`S′ = H1/h`・`S″ = H2/h²` |
 | (22) | `Steps.rest_force`・`rest_step` | `ḡ = λn` なら表面の力は全ての `k` で 0。段の式の解は `ŷ = 0` だけ | 力を `c₁ = c₀` で評価した解。`c₁ ≠ c₀` の別の解が無いとは言わない。`ḡ`・`n` は離散にした物 |
-| (23) | `Steps.relative_energy`・`length_bound`・`length_energy`・`iso_of_sq`・`light_phase` | 相対エネルギーの不等式の系（歩の不等式 ⇒ 速度の時間に依らない上界） | 歩の不等式・`c_n ∈ 𝒩`・面積の保存・等周の不等式は仮定。`light_phase` は有限の求積の形。閉じた曲線 1 つ・重力なし（23b） |
+| (23) | `Steps.relative_energy`・`length_bound`・`length_energy`・`iso_of_sq`・`light_phase` | 相対エネルギーの不等式の系（歩の不等式 ⇒ 速度の時間に依らない上界） | 歩の不等式・`c_n ∈ 𝒩`・面積の保存・等周の不等式は仮定。`light_phase` は有限の求積の形。閉じた曲線 1 つ・重力なし（23b）。並進は `L` を替えないので、位置のずれは抑えない |
+
+## 流量・収支・段の解の一意・重み・写し（研究 #685 の (24)〜(28)、B 7977227558）
+| 番号 | Lean の名 | 証明した事 | 限り |
+| --- | --- | --- | --- |
+| (24) | `Complex.cycle_exact`・`cycle_unique`・`closed_walk` | 1 つの小片（辺の輪）で `ΣF=0 ⇔ F = ψ_{i+1}−ψ_i`（定数を除き一意）。面の境が閉じた歩みなら `D(Gψ)=0` | 領域の全体の完全系列（一様な流れ 2 本）は含まない |
+| (25) | `Complex.volume_balance` | 体積を保つ可測な全単射で、固定の `K` の「後＋出た分＝前＋入った分」 | 1 つの写像・固定の `K`。2 相では相ごと。切れた求積の離散の収支ではない |
+| (26) | `StepExist.step_exists`・`monotone_solve`・`minty_finite` | 固定の空間の段の解は任意の `τ≥0` で在ってただ 1 つ。`G` は連続で単調、`a` は半正定値（対称は要らない） | 固定の空間・固定の界面。面積の条件は付けない |
+| (26c) | `StepExist.segGrad_secant`・`segGrad_monotone`・`length_gradient_monotone` | `g(a₀,a)=(a₀+a)/(‖a₀‖+‖a‖)` は `g·(a−a₀)=‖a‖−‖a₀‖`、`a₀≠0` で `a` について連続・単調。重み非負の和で (26) の仮定を満たす | 実装の離散の勾配がこの形である事は照合していない |
+| (27) | `StepExist.weight_bound`・`weight_equality`・`weight_optimal` | 重みの上界・等号・最適な重み `ρ_α/(ρ_L+ρ_H)`、½ は `(1+r)²/(4r)` 倍 | 最悪の場合の上界の比べ。実際の誤差の比べではない |
+| (28) | `Remap.exists_contraction_iff`・`exists_contraction_flow_iff`・`subspace_condition` | 縮小で保つ量（と一様な流れ）を保つ写しが在る必要十分条件 | 内積は各空間の計量。同じ時刻の写しの代数だけで、面の力積が局所で小さい事は含まない |
