@@ -73,7 +73,8 @@ nm = lambda A: np.sqrt((A*A).sum(-1))
 def frame(th): c, s = math.cos(th), math.sin(th); return np.array([c, s]), np.array([-s, c])
 def tnorm(o, th, hq, r, hs, d0, d1):                                                                         # upper bound of |t|_* for patch o; also the extent of J relative to the node
     n, t = frame(th); ns = int(math.ceil(r/2/hs)); hs = r/2/ns; z, w = stencil(*o); rnd = RND*_AB[tuple(o)]; zn = z @ n; s = z @ t; aw = np.abs(w); bend = (np.abs(s) + np.abs(zn)*hq)*hq*hq/2; sc = s - (s.max() + s.min())/2; hr = HR/(r - HR)     # u = (s - c)/r' + phase, |r' - r| <= HR
-    rho = np.abs(zn)*hq + hs + bend + np.abs(sc)*hr; rm = rho.max(); ne = int(math.ceil((s.max() - s.min() + 2*rm)/r)) + 1 + 2*PAD; u = (s - s.min() + rm)[None]/r + ((np.arange(ns) + .5)/ns)[:, None] + PAD; rt = math.sqrt(r - HR); R2 = rho**2/2; bend = bend + np.abs(sc)*HR*hr/r
+    cross = (np.abs(zn)*hq + bend)*hr                                                                         # (s' - s)(r/r' - 1): theta x r cross term (C 7996230458)
+    rho = np.abs(zn)*hq + hs + bend + np.abs(sc)*hr + cross; rm = rho.max(); ne = int(math.ceil((s.max() - s.min() + 2*rm)/r)) + 1 + 2*PAD; u = (s - s.min() + rm)[None]/r + ((np.arange(ns) + .5)/ns)[:, None] + PAD; rt = math.sqrt(r - HR); R2 = rho**2/2; bend = bend + np.abs(sc)*HR*hr/r + cross
     Q = gram(ne, 1); T0 = acc([w], u, 1, 0, ne + 7) @ Q; T1 = acc([w, w*zn, w*sc], u, 1, 1, ne + 7) @ Q/r; k1, k2 = sup(ne, 1, 1)/r, sup(ne, 1, 2)/r**2
     P = ((nm(T0[0]) + hs*nm(T1[0]) + hq*nm(T1[1]) + HR/r*nm(T1[2]) + aw @ R2*k2 + aw @ bend*k1)/rt).max() + rnd
     Q = gram(ne, 0); T0 = acc([w, w*zn, w*s], u, 0, 0, ne + 7) @ Q; T1 = acc([w, w*zn, w*zn*zn, w*sc, w*sc*zn], u, 0, 1, ne + 7) @ Q/r; k0, k1, k2 = sup(ne, 0, 0), sup(ne, 0, 1)/r, sup(ne, 0, 2)/r**2; V = 0.
@@ -109,6 +110,7 @@ def box(a):
         for b in np.unique(g[use[:, q]]):
             I = np.flatnonzero(use[:, q] & (g == b)); T, x, y = tnorm(PT[q][2:], th, hq, r, hs, dc[I[0]] - hd, dc[I[-1]] + hd); v[I] = np.maximum(v[I], cu[I]*T); lo, hi = min(lo, x), max(hi, y)
             if LIST is not None: LIST.append((PT[q][2:], float(dc[I[0]] - hd), float(dc[I[-1]] + hd), float(x), float(y), float((cu[I]*T).max())))
+    if LIST is not None: LIST.append(("V", float(hd), v.copy()))
     L = hi - lo; H = int(L) + 7; k = np.arange(-H, H + 1); X = np.stack(np.meshgrid(k, k, indexing="ij"), -1).reshape(-1, 2); dn = X @ n; X = X[np.abs(dn) < 4.5]; dn = X @ n; st = np.abs(X @ t); e = hq*st + hq*hq*np.abs(dn)
     lv = [np.r_[v, 0, 0]]
     while 2**(len(lv) - 1) <= int((hd + e.max())/hd) + 3: w = lv[-1]; j = 2**(len(lv) - 1); lv.append(np.maximum(w, np.r_[w[j:], np.zeros(min(j, len(w)))][:len(w)]))
@@ -136,6 +138,7 @@ def axis(a, X0=14.):
         for q in np.flatnonzero(use.any(0)):
             for b in np.unique(g[use[:, q]]): I = use[:, q] & (g == b); J_ = np.flatnonzero(I); v[I] = np.maximum(v[I], cu[I]*tn(PT[q][2:], max(l[I].min(), 0.), max(h[I].max(), 0.), ("W", k, float(xs[J_[0]] - dx/2), float(xs[J_[-1]] + dx/2)), float(cu[I].max())))
         T[k] = v
+        if LIST is not None: LIST.append(("VX", k, float(xs[0] - dx/2), float(dx), v.copy()))
     L = ext[1] - ext[0]; nb = int(L) + 8; assert H*dx > 2*(nb + 1) + X0; far = {k: max(F_[k], F_[k - 1] if k else 0., T[k][np.abs(xs) >= X0].max()) for k in range(5)}; I = np.flatnonzero(np.abs(xs) <= H*dx - nb - 1); mA = mB = 0.
     ws = int(math.ceil(2.5*tb/dx)) + 1; W = {k: np.max([np.r_[np.zeros(max(j, 0)), w, np.zeros(max(-j, 0))][max(-j, 0):max(-j, 0) + len(w)] for j in range(-ws, ws + 1)], 0) for k, w in T.items()}
     for k in range(5):
@@ -202,20 +205,32 @@ def run(r, tg, h0, np_, hr=0., out=None):
             print("level", lev, "boxes", len(J), "done", len(done), "split", len(nx)//2, "largest sqrt(AB) %.4f m %.4f L %.0f  %.0f s" % (max(x[2] for x in done), max(x[3][0] for x in done), max(x[3][3] for x in done), time.time() - t0), "split at", sorted(set((x[0].__name__, round(x[1][0] if x[0] is box else x[1][1], 5)) for x in nx))[:12] if len(nx) < 40 else "", flush=True); J = nx; lev += 1
     cov = sum((x[1][2] - x[1][1]) if x[0] == "axis" else 2*x[1][1] for x in done)/(math.pi/4); print("r", r, "+-", HR, "target", tg, "covered part of (0, pi/4]: %.10f" % cov, "left", len(J), "PASS" if not J and abs(cov - 1) < 1e-9 else "NOT COVERED")
     if out: json.dump(dict(r=r, HR=HR, target=tg, axis_order="r, ta, tb, hs, dx", box_order="theta, hq, r, hs, hd", boxes=[(x[0],) + tuple(float(y) for y in x[1]) + (float(x[2]),) + tuple(float(y) for y in x[3]) for x in done]), open(out, "w"))
-def listing(src, out):                                                                                       # one text file for an independent checker: one line per box and per (patch, d interval)
-    import json; global LIST, HR; q = json.load(open(src)); HR = q["HR"]; f = open(out, "w")
-    print("# phase: x.n - off <= 0, d = x.n - off > 0 outside; phase of the multiplier: knots of nu at s = sigma + r Z, of p at sigma + r (Z + 1/2), sigma in [0, r): every box covers all sigma\n# r %s +- %s target %s; J = [a, b] relative to the node along the line (covers p and nu)\n# B theta_lo theta_hi sqrtAB m A B L | P ox oy d_lo d_hi J_a J_b m_bound\n# X theta_lo theta_hi hs dx sqrtAB m A B L | PX W k x_lo x_hi ox oy d_lo d_hi J_a J_b m_bound : node at d = k + x sin(theta), x in [x_lo, x_hi] | PX F k 14 inf ... : k + 14 sin(theta) <= d <= k + 1 - 14 sin(theta) (choice fixed), d-interval given" % (q["r"], q["HR"], q["target"]), file=f)
-    h = float.hex
-    for x in q["boxes"]:
-        if x[0] != "box":
-            LIST = []; axis(tuple(x[1:6])); print("X", h(x[2]), h(x[3]), *["%.9g" % y for y in x[4:]], file=f)
-            for l in LIST: print("PX", l[0], l[1], h(l[2]), h(l[3]), l[4], l[5], h(l[6]), h(l[7]), "%.6f %.6f %.9g" % l[8:], file=f)
-            continue
-        LIST = []; box(tuple(x[1:6])); print("B", h(x[1] - x[2]), h(x[1] + x[2]), *["%.9g" % y for y in x[6:]], file=f)
-        for o, a, b, c, d, m in LIST: print("P", o[0], o[1], h(a), h(b), "%.6f %.6f %.9g" % (c, d, m), file=f)
-    LIST = None
+def _up(v): return " ".join("0" if y == 0 else "%.6g" % (y*(1 + 1e-5)) for y in v)                             # printed upwards
+def _lines(x):                                                                                                # all lines of one box (LIST and HR are set in the worker)
+    global LIST; h = float.hex; LIST = []; out = []
+    if x[0] == "box":
+        box(tuple(x[1:6])); out.append(" ".join(["B", h(x[1] - x[2]), h(x[1] + x[2])] + ["%.9g" % y for y in x[6:]]))
+        for l in LIST:
+            if l[0] == "V": out.append("V %s %s" % (h(l[1]), _up(l[2])))
+            else: out.append("P %d %d %s %s %.6f %.6f %.9g" % (*l[0], h(l[1]), h(l[2]), *l[3:]))
+    else:
+        axis(tuple(x[1:6])); out.append(" ".join(["X", h(x[2]), h(x[3])] + ["%.9g" % y for y in x[4:]]))
+        for l in LIST:
+            if l[0] == "VX": out.append("VX %d %s %s %s" % (l[1], h(l[2]), h(l[3]), _up(l[4])))
+            else: out.append("PX %s %d %s %s %d %d %s %s %.6f %.6f %.9g" % (l[0], l[1], h(l[2]), h(l[3]), l[4], l[5], h(l[6]), h(l[7]), *l[8:]))
+    LIST = None; return out
+def _init(hr):
+    global HR; HR = hr
+def listing(src, out, np_=8):                                                                                 # one gzip text file for independent checkers
+    import json, gzip, resource, multiprocessing as mp; q = json.load(open(src)); cap = int(MEM*2**30/np_) + 2**30; resource.setrlimit(resource.RLIMIT_AS, (cap, cap)); n = 0
+    with gzip.open(out, "wt", compresslevel=4) as f, mp.Pool(np_, _init, (q["HR"],)) as p:
+        print("# phase: x.n - off <= 0, d = x.n - off > 0 outside; knots of nu at s = sigma + r Z, of p at sigma + r (Z + 1/2); every box covers all sigma in [0, r)\n# r %s +- %s target %s; J = [a, b] relative to the node along the line (covers p and nu)\n# B theta_lo theta_hi sqrtAB m A B L | V hd v_0 v_1 ... : upper bound of m_i for d in [2 i hd, 2 (i + 1) hd] (0 = inside node or no trace) | P ox oy d_lo d_hi J_a J_b m_bound (largest over the d interval)\n# X theta_lo theta_hi hs dx sqrtAB m A B L | VX k x_lo dx v_0 v_1 ... : node at d = k + x sin(theta), x in [x_lo + i dx, x_lo + (i + 1) dx] | PX W k x_lo x_hi ox oy d_lo d_hi J_a J_b m_bound | PX F k 14 inf ... : k + 14 sin(theta) <= d <= k + 1 - 14 sin(theta) (choice fixed), d-interval given" % (q["r"], q["HR"], q["target"]), file=f)
+        import hashlib; print("# FORMULA v9: bound terms 1-10 of ccd-two-phase#685 (E-1 table), incl. the theta x r cross term in rho and bend (C 7996230458); script sha256 " + hashlib.sha256(open(__file__, "rb").read()).hexdigest(), file=f)
+        for ls in p.imap(_lines, q["boxes"], chunksize=1): n += 1; print("\n".join(ls), file=f)
+        print("# END %d of %d" % (n, len(q["boxes"])), file=f)
+    print(out, "boxes", n, "of", len(q["boxes"]))
 def _go(j): return j[0](j[1])
 if __name__ == "__main__":
     if sys.argv[1] == "tools": tools()
-    elif sys.argv[1] == "list": listing(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "list": listing(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 8)
     else: run(float(sys.argv[1]), float(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4]) if len(sys.argv) > 4 else 20, float(sys.argv[5]) if len(sys.argv) > 5 else 0., sys.argv[6] if len(sys.argv) > 6 else None)
