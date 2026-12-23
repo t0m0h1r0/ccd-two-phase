@@ -84,7 +84,7 @@ def main(r1, r2, nt, nr, NB):
     for ir in range(nr):
         r = (r1 + (r2 - r1)*(2*ir + 1)/(2*nr)); r = r + arb(0, ((r2 - r1)/(2*nr)).upper())
         for it in range(nt):
-            th = h*(2*it + 1)/2 + arb(0, (h/2).upper()); M = {}; ins = [j for j in (0, -1) if abs(th + 2*PI*j)/r < cut]; assert 0 in ins
+            th = h*(2*it + 1)/2 + arb(0, (h/2).upper()); M = {}; ins = [j for j in (0, -1) if abs(th + 2*PI*j)/r < cut and (j == 0 or th > arb("0.5"))]; assert 0 in ins            # any wave may be moved to the "other waves": near th = 0 the ratio to g_0 of p is 0/0
             g = {j: bt(th + 2*PI*j) for j in (0, -1)}; tl = sum(W[0][j + NJ][it]**2 for j in js if j not in (0, -1))*1.01 + 1e-12; tn = sum(W[1][j + NJ][it]**2 for j in js if j not in (0, -1))*1.01 + 1e-12
             for j in js:
                 if j in ins: continue
