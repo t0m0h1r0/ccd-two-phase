@@ -180,4 +180,30 @@ theorem step_contraction (K : Submodule ℝ H) (A : H →ₗ[ℝ] H) (hA : ∀ x
   · rw [h0]; exact norm_nonneg _
   exact le_of_mul_le_mul_right (by nlinarith) (lt_of_le_of_ne (norm_nonneg _) (Ne.symm h0))
 
+/-- (15b) (S)：射影まで含む 1 歩の非拡大 `‖ŷ₁ − ẑ₁‖ ≤ ‖y₀ − z₀‖`、`ŷ₁ = P₁(2ŷ − y₀)`（証明の形は E の #690 の判定の提示）。 -/
+theorem full_step (K K1 : Submodule ℝ H) (A : H →ₗ[ℝ] H) (hA : ∀ x, 0 ≤ ⟪x, A x⟫_ℝ) (τ : ℝ) (hτ : 0 ≤ τ)
+    (f y0 z0 y z : H) (hy : y ∈ K) (hz : z ∈ K)
+    (ey : ∀ v ∈ K, ⟪y - y0, v⟫_ℝ + (τ / 2) * ⟪A y, v⟫_ℝ = (τ / 2) * ⟪f, v⟫_ℝ)
+    (ez : ∀ v ∈ K, ⟪z - z0, v⟫_ℝ + (τ / 2) * ⟪A z, v⟫_ℝ = (τ / 2) * ⟪f, v⟫_ℝ) :
+    ‖K1.starProjection ((2 : ℝ) • y - y0) - K1.starProjection ((2 : ℝ) • z - z0)‖ ≤ ‖y0 - z0‖ := by
+  set d := y - z with hd
+  have dm : d ∈ K := K.sub_mem hy hz
+  have h : ⟪d - (y0 - z0), d⟫_ℝ + (τ / 2) * ⟪A d, d⟫_ℝ = 0 := by
+    have h1 := ey d dm
+    have h2 := ez d dm
+    have e1 : ⟪d - (y0 - z0), d⟫_ℝ = ⟪y - y0, d⟫_ℝ - ⟪z - z0, d⟫_ℝ := by
+      rw [← inner_sub_left]; congr 1; rw [hd]; abel
+    have e2 : ⟪A d, d⟫_ℝ = ⟪A y, d⟫_ℝ - ⟪A z, d⟫_ℝ := by rw [← inner_sub_left, ← map_sub, ← hd]
+    rw [e1, e2]; linarith
+  have pos : 0 ≤ (τ / 2) * ⟪A d, d⟫_ℝ := by
+    rw [real_inner_comm]; exact mul_nonneg (by linarith) (hA d)
+  rw [← map_sub]
+  have e3 : (2 : ℝ) • y - y0 - ((2 : ℝ) • z - z0) = (2 : ℝ) • d - (y0 - z0) := by rw [hd]; module
+  rw [e3]
+  refine le_trans (K1.norm_starProjection_apply_le _) ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_)
+  rw [norm_sub_sq_real, norm_smul, real_inner_smul_left, mul_pow]
+  rw [inner_sub_left, real_inner_self_eq_norm_sq, real_inner_comm d (y0 - z0)] at h
+  norm_num
+  nlinarith
+
 end CrestFormal.StepBound

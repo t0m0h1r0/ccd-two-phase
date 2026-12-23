@@ -147,5 +147,5 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 | (9) | `EnergyForm.realizable_dim` | 実現できる運動量の次元 ≤ 係数の次元 | — |
 | (10) | `DualBound.weak_dual` | `r = DF`・`‖F_f‖ ≤ Cℓ_f` ⇒ `Σ y·r ≤ C Σ ℓ_f‖y_src − y_dst‖` | 弱い双対だけ |
 | (11) | `DualBound.annihilator_iff`・`constrained_norm` | `‖δa‖²_M = (Zᵀr)ᵀ(ZᵀMZ)⁻¹(Zᵀr)`、0 ⇔ `r ∈ range Bᵀ` | `range Z = ker B` は仮定 |
-| (15a) | `StepBound.local_bound` | 1 段の局所の上界 `τ³[(L/8)‖(I−P_m)v₂‖ + (1/8)‖P_m A P_m v₂‖ + M₃/12]` | Taylor の剰余の上界と `‖P₁−P_m‖ ≤ Lτ/2` は仮定。`A` の自己共役は使わず、半正定値だけ。剰余の項は `M₃/24` で足りる（述べたのは緩い方） |
-| (15b) | `StepBound.accumulate`・`step_contraction` | 足し上げ `‖e_N‖ ≤ ‖e₀‖ + N d`、段の非拡大 | 時間の次数は、(15a) の仮定が `h` に一様な場合に限る。力積の和（(M)）は含まない |
+| (15a) | `StepBound.local_bound` | 1 段の局所の上界 `τ³[(L/8)‖(I−P_m)v₂‖ + (1/8)‖P_m A P_m v₂‖ + M₃/12]` | Taylor の剰余の上界と `‖P₁−P_m‖ ≤ Lτ/2` は仮定。`A` の自己共役は使わず、半正定値だけ。述べた定理の剰余の項は `M₃/12` |
+| (15b) | `StepBound.accumulate`・`full_step`・`step_contraction` | 足し上げ `‖e_N‖ ≤ ‖e₀‖ + N d`、射影まで含む 1 歩の非拡大（`full_step`）、段の値の非拡大 | 時間の次数は、(15a) の仮定が `h` に一様な場合に限る。力積の和（(M)）は含まない |
