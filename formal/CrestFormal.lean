@@ -31,3 +31,4 @@ import CrestFormal.SchurCorrection
 import CrestFormal.WindowGlue
 import CrestFormal.BlockNeumann
 import CrestFormal.OverlapSchur
+import CrestFormal.SwitchProjection
