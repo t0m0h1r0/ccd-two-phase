@@ -1,0 +1,5 @@
+N 24 (0.5, 0.5) outside blocks+all: {'fail': '面の鎖が無い 1 枚（近くの C に穴）', 'N': 24} 9s
+N 36 (0.31, 0.17) outside blocks+all: {'N': 36, 'n_tied_nodes': 49, 'n_edges_tied': 104, 'edges_blocks_differ': 41, 'const1': '2.5e-12', 'const2': '1.0e-10', 'poly_dpsi': '1.7e-08', 'max_row': np.float64(342.1), 'max_row2': np.float64(16.9), 'max_support': 66} 19s
+N 36 (0.13, 0.77) outside blocks+all: {'N': 36, 'n_tied_nodes': 48, 'n_edges_tied': 101, 'edges_blocks_differ': 39, 'const1': '1.1e-12', 'const2': '5.8e-11', 'poly_dpsi': '1.3e-08', 'max_row': np.float64(339.6), 'max_row2': np.float64(17.2), 'max_support': 64} 28s
+N 48 (0.31, 0.17) outside blocks+all: {'N': 48, 'n_tied_nodes': 73, 'n_edges_tied': 152, 'edges_blocks_differ': 60, 'const1': '2.8e-12', 'const2': '2.8e-11', 'poly_dpsi': '1.9e-08', 'max_row': np.float64(356.3), 'max_row2': np.float64(23.6), 'max_support': 55} 37s
+N 64 (0.13, 0.77) outside blocks+all: {'N': 64, 'n_tied_nodes': 105, 'n_edges_tied': 216, 'edges_blocks_differ': 86, 'const1': '2.4e-12', 'const2': '3.8e-11', 'poly_dpsi': '2.9e-08', 'max_row': np.float64(365.5), 'max_row2': np.float64(32.2), 'max_support': 65} 45s

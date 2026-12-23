@@ -1,0 +1,2 @@
+N 36 face dofs outside every block: min (L2 mass in phase / full mass), offset, phase area in support (h^2): (np.float64(2.1278773889475125e-05), 0.7, 0.5, np.float64(4.084))
+N 48 face dofs outside every block: min (L2 mass in phase / full mass), offset, phase area in support (h^2): (np.float64(6.605395390992772e-05), 0.8, 0.5, np.float64(4.433))

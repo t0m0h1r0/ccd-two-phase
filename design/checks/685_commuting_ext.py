@@ -30,7 +30,7 @@ def classify(N, disks, inside):
                 full[i, k] = all(d >= 0 for d in dmin); meet[i, k] = all(d > 0 for d in dmax)
     return full, meet
 
-def build(N, disks, inside, box=1, mom=None):
+def build(N, disks, inside, box=1, mom=None, blocks=False):
     full, meet = classify(N, disks, inside)
     sup = lambda a: np.any([np.roll(a, (-x, -y), (0, 1)) for x in range(-3, 3) for y in range(-3, 3)], axis=0)
     inner = sup(full); active = sup(meet); w = lambda j: (j[0] % N, j[1] % N)
@@ -56,6 +56,16 @@ def build(N, disks, inside, box=1, mom=None):
     faces = [j for j in lam if all(w((j[0] + a, j[1] + b)) in lam for a in (0, 1) for b in (0, 1))]
     inE = lambda j, d: inner[j] and inner[add(j, d)]
     inF = lambda j: all(inner[w((j[0] + a, j[1] + b))] for a in (0, 1) for b in (0, 1))
+    if blocks:                    # C = 満ちたセルの 6x6 の塊の和（台に満ちたセルを持つ辺・面だけ）
+        BE = {0: set(), 1: set()}; BF = set()
+        for c in map(tuple, np.argwhere(full)):
+            for a in range(-2, 4):
+                for b in range(-2, 4):
+                    n = w((c[0] + a, c[1] + b))
+                    if a < 3: BE[0].add(n)
+                    if b < 3: BE[1].add(n)
+                    if a < 3 and b < 3: BF.add(n)
+        inE = lambda j, d: j in BE[d]; inF = lambda j: j in BF
     def neighbourhood(base, offs):    # offs: base からの相対の塊。C の中の箱
         lo = np.min(offs, axis=0) - box; hi = np.max(offs, axis=0) + box
         return [w((base[0] + a, base[1] + b)) for a in range(lo[0], hi[0] + 1) for b in range(lo[1], hi[1] + 1)]
@@ -68,7 +78,7 @@ def build(N, disks, inside, box=1, mom=None):
         if inE(j, d): sig[(j, d)] = {(j, d): 1.0}; continue
         h = add(j, d)
         nodes = [n for n in neighbourhood(j, offsets(j, j) + offsets(h, j)) if inner[n]]; nid = {n: i for i, n in enumerate(nodes)}
-        es = [(n, t) for n in nodes for t in (0, 1) if add(n, t) in nid]
+        es = [(n, t) for n in nodes for t in (0, 1) if add(n, t) in nid and inE(n, t)]
         B = np.zeros((len(nodes), len(es)))
         for c, (n, t) in enumerate(es): B[nid[add(n, t)], c] += 1; B[nid[n], c] -= 1
         rhs = np.zeros(len(nodes))
@@ -99,7 +109,7 @@ def build(N, disks, inside, box=1, mom=None):
         used = [tuple(((n[t] - q[t] + N//2) % N) - N//2 for t in (0, 1)) for (n, _) in z]
         nodes = set(n for n in neighbourhood(q, offs + used + [(u[0] + 1, u[1] + 1) for u in used]) if inner[n])
         fs = [n for n in nodes if inF(n) and w((n[0] + 1, n[1] + 1)) in nodes]
-        es = sorted(set([(n, t) for n in nodes for t in (0, 1) if add(n, t) in nodes]) | set(z)); eid = {e: i for i, e in enumerate(es)}
+        es = sorted(set([(n, t) for n in nodes for t in (0, 1) if add(n, t) in nodes and inE(n, t)]) | set(z)); eid = {e: i for i, e in enumerate(es)}
         B = np.zeros((len(es), len(fs)))
         for c, n in enumerate(fs):
             for e, s in [((n, 0), 1), ((add(n, 0), 1), 1), ((add(n, 1), 0), -1), ((n, 1), -1)]:
