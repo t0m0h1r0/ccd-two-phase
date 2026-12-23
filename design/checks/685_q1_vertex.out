@@ -1,0 +1,12 @@
+ccd    N=8: sup 2.305e-01  |Δη| on faces 1.83e+00
+ccd    N=12: sup 1.915e-02  |Δη| on faces 1.84e-01  slopes 6.14 5.67
+ccd    N=16: sup 3.324e-03  |Δη| on faces 4.35e-02  slopes 6.09 5.01
+ccd    N=24: sup 2.862e-04  |Δη| on faces 6.56e-03  slopes 6.05 4.66
+ccd    N=32: sup 5.058e-05  |Δη| on faces 1.86e-03  slopes 6.02 4.39
+ccd    N=48: sup 4.418e-06  |Δη| on faces 3.37e-04  slopes 6.01 4.21
+spline N=8: sup 6.970e-01  |Δη| on faces 3.29e+00
+spline N=12: sup 1.120e-01  |Δη| on faces 4.94e-01  slopes 4.51 4.67
+spline N=16: sup 3.256e-02  |Δη| on faces 1.46e-01  slopes 4.29 4.24
+spline N=24: sup 6.029e-03  |Δη| on faces 2.66e-02  slopes 4.16 4.19
+spline N=32: sup 1.863e-03  |Δη| on faces 8.30e-03  slopes 4.08 4.05
+spline N=48: sup 3.619e-04  |Δη| on faces 1.61e-03  slopes 4.04 4.04
