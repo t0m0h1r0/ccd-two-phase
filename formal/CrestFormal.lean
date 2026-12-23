@@ -34,3 +34,4 @@ import CrestFormal.OverlapSchur
 import CrestFormal.SwitchProjection
 import CrestFormal.BalanceRule
 import CrestFormal.CnDuhamel
+import CrestFormal.Rotation
