@@ -167,6 +167,13 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 | (24) | `Complex.cycle_exact`・`cycle_unique`・`closed_walk` | 1 つの小片（辺の輪）で `ΣF=0 ⇔ F = ψ_{i+1}−ψ_i`（定数を除き一意）。面の境が閉じた歩みなら `D(Gψ)=0` | 領域の全体の完全系列（一様な流れ 2 本）は含まない |
 | (25) | `Complex.volume_balance` | 体積を保つ可測な全単射で、固定の `K` の「後＋出た分＝前＋入った分」 | 1 つの写像・固定の `K`。2 相では相ごと。切れた求積の離散の収支ではない |
 | (26) | `StepExist.step_exists`・`monotone_solve`・`minty_finite` | 固定の空間の段の解は任意の `τ≥0` で在ってただ 1 つ。`G` は連続で単調、`a` は半正定値（対称は要らない） | 固定の空間・固定の界面。面積の条件は付けない |
-| (26c) | `StepExist.segGrad_secant`・`segGrad_monotone`・`length_gradient_monotone` | `g(a₀,a)=(a₀+a)/(‖a₀‖+‖a‖)` は `g·(a−a₀)=‖a‖−‖a₀‖`、`a₀≠0` で `a` について連続・単調。重み非負の和で (26) の仮定を満たす | 実装の離散の勾配がこの形である事は照合していない |
+| (26c) | `StepExist.segGrad_secant`・`segGrad_monotone`・`length_gradient_monotone` | `g(a₀,a)=(a₀+a)/(‖a₀‖+‖a‖)` は `g·(a−a₀)=‖a‖−‖a₀‖`、`a₀≠0` で `a` について連続・単調。重み非負の和で (26) の仮定を満たす（`a₁` は段の終わりの接線で、中点の係数の 1 次式として (26b) に入る） | 実装の離散の勾配がこの形である事は照合していない |
 | (27) | `StepExist.weight_bound`・`weight_equality`・`weight_optimal` | 重みの上界・等号・最適な重み `ρ_α/(ρ_L+ρ_H)`、½ は `(1+r)²/(4r)` 倍 | 最悪の場合の上界の比べ。実際の誤差の比べではない |
-| (28) | `Remap.exists_contraction_iff`・`exists_contraction_flow_iff`・`subspace_condition` | 縮小で保つ量（と一様な流れ）を保つ写しが在る必要十分条件 | 内積は各空間の計量。同じ時刻の写しの代数だけで、面の力積が局所で小さい事は含まない |
+| (28) | `Remap.exists_contraction_iff`・`exists_contraction_flow_iff`・`subspace_condition` | 縮小で保つ量を保つ写しが在る必要十分条件。一様な流れ `T X = Y` も課す時は `AY = BX`・`‖Yz‖ ≤ ‖Xz‖` が加わる | 内積は各空間の計量。同じ時刻の写しの代数だけで、面の力積が局所で小さい事は含まない |
+
+## 1 歩の定理と 2 次元の補間（研究 #685 の (29)〜(31)、B 7978245994）
+| 番号 | Lean の名 | 証明した事 | 限り |
+| --- | --- | --- | --- |
+| (29) | `StepTheorem.step_theorem`・`work` | 段の式・面積の条件・射影から、(c) エネルギーの不等式、(b) 運動量（`a(y_m,e)=0`・`⟨ḡ,Π(Ke)⟩=0` の定数 `e`）、(d) 一様な流れは保たれる | 1 歩・1 つの内積の空間の中の固定の部分空間の形（運びが等長で定数を定数に写る事は、同じと見なす形で仮定）。解の存在と相の質量は含まない |
+| (30) | `StepTheorem.seam_growth` | 継ぎ目で運動エネルギーが `(1+ε_n)` 倍までなら `T_N+Φ_N ≤ Π(1+ε_n)(T₀+Φ₀)` | `Φ ≥ 0`・`ε ≥ 0` |
+| (31) | `CcdTensor.I_bound`・`I1_bound`・`I1_bound_deriv`・`tensor_error` | 周期の 1 次元の補間は `n・h` に依らず有界。テンソル積は値 `h⁶`、`x`・`y` の微分 `h⁵`（流れ関数の回転の速度は 5 次） | 周期・単相・切れていない格子。定数は大きく、最良でない。次数が最良とも言わない |
