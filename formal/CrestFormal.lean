@@ -35,3 +35,4 @@ import CrestFormal.SwitchProjection
 import CrestFormal.BalanceRule
 import CrestFormal.CnDuhamel
 import CrestFormal.Rotation
+import CrestFormal.ThreeSpaces
