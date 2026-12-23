@@ -1,0 +1,10 @@
+kernel: [ 2.15407407 -0.70222222  0.13822222 -0.01303704]  tool c*sigma - 1 at theta = .1, .2: -2.80e-11 -7.08e-09
+r=2.0 full      interpolation group = 0.1059
+r=2.0 projected interpolation group = 0.0731
+r=2.4 full      interpolation group = 0.0416
+r=2.4 projected interpolation group = 0.0270
+r=3.0 full      interpolation group = 0.0155
+r=3.0 projected interpolation group = 0.0085
+r=2.0 ||P phi||/||phi||  N splines: 0.968 0.969   T splines: 0.971 0.973  (angles 0, 45 deg)
+r=2.4 ||P phi||/||phi||  N splines: 0.937 0.939   T splines: 0.940 0.943  (angles 0, 45 deg)
+r=3.0 ||P phi||/||phi||  N splines: 0.884 0.888   T splines: 0.887 0.891  (angles 0, 45 deg)
