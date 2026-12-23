@@ -1,0 +1,10 @@
+theta=0.3 N=8: |w| 1.34e-04  |PTw| 6.45e-09  op sup dist 0.809
+theta=0.3 N=12: |w| 1.28e-05  |PTw| 5.74e-11  op sup dist 0.809  slopes w 5.79 PTw 11.64
+theta=0.3 N=16: |w| 2.62e-06  |PTw| 2.37e-12  op sup dist 0.809  slopes w 5.50 PTw 11.08
+theta=0.3 N=24: |w| 3.06e-07  |PTw| 1.05e-13  op sup dist 0.809  slopes w 5.30 PTw 7.68
+theta=0.3 N=32: |w| 6.93e-08  |PTw| 1.79e-13  op sup dist 0.809  slopes w 5.16 PTw -1.84
+theta=0.5 N=8: |w| 1.34e-04  |PTw| 7.99e-09  op sup dist 1.000
+theta=0.5 N=12: |w| 1.28e-05  |PTw| 7.26e-11  op sup dist 1.000  slopes w 5.79 PTw 11.59
+theta=0.5 N=16: |w| 2.62e-06  |PTw| 3.05e-12  op sup dist 1.000  slopes w 5.50 PTw 11.02
+theta=0.5 N=24: |w| 3.06e-07  |PTw| 8.89e-14  op sup dist 1.000  slopes w 5.30 PTw 8.72
+theta=0.5 N=32: |w| 6.93e-08  |PTw| 2.66e-13  op sup dist 1.000  slopes w 5.16 PTw -3.81
