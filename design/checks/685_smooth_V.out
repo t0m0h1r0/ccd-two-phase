@@ -1,0 +1,6 @@
+local wiggle Nc=24 M=8 amp=0.06 k=9 Lam=0.3
+   D        ok=True dPhi=-6.23e-03 V 1.07e-07 -> 5.77e-05 dL=-2.39e-02 min g/gbar=0.978 area=3.9e-16
+   obj V    ok=True dPhi=-1.18e-11 V 1.07e-07 -> 1.07e-07 dL=+8.88e-14 min g/gbar=0.999 area=1.6e-15
+local wiggle Nc=24 M=8 amp=0.06 k=9 Lam=20.0
+   D        ok=True dPhi=-6.29e-03 V 1.07e-07 -> 1.55e-06 dL=-2.39e-02 min g/gbar=0.997 area=2.9e-15
+   obj V    ok=True dPhi=-8.55e-11 V 1.07e-07 -> 1.07e-07 dL=+5.95e-14 min g/gbar=0.999 area=1.3e-15
