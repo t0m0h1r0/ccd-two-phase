@@ -123,7 +123,7 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 | 番号 | Lean の名 | 証明した事 | 限り |
 | --- | --- | --- | --- |
 | (1) | `Area.det_two` | 2×2・`tr W = 0`・`I−aW` 正則 ⇒ `det((I−aW)⁻¹(I+aW)) = 1` | 行列の恒等式 |
-| (2) | `Area.det_three_diff`・`det_three_iff`・`det_three_counterexample` | 3×3 では 1 になる ⇔ `det W = 0`（`a ≠ 0`）。反例 `diag(1,1,−2)` | 行列の恒等式 |
+| (2) | `Area.det_three_diff`・`det_three_iff`・`det_three_counterexample` | 3×3・`tr W = 0`・`I−aW` 正則では、1 になる ⇔ `det W = 0`（`a ≠ 0`）。反例 `diag(1,1,−2)` | 行列の恒等式 |
 | (3) | `Area.midpoint_map` | Lipschitz 定数 `L`・`(τ/2)L < 1` で、陰的中点の写像は一意・全単射、逆も Lipschitz | 全空間の写像。(1)(2) の行列がこの写像の微分である事（`W`＝中点の `∇u`、`a = τ/2`）は証明していない。発散 0 ⇒ `tr W = 0` も点ごとの読み。CREST の運びの面積が保たれる、とは言えない |
 
 ## CCD の収束（研究 #685 の (12)〜(14)、B 7970751955）
@@ -134,3 +134,18 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 | (13) | `CcdConv.error_of_truncation` | 打切りの上界 ⇒ 誤差の上界（`q` は `Δτ₁` を使う） | — |
 | (14) | `CcdConv.taylor_abs`・`tau1_bound`・`tau2_bound7/8`・`tau1_diff` | `f ∈ C⁷`／`C⁸` で打切りの上界 | 導関数の列 `D k` を仮定に置く |
 | 合わせ | `CcdConv.ccd_first_sixth`・`ccd_second_sixth` | `‖f′_h−f′‖ ≤ M₇h⁶/18`、`‖f″_h−f″‖ ≤ M₈h⁶/10` | 単相・周期・線形の微分。二相・切断セル・解法の次数ではない |
+
+## エネルギー・双対・1 段の上界（研究 #685 の (4)〜(11)・(15)、B 7970666249・7970908342）
+有限次元の命題。行列の形でない所は、内積を取り替えて書いている（下の「限り」）。
+| 番号 | Lean の名 | 証明した事 | 限り |
+| --- | --- | --- | --- |
+| (4) | `EnergyForm.generalized_bound` | `M` 対称正定値・`R` 対称：`|aᵀRa| ≤ ε aᵀMa`。`ε` は一般固有値 `Ra = λMa` の `|λ|` の最大 | `n` は空でない |
+| (5) | `EnergyForm.bounded_iff_ker` | `M` 半正定値・`R` 対称：有界 ⇔ `ker M ⊆ ker R` | — |
+| (6) | `EnergyForm.growth_product` | `E_n ≤ Π(1+ε_k) E_0` | — |
+| (7) | `EnergyForm.realizable_iff`・`minimal_energy` | 実現できる ⇔ `P ⊥ ker B†`。最小の `‖c‖²` は `⟨y,P⟩`（`B B† y = P`） | `ZᵀMZ` を係数の空間の内積に取る（`B = QZ`、`B†` はその内積の随伴）。擬似逆は使わない |
+| (8) | `EnergyForm.momentum_energy` | `½|P|²/m ≤ ½Σ a_i|u_i|²` | 有限の求積の形（積分の形ではない） |
+| (9) | `EnergyForm.realizable_dim` | 実現できる運動量の次元 ≤ 係数の次元 | — |
+| (10) | `DualBound.weak_dual` | `r = DF`・`‖F_f‖ ≤ Cℓ_f` ⇒ `Σ y·r ≤ C Σ ℓ_f‖y_src − y_dst‖` | 弱い双対だけ |
+| (11) | `DualBound.annihilator_iff`・`constrained_norm` | `‖δa‖²_M = (Zᵀr)ᵀ(ZᵀMZ)⁻¹(Zᵀr)`、0 ⇔ `r ∈ range Bᵀ` | `range Z = ker B` は仮定 |
+| (15a) | `StepBound.local_bound` | 1 段の局所の上界 `τ³[(L/8)‖(I−P_m)v₂‖ + (1/8)‖P_m A P_m v₂‖ + M₃/12]` | Taylor の剰余の上界と `‖P₁−P_m‖ ≤ Lτ/2` は仮定。`A` の自己共役は使わず、半正定値だけ。述べた定理の剰余の項は `M₃/12` |
+| (15b) | `StepBound.accumulate`・`full_step`・`step_contraction` | 足し上げ `‖e_N‖ ≤ ‖e₀‖ + N d`、射影まで含む 1 歩の非拡大（`full_step`）、段の値の非拡大 | 時間の次数は、(15a) の仮定が `h` に一様な場合に限る。力積の和（(M)）は含まない |
