@@ -1,0 +1,4 @@
+delta = 0.02 : worst factor 2.1 at angle 0 deg ; axis-aligned 2.1 ; 45 deg 1.6
+delta = 0.05 : worst factor 5.9 at angle 0 deg ; axis-aligned 5.9 ; 45 deg 4.6
+delta = 0.10 : worst factor 27.5 at angle 0 deg ; axis-aligned 27.5 ; 45 deg 24.2
+delta = 0.15 : worst factor 113.7 at angle 0 deg ; axis-aligned 113.7 ; 45 deg 112.5
