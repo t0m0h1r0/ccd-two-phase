@@ -3,17 +3,18 @@
 Every line P (boxes) and PX (boxes next to the axis) claims: for all theta in the box, all phases of the multiplier, all spacings in [r - HR, r + HR] and all d in
 [d_lo, d_hi], |(phi_i, d_n phi_i)|_{L2(line)} * |t_i|_* <= m_bound for the patch (ox, oy).  Here the same upper bound (value at the centre + first derivatives + second
 order remainder, formulas of 685_tie_box.py: tnorm, _cn) is evaluated with Arb balls (python-flint), without any allowance for rounding, and a line passes only if the
-UPPER end of the ball is <= m_bound.  Nothing is imported from 685_tie_box.py.  Differences: the Gram matrix is exact (rational) and its inverse root is a ball
+UPPER end of the ball is <= m_bound.  Lines V (VX), the values v_i on the cells of d (of x, node at d = k + x sin(theta)): for every line P (PX W) that covers cell i,
+the same bound on that cell is <= v_i.  Nothing is imported from 685_tie_box.py.  Differences: the Gram matrix is exact (rational) and its inverse root is a ball
 Cholesky factor of a nonsingular principal block (no SVD, no CERT); the phases are summed as piecewise polynomials; where a phase and a knot cannot be ordered, the hull
 of the two pieces is taken; an undecided comparison counts as "does not pass".  The line's J is checked to contain the interval used here.
-NOT checked: the remainder formulas themselves, cover, labels, sums A and B, the selection rule.
+NOT checked: the remainder formulas themselves, cover, labels (which patches must be listed for a cell), sums A and B, the selection rule.
 
 usage: 685_arb_check.py listing.txt [procs [k/n]]     (k/n: only the boxes with number = k mod n)      | 685_arb_check.py tools"""
-import sys, math, bisect, time, hashlib
+import sys, math, bisect, time, hashlib, numpy as np
 from fractions import Fraction as F
 from math import comb
 import flint
-from flint import arb, arb_mat, fmpq, fmpq_mat, ctx
+from flint import arb, arb_mat, arb_poly, fmpq, fmpq_mat, ctx
 ctx.prec = 96
 PIECE = [[F(1,90),F(-1,20),F(11,120),F(-31,360),F(1,24),F(-1,120)], [F(2,9),F(-2,5),F(2,15),F(13,72),F(-1,6),F(1,24)], [F(8,15),F(0),F(-9,20),F(-1,36),F(1,4),F(-1,12)],
          [F(2,9),F(2,5),F(2,15),F(-5,36),F(-1,6),F(1,12)], [F(1,90),F(1,20),F(11,120),F(5,72),F(1,24),F(-1,24)], [F(0),F(0),F(0),F(1,360),F(0),F(1,120)]]   # phi~(x - a), a = -2..3, x in [0, 1)
@@ -135,8 +136,8 @@ def phi(x, j):                                                             # phi
             for c in reversed(PC[j][a]): t = t*(x - e) + c
         v = t if v is None else v.union(t)
     return v
-def trace(th, d, hq, hd):                                                  # upper bound for d +- hd, theta +- hq
-    n = (th.cos(), th.sin()); t = (-n[1], n[0]); br = [arb(-4.5), arb(4.5)]; S = [ZERO]*3
+def squares(n, t, d):                                                      # the three integrals over the line at distance d: |(g, fn)|^2, |(fn, fnn)|^2, |(d ft + s fn, ft - d fnt - s fnn)|^2
+    br = [arb(-4.5), arb(4.5)]; S = [ZERO]*3
     for i in (0, 1):
         for k in range(-3, 4):
             x = (k + d*n[i])/t[i]
@@ -150,48 +151,78 @@ def trace(th, d, hq, hd):                                                  # upp
             f = [phi(X, j) for j in range(3)]; h = [phi(Y, j) for j in range(3)]; g0, g10, g01, g20, g11, g02 = f[0]*h[0], f[1]*h[0], f[0]*h[1], f[2]*h[0], f[1]*h[1], f[0]*h[2]
             fn = n[0]*g10 + n[1]*g01; ft = t[0]*g10 + t[1]*g01; fnn = n[0]**2*g20 + 2*n[0]*n[1]*g11 + n[1]**2*g02; fnt = n[0]*t[0]*g20 + (n[0]*t[1] + n[1]*t[0])*g11 + n[1]*t[1]*g02; p = d*ft + s*fn; q = ft - d*fnt - s*fnn
             S[0] += (g0*g0 + fn*fn)*W; S[1] += (fn*fn + fnn*fnn)*W; S[2] += (p*p + q*q)*W
-    q = lambda x: x.nonnegative_part().sqrt(); de = hd + 6*hq; return up(q(S[0]) + hd*q(S[1]) + hq*q(S[2]) + de*de/2*CREM)
+    return S
+ctx.prec = 320; DEG = 22; CH = [((2*i + 1)*arb.pi()/(2*(DEG + 1))).cos()*arb("0.999") for i in range(DEG + 1)]; VI = arb_mat(DEG + 1, DEG + 1, [x**k for x in CH for k in range(DEG + 1)]).inv(); ctx.prec = 96          # the inverse Vandermonde matrix with narrow balls
+class Trace:                                                               # upper bounds of |(phi_i, d_n phi_i)|_{L2(line)} for d in [c - w, c + w], theta +- hq
+    """The integrands are polynomials of degree <= 20 in (d, s) between the grid lines, so the integrals are polynomials of degree <= 21 in d between the d at which two grid lines
+    meet on the line, d = -l sin - k cos (k, l = -3..3): interpolated there at DEG + 1 points (exact up to the balls)."""
+    def __init__(s, th, hq): s.th = th; s.n = (th.cos(), th.sin()); s.t = (-s.n[1], s.n[0]); s.hq = up(hq); s.k = sorted((-l*s.n[1] - k*s.n[0] for k in range(-3, 4) for l in range(-3, 4)), key=fl); s.kf = np.array([fl(x) for x in s.k]); s.P = {}; s.crem = up(CREM)
+    def poly(s, i):
+        if i not in s.P:
+            a, b = s.k[i], s.k[i + 1]; m, h = arb(((a + b)/2).mid()), arb(((b - a)/2).mid()); ctx.prec = 160; Y = [squares(*s.nt(), m + h*x) for x in CH]; C = VI*arb_mat(DEG + 1, 3, [y for r in Y for y in r]); s.P[i] = (m, h, [arb_poly([C[k, j] for k in range(DEG + 1)]) for j in range(3)]); ctx.prec = 96
+        return s.P[i]
+    def nt(s): n = (s.th.cos(), s.th.sin()); return n, (-n[1], n[0])           # at the current precision: the integrals fall to 1e-17 of their size near the ends
+    def __call__(s, c, w):                                                 # float arrays (c exact)
+        S = np.empty((3, len(c))); i = np.searchsorted(s.kf, c) - 1; near = np.minimum(np.abs(c - s.kf[np.clip(i, 0, len(s.kf) - 1)]), np.abs(c - s.kf[np.clip(i + 1, 0, len(s.kf) - 1)])) < 1e-9; q2 = lambda x: max(float(x.upper()), 0.)*(1 + 1e-15)
+        for q in range(len(c)):
+            j = int(i[q]); d = arb(float(c[q]))
+            if near[q] or j < 0 or j + 1 >= len(s.kf) or s.kf[j + 1] - s.kf[j] < 1e-6 or len(c) < 8: v = squares(s.n, s.t, d)
+            else: m, h, P = s.poly(j); ctx.prec = 160; y = (d - m)/h; v = [p(y) for p in P]; ctx.prec = 96
+            S[0, q], S[1, q], S[2, q] = q2(v[0]), q2(v[1]), q2(v[2])
+        S = np.sqrt(S); hq = float(s.hq.upper())*(1 + 1e-15); de = w + 6*hq; return (S[0] + w*S[1] + hq*S[2] + de*de/2*float(s.crem.upper()))*(1 + 1e-13)
 
 # ---- the lines of one box
-fx = lambda s: arb(fmpq(*float.fromhex(s).as_integer_ratio()))
-def cells(lo, hi, h): n = max(1, int(math.ceil(fl(hi - lo)/2/h - 1e-9))); w = (hi - lo)/2/n; return [(lo + (2*i + 1)*w, w) for i in range(n)]
-def check(job):                                                            # -> number of lines, failed lines, largest bound/m_bound, refinements, hulls
-    r, HR, head, lines = job; r, HR = A(r), A(HR); axis = head[0] == "X"; lo, hi = fx(head[1]), fx(head[2]); th = (lo + hi)/2; hq = (hi - lo)/2 + arb(1e-15); h0 = fl(hq); bad = []; mx = 0.; ref = 0; memo = {}; h_0 = COUNT["hull"]
-    s1, s2, dmax = lo.nonnegative_part().sin(), hi.sin(), 3*(lo.cos() + hi.sin())                            # d > dmax: the line misses the support of phi_i
+fx = lambda s: arb(fmpq(*float.fromhex(s).as_integer_ratio())); fh = float.fromhex; upF = lambda x: float(x.upper())*(1 + 1e-15); EPS = 1e-13
+def split(c, w, l): return (c, w) if l == 0 else split(np.concatenate([c - w/2, c + w/2]), np.concatenate([w/2 + EPS]*2), l - 1)            # halves of the cells (copies stacked)
+def check(job):                                                            # -> number of lines, number of cell values, failed lines, largest bound/m_bound, refinements, hulls
+    r, HR, head, lines, V = job; r, HR = A(r), A(HR); axis = head[0] == "X"; lo, hi = fx(head[1]), fx(head[2]); th = (lo + hi)/2; hq = (hi - lo)/2 + arb(1e-15); h0 = fl(hq); bad = []; mx = 0.; ref = nv = 0; memo = {}; h_0 = COUNT["hull"]; TR = Trace(th, hq)
+    s1, s2, dmax = max(0., float(lo.sin().lower())*(1 - 1e-15)), upF(hi.sin()), upF(3*(lo.cos() + hi.sin())) # d > dmax: the line misses the support of phi_i
     def tie(o, l):
         if (o, l) not in memo: memo[(o, l)] = Tie(o, th, hq, r, HR, (float(head[3]) if axis else max(5*h0, 1.25e-3))/2**l)
         return memo[(o, l)]
-    def one(d, w):
-        key = (d.str(25), w.str(10))
-        if key not in memo: memo[key] = trace(th, d, hq, w)
-        return memo[key]
-    def cut(kind, a, b, k, l):                                             # largest trace bound over the nodes of the line
-        key = (kind, k, a.str(25), b.str(25), l); v = ZERO
-        if key in memo: return memo[key]
-        for c, w in cells(a, b, (2*h0 if kind == "P" else 5e-4 if kind == "F" else float(head[4])/2)/2**l):
-            if kind == "W": e = [k + x*y for x in (c - w, c + w) for y in (s1, s2)]; d0 = e[0].min(e[1]).min(e[2]).min(e[3]).max(ZERO); d1 = e[0].max(e[1]).max(e[2]).max(e[3]).max(ZERO); c = arb(((d0 + d1)/2).mid()); w = up((d1 - c).max(c - d0).max(ZERO))
-            if not c - w > dmax: v = v.max(one(c, w))
-        memo[key] = v; return v
+    def trace(c, w):                                                       # each distinct cell once
+        out = np.zeros(len(c)); z = np.flatnonzero(c - w <= dmax); out[z] = TR(c[z], w[z]) if len(z) else 0.; return out
+    def grid(q):                                                           # cells (c, w) of the line in d, listed values on them (or None), key of the level-0 traces
+        if not axis or q[1] == "F":
+            a, b = (fh(q[7]), fh(q[8])) if axis else (fh(q[3]), fh(q[4])); hd = 5e-4 if axis else V[0][0] if V else 2*h0
+            if not axis and V: i0, i1 = round(a/(2*hd)), round(b/(2*hd)); assert abs(i0*2*hd - a) < 1e-9 and abs(i1*2*hd - b) < 1e-9; return (2*np.arange(i0, i1) + 1)*hd, np.full(i1 - i0, hd + EPS), V[0][1][i0:i1], ("P", i0, i1)
+            n = max(1, math.ceil((b - a)/2/hd - 1e-9)); w = (b - a)/2/n; return a + (2*np.arange(n) + 1)*w, np.full(n, w + EPS), None, ("F", a, b)
+        k, a, b = int(q[2]), fh(q[3]), fh(q[4]); v = None
+        if V: x0, dx, val = V[k]; i0, i1 = round((a - x0)/dx), round((b - x0)/dx); assert abs(x0 + i0*dx - a) < 1e-9 and abs(x0 + i1*dx - b) < 1e-9; x = x0 + np.arange(i0, i1 + 1)*dx; v = val[i0:i1]
+        else: n = max(1, math.ceil((b - a)/float(head[4]) - 1e-9)); x = np.linspace(a, b, n + 1)
+        return x, k, v, ("W", k, a, b)
+    def dcells(g, l):                                                      # the d-interval of the nodes d = k + x sin(theta) of each x-cell (cut into 2^l), clipped at d >= 0
+        x, k = g[0], g[1]
+        if g[3][0] != "W": return split(g[0], g[1], l)
+        xa, xb = x[:-1], x[1:]; n = 2**l; xa, xb = np.concatenate([xa + (xb - xa)*i/n for i in range(n)]), np.concatenate([xa + (xb - xa)*(i + 1)/n for i in range(n)])
+        d0 = np.maximum(k + np.minimum(xa*s1, xa*s2) - EPS, 0.); d1 = np.maximum(k + np.maximum(xb*s1, xb*s2) + EPS, 0.); c = (d0 + d1)/2; return c, (d1 - d0)/2 + EPS
     for ln in lines:
-        q = ln.split()
-        if axis: o = (int(q[5]), int(q[6])); d0, d1 = fx(q[7]), fx(q[8]); Ja, Jb, m = q[9:12]; K = ("W", fx(q[3]), fx(q[4]), int(q[2])) if q[1] == "W" else ("F", d0, d1, int(q[2]))
-        else: o = (int(q[1]), int(q[2])); d0, d1 = fx(q[3]), fx(q[4]); Ja, Jb, m = q[5:8]; K = ("P", d0, d1, 0)
-        mb = A(F(m))
-        for l in range(3):
-            T = tie(o, l); v = up(T(d0, d1)*cut(*K, l)); ok = bool(v <= mb)
-            if ok: break
-            ref += 1
-        inside = bool(T.J[0] >= A(F(Ja)) - arb(1e-6)) and bool(T.J[1] <= A(F(Jb)) + arb(1e-6))               # J is printed with 6 digits
-        if ok and inside: mx = max(mx, fl(v)/float(m) if float(m) else 0.)
-        else: bad.append((ln.strip(), fl(v), "" if inside else " J"))
-    return len(lines), bad, mx, ref, COUNT["hull"] - h_0
-def read(path):
-    J = []; r = HR = None
+        q = ln.split(); g = grid(q)
+        if axis: o = (int(q[5]), int(q[6])); d0, d1 = fx(q[7]), fx(q[8]); Ja, Jb, m = q[9:12]
+        else: o = (int(q[1]), int(q[2])); d0, d1 = fx(q[3]), fx(q[4]); Ja, Jb, m = q[5:8]
+        c, w = dcells(g, 0); inside = True; v = g[2]
+        if axis and q[1] == "W": inside = bool((c + w <= float(d1.upper()) + 1e-9).all() and (c - w >= float(d0.lower()) - 1e-9).all())
+        d0, d1 = (d0 - arb(1e-9)).max(ZERO) if axis else d0, d1 + arb(1e-9) if axis else d1; lim = np.full(len(c), float(m)) if v is None else np.minimum(v, float(m)); T = upF(tie(o, 0)(d0, d1))        # |t| convex in d; the listed interval may be short of the cells by rounding
+        if g[3] not in memo: memo[g[3]] = trace(c, w)
+        val = T*memo[g[3]]*(1 + 1e-15); out = np.flatnonzero(val > lim); nv += len(c) if v is not None else 0
+        if len(out) == 0: mx = max(mx, float((val/np.where(lim > 0, lim, 1.)).max()))
+        for l in (1, 2):
+            if len(out) == 0: break
+            ref += len(out); n = len(c); cc, ww = dcells(g, l); pick = np.concatenate([out + n*i for i in range(2**l)]); val = (upF(tie(o, l)(d0, d1))*trace(cc[pick], ww[pick])*(1 + 1e-15)).reshape(2**l, -1).max(0); out = out[val > lim[out]]
+        inside &= bool(tie(o, 0).J[0] >= A(F(Ja)) - arb(1e-6)) and bool(tie(o, 0).J[1] <= A(F(Jb)) + arb(1e-6))                 # J is printed with 6 digits
+        if len(out) or not inside: bad.append((ln.strip(), len(out), "" if inside else " J or d-interval"))
+    return len(lines), nv, bad, mx, ref, COUNT["hull"] - h_0
+def read(path):                                                            # boxes with their lines, one after the other
+    r = HR = cur = None
     for ln in open(path):
         if ln.startswith("# r "): w = ln.split(); r, HR = F(w[2]), F(w[4])
-        elif ln[0] in "BX": J.append((r, HR, ln.split(), []))
-        elif ln[0] == "P": J[-1][3].append(ln)
-    return J
+        elif ln[0] in "BX":
+            if cur: yield cur
+            cur = (r, HR, ln.split(), [], {})
+        elif ln[0] == "P": cur[3].append(ln)
+        elif ln[:2] == "VX": q = ln.split(None, 4); cur[4][int(q[1])] = (fh(q[2]), fh(q[3]), np.array(q[4].split(), float))
+        elif ln[0] == "V": q = ln.split(None, 2); cur[4][0] = (fh(q[1]), np.array(q[2].split(), float))
+    yield cur
 def tools():
     print("flint", flint.__version__, "prec", ctx.prec, "| CREM %.6f" % fl(CREM), "| D_", [round(float(x), 4) for x in D_], "| integrands < %.0f" % max(float(D_[0]**2 + 2*D_[1]**2), float((9*D_[1])**2 + (D_[1] + 9*D_[2])**2)))
     x = arb("0.3"); print("partition of unity contains 1:", sum((phi(x - j, 0) for j in range(-3, 4)), ZERO).contains(1), "| phi~'(1) at the knot (hull) contains -2/5:", phi(arb(1), 1).contains(A(F(-2, 5))))
@@ -206,17 +237,22 @@ def tools():
         I, W = root(ne, de); f = [ZERO]*(ne + 7); f[4] = arb(1); e = A(sum((x*y/(i + j + 1) for a in range(6) if 0 <= 3 - a < ne for i, x in enumerate(DP[de][a]) for j, y in enumerate(DP[de][a])), F(0)))
         print("Gram ne %d de %d rank %d of %d, largest radius of the root %.1e" % (ne, de, len(I), ne + 5, max(fl(x.rad()) for x in W.entries())), "| |<., basis 4>|_* = |basis 4|:", (norm2(rows([[A(sum((x*y/(i + j + 1) for a in range(6) for b in range(6) if 3 - a == J - 1 - b and 0 <= 3 - a < ne for i, x in enumerate(DP[de][a]) for j, y in enumerate(DP[de][b])), F(0))) for J in range(ne + 7)]], ne, de)[0]) - e).contains(0))
     ph = [arb(fmpq(2*q + 1, 20)) for q in range(10)]; u = [arb("2.45") + arb(0, 1e-20), arb("2.31")]; a = summed([[arb(1), arb(-2)]], u, ph, 1, 12)[0]; bad = sum(not a[q][j].overlaps(phi(u[0] + ph[q] - (j - 3), 1) - 2*phi(u[1] + ph[q] - (j - 3), 1)) for q in range(10) for j in range(12))
+    th = arb("0.0463"); TR = Trace(th, arb(1e-4)); c = np.random.default_rng(0).uniform(0, 3.1, 60); w = np.full(60, 2e-4); a1 = TR(c, w); a2 = np.concatenate([TR(c[i:i + 1], w[i:i + 1]) for i in range(60)]); print("trace: interpolated / direct - 1: %.1e .. %.1e" % ((a1/a2 - 1).min(), (a1/a2 - 1).max()))
     print("piecewise sums = direct sums:", bad == 0, "| hulls taken (a knot on a phase, expected 1):", COUNT["hull"], "| largest radius %.1e" % max(fl(x.rad()) for t in a for x in t))
     T = [Tie((-6, -4), arb("0.0462653"), h, arb(3), ZERO, 3e-4)(arb(3), arb(3)) for h in (ZERO, arb(1e-9))]; print("|t| with every phase grid on a knot (hq = 0) and off it (hq = 1e-9): %.8f %.8f" % tuple(map(fl, T)), "| hulls", COUNT["hull"])
 def main():
     if sys.argv[1] == "tools": return tools()
-    import multiprocessing as mp; J = read(sys.argv[1]); t0 = time.time(); np_ = int(sys.argv[2]) if len(sys.argv) > 2 else 8; k, n = map(int, sys.argv[3].split("/")) if len(sys.argv) > 3 else (0, 1); own = J[k::n]; tot = nb = ref = hu = 0; mx = 0.; sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
-    print("listing", sha(sys.argv[1]), "| script", sha(__file__), "| python-flint", flint.__version__, "prec", ctx.prec, "| r %s +- %s" % tuple(map(float, J[0][:2])), "| boxes %d of %d (B %d, X %d), lines %d" % (len(own), len(J), sum(j[2][0] == "B" for j in own), sum(j[2][0] == "X" for j in own), sum(len(j[3]) for j in own)), flush=True)
-    empty = sum(not j[3] for j in own); own.sort(key=lambda j: -len(j[3]))
+    import multiprocessing as mp; path = sys.argv[1]; t0 = time.time(); np_ = int(sys.argv[2]) if len(sys.argv) > 2 else 8; k, n = map(int, sys.argv[3].split("/")) if len(sys.argv) > 3 else (0, 1); sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest(); tot = cells = nb = ref = hu = empty = nov = i = 0; mx = 0.
+    print("listing", sha(path), "| script", sha(__file__), "| python-flint", flint.__version__, "prec", ctx.prec, "|", *[l.strip() for l in open(path) if l[:4] in ("# r ", "# EN", "# FO")], flush=True); sem = mp.Semaphore(3*np_)
+    def own():                                                             # a few boxes in flight: the V lines are long
+        for j, b in enumerate(read(path)):
+            if j % n == k: sem.acquire(); yield b
+    kinds = {"B": 0, "X": 0}
     with mp.Pool(np_, maxtasksperchild=8) as p:
-        for i, (l, bad, m, rf, h) in enumerate(p.imap_unordered(check, own, chunksize=1)):
-            tot += l; nb += len(bad); ref += rf; hu += h; mx = max(mx, m)
-            for b in bad: print("DOES NOT PASS", b[0], "| bound %.9g%s" % b[1:], flush=True)
-            if i % 100 == 99: print("  %d boxes, %d lines, not passed %d, %.0f s" % (i + 1, tot, nb, time.time() - t0), flush=True)
-    print("lines %d, not passed %d, boxes without lines %d, largest bound/m_bound %.9f, refinements %d, hulls %d, %.0f s:" % (tot, nb, empty, mx, ref, hu, time.time() - t0), "PASS" if nb == 0 and empty == 0 and tot else "FAIL")
+        for i, (kind, has, (l, c, bad, m, rf, h)) in enumerate(p.imap_unordered(_go, own(), chunksize=1), 1):
+            sem.release(); kinds[kind] += 1; tot += l; cells += c; nb += len(bad); ref += rf; hu += h; mx = max(mx, m); empty += l == 0; nov += not has
+            for b in bad: print("DOES NOT PASS", b[0], "| cells above the listed value %d%s" % b[1:], flush=True)
+            if i % 100 == 0: print("  %d boxes, %d lines, %d cell values, not passed %d, %.0f s" % (i, tot, cells, nb, time.time() - t0), flush=True)
+    print("boxes B %d X %d (without V lines %d), lines %d, cell values compared %d, lines not passed %d, boxes without lines %d, largest bound/listed %.9f, refined cells %d, hulls %d, %.0f s:" % (kinds["B"], kinds["X"], nov, tot, cells, nb, empty, mx, ref, hu, time.time() - t0), "PASS" if nb == 0 and empty == 0 and tot else "FAIL")
+def _go(job): return job[2][0], bool(job[4]), check(job)
 if __name__ == "__main__": main()

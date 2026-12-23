@@ -9,6 +9,7 @@ A spline is for each Bloch angle th in [0, pi] a combination sum_j g(th_j) exp(i
 For ONE m the map is a Fourier multiplier followed by a modulation and the waves of different j are orthogonal.  So the triangle inequality is used over m only:
   |E on p (nu)| <= e := sup_al sum_m sup_(th, r) (sum_j w_j^2 |A_m(th_j/r)|^2)^(1/2),      eps_I <= (e_p^2 + e_nu^2)^(1/2).
 (A sup over K of sum_m |A_m(K)| alone would not bound the operator: different K can feed the same output wave.)
+For a group of m (parts 2 and 3) the same is done for each of the two output components: |E_group| <= ((sum_m sup |A_m^1|)^2 + (sum_m sup |A_m^2|)^2)^(1/2).
 Parts: (1) |j| <= NJ, |m|_inf <= NM: boxes in th and al; (2) |j| <= NJ, |m|_inf > NM and (3) |j| > NJ: one-variable sums and the jumps of the derivatives of phi~.
 One-variable functions: Arb (python-flint) with exact rational phi~ and kernel.  The rest: sums, products, square roots of non-negative upper bounds in double
 precision (no cancellation), inflated by INFL (relative rounding < 1e-12 for the < 1e4 operations in a chain).
@@ -112,10 +113,10 @@ def main(r1, r2, nt, na):
         x0 = -math.pi - 1e-9 + .05*q; s = np.zeros(4)
         for k in range(-8, 9): u, v = x0 + 2*math.pi*k, x0 + .05 + ell + 2*math.pi*k; a, e = (0. if u*v <= 0 else min(abs(u), abs(v))), max(abs(u), abs(v)); B0, B1 = R(a, e)[:, 0]; s += np.array([B0, e*B0, B1, e*B1])
         U = np.maximum(U, s)
-    t0 = 2*PI*9 - 2*PI - ell - arb(.2); s = [arb(x) for x in U]; TT = t0 + 600*PI
+    t0 = 2*PI*9 - 2*PI - ell - arb(.2); s = [arb(x) for x in U]; TT = t0 + 600*PI; far_q = 3*PI + 2*ell + arb("0.3")
     for d in (0, 1):
-        for i in range(300): t = t0 + 2*PI*i; s[2*d] += 2*btail(t, d); s[2*d + 1] += 2*t*btail(t, d)
-        s[2*d] += 2*btail(TT, d)*(1 + TT/(6*PI)); s[2*d + 1] += 2*TT*btail(TT, d)*(1 + TT/(4*PI))
+        for i in range(300): t = t0 + 2*PI*i; s[2*d] += 2*btail(t, d); s[2*d + 1] += 2*(t + far_q)*btail(t, d)                     # |x + 2 pi k| <= t + far_q on the interval (C 7998776337)
+        s[2*d] += 2*btail(TT, d)*(1 + TT/(6*PI)); s[2*d + 1] += 2*TT*btail(TT, d)*(1 + TT/(4*PI)) + 2*far_q*btail(TT, d)*(1 + TT/(6*PI))
     s = [CS[0]*s[0], CS[0]*s[1], CS[1]*s[0] + CS[0]*s[2], CS[1]*s[1] + CS[0]*s[3]]; einf = pair(s, s) + 1.         # + 1: delta
     # weights of |j| > NJ on each Bloch cell: jumps, or the zero of order 6; q <= |th_j|, (1 + 2 pi/q) q >= |th_j|
     x = [(2*i + 1)*PI/(2*nt) for i in range(nt)]; bl = np.array([lo_(abs(b(t, 0)) - PI/nt/2*BS[1]) for t in x]); hi6 = hi**6; w3 = np.zeros(2); ka = np.arange(3, len(JA[0])); ja, j6 = [np.array([up(v[k]) for k in ka]) for v in (JA[0], J6)]
