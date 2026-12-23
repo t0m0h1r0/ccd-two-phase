@@ -32,3 +32,5 @@ import CrestFormal.WindowGlue
 import CrestFormal.BlockNeumann
 import CrestFormal.OverlapSchur
 import CrestFormal.SwitchProjection
+import CrestFormal.BalanceRule
+import CrestFormal.CnDuhamel
