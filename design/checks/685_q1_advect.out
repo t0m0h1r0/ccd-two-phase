@@ -1,0 +1,8 @@
+w const N=8: 2.108e-01
+w const N=16: 1.858e-03  slope 6.83
+w const N=32: 2.482e-05  slope 6.23
+w const N=48: 2.116e-06  slope 6.07
+w variable N=8: 2.461e-01
+w variable N=16: 2.179e-03  slope 6.82
+w variable N=32: 2.917e-05  slope 6.22
+w variable N=48: 2.487e-06  slope 6.07
