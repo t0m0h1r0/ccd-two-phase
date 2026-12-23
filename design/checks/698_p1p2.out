@@ -1,0 +1,6 @@
+Nc=16: p1 L2 1.42e-02 H1 8.32e-02 | p2 sup|δL'(w)|/||w|| 1.04e-01 | position 7.8e-03
+Nc=24: p1 L2 3.76e-03 H1 3.49e-02 | p2 sup|δL'(w)|/||w|| 3.12e-02 | position 1.2e-03  slopes 3.27 2.14 | 2.97
+Nc=32: p1 L2 9.49e-04 H1 1.24e-02 | p2 sup|δL'(w)|/||w|| 1.18e-02 | position 2.7e-04  slopes 4.79 3.59 | 3.39
+Nc=48: p1 L2 1.29e-04 H1 2.72e-03 | p2 sup|δL'(w)|/||w|| 3.29e-03 | position 5.1e-05  slopes 4.92 3.75 | 3.14
+Nc=64: p1 L2 1.30e-05 H1 4.14e-04 | p2 sup|δL'(w)|/||w|| 5.63e-04 | position 6.4e-06  slopes 7.98 6.55 | 6.14
+Nc=96: p1 L2 5.26e-07 H1 2.87e-05 | p2 sup|δL'(w)|/||w|| 4.07e-05 | position 3.1e-07  slopes 7.91 6.58 | 6.48
