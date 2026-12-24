@@ -609,10 +609,11 @@ items:
   - id: T.StartRecoverSharp
     name: 同じ仮定で τ≤t≤T の全部で C(h⁴+τ²)t^{-3/4}（定理 3′。一般の文）
     kind: theorem
-    level: paper1
+    level: paper2
     state: active
-    hyps: {s1: "空間は時刻に依らない", s2: "c₁h²≤τ≤c₂h²", s3: "切れ方に一様な逆不等式（186 の (J4)）", s4: "K* の積率を写し L²・H¹ で有界な写し（187 の 4.2 節、(N) の下）", s5: "Korn（定理 K）", s6: "始めの速度 0・始めの界面は滑らか", s7: "G は ω₀ だけずらす", s8: "曲線の空間の逆不等式", s9: "線形（移流なし）・平らで動かない界面"}
+    hyps: {s1: "空間は時刻に依らない", s2: "c₁h²≤τ≤c₂h²", s3: "切れ方に一様な逆不等式（186 の (J4)）", s4: "K* の積率を写し L²・H¹ で有界な写し（187 の 4.2 節、(N) の下）", s5: "Korn（定理 K）", s6: "始めの速度 0・始めの界面は滑らか", s7: "G は ω₀ だけずらす（C に e^{CT}）", s8: "曲線の空間の逆不等式", s9: "線形（移流なし）・平らで動かない界面"}
     exceptions: {x1: "動く界面", x2: "曲がった界面", x3: "表の替わり", x4: "物性の比への依り方は見ていない", x5: "引いた標準の定理の文献は未確認"}
+    checked: ["D:8023606126"]
     post: 8023571003
   - id: T.RemapWidth
     name: 局所に安定な基底では固定幅の縮小の再写像が在る ⇔ G+≼G-（一般の文。CREST の文ではない）
@@ -626,13 +627,14 @@ items:
   - id: T.RemapRelaxed
     name: (1+ε+Cη²) に緩めた固定幅の再写像（一般の文）
     kind: theorem
-    level: paper1
+    level: paper2
     state: active
     hyps: {a1: "(L) 局所の安定が両側", a2: "対角の正の質量", a3: "ν<1"}
     exceptions: {x1: "D≠0 の歩は運動量が厳密でない"}
+    checked: ["D:8023583024"]
     post: 8023489142
   - id: T.RemapCrest
-    name: 今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき）
+    name: 今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき。補題は 2 人・ε の上界は 1 人）
     kind: theorem
     level: paper1
     state: active
@@ -652,15 +654,16 @@ items:
   - id: T.ForceSplit
     name: 発散 0 の場に効く界面の力は定数の圧力を引いた H^{-1/2}(Γ) の距離（一般の文）
     kind: theorem
-    level: paper1
+    level: paper2
     state: active
-    hyps: {a1: "Γ が滑らか・可縮", a2: "周期の箱"}
+    hyps: {a1: "Γ が一様に C^{1,1}・可縮・管の幅が正", a2: "周期の箱"}
     exceptions: {x1: "慣性だけの極限では読みが替わる"}
+    checked: ["D:8023704577"]
     post: 8023565962
   - id: T.ForceDual
-    name: CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき。系は 2 人、依る分解が 1 人）
+    name: CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）
     kind: theorem
-    level: paper1
+    level: paper2
     state: active
     scope: {step: h2, time: finite}
     hyps: {d1: "κ は厳密な界面の法線の足の値・予測の曲線の上で読む", d2: "曲線の空間への射影の測度が (ア) の行の積分と同じ", d3: "流束の求積が閉じ K* の重みは曲線に沿って一定", d4: "結びが作れる・C₀h≤H・管の半径・(N)"}
@@ -672,3 +675,109 @@ items:
       - {id: T.Rapprox, meets: *mRa}
     checked: ["D:8023514372"]
     post: 8023565962
+  - id: T.NoSteady
+    name: 界面が止まった 2 相の定常の流れは接線の力だけが保てる（一般の文）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "鋭い界面・滑りなし・体積力なし"}
+    exceptions: {x1: "一様な並進", x2: "界面をなめらかな体積力に広げる方式"}
+    checked: ["D:8023567542"]
+    post: 8023618518
+  - id: T.NoPersist
+    name: CREST で時間で繰り返す解は段の速度 y_m が一様（今の方式）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "定理 D の仮定", a2: "厳密に解く", a3: "継ぎ目の因子なし"}
+    exceptions: {x1: "y_n そのものは T.NoPersistYn の条件の下"}
+    uses:
+      - {id: T.D, meets: {H1: "厳密に解いた定理 D の仮定の内", H2: construction, H3: construction, H4: construction, H5: construction, H6: construction, H7: "外力なし"}}
+    checked: ["D:8023567542"]
+    post: 8023618518
+  - id: T.NoPersistYn
+    name: 界面が止まった（並進でない）時間で繰り返す解は y_n も 0（表が替わらない時。今の方式、条件つき）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a0: "界面が止まった解（並進でない）", a1: "表が 3 本で同じ", a2: "(N)", a3: "τ≍h²", a4: "h^{1/2}‖y‖∞≤c₀", a5: "流束が閉じる"}
+    exceptions: {x1: "表が替わる時は未判定"}
+    checked: ["D:8023817499"]
+    post: 8023770107
+  - id: T.Parasitic
+    name: 不等間隔の円の標本から始めた寄生流は C√γh⁶（今の方式、条件つき）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "8023489331 の仮定 1〜4（1・2 は測り）", a2: "滑らかな番号付け", a3: "区間の求積が左右対称", a4: "継ぎ目は運動エネルギーだけ", a5: "T≤c·min(1/h, S_max^{-2})"}
+    exceptions: {x1: "残差・丸め", x2: "節点ごとに乱れた間隔", x3: "滴 2 つ以上", x4: "定数は ρ・μ・γ に依る"}
+    checked: ["D:8023567542"]
+    post: 8023618518
+  - id: T.LaplaceSplit
+    name: 円では平均の圧力差は力の一定の分だけ・寄生流は残りだけを読む（一般の文）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "円", a2: "全平面の定常の Stokes", a3: "波数 k≥2"}
+    exceptions: {x1: "慣性が在る時", x2: "円でない形"}
+    checked: ["E:8023576056"]
+    post: 8023629112
+  - id: T.VirialID
+    name: ½‖y_n‖²+Στa+ΣD_num＝½‖y₀‖²+2A(P(c₀)−P(c_n))（今の方式）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "定理 D の (H1)〜(H6)", a2: "外力なし", a3: "厳密に解く"}
+    exceptions: {x1: "残差・継ぎ目は右に足す"}
+    uses:
+      - {id: T.D, meets: {H1: "厳密に解いた定理 D の仮定の内", H2: construction, H3: construction, H4: construction, H5: construction, H6: construction, H7: "外力なし"}}
+    checked: ["E:8023576056"]
+    post: 8023629112
+  - id: T.RestPressure
+    name: 厳密な静止でも後処理の圧力の誤差は定数 1 つを除いて H^{4.5}・点の跳びは H⁴（今の方式、条件つき）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "T.RestA の仮定", a2: "曲線が一様に C²", a3: "δκ の大きさ（測り）"}
+    exceptions: {x1: "滴 2 つ以上", x2: "不等間隔"}
+    uses:
+      - {id: T.RestA, meets: {a1: construction, a2: construction, a3: construction, a4: construction, a5: construction, x1: "この項の不等間隔の例外", x2: "この項の条件つき", x3: "この項の滴の例外"}}
+    checked: ["D:8023597843"]
+    post: 8023629112
+  - id: T.Floor
+    name: 毎歩同じ残差が保つ寄生流は拘束つき最小問題の解で大きさは残差÷τ（今の方式、条件つき）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "強い停留点のまわりの線形化", a2: "固定の空間", a3: "8023678307 の①②（σ が K* の値域を含む）"}
+    exceptions: {x1: "表が替わる歩", x2: "符号だけ替わる向き", x3: "間隔の偏り", x4: "並進"}
+    checked: ["E:8023661256"]
+    post: 8023678307
+  - id: T.KornSharp
+    name: 粘性の重みつき Korn の後ろの項の最良の係数（一般の文）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {l1: "相ごとに H¹", l2: "閉曲線ごとに ∮[v]·τ=0", l3: "内の相は可縮・外はつながる・周期の箱", l4: "界面は一様に滑らか", l5: "μ・ρ は相ごとに定数", l6: "下界は幅 Rμ_外/μ_内 の層を含む空間だけ"}
+    exceptions: {x1: "rm<1 の気泡では ν_L/R² が残る", x3: "格子の空間では係数はもっと小さくてよい"}
+    checked: ["D:8023522889"]
+    post: 8023552285
+  - id: T.RemapFromE
+    name: 固定幅の E（m+ᵀE=dᵀ）から厳密な運動量の R が作れる（一般の文）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "定理 L′ の作りと同じ左逆", a2: "固定幅の E が m+ᵀE=dᵀ", a3: "定数の場 e が相ごと・成分ごとに V̂ に入る"}
+    exceptions: {x1: "Ee=0 でなければ一様な流れは保たない"}
+    uses:
+      - {id: T.RemapRelaxed, meets: {a1: "construction", a2: "construction", a3: "この項の仮定", x1: "この項は E を替えて外す"}}
+    checked: ["D:8023803426"]
+    post: 8023720984
+  - id: T.RemapLower
+    name: 固定幅の E の局所の下界（一般の文）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "E の幅が w", a2: "対角の正の質量"}
+    checked: ["D:8023803426"]
+    post: 8023720984
