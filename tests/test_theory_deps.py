@@ -114,6 +114,32 @@ def test_case4_passes_if_scope_tag_is_missing():
     assert codes(r) == []
 
 
+# ---- 残差の札（present＝残差が在っても成る） ----
+
+def test_residual_theorem_needs_tag_or_target_on_cited_items():
+    r = base()
+    get(r, "T.187A")["scope"]["residual"] = "present"
+    for dep in ("T.Theta", "T.Rorig", "P.E"):
+        get(r, dep).setdefault("scope", {})["residual"] = "present"
+    assert codes(r) == []
+    del get(r, "T.Theta")["scope"]["residual"]
+    assert codes(r) == ["SC"]
+    use(r, "T.187A", "T.Theta")["meets"]["scope.residual"] = "残差を含まない"
+    assert codes(r) == []
+
+
+def test_residual_present_does_not_narrow_the_caller_but_zero_does():
+    r = base()
+    get(r, "T.Theta")["scope"] = {"residual": "present"}
+    assert codes(r) == []
+    get(r, "T.Theta")["scope"] = {"residual": "zero"}
+    assert codes(r) == ["SC"]
+    get(r, "T.187A")["scope"]["residual"] = "present"
+    for dep in ("T.Rorig", "P.E"):
+        get(r, dep).setdefault("scope", {})["residual"] = "present"
+    assert [i for _, i, _ in cd.check(r, hashes=False)] == ["T.187A"]
+
+
 # ---- ほかの検査 ----
 
 def test_missing_reference_and_cycle():

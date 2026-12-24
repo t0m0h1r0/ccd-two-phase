@@ -37,7 +37,7 @@ AXES = {
     "step": ("h2", "wide"),               # τ ≍ h²／広い刻み
     "time": ("finite", "long"),           # 有限の時間／長い時間
     "interface": ("moving", "static"),    # 動く界面／止まった界面
-    "residual": ("zero", "present"),      # 反復・丸めの残差が 0／在る
+    "residual": ("zero", "present"),      # 反復・丸めの残差が 0 の時だけ／在っても成る
 }
 FREE_TARGETS = ("induction", "construction")   # 帰納から／作りから
 ID_RE = re.compile(r"^(?:T|H|C|D|P|X)\d*[A-Za-z]*\.[A-Za-z0-9_.']+$")
@@ -178,9 +178,15 @@ def check(registry, root=ROOT, hashes=True):
                     add("SH", ident, "meets の鍵 %s は %s の仮定・例外に無い" % (key, use["id"]))
             # 範囲の札：狭い定理を、行き先なしで引かない
             for axis, value in _scope(dep).items():
+                if (axis, value) == ("residual", "present"):   # 在っても成る文は、引く側を狭めない
+                    continue
                 if _scope(row).get(axis) != value and not str(meets.get("scope." + axis, "")).strip():
                     add("SC", ident, "%s は %s=%s の時だけ。引く側（%s）に、その条件の行き先が無い"
                         % (use["id"], axis, value, _scope(row).get(axis, "限りなし")))
+            # 残差つきの定理が引く項は、残差の札か行き先が要る（zero の札は、上の行が落とす）
+            if (_scope(row).get("residual") == "present" and "residual" not in _scope(dep)
+                    and not str(meets.get("scope.residual", "")).strip()):
+                add("SC", ident, "引く側は残差つき。%s に残差の札も、その条件の行き先も無い" % use["id"])
     if cycle:
         return errors          # 閉路が在ると、下の「たどる」検査は読めない
     # E5・E8
