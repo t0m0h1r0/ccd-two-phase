@@ -151,7 +151,7 @@ items:
     level: paper2
     state: active
     needs: [D.P5, H.E1, H.E1p, H.N, H.S]
-    hyps: {r1: "続く配置の曲線が O(h²) しか離れない", r2: "(E1′) で塊が有界", r3: "h≤h₀（近くの角は 1 本の線に乗る）", r4: "(N) の相ごとの右逆", r5: "45° の角度の下限", r6: "格子に平行で法線の 3 本が独立", r7: "u が相ごとに滑らか・r∈H^{3/2}"}
+    hyps: {r1: "続く配置の曲線が O(h²) しか離れない", r2: "(E1′) で塊が有界", r3: "h≤h₀（近くの角は 1 本の線に乗る）", r4: "(N) の相ごとの右逆", r5: "45° の角度の下限", r6: "格子に平行で法線の 3 本が独立", r7: "u が相ごとに滑らか・r∈H^{3/2}", r8: "写しの入力の場は相ごとに発散 0・跳びは指定の値"}
     exceptions: {x1: "傾き 1/2・2 は 2 本を組で直す", x2: "45°・格子に平行は別に角度の下限が要る", x3: "5 次以上に平らな所が格子の線に居続ける時"}
     uses:
       - {id: T.Rapprox, meets: &mRa {h1: "H.N", h2: "186 §6 の「成立の条件は数 1 つ」", h3: "186 §6 の統合の近似定理の「作り」（直交射影）", h4: "construction", x1: "187 §2 の結論（h≤h₀ の文）"}}
@@ -322,7 +322,7 @@ items:
     scope: {viscosity: equal, step: h2, time: finite}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     uses:
-      - {id: C.Rspace, meets: &mRs {r1: "H.S", r2: "H.E1p", r3: "187 §8 の小ささの条件（近くの角は 1 本の線に乗る）", r4: "H.N", r5: "C.R45", r6: "187 §3 の (R) の筋③", r7: "H.E1", x1: "187 §3 の (R) の筋②（2 本の組）", x2: "187 §3 の (R) の筋③④", x3: "H.E1p"}}
+      - {id: C.Rspace, meets: &mRs {r1: "H.S", r2: "H.E1p", r3: "187 §8 の小ささの条件（近くの角は 1 本の線に乗る）", r4: "H.N", r5: "C.R45", r6: "187 §3 の (R) の筋③", r7: "H.E1", r8: "187 §3 の相手の表（入力は相ごとに発散 0。#770 の直し）", x1: "187 §3 の (R) の筋②（2 本の組）", x2: "187 §3 の (R) の筋③④", x3: "H.E1p"}}
       - {id: C.A4b, meets: &mA4 {a1: "H.E1", a2: "H.E1", a3: "H.N", x1: "186 §15 の (S2) の帯の中の行"}}
       - {id: C.Sparts, meets: &mS {s1: "H.E1", s2: "H.E1", s3: "H.Qquad", s4: "H.N", s5: "H.Qquad", s6: "induction", s7: "induction", s8: "H.Qquad", x1: "H.E1", x2: "H.N"}}
       - {id: C.SlipRow, meets: &mSl {s1: "H.E1", s2: "H.N", s3: construction, s4: induction, s5: construction, s6: construction, s7: "H.S", x1: "187 §2 の結論（t_n≤T の文）"}}
@@ -588,6 +588,15 @@ items:
     exceptions: {x1: "γ>0 の上界は未証明", x2: "rm<1 では下界の因子が下がる", x3: "曲がった・動く界面は言わない"}
     checked: ["D:8023417041"]
     post: 8023512935
+  - id: T.PhysRatioTension
+    name: 同じ依り方の γ>0 の上界 ‖u(t)‖≤C(1+κ_*^{1/4})‖u₀‖（定理 2″。一般の文。CREST の文ではない）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {l1: "平らで動かない界面", l2: "移流なし（下界は NS でも厳密）", l3: "ρ_H≥ρ_L", l5: "上界は t≤T・周期の箱の帯（跡の行の k は箱の最小の波数以上）", l6: "始めの界面のずれが √γ‖∂_xη₀‖≤√ρ_H‖u₀‖"}
+    exceptions: {x1: "C は Λ=√(γ/ρ_H)/ν_H に依る。Λ→∞ の一様は未証明", x2: "rm<1 では下界の因子が下がる", x3: "曲がった・動く界面は言わない"}
+    checked: ["D:8024593480"]
+    post: 8024545425
   - id: T.MidpointLoad
     name: 中点則の源への応答は勾配の大きさだけでは ν と歩の数の両方に一様な界が出ない（一般の文。CREST の文ではない）
     kind: theorem
@@ -792,3 +801,213 @@ items:
     hyps: {a1: "E の幅が w", a2: "対角の正の質量"}
     checked: ["D:8023803426"]
     post: 8023720984
+
+  # ---- 段だけの向きと正の時刻の回復（D8。線形の文） ----
+  - id: T.StuckMinusOne
+    name: Z_m が Z の真の部分のまま続く歩では段に無い向きが符号だけ替わって減らない（D8-3。今の方式に 1 例）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {h1: "線形・表面張力と対流なし", h2: "空間の組（Z_m ⊊ Z_n=Z_{n+1}）が続く", h3: "1 歩の中で段の表だけが両端と違う（界面の法線の速度の零点の近くだけ）"}
+    exceptions: {x1: "走りの中で続くかは言わない", x2: "角を 1 度だけ越え段の曲線が両端の間の歩では起きない", x3: "例は円 1 つ・N=24（測りは D8 の 1 人、流し直していない）", x4: "歩の数 1/d は 1/e に減るまで（h 倍には log(1/h) 倍）"}
+    checked: ["D:8024492848"]
+    post: 8024520997
+  - id: T.StuckRecover
+    name: 同じ歩の列で P_m y は中点法で進み y_m は正の時刻に回復する（D8-3 の回復の分）
+    kind: theorem
+    level: paper1
+    state: active
+    hyps: {h1: "線形・表面張力と対流なし", h2: "空間の組が続く", h3: "y_m の回復は D8-1 の仮定（8023770107 の命題 1 の (b)）"}
+    post: 8024520997
+  - id: T.Doubling
+    name: 定理 4（倍化）E(2s)≤E(s)²+C(σ+σ*)（D8-5。一般の文）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {h1: "線形の発展 2 つ（厳密と離散）"}
+    checked: ["D:8024642058"]
+    post: 8024509785
+  - id: T.RoughRecover
+    name: 定理 5（決まった動きの界面・熱型）荒い始めの値でも正の時刻で 4 次（D8-6。一般の文）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2}
+    hyps: {p0: "‖S_h‖≤C と Στ‖y_m‖₁² の界", p1: "σ・σ*≤Ch⁴s^{-M} をどの s>0 でも同じ h₀ で（相の間の弱い連続は ‖(S(δ²)−1)y_m‖≤C(δ+h)‖y_m‖₁ と読む）", p2: "長さ s/2 のどの区間でも割合 θ 以上の歩で Z_n と Z_m の結びの表が同じ", p3: "τ≍h²・逆不等式・同じ表の歩の (1−P_m) の界", p4: "随伴の側の 4 つの配置（n+1, m, n, m⁻）にも共通の空間の仮定を置く"}
+    exceptions: {x1: "連成・非線形は言わない", x2: "s→0 の重みは言わない", x3: "(P1) が 186 の抽象の定理から出る事の細部は 2 人目が見ていない", x4: "CREST で (P0)〜(P3) が成るかは別"}
+    uses:
+      - {id: T.Doubling, meets: {h1: construction}}
+    checked: ["D:8024642058"]
+    post: 8024509785
+  - id: T.NoRecoverWide
+    name: 命題 7（τ=c₁h では回復しない。固定の空間・熱型の下界）（D8-7）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: wide}
+    hyps: {h1: "固定の空間", h2: "熱型", h3: "τ=c₁h", h4: "静止からの行は弱い結びの直交が近似なので跳びの分 Ch^{1/2}c₀^{1/4} も含めて c₀ を小さく取る"}
+    exceptions: {x1: "静止からの速度の L² ではこの分は h^{5/2} で τ² の誤差の下に隠れる"}
+    checked: ["D:8024642058"]
+    post: 8024509785
+
+  # ---- 後処理の応力の流束（D5。候補の読みで採用ではない） ----
+  - id: T.K5Flux
+    name: K5 段と終わりの応力の流束の和は厳密の応力へ h^{q−2−δ}（和の荷重の等式。後処理の読み）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2, time: finite}
+    hyps: {k1: "187 の直しの入力：𝓔≤Ch^q・Στ‖√μ∇e_m‖²≤Ch^{2q}（q=4 は (E2) の下。q=3.5 は (E2) なしの 𝓔≤Ch^{3.5}・Στ‖∇e_m‖²≤Ch⁷）", k2: "B9・B10", k3: "8023386486 の表と条件"}
+    exceptions: {x1: "圧力は定数を除く（段だけ・終わりだけは ±2τπ̂ ずれる）", x2: "L² の h^{3−δ} は和でだけ言う", x3: "採用ではなく読み。(M3) は未判定", x9: "引いた標準の定理（Stokes の W^{2,p}・区分 Hölder の特異積分）の文献は未確認"}
+    checked: ["D:8024688976"]
+    post: 8024568309
+  - id: T.WindowStress
+    name: 定理 W 幅 ch 以上の時間の窓の平均で固定の格子の面の応力は h^{q−1.5−δ}（条件付き）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2, time: finite}
+    hyps: {w1: "K5 の条件（q=3.5 の行は 187 の直しの後の (E2) なしの文）", w2: "固定幅の直しを使わない T", w3: "固定の格子の満ちた面 ℓ_e=h"}
+    exceptions: {x1: "相ごとの小片の面には言えない", x2: "窓の直しを入れた固定幅の流束にはまだ言えない", x3: "短い面には言っていない", x9: "引いた標準の定理（Stokes の W^{2,p}・区分 Hölder の特異積分）の文献は未確認"}
+    uses:
+      - {id: T.K5Flux, meets: {k1: "この項の w1", k2: "この項の w1", k3: "この項の w1", x1: "この項の w2（圧力と補正の流れを持ったまま読む）", x2: "面の平均の L^p の読みで使う", x3: "この項も読みの文", x9: "同じ未確認（この項の例外 x9）"}}
+    checked: ["D:8024688976"]
+    post: 8024568309
+
+  # ---- (M3) の必要条件（D2） ----
+  - id: T.M3Minimal
+    name: 継ぎ目の条件の定理 1 の (b)(d)（U と E から P、場を替える最小の量の式。一般の文。CREST の文ではない）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "全体の質量が両側で等しい", a2: "一様な場が空間に在る", a3: "面のグラフがつながり箱が閉じる", a4: "重みは両側とも前もって決まる", a5: "E は継ぎ目だけで読む"}
+    exceptions: {x1: "流束の幅は問わない", x2: "(d) の R は大域で線形でない", x3: "(d) で共有の面の流束も同時に成る所は (a) を通る（1 人の行の側）"}
+    checked: ["C:8024657225"]
+    post: 8024619324
+  - id: T.M3MinimalPairs
+    name: 同じ定理 1 の (a)(c)（流束と全運動量の同値、両立しない極小の 2 つ組）
+    kind: theorem
+    level: paper1
+    state: active
+    hyps: {a1: "全体の質量が両側で等しい", a2: "一様な場が空間に在る", a3: "面のグラフがつながり箱が閉じる", a4: "重みは両側とも前もって決まる", a5: "E は継ぎ目だけで読む"}
+    exceptions: {x1: "流束の幅は問わない", x2: "1 歩の散逸を入れて読めば {S, E} は障害でなくなり得る"}
+    post: 8024619324
+  - id: T.M3Pressure
+    name: 定理 2 の (ii)(iii) 速度だけを読む固定幅の流束では応力の精度が出ない（一般の文）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "連続の場の文", a2: "w≪L の w をどう取っても", a3: "体積力を許す、または規則がデータに連続"}
+    exceptions: {x1: "圧力を入力に足せば当たらない", x2: "継ぎ目の受け渡しには当たらない", x3: "大きさも精度も問わなければ x_j∂_i p−δ_ij x·∇p が在る"}
+    checked: ["C:8024657225"]
+    post: 8024619324
+  - id: T.M3PressureUniform
+    name: 定理 2 の (i) 場所に依らない規則では速度だけの固定幅の流束は作れない
+    kind: theorem
+    level: paper1
+    state: active
+    hyps: {a1: "連続の場の文", a2: "面から幅 w の中の速度と時間の差だけを読む", a3: "体積力を許す、または規則がデータに連続"}
+    exceptions: {x1: "圧力を入力に足せば当たらない", x2: "継ぎ目の受け渡しには当たらない"}
+    post: 8024619324
+  - id: T.M3Quadrature
+    name: 定理 3 固定の点の則では継ぎ目の欠けの主の項 τ³h²K が則に依らない（次数の文）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "単相・切れていないセル", a2: "則は 2 方向とも 17 次以上厳密（20 次は十分条件）", a3: "点が折れの帯に入らない刻み", a4: "τ≍h²", a5: "20 次より上の滑らかな外れと線の跳びの次の項（τ⁴h の型）が τ³h² より小さい"}
+    exceptions: {x1: "切れたセル", x2: "帯に点が入る刻み", x3: "K=0 の流れ", x4: "係数 K の値は C は見ていない"}
+    checked: ["C:8024657225"]
+    post: 8024619324
+
+  # ---- 長い時間の継ぎ目の欠け（D4・D2。LT の番号） ----
+  - id: T.SeamIdentity
+    name: LT-1 継ぎ目の全運動量の欠けの等式と「速度か形」の下からの評価（今の方式）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {j1: "求積で数えた外力の和が毎歩 0", j2: "段・射影の残差 0", j3: "自由度の無いセルに落ちる点が無い", j4: "求積の重みが正で 1 歩の中で替えない", j5: "写像が相ごとに面積を保つ（求積の誤差で書き直す式だけ）"}
+    exceptions: {x1: "界面のずれが入るので言えるのは速度か形のどちらかの誤差"}
+    uses:
+      - {id: T.T4, meets: {x1: "全運動量の欠けの式だけ（(M3) は言わない）", x2: "継ぎ目の欠けはこの項の式そのもの（残差は j2 で 0）"}}
+    checked: ["D:8023860011"]
+    post: 8024691318
+  - id: T.SpacingAverage
+    name: LT-2 間隔の偏りの平均化（条件付き）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "形と誤差（D）が定常（示していない）", a2: "τ·w の大きさが h よりずっと小さい、w≠0", a3: "D は場所と節点の位相だけの関数で波は C/h まで"}
+    exceptions: {x1: "w=0（鏡の対称の流れなど）では得が無い", x2: "周期の流れは滑らかな D だけ（粗い D は √T で増え得る）", x3: "流体・圧力は入っていない文"}
+    checked: ["D:8023860011"]
+    post: 8024691318
+  - id: T.SeamCounter
+    name: LT-9 今の継ぎ目では h^{-2} の先に一様な 4 次が無い反例 σ=c²h⁶K（条件付き）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2}
+    hyps: {b2: "τ=ch² で点が格子の線の帯に入らない（τ‖u‖<0.0092h）", b3: "始めの全運動量 0", b4: "流れの台が滴から離れている", b5: "切れたセルの則 p≥7"}
+    exceptions: {x1: "B の定理の仮定 (M)・(E_loc) は満たさない例", x2: "継ぎ目が全運動量を厳密に保つ形には当たらない", x3: "界面に接する流れは等密度・等粘性で表が替わらない時だけ", x4: "等式の形 (1+o(1)) は表が替わらない例（止まった界面で角が窓に入らない置き方）に限る"}
+    uses:
+      - {id: T.SeamIdentity, meets: {j1: "この項の仮定（LT-1 の 1〜5）", j2: "この項の仮定", j3: "この項の仮定", j4: "この項の仮定", j5: "この項の仮定", x1: "下からの評価の読みは同じ（速度か形）"}}
+    checked: ["D:8024619829"]
+    post: 8024691318
+  - id: T.SeamUpper
+    name: LT-10 今の継ぎ目の欠けの上界 σ≤Ch⁶（大きさ。条件付き）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2}
+    needs: [H.E1, H.E2, H.S, H.Qquad, H.Qres]
+    hyps: {c1: "(E1) 相ごとに滑らか", c2: "(E2) を時間の窓ごとに一様に", c3: "𝓔≤C₀h⁴ と窓ごとの Στ‖∇e_m‖²+Σ‖ζ′_n‖²≤Ch⁸（#770 の形）", c4: "LT-1 の 1〜3 と LT-9 の 2・5", c5: "Θ の隙間 0"}
+    exceptions: {x1: "(E2) が無い時は Ch^{5.5} で範囲は ch^{-3/2}", x2: "ほかの行（間隔の行など）の範囲は含まない", x3: "入力の 187 の分は #772 で確定"}
+    uses:
+      - {id: T.SeamIdentity, meets: {j1: "この項の c4", j2: "この項の c4", j3: "この項の c4", j4: "上界には使わない（投稿の仮定は LT-1 の 1〜3）", j5: "この項の c5", x1: "この項は σ の上界だけ"}}
+    checked: ["D:8024619829"]
+    post: 8024691318
+
+  # ---- 固定幅の再写像の畳みと切り口（D7・D9） ----
+  - id: T.RemapFold
+    name: D7.L8 相ごとに運動量が厳密な固定幅の替わりは共有の面の固定幅の流束に畳める（一般の文）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "相ごとの Σa_K=0", a2: "成分ごとの局所の基底（定数はその和）", a3: "グラフの面は旧新の面の和集合で塊が連結"}
+    exceptions: {x1: "面の長さへの比例は切り口の条件つき", x2: "一様な流れは含まない"}
+    checked: ["D:8024659596"]
+    post: 8024687230
+  - id: T.RemapPairFlux
+    name: D7.L8u 受け渡しの組で書け X(U)=U·m なら流束は F(U)=U·F_m
+    kind: theorem
+    level: paper1
+    state: active
+    hyps: {a1: "受け渡し X の組で書け、一様な速度で X(U)=U·m（m は成分に依らない）", a2: "u と v で同じ道"}
+    exceptions: {x1: "射影の流束は含まない"}
+    post: 8024687230
+  - id: T.FluxCutLower
+    name: D7.L9 面の質量の流束の切り口の下界（連結成分ごとに質量が合う事が要る）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "流束は界面を越えない", a2: "帯の道の下界は帯の外の面の流束が 0 の時"}
+    exceptions: {x1: "ε≤C‖g‖/h は延ばした場を読む分だけ（隙間を埋める直しの分は入らない）", x2: "相の全体の道の上の側は筋"}
+    checked: ["D:8024659596"]
+    post: 8024687230
+  - id: T.GapFixEnergy
+    name: D7.L9e 隙間を埋める直しの継ぎ目のエネルギー（片側の値・両側の平均の行）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {g1: "直しを配る塊の面積 ≥ch²", g2: "τ≍h²"}
+    exceptions: {x1: "相の全体へ広げる道の行は 1 人（この項に入れない）", x2: "帯の値と小片の平均の差の分は筋"}
+    checked: ["D:8024687230"]
+    post: 8024659596
+  - id: T.SingleEps
+    name: D7.E1 単相の ε の上界 C((D/h)⁴+(D/h)³h‖∇D‖/D)（打ち消しの紙の分）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "跨がない範囲", a2: "D が滑らか", a3: "(L)"}
+    exceptions: {x1: "切れたセル・2 相は言わない", x2: "測りの値は 1 人（2 人目は見ていない）"}
+    checked: ["D:8024659596"]
+    post: 8024687230
