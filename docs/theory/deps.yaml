@@ -1,6 +1,7 @@
 # 定理の依存の台帳（研究 #685、課題 10）。索引であり、正本はノート。食い違えばノートが正しい。
 # 文と証明は写さない。hyps・exceptions は札と一句だけ。指紋は check_deps.py --stamp で書く。
 # meets の "induction"＝帰納から、"construction"＝作りから。&m… は同じ行き先の使い回し。
+# lean の欄：名の頭の CrestFormal. は略す。行末の「部品」＝文の一部だけ（型の欄が無いので注記。検査は読まない）。欄が在っても水準は上がらない。
 notes:
   "186": docs/notes/186_crest_mathematical_system.md
   "187": docs/notes/187_crest_convergence_theorem.md
@@ -152,7 +153,7 @@ items:
     needs: [D.P5]
     hyps: {h1: "数 q=ε√(1+2√(w_Lw_H)) が 1 より小", h2: "ε が両方の基底の組で成る", h3: "拘束の読みがノルム 1 以下", h4: "2 相が同じデータの空間で w は一定"}
     exceptions: {x1: "曲線では h→0 の極限の文（有限の格子の保証でない）"}
-    lean: [Rotation.rotate_sq, Rotation.same_basis, Rotation.two_bases]
+    lean: [Rotation.rotate_sq, Rotation.same_basis, Rotation.two_bases, BlockNeumann.solve2, BlockNeumann.exists_unique_solution]  # 部品：回転で渡す不等式と、2 組の成分ごとの Neumann の級数。ε の値・拘束の読み・CREST の写しへの当てはめは Lean の外
     checked: ["C:7996781026"]
     post: 7996760654
     at:
@@ -318,6 +319,7 @@ items:
     state: active
     scope: {residual: present}
     hyps: {k1: "a が W^{1,∞}", k2: "厳密な曲線の接線が W^{4,∞}、|X′|/H の上下の限りと、番号 1 つ当たりの替わりが CH 以下", k3: "‖∂_sξ‖≤C(𝓔+τ²+S_t)、𝓔+S_t≤h^{2+δ}、H≍h（S_t は曲線の式の残差の接線の分の和。残差が 0 なら 0）", k4: "補題 (K-t)（(ウ) の半節点ずらし）", k5: "(ア) の試しと曲線の基底が同じ偶の φ̃、求積は区間の真ん中に対称"}
+    lean: [L2.SumByParts.skew_zero, L2.SumByParts.commutator, L2.SumByParts.commutator_scaled]  # 部品：第 2 段の骨。第 1 段（ベクトルからスカラー）、核の減り・Gram の下限は Lean の外
     checked: ["D:8022473286", "C:8022521308", "B:8022443556"]
     post: 8022379255
     at:
@@ -342,6 +344,7 @@ items:
     scope: {residual: present}
     hyps: {s1: "すべり a が s に 2 階・t に 1 階まで有界", s2: "K* の 3 行の系の逆と曲線の逆不等式が一様", s3: "K* の随伴が H^{1/2} で安定", s4: "予測の曲線の傾きの 1 歩の替わりが O(τ)、𝓔≤h^{2+δ}", s5: "終わりの射影の式", s6: "運びの発散は O(τ)", s7: "τ≤c₂h^{7/4}"}
     exceptions: {x1: "長い時間の定理への当てはめは 186 §16.4 の表（D4・D1。#685 8022937698）"}
+    lean: [L2.SumByParts.time_parts]  # 部品：証明の段 2 の、時間の交互の和の等式だけ
     checked: ["C:8021965570", "C:8022002952", "C:8022197250", "D:8021958345", "D:8022937698"]
     post: 8022112339
     at:
@@ -374,7 +377,7 @@ items:
       - {id: T.Theta, meets: &mTh {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "187 §5.1 の j_n（止めた残りは R）", x2: "186 §15 の (S6)"}}
       - {id: T.T3, meets: &mT3 {h1: "construction", h2: "H.S", h3: "induction", h4: "induction", x1: "construction"}}
     exceptions: {x1: "歩の端の値の勾配は h³ まで", x2: "勾配は相ごとの延長との差", x3: "圧力・界面の応力・(M3) は言わない"}
-    lean: [CommonTarget.identity, CommonTarget.dissipated, CommonTarget.stage_term]
+    lean: [CommonTarget.identity, CommonTarget.dissipated, CommonTarget.stage_term, L1.OneStepG.identity, L2.Recurrence.energy_bound, L2.Bootstrap.induction_closes]  # 部品：1 歩の恒等式（g つきは L1）と、足し合わせ・帰納の代数。1 歩の各行の大きさは仮定
     const: "C に密度比は入らない・1/ν_min（187 §6）"
     checked: ["C:8017712342", "D:8017731758"]
     at:
@@ -403,6 +406,7 @@ items:
       - {id: C.Nnum}
       - {id: C.lemmaA, meets: &mLA {l1: "H.E1", l2: "H.E1p", l3: "H.N", l4: "construction", l5: "construction", l6: "induction"}}
     exceptions: {x1: "(E2) が無ければ 3.5 次", x2: "歩の端の値の勾配は 4 次にならない", x3: "R が Ch⁴ より大きければ 3.5 次の側", x4: "長い時間には使えない"}
+    lean: [L1.OneStepG.identity, L2.SwitchJ.J_fold, L2.SwitchJ.J_sum, L2.Recurrence.energy_bound]  # 部品：1 歩の恒等式、5.2 節の J の畳み込み、足し合わせの代数。G の大きさ（補題 A・G）と 1 歩の各行は Lean の外
     const: "a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2）"
     checked: ["C:8017856092", "C:8018047515"]
     at:
@@ -430,6 +434,7 @@ items:
       - {id: C.Nnum}
       - {id: C.lemmaA, meets: *mLA}
     exceptions: {x1: "4 次の文ではない（各時刻の 4 次は T.187Ap）", x2: "長い時間には使えない"}
+    lean: [L2.SwitchJ.J_le]  # 部品：(E2) なしの J ≤ ‖G‖² だけ。G の大きさ・和の冪・次数は Lean の外
     const: "T.187Ap と同じ（(E2) の定数を除く）"
     checked: ["C:8017856092", "C:8018047515"]
     at:
@@ -501,6 +506,7 @@ items:
     exceptions: {x1: "ΣD_num は τ³（τ≍h² で h⁶。勾配の分が 0 でない流れ）", x2: "密度か粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側", x3: "密度か粘性が違い (E2) が無ければ Σ‖ζ′‖² の側の和は h⁷（ΣD_num の h⁶ は同じ）"}
     uses:
       - {id: T.P, meets: {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「密度か粘性が違う時」（同じ例外が残る）"}}
+    lean: [CommonTarget.identity, L1.OneStepG.dissipated, L2.DnumSum.root_bounds, L2.DnumSum.ratio]  # 部品：1 歩の恒等式、射影が落とす量の式、ΣD_num の上下の界の代数。各項の大きさは仮定
     const: '½・¼ は h・τ・切れ方・密度比・粘性に依らない。右辺の C は P と同じ依り方で、2 乗なので e^{2CT}（186 §16.4、D6 8020994839）。ΣD_num の先頭は 2τ³∫‖ρ^{-1/2}∇π̂‖²dt で、指数は付かず、厳密解だけで決まる（密度の重みは ρ^{-1/2}）'
     checked: ["C:8013229419", "E:8013275643", "C:8025058591"]
     at:
@@ -563,7 +569,7 @@ items:
     state: active
     needs: [D.iiM]
     hyps: {H1: "相の像が面積を保つ全単射で重なり・隙間なし", H2: "運んだ内積が等しく定数を保つ", H3: "P₁ は直交射影・y_m∈Z_m", H4: "段が解け、a は対称・非負・a(e,e)=0", H5: "運びと力が同じ K*・割線の勾配", H6: "定数が空間に在り勾配が並進に直交", H7: "外力 0 または重力の交換"}
-    lean: [StepTheorem.step_theorem, StepTheorem.seam_growth, Area.midpoint_map, Steps.midpoint_area]
+    lean: [StepTheorem.step_theorem, StepTheorem.seam_growth, Area.midpoint_map, Steps.midpoint_area, StepResidual.step_points, L1.StepD.phase_mass, L1.StepD.transported_inner, L1.StepD.transported_momentum, L1.StepD.step]  # 部品：(a)〜(d) の代数。実装が (H1)〜(H7) を満たす事・段の解の存在・重力の交換は Lean の外
     at:
       - {note: "186", start: "- (H1) `Φ̂_α` は相 α を", sha: "1c023e6d998fad74"}
       - {note: "186", start: "**結論**：(a) 相ごとの質量は等しい", sha: "ad2088640110e611"}
@@ -605,6 +611,7 @@ items:
       - {id: T.Rapprox, meets: *mRa}
       - {id: C.Rspace, meets: *mRs}
       - {id: C.A4b, meets: *mA4}
+    lean: [CcdSpace.space_satisfies_rows, CcdSpace.rows_solution_in_space, CcdConv.ccd_first_sixth, CcdConv.ccd_second_sixth, CcdField.ccd_field, CcdTensor.tensor_error, Finite.weights_reproduce, RightInverse.right_inverse, RightInverse.correct_bound]  # 部品：周期・単相の CCD の近似と、結びの重み・一般の右逆。切れたセル・結び・拘束の後の次数は Lean の外
     at:
       - {note: "186", start: "| T2 CCD の近似 | S・相への制限", sha: "ce8ec9b5a9145caa"}
       - {note: "186", start: "### 6.0 収束の証明が使う近似の文の表", sha: "a990ea878d4789c7"}
@@ -619,6 +626,7 @@ items:
       - {id: T.T3, meets: *mT3}
       - {id: T.D, meets: &mD {H1: "186 §0 の 2 と 187 §6 の帰納（187 の仮定の下）", H2: "construction", H3: "construction", H4: "186 §5 の (H4) の 2 行（段の存在は T3 と帰納。a の対称・非負は定義）", H5: "186 §5 の表の (H5) の行", H6: "186 §5 の表の (H6) の行", H7: "186 §5 の表の (H7) の行（外力 0 の場合だけ）"}}
       - {id: T.Theta, meets: &mTh4 {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "186 §16.1 の目標の表（Θ の残りを除く）", x2: "186 §15 の (S6)"}}
+    lean: [L1.StepD.phase_mass, L1.StepD.step, Steps.midpoint_area, CcdFacts.stream_divergence]  # 部品：相の質量、運動量、面積、点ごとの発散 0。帰着の仮定を CREST が満たす事は Lean の外
     at:
       - {note: "186", start: "| T4 保存 | 質量・運動量・非圧縮 |", sha: "94bca5e2aa4f553b"}
   - id: T.T5
@@ -634,6 +642,7 @@ items:
       - {id: T.D, meets: *mD}
       - {id: T.Theta, meets: *mTh4}
       - {id: P.E, meets: {e1: "H.E1", e2: "H.V", e3: "H.E1p", e4: "H.N", e5: "H.S", e6: "H.Qquad", e7: "H.Qres", e9: "H.Qres", x1: "186 §16.4 の「粘性が違う時」の行", x2: "H.Qres", x3: "H.V"}}
+    lean: [StepTheorem.step_theorem, StepTheorem.seam_growth, StepResidual.step_points, L1.StepD.step]  # 部品：1 歩のエネルギーの不等式と継ぎ目つきの n 歩。命題 E の側・連続の収支への極限はここに含めない
     at:
       - {note: "186", start: "| T5 エネルギー | 不等式と", sha: "6d1055ef07f9e3cd"}
   - id: T.T6
@@ -651,6 +660,7 @@ items:
       - {id: C.SlipRow, meets: *mSl}
       - {id: C.Kc, meets: *mKc}
       - {id: C.GridRows}
+    lean: [L2.Powers.sum_power, L2.Powers.row_iff, L2.Bootstrap.window_contraction]  # 部品：長い時間の冪の数えと窓ごとの縮みの骨。1 歩の大きさと縮みそのものは仮定
     at:
       - {note: "186", start: "| T6 安定・頑健 | 擾乱・長い時間", sha: "2bbf0804c0111653"}
       - {note: "186", start: "**長い時間（T6）**", sha: "f3b354a7ef2a6fd8"}
@@ -665,6 +675,7 @@ items:
       - {id: T.187A, meets: {scope.viscosity: "187 §2 の (V) の粘性が同じ側", x1: "186 §16.2 の G5 の行（段の値で読む）", x2: "186 §16.2 の G5 の行", x3: "186 §16.2 の M3 の行（未判定）"}}
       - {id: T.187Ap, meets: {scope.viscosity: "187 §2 の (V) の (E2) の側", x1: "H.V", x2: "186 §16.2 の G5 の行", x3: "H.Qres", x4: "187 §2 の結論（t_n≤T の文）"}}
       - {id: P.W, meets: *mW}
+    lean: [CommonTarget.identity, CommonTarget.dissipated, CommonTarget.stage_term]  # 部品：1 歩の恒等式の代数だけ。T7 の全体は Lean の外
     at:
       - {note: "186", start: "| T7 収束 | 元の方程式へ |", sha: "4a72dedc13deb59e"}
 
@@ -677,6 +688,7 @@ items:
     needs: [D.iiM]
     hyps: {a1: "結びが作れる", a2: "K* の系が解ける", a3: "L_Q と A を節点の区間だけで積む", a4: "厳密な算術・重力と外力なし", a5: "始めが強い停留点で速度が一様"}
     exceptions: {x1: "不等間隔の円の標本は静止でない", x2: "丸めと反復の残差は含まない", x3: "滴 2 つ以上で λ が 1 本"}
+    lean: [Steps.rest_force, Steps.rest_step]  # 部品：停留点の形で表面の力が 0、段の式の解は 0 だけ。一様な並進・結び・K* の系は Lean の外
     checked: ["E:8023374880"]
     post: 8023503779
   - id: T.RestB
@@ -741,6 +753,7 @@ items:
     state: active
     hyps: {a1: "(L) 局所の安定が両側", a2: "対角の正の質量"}
     exceptions: {x1: "(L) が破れる空間（今の CREST の速度の空間は (L) を示していない）"}
+    lean: [L1.Contraction.exists_iff, L1.BandRemap.theorem_L]  # 部品：在る ⇔ と、左逆と (i)(ii) の下の作り。幅を固定に取れる事は Lean の外
     checked: ["D:8023420802"]
     post: 8023370746
   - id: T.RemapRelaxed
@@ -750,6 +763,7 @@ items:
     state: active
     hyps: {a1: "(L) 局所の安定が両側", a2: "対角の正の質量", a3: "ν<1"}
     exceptions: {x1: "D≠0 の歩は運動量が厳密でない"}
+    lean: [L1.BandRemap.theorem_L', L1.BandRemap.band_momentum]  # 部品：緩めた縮小と運動量の式。幅を固定に取れる事は Lean の外
     checked: ["D:8023583024"]
     post: 8023489142
   - id: T.RemapCrest
@@ -768,6 +782,7 @@ items:
     level: paper2
     state: active
     hyps: {a1: "対角の正の質量"}
+    lean: [L1.BandRemap.lemma_5, L1.BandRemap.lemma_5_eq]  # 文の全部：下界と、一様な直しの等号（相ごと・成分ごとに当てる）
     checked: ["C:8023608867"]
     post: 8023568930
   - id: T.ForceSplit
@@ -905,6 +920,7 @@ items:
     exceptions: {x1: "Ee=0 でなければ一様な流れは保たない"}
     uses:
       - {id: T.RemapRelaxed, meets: {a1: "construction", a2: "construction", a3: "この項の仮定", x1: "この項は E を替えて外す"}}
+    lean: [L1.BandRemap.lemma_6, L1.BandRemap.lemma_6_norm]  # 部品：R の式・運動量・大きさ。帯の幅が固定である事は Lean の外
     checked: ["D:8023803426"]
     post: 8023720984
   - id: T.RemapLower
@@ -913,6 +929,7 @@ items:
     level: paper2
     state: active
     hyps: {a1: "E の幅が w", a2: "対角の正の質量"}
+    lean: [L1.BandRemap.weighted_sum_le]  # 部品：下界の芯の不等式だけ。E の帯の幅と窓の取り方は Lean の外
     checked: ["D:8023803426"]
     post: 8023720984
 
