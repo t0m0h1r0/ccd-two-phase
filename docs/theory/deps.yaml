@@ -235,9 +235,9 @@ items:
     checked: ["C:7980183264", "C:7980601622", "C:7980699975"]
     at:
       - {note: "186", start: "**(S1) 安定**", sha: "f093f62e268e83e5"}
-      - {note: "186", start: "**(S2) 空間の替わり**", sha: "1a853eebafbb3db0"}
+      - {note: "186", start: "**(S2) 空間の替わり**", sha: "bb31d2473c092a94"}
       - {note: "186", start: "**(S3) 比べる相手の直し", sha: "0a306f88767ab6f2"}
-      - {note: "186", start: "**(S5) 整合の 3 つ**", sha: "4e340c096cc72531"}
+      - {note: "186", start: "**(S5) 整合の 3 つ**", sha: "814109265728f35f"}
       - {note: "186", start: "**(S6) Θ の分**", sha: "31a206aaa08c985c"}
   - id: C.W1
     name: (W1) 重みつきの超近似（結びと M_C・M_T を保つ局所の準補間）
@@ -310,7 +310,7 @@ items:
     checked: ["C:8022285429", "D:8022290798"]
     post: 8022168941
     at:
-      - {note: "187", start: "**升目から足したほかの行**", sha: "f1155470524d8397"}
+      - {note: "187", start: "**升目から足したほかの行**", sha: "ef3fa1bfc5744798"}
 
   - id: C.SlipRow
     name: 187 の 5 節の補題（予測の曲線のずれ × 節点のすべり）
@@ -326,10 +326,10 @@ items:
       - {note: "187", start: "**補題（予測の曲線のずれ × 節点のすべり）**", sha: "431a5489df5fa4c3"}
 
   - id: X.Reexam
-    name: 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442）
+    name: 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442）。2026-12-24 に、引く所を数え直して外した（どの項の needs にも無い）
     kind: theorem
     level: open
-    state: active
+    state: withdrawn
     post: 8023675442
 
   # ---- 収束の定理 ----
@@ -480,14 +480,14 @@ items:
     checked: ["C:8013229419", "E:8013275643", "C:8025058591"]
     at:
       - {note: "186", start: "### 16.4 命題 E", sha: "41a823e9ecf41f3e"}
-      - {note: "186", start: "*証明*：187 の 3.2 節の式を ½ 倍すると", sha: "2f2e86931f3d2fa5"}
+      - {note: "186", start: "*証明*：187 の 3.2 節の式を ½ 倍すると", sha: "faf1a5ea31167b97"}
   - id: P.W
     name: 命題 W（時間で積んだ弱形式の残りと ‖∇·u_h‖_{H^{−1}} が消える）
     kind: theorem
     level: paper2
     state: active
     scope: {step: h2, time: finite, residual: present}
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, X.Reexam]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad]
     hyps: {w1: "(E1)", w2: "(V)", w3: "(E1′)", w4: "(N)", w5: "(S)", w6: "(Q) 求積", w7: "R≤c₀h^{5/2+δ}（R は接線の残差の和を含む）", w9: "Θ の隙間の和の条件", w10: "試験関数は C³・発散 0・終わりの時刻の近くで 0"}
     exceptions: {x1: "密度か粘性が違い (E2) が無ければ h^{3.5}", x2: "密度か粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
     uses:
@@ -495,7 +495,7 @@ items:
     checked: ["C:8013348390"]
     at:
       - {note: "186", start: "### 16.3 命題 W", sha: "232869f06692cea7"}
-      - {note: "186", start: "*証明*：`R_h` は `(u_h, Γ_h)`", sha: "7ec937056500769d"}
+      - {note: "186", start: "*証明*：`R_h` は `(u_h, Γ_h)`", sha: "db649410ee474699"}
   - id: P.A2
     name: 命題 A″（密度か粘性が違う。(E2) なしで、段の値の時間の 2 乗平均と、各時刻の界面のずれの H^{−1/2} が 4 次）
     kind: theorem
@@ -566,7 +566,7 @@ items:
       - {id: C.Sparts, meets: *mS}
     at:
       - {note: "186", start: "| T1 物理的整合性 |", sha: "64ec34c8ed19d751"}
-      - {note: "186", start: "**T1 の帰着の全部の行**", sha: "9c56c35bc691d59c"}
+      - {note: "186", start: "**T1 の帰着の全部の行**", sha: "07c2ee3ee6899b8b"}
   - id: T.T2
     name: T2 CCD の近似
     kind: theorem
@@ -580,7 +580,7 @@ items:
       - {id: C.A4b, meets: *mA4}
     at:
       - {note: "186", start: "| T2 CCD の近似 | S・相への制限", sha: "ce8ec9b5a9145caa"}
-      - {note: "186", start: "### 6.0 収束の証明が使う近似の文の表", sha: "daea787a142585d4"}
+      - {note: "186", start: "### 6.0 収束の証明が使う近似の文の表", sha: "a990ea878d4789c7"}
   - id: T.T4
     name: T4 保存（相の質量・全運動量・非圧縮）
     kind: theorem
@@ -600,7 +600,7 @@ items:
     level: paper2
     state: active
     scope: {step: h2, time: finite}
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres, X.Reexam]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     exceptions: {x1: "重力は入っていない"}
     uses:
       - {id: T.T3, meets: *mT3}

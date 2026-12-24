@@ -187,7 +187,6 @@ flowchart LR
  n_T_Rapprox["T.Rapprox<br/>定理 R（拘束つきの近似。2 相の右逆）"]
  n_T_T3["T.T3<br/>T3 段の解の存在・一意と写像"]
  n_T_Theta["T.Theta<br/>Θ の存在（面積を保って像の曲線を重ねる写像）"]
- n_X_Reexam["X.Reexam<br/>見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442）"]:::open
  n_D_P5 --> n_C_A4b
  n_T_Rapprox --> n_C_Rspace
  n_C_Nnum --> n_C_Rspace
@@ -220,7 +219,6 @@ flowchart LR
  n_H_N --> n_P_W
  n_H_S --> n_P_W
  n_H_Qquad --> n_P_W
- n_X_Reexam --> n_P_W
  n_H_E1 --> n_P_WXi
  n_H_V --> n_P_WXi
  n_C_Rspace --> n_T_187A
@@ -313,7 +311,6 @@ flowchart LR
 
 ```mermaid
 flowchart LR
- n_P_W["P.W<br/>命題 W（時間で積んだ弱形式の残りと ‖∇·u_h‖_{H^{−1}} が消える）"]
  n_T_M3MinimalPairs["T.M3MinimalPairs<br/>同じ定理 1 の (a)(c)（流束と全運動量の同値、両立しない極小の 2 つ組）"]:::one
  n_T_M3PressureUniform["T.M3PressureUniform<br/>定理 2 の (i) 場所に依らない規則では速度だけの固定幅の流束は作れない"]:::one
  n_T_R4LineC["T.R4LineC<br/>h≤h₀ なら線 (c) Σθ_K≤1/8・Σθ⁰_K≤1/8 は全部の歩で成る"]:::one
@@ -321,15 +318,8 @@ flowchart LR
  n_T_RemapCrest["T.RemapCrest<br/>今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき。補題は 2 人・ε の上界は 1 人）"]:::one
  n_T_RemapPairFlux["T.RemapPairFlux<br/>D7.L8u 受け渡しの組で書け X(U)=U·m なら流束は F(U)=U·F_m"]:::one
  n_T_StuckRecover["T.StuckRecover<br/>同じ歩の列で P_m y は中点法で進み y_m は正の時刻に回復する（D8-3 の回復の分）"]:::one
- n_T_T1["T.T1<br/>T1 物理的整合性"]
- n_T_T5["T.T5<br/>T5 エネルギー"]
  n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
- n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
- n_X_Reexam["X.Reexam<br/>見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442）"]:::open
- n_X_Reexam --> n_P_W
- n_P_W --> n_T_T1
- n_X_Reexam --> n_T_T5
- n_P_W --> n_T_T7
+ n_X_Reexam["X.Reexam<br/>見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442）。2026-12-24 に、引く所を数え直して外した（どの項の needs にも無い）"]:::open
  classDef open fill:#f8d0d0,color:#000
  classDef one fill:#fff3c4,color:#000
  classDef hyp fill:#e0e0e0,color:#000
@@ -348,7 +338,7 @@ flowchart LR
 | T.RemapPairFlux D7.L8u 受け渡しの組で書け X(U)=U·m なら流束は F(U)=U·F_m | paper1 | — |
 | T.StuckRecover 同じ歩の列で P_m y は中点法で進み y_m は正の時刻に回復する（D8-3 の回復の分） | paper1 | — |
 | T.T6 T6 安定・頑健（長い時間の一部は 1 人） | paper1 | — |
-| X.Reexam 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442） | open | P.W、T.T1、T.T5、T.T7 |
+| X.Reexam 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442）。2026-12-24 に、引く所を数え直して外した（どの項の needs にも無い） | open | — |
 
 ## 定理ごとの仮定
 
@@ -453,4 +443,4 @@ flowchart LR
 | T.Theta | Θ の存在（面積を保って像の曲線を重ねる写像） | paper2 | — | 未登録 | 標本 1024 点・止め 1e-12・3 回・帯 0.08：#685 8021010075 の 2 節の Θ の 2 行、隙間の測りは 8020187993 |
 | T.VirialID | ½‖y_n‖²+Στa+ΣD_num＝½‖y₀‖²+2A(P(c₀)−P(c_n))（今の方式） | paper2 | — | 未登録 | 未登録 |
 | T.WindowStress | 定理 W 幅 ch 以上の時間の窓の平均で固定の格子の面の応力は h^{q−1.5−δ}（条件付き） | paper2 | — | 未登録 | 未登録 |
-| X.Reexam | 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442） | open | — | 未登録 | 未登録 |
+| X.Reexam | 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442）。2026-12-24 に、引く所を数え直して外した（どの項の needs にも無い） | open（withdrawn） | — | 未登録 | 未登録 |
