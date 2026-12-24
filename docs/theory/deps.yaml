@@ -56,7 +56,7 @@ items:
     state: active
     needs: [D.P1, D.P2, D.P3, D.P4, C.RegA]
     at:
-      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "ff52164ddb87b720"}
+      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "66ac9f184e164d13"}
   - id: H.V
     name: (V) 密度も粘性も同じ、または (E2)
     kind: hypothesis
@@ -367,7 +367,7 @@ items:
       - {note: "187", start: "**結論（定理 A′。密度比", sha: "8232c9d25bd32f80"}
       - {note: "187", start: "**4. 足し合わせ**：任意の", sha: "549b244cb6239e11"}
   - id: T.187B
-    name: 定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：証明はまだ直していない】
+    name: 定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：W の問題の階が見込み】
     kind: theorem
     level: paper2
     state: active
@@ -388,8 +388,10 @@ items:
       - {id: T.T3, meets: *mT3}
     checked: ["C:8017712342", "D:8017731758", "C:8017916050", "B:8017944285"]
     at:
-      - {note: "187", start: "**足す仮定**：(E2)。**反復と丸めの残差", sha: "282cd38b11d158dc"}
-      - {note: "187", start: "*証明*：`τ²` の行", sha: "8d04a0d98ece8a94"}
+      - {note: "187", start: "**足す仮定**：(E2)。**反復と丸めの残差", sha: "8f28752cd2725f85"}
+      - {note: "187", start: "*証明*：**帰納は定理 A の物を使う**", sha: "77f1ba81a3d4efb6"}
+      - {note: "187", start: "**時間の残りは `Ch^{4.5}`**", sha: "3394f59a5b368198"}
+      - {note: "187", start: "| r′ の中の W：", sha: "e7cd71cfcc4e4a76"}
   - id: T.P
     name: 定理 P（反復・丸めの残差つき）
     kind: theorem
@@ -485,7 +487,7 @@ items:
       - {id: C.Sparts, meets: *mS}
     at:
       - {note: "186", start: "| T1 物理的整合性 |", sha: "64ec34c8ed19d751"}
-      - {note: "186", start: "**T1 の帰着の全部の行**", sha: "72ccf1eb099ea799"}
+      - {note: "186", start: "**T1 の帰着の全部の行**", sha: "9c56c35bc691d59c"}
   - id: T.T2
     name: T2 CCD の近似
     kind: theorem
