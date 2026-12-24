@@ -13,6 +13,7 @@ flowchart LR
  n_D_P2["D.P2<br/>質量の式と非圧縮"]
  n_D_P3["D.P3<br/>界面の運動学の条件"]
  n_D_P4["D.P4<br/>界面の力の釣合い"]
+ n_D_R4["D.R4<br/>第 21 版の作り（道 4′・再写像の分割なし・重なりの点。作りの紙の候補で採用ではない。(M3) は未判定。c_P・Z_m・M_C・M_T・相の札・粘性・P⁺ の空間・τ は今の方式のまま）"]
  n_D_W["D.W<br/>弱形式 (W)"]
  n_D_iiM["D.iiM<br/>方式の定義：1 歩 (ii-M)（速度の空間・K*・5 段）"]
  n_H_E1["H.E1<br/>(E1) 相ごとに滑らかな厳密解・可縮な界面 1 本・周期の一様格子・γ>0"]:::hyp
@@ -25,11 +26,35 @@ flowchart LR
  n_T_187Ap35["T.187Ap35<br/>定理 A′ の (E2) を置かない列（密度か粘性が違う。各時刻 3.5 次）"]
  n_T_187B["T.187B<br/>定理 B（密度も粘性も同じ。主の誤差を抜いた残りが、各時刻の 𝓔（速度の L²・界面の H¹）の最大と、段の勾配の時間の 2 乗平均で 4.5 次）"]
  n_T_D["T.D<br/>定理 D（1 歩の質量・全運動量・エネルギー）"]
+ n_T_Floor["T.Floor<br/>毎歩同じ残差が保つ寄生流は拘束つき最小問題の解で大きさは残差÷τ（今の方式、条件つき）"]
  n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）"]
  n_T_K["T.K<br/>定理 K（今の空間の離散 Korn）"]
  n_T_NoPersist["T.NoPersist<br/>CREST で時間で繰り返す解は段の速度 y_m が一様（今の方式）"]
+ n_T_NoPersistYn["T.NoPersistYn<br/>界面が止まった（並進でない）時間で繰り返す解は y_n も 0（表が替わらない時。今の方式、条件つき）"]
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき。各時刻の最大の 𝓔 と段の勾配の時間の 2 乗平均）"]
+ n_T_Parasitic["T.Parasitic<br/>不等間隔の円の標本から始めた寄生流は C√γh⁶（今の方式、条件つき）"]
+ n_T_R4C2["T.R4C2<br/>塊から小片への延長の定数 C₂ は h と切れ方に一様（有界だけ。値は出ない）"]
+ n_T_R4Cons["T.R4Cons<br/>道 4′ の段でエネルギー・全運動量・面積・q の等式が成る（λ・δ′・弁なし。紙の候補）"]
+ n_T_R4Energy["T.R4Energy<br/>M4 1 歩で E_{n+1}＝E_n−τa(y_m,y_m)−𝒟・𝒟≥0（全運動量も厳密）"]
+ n_T_R4EnergyParts["T.R4EnergyParts<br/>M4 の内訳 2𝒟＝‖(1−P₀)z‖²_n＋(‖P₀z‖²_n−‖RP₀z‖²_{n+1})＋‖(1−P⁺)RP₀z‖²_{n+1}"]
+ n_T_R4EtaBlock["T.R4EtaBlock<br/>塊の多項式 q_a を点の旧い位置 η の多項式に取れば (b) は写像 Φ の形に依らず成り塊が欠けない"]
+ n_T_R4K1["T.R4K1<br/>K1 質量はセル×相ごとの共有の面の流束で厳密に収支する（重なりの点）"]
+ n_T_R4K2["T.R4K2<br/>K2 運動量の収支が共有の面の流束の等式で余りなしに成る（射影の流束は P₀ の 1 組・片の則の外れの渡しを含む）"]
+ n_T_R4K3["T.R4K3<br/>K3 一様な流れでは射影・片の則・継ぎ目の流束が 0 で運びは U·M_e"]
+ n_T_R4K4["T.R4K4<br/>K4 P₀z を面の近くで読んでよければ流束の読む幅は固定（塊 3 段分と基底の台と 1 回の動き）"]
+ n_T_R4K5["T.R4K5<br/>K5 射影の流束の流出を引いて読めば応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} ℓ（𝓔 が q 次を仮定に置く）"]
+ n_T_R4LineC["T.R4LineC<br/>h≤h₀ で、q4 が成り直前の歩と今の歩の誤差の限りが在る歩では、その歩の線 (c) Σθ_K≤1/8・Σθ⁰_K≤1/8 が成る"]
+ n_T_R4MassQuad["T.R4MassQuad<br/>中点則の写像では弧・小片・重なりの面積と質量の流束が閉じた式で出て収支は丸めで成る"]
+ n_T_R4NoSeam["T.R4NoSeam<br/>歩の終わりのノルムと次の歩の始めのノルムは同じ数で継ぎ目の外れ ε_n は 0"]
+ n_T_R4Order["T.R4Order<br/>道 4′ の段の解と継ぎ目は時刻 n の仮定だけで決まり帰納の順は循環しない（順の 1〜5。紙の候補）"]
+ n_T_R4OverlapPoints["T.R4OverlapPoints<br/>新しい点を重なりの点の全部に取れば新しい側の係数は 0 で固定幅の再写像の縮小が通る（(b) は旧い小片だけ）"]
+ n_T_R4PointsQ["T.R4PointsQ<br/>点の集まりを重なりの点に替えても (Q)(i)(iii) は今と同じ冪以上で成り段と終わりの質量の行列の整合と結びの Gram の一様が成る"]
  n_T_R4Rate["T.R4Rate<br/>第 21 版（分割なし・重なりの点）の次数（紙の候補・条件つき・残差 0）。(H1)〜(H5) の下で定数 C₁ と h₀>0 が在り、h≤h₀・Nτ≤T なら、各歩で T.R4Step の球の中の段の解を取った数値解は max_{n≤N}𝓔_n＋(Σ_{n<N}τ‖∇e_m‖²)^{1/2}≤C₁h^q（q は密度も粘性も同じか (E2) の下で 4、どちらかが違い (E2) が無い時 3.5。時間は 2 次：τ≍h² なので h⁴＋τ² と同じ。𝓔 は 187 の 1 節、速度のノルムはその時刻の点 Q_n の和）。使う格子では h≤h₀ を確かめる手が無い（使う格子に当たるとは言えない）"]
+ n_T_R4Remap["T.R4Remap<br/>固定幅の再写像 R の縮小（代数。‖Rv‖≤‖v‖・一様な場・相ごとの全運動量）"]
+ n_T_R4Step["T.R4Step<br/>道 4′ の段の解は予測の曲線のまわりの球（H¹・半径 h²）の中にただ 1 つ（紙の候補）"]
+ n_T_RestA["T.RestA<br/>静止・一様な並進は全部の歩で厳密な解（今の方式、条件つき）"]
+ n_T_RestB["T.RestB<br/>その静止の歩は面積の式の小さい根で一意（今の方式、条件つき）"]
+ n_T_RestPressure["T.RestPressure<br/>厳密な静止でも後処理の圧力の誤差は定数 1 つを除いて H^{4.5}・点の跳びは H⁴（今の方式、条件つき）"]
  n_T_SeamCounter["T.SeamCounter<br/>LT-9 今の継ぎ目では h^{-2} の先に一様な 4 次が無い反例 σ=c²h⁶K（条件付き）"]
  n_T_SeamIdentity["T.SeamIdentity<br/>LT-1 継ぎ目の全運動量の欠けの等式と「速度か形」の下からの評価（今の方式）"]
  n_T_SeamUpper["T.SeamUpper<br/>LT-10 今の継ぎ目の欠けの上界 σ≤Ch⁶（大きさ。条件付き）"]
@@ -45,6 +70,8 @@ flowchart LR
  n_H_E1 --> n_C_Rspace
  n_D_iiM --> n_C_Sparts
  n_H_E1 --> n_C_lemmaA
+ n_D_W --> n_D_R4
+ n_D_iiM --> n_D_R4
  n_D_P1 --> n_D_W
  n_D_P4 --> n_D_W
  n_D_W --> n_D_iiM
@@ -87,11 +114,13 @@ flowchart LR
  n_P_WXi --> n_T_187B
  n_H_E1 --> n_T_187B
  n_D_iiM --> n_T_D
+ n_D_iiM --> n_T_Floor
  n_T_187A --> n_T_ForceDual
  n_T_187Ap --> n_T_ForceDual
  n_H_E1 --> n_T_ForceDual
  n_D_iiM --> n_T_K
  n_T_D --> n_T_NoPersist
+ n_D_iiM --> n_T_NoPersistYn
  n_C_Rspace --> n_T_P
  n_C_Sparts --> n_T_P
  n_T_K --> n_T_P
@@ -99,7 +128,49 @@ flowchart LR
  n_T_T3 --> n_T_P
  n_C_lemmaA --> n_T_P
  n_H_E1 --> n_T_P
+ n_D_iiM --> n_T_Parasitic
+ n_D_R4 --> n_T_R4C2
+ n_D_R4 --> n_T_R4Cons
+ n_T_R4Cons --> n_T_R4Energy
+ n_T_R4Remap --> n_T_R4Energy
+ n_D_R4 --> n_T_R4Energy
+ n_T_R4Energy --> n_T_R4EnergyParts
+ n_D_R4 --> n_T_R4EnergyParts
+ n_D_R4 --> n_T_R4EtaBlock
+ n_D_R4 --> n_T_R4K1
+ n_D_R4 --> n_T_R4K2
+ n_T_R4K1 --> n_T_R4K3
+ n_T_R4K2 --> n_T_R4K3
+ n_D_R4 --> n_T_R4K3
+ n_T_R4K2 --> n_T_R4K4
+ n_D_R4 --> n_T_R4K4
+ n_T_R4K2 --> n_T_R4K5
+ n_T_R4PointsQ --> n_T_R4K5
+ n_D_R4 --> n_T_R4K5
+ n_T_R4C2 --> n_T_R4LineC
+ n_T_R4PointsQ --> n_T_R4LineC
+ n_D_R4 --> n_T_R4LineC
+ n_D_R4 --> n_T_R4MassQuad
+ n_D_R4 --> n_T_R4NoSeam
+ n_T_R4Step --> n_T_R4Order
+ n_T_R4PointsQ --> n_T_R4Order
+ n_D_R4 --> n_T_R4Order
+ n_T_R4Remap --> n_T_R4OverlapPoints
+ n_D_R4 --> n_T_R4OverlapPoints
+ n_D_R4 --> n_T_R4PointsQ
+ n_T_R4Step --> n_T_R4Rate
+ n_T_R4Order --> n_T_R4Rate
+ n_T_R4Remap --> n_T_R4Rate
+ n_T_R4LineC --> n_T_R4Rate
+ n_T_R4PointsQ --> n_T_R4Rate
  n_H_E1 --> n_T_R4Rate
+ n_D_R4 --> n_T_R4Rate
+ n_D_R4 --> n_T_R4Remap
+ n_D_R4 --> n_T_R4Step
+ n_D_iiM --> n_T_RestA
+ n_D_iiM --> n_T_RestB
+ n_T_RestA --> n_T_RestPressure
+ n_D_iiM --> n_T_RestPressure
  n_T_SeamIdentity --> n_T_SeamCounter
  n_T_T4 --> n_T_SeamIdentity
  n_T_SeamIdentity --> n_T_SeamUpper
@@ -144,6 +215,7 @@ flowchart LR
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
  n_C_Sparts["C.Sparts<br/>186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）"]
  n_D_P5["D.P5<br/>CCD の内部の 2 行"]
+ n_D_R4["D.R4<br/>第 21 版の作り（道 4′・再写像の分割なし・重なりの点。作りの紙の候補で採用ではない。(M3) は未判定。c_P・Z_m・M_C・M_T・相の札・粘性・P⁺ の空間・τ は今の方式のまま）"]
  n_D_iiM["D.iiM<br/>方式の定義：1 歩 (ii-M)（速度の空間・K*・5 段）"]
  n_P_A2["P.A2<br/>命題 A″（密度か粘性が違う。(E2) なしで、段の値の時間の 2 乗平均と、各時刻の界面のずれの H^{−1/2} が 4 次）"]
  n_P_E["P.E<br/>命題 E（射影の数値散逸の時間の和は τ³ で消える）"]
@@ -153,11 +225,36 @@ flowchart LR
  n_T_187Ap35["T.187Ap35<br/>定理 A′ の (E2) を置かない列（密度か粘性が違う。各時刻 3.5 次）"]
  n_T_187B["T.187B<br/>定理 B（密度も粘性も同じ。主の誤差を抜いた残りが、各時刻の 𝓔（速度の L²・界面の H¹）の最大と、段の勾配の時間の 2 乗平均で 4.5 次）"]
  n_T_D["T.D<br/>定理 D（1 歩の質量・全運動量・エネルギー）"]
+ n_T_Floor["T.Floor<br/>毎歩同じ残差が保つ寄生流は拘束つき最小問題の解で大きさは残差÷τ（今の方式、条件つき）"]
  n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）"]
  n_T_K["T.K<br/>定理 K（今の空間の離散 Korn）"]
  n_T_NoPersist["T.NoPersist<br/>CREST で時間で繰り返す解は段の速度 y_m が一様（今の方式）"]
+ n_T_NoPersistYn["T.NoPersistYn<br/>界面が止まった（並進でない）時間で繰り返す解は y_n も 0（表が替わらない時。今の方式、条件つき）"]
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき。各時刻の最大の 𝓔 と段の勾配の時間の 2 乗平均）"]
+ n_T_Parasitic["T.Parasitic<br/>不等間隔の円の標本から始めた寄生流は C√γh⁶（今の方式、条件つき）"]
+ n_T_R4C2["T.R4C2<br/>塊から小片への延長の定数 C₂ は h と切れ方に一様（有界だけ。値は出ない）"]
+ n_T_R4Cons["T.R4Cons<br/>道 4′ の段でエネルギー・全運動量・面積・q の等式が成る（λ・δ′・弁なし。紙の候補）"]
+ n_T_R4Energy["T.R4Energy<br/>M4 1 歩で E_{n+1}＝E_n−τa(y_m,y_m)−𝒟・𝒟≥0（全運動量も厳密）"]
+ n_T_R4EnergyParts["T.R4EnergyParts<br/>M4 の内訳 2𝒟＝‖(1−P₀)z‖²_n＋(‖P₀z‖²_n−‖RP₀z‖²_{n+1})＋‖(1−P⁺)RP₀z‖²_{n+1}"]
+ n_T_R4EtaBlock["T.R4EtaBlock<br/>塊の多項式 q_a を点の旧い位置 η の多項式に取れば (b) は写像 Φ の形に依らず成り塊が欠けない"]
+ n_T_R4K1["T.R4K1<br/>K1 質量はセル×相ごとの共有の面の流束で厳密に収支する（重なりの点）"]
+ n_T_R4K2["T.R4K2<br/>K2 運動量の収支が共有の面の流束の等式で余りなしに成る（射影の流束は P₀ の 1 組・片の則の外れの渡しを含む）"]
+ n_T_R4K3["T.R4K3<br/>K3 一様な流れでは射影・片の則・継ぎ目の流束が 0 で運びは U·M_e"]
+ n_T_R4K4["T.R4K4<br/>K4 P₀z を面の近くで読んでよければ流束の読む幅は固定（塊 3 段分と基底の台と 1 回の動き）"]
+ n_T_R4K5["T.R4K5<br/>K5 射影の流束の流出を引いて読めば応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} ℓ（𝓔 が q 次を仮定に置く）"]
+ n_T_R4LineC["T.R4LineC<br/>h≤h₀ で、q4 が成り直前の歩と今の歩の誤差の限りが在る歩では、その歩の線 (c) Σθ_K≤1/8・Σθ⁰_K≤1/8 が成る"]
+ n_T_R4MassQuad["T.R4MassQuad<br/>中点則の写像では弧・小片・重なりの面積と質量の流束が閉じた式で出て収支は丸めで成る"]
+ n_T_R4NoSeam["T.R4NoSeam<br/>歩の終わりのノルムと次の歩の始めのノルムは同じ数で継ぎ目の外れ ε_n は 0"]
+ n_T_R4Order["T.R4Order<br/>道 4′ の段の解と継ぎ目は時刻 n の仮定だけで決まり帰納の順は循環しない（順の 1〜5。紙の候補）"]
+ n_T_R4OverlapPoints["T.R4OverlapPoints<br/>新しい点を重なりの点の全部に取れば新しい側の係数は 0 で固定幅の再写像の縮小が通る（(b) は旧い小片だけ）"]
+ n_T_R4PointsQ["T.R4PointsQ<br/>点の集まりを重なりの点に替えても (Q)(i)(iii) は今と同じ冪以上で成り段と終わりの質量の行列の整合と結びの Gram の一様が成る"]
+ n_T_R4Rate["T.R4Rate<br/>第 21 版（分割なし・重なりの点）の次数（紙の候補・条件つき・残差 0）。(H1)〜(H5) の下で定数 C₁ と h₀>0 が在り、h≤h₀・Nτ≤T なら、各歩で T.R4Step の球の中の段の解を取った数値解は max_{n≤N}𝓔_n＋(Σ_{n<N}τ‖∇e_m‖²)^{1/2}≤C₁h^q（q は密度も粘性も同じか (E2) の下で 4、どちらかが違い (E2) が無い時 3.5。時間は 2 次：τ≍h² なので h⁴＋τ² と同じ。𝓔 は 187 の 1 節、速度のノルムはその時刻の点 Q_n の和）。使う格子では h≤h₀ を確かめる手が無い（使う格子に当たるとは言えない）"]
+ n_T_R4Remap["T.R4Remap<br/>固定幅の再写像 R の縮小（代数。‖Rv‖≤‖v‖・一様な場・相ごとの全運動量）"]
+ n_T_R4Step["T.R4Step<br/>道 4′ の段の解は予測の曲線のまわりの球（H¹・半径 h²）の中にただ 1 つ（紙の候補）"]
  n_T_Rapprox["T.Rapprox<br/>定理 R（拘束つきの近似。2 相の右逆）"]
+ n_T_RestA["T.RestA<br/>静止・一様な並進は全部の歩で厳密な解（今の方式、条件つき）"]
+ n_T_RestB["T.RestB<br/>その静止の歩は面積の式の小さい根で一意（今の方式、条件つき）"]
+ n_T_RestPressure["T.RestPressure<br/>厳密な静止でも後処理の圧力の誤差は定数 1 つを除いて H^{4.5}・点の跳びは H⁴（今の方式、条件つき）"]
  n_T_SeamCounter["T.SeamCounter<br/>LT-9 今の継ぎ目では h^{-2} の先に一様な 4 次が無い反例 σ=c²h⁶K（条件付き）"]
  n_T_SeamIdentity["T.SeamIdentity<br/>LT-1 継ぎ目の全運動量の欠けの等式と「速度か形」の下からの評価（今の方式）"]
  n_T_SeamUpper["T.SeamUpper<br/>LT-10 今の継ぎ目の欠けの上界 σ≤Ch⁶（大きさ。条件付き）"]
@@ -174,6 +271,7 @@ flowchart LR
  n_T_Rapprox --> n_C_Rspace
  n_D_P5 --> n_C_Rspace
  n_D_iiM --> n_C_Sparts
+ n_D_iiM --> n_D_R4
  n_D_P5 --> n_D_iiM
  n_T_187Ap35 --> n_P_A2
  n_T_P --> n_P_E
@@ -205,11 +303,13 @@ flowchart LR
  n_T_Theta --> n_T_187B
  n_T_T3 --> n_T_187B
  n_D_iiM --> n_T_D
+ n_D_iiM --> n_T_Floor
  n_T_187A --> n_T_ForceDual
  n_T_187Ap --> n_T_ForceDual
  n_T_Rapprox --> n_T_ForceDual
  n_D_iiM --> n_T_K
  n_T_D --> n_T_NoPersist
+ n_D_iiM --> n_T_NoPersistYn
  n_C_Rspace --> n_T_P
  n_C_A4b --> n_T_P
  n_C_Sparts --> n_T_P
@@ -217,7 +317,49 @@ flowchart LR
  n_T_Theta --> n_T_P
  n_T_T3 --> n_T_P
  n_T_Rapprox --> n_T_P
+ n_D_iiM --> n_T_Parasitic
+ n_D_R4 --> n_T_R4C2
+ n_D_R4 --> n_T_R4Cons
+ n_T_R4Cons --> n_T_R4Energy
+ n_T_R4Remap --> n_T_R4Energy
+ n_D_R4 --> n_T_R4Energy
+ n_T_R4Energy --> n_T_R4EnergyParts
+ n_D_R4 --> n_T_R4EnergyParts
+ n_D_R4 --> n_T_R4EtaBlock
+ n_D_R4 --> n_T_R4K1
+ n_D_R4 --> n_T_R4K2
+ n_T_R4K1 --> n_T_R4K3
+ n_T_R4K2 --> n_T_R4K3
+ n_D_R4 --> n_T_R4K3
+ n_T_R4K2 --> n_T_R4K4
+ n_D_R4 --> n_T_R4K4
+ n_T_R4K2 --> n_T_R4K5
+ n_T_R4PointsQ --> n_T_R4K5
+ n_D_R4 --> n_T_R4K5
+ n_T_R4C2 --> n_T_R4LineC
+ n_T_R4PointsQ --> n_T_R4LineC
+ n_D_R4 --> n_T_R4LineC
+ n_D_R4 --> n_T_R4MassQuad
+ n_D_R4 --> n_T_R4NoSeam
+ n_T_R4Step --> n_T_R4Order
+ n_T_R4PointsQ --> n_T_R4Order
+ n_D_R4 --> n_T_R4Order
+ n_T_R4Remap --> n_T_R4OverlapPoints
+ n_D_R4 --> n_T_R4OverlapPoints
+ n_D_R4 --> n_T_R4PointsQ
+ n_T_R4Step --> n_T_R4Rate
+ n_T_R4Order --> n_T_R4Rate
+ n_T_R4Remap --> n_T_R4Rate
+ n_T_R4LineC --> n_T_R4Rate
+ n_T_R4PointsQ --> n_T_R4Rate
+ n_D_R4 --> n_T_R4Rate
+ n_D_R4 --> n_T_R4Remap
+ n_D_R4 --> n_T_R4Step
  n_D_P5 --> n_T_Rapprox
+ n_D_iiM --> n_T_RestA
+ n_D_iiM --> n_T_RestB
+ n_T_RestA --> n_T_RestPressure
+ n_D_iiM --> n_T_RestPressure
  n_T_SeamIdentity --> n_T_SeamCounter
  n_T_T4 --> n_T_SeamIdentity
  n_T_SeamIdentity --> n_T_SeamUpper
