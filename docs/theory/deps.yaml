@@ -485,7 +485,7 @@ items:
       - {id: C.Sparts, meets: *mS}
     at:
       - {note: "186", start: "| T1 物理的整合性 |", sha: "64ec34c8ed19d751"}
-      - {note: "186", start: "**T1 の帰着の全部の行**", sha: "72ccf1eb099ea799"}
+      - {note: "186", start: "**T1 の帰着の全部の行**", sha: "9c56c35bc691d59c"}
   - id: T.T2
     name: T2 CCD の近似
     kind: theorem
