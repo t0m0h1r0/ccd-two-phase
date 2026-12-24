@@ -306,7 +306,6 @@ flowchart LR
  n_X_Reexam --> n_T_187B
  n_P_W --> n_T_T1
  n_X_Reexam --> n_T_T5
- n_X_Reexam --> n_T_T6
  n_P_W --> n_T_T7
  classDef open fill:#f8d0d0,color:#000
  classDef one fill:#fff3c4,color:#000
@@ -324,7 +323,7 @@ flowchart LR
 | T.RemapPairFlux D7.L8u 受け渡しの組で書け X(U)=U·m なら流束は F(U)=U·F_m | paper1 | — |
 | T.StuckRecover 同じ歩の列で P_m y は中点法で進み y_m は正の時刻に回復する（D8-3 の回復の分） | paper1 | — |
 | T.T6 T6 安定・頑健（長い時間の一部は 1 人） | paper1 | — |
-| X.Reexam 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442） | open | P.W、T.187B、T.T1、T.T5、T.T6、T.T7 |
+| X.Reexam 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442） | open | P.W、T.187B、T.T1、T.T5、T.T7 |
 
 ## 定理ごとの仮定
 
