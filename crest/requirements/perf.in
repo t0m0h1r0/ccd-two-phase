@@ -1,0 +1,5 @@
+# extra packages of the comparison (#729), on top of requirements/cpu.lock; not part of the library
+# regenerate: cd crest/requirements && pip-compile --generate-hashes --strip-extras --no-header -o perf.lock perf.in   (then keep only the packages that cpu.lock does not have)
+-c ../../requirements/cpu.lock
+numba==0.68.1
+maturin==1.17.0
