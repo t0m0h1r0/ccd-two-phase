@@ -208,7 +208,7 @@ items:
     lean: [StepExist.step_exists, StepExist.segGrad_secant]
     checked: ["B:8016511713", "B:8016545577"]
     at:
-      - {note: "186", start: "| T3 解の存在・一意 | 1 歩の段 |", sha: "6e1af8b13772dbb8"}
+      - {note: "186", start: "| T3 解の存在・一意 | 1 歩の段 |", sha: "7187a5f08aa08eae"}
       - {note: "186", start: "| (H4) 段の解の存在 |", sha: "eda7f5b73ef921a3"}
   - id: C.Sparts
     name: 186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）
@@ -219,7 +219,7 @@ items:
     exceptions: {x1: "γ=0 の不安定な形・薄い膜・合体は外", x2: "Nc≫N は外"}
     checked: ["C:7980183264", "C:7980601622", "C:7980699975"]
     at:
-      - {note: "186", start: "**(S1) 安定**", sha: "a9eabdb20d1c2f65"}
+      - {note: "186", start: "**(S1) 安定**", sha: "81c79aa382c15e94"}
       - {note: "186", start: "**(S2) 空間の替わり**", sha: "1a853eebafbb3db0"}
       - {note: "186", start: "**(S3) 比べる相手の直し", sha: "0a306f88767ab6f2"}
       - {note: "186", start: "**(S5) 整合の 3 つ**", sha: "4e340c096cc72531"}
@@ -271,13 +271,26 @@ items:
     at:
       - {note: "187", start: "**正則の注**〔階の数え", sha: "a3407410c79bb14d"}
 
-  - id: X.SlipRow
-    name: 行の足し待ち（曲線の式の接線のすべりの項。閉じる案は確かめ中）
+  - id: X.GridRows
+    name: 行の足し待ち（187 の 5 節の「まだ入れていない行」4 つ。うち 1 つは入れ替えの補題が未証明）
     kind: theorem
     level: open
     state: active
-    checked: ["C:8021965570"]
-    post: 8021993596
+    post: 8022168941
+    at:
+      - {note: "187", start: "**まだ入れていない行**〔方式の側から", sha: "e652f18cf15e365d"}
+
+  - id: C.SlipRow
+    name: 187 の 5 節の補題（予測の曲線のずれ × 節点のすべり）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {s1: "すべり a が s に 2 階・t に 1 階まで有界", s2: "K* の 3 行の系の逆と曲線の逆不等式が一様", s3: "K* の随伴が H^{1/2} で安定", s4: "予測の曲線の傾きの 1 歩の替わりが O(τ)、𝓔≤h^{2+δ}", s5: "終わりの射影の式", s6: "運びの発散は O(τ)", s7: "τ≤c₂h^{7/4}"}
+    exceptions: {x1: "長い時間の定理への当てはめは 1 人（#685 8022088956）"}
+    checked: ["C:8021965570", "C:8022002952", "C:8022197250", "D:8021958345"]
+    post: 8022112339
+    at:
+      - {note: "187", start: "**補題（予測の曲線のずれ × 節点のすべり）**", sha: "431a5489df5fa4c3"}
 
   # ---- 収束の定理 ----
   - id: T.187A
@@ -287,15 +300,16 @@ items:
     state: active
     impl: "残差の線は τh⁴（ノルムは 187 §5.1）：#685 8021010075 の 2・5・7 節。今の固定の線は h→0 で満たさない"
     scope: {viscosity: equal, step: h2, time: finite}
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres, X.SlipRow]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres, X.GridRows]
     uses:
       - {id: C.Rspace, meets: &mRs {r1: "H.S", r2: "H.E1p", r3: "187 §8 の小ささの条件（近くの角は 1 本の線に乗る）", r4: "H.N", r5: "C.R45", r6: "187 §3 の (R) の筋③", r7: "H.E1", x1: "187 §3 の (R) の筋②（2 本の組）", x2: "187 §3 の (R) の筋③④", x3: "H.E1p"}}
       - {id: C.A4b, meets: &mA4 {a1: "H.E1", a2: "H.E1", a3: "H.N", x1: "186 §15 の (S2) の帯の中の行"}}
       - {id: C.Sparts, meets: &mS {s1: "H.E1", s2: "H.E1", s3: "H.Qquad", s4: "H.N", s5: "H.Qquad", s6: "induction", s7: "induction", s8: "H.Qquad", x1: "H.E1", x2: "H.N"}}
+      - {id: C.SlipRow, meets: &mSl {s1: "H.E1", s2: "H.N", s3: construction, s4: induction, s5: construction, s6: construction, s7: "H.S", x1: "187 §2 の結論（t_n≤T の文）"}}
       - {id: T.K, meets: &mK {k1: "induction", k2: "construction", k3: "H.Qquad"}}
       - {id: T.Theta, meets: &mTh {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "187 §5.1 の g_n（止めた残りは R）", x2: "186 §15 の (S6)"}}
       - {id: T.T3, meets: &mT3 {h1: "construction", h2: "H.S", h3: "induction", h4: "induction", x1: "construction"}}
-    exceptions: {x1: "歩の端の値の勾配は h³ まで", x2: "勾配は相ごとの延長との差", x3: "圧力・界面の応力・(M3) は言わない", x4: "行の足し待ち：曲線の式の接線のすべりの項が 187 の表に無い（#685 8021993596。定理が偽の証拠は無い）"}
+    exceptions: {x1: "歩の端の値の勾配は h³ まで", x2: "勾配は相ごとの延長との差", x3: "圧力・界面の応力・(M3) は言わない", x4: "行の足し待ち：187 の 5 節の「まだ入れていない行」4 つ（#685 8022168941。定理が偽の証拠は無い）"}
     lean: [CommonTarget.identity, CommonTarget.dissipated, CommonTarget.stage_term]
     const: "C に密度比は入らない・1/ν_min（187 §6）"
     checked: ["C:8017712342", "D:8017731758"]
@@ -310,18 +324,19 @@ items:
     state: active
     impl: "残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数"
     scope: {viscosity: differ, step: h2, time: finite}
-    needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB, X.SlipRow]
+    needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB, X.GridRows]
     uses:
       - {id: C.Rspace, meets: *mRs}
       - {id: C.A4b, meets: *mA4}
       - {id: C.Sparts, meets: *mS}
+      - {id: C.SlipRow, meets: *mSl}
       - {id: T.K, meets: *mK}
       - {id: T.Theta, meets: *mTh}
       - {id: T.T3, meets: *mT3}
       - {id: T.Rapprox, meets: *mRa}
       - {id: C.Nnum}
       - {id: C.lemmaA, meets: &mLA {l1: "H.E1", l2: "H.E1p", l3: "H.N", l4: "construction", l5: "construction", l6: "induction"}}
-    exceptions: {x1: "(E2) が無ければ 3.5 次", x2: "歩の端の値の勾配は 4 次にならない", x3: "R が Ch⁴ より大きければ 3.5 次の側", x4: "長い時間には使えない", x5: "行の足し待ち：曲線の式の接線のすべりの項が 187 の表に無い（#685 8021993596。定理が偽の証拠は無い）"}
+    exceptions: {x1: "(E2) が無ければ 3.5 次", x2: "歩の端の値の勾配は 4 次にならない", x3: "R が Ch⁴ より大きければ 3.5 次の側", x4: "長い時間には使えない", x5: "行の足し待ち：187 の 5 節の「まだ入れていない行」4 つ（#685 8022168941。定理が偽の証拠は無い）"}
     const: "a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2）"
     checked: ["C:8017856092", "C:8018047515"]
     at:
@@ -334,20 +349,21 @@ items:
     state: active
     impl: "残差の線は τh^{4.5}：#685 8021010075 の 2・5 節（Θ は 8020187993 の②の表）。今の固定の線は h→0 で満たさない"
     scope: {viscosity: equal, step: h2, time: finite}
-    needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB, X.SlipRow]
+    needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB, X.GridRows]
     hyps: {b1: "(E2)", b2: "R≤Ch^{4.5}", b3: "𝓔₀≤Ch^{4.5}", b4: "u∈X⁶ と D⁵u が各時刻で有界", b5: "u・D_t u が相ごとに C³", b6: "(E1)(E1′)(N)(S)", b7: "(Q) 求積"}
-    exceptions: {x1: "(E2) が無ければ残りも h⁴", x2: "粘性が違う時は出ない", x3: "行の足し待ち：曲線の式の接線のすべりの項が 187 の表に無い（#685 8021993596。定理が偽の証拠は無い）"}
+    exceptions: {x1: "(E2) が無ければ残りも h⁴", x2: "粘性が違う時は出ない", x3: "行の足し待ち：187 の 5 節の「まだ入れていない行」4 つ（#685 8022168941。定理が偽の証拠は無い）"}
     uses:
       - {id: C.Rspace, meets: *mRs}
       - {id: C.A4b, meets: *mA4}
       - {id: C.Sparts, meets: *mS}
+      - {id: C.SlipRow, meets: *mSl}
       - {id: T.K, meets: *mK}
       - {id: T.Theta, meets: *mTh}
       - {id: T.T3, meets: *mT3}
     checked: ["C:8017712342", "D:8017731758", "C:8017916050", "B:8017944285"]
     at:
       - {note: "187", start: "**足す仮定**：(E2)。**反復と丸めの残差", sha: "209d5091916c0db4"}
-      - {note: "187", start: "*証明*：`τ²` の行", sha: "034b3e55fb4bf4da"}
+      - {note: "187", start: "*証明*：`τ²` の行", sha: "e21349e8ce3706fa"}
   - id: T.P
     name: 定理 P（反復・丸めの残差つき）
     kind: theorem
@@ -355,13 +371,14 @@ items:
     state: active
     impl: "各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節）"
     scope: {step: h2, time: finite}
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, C.RegB, X.SlipRow]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, C.RegB, X.GridRows]
     hyps: {p1: "(E1)", p2: "(V)", p3: "(E1′)", p4: "(N)", p5: "(S)", p6: "(Q) 求積", p7: "R≤c₀h^{2+δ}", p8: "接線の残差の和≤c₀h^{1/2+δ}", p9: "Σh⁻¹‖g_n‖∞≤C"}
-    exceptions: {x1: "粘性が違い (E2) が無ければ h^{3.5}", x2: "粘性が違い R が Ch⁴ より大きければ C(h^{3.5}+τ²+R) まで", x3: "行の足し待ち：曲線の式の接線のすべりの項が 187 の表に無い（#685 8021993596。定理が偽の証拠は無い）"}
+    exceptions: {x1: "粘性が違い (E2) が無ければ h^{3.5}", x2: "粘性が違い R が Ch⁴ より大きければ C(h^{3.5}+τ²+R) まで", x3: "行の足し待ち：187 の 5 節の「まだ入れていない行」4 つ（#685 8022168941。定理が偽の証拠は無い）"}
     uses:
       - {id: C.Rspace, meets: *mRs}
       - {id: C.A4b, meets: *mA4}
       - {id: C.Sparts, meets: *mS}
+      - {id: C.SlipRow, meets: *mSl}
       - {id: T.K, meets: *mK}
       - {id: T.Theta, meets: *mTh}
       - {id: T.T3, meets: *mT3}
@@ -371,7 +388,7 @@ items:
     checked: ["C:8013348976", "C:8015712940", "C:8015754128"]
     at:
       - {note: "187", start: "**定理 P**：2 節の仮定", sha: "ff8991d64708aabd"}
-      - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "c89f2e40fa266201"}
+      - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "7d7cc44a41c0ec38"}
   - id: P.E
     name: 命題 E（射影の数値散逸は消える）
     kind: theorem
@@ -382,7 +399,7 @@ items:
     hyps: {e1: "(E1)", e2: "(V)", e3: "(E1′)", e4: "(N)", e5: "(S)", e6: "(Q) 求積", e7: "R≤c₀h^{2+δ}", e8: "接線の残差の和の条件", e9: "Θ の隙間の和の条件"}
     exceptions: {x1: "粘性が違えば ΣD_num は h⁷（下からも h⁷ は跳びが消えない流れで (E2) の下）", x2: "粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
     uses:
-      - {id: T.P, meets: &mP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", p8: "187 §2.1 の表（P と同じ仮定）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「粘性が違う時」（同じ例外が残る）", x3: X.SlipRow}}
+      - {id: T.P, meets: &mP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", p8: "187 §2.1 の表（P と同じ仮定）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「粘性が違う時」（同じ例外が残る）", x3: X.GridRows}}
     checked: ["C:8013229419", "E:8013275643"]
     at:
       - {note: "186", start: "### 16.4 命題 E", sha: "1eb729cd624b155b"}
@@ -439,7 +456,7 @@ items:
       - {id: P.W, meets: &mW {w1: "H.E1", w2: "H.V", w3: "H.E1p", w4: "H.N", w5: "H.S", w6: "H.Qquad", w7: "H.Qres", w8: "H.Qres", w9: "H.Qres", w10: "186 §16.3 の文", x1: "H.V", x2: "H.Qres"}}
       - {id: C.Sparts, meets: *mS}
     at:
-      - {note: "186", start: "| T1 物理的整合性 |", sha: "64ec34c8ed19d751"}
+      - {note: "186", start: "| T1 物理的整合性 |", sha: "c35e7d532b72c485"}
       - {note: "186", start: "**T1 の帰着の全部の行**", sha: "72ccf1eb099ea799"}
   - id: T.T2
     name: T2 CCD の近似
@@ -453,7 +470,7 @@ items:
       - {id: C.Rspace, meets: *mRs}
       - {id: C.A4b, meets: *mA4}
     at:
-      - {note: "186", start: "| T2 CCD の近似 | S・相への制限", sha: "ce8ec9b5a9145caa"}
+      - {note: "186", start: "| T2 CCD の近似 | S・相への制限", sha: "c4b553eafbff2639"}
       - {note: "186", start: "### 6.0 収束の証明が使う近似の文の表", sha: "daea787a142585d4"}
   - id: T.T4
     name: T4 保存（相の質量・全運動量・非圧縮）
@@ -467,7 +484,7 @@ items:
       - {id: T.D, meets: &mD {H1: "186 §0 の 2 と 187 §6 の帰納（187 の仮定の下）", H2: "construction", H3: "construction", H4: "186 §5 の (H4) の 2 行（段の存在は T3 と帰納。a の対称・非負は定義）", H5: "186 §5 の表の (H5) の行", H6: "186 §5 の表の (H6) の行", H7: "186 §5 の表の (H7) の行（外力 0 の場合だけ）"}}
       - {id: T.Theta, meets: &mTh4 {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "186 §16.1 の目標の表（Θ の残りを除く）", x2: "186 §15 の (S6)"}}
     at:
-      - {note: "186", start: "| T4 保存 | 質量・運動量・非圧縮 |", sha: "94bca5e2aa4f553b"}
+      - {note: "186", start: "| T4 保存 | 質量・運動量・非圧縮 |", sha: "d189e79556cb5bc9"}
   - id: T.T5
     name: T5 エネルギー
     kind: theorem
@@ -482,21 +499,21 @@ items:
       - {id: T.Theta, meets: *mTh4}
       - {id: P.E, meets: {e1: "H.E1", e2: "H.V", e3: "H.E1p", e4: "H.N", e5: "H.S", e6: "H.Qquad", e7: "H.Qres", e8: "H.Qres", e9: "H.Qres", x1: "186 §16.4 の「粘性が違う時」の行", x2: "H.Qres"}}
     at:
-      - {note: "186", start: "| T5 エネルギー | 不等式と", sha: "6d1055ef07f9e3cd"}
+      - {note: "186", start: "| T5 エネルギー | 不等式と", sha: "f5e79d348a35c67f"}
   - id: T.T6
     name: T6 安定・頑健（長い時間の一部は 1 人）
     kind: theorem
     level: paper1
     state: active
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
-    exceptions: {x1: "滑らかな解の近くだけ", x2: "並進の T の 1 次と流れが伸ばす指数は外せない"}
+    exceptions: {x1: "滑らかな解の近くだけ", x2: "並進の T の 1 次と流れが伸ばす指数は外せない", x3: "16.4 の表への、予測の曲線のずれ × すべりの行は D4 の 1 人（#685 8022088956）"}
     uses:
       - {id: T.T3, meets: *mT3}
       - {id: T.D, meets: *mD}
       - {id: T.Theta, meets: *mTh4}
       - {id: C.Sparts, meets: *mS}
     at:
-      - {note: "186", start: "| T6 安定・頑健 | 擾乱・長い時間", sha: "2bbf0804c0111653"}
+      - {note: "186", start: "| T6 安定・頑健 | 擾乱・長い時間", sha: "85316b2c6811643c"}
       - {note: "186", start: "**長い時間（T6）**", sha: "2ad27676b7fc902d"}
   - id: T.T7
     name: T7 収束（元の方程式へ）
@@ -506,8 +523,8 @@ items:
     scope: {step: h2, time: finite}
     needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     uses:
-      - {id: T.187A, meets: {scope.viscosity: "187 §2 の (V) の粘性が同じ側", x1: "186 §16.2 の G5 の行（段の値で読む）", x2: "186 §16.2 の G5 の行", x3: "186 §16.2 の M3 の行（未判定）", x4: X.SlipRow}}
-      - {id: T.187Ap, meets: {scope.viscosity: "187 §2 の (V) の (E2) の側", x1: "H.V", x2: "186 §16.2 の G5 の行", x3: "H.Qres", x4: "187 §2 の結論（t_n≤T の文）", x5: X.SlipRow}}
+      - {id: T.187A, meets: {scope.viscosity: "187 §2 の (V) の粘性が同じ側", x1: "186 §16.2 の G5 の行（段の値で読む）", x2: "186 §16.2 の G5 の行", x3: "186 §16.2 の M3 の行（未判定）", x4: X.GridRows}}
+      - {id: T.187Ap, meets: {scope.viscosity: "187 §2 の (V) の (E2) の側", x1: "H.V", x2: "186 §16.2 の G5 の行", x3: "H.Qres", x4: "187 §2 の結論（t_n≤T の文）", x5: X.GridRows}}
       - {id: P.W, meets: *mW}
     at:
-      - {note: "186", start: "| T7 収束 | 元の方程式へ |", sha: "4a72dedc13deb59e"}
+      - {note: "186", start: "| T7 収束 | 元の方程式へ |", sha: "95fe75adde4deb6c"}
