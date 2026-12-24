@@ -165,11 +165,11 @@ items:
     level: paper2
     state: active
     needs: [D.P5]
-    hyps: {a1: "一様な格子（平行移動の不変）と節点の厳密さ", a2: "u が滑らか", a3: "帯の直しつきの準補間 I_n"}
+    hyps: {a1: "一様な格子（平行移動の不変）と、節点の補間（b・b′ が節点で 0）。節点の 2 階の 6 次の厳密さは使わない", a2: "u が滑らか", a3: "帯の直しつきの準補間 I_n"}
     exceptions: {x1: "帯の中の移流・粘性はこの文の外"}
-    checked: ["C:7980332337", "C:7980393051"]
+    checked: ["C:7980332337", "C:7980393051", "E:8021136373"]
     at:
-      - {note: "186", start: "- *移流と粘性、帯の外*：(A4b)", sha: "604175ef1c869b63"}
+      - {note: "186", start: "- *移流と粘性、帯の外*：(A4b)", sha: "fea0fcde5fd3f7c6"}
 
   # ---- 1 歩の部品 ----
   - id: T.K
@@ -215,7 +215,7 @@ items:
     checked: ["C:7980183264", "C:7980601622", "C:7980699975"]
     at:
       - {note: "186", start: "**(S1) 安定**", sha: "a9eabdb20d1c2f65"}
-      - {note: "186", start: "**(S2) 空間の替わり**", sha: "5c465018f58f5ed4"}
+      - {note: "186", start: "**(S2) 空間の替わり**", sha: "1a853eebafbb3db0"}
       - {note: "186", start: "**(S3) 比べる相手の直し", sha: "0a306f88767ab6f2"}
       - {note: "186", start: "**(S5) 整合の 3 つ**", sha: "4e340c096cc72531"}
       - {note: "186", start: "**(S6) Θ の分**", sha: "31a206aaa08c985c"}
@@ -429,7 +429,7 @@ items:
       - {id: C.A4b, meets: *mA4}
     at:
       - {note: "186", start: "| T2 CCD の近似 | S・相への制限", sha: "ce8ec9b5a9145caa"}
-      - {note: "186", start: "### 6.0 収束の証明が使う近似の文の表", sha: "a560e3a081d3ffaa"}
+      - {note: "186", start: "### 6.0 収束の証明が使う近似の文の表", sha: "daea787a142585d4"}
   - id: T.T4
     name: T4 保存（相の質量・全運動量・非圧縮）
     kind: theorem
