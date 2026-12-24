@@ -703,7 +703,7 @@ items:
     hyps: {a1: "表が 3 本で同じ", a2: "(N)", a3: "τ≍h²", a4: "h^{1/2}‖y‖∞≤c₀", a5: "流束が閉じる"}
     exceptions: {x1: "表が替わる時は未判定"}
     checked: ["D:8023817499"]
-    post: 8023817499
+    post: 8023770107
   - id: T.Parasitic
     name: 不等間隔の円の標本から始めた寄生流は C√γh⁶（今の方式、条件つき）
     kind: theorem
