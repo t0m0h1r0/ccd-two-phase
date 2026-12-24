@@ -22,14 +22,16 @@ def rows(sp, x, z, F):
     N = len(sp[0]); i, s = locate(x, N); k, t = locate(z, N); a0, a1 = basis(s, F); b0, b1 = basis(t, F); j, off = patch(sp, i, k); m = j < 0; n = len(x); nn = 36 + sp[2]; U, V = np.zeros((n, nn)), np.zeros((n, nn)); U[:, :36] = np.where(m, 0, a0[:, :, None]*(b1*N)[:, None, :]).reshape(n, 36); V[:, :36] = np.where(m, 0, -(a1*N)[:, :, None]*b0[:, None, :]).reshape(n, 36)
     if sp[2]: U[:, 36] = 1; V[:, 37] = 1
     return (i % N)*N + k % N, j.reshape(n, 36), U, V
-def cols_of(sp, j): lut, off, nc, nd = sp; n = int(lut.max()) + 1; c = off + np.maximum(j, 0); return np.r_[c, off + n, off + n + 1] if nc else c
+def cols_of(sp, j):
+    """columns of one cell and the local functions they belong to; nodes without a number (-1) are left out, so no column appears twice"""
+    lut, off, nc, nd = sp; n = int(lut.max()) + 1; k = np.flatnonzero(j >= 0); c = off + j[k]; return (np.r_[c, off + n, off + n + 1], np.r_[k, 36, 37]) if nc else (c, k)
 def assemble(sp, x, z, w, rho, F, M): add(sp, *rows(sp, x, z, F), w, rho, rho, M)
 def viscous(sp, x, z, w, mu, F, A):
     N = len(sp[0]); i, s = locate(x, N); k, t = locate(z, N); a0, a1 = basis(s, F); b0, b1 = basis(t, F); Q = np.arange(2, 6)*np.arange(1, 5); a2 = (s[:, None]**np.arange(4)*Q) @ F[2:]*N*N; b2 = (t[:, None]**np.arange(4)*Q) @ F[2:]*N*N; j, off = patch(sp, i, k); n = len(x)
     add((sp[0], sp[1], 0, sp[3]), (i % N)*N + k % N, j.reshape(n, 36), ((a1*N)[:, :, None]*(b1*N)[:, None, :]).reshape(n, 36), (a0[:, :, None]*b2[:, None, :] - a2[:, :, None]*b0[:, None, :]).reshape(n, 36), w, 4*mu, mu, A)
 def add(sp, cell, j, U, V, w, g0, g1, M):
     o = np.argsort(cell, kind="stable"); cs = cell[o]; st = np.flatnonzero(np.r_[True, cs[1:] != cs[:-1], True])
-    for a, b in zip(st[:-1], st[1:]): q = o[a:b]; u, v = U[q], V[q]; g = w[q][:, None]; L = u.T @ (g0*g*u) + v.T @ (g1*g*v); c = cols_of(sp, j[q[0]]); M[c[:, None], c] += L
+    for a, b in zip(st[:-1], st[1:]): q = o[a:b]; u, v = U[q], V[q]; g = w[q][:, None]; L = u.T @ (g0*g*u) + v.T @ (g1*g*v); c, k = cols_of(sp, j[q[0]]); M[c[:, None], c] += L[k[:, None], k]
 def load(sp, x, z, w, rho, tu, tv, y, F, r):
     """r += rho B^T w (t - B y)."""
     if len(x) > CH:
