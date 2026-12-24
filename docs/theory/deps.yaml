@@ -283,11 +283,11 @@ items:
     kind: theorem
     level: paper2
     state: active
-    hyps: {k1: "a が W^{1,∞}", k2: "厳密な曲線の接線が W^{4,∞}、|X′|/H の上下の限り", k3: "‖∂_sξ‖≤C𝓔、𝓔≤h^{2+δ}、H≍h", k4: "補題 (K-t)（(ウ) の半節点ずらし）", k5: "(ア) の試しと曲線の基底が同じ偶の φ̃、求積は区間の真ん中に対称"}
-    checked: ["D:8022473286", "C:8022285429", "B:8022443556"]
+    hyps: {k1: "a が W^{1,∞}", k2: "厳密な曲線の接線が W^{4,∞}、|X′|/H の上下の限りと、番号 1 つ当たりの替わりが CH 以下", k3: "‖∂_sξ‖≤C𝓔、𝓔≤h^{2+δ}、H≍h", k4: "補題 (K-t)（(ウ) の半節点ずらし）", k5: "(ア) の試しと曲線の基底が同じ偶の φ̃、求積は区間の真ん中に対称"}
+    checked: ["D:8022473286", "C:8022521308", "B:8022443556"]
     post: 8022379255
     at:
-      - {note: "187", start: "**補題 (K-c)（すべりの項の離散の部分積分）**", sha: "0f5bf641d3c378fe"}
+      - {note: "187", start: "**補題 (K-c)（すべりの項の離散の部分積分）**", sha: "4fb8085957e49ff7"}
 
   - id: C.GridRows
     name: 187 の 5 節の「升目から足したほかの行」（5 行）
@@ -297,7 +297,7 @@ items:
     checked: ["C:8022285429", "D:8022290798"]
     post: 8022168941
     at:
-      - {note: "187", start: "**升目から足したほかの行**", sha: "92a8bc6008534636"}
+      - {note: "187", start: "**升目から足したほかの行**", sha: "f1155470524d8397"}
 
   - id: C.SlipRow
     name: 187 の 5 節の補題（予測の曲線のずれ × 節点のすべり）
@@ -325,7 +325,7 @@ items:
       - {id: C.A4b, meets: &mA4 {a1: "H.E1", a2: "H.E1", a3: "H.N", x1: "186 §15 の (S2) の帯の中の行"}}
       - {id: C.Sparts, meets: &mS {s1: "H.E1", s2: "H.E1", s3: "H.Qquad", s4: "H.N", s5: "H.Qquad", s6: "induction", s7: "induction", s8: "H.Qquad", x1: "H.E1", x2: "H.N"}}
       - {id: C.SlipRow, meets: &mSl {s1: "H.E1", s2: "H.N", s3: construction, s4: induction, s5: construction, s6: construction, s7: "H.S", x1: "187 §2 の結論（t_n≤T の文）"}}
-      - {id: C.Kc, meets: &mKc {k1: "H.E1", k2: "H.E1", k3: induction, k4: "H.N", k5: construction}}
+      - {id: C.Kc, meets: &mKc {k1: "H.E1", k2: "187 §6 の 3・4 行（(E1)・(N) と帰納）", k3: induction, k4: "H.N", k5: construction}}
       - {id: C.GridRows}
       - {id: T.K, meets: &mK {k1: "induction", k2: "construction", k3: "H.Qquad"}}
       - {id: T.Theta, meets: &mTh {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "187 §5.1 の g_n（止めた残りは R）", x2: "186 §15 の (S6)"}}
