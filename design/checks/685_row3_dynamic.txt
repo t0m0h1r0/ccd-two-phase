@@ -1,0 +1,4 @@
+circle cos coherent-worst N32 1.029e+00 N64 1.199e+00 N128 1.223e+00 N256 1.142e+00 | slope vs h: -0.22 -0.03 0.10
+circle cos random N32 6.485e-02 N64 2.528e-02 N128 5.255e-03 N256 1.615e-03 | slope vs h: 1.36 2.27 1.70
+ellipse mix coherent-worst N32 1.692e+00 N64 1.845e+00 N128 1.785e+00 N256 1.632e+00 | slope vs h: -0.12 0.05 0.13
+ellipse mix random N32 3.841e-02 N64 2.477e-02 N128 6.923e-03 N256 5.288e-03 | slope vs h: 0.63 1.84 0.39
