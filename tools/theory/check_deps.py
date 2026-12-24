@@ -276,6 +276,13 @@ def render(registry):
     for targets in reach.values():
         chosen.update(targets)
     out += _mermaid(items, chosen, "未解決（未証明・1 人）の影響の範囲")
+    out += ["## 1 人・未証明の物に届く定理（落とさない一覧。仮定の下の数えを通る物も）", "",
+            "| 物 | 水準 | これに（間接も）依る定理 |", "| --- | --- | --- |"]
+    for ident, targets in sorted(reach.items()):
+        names = [t for t in targets if items[t].get("kind") == "theorem"]
+        out.append("| %s %s | %s | %s |" % (ident, items[ident].get("name", ""), items[ident].get("level"),
+                                          "、".join(names) or "—"))
+    out.append("")
     out += ["## 定理ごとの仮定", "", "| ID | 名 | 水準 | 要る仮定（間接も） | 定数の依存 | 実装との対応 |", "| --- | --- | --- | --- | --- | --- |"]
     for ident in sorted(items):
         row = items[ident]
