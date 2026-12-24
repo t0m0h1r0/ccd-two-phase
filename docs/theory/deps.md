@@ -23,6 +23,7 @@ flowchart LR
  n_T_187B["T.187B<br/>定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）"]
  n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）"]
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
+ n_T_R4Rate["T.R4Rate<br/>第 21 版（分割なし・重なりの点）の次数。密度も粘性も同じなら 4 次・違えば (E2) で 4 次・無ければ 3.5 次・時間 2 次（紙の候補）"]
  n_T_SeamCounter["T.SeamCounter<br/>LT-9 今の継ぎ目では h^{-2} の先に一様な 4 次が無い反例 σ=c²h⁶K（条件付き）"]
  n_T_SeamIdentity["T.SeamIdentity<br/>LT-1 継ぎ目の全運動量の欠けの等式と「速度か形」の下からの評価（今の方式）"]
  n_T_SeamUpper["T.SeamUpper<br/>LT-10 今の継ぎ目の欠けの上界 σ≤Ch⁶（大きさ。条件付き）"]
@@ -62,6 +63,7 @@ flowchart LR
  n_C_Rspace --> n_T_P
  n_C_lemmaA --> n_T_P
  n_H_E1 --> n_T_P
+ n_H_E1 --> n_T_R4Rate
  n_T_SeamIdentity --> n_T_SeamCounter
  n_T_T4 --> n_T_SeamIdentity
  n_T_SeamIdentity --> n_T_SeamUpper
@@ -314,6 +316,8 @@ flowchart LR
  n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
  n_T_M3MinimalPairs["T.M3MinimalPairs<br/>同じ定理 1 の (a)(c)（流束と全運動量の同値、両立しない極小の 2 つ組）"]:::one
  n_T_M3PressureUniform["T.M3PressureUniform<br/>定理 2 の (i) 場所に依らない規則では速度だけの固定幅の流束は作れない"]:::one
+ n_T_R4LineC["T.R4LineC<br/>h≤h₀ なら線 (c) Σθ_K≤1/8・Σθ⁰_K≤1/8 は全部の歩で成る"]:::one
+ n_T_R4MassQuad["T.R4MassQuad<br/>中点則の写像では弧・小片・重なりの面積と質量の流束が閉じた式で出て収支は丸めで成る"]:::one
  n_T_RemapCrest["T.RemapCrest<br/>今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき。補題は 2 人・ε の上界は 1 人）"]:::one
  n_T_RemapPairFlux["T.RemapPairFlux<br/>D7.L8u 受け渡しの組で書け X(U)=U·m なら流束は F(U)=U·F_m"]:::one
  n_T_StuckRecover["T.StuckRecover<br/>同じ歩の列で P_m y は中点法で進み y_m は正の時刻に回復する（D8-3 の回復の分）"]:::one
@@ -338,6 +342,8 @@ flowchart LR
 | --- | --- | --- |
 | T.M3MinimalPairs 同じ定理 1 の (a)(c)（流束と全運動量の同値、両立しない極小の 2 つ組） | paper1 | — |
 | T.M3PressureUniform 定理 2 の (i) 場所に依らない規則では速度だけの固定幅の流束は作れない | paper1 | — |
+| T.R4LineC h≤h₀ なら線 (c) Σθ_K≤1/8・Σθ⁰_K≤1/8 は全部の歩で成る | paper1 | — |
+| T.R4MassQuad 中点則の写像では弧・小片・重なりの面積と質量の流束が閉じた式で出て収支は丸めで成る | paper1 | — |
 | T.RemapCrest 今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき。補題は 2 人・ε の上界は 1 人） | paper1 | — |
 | T.RemapPairFlux D7.L8u 受け渡しの組で書け X(U)=U·m なら流束は F(U)=U·F_m | paper1 | — |
 | T.StuckRecover 同じ歩の列で P_m y は中点法で進み y_m は正の時刻に回復する（D8-3 の回復の分） | paper1 | — |
@@ -395,6 +401,25 @@ flowchart LR
 | T.Parasitic | 不等間隔の円の標本から始めた寄生流は C√γh⁶（今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.PhysRatio | 線形の 2 相 Stokes の応答の物性比への依り方（一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
 | T.PhysRatioTension | 同じ依り方の γ>0 の上界 ‖u(t)‖≤C(1+κ_*^{1/4})‖u₀‖（定理 2″。一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
+| T.R4C2 | 塊から小片への延長の定数 C₂ は h と切れ方に一様（有界だけ。値は出ない） | paper2 | — | 未登録 | 未登録 |
+| T.R4Cons | 道 4′ の段でエネルギー・全運動量・面積・q の等式が成る（λ・δ′・弁なし。紙の候補） | paper2 | — | 未登録 | 未登録 |
+| T.R4Energy | M4 1 歩で E_{n+1}＝E_n−τa(y_m,y_m)−𝒟・𝒟≥0（全運動量も厳密） | paper2 | — | 未登録 | 未登録 |
+| T.R4EnergyParts | M4 の内訳 2𝒟＝‖(1−P₀)z‖²_n＋(‖P₀z‖²_n−‖RP₀z‖²_{n+1})＋‖(1−P⁺)RP₀z‖²_{n+1} | paper2 | — | 未登録 | 未登録 |
+| T.R4EtaBlock | 塊の多項式 q_a を点の旧い位置 η の多項式に取れば (b) は写像 Φ の形に依らず成り塊が欠けない | paper2 | — | 未登録 | 未登録 |
+| T.R4K1 | K1 質量はセル×相ごとの共有の面の流束で厳密に収支する（重なりの点） | paper2 | — | 未登録 | 未登録 |
+| T.R4K2 | K2 運動量の収支が共有の面の流束の等式で余りなしに成る（射影の流束は P₀ の 1 組・片の則の外れの渡しを含む） | paper2 | — | 未登録 | 未登録 |
+| T.R4K3 | K3 一様な流れでは射影・片の則・継ぎ目の流束が 0 で運びは U·M_e | paper2 | — | 未登録 | 未登録 |
+| T.R4K4 | K4 P₀z を面の近くで読んでよければ流束の読む幅は固定（塊 3 段分と基底の台と 1 回の動き） | paper2 | — | 未登録 | 未登録 |
+| T.R4K5 | K5 射影の流束の流出を引いて読めば応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} ℓ（𝓔 が q 次を仮定に置く） | paper2 | — | 未登録 | 未登録 |
+| T.R4LineC | h≤h₀ なら線 (c) Σθ_K≤1/8・Σθ⁰_K≤1/8 は全部の歩で成る | paper1 | — | 未登録 | 未登録 |
+| T.R4MassQuad | 中点則の写像では弧・小片・重なりの面積と質量の流束が閉じた式で出て収支は丸めで成る | paper1 | — | 未登録 | 未登録 |
+| T.R4NoSeam | 歩の終わりのノルムと次の歩の始めのノルムは同じ数で継ぎ目の外れ ε_n は 0 | paper2 | — | 未登録 | 未登録 |
+| T.R4Order | 道 4′ の段の解と継ぎ目は時刻 n の仮定だけで決まり帰納の順は循環しない（順の 1〜5。紙の候補） | paper2 | H.N | 未登録 | 未登録 |
+| T.R4OverlapPoints | 新しい点を重なりの点の全部に取れば新しい側の係数は 0 で固定幅の再写像の縮小が通る（(b) は旧い小片だけ） | paper2 | — | 未登録 | 未登録 |
+| T.R4PointsQ | 点の集まりを重なりの点に替えても (Q)(i)(iii) は今と同じ冪以上で成り段と終わりの質量の行列の整合と結びの Gram の一様が成る | paper2 | — | 未登録 | 未登録 |
+| T.R4Rate | 第 21 版（分割なし・重なりの点）の次数。密度も粘性も同じなら 4 次・違えば (E2) で 4 次・無ければ 3.5 次・時間 2 次（紙の候補） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S | 未登録 | 未登録 |
+| T.R4Remap | 固定幅の再写像 R の縮小（代数。‖Rv‖≤‖v‖・一様な場・相ごとの全運動量） | paper2 | — | 未登録 | 未登録 |
+| T.R4Step | 道 4′ の段の解は予測の曲線のまわりの球（H¹・半径 h²）の中にただ 1 つ（紙の候補） | paper2 | H.N | 未登録 | 未登録 |
 | T.Rapprox | 定理 R（拘束つきの近似。2 相の右逆） | paper2 | — | 未登録 | 拘束の行の残り → κ の換算：#685 8021042700 の 1 節（9 配置の数） |
 | T.RemapCrest | 今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき。補題は 2 人・ε の上界は 1 人） | paper1 | — | 未登録 | 未登録 |
 | T.RemapFold | D7.L8 相ごとに運動量が厳密な固定幅の替わりは共有の面の固定幅の流束に畳める（一般の文） | paper2 | — | 未登録 | 未登録 |
