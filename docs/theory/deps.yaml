@@ -582,7 +582,7 @@ items:
     checked: ["D:8023417041"]
     post: 8023512935
   - id: T.MidpointLoad
-    name: 中点則の源への応答は勾配の大きさだけでは ν と歩の数に一様でない（一般の文。CREST の文ではない）
+    name: 中点則の源への応答は勾配の大きさだけでは ν と歩の数の両方に一様な界が出ない（一般の文。CREST の文ではない）
     kind: theorem
     level: paper2
     state: active
@@ -595,16 +595,16 @@ items:
     kind: theorem
     level: paper2
     state: active
-    hyps: {s1: "空間は時刻に依らない", s2: "c₁h²≤τ≤c₂h²", s3: "切れ方に一様な逆不等式（186 の (J4)）", s4: "K* の積率を写し L²・H¹ で有界な写し（187 の 4.2 節、(N) の下）", s5: "Korn（定理 K）", s6: "始めの速度 0・始めの界面は滑らか", s7: "G は ω₀ だけずらす"}
+    hyps: {s1: "空間は時刻に依らない", s2: "c₁h²≤τ≤c₂h²", s3: "切れ方に一様な逆不等式（186 の (J4)）", s4: "K* の積率を写し L²・H¹ で有界な写し（187 の 4.2 節、(N) の下）", s5: "Korn（定理 K）", s6: "始めの速度 0・始めの界面は滑らか", s7: "G は ω₀ だけずらす", s9: "線形（移流なし）・平らで動かない界面"}
     exceptions: {x1: "動く界面", x2: "曲がった界面", x3: "表の替わり", x4: "物性の比への依り方は見ていない", x5: "引いた標準の定理の文献は未確認"}
     checked: ["D:8023430195"]
     post: 8023571003
   - id: T.StartRecoverSharp
-    name: 同じ仮定で全部の時刻で C(h⁴+τ²)t^{-3/4}（定理 3′。一般の文）
+    name: 同じ仮定で τ≤t≤T の全部で C(h⁴+τ²)t^{-3/4}（定理 3′。一般の文）
     kind: theorem
     level: paper1
     state: active
-    hyps: {s1: "空間は時刻に依らない", s2: "c₁h²≤τ≤c₂h²", s3: "切れ方に一様な逆不等式（186 の (J4)）", s4: "K* の積率を写し L²・H¹ で有界な写し（187 の 4.2 節、(N) の下）", s5: "Korn（定理 K）", s6: "始めの速度 0・始めの界面は滑らか", s7: "G は ω₀ だけずらす", s8: "曲線の空間の逆不等式"}
+    hyps: {s1: "空間は時刻に依らない", s2: "c₁h²≤τ≤c₂h²", s3: "切れ方に一様な逆不等式（186 の (J4)）", s4: "K* の積率を写し L²・H¹ で有界な写し（187 の 4.2 節、(N) の下）", s5: "Korn（定理 K）", s6: "始めの速度 0・始めの界面は滑らか", s7: "G は ω₀ だけずらす", s8: "曲線の空間の逆不等式", s9: "線形（移流なし）・平らで動かない界面"}
     exceptions: {x1: "動く界面", x2: "曲がった界面", x3: "表の替わり", x4: "物性の比への依り方は見ていない", x5: "引いた標準の定理の文献は未確認"}
     post: 8023571003
   - id: T.RemapWidth
@@ -630,16 +630,17 @@ items:
     level: paper1
     state: active
     hyps: {c1: "(G)", c2: "(G′)", c3: "1 歩の動きが ch 以下", c4: "V̂ の上の ε の上界"}
-    exceptions: {x1: "D≠0 の歩は運動量が厳密でない", x2: "薄い膜は外"}
+    exceptions: {x1: "相ごとの D_α≠0 の歩は運動量が厳密でない", x2: "薄い膜は外"}
     uses:
       - {id: T.RemapRelaxed, meets: {a1: "construction", a2: "construction", a3: "T.RemapCrest の仮定の下で", x1: "この項の x1"}}
     post: 8023568930
   - id: T.RemapMomentum
     name: 運動量を厳密にする時の場の替わりの下界 |D_c|/√Σm（一般の文）
     kind: theorem
-    level: paper1
+    level: paper2
     state: active
     hyps: {a1: "対角の正の質量"}
+    checked: ["C:8023608867"]
     post: 8023568930
   - id: T.ForceSplit
     name: 発散 0 の場に効く界面の力は定数の圧力を引いた H^{-1/2}(Γ) の距離（一般の文）
@@ -662,5 +663,5 @@ items:
       - {id: T.187A, meets: {scope.viscosity: "粘性が同じ時の側", x1: "段の値で読む", x2: "相ごとの延長との差で読む", x3: "力の誤差だけを言う（圧力は言わない）"}}
       - {id: T.187Ap, meets: {scope.viscosity: "粘性が違う時の側（(E2)）", x1: "H.E2", x2: "段の値で読む", x3: "H.Qres", x4: "有限の時間の文"}}
       - {id: T.Rapprox, meets: *mRa}
-    checked: ["D:8023405252"]
+    checked: ["D:8023514372"]
     post: 8023565962
