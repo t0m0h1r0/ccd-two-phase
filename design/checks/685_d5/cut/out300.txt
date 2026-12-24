@@ -1,0 +1,6 @@
+configs 300 sec 187
+pieces max 285.0 mean 87 area err max 7.8e-16 low err max 5.6e-16 J min -9.0e-13 ab max 0.050 neg cfgs 1 skipped 0
+control neg cfgs 289
+worst area [6.66133815e-16 6.66133815e-16 6.66133815e-16 6.66133815e-16
+ 7.77156117e-16]
+exit 0

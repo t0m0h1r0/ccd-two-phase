@@ -1,0 +1,14 @@
+T 3.3306690738754696e-16
+max disp 0.4070774954735328
+face ((np.float64(-1.0), np.float64(-1.0)), (np.float64(-1.0), np.float64(0.0))) cross 0 M -0.0537 err 1.331152700567717e-08
+face ((np.float64(-2.0), np.float64(0.0)), (np.float64(-1.0), np.float64(0.0))) cross 0 M -0.006087 err 6.485055072807944e-09
+face ((np.float64(-1.0), np.float64(0.0)), (np.float64(-1.0), np.float64(1.0))) cross 0 M -0.052622 err 6.245004513516506e-17
+face ((np.float64(0.0), np.float64(-2.0)), (np.float64(0.0), np.float64(-1.0))) cross 0 M -0.001127 err 5.037203293367654e-16
+face ((np.float64(-1.0), np.float64(-1.0)), (np.float64(0.0), np.float64(-1.0))) cross 0 M 0.017805 err 2.0445190308110428e-08
+face ((np.float64(-1.0), np.float64(1.0)), (np.float64(0.0), np.float64(1.0))) cross 0 M -0.117569 err 2.3592239273284576e-16
+face ((np.float64(0.0), np.float64(1.0)), (np.float64(0.0), np.float64(2.0))) cross 0 M -0.008375 err 2.217351996458561e-11
+face ((np.float64(0.0), np.float64(-1.0)), (np.float64(1.0), np.float64(-1.0))) cross 0 M 0.028322 err 2.2898349882893854e-16
+face ((np.float64(1.0), np.float64(-1.0)), (np.float64(1.0), np.float64(0.0))) cross 0 M 0.035981 err 1.942890293094024e-16
+face ((np.float64(1.0), np.float64(1.0)), (np.float64(1.0), np.float64(2.0))) cross 0 M -0.029289 err 1.849316583896199e-08
+face ((np.float64(1.0), np.float64(0.0)), (np.float64(2.0), np.float64(0.0))) cross 0 M -0.016094 err 2.3469465443987092e-08
+face ((np.float64(1.0), np.float64(1.0)), (np.float64(2.0), np.float64(1.0))) cross 0 M 0.030702 err 9.367506770274758e-17

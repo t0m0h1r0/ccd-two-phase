@@ -1,0 +1,10 @@
+R 4.3 c0 0.703 0.617 A E 420 cut 33 N_K>0: 8 max 35 min area with N_K>0 0.00025 thin<1e-2: 3, of them N_K>0: 1 T3 cells [] 34s
+R 4.3 c0 0.703 0.617 B E 420 cut 33 N_K>0: 8 max 35 min area with N_K>0 0.00025 thin<1e-2: 3, of them N_K>0: 1 T3 cells [] 26s
+R 4.3 c1 0.539 0.058 A E 578 cut 34 N_K>0: 12 max 35 min area with N_K>0 0.01355 thin<1e-2: 1, of them N_K>0: 0 T3 cells [] 32s
+R 4.3 c1 0.539 0.058 B E 619 cut 34 N_K>0: 14 max 35 min area with N_K>0 0.01355 thin<1e-2: 1, of them N_K>0: 0 T3 cells [] 37s
+R 4.3 c2 0.342 0.684 A E 415 cut 32 N_K>0: 8 max 35 min area with N_K>0 0.00019 thin<1e-2: 2, of them N_K>0: 2 T3 cells [] 38s
+R 4.3 c2 0.342 0.684 B E 415 cut 32 N_K>0: 8 max 35 min area with N_K>0 0.00019 thin<1e-2: 2, of them N_K>0: 2 T3 cells [] 30s
+R 4.3 c3 0.303 0.002 A E 550 cut 34 N_K>0: 10 max 35 min area with N_K>0 0.06869 thin<1e-2: 0, of them N_K>0: 0 T3 cells [] 45s
+R 4.3 c3 0.303 0.002 B E 628 cut 34 N_K>0: 14 max 35 min area with N_K>0 0.06869 thin<1e-2: 0, of them N_K>0: 0 T3 cells [] 38s
+R 4.3 c4 0.906 0.442 A E 598 cut 34 N_K>0: 14 max 35 min area with N_K>0 0.01246 thin<1e-2: 0, of them N_K>0: 0 T3 cells [] 40s
+R 4.3 c4 0.906 0.442 B E 598 cut 34 N_K>0: 14 max 35 min area with N_K>0 0.01246 thin<1e-2: 0, of them N_K>0: 0 T3 cells [] 42s
