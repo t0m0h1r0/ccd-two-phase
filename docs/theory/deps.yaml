@@ -78,6 +78,13 @@ items:
     state: active
     at:
       - {note: "187", start: "**足す仮定 (E2)**", sha: "ffcdf05b7ad0cad9"}
+  - id: H.E2p
+    name: (E2)⁺ 段の半歩でだけ角の中外が替わる歩の数が C/h 以下（定理 B だけが引く）
+    kind: hypothesis
+    level: assumed
+    state: active
+    at:
+      - {note: "187", start: "**足す仮定 (E2)⁺**", sha: "40e443cd402e2aea"}
   - id: H.N
     name: (N) 厳密な界面の周の条件
     kind: hypothesis
@@ -393,15 +400,15 @@ items:
     at:
       - {note: "187", start: "- **(E2) なし**：", sha: "f86d8648673792fb"}
   - id: T.187B
-    name: 定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：W の問題の階が見込み】
+    name: 定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）
     kind: theorem
     level: paper2
     state: active
     impl: "残差の線は τh^{4.5}：#685 8021010075 の 2・5 節（Θ は 8020187993 の②の表）。今の固定の線は h→0 で満たさない"
     scope: {viscosity: equal, step: h2, time: finite}
-    needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB, X.Reexam]
-    hyps: {b1: "(E2)", b2: "R≤Ch^{4.5}", b3: "𝓔₀≤Ch^{4.5}", b4: "u∈X⁶ と D⁵u が各時刻で有界", b5: "u・D_t u が相ごとに C³", b6: "(E1)(E1′)(N)(S)", b7: "(Q) 求積"}
-    exceptions: {x1: "(E2) が無ければ残りも h⁴", x2: "粘性が違う時は出ない"}
+    needs: [H.E1, H.V, H.E2, H.E2p, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB]
+    hyps: {b1: "(E2)", b2: "R≤Ch^{4.5}", b3: "𝓔₀≤Ch^{4.5}", b4: "u∈X⁶ と D⁵u が各時刻で有界", b5: "u・D_t u が相ごとに C³", b6: "(E1)(E1′)(N)(S)", b7: "(Q) 求積", b8: "(E2)⁺"}
+    exceptions: {x1: "(E2) が無ければ残りも h⁴", x2: "粘性が違う時は出ない", x3: "(E2) だけ（(E2)⁺ 無し）では往復の行が h⁴ に戻る（上の限り）"}
     uses:
       - {id: C.Rspace, meets: *mRs}
       - {id: C.A4b, meets: *mA4}
@@ -412,11 +419,12 @@ items:
       - {id: T.K, meets: *mK}
       - {id: T.Theta, meets: *mTh}
       - {id: T.T3, meets: *mT3}
-    checked: ["C:8017712342", "D:8017731758", "C:8017916050", "B:8017944285"]
+      - {id: P.WXi, meets: {w1: "H.E1", w2: "H.E1", w3: "H.E1", w4: "H.E1", w5: "H.E1", x1: "H.V", x2: "187 §5.4 の窓の読み"}}
+    checked: ["C:8017712342", "D:8017731758", "C:8017916050", "B:8017944285", "D4:8028012848", "C:8028051675", "D4:8028073490", "D6:8028588698", "D4:8028680609", "D6:8028725838"]
     at:
-      - {note: "187", start: "**足す仮定**：(E2)。**反復と丸めの残差", sha: "8f28752cd2725f85"}
-      - {note: "187", start: "*証明*：**帰納は定理 A の物を使う**", sha: "77f1ba81a3d4efb6"}
-      - {note: "187", start: "**時間の残りは `Ch^{4.5}`**", sha: "3394f59a5b368198"}
+      - {note: "187", start: "**足す仮定**：(E2) と、上の (E2)⁺。**反復と丸めの残差", sha: "3e785348542614f7"}
+      - {note: "187", start: "*証明*：**帰納は定理 A の物を使う**", sha: "ed2122096645a503"}
+      - {note: "187", start: "**時間の残りは `Ch^{4.5}`**", sha: "f77cf08bdfbb7403"}
       - {note: "187", start: "| r′ の中の W：", sha: "e7cd71cfcc4e4a76"}
   - id: T.P
     name: 定理 P（反復・丸めの残差つき）
@@ -492,6 +500,21 @@ items:
     at:
       - {note: "187", start: "**5. (E2) が無い時：段の値の時間の 2 乗平均では 4 次（命題 A″）**", sha: "328cc3bf1644528a"}
       - {note: "187", start: "> **命題 A″（密度か粘性が違う時。(E2) は置かない）**", sha: "1dbf6142db664058"}
+
+  - id: P.WXi
+    name: 命題 WΞ（定理 B の (W, Ξ) の問題の解の階：先験的な限り・一意・存在。τ に一様）
+    kind: theorem
+    level: paper2
+    state: active
+    impl: "文と証明 #685 8027476868・8027785362、確かめ D4 8027571228・8027828642。源の規則と形は 8027589061・8027721131・D4 8027782762。最大正則性の文献は開いていない（引用に依らない証明）"
+    scope: {viscosity: equal, time: finite}
+    needs: [H.E1, H.V]
+    hyps: {w1: "Γ∈C(H⁶)・∇u と相ごとの ∇²u が有界", w2: "体積の源 F∈L²(L²)（τ に一様）", w3: "曲線の式の源 f∈L²(H^{3/2}(Γ))", w4: "𝒫S が相ごとに H¹(L²)∩L²(H²)", w5: "力の側の源 g∈L²(H^{1/2}(Γ))∩H¹(H^{−1/2}(Γ))（滑らかな形に取る）"}
+    exceptions: {x1: "密度か粘性が違う時は言わない", x2: "W は各時刻には H¹ まで（H² は時間の 2 乗平均）"}
+    checked: ["D4:8027571228", "D4:8027782762", "D4:8027828642"]
+    at:
+      - {note: "187", start: "**`(W, Ξ)` の解の階（命題 WΞ）**", sha: "5aaf7ab9b3597931"}
+      - {note: "187", start: "> **命題 WΞ**：", sha: "f2f6efec79ca7025"}
 
   # ---- 保存とエネルギー・反復 ----
   - id: T.D
