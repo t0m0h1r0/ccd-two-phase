@@ -1,0 +1,337 @@
+# 定理の依存（道具が作る。手で直さない）
+
+元は [deps.yaml](deps.yaml)。作り直し：`python tools/theory/check_deps.py --graph`。赤＝未証明、黄＝1 人、灰＝仮定、緑＝Lean。**台帳に無い仮定・例外は、ここにも出ない。**
+
+## 物理の方程式から
+
+```mermaid
+flowchart LR
+ n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
+ n_C_lemmaA["C.lemmaA<br/>補題 A（射影の重みつきの安定）"]
+ n_D_P1["D.P1<br/>相ごとの運動量の式"]
+ n_D_P2["D.P2<br/>質量の式と非圧縮"]
+ n_D_P3["D.P3<br/>界面の運動学の条件"]
+ n_D_P4["D.P4<br/>界面の力の釣合い"]
+ n_H_E1["H.E1<br/>(E1) 相ごとに滑らかな厳密解・可縮な界面 1 本・周期の一様格子・γ>0"]:::hyp
+ n_P_E["P.E<br/>命題 E（射影の数値散逸は消える）"]
+ n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
+ n_T_187A["T.187A<br/>定理 A（粘性が同じ。4 次）"]
+ n_T_187Ap["T.187Ap<br/>定理 A′（粘性が違う。(E2) で 4 次）"]
+ n_T_187B["T.187B<br/>定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次）"]
+ n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
+ n_T_T1["T.T1<br/>T1 物理的整合性"]
+ n_T_T2["T.T2<br/>T2 CCD の近似"]
+ n_T_T4["T.T4<br/>T4 保存（相の質量・全運動量・非圧縮）"]
+ n_T_T5["T.T5<br/>T5 エネルギー"]
+ n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
+ n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
+ n_H_E1 --> n_C_Rspace
+ n_H_E1 --> n_C_lemmaA
+ n_D_P1 --> n_H_E1
+ n_D_P2 --> n_H_E1
+ n_D_P3 --> n_H_E1
+ n_D_P4 --> n_H_E1
+ n_T_P --> n_P_E
+ n_H_E1 --> n_P_E
+ n_T_P --> n_P_W
+ n_H_E1 --> n_P_W
+ n_C_Rspace --> n_T_187A
+ n_H_E1 --> n_T_187A
+ n_C_Rspace --> n_T_187Ap
+ n_C_lemmaA --> n_T_187Ap
+ n_H_E1 --> n_T_187Ap
+ n_C_Rspace --> n_T_187B
+ n_H_E1 --> n_T_187B
+ n_C_Rspace --> n_T_P
+ n_C_lemmaA --> n_T_P
+ n_H_E1 --> n_T_P
+ n_P_W --> n_T_T1
+ n_H_E1 --> n_T_T1
+ n_C_Rspace --> n_T_T2
+ n_H_E1 --> n_T_T2
+ n_H_E1 --> n_T_T4
+ n_P_E --> n_T_T5
+ n_H_E1 --> n_T_T5
+ n_H_E1 --> n_T_T6
+ n_T_187A --> n_T_T7
+ n_T_187Ap --> n_T_T7
+ n_P_W --> n_T_T7
+ n_H_E1 --> n_T_T7
+ classDef open fill:#f8d0d0,color:#000
+ classDef one fill:#fff3c4,color:#000
+ classDef hyp fill:#e0e0e0,color:#000
+ classDef lean fill:#d5f0d5,color:#000
+```
+
+## CCD の基本の式から
+
+```mermaid
+flowchart LR
+ n_C_A4b["C.A4b<br/>(A4b) 界面から離れた所の移流と粘性の残り"]
+ n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
+ n_D_P5["D.P5<br/>CCD の内部の 2 行"]
+ n_P_E["P.E<br/>命題 E（射影の数値散逸は消える）"]
+ n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
+ n_T_187A["T.187A<br/>定理 A（粘性が同じ。4 次）"]
+ n_T_187Ap["T.187Ap<br/>定理 A′（粘性が違う。(E2) で 4 次）"]
+ n_T_187B["T.187B<br/>定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次）"]
+ n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
+ n_T_Rapprox["T.Rapprox<br/>定理 R（拘束つきの近似。2 相の右逆）"]
+ n_T_T1["T.T1<br/>T1 物理的整合性"]
+ n_T_T2["T.T2<br/>T2 CCD の近似"]
+ n_T_T5["T.T5<br/>T5 エネルギー"]
+ n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
+ n_D_P5 --> n_C_A4b
+ n_T_Rapprox --> n_C_Rspace
+ n_D_P5 --> n_C_Rspace
+ n_T_P --> n_P_E
+ n_T_P --> n_P_W
+ n_C_Rspace --> n_T_187A
+ n_C_A4b --> n_T_187A
+ n_C_Rspace --> n_T_187Ap
+ n_C_A4b --> n_T_187Ap
+ n_T_Rapprox --> n_T_187Ap
+ n_C_Rspace --> n_T_187B
+ n_C_A4b --> n_T_187B
+ n_C_Rspace --> n_T_P
+ n_C_A4b --> n_T_P
+ n_T_Rapprox --> n_T_P
+ n_D_P5 --> n_T_Rapprox
+ n_P_W --> n_T_T1
+ n_T_Rapprox --> n_T_T2
+ n_C_Rspace --> n_T_T2
+ n_C_A4b --> n_T_T2
+ n_D_P5 --> n_T_T2
+ n_P_E --> n_T_T5
+ n_T_187A --> n_T_T7
+ n_T_187Ap --> n_T_T7
+ n_P_W --> n_T_T7
+ classDef open fill:#f8d0d0,color:#000
+ classDef one fill:#fff3c4,color:#000
+ classDef hyp fill:#e0e0e0,color:#000
+ classDef lean fill:#d5f0d5,color:#000
+```
+
+## 最終の定理から逆向き
+
+```mermaid
+flowchart LR
+ n_C_A4b["C.A4b<br/>(A4b) 界面から離れた所の移流と粘性の残り"]
+ n_C_Nnum["C.Nnum<br/>(N) の帯で q<1 になる数"]
+ n_C_R45["C.R45<br/>45° の線の跡の行の下限（保証つきの計算）"]
+ n_C_Reg["C.Reg<br/>(E1) の階が 5.5 強で足りるという数え（4.1 節と部分積分の行の外は 1 人）"]:::one
+ n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
+ n_C_Sparts["C.Sparts<br/>186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）"]
+ n_C_W1["C.W1<br/>(W1) 重みつきの超近似（結びと M_C・M_T を保つ局所の準補間）"]
+ n_C_W2["C.W2<br/>(W2) 密度の跳ぶ楕円型の問題の重みつきの正則"]
+ n_C_lemmaA["C.lemmaA<br/>補題 A（射影の重みつきの安定）"]
+ n_D_P1["D.P1<br/>相ごとの運動量の式"]
+ n_D_P2["D.P2<br/>質量の式と非圧縮"]
+ n_D_P3["D.P3<br/>界面の運動学の条件"]
+ n_D_P4["D.P4<br/>界面の力の釣合い"]
+ n_D_P5["D.P5<br/>CCD の内部の 2 行"]
+ n_H_E1["H.E1<br/>(E1) 相ごとに滑らかな厳密解・可縮な界面 1 本・周期の一様格子・γ>0"]:::hyp
+ n_H_E1p["H.E1p<br/>(E1′) 4 方向の接点で接触は 3 次まで"]:::hyp
+ n_H_E2["H.E2<br/>(E2) 厳密な界面が格子の角を通る回数の条件"]:::hyp
+ n_H_N["H.N<br/>(N) 厳密な界面の周の条件"]:::hyp
+ n_H_Qquad["H.Qquad<br/>(Q) 求積の残り（Θ の帯の幅 W が到達距離より小さい事を含む）"]:::hyp
+ n_H_Qres["H.Qres<br/>(Q) 反復と丸めの残差 R≤Ch⁴"]:::hyp
+ n_H_S["H.S<br/>(S) τ≍h²・始めの節点は等間隔・始めの誤差 h⁴"]:::hyp
+ n_H_V["H.V<br/>(V) 粘性が同じ、または (E2)"]:::hyp
+ n_P_E["P.E<br/>命題 E（射影の数値散逸は消える）"]
+ n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
+ n_T_187A["T.187A<br/>定理 A（粘性が同じ。4 次）"]
+ n_T_187Ap["T.187Ap<br/>定理 A′（粘性が違う。(E2) で 4 次）"]
+ n_T_187B["T.187B<br/>定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次）"]
+ n_T_K["T.K<br/>定理 K（今の空間の離散 Korn）"]
+ n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
+ n_T_Rapprox["T.Rapprox<br/>定理 R（拘束つきの近似。2 相の右逆）"]
+ n_T_T3["T.T3<br/>T3 段の解の存在・一意と写像"]
+ n_T_Theta["T.Theta<br/>Θ の存在（面積を保って像の曲線を重ねる写像）"]
+ n_D_P5 --> n_C_A4b
+ n_T_Rapprox --> n_C_Rspace
+ n_C_Nnum --> n_C_Rspace
+ n_C_R45 --> n_C_Rspace
+ n_D_P5 --> n_C_Rspace
+ n_H_E1 --> n_C_Rspace
+ n_H_E1p --> n_C_Rspace
+ n_H_N --> n_C_Rspace
+ n_H_S --> n_C_Rspace
+ n_C_W1 --> n_C_lemmaA
+ n_C_W2 --> n_C_lemmaA
+ n_H_N --> n_C_lemmaA
+ n_H_E1 --> n_C_lemmaA
+ n_D_P1 --> n_H_E1
+ n_D_P2 --> n_H_E1
+ n_D_P3 --> n_H_E1
+ n_D_P4 --> n_H_E1
+ n_C_Reg --> n_H_E1
+ n_T_P --> n_P_E
+ n_H_E1 --> n_P_E
+ n_H_V --> n_P_E
+ n_H_E1p --> n_P_E
+ n_H_N --> n_P_E
+ n_H_S --> n_P_E
+ n_H_Qquad --> n_P_E
+ n_T_P --> n_P_W
+ n_H_E1 --> n_P_W
+ n_H_V --> n_P_W
+ n_H_E1p --> n_P_W
+ n_H_N --> n_P_W
+ n_H_S --> n_P_W
+ n_H_Qquad --> n_P_W
+ n_C_Rspace --> n_T_187A
+ n_C_A4b --> n_T_187A
+ n_C_Sparts --> n_T_187A
+ n_T_K --> n_T_187A
+ n_T_Theta --> n_T_187A
+ n_T_T3 --> n_T_187A
+ n_H_E1 --> n_T_187A
+ n_H_V --> n_T_187A
+ n_H_E1p --> n_T_187A
+ n_H_N --> n_T_187A
+ n_H_S --> n_T_187A
+ n_H_Qquad --> n_T_187A
+ n_H_Qres --> n_T_187A
+ n_C_R45 --> n_T_187A
+ n_C_Rspace --> n_T_187Ap
+ n_C_A4b --> n_T_187Ap
+ n_C_Sparts --> n_T_187Ap
+ n_T_K --> n_T_187Ap
+ n_T_Theta --> n_T_187Ap
+ n_T_T3 --> n_T_187Ap
+ n_T_Rapprox --> n_T_187Ap
+ n_C_Nnum --> n_T_187Ap
+ n_C_lemmaA --> n_T_187Ap
+ n_H_E1 --> n_T_187Ap
+ n_H_E2 --> n_T_187Ap
+ n_H_E1p --> n_T_187Ap
+ n_H_N --> n_T_187Ap
+ n_H_S --> n_T_187Ap
+ n_H_Qquad --> n_T_187Ap
+ n_H_Qres --> n_T_187Ap
+ n_C_R45 --> n_T_187Ap
+ n_C_Rspace --> n_T_187B
+ n_C_A4b --> n_T_187B
+ n_C_Sparts --> n_T_187B
+ n_T_K --> n_T_187B
+ n_T_Theta --> n_T_187B
+ n_T_T3 --> n_T_187B
+ n_H_E1 --> n_T_187B
+ n_H_V --> n_T_187B
+ n_H_E2 --> n_T_187B
+ n_H_E1p --> n_T_187B
+ n_H_N --> n_T_187B
+ n_H_S --> n_T_187B
+ n_H_Qquad --> n_T_187B
+ n_H_Qres --> n_T_187B
+ n_C_R45 --> n_T_187B
+ n_C_Rspace --> n_T_P
+ n_C_A4b --> n_T_P
+ n_C_Sparts --> n_T_P
+ n_T_K --> n_T_P
+ n_T_Theta --> n_T_P
+ n_T_T3 --> n_T_P
+ n_T_Rapprox --> n_T_P
+ n_C_Nnum --> n_T_P
+ n_C_lemmaA --> n_T_P
+ n_H_E1 --> n_T_P
+ n_H_V --> n_T_P
+ n_H_E1p --> n_T_P
+ n_H_N --> n_T_P
+ n_H_S --> n_T_P
+ n_H_Qquad --> n_T_P
+ n_C_R45 --> n_T_P
+ n_D_P5 --> n_T_Rapprox
+ classDef open fill:#f8d0d0,color:#000
+ classDef one fill:#fff3c4,color:#000
+ classDef hyp fill:#e0e0e0,color:#000
+ classDef lean fill:#d5f0d5,color:#000
+```
+
+## 未解決（未証明・1 人）の影響の範囲
+
+```mermaid
+flowchart LR
+ n_C_Reg["C.Reg<br/>(E1) の階が 5.5 強で足りるという数え（4.1 節と部分積分の行の外は 1 人）"]:::one
+ n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
+ n_C_lemmaA["C.lemmaA<br/>補題 A（射影の重みつきの安定）"]
+ n_H_E1["H.E1<br/>(E1) 相ごとに滑らかな厳密解・可縮な界面 1 本・周期の一様格子・γ>0"]:::hyp
+ n_P_E["P.E<br/>命題 E（射影の数値散逸は消える）"]
+ n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
+ n_T_187A["T.187A<br/>定理 A（粘性が同じ。4 次）"]
+ n_T_187Ap["T.187Ap<br/>定理 A′（粘性が違う。(E2) で 4 次）"]
+ n_T_187B["T.187B<br/>定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次）"]
+ n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
+ n_T_T1["T.T1<br/>T1 物理的整合性"]
+ n_T_T2["T.T2<br/>T2 CCD の近似"]
+ n_T_T4["T.T4<br/>T4 保存（相の質量・全運動量・非圧縮）"]
+ n_T_T5["T.T5<br/>T5 エネルギー"]
+ n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
+ n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
+ n_H_E1 --> n_C_Rspace
+ n_H_E1 --> n_C_lemmaA
+ n_C_Reg --> n_H_E1
+ n_T_P --> n_P_E
+ n_H_E1 --> n_P_E
+ n_T_P --> n_P_W
+ n_H_E1 --> n_P_W
+ n_C_Rspace --> n_T_187A
+ n_H_E1 --> n_T_187A
+ n_C_Rspace --> n_T_187Ap
+ n_C_lemmaA --> n_T_187Ap
+ n_H_E1 --> n_T_187Ap
+ n_C_Rspace --> n_T_187B
+ n_H_E1 --> n_T_187B
+ n_C_Rspace --> n_T_P
+ n_C_lemmaA --> n_T_P
+ n_H_E1 --> n_T_P
+ n_P_W --> n_T_T1
+ n_H_E1 --> n_T_T1
+ n_C_Rspace --> n_T_T2
+ n_H_E1 --> n_T_T2
+ n_H_E1 --> n_T_T4
+ n_P_E --> n_T_T5
+ n_H_E1 --> n_T_T5
+ n_H_E1 --> n_T_T6
+ n_T_187A --> n_T_T7
+ n_T_187Ap --> n_T_T7
+ n_P_W --> n_T_T7
+ n_H_E1 --> n_T_T7
+ classDef open fill:#f8d0d0,color:#000
+ classDef one fill:#fff3c4,color:#000
+ classDef hyp fill:#e0e0e0,color:#000
+ classDef lean fill:#d5f0d5,color:#000
+```
+
+## 定理ごとの仮定
+
+| ID | 名 | 水準 | 要る仮定（間接も） | 定数の依存 | 実装との対応 |
+| --- | --- | --- | --- | --- | --- |
+| C.A4b | (A4b) 界面から離れた所の移流と粘性の残り | paper2 | — | 未登録 | 未登録 |
+| C.Nnum | (N) の帯で q<1 になる数 | num | — | 未登録 | 未登録 |
+| C.R45 | 45° の線の跡の行の下限（保証つきの計算） | num | — | 未登録 | 未登録 |
+| C.Reg | (E1) の階が 5.5 強で足りるという数え（4.1 節と部分積分の行の外は 1 人） | paper1 | — | 未登録 | 未登録 |
+| C.Rspace | (R) 続く 4 つの配置に共通の空間 | paper2 | H.E1、H.E1p、H.N、H.S | 未登録 | 未登録 |
+| C.Sparts | 186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない） | paper2 | — | 未登録 | 未登録 |
+| C.W1 | (W1) 重みつきの超近似（結びと M_C・M_T を保つ局所の準補間） | paper2 | — | 未登録 | 未登録 |
+| C.W2 | (W2) 密度の跳ぶ楕円型の問題の重みつきの正則 | paper2 | — | 未登録 | 未登録 |
+| C.lemmaA | 補題 A（射影の重みつきの安定） | paper2 | H.E1、H.N | 未登録 | 未登録 |
+| P.E | 命題 E（射影の数値散逸は消える） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 未登録 |
+| P.W | 命題 W（弱形式の残りが消える） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 未登録 |
+| T.187A | 定理 A（粘性が同じ。4 次） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | C に密度比は入らない・1/ν_min（187 §6） | 未登録 |
+| T.187Ap | 定理 A′（粘性が違う。(E2) で 4 次） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S | a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2） | 未登録 |
+| T.187B | 定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
+| T.D | 定理 D（1 歩の質量・全運動量・エネルギー） | paper2 | — | 未登録 | 未登録 |
+| T.K | 定理 K（今の空間の離散 Korn） | paper2 | — | 未登録 | 未登録 |
+| T.P | 定理 P（反復・丸めの残差つき） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 未登録 |
+| T.Rapprox | 定理 R（拘束つきの近似。2 相の右逆） | paper2 | — | 未登録 | 未登録 |
+| T.Rresid | 定理 R（反復の残差は増幅されない。13 節） | lean | — | 未登録 | 未登録 |
+| T.T1 | T1 物理的整合性 | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
+| T.T2 | T2 CCD の近似 | paper2 | H.E1、H.E1p、H.N、H.S | 未登録 | 未登録 |
+| T.T3 | T3 段の解の存在・一意と写像 | paper2 | — | 未登録 | 未登録 |
+| T.T4 | T4 保存（相の質量・全運動量・非圧縮） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
+| T.T5 | T5 エネルギー | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
+| T.T6 | T6 安定・頑健（長い時間の一部は 1 人） | paper1 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
+| T.T7 | T7 収束（元の方程式へ） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
+| T.Theta | Θ の存在（面積を保って像の曲線を重ねる写像） | paper2 | — | 未登録 | 未登録 |
