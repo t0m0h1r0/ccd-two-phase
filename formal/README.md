@@ -45,7 +45,7 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 | T3 段の解 | `StepExist.step_exists`、`StepExist.segGrad_secant` | 面積の条件つきの形 |
 | T4・T5 保存とエネルギー（定理 D） | `StepTheorem.step_theorem`・`seam_growth`、`StepResidual.step_points`、`Area.midpoint_map`、`Steps.midpoint_area` | 相の質量、Θ、(H1)〜(H7) を実装が満たすか、重力 |
 | T7 収束（187） | `CommonTarget.identity`・`dissipated`・`stage_term`（3.2 の、共通の相手の 1 歩の式。確定の文 #685 8017990820）、`ThreeSpaces.identity`（前の 3 節の恒等式の、比べる相手を 1 歩の間**止めた**形） | 今の相手（4 つの配置に共通の空間）の側：相手の取り替え `d_n`、対の規則、段の式の残差、曲線の整合、帰納・定数の全部。前の相手の側：動く相手 `w_m` への移し（E 8005935931）、(R)・1 次の項の吸収・補題 W |
-| 定理 K・M・P、命題 E・W | 無い（E の土台の恒等式だけ、T7 の行） | 残りの全部〔紙〕 |
+| 定理 K・M・P、命題 E・W | E の、`ΣD_num` の上下の界の代数だけ（`L2.DnumSum.*`。E の土台の恒等式は T7 の行） | 残りの全部〔紙〕 |
 | M3 セルごとの運動量 | 成立の証明は無い。在るのは条件・障害の側の `Projection.balance_determined_iff`、`SwitchProjection.budget_forces_mem` ほか | **未判定** |
 
 - `ThreeSpaces.two_reflections`・`drift` は反対の側：空間が任意なら 1 次の項は消せない、という 2 次元の例の回転の部分。
@@ -263,3 +263,14 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 | (57) | `CommonTarget.identity` | `‖u₁‖² = ‖u‖² + 4⟨e_m − u, e_m⟩ + 2⟨x, r⟩ + ‖r‖² − 2⟨ζ, G⟩ − ‖ζ‖²`（`u = y_n − c_n`、`u₁ = P(2y_m − y_n) − c_{n+1}`、`e_m = y_m − c_m`、`x = 2e_m − u`、`r = 2c_m − c_n − c_{n+1}`、`G = (1−P)c_{n+1}`、`ζ = (1−P)(x+r) − G`、P は終わりの空間への直交射影） | 相手と段の値は任意の元。内積は 1 歩の中で共通。相手の取り替え（d_n）・段の式の残差・次数は含まない |
 | (58) | `CommonTarget.dissipated` | `(1−P)(2y_m − y_n) = ζ + 2G` | 同上 |
 | (59) | `CommonTarget.stage_term` | 段の式が `Z_m` の試しで成り `y_m, c_m ∈ Z_m` なら `⟨e_m − u, e_m⟩ = −D(e_m) − ⟨c_m − c_n, e_m⟩` | `D` は段の式の残りの線形の項。`c_m ∈ Z_m` はここで使う |
+
+## 誤差の足し合わせの代数（研究 #684 8024463344、`CrestFormal/L2/`）
+ノート 187 の 5 節・5.2 節と 186 の 16.4 節の、**1 歩の大きさが与えられた後**の代数。1 歩の大きさ（升目・補題 A・補題 G・(E2)・(K-c) の核の減り）は、どれも仮定で、紙のまま。
+| # | Lean の名 | 証明した事 | 限り |
+| --- | --- | --- | --- |
+| (60) | `L2.Gronwall.sum_form`・`sum_form_implicit`・`error_form` | `a_n + D_n ≤ K + Σ_{k<n}g_ka_k + θ·max a + 2q√(max a + D_n)`（`θ < 1`）⇒ `a_n + D_n/2 ≤ (2/(1−θ))(K + 2q²/(1−θ))·exp((2/(1−θ))Σg)`。誤差の形 `𝓔_n ≤ C r` | 仮定の不等式そのものは含まない。`Σg` の有界は `error_form` だけの仮定。`θ < 1` は外せない（`theta_one_fails`）。定数は最良でない |
+| (61) | `L2.SwitchJ.J_le`・`J_eq_iff`・`J_le_keep`・`J_fold`・`J_sum` | `J = −2⟨ζ,G⟩ − ‖ζ‖² ≤ ‖G‖²`（等号は `ζ = −G` だけ）、散逸を残す形、`−2⟨ζ,G_{n+1}⟩` の畳み込みと、その和 | G の大きさと、運びが等長で G を替えない事は含まない |
+| (62) | `L2.SumByParts.skew_zero`・`commutator`・`commutator_scaled`・`time_parts` | 対称な係数 × 奇の核は 2 次の形で 0。残りが `B(1+ℓ)ρ^ℓ` 以下なら `2B/(1−ρ)²·Σd²`（**節点の数に依らない**）。時間の交互の和の等式（端つき） | 核の減り・凍らせた残りの大きさ・差の Gram の下限は仮定。ベクトルからスカラーへの段（(K-c) の第 1 段）は含まない。係数の対称は外せない（`one_sided_fails`） |
+| (63) | `L2.Powers.sum_power`・`count_power`・`row_iff`・`row_*`・`narrowest` | `τ ≍ h²` で 1 歩 `Kτ^ah^b` の和は `h^{2a+b−2}`。長い時間の表の行：`h^sℒ^kT^α ≤ c^α ⇔ T ≤ c·h^{−s/α}ℒ^{−k/α}` | 表の左の列（1 歩の割合・和の形）は仮定。`T` の範囲がその行で「ちょうど」なのは、上界どうしの話で、誤差が本当に増えるという文ではない |
+| (64) | `L2.Recurrence.energy_sum`・`energy_bound`・`quarter_row` | 1 歩の不等式（散逸の割り当て `Σω_i ≤ ½`、`‖ζ′‖²` の割り当て、畳む項 `\|F_n\| ≤ θ·max a`、最大に掛かる 1 次の項）から、(60) を通して、誤差と散逸の上界まで | 1 歩の不等式 `step` は仮定（187 の 5 節・5.2 節の表の全部の行）。右の重みは歩の始めの `𝓔_n²` に掛かる形 |
+| (65) | `L2.DnumSum.root_bounds`・`ratio`・`lower_h6` | `w = ζ′ + 2G + (g − Pg)` なら `\|(Σ‖w‖²)^{1/2} − (Σ‖g‖²)^{1/2}\| ≤ (Σ‖ζ′+2G‖²)^{1/2} + (Σ‖Pg‖²)^{1/2}`。主の項の根が `≥ Ah³`・残りの根が `≤ Bh^{3.5}` なら `Σ‖w‖² ≥ (A²/4)h⁶` | w の等式・`g`・`ζ′`・`G`・`Pg` の大きさは仮定。`ΣD_num = ½Σ‖w‖²` |
