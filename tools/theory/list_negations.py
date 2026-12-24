@@ -23,11 +23,13 @@ NOTES = ("docs/notes/186_crest_mathematical_system.md", "docs/notes/187_crest_co
 
 # 否定の語。「〜ない」の全部ではなく、量の効きを消す言い方だけ
 WORDS = re.compile(r"入らな|入らず|入れな|使わな|使わず|用いな|効かな|効かず|要らな|要らず|不要|余る|余り、|現れな|現れず|出てこな|出ない"
-                   r"|読まな|読まず|依らな|依らず|関係な|関係しな|無関係|影響しな|影響な|替えな|無視でき|打ち消|消える|消え、|落ちる分は無|数えな|数えて(?:い)?な")
+                   r"|読まな|読まず|依らな|依らず|関係な|関係しな|無関係|影響しな|影響な|替えな|無視でき|打ち消|消える|消え、|落ちる分は無|数えな|数えて(?:い)?な"
+                   r"|残らな|残らず|付かな|足さな|掛からな|積もらな")
 
 # 同じ物の別名。名 → その組に入れる綴り（ノートの字のまま）。新しい量は、ここに 1 行足す
 GROUPS = OrderedDict([
-    ("接線の動き・接線の残差", ("接線の残差", "接線の外れ", "接線の分", "接線の累積", "接線の動き", "σ_n·t", "ξ_t", "ξ̄_t", "ξ·t", "S_t", "間隔の偏り")),
+    ("接線の動き・接線の残差", ("接線の残差", "接線の外れ", "接線の分", "接線の累積", "接線の動き", "σ_n·t", "ξ_t", "ξ̄_t", "ξ·t", "S_t", "間隔の偏り",
+                      "節点の間隔", "番号・間隔")),
     ("法線のずれ ν", ("法線のずれ", "ξ·n", "∂_sν", "ν̄")),
     ("曲線の式の残差 σ", ("曲線の式の残", "σ_n", "s_n")),
     ("段の残差 ρ・η・q", ("段の残", "段の線形", "ρ_n", "η_n", "‖q‖")),
@@ -35,15 +37,23 @@ GROUPS = OrderedDict([
     ("拘束の外れ κ_n", ("拘束の外れ", "κ_n")),
     ("面積の直し λ・α", ("面積の直し", "面積の残", "λd", "α_n")),
     ("写像の残り ω", ("写像の残", "写像の止め", "ω_n")),
-    ("Θ の隙間 g・j", ("Θ の隙間", "Θ の残", "g_n", "j_n", "帯の端")),
+    ("Θ の隙間 g・j", ("Θ", "g_n", "j_n", "帯の端")),
     ("求積", ("求積",)),
     ("継ぎ目 ε_n", ("継ぎ目", "ε_n")),
     ("すべり・跳び β", ("すべり", "跳び", "β")),
     ("圧力・乗数", ("圧力", "乗数", "π̂")),
     ("時間の打ち切り", ("打ち切り", "τ²")),
     ("曲率 κ の誤差", ("曲率",)),
+    # ここから C 8029375678
+    ("射影の散逸 ζ′", ("射影の散逸", "ζ′", "D_num")),
+    ("取り替え d_n", ("取り替え", "d_n", "表の替わり")),
+    ("運動量の残り G", ("G_{n+1}", "[ρa]")),
+    ("面積・並進", ("面積", "平行移動", "並進", "∮ν")),
+    ("曲線のずれ・帯", ("曲線のずれ", "ε^e", "ε^s", "界面の帯")),
+    ("主の誤差の相手", ("τ²W", "τ²Ξ", "(W, Ξ)", "𝒫S")),
+    ("丸め・反復", ("丸め", "反復")),
 ])
-SPLIT = re.compile(r"(?<=。)|(?<=\|)\s|\*\*。")
+SPLIT = re.compile(r"(?<=。)")
 MATH = re.compile(r"`([^`]+)`")
 
 
@@ -52,7 +62,7 @@ def norm(text):
 
 
 def sentences(path):
-    """(行, 節, 文)。表の行は升ごとに分けず、句点で分ける。"""
+    """(行, 節, 文, 量を読む範囲)。句点で分ける。表の行では、量と否定が別の升に在るので、量は行の全体から読む。"""
     section, fence = "", False
     for number, line in enumerate(norm(Path(path).read_text(encoding="utf-8")).split("\n"), 1):
         if line.startswith("```"):
@@ -64,7 +74,7 @@ def sentences(path):
             continue
         for part in SPLIT.split(line):
             if part and part.strip():
-                yield number, section, part.strip()
+                yield number, section, part.strip(), line if line.lstrip().startswith("|") else part
 
 
 def groups_of(text):
@@ -72,11 +82,11 @@ def groups_of(text):
 
 
 def negations(path):
-    for number, section, text in sentences(path):
+    for number, section, text, scope in sentences(path):
         words = sorted(set(WORDS.findall(text)))
         if words:
             yield dict(path=Path(path).name, line=number, section=section, words=words, text=text,
-                       groups=groups_of(text), symbols=MATH.findall(text))
+                       groups=groups_of(scope), symbols=MATH.findall(scope))
 
 
 def pick(rows, reads):
@@ -112,9 +122,9 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.changed:
         old, new = args.changed
-        before = {t for _, _, t in sentences(old)}
-        added = [t for _, _, t in sentences(new) if t not in before]
-        want = {g for t in added for g in groups_of(t)}
+        before = {t for _, _, t, _ in sentences(old)}
+        added = [s for _, _, t, s in sentences(new) if t not in before]
+        want = {g for s in added for g in groups_of(s)}
         rows = [r for r in negations(old) if want & set(r["groups"])]
         print("足された文 %d、そこで読む量の組：%s" % (len(added), "、".join(sorted(want)) or "無し"))
     else:
