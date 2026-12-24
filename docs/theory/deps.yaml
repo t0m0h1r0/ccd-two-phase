@@ -690,17 +690,17 @@ items:
     level: paper2
     state: active
     hyps: {a1: "定理 D の仮定", a2: "厳密に解く", a3: "継ぎ目の因子なし"}
-    exceptions: {x1: "y_n そのものは T.NoPersistYn の条件の下", x2: "表が替わる時は未判定"}
+    exceptions: {x1: "y_n そのものは T.NoPersistYn の条件の下"}
     uses:
       - {id: T.D, meets: {H1: "厳密に解いた定理 D の仮定の内", H2: construction, H3: construction, H4: construction, H5: construction, H6: construction, H7: "外力なし"}}
     checked: ["D:8023567542"]
     post: 8023618518
   - id: T.NoPersistYn
-    name: 時間で繰り返す解は y_n も 0（表が替わらない時。今の方式、条件つき）
+    name: 界面が止まった（並進でない）時間で繰り返す解は y_n も 0（表が替わらない時。今の方式、条件つき）
     kind: theorem
     level: paper2
     state: active
-    hyps: {a1: "表が 3 本で同じ", a2: "(N)", a3: "τ≍h²", a4: "h^{1/2}‖y‖∞≤c₀", a5: "流束が閉じる"}
+    hyps: {a0: "界面が止まった解（並進でない）", a1: "表が 3 本で同じ", a2: "(N)", a3: "τ≍h²", a4: "h^{1/2}‖y‖∞≤c₀", a5: "流束が閉じる"}
     exceptions: {x1: "表が替わる時は未判定"}
     checked: ["D:8023817499"]
     post: 8023770107
@@ -709,8 +709,8 @@ items:
     kind: theorem
     level: paper2
     state: active
-    hyps: {a1: "8023489331 の仮定 1〜4（1・2 は測り）", a2: "滑らかな番号付け", a3: "区間の求積が左右対称", a4: "継ぎ目は運動エネルギーだけ"}
-    exceptions: {x1: "残差・丸め", x2: "節点ごとに乱れた間隔", x3: "滴 2 つ以上"}
+    hyps: {a1: "8023489331 の仮定 1〜4（1・2 は測り）", a2: "滑らかな番号付け", a3: "区間の求積が左右対称", a4: "継ぎ目は運動エネルギーだけ", a5: "T≤c·min(1/h, S_max^{-2})"}
+    exceptions: {x1: "残差・丸め", x2: "節点ごとに乱れた間隔", x3: "滴 2 つ以上", x4: "定数は ρ・μ・γ に依る"}
     checked: ["D:8023567542"]
     post: 8023618518
   - id: T.LaplaceSplit
@@ -734,7 +734,7 @@ items:
     checked: ["E:8023576056"]
     post: 8023629112
   - id: T.RestPressure
-    name: 厳密な静止でも後処理の圧力の誤差は H^{4.5}・点の跳びは H⁴（今の方式、条件つき）
+    name: 厳密な静止でも後処理の圧力の誤差は定数 1 つを除いて H^{4.5}・点の跳びは H⁴（今の方式、条件つき）
     kind: theorem
     level: paper2
     state: active
@@ -759,21 +759,24 @@ items:
     level: paper2
     state: active
     hyps: {l1: "相ごとに H¹", l2: "閉曲線ごとに ∮[v]·τ=0", l3: "内の相は可縮・外はつながる・周期の箱", l4: "界面は一様に滑らか", l5: "μ・ρ は相ごとに定数", l6: "下界は幅 Rμ_外/μ_内 の層を含む空間だけ"}
+    exceptions: {x1: "rm<1 の気泡では ν_L/R² が残る", x3: "格子の空間では係数はもっと小さくてよい"}
     checked: ["D:8023522889"]
     post: 8023552285
   - id: T.RemapFromE
     name: 固定幅の E（m+ᵀE=dᵀ）から厳密な運動量の R が作れる（一般の文）
     kind: theorem
-    level: paper1
+    level: paper2
     state: active
     hyps: {a1: "定理 L′ の作りと同じ左逆", a2: "固定幅の E が m+ᵀE=dᵀ"}
     uses:
       - {id: T.RemapRelaxed, meets: {a1: "construction", a2: "construction", a3: "この項の仮定", x1: "この項は E を替えて外す"}}
+    checked: ["D:8023803426"]
     post: 8023720984
   - id: T.RemapLower
     name: 固定幅の E の局所の下界（一般の文）
     kind: theorem
-    level: paper1
+    level: paper2
     state: active
     hyps: {a1: "E の幅が w", a2: "対角の正の質量"}
+    checked: ["D:8023803426"]
     post: 8023720984
