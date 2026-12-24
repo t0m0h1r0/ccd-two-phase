@@ -367,7 +367,7 @@ items:
       - {note: "187", start: "**結論（定理 A′。密度比", sha: "8232c9d25bd32f80"}
       - {note: "187", start: "**4. 足し合わせ**：任意の", sha: "549b244cb6239e11"}
   - id: T.187B
-    name: 定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：証明はまだ直していない】
+    name: 定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：W の問題の階が見込み】
     kind: theorem
     level: paper2
     state: active
@@ -388,8 +388,8 @@ items:
       - {id: T.T3, meets: *mT3}
     checked: ["C:8017712342", "D:8017731758", "C:8017916050", "B:8017944285"]
     at:
-      - {note: "187", start: "**足す仮定**：(E2)。**反復と丸めの残差", sha: "282cd38b11d158dc"}
-      - {note: "187", start: "*証明*：`τ²` の行", sha: "8d04a0d98ece8a94"}
+      - {note: "187", start: "**足す仮定**：(E2)。**反復と丸めの残差", sha: "917336bb9c8db794"}
+      - {note: "187", start: "*証明*：`τ²` の行", sha: "fd13ea8fb8208bdf"}
   - id: T.P
     name: 定理 P（反復・丸めの残差つき）
     kind: theorem
