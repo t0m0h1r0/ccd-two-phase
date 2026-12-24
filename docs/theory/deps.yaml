@@ -767,7 +767,8 @@ items:
     kind: theorem
     level: paper2
     state: active
-    hyps: {a1: "定理 L′ の作りと同じ左逆", a2: "固定幅の E が m+ᵀE=dᵀ"}
+    hyps: {a1: "定理 L′ の作りと同じ左逆", a2: "固定幅の E が m+ᵀE=dᵀ", a3: "定数の場 e が相ごと・成分ごとに V̂ に入る"}
+    exceptions: {x1: "Ee=0 でなければ一様な流れは保たない"}
     uses:
       - {id: T.RemapRelaxed, meets: {a1: "construction", a2: "construction", a3: "この項の仮定", x1: "この項は E を替えて外す"}}
     checked: ["D:8023803426"]
