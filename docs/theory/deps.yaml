@@ -278,7 +278,7 @@ items:
     state: active
     post: 8022168941
     at:
-      - {note: "187", start: "**まだ入れていない行**〔方式の側から", sha: "0485dc2d9b3e110c"}
+      - {note: "187", start: "**まだ入れていない行**〔方式の側から", sha: "e652f18cf15e365d"}
 
   - id: C.SlipRow
     name: 187 の 5 節の補題（予測の曲線のずれ × 節点のすべり）
