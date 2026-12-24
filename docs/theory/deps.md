@@ -160,7 +160,7 @@ flowchart LR
  n_T_Rapprox["T.Rapprox<br/>定理 R（拘束つきの近似。2 相の右逆）"]
  n_T_T3["T.T3<br/>T3 段の解の存在・一意と写像"]
  n_T_Theta["T.Theta<br/>Θ の存在（面積を保って像の曲線を重ねる写像）"]
- n_X_Reexam["X.Reexam<br/>見直し中（命題 E の ΣD_num≤Ch⁸ と、定理 A の密度比≠1 の行。1 人の指摘）"]:::open
+ n_X_Reexam["X.Reexam<br/>見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442）"]:::open
  n_D_P5 --> n_C_A4b
  n_T_Rapprox --> n_C_Rspace
  n_C_Nnum --> n_C_Rspace
@@ -285,10 +285,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
- n_P_E["P.E<br/>命題 E（射影の数値散逸は消える）"]
- n_T_187A["T.187A<br/>定理 A（粘性が同じ。4 次）"]
- n_T_187Ap["T.187Ap<br/>定理 A′（粘性が違う。(E2) で 4 次）"]
- n_T_187B["T.187B<br/>定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次）"]
+ n_P_E["P.E<br/>命題 E（射影の数値散逸は消える）【見直し中：ΣD_num の次数は誤り】"]
+ n_T_187A["T.187A<br/>定理 A（粘性が同じ。4 次）【見直し中：証明の行の抜け】"]
+ n_T_187Ap["T.187Ap<br/>定理 A′（粘性が違う。(E2) で 4 次）【見直し中：証明の行の抜け】"]
+ n_T_187B["T.187B<br/>定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：証明の行の抜け】"]
  n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき。系は 2 人、依る分解が 1 人）"]:::one
  n_T_ForceSplit["T.ForceSplit<br/>発散 0 の場に効く界面の力は定数の圧力を引いた H^{-1/2}(Γ) の距離（一般の文）"]:::one
  n_T_RemapCrest["T.RemapCrest<br/>今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき）"]:::one
@@ -297,7 +297,7 @@ flowchart LR
  n_T_T5["T.T5<br/>T5 エネルギー"]
  n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
  n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
- n_X_Reexam["X.Reexam<br/>見直し中（命題 E の ΣD_num≤Ch⁸ と、定理 A の密度比≠1 の行。1 人の指摘）"]:::open
+ n_X_Reexam["X.Reexam<br/>見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442）"]:::open
  n_X_Reexam --> n_P_E
  n_X_Reexam --> n_T_187A
  n_X_Reexam --> n_T_187Ap
@@ -305,13 +305,10 @@ flowchart LR
  n_T_ForceSplit --> n_T_ForceDual
  n_T_187A --> n_T_ForceDual
  n_T_187Ap --> n_T_ForceDual
- n_X_Reexam --> n_T_ForceDual
  n_T_RemapRelaxed --> n_T_RemapCrest
  n_P_E --> n_T_T5
- n_X_Reexam --> n_T_T5
  n_T_187A --> n_T_T7
  n_T_187Ap --> n_T_T7
- n_X_Reexam --> n_T_T7
  classDef open fill:#f8d0d0,color:#000
  classDef one fill:#fff3c4,color:#000
  classDef hyp fill:#e0e0e0,color:#000
@@ -328,7 +325,7 @@ flowchart LR
 | T.RemapRelaxed (1+ε+Cη²) に緩めた固定幅の再写像（一般の文） | paper1 | T.RemapCrest |
 | T.StartRecoverSharp 同じ仮定で τ≤t≤T の全部で C(h⁴+τ²)t^{-3/4}（定理 3′。一般の文） | paper1 | — |
 | T.T6 T6 安定・頑健（長い時間の一部は 1 人） | paper1 | — |
-| X.Reexam 見直し中（命題 E の ΣD_num≤Ch⁸ と、定理 A の密度比≠1 の行。1 人の指摘） | open | P.E、T.187A、T.187Ap、T.187B、T.ForceDual、T.T5、T.T7 |
+| X.Reexam 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442） | open | P.E、T.187A、T.187Ap、T.187B、T.ForceDual、T.T5、T.T7 |
 
 ## 定理ごとの仮定
 
@@ -377,4 +374,4 @@ flowchart LR
 | T.T6 | T6 安定・頑健（長い時間の一部は 1 人） | paper1 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.T7 | T7 収束（元の方程式へ） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.Theta | Θ の存在（面積を保って像の曲線を重ねる写像） | paper2 | — | 未登録 | 標本 1024 点・止め 1e-12・3 回・帯 0.08：#685 8021010075 の 2 節の Θ の 2 行、隙間の測りは 8020187993 |
-| X.Reexam | 見直し中（命題 E の ΣD_num≤Ch⁸ と、定理 A の密度比≠1 の行。1 人の指摘） | open | — | 未登録 | 未登録 |
+| X.Reexam | 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442） | open | — | 未登録 | 未登録 |
