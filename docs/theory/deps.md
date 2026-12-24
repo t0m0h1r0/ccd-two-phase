@@ -284,7 +284,6 @@ flowchart LR
  n_T_ForceSplit["T.ForceSplit<br/>発散 0 の場に効く界面の力は定数の圧力を引いた H^{-1/2}(Γ) の距離（一般の文）"]:::one
  n_T_RemapCrest["T.RemapCrest<br/>今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき）"]:::one
  n_T_RemapRelaxed["T.RemapRelaxed<br/>(1+ε+Cη²) に緩めた固定幅の再写像（一般の文）"]:::one
- n_T_StartRecoverSharp["T.StartRecoverSharp<br/>同じ仮定で τ≤t≤T の全部で C(h⁴+τ²)t^{-3/4}（定理 3′。一般の文）"]:::one
  n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
  n_T_ForceSplit --> n_T_ForceDual
  n_T_RemapRelaxed --> n_T_RemapCrest
@@ -302,7 +301,6 @@ flowchart LR
 | T.ForceSplit 発散 0 の場に効く界面の力は定数の圧力を引いた H^{-1/2}(Γ) の距離（一般の文） | paper1 | T.ForceDual |
 | T.RemapCrest 今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき） | paper1 | — |
 | T.RemapRelaxed (1+ε+Cη²) に緩めた固定幅の再写像（一般の文） | paper1 | T.RemapCrest |
-| T.StartRecoverSharp 同じ仮定で τ≤t≤T の全部で C(h⁴+τ²)t^{-3/4}（定理 3′。一般の文） | paper1 | — |
 | T.T6 T6 安定・頑健（長い時間の一部は 1 人） | paper1 | — |
 
 ## 定理ごとの仮定
@@ -328,11 +326,17 @@ flowchart LR
 | T.187Ap | 定理 A′（粘性が違う。(E2) で 4 次） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S | a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2） | 残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数 |
 | T.187B | 定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 残差の線は τh^{4.5}：#685 8021010075 の 2・5 節（Θ は 8020187993 の②の表）。今の固定の線は h→0 で満たさない |
 | T.D | 定理 D（1 歩の質量・全運動量・エネルギー） | paper2 | — | 未登録 | 未登録 |
+| T.Floor | 毎歩同じ残差が保つ寄生流は拘束つき最小問題の解で大きさは残差÷τ（今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.ForceDual | CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき。系は 2 人、依る分解が 1 人） | paper1 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.ForceSplit | 発散 0 の場に効く界面の力は定数の圧力を引いた H^{-1/2}(Γ) の距離（一般の文） | paper1 | — | 未登録 | 未登録 |
 | T.K | 定理 K（今の空間の離散 Korn） | paper2 | — | 未登録 | 粘性の行列の則と点数：#685 8020312193 の 1・2 節（厳密な a との一般固有値の測りは無い） |
+| T.KornSharp | 粘性の重みつき Korn の後ろの項の最良の係数（一般の文） | paper2 | — | 未登録 | 未登録 |
+| T.LaplaceSplit | 円では平均の圧力差は力の一定の分だけ・寄生流は残りだけを読む（一般の文） | paper2 | — | 未登録 | 未登録 |
 | T.MidpointLoad | 中点則の源への応答は勾配の大きさだけでは ν と歩の数の両方に一様な界が出ない（一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
+| T.NoPersist | CREST で時間で繰り返す解は段の速度が一様（今の方式） | paper2 | — | 未登録 | 未登録 |
+| T.NoSteady | 界面が止まった 2 相の定常の流れは接線の力だけが保てる（一般の文） | paper2 | — | 未登録 | 未登録 |
 | T.P | 定理 P（反復・丸めの残差つき） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節） |
+| T.Parasitic | 不等間隔の円の標本から始めた寄生流は C√γh⁶（今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.PhysRatio | 線形の 2 相 Stokes の応答の物性比への依り方（一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
 | T.Rapprox | 定理 R（拘束つきの近似。2 相の右逆） | paper2 | — | 未登録 | 拘束の行の残り → κ の換算：#685 8021042700 の 1 節（9 配置の数） |
 | T.RemapCrest | 今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき） | paper1 | — | 未登録 | 未登録 |
@@ -341,9 +345,10 @@ flowchart LR
 | T.RemapWidth | 局所に安定な基底では固定幅の縮小の再写像が在る ⇔ G+≼G-（一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
 | T.RestA | 静止・一様な並進は全部の歩で厳密な解（今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.RestB | その静止の歩は面積の式の小さい根で一意（今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
+| T.RestPressure | 厳密な静止でも後処理の圧力の誤差は H^{4.5}・点の跳びは H⁴（今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.Rresid | 定理 R（反復の残差は増幅されない。13 節） | lean | — | 未登録 | 未登録 |
 | T.StartRecover | 静止から放した問題の正の時刻の誤差 C(τ²t^{-3/4}+h^{4.5}t^{-5/4})（一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
-| T.StartRecoverSharp | 同じ仮定で τ≤t≤T の全部で C(h⁴+τ²)t^{-3/4}（定理 3′。一般の文） | paper1 | — | 未登録 | 未登録 |
+| T.StartRecoverSharp | 同じ仮定で τ≤t≤T の全部で C(h⁴+τ²)t^{-3/4}（定理 3′。一般の文） | paper2 | — | 未登録 | 未登録 |
 | T.T1 | T1 物理的整合性 | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.T2 | T2 CCD の近似 | paper2 | H.E1、H.E1p、H.N、H.S | 未登録 | 未登録 |
 | T.T3 | T3 段の解の存在・一意と写像 | paper2 | — | 未登録 | 未登録 |
@@ -352,3 +357,4 @@ flowchart LR
 | T.T6 | T6 安定・頑健（長い時間の一部は 1 人） | paper1 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.T7 | T7 収束（元の方程式へ） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.Theta | Θ の存在（面積を保って像の曲線を重ねる写像） | paper2 | — | 未登録 | 標本 1024 点・止め 1e-12・3 回・帯 0.08：#685 8021010075 の 2 節の Θ の 2 行、隙間の測りは 8020187993 |
+| T.VirialID | ½‖y_n‖²+Στa+ΣD_num＝½‖y₀‖²+2A(P(c₀)−P(c_n))（今の方式） | paper2 | — | 未登録 | 未登録 |
