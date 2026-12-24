@@ -271,6 +271,14 @@ items:
     at:
       - {note: "187", start: "**正則の注**〔階の数え", sha: "a3407410c79bb14d"}
 
+  - id: X.SlipRow
+    name: 行の足し待ち（曲線の式の接線のすべりの項。閉じる案は確かめ中）
+    kind: theorem
+    level: open
+    state: active
+    checked: ["C:8021965570"]
+    post: 8021993596
+
   # ---- 収束の定理 ----
   - id: T.187A
     name: 定理 A（粘性が同じ。4 次）
@@ -279,7 +287,7 @@ items:
     state: active
     impl: "残差の線は τh⁴（ノルムは 187 §5.1）：#685 8021010075 の 2・5・7 節。今の固定の線は h→0 で満たさない"
     scope: {viscosity: equal, step: h2, time: finite}
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres, X.SlipRow]
     uses:
       - {id: C.Rspace, meets: &mRs {r1: "H.S", r2: "H.E1p", r3: "187 §8 の小ささの条件（近くの角は 1 本の線に乗る）", r4: "H.N", r5: "C.R45", r6: "187 §3 の (R) の筋③", r7: "H.E1", x1: "187 §3 の (R) の筋②（2 本の組）", x2: "187 §3 の (R) の筋③④", x3: "H.E1p"}}
       - {id: C.A4b, meets: &mA4 {a1: "H.E1", a2: "H.E1", a3: "H.N", x1: "186 §15 の (S2) の帯の中の行"}}
@@ -287,7 +295,7 @@ items:
       - {id: T.K, meets: &mK {k1: "induction", k2: "construction", k3: "H.Qquad"}}
       - {id: T.Theta, meets: &mTh {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "187 §5.1 の g_n（止めた残りは R）", x2: "186 §15 の (S6)"}}
       - {id: T.T3, meets: &mT3 {h1: "construction", h2: "H.S", h3: "induction", h4: "induction", x1: "construction"}}
-    exceptions: {x1: "歩の端の値の勾配は h³ まで", x2: "勾配は相ごとの延長との差", x3: "圧力・界面の応力・(M3) は言わない"}
+    exceptions: {x1: "歩の端の値の勾配は h³ まで", x2: "勾配は相ごとの延長との差", x3: "圧力・界面の応力・(M3) は言わない", x4: "行の足し待ち：曲線の式の接線のすべりの項が 187 の表に無い（#685 8021993596。定理が偽の証拠は無い）"}
     lean: [CommonTarget.identity, CommonTarget.dissipated, CommonTarget.stage_term]
     const: "C に密度比は入らない・1/ν_min（187 §6）"
     checked: ["C:8017712342", "D:8017731758"]
@@ -302,7 +310,7 @@ items:
     state: active
     impl: "残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数"
     scope: {viscosity: differ, step: h2, time: finite}
-    needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB]
+    needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB, X.SlipRow]
     uses:
       - {id: C.Rspace, meets: *mRs}
       - {id: C.A4b, meets: *mA4}
@@ -313,7 +321,7 @@ items:
       - {id: T.Rapprox, meets: *mRa}
       - {id: C.Nnum}
       - {id: C.lemmaA, meets: &mLA {l1: "H.E1", l2: "H.E1p", l3: "H.N", l4: "construction", l5: "construction", l6: "induction"}}
-    exceptions: {x1: "(E2) が無ければ 3.5 次", x2: "歩の端の値の勾配は 4 次にならない", x3: "R が Ch⁴ より大きければ 3.5 次の側", x4: "長い時間には使えない"}
+    exceptions: {x1: "(E2) が無ければ 3.5 次", x2: "歩の端の値の勾配は 4 次にならない", x3: "R が Ch⁴ より大きければ 3.5 次の側", x4: "長い時間には使えない", x5: "行の足し待ち：曲線の式の接線のすべりの項が 187 の表に無い（#685 8021993596。定理が偽の証拠は無い）"}
     const: "a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2）"
     checked: ["C:8017856092", "C:8018047515"]
     at:
@@ -326,9 +334,9 @@ items:
     state: active
     impl: "残差の線は τh^{4.5}：#685 8021010075 の 2・5 節（Θ は 8020187993 の②の表）。今の固定の線は h→0 で満たさない"
     scope: {viscosity: equal, step: h2, time: finite}
-    needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB]
+    needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB, X.SlipRow]
     hyps: {b1: "(E2)", b2: "R≤Ch^{4.5}", b3: "𝓔₀≤Ch^{4.5}", b4: "u∈X⁶ と D⁵u が各時刻で有界", b5: "u・D_t u が相ごとに C³", b6: "(E1)(E1′)(N)(S)", b7: "(Q) 求積"}
-    exceptions: {x1: "(E2) が無ければ残りも h⁴", x2: "粘性が違う時は出ない"}
+    exceptions: {x1: "(E2) が無ければ残りも h⁴", x2: "粘性が違う時は出ない", x3: "行の足し待ち：曲線の式の接線のすべりの項が 187 の表に無い（#685 8021993596。定理が偽の証拠は無い）"}
     uses:
       - {id: C.Rspace, meets: *mRs}
       - {id: C.A4b, meets: *mA4}
@@ -347,9 +355,9 @@ items:
     state: active
     impl: "各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節）"
     scope: {step: h2, time: finite}
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, C.RegB]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, C.RegB, X.SlipRow]
     hyps: {p1: "(E1)", p2: "(V)", p3: "(E1′)", p4: "(N)", p5: "(S)", p6: "(Q) 求積", p7: "R≤c₀h^{2+δ}", p8: "接線の残差の和≤c₀h^{1/2+δ}", p9: "Σh⁻¹‖g_n‖∞≤C"}
-    exceptions: {x1: "粘性が違い (E2) が無ければ h^{3.5}", x2: "粘性が違い R が Ch⁴ より大きければ C(h^{3.5}+τ²+R) まで"}
+    exceptions: {x1: "粘性が違い (E2) が無ければ h^{3.5}", x2: "粘性が違い R が Ch⁴ より大きければ C(h^{3.5}+τ²+R) まで", x3: "行の足し待ち：曲線の式の接線のすべりの項が 187 の表に無い（#685 8021993596。定理が偽の証拠は無い）"}
     uses:
       - {id: C.Rspace, meets: *mRs}
       - {id: C.A4b, meets: *mA4}
@@ -374,7 +382,7 @@ items:
     hyps: {e1: "(E1)", e2: "(V)", e3: "(E1′)", e4: "(N)", e5: "(S)", e6: "(Q) 求積", e7: "R≤c₀h^{2+δ}", e8: "接線の残差の和の条件", e9: "Θ の隙間の和の条件"}
     exceptions: {x1: "粘性が違えば ΣD_num は h⁷（下からも h⁷ は跳びが消えない流れで (E2) の下）", x2: "粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
     uses:
-      - {id: T.P, meets: &mP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", p8: "187 §2.1 の表（P と同じ仮定）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「粘性が違う時」（同じ例外が残る）"}}
+      - {id: T.P, meets: &mP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", p8: "187 §2.1 の表（P と同じ仮定）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「粘性が違う時」（同じ例外が残る）", x3: X.SlipRow}}
     checked: ["C:8013229419", "E:8013275643"]
     at:
       - {note: "186", start: "### 16.4 命題 E", sha: "1eb729cd624b155b"}
@@ -498,8 +506,8 @@ items:
     scope: {step: h2, time: finite}
     needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     uses:
-      - {id: T.187A, meets: {scope.viscosity: "187 §2 の (V) の粘性が同じ側", x1: "186 §16.2 の G5 の行（段の値で読む）", x2: "186 §16.2 の G5 の行", x3: "186 §16.2 の M3 の行（未判定）"}}
-      - {id: T.187Ap, meets: {scope.viscosity: "187 §2 の (V) の (E2) の側", x1: "H.V", x2: "186 §16.2 の G5 の行", x3: "H.Qres", x4: "187 §2 の結論（t_n≤T の文）"}}
+      - {id: T.187A, meets: {scope.viscosity: "187 §2 の (V) の粘性が同じ側", x1: "186 §16.2 の G5 の行（段の値で読む）", x2: "186 §16.2 の G5 の行", x3: "186 §16.2 の M3 の行（未判定）", x4: X.SlipRow}}
+      - {id: T.187Ap, meets: {scope.viscosity: "187 §2 の (V) の (E2) の側", x1: "H.V", x2: "186 §16.2 の G5 の行", x3: "H.Qres", x4: "187 §2 の結論（t_n≤T の文）", x5: X.SlipRow}}
       - {id: P.W, meets: *mW}
     at:
       - {note: "186", start: "| T7 収束 | 元の方程式へ |", sha: "4a72dedc13deb59e"}
