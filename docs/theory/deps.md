@@ -167,7 +167,7 @@ flowchart LR
  n_H_E2["H.E2<br/>(E2) 厳密な界面が格子の角を通る回数の条件"]:::hyp
  n_H_N["H.N<br/>(N) 厳密な界面の周の条件"]:::hyp
  n_H_Qquad["H.Qquad<br/>(Q) 求積の残り（Θ の帯の幅 W が到達距離より小さい事を含む）"]:::hyp
- n_H_Qres["H.Qres<br/>(Q) 反復と丸めの残差 R≤Ch⁴"]:::hyp
+ n_H_Qres["H.Qres<br/>(Q) 反復と丸めの残差 R≤Ch⁴（R は曲線の式の残差の接線の分の和を含む）"]:::hyp
  n_H_S["H.S<br/>(S) τ≍h²・始めの節点は等間隔・始めの誤差 h⁴"]:::hyp
  n_H_V["H.V<br/>(V) 密度も粘性も同じ、または (E2)"]:::hyp
  n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）"]
