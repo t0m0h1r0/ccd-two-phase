@@ -261,15 +261,16 @@ items:
     checked: ["C:8017856092", "C:8021628367"]
     post: 8017773283
     at:
-      - {note: "187", start: "**正則の注**〔階の数え", sha: "a3407410c79bb14d"}
+      - {note: "187", start: "**正則の注**〔階の数え", sha: "b18fbf239bd806d3"}
   - id: C.RegB
-    name: 同じ数え（定理 A′ の粘性が違う所の行と、定理 B の全部の行は 1 人）
+    name: 同じ数え（定理 A′ の粘性が違う所の行と、定理 B の全部の行）
     kind: theorem
-    level: paper1
+    level: paper2
     state: active
+    checked: ["D:8021826356"]
     post: 8017773283
     at:
-      - {note: "187", start: "**正則の注**〔階の数え", sha: "a3407410c79bb14d"}
+      - {note: "187", start: "**正則の注**〔階の数え", sha: "b18fbf239bd806d3"}
 
   - id: C.Kc
     name: 187 の 5 節の補題 (K-c)（すべりの項の離散の部分積分）
@@ -380,7 +381,7 @@ items:
       - {id: T.T3, meets: *mT3}
     checked: ["C:8017712342", "D:8017731758", "C:8017916050", "B:8017944285"]
     at:
-      - {note: "187", start: "**足す仮定**：(E2)。**反復と丸めの残差", sha: "209d5091916c0db4"}
+      - {note: "187", start: "**足す仮定**：(E2)。**反復と丸めの残差", sha: "282cd38b11d158dc"}
       - {note: "187", start: "*証明*：`τ²` の行", sha: "3d42f00a69a07527"}
   - id: T.P
     name: 定理 P（反復・丸めの残差つき）
