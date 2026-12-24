@@ -13,10 +13,10 @@ flowchart LR
  n_D_P3["D.P3<br/>界面の運動学の条件"]
  n_D_P4["D.P4<br/>界面の力の釣合い"]
  n_H_E1["H.E1<br/>(E1) 相ごとに滑らかな厳密解・可縮な界面 1 本・周期の一様格子・γ>0"]:::hyp
- n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）【見直し中：6 節の帰納の 2 人目待ち】"]
+ n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）【残差つきは見直し中】"]
  n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
- n_T_187A["T.187A<br/>定理 A（密度も粘性も同じ。4 次）【見直し中：6 節の帰納の 2 人目待ち】"]
- n_T_187Ap["T.187Ap<br/>定理 A′（密度か粘性が違う。(E2) で 4 次）【見直し中：6 節の帰納の 2 人目待ち】"]
+ n_T_187A["T.187A<br/>定理 A（密度も粘性も同じ。4 次）"]
+ n_T_187Ap["T.187Ap<br/>定理 A′（密度か粘性が違う。(E2) で 4 次）"]
  n_T_187B["T.187B<br/>定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：証明はまだ直していない】"]
  n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）"]
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
@@ -81,10 +81,10 @@ flowchart LR
  n_C_A4b["C.A4b<br/>(A4b) 界面から離れた所の移流と粘性の残り"]
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
  n_D_P5["D.P5<br/>CCD の内部の 2 行"]
- n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）【見直し中：6 節の帰納の 2 人目待ち】"]
+ n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）【残差つきは見直し中】"]
  n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
- n_T_187A["T.187A<br/>定理 A（密度も粘性も同じ。4 次）【見直し中：6 節の帰納の 2 人目待ち】"]
- n_T_187Ap["T.187Ap<br/>定理 A′（密度か粘性が違う。(E2) で 4 次）【見直し中：6 節の帰納の 2 人目待ち】"]
+ n_T_187A["T.187A<br/>定理 A（密度も粘性も同じ。4 次）"]
+ n_T_187Ap["T.187Ap<br/>定理 A′（密度か粘性が違う。(E2) で 4 次）"]
  n_T_187B["T.187B<br/>定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：証明はまだ直していない】"]
  n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）"]
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
@@ -157,10 +157,10 @@ flowchart LR
  n_H_Qres["H.Qres<br/>(Q) 反復と丸めの残差 R≤Ch⁴"]:::hyp
  n_H_S["H.S<br/>(S) τ≍h²・始めの節点は等間隔・始めの誤差 h⁴"]:::hyp
  n_H_V["H.V<br/>(V) 密度も粘性も同じ、または (E2)"]:::hyp
- n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）【見直し中：6 節の帰納の 2 人目待ち】"]
+ n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）【残差つきは見直し中】"]
  n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
- n_T_187A["T.187A<br/>定理 A（密度も粘性も同じ。4 次）【見直し中：6 節の帰納の 2 人目待ち】"]
- n_T_187Ap["T.187Ap<br/>定理 A′（密度か粘性が違う。(E2) で 4 次）【見直し中：6 節の帰納の 2 人目待ち】"]
+ n_T_187A["T.187A<br/>定理 A（密度も粘性も同じ。4 次）"]
+ n_T_187Ap["T.187Ap<br/>定理 A′（密度か粘性が違う。(E2) で 4 次）"]
  n_T_187B["T.187B<br/>定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：証明はまだ直していない】"]
  n_T_K["T.K<br/>定理 K（今の空間の離散 Korn）"]
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
@@ -217,7 +217,6 @@ flowchart LR
  n_H_S --> n_T_187A
  n_H_Qquad --> n_T_187A
  n_H_Qres --> n_T_187A
- n_X_Reexam --> n_T_187A
  n_C_R45 --> n_T_187A
  n_C_Rspace --> n_T_187Ap
  n_C_A4b --> n_T_187Ap
@@ -239,7 +238,6 @@ flowchart LR
  n_H_Qquad --> n_T_187Ap
  n_H_Qres --> n_T_187Ap
  n_C_RegB --> n_T_187Ap
- n_X_Reexam --> n_T_187Ap
  n_C_R45 --> n_T_187Ap
  n_C_Rspace --> n_T_187B
  n_C_A4b --> n_T_187B
@@ -283,7 +281,6 @@ flowchart LR
  n_X_Reexam --> n_T_P
  n_C_R45 --> n_T_P
  n_D_P5 --> n_T_Rapprox
- n_X_Reexam --> n_T_T3
  classDef open fill:#f8d0d0,color:#000
  classDef one fill:#fff3c4,color:#000
  classDef hyp fill:#e0e0e0,color:#000
@@ -294,61 +291,29 @@ flowchart LR
 
 ```mermaid
 flowchart LR
- n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）【見直し中：6 節の帰納の 2 人目待ち】"]
+ n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）【残差つきは見直し中】"]
  n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
- n_T_187A["T.187A<br/>定理 A（密度も粘性も同じ。4 次）【見直し中：6 節の帰納の 2 人目待ち】"]
- n_T_187Ap["T.187Ap<br/>定理 A′（密度か粘性が違う。(E2) で 4 次）【見直し中：6 節の帰納の 2 人目待ち】"]
  n_T_187B["T.187B<br/>定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：証明はまだ直していない】"]
- n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）"]
- n_T_K5Flux["T.K5Flux<br/>K5 段と終わりの応力の流束の和は厳密の応力へ h^{q−2−δ}（和の荷重の等式。後処理の読み）"]
  n_T_M3MinimalPairs["T.M3MinimalPairs<br/>同じ定理 1 の (a)(c)（流束と全運動量の同値、両立しない極小の 2 つ組）"]:::one
  n_T_M3PressureUniform["T.M3PressureUniform<br/>定理 2 の (i) 場所に依らない規則では速度だけの固定幅の流束は作れない"]:::one
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
  n_T_RemapCrest["T.RemapCrest<br/>今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき。補題は 2 人・ε の上界は 1 人）"]:::one
  n_T_RemapPairFlux["T.RemapPairFlux<br/>D7.L8u 受け渡しの組で書け X(U)=U·m なら流束は F(U)=U·F_m"]:::one
- n_T_SeamCounter["T.SeamCounter<br/>LT-9 今の継ぎ目では h^{-2} の先に一様な 4 次が無い反例 σ=c²h⁶K（条件付き）"]
- n_T_SeamIdentity["T.SeamIdentity<br/>LT-1 継ぎ目の全運動量の欠けの等式と「速度か形」の下からの評価（今の方式）"]
- n_T_SeamUpper["T.SeamUpper<br/>LT-10 今の継ぎ目の欠けの上界 σ≤Ch⁶（大きさ。条件付き）"]
  n_T_StuckRecover["T.StuckRecover<br/>同じ歩の列で P_m y は中点法で進み y_m は正の時刻に回復する（D8-3 の回復の分）"]:::one
  n_T_T1["T.T1<br/>T1 物理的整合性"]
- n_T_T3["T.T3<br/>T3 段の解の存在・一意と写像"]
- n_T_T4["T.T4<br/>T4 保存（相の質量・全運動量・非圧縮）"]
  n_T_T5["T.T5<br/>T5 エネルギー"]
  n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
  n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
- n_T_WindowStress["T.WindowStress<br/>定理 W 幅 ch 以上の時間の窓の平均で固定の格子の面の応力は h^{q−1.5−δ}（条件付き）"]
  n_X_Reexam["X.Reexam<br/>見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442）"]:::open
  n_T_P --> n_P_E
  n_X_Reexam --> n_P_E
  n_T_P --> n_P_W
- n_T_T3 --> n_T_187A
- n_X_Reexam --> n_T_187A
- n_T_T3 --> n_T_187Ap
- n_X_Reexam --> n_T_187Ap
- n_T_T3 --> n_T_187B
  n_X_Reexam --> n_T_187B
- n_T_187A --> n_T_ForceDual
- n_T_187Ap --> n_T_ForceDual
- n_X_Reexam --> n_T_K5Flux
- n_T_T3 --> n_T_P
  n_X_Reexam --> n_T_P
- n_T_SeamIdentity --> n_T_SeamCounter
- n_T_T4 --> n_T_SeamIdentity
- n_T_SeamIdentity --> n_T_SeamUpper
- n_X_Reexam --> n_T_SeamUpper
  n_P_W --> n_T_T1
- n_X_Reexam --> n_T_T3
- n_T_T3 --> n_T_T4
- n_X_Reexam --> n_T_T4
- n_T_T3 --> n_T_T5
  n_P_E --> n_T_T5
- n_T_T3 --> n_T_T6
  n_X_Reexam --> n_T_T6
- n_T_187A --> n_T_T7
- n_T_187Ap --> n_T_T7
  n_P_W --> n_T_T7
- n_T_K5Flux --> n_T_WindowStress
- n_X_Reexam --> n_T_WindowStress
  classDef open fill:#f8d0d0,color:#000
  classDef one fill:#fff3c4,color:#000
  classDef hyp fill:#e0e0e0,color:#000
@@ -365,7 +330,7 @@ flowchart LR
 | T.RemapPairFlux D7.L8u 受け渡しの組で書け X(U)=U·m なら流束は F(U)=U·F_m | paper1 | — |
 | T.StuckRecover 同じ歩の列で P_m y は中点法で進み y_m は正の時刻に回復する（D8-3 の回復の分） | paper1 | — |
 | T.T6 T6 安定・頑健（長い時間の一部は 1 人） | paper1 | — |
-| X.Reexam 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442） | open | P.E、P.W、T.187A、T.187Ap、T.187B、T.ForceDual、T.K5Flux、T.P、T.SeamCounter、T.SeamIdentity、T.SeamUpper、T.T1、T.T3、T.T4、T.T5、T.T6、T.T7、T.WindowStress |
+| X.Reexam 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442） | open | P.E、P.W、T.187B、T.P、T.T1、T.T5、T.T6、T.T7 |
 
 ## 定理ごとの仮定
 
@@ -384,10 +349,10 @@ flowchart LR
 | C.W1 | (W1) 重みつきの超近似（結びと M_C・M_T を保つ局所の準補間） | paper2 | — | 未登録 | 未登録 |
 | C.W2 | (W2) 密度の跳ぶ楕円型の問題の重みつきの正則 | paper2 | — | 未登録 | 未登録 |
 | C.lemmaA | 補題 A（射影の重みつきの安定） | paper2 | H.E1、H.N | 未登録 | 未登録 |
-| P.E | 命題 E（射影の数値散逸は τ³ で消える）【見直し中：6 節の帰納の 2 人目待ち】 | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 未登録 |
+| P.E | 命題 E（射影の数値散逸は τ³ で消える）【残差つきは見直し中】 | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 未登録 |
 | P.W | 命題 W（弱形式の残りが消える） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 未登録 |
-| T.187A | 定理 A（密度も粘性も同じ。4 次）【見直し中：6 節の帰納の 2 人目待ち】 | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | C に密度比は入らない・1/ν_min（187 §6） | 残差の線は τh⁴（ノルムは 187 §5.1）：#685 8021010075 の 2・5・7 節。今の固定の線は h→0 で満たさない |
-| T.187Ap | 定理 A′（密度か粘性が違う。(E2) で 4 次）【見直し中：6 節の帰納の 2 人目待ち】 | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S | a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2） | 残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数 |
+| T.187A | 定理 A（密度も粘性も同じ。4 次） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | C に密度比は入らない・1/ν_min（187 §6） | 残差の線は τh⁴（ノルムは 187 §5.1）：#685 8021010075 の 2・5・7 節。今の固定の線は h→0 で満たさない |
+| T.187Ap | 定理 A′（密度か粘性が違う。(E2) で 4 次） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S | a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2） | 残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数 |
 | T.187B | 定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：証明はまだ直していない】 | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 残差の線は τh^{4.5}：#685 8021010075 の 2・5 節（Θ は 8020187993 の②の表）。今の固定の線は h→0 で満たさない |
 | T.D | 定理 D（1 歩の質量・全運動量・エネルギー） | paper2 | — | 未登録 | 未登録 |
 | T.Doubling | 定理 4（倍化）E(2s)≤E(s)²+C(σ+σ*)（D8-5。一般の文） | paper2 | — | 未登録 | 未登録 |
@@ -413,7 +378,7 @@ flowchart LR
 | T.P | 定理 P（反復・丸めの残差つき） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節） |
 | T.Parasitic | 不等間隔の円の標本から始めた寄生流は C√γh⁶（今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.PhysRatio | 線形の 2 相 Stokes の応答の物性比への依り方（一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
-| T.PhysRatioTension | 同じ依り方の γ>0 の上界（定理 2″。一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
+| T.PhysRatioTension | 同じ依り方の γ>0 の上界 ‖u(t)‖≤C(1+κ_*^{1/4})‖u₀‖（定理 2″。一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
 | T.Rapprox | 定理 R（拘束つきの近似。2 相の右逆） | paper2 | — | 未登録 | 拘束の行の残り → κ の換算：#685 8021042700 の 1 節（9 配置の数） |
 | T.RemapCrest | 今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき。補題は 2 人・ε の上界は 1 人） | paper1 | — | 未登録 | 未登録 |
 | T.RemapFold | D7.L8 相ごとに運動量が厳密な固定幅の替わりは共有の面の固定幅の流束に畳める（一般の文） | paper2 | — | 未登録 | 未登録 |

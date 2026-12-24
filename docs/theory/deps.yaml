@@ -205,7 +205,6 @@ items:
     state: active
     hyps: {h1: "中点の空間・K*・d が前の値で決まる段", h2: "刻みが τ≤ch^{7/6}（一意）以内", h3: "‖∇P_m y_n‖∞≤M（写像は τ≤ch^{7/4}）", h4: "前の歩の長さと ‖y₀‖ の上界"}
     exceptions: {x1: "面積の式の大きい根の解は言わない"}
-    needs: [X.Reexam]
     lean: [StepExist.step_exists, StepExist.segGrad_secant]
     checked: ["B:8016511713", "B:8016545577"]
     at:
@@ -315,13 +314,13 @@ items:
 
   # ---- 収束の定理 ----
   - id: T.187A
-    name: 定理 A（密度も粘性も同じ。4 次）【見直し中：6 節の帰納の 2 人目待ち】
+    name: 定理 A（密度も粘性も同じ。4 次）
     kind: theorem
     level: paper2
     state: active
     impl: "残差の線は τh⁴（ノルムは 187 §5.1）：#685 8021010075 の 2・5・7 節。今の固定の線は h→0 で満たさない"
     scope: {viscosity: equal, step: h2, time: finite}
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres, X.Reexam]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     uses:
       - {id: C.Rspace, meets: &mRs {r1: "H.S", r2: "H.E1p", r3: "187 §8 の小ささの条件（近くの角は 1 本の線に乗る）", r4: "H.N", r5: "C.R45", r6: "187 §3 の (R) の筋③", r7: "H.E1", r8: "187 §3 の相手の表（入力は相ごとに発散 0。#770 の直し）", x1: "187 §3 の (R) の筋②（2 本の組）", x2: "187 §3 の (R) の筋③④", x3: "H.E1p"}}
       - {id: C.A4b, meets: &mA4 {a1: "H.E1", a2: "H.E1", a3: "H.N", x1: "186 §15 の (S2) の帯の中の行"}}
@@ -337,17 +336,17 @@ items:
     const: "C に密度比は入らない・1/ν_min（187 §6）"
     checked: ["C:8017712342", "D:8017731758"]
     at:
-      - {note: "187", start: "**結論**：h ≤ h₀ なら段は解け", sha: "6b3723b77a58d46f"}
+      - {note: "187", start: "**結論**：h ≤ h₀ なら段は解け", sha: "0d19fb26c1778380"}
       - {note: "187", start: "> **定理 A（密度も粘性も同じ）**", sha: "44d2675cad57d685"}
       - {note: "187", start: "> **`𝓔_N² + cΣτ‖∇e_m‖² ≤ C[𝓔₀²", sha: "5b2f595f99973a96"}
   - id: T.187Ap
-    name: 定理 A′（密度か粘性が違う。(E2) で 4 次）【見直し中：6 節の帰納の 2 人目待ち】
+    name: 定理 A′（密度か粘性が違う。(E2) で 4 次）
     kind: theorem
     level: paper2
     state: active
     impl: "残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数"
     scope: {viscosity: differ, step: h2, time: finite}
-    needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB, X.Reexam]
+    needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB]
     uses:
       - {id: C.Rspace, meets: *mRs}
       - {id: C.A4b, meets: *mA4}
@@ -419,7 +418,7 @@ items:
       - {note: "187", start: "**定理 P**：2 節の仮定", sha: "ff8991d64708aabd"}
       - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "7d7cc44a41c0ec38"}
   - id: P.E
-    name: 命題 E（射影の数値散逸は τ³ で消える）【見直し中：6 節の帰納の 2 人目待ち】
+    name: 命題 E（射影の数値散逸は τ³ で消える）【残差つきは見直し中】
     kind: theorem
     level: paper2
     state: active
@@ -431,7 +430,7 @@ items:
       - {id: T.P, meets: &mP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", p8: "187 §2.1 の表（P と同じ仮定）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「粘性が違う時」（同じ例外が残る）"}}
     checked: ["C:8013229419", "E:8013275643"]
     at:
-      - {note: "186", start: "### 16.4 命題 E", sha: "6385b541ce6bc71d"}
+      - {note: "186", start: "### 16.4 命題 E", sha: "ba4eaec18ecdae14"}
       - {note: "186", start: "*証明*：187 の 3.2 節の式を ½ 倍すると", sha: "2f2e86931f3d2fa5"}
   - id: P.W
     name: 命題 W（弱形式の残りが消える）
@@ -506,7 +505,7 @@ items:
     kind: theorem
     level: paper2
     state: active
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres, X.Reexam]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     exceptions: {x1: "セルごとの運動量 (M3) は成らない", x2: "反復・Θ・継ぎ目の残りを除く"}
     uses:
       - {id: T.T3, meets: *mT3}
@@ -847,7 +846,6 @@ items:
     level: paper2
     state: active
     scope: {step: h2, time: finite}
-    needs: [X.Reexam]
     hyps: {k1: "187 の直しの入力：𝓔≤Ch^q・Στ‖√μ∇e_m‖²≤Ch^{2q}（q=4 は (E2) の下。q=3.5 は (E2) なしの 𝓔≤Ch^{3.5}・Στ‖∇e_m‖²≤Ch⁷）", k2: "B9・B10", k3: "8023386486 の表と条件"}
     exceptions: {x1: "圧力は定数を除く（段だけ・終わりだけは ±2τπ̂ ずれる）", x2: "L² の h^{3−δ} は和でだけ言う", x3: "採用ではなく読み。(M3) は未判定", x9: "引いた標準の定理（Stokes の W^{2,p}・区分 Hölder の特異積分）の文献は未確認"}
     checked: ["D:8024688976"]
@@ -858,11 +856,10 @@ items:
     level: paper2
     state: active
     scope: {step: h2, time: finite}
-    needs: [X.Reexam]
     hyps: {w1: "K5 の条件（q=3.5 の行は 187 の直しの後の (E2) なしの文）", w2: "固定幅の直しを使わない T", w3: "固定の格子の満ちた面 ℓ_e=h"}
     exceptions: {x1: "相ごとの小片の面には言えない", x2: "窓の直しを入れた固定幅の流束にはまだ言えない", x3: "短い面には言っていない", x9: "引いた標準の定理（Stokes の W^{2,p}・区分 Hölder の特異積分）の文献は未確認"}
     uses:
-      - {id: T.K5Flux, meets: {k1: "この項の w1", k2: "この項の w1", k3: "この項の w1", x1: "この項の w2（圧力と補正の流れを持ったまま読む）", x2: "面の平均の L^p の読みで使う", x3: "この項も読みの文"}}
+      - {id: T.K5Flux, meets: {k1: "この項の w1", k2: "この項の w1", k3: "この項の w1", x1: "この項の w2（圧力と補正の流れを持ったまま読む）", x2: "面の平均の L^p の読みで使う", x3: "この項も読みの文", x9: "同じ未確認（この項の例外 x9）"}}
     checked: ["D:8024688976"]
     post: 8024568309
 
@@ -950,9 +947,9 @@ items:
     level: paper2
     state: active
     scope: {step: h2}
-    needs: [H.E1, H.E2, H.S, H.Qquad, H.Qres, X.Reexam]
+    needs: [H.E1, H.E2, H.S, H.Qquad, H.Qres]
     hyps: {c1: "(E1) 相ごとに滑らか", c2: "(E2) を時間の窓ごとに一様に", c3: "𝓔≤C₀h⁴ と窓ごとの Στ‖∇e_m‖²+Σ‖ζ′_n‖²≤Ch⁸（#770 の形）", c4: "LT-1 の 1〜3 と LT-9 の 2・5", c5: "Θ の隙間 0"}
-    exceptions: {x1: "(E2) が無い時は Ch^{5.5} で範囲は ch^{-3/2}", x2: "ほかの行（間隔の行など）の範囲は含まない", x3: "入力（187 の見直し中）は X.Reexam の扱い"}
+    exceptions: {x1: "(E2) が無い時は Ch^{5.5} で範囲は ch^{-3/2}", x2: "ほかの行（間隔の行など）の範囲は含まない", x3: "入力の 187 の分は #772 で確定"}
     uses:
       - {id: T.SeamIdentity, meets: {j1: "この項の c4", j2: "この項の c4", j3: "この項の c4", j4: "上界には使わない（投稿の仮定は LT-1 の 1〜3）", j5: "この項の c5", x1: "この項は σ の上界だけ"}}
     checked: ["D:8024619829"]
