@@ -7,6 +7,9 @@ def test_solution_and_dual_norm():
     assert np.abs(z - y).max() < 1e-12*np.abs(y).max() and np.abs(C @ z).max() < 1e-12 and h[-1] < 1e-12
     B = np.stack([b, 2*b], 1); assert np.abs(s.apply(B)[:, 1] - 2*y).max() < 1e-11*np.abs(y).max()
     q = np.sqrt((Z.T @ b) @ np.linalg.solve(H, Z.T @ b)); assert abs(s.dual(b)/q - 1) < 1e-10; assert s.dual(C.T @ np.full(len(C), 1e6)) < 1e-7       # a pure multiplier has no dual norm
+def test_start_off_the_constraint():
+    G, E, C, b = problem(); Z = E @ sl.null_space(C @ E); y = Z @ np.linalg.solve(Z.T @ G @ Z, Z.T @ b); y0 = E @ np.random.default_rng(2).standard_normal(E.shape[1]); assert np.abs(C @ y0).max() > 1
+    z, h = sd.Saddle(G, E, C).solve(lambda v: b - G @ v, C, y0, 4); assert np.abs(z - y).max() < 1e-10*np.abs(y).max() and np.abs(C @ z).max() < 1e-11
 def test_stops():
     G, E, C, b = problem(); C[3] = C[2]*(1 + 1e-9)
     with pytest.raises((sd.Singular, np.linalg.LinAlgError)): sd.Saddle(G, E, C)
