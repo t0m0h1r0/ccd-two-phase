@@ -54,7 +54,7 @@ items:
     kind: hypothesis
     level: assumed
     state: active
-    needs: [D.P1, D.P2, D.P3, D.P4, C.Reg]
+    needs: [D.P1, D.P2, D.P3, D.P4, C.RegA]
     at:
       - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "c558ff8de094ef2a"}
   - id: H.V
@@ -253,12 +253,20 @@ items:
     checked: ["C:8016296526", "C:8016306422"]
     at:
       - {note: "187", start: "**補題 A（重みつきの安定）**", sha: "1b3871b449b48105"}
-  - id: C.Reg
-    name: (E1) の階が 5.5 強で足りるという数え（4.1 節と部分積分の行の外は 1 人）
+  - id: C.RegA
+    name: (E1) の階が 5.5 強で足りるという数え（定理 A の分。(Q) は除く）
+    kind: theorem
+    level: paper2
+    state: active
+    checked: ["C:8017856092", "C:8021628367"]
+    post: 8017773283
+    at:
+      - {note: "187", start: "**正則の注**〔階の数え", sha: "a3407410c79bb14d"}
+  - id: C.RegB
+    name: 同じ数え（定理 A′ の粘性が違う所の行と、定理 B の全部の行は 1 人）
     kind: theorem
     level: paper1
     state: active
-    checked: ["C:8017856092"]
     post: 8017773283
     at:
       - {note: "187", start: "**正則の注**〔階の数え", sha: "a3407410c79bb14d"}
@@ -294,7 +302,7 @@ items:
     state: active
     impl: "残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数"
     scope: {viscosity: differ, step: h2, time: finite}
-    needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB]
     uses:
       - {id: C.Rspace, meets: *mRs}
       - {id: C.A4b, meets: *mA4}
@@ -318,7 +326,7 @@ items:
     state: active
     impl: "残差の線は τh^{4.5}：#685 8021010075 の 2・5 節（Θ は 8020187993 の②の表）。今の固定の線は h→0 で満たさない"
     scope: {viscosity: equal, step: h2, time: finite}
-    needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB]
     hyps: {b1: "(E2)", b2: "R≤Ch^{4.5}", b3: "𝓔₀≤Ch^{4.5}", b4: "u∈X⁶ と D⁵u が各時刻で有界", b5: "u・D_t u が相ごとに C³", b6: "(E1)(E1′)(N)(S)", b7: "(Q) 求積"}
     exceptions: {x1: "(E2) が無ければ残りも h⁴", x2: "粘性が違う時は出ない"}
     uses:
@@ -339,7 +347,7 @@ items:
     state: active
     impl: "各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節）"
     scope: {step: h2, time: finite}
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, C.RegB]
     hyps: {p1: "(E1)", p2: "(V)", p3: "(E1′)", p4: "(N)", p5: "(S)", p6: "(Q) 求積", p7: "R≤c₀h^{2+δ}", p8: "接線の残差の和≤c₀h^{1/2+δ}", p9: "Σh⁻¹‖g_n‖∞≤C"}
     exceptions: {x1: "粘性が違い (E2) が無ければ h^{3.5}", x2: "粘性が違い R が Ch⁴ より大きければ C(h^{3.5}+τ²+R) まで"}
     uses:

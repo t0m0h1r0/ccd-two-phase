@@ -119,7 +119,8 @@ flowchart LR
  n_C_A4b["C.A4b<br/>(A4b) 界面から離れた所の移流と粘性の残り"]
  n_C_Nnum["C.Nnum<br/>(N) の帯で q<1 になる数"]
  n_C_R45["C.R45<br/>45° の線の跡の行の下限（保証つきの計算）"]
- n_C_Reg["C.Reg<br/>(E1) の階が 5.5 強で足りるという数え（4.1 節と部分積分の行の外は 1 人）"]:::one
+ n_C_RegA["C.RegA<br/>(E1) の階が 5.5 強で足りるという数え（定理 A の分。(Q) は除く）"]
+ n_C_RegB["C.RegB<br/>同じ数え（定理 A′ の粘性が違う所の行と、定理 B の全部の行は 1 人）"]:::one
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
  n_C_Sparts["C.Sparts<br/>186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）"]
  n_C_W1["C.W1<br/>(W1) 重みつきの超近似（結びと M_C・M_T を保つ局所の準補間）"]
@@ -165,7 +166,7 @@ flowchart LR
  n_D_P2 --> n_H_E1
  n_D_P3 --> n_H_E1
  n_D_P4 --> n_H_E1
- n_C_Reg --> n_H_E1
+ n_C_RegA --> n_H_E1
  n_T_P --> n_P_E
  n_H_E1 --> n_P_E
  n_H_V --> n_P_E
@@ -210,6 +211,7 @@ flowchart LR
  n_H_S --> n_T_187Ap
  n_H_Qquad --> n_T_187Ap
  n_H_Qres --> n_T_187Ap
+ n_C_RegB --> n_T_187Ap
  n_C_R45 --> n_T_187Ap
  n_C_Rspace --> n_T_187B
  n_C_A4b --> n_T_187B
@@ -225,6 +227,7 @@ flowchart LR
  n_H_S --> n_T_187B
  n_H_Qquad --> n_T_187B
  n_H_Qres --> n_T_187B
+ n_C_RegB --> n_T_187B
  n_C_R45 --> n_T_187B
  n_C_Rspace --> n_T_P
  n_C_A4b --> n_T_P
@@ -241,6 +244,7 @@ flowchart LR
  n_H_N --> n_T_P
  n_H_S --> n_T_P
  n_H_Qquad --> n_T_P
+ n_C_RegB --> n_T_P
  n_C_R45 --> n_T_P
  n_D_P5 --> n_T_Rapprox
  classDef open fill:#f8d0d0,color:#000
@@ -253,51 +257,25 @@ flowchart LR
 
 ```mermaid
 flowchart LR
- n_C_Reg["C.Reg<br/>(E1) の階が 5.5 強で足りるという数え（4.1 節と部分積分の行の外は 1 人）"]:::one
- n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
- n_C_lemmaA["C.lemmaA<br/>補題 A（射影の重みつきの安定）"]
- n_H_E1["H.E1<br/>(E1) 相ごとに滑らかな厳密解・可縮な界面 1 本・周期の一様格子・γ>0"]:::hyp
+ n_C_RegB["C.RegB<br/>同じ数え（定理 A′ の粘性が違う所の行と、定理 B の全部の行は 1 人）"]:::one
  n_P_E["P.E<br/>命題 E（射影の数値散逸は消える）"]
  n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
- n_T_187A["T.187A<br/>定理 A（粘性が同じ。4 次）"]
  n_T_187Ap["T.187Ap<br/>定理 A′（粘性が違う。(E2) で 4 次）"]
  n_T_187B["T.187B<br/>定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次）"]
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
  n_T_T1["T.T1<br/>T1 物理的整合性"]
- n_T_T2["T.T2<br/>T2 CCD の近似"]
- n_T_T4["T.T4<br/>T4 保存（相の質量・全運動量・非圧縮）"]
  n_T_T5["T.T5<br/>T5 エネルギー"]
  n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
  n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
- n_H_E1 --> n_C_Rspace
- n_H_E1 --> n_C_lemmaA
- n_C_Reg --> n_H_E1
  n_T_P --> n_P_E
- n_H_E1 --> n_P_E
  n_T_P --> n_P_W
- n_H_E1 --> n_P_W
- n_C_Rspace --> n_T_187A
- n_H_E1 --> n_T_187A
- n_C_Rspace --> n_T_187Ap
- n_C_lemmaA --> n_T_187Ap
- n_H_E1 --> n_T_187Ap
- n_C_Rspace --> n_T_187B
- n_H_E1 --> n_T_187B
- n_C_Rspace --> n_T_P
- n_C_lemmaA --> n_T_P
- n_H_E1 --> n_T_P
+ n_C_RegB --> n_T_187Ap
+ n_C_RegB --> n_T_187B
+ n_C_RegB --> n_T_P
  n_P_W --> n_T_T1
- n_H_E1 --> n_T_T1
- n_C_Rspace --> n_T_T2
- n_H_E1 --> n_T_T2
- n_H_E1 --> n_T_T4
  n_P_E --> n_T_T5
- n_H_E1 --> n_T_T5
- n_H_E1 --> n_T_T6
- n_T_187A --> n_T_T7
  n_T_187Ap --> n_T_T7
  n_P_W --> n_T_T7
- n_H_E1 --> n_T_T7
  classDef open fill:#f8d0d0,color:#000
  classDef one fill:#fff3c4,color:#000
  classDef hyp fill:#e0e0e0,color:#000
@@ -308,7 +286,7 @@ flowchart LR
 
 | 物 | 水準 | これに（間接も）依る定理 |
 | --- | --- | --- |
-| C.Reg (E1) の階が 5.5 強で足りるという数え（4.1 節と部分積分の行の外は 1 人） | paper1 | C.Rspace、C.lemmaA、P.E、P.W、T.187A、T.187Ap、T.187B、T.P、T.T1、T.T2、T.T4、T.T5、T.T6、T.T7 |
+| C.RegB 同じ数え（定理 A′ の粘性が違う所の行と、定理 B の全部の行は 1 人） | paper1 | P.E、P.W、T.187Ap、T.187B、T.P、T.T1、T.T5、T.T7 |
 | T.T6 T6 安定・頑健（長い時間の一部は 1 人） | paper1 | — |
 
 ## 定理ごとの仮定
@@ -318,7 +296,8 @@ flowchart LR
 | C.A4b | (A4b) 界面から離れた所の移流と粘性の残り | paper2 | — | 未登録 | 未登録 |
 | C.Nnum | (N) の帯で q<1 になる数 | num | — | 未登録 | 未登録 |
 | C.R45 | 45° の線の跡の行の下限（保証つきの計算） | num | — | 未登録 | 未登録 |
-| C.Reg | (E1) の階が 5.5 強で足りるという数え（4.1 節と部分積分の行の外は 1 人） | paper1 | — | 未登録 | 未登録 |
+| C.RegA | (E1) の階が 5.5 強で足りるという数え（定理 A の分。(Q) は除く） | paper2 | — | 未登録 | 未登録 |
+| C.RegB | 同じ数え（定理 A′ の粘性が違う所の行と、定理 B の全部の行は 1 人） | paper1 | — | 未登録 | 未登録 |
 | C.Rspace | (R) 続く 4 つの配置に共通の空間 | paper2 | H.E1、H.E1p、H.N、H.S | 未登録 | 未登録 |
 | C.Sparts | 186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない） | paper2 | — | 未登録 | 未登録 |
 | C.W1 | (W1) 重みつきの超近似（結びと M_C・M_T を保つ局所の準補間） | paper2 | — | 未登録 | 未登録 |
