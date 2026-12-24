@@ -10,6 +10,7 @@
 | `tests/` | 部品の確かめ（定義どおりの 80 ビットの和と比べる）。`PYTHONPATH=crest/python pytest crest/tests` |
 | `bench/` | 測りの台本。研究の台本（main には無い）の場所を環境変数 `CREST_TOOL_PATH` で渡す。無ければ動かない |
 | `bench/fastpy.py`・`trig_mode.py`・`patch.py` | 研究の台本を書き換えずに、読み込んだ後の関数だけを差し替える（基底の表の使い回し・三角補間の FFT の形・点の処理のまとまり）。**`fastpy.py` だけでは旧と同じ関数にならない**（真ん中のモードの扱い）：いつも `trig_mode.py` と組で使う |
+| `step/` | **研究の走りが使っている 1 歩の台本（改善 Python）の保存**（#757）。Numba なしで動く。対応表と流し方は `step/README.md` |
 | `requirements/perf.lock` | `requirements/cpu.lock` に足す、比べの環境だけの固定 |
 
 空間の形：`(lut, off, nconst, ndof)`。`lut[i, k]` は節点の番号（無ければ −1）、`off` は相の始めの列、`nconst` は外の相だけ 2（一様な速度 2 つ）。
