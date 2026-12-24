@@ -39,14 +39,17 @@ flowchart LR
  n_T_R4Energy["T.R4Energy<br/>M4 1 歩で E_{n+1}＝E_n−τa(y_m,y_m)−𝒟・𝒟≥0（全運動量も厳密）"]
  n_T_R4EnergyParts["T.R4EnergyParts<br/>M4 の内訳 2𝒟＝‖(1−P₀)z‖²_n＋(‖P₀z‖²_n−‖RP₀z‖²_{n+1})＋‖(1−P⁺)RP₀z‖²_{n+1}"]
  n_T_R4EtaBlock["T.R4EtaBlock<br/>塊の多項式 q_a を点の旧い位置 η の多項式に取れば (b) は写像 Φ の形に依らず成り塊が欠けない"]
+ n_T_R4GateRows["T.R4GateRows<br/>道 4′ の歩ごとの門の形で、段の質量の行列・Gram の下からの一様は G3（塊ごとの一般固有値の定め）の量から出て、#2 の行の因子は G13（切れたセルでは多項式をセルの全体で読む）の量で抑えられ、本当の誤差の sup を別に使わない（切れた K の sup には延長の定数 C₂ が残る。紙の候補・条件つき）"]
  n_T_R4K1["T.R4K1<br/>K1 質量はセル×相ごとの共有の面の流束で厳密に収支する（重なりの点）"]
  n_T_R4K2["T.R4K2<br/>K2 運動量の収支が共有の面の流束の等式で余りなしに成る（射影の流束は P₀ の 1 組・Λ_p（則の外れは q の道に含む））"]
  n_T_R4K2End["T.R4K2End<br/>終わりの射影 P⁺ が替えるセル×相の小片 K の運動量は、弧の項つきで面の流束の和に等しい：−Σ_{ξ∈K}ω n(ξ)＝τ∮_{∂K}T′ν（T′＝−P̂′I＋Σ_a H′_a。格子の面でも弧でも値は 1 つで、セルで足すと弧の項は消える）"]
  n_T_R4K3["T.R4K3<br/>K3 一様な流れでは射影・継ぎ目の流束が 0 で運びは U·F^m_e（運びと質量が同じ q・Λ_p。M_e は検査だけ）"]
  n_T_R4K4["T.R4K4<br/>K4 P₀z を面の近くで読んでよければ流束の読む幅は固定（塊 3 段分と基底の台と 1 回の動き）"]
  n_T_R4K5["T.R4K5<br/>K5 射影の流束の流出を引いて読めば応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} ℓ（𝓔 が q 次を仮定に置く）"]
+ n_T_R4K5Hei["T.R4K5Hei<br/>再写像を丙 R̂＝S₀Ŝ_mR₀ に替えた形でも、K5 の射影の流出を引いた応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} L_f（条件つき）"]
  n_T_R4K5R0["T.R4K5R0<br/>再写像を甲 R₀・乙 S₀R₀ に替えた形でも、K5 の射影の流出を引いた応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} L_f（条件つき）"]
  n_T_R4LineC["T.R4LineC<br/>h≤h₀ で、q4 が成り直前の歩と今の歩の誤差の限りが在る歩では、その歩の線 (c) Σθ_K≤1/8・Σθ⁰_K≤1/8 が成る"]
+ n_T_R4M3Cond["T.R4M3Cond<br/>(M3) の条件つきの 1 本（読み。(M3) は未判定で、採用でも成立でもない）：道 4′ の甲 R₀・乙 S₀R₀・丙 R̂ の列で、条件 あ1〜あ5・い1〜い5・(う) は下の仮定の一覧の下で 1 行ずつ引け（あ5 は作りの句のみ。い4 の 𝒢_n≤0 は甲・乙で失う）、見た 13 組の中に両方を満たす作りが無い組は見つからない"]
  n_T_R4MassQuad["T.R4MassQuad<br/>中点則の写像では弧・小片・重なりの面積と質量の流束が閉じた式で出て収支は丸めで成る"]
  n_T_R4NoSeam["T.R4NoSeam<br/>歩の終わりのノルムと次の歩の始めのノルムは同じ数で継ぎ目の外れ ε_n は 0"]
  n_T_R4Order["T.R4Order<br/>道 4′ の段の解と継ぎ目は時刻 n の仮定だけで決まり帰納の順は循環しない（順の 1〜5。紙の候補）"]
@@ -144,6 +147,8 @@ flowchart LR
  n_T_R4Energy --> n_T_R4EnergyParts
  n_D_R4 --> n_T_R4EnergyParts
  n_D_R4 --> n_T_R4EtaBlock
+ n_T_R4C2 --> n_T_R4GateRows
+ n_D_R4 --> n_T_R4GateRows
  n_D_R4 --> n_T_R4K1
  n_D_R4 --> n_T_R4K2
  n_D_R4 --> n_T_R4K2End
@@ -156,11 +161,28 @@ flowchart LR
  n_T_R4K2 --> n_T_R4K5
  n_T_R4PointsQ --> n_T_R4K5
  n_D_R4 --> n_T_R4K5
+ n_T_R4K5 --> n_T_R4K5Hei
+ n_D_R4 --> n_T_R4K5Hei
  n_T_R4K5 --> n_T_R4K5R0
  n_D_R4 --> n_T_R4K5R0
  n_T_R4C2 --> n_T_R4LineC
  n_T_R4PointsQ --> n_T_R4LineC
  n_D_R4 --> n_T_R4LineC
+ n_T_R4K4 --> n_T_R4M3Cond
+ n_T_R4K1 --> n_T_R4M3Cond
+ n_T_R4K2 --> n_T_R4M3Cond
+ n_T_R4K3 --> n_T_R4M3Cond
+ n_T_R4K5 --> n_T_R4M3Cond
+ n_T_R4K5R0 --> n_T_R4M3Cond
+ n_T_R4K5Hei --> n_T_R4M3Cond
+ n_T_R4Cons --> n_T_R4M3Cond
+ n_T_R4CountOnce --> n_T_R4M3Cond
+ n_T_R4Rest --> n_T_R4M3Cond
+ n_T_R4K2End --> n_T_R4M3Cond
+ n_T_R4Energy --> n_T_R4M3Cond
+ n_T_R4EnergyParts --> n_T_R4M3Cond
+ n_D_R4 --> n_T_R4M3Cond
+ n_H_E1 --> n_T_R4M3Cond
  n_D_R4 --> n_T_R4MassQuad
  n_D_R4 --> n_T_R4NoSeam
  n_T_R4Step --> n_T_R4Order
@@ -264,14 +286,17 @@ flowchart LR
  n_T_R4Energy["T.R4Energy<br/>M4 1 歩で E_{n+1}＝E_n−τa(y_m,y_m)−𝒟・𝒟≥0（全運動量も厳密）"]
  n_T_R4EnergyParts["T.R4EnergyParts<br/>M4 の内訳 2𝒟＝‖(1−P₀)z‖²_n＋(‖P₀z‖²_n−‖RP₀z‖²_{n+1})＋‖(1−P⁺)RP₀z‖²_{n+1}"]
  n_T_R4EtaBlock["T.R4EtaBlock<br/>塊の多項式 q_a を点の旧い位置 η の多項式に取れば (b) は写像 Φ の形に依らず成り塊が欠けない"]
+ n_T_R4GateRows["T.R4GateRows<br/>道 4′ の歩ごとの門の形で、段の質量の行列・Gram の下からの一様は G3（塊ごとの一般固有値の定め）の量から出て、#2 の行の因子は G13（切れたセルでは多項式をセルの全体で読む）の量で抑えられ、本当の誤差の sup を別に使わない（切れた K の sup には延長の定数 C₂ が残る。紙の候補・条件つき）"]
  n_T_R4K1["T.R4K1<br/>K1 質量はセル×相ごとの共有の面の流束で厳密に収支する（重なりの点）"]
  n_T_R4K2["T.R4K2<br/>K2 運動量の収支が共有の面の流束の等式で余りなしに成る（射影の流束は P₀ の 1 組・Λ_p（則の外れは q の道に含む））"]
  n_T_R4K2End["T.R4K2End<br/>終わりの射影 P⁺ が替えるセル×相の小片 K の運動量は、弧の項つきで面の流束の和に等しい：−Σ_{ξ∈K}ω n(ξ)＝τ∮_{∂K}T′ν（T′＝−P̂′I＋Σ_a H′_a。格子の面でも弧でも値は 1 つで、セルで足すと弧の項は消える）"]
  n_T_R4K3["T.R4K3<br/>K3 一様な流れでは射影・継ぎ目の流束が 0 で運びは U·F^m_e（運びと質量が同じ q・Λ_p。M_e は検査だけ）"]
  n_T_R4K4["T.R4K4<br/>K4 P₀z を面の近くで読んでよければ流束の読む幅は固定（塊 3 段分と基底の台と 1 回の動き）"]
  n_T_R4K5["T.R4K5<br/>K5 射影の流束の流出を引いて読めば応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} ℓ（𝓔 が q 次を仮定に置く）"]
+ n_T_R4K5Hei["T.R4K5Hei<br/>再写像を丙 R̂＝S₀Ŝ_mR₀ に替えた形でも、K5 の射影の流出を引いた応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} L_f（条件つき）"]
  n_T_R4K5R0["T.R4K5R0<br/>再写像を甲 R₀・乙 S₀R₀ に替えた形でも、K5 の射影の流出を引いた応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} L_f（条件つき）"]
  n_T_R4LineC["T.R4LineC<br/>h≤h₀ で、q4 が成り直前の歩と今の歩の誤差の限りが在る歩では、その歩の線 (c) Σθ_K≤1/8・Σθ⁰_K≤1/8 が成る"]
+ n_T_R4M3Cond["T.R4M3Cond<br/>(M3) の条件つきの 1 本（読み。(M3) は未判定で、採用でも成立でもない）：道 4′ の甲 R₀・乙 S₀R₀・丙 R̂ の列で、条件 あ1〜あ5・い1〜い5・(う) は下の仮定の一覧の下で 1 行ずつ引け（あ5 は作りの句のみ。い4 の 𝒢_n≤0 は甲・乙で失う）、見た 13 組の中に両方を満たす作りが無い組は見つからない"]
  n_T_R4MassQuad["T.R4MassQuad<br/>中点則の写像では弧・小片・重なりの面積と質量の流束が閉じた式で出て収支は丸めで成る"]
  n_T_R4NoSeam["T.R4NoSeam<br/>歩の終わりのノルムと次の歩の始めのノルムは同じ数で継ぎ目の外れ ε_n は 0"]
  n_T_R4Order["T.R4Order<br/>道 4′ の段の解と継ぎ目は時刻 n の仮定だけで決まり帰納の順は循環しない（順の 1〜5。紙の候補）"]
@@ -359,6 +384,8 @@ flowchart LR
  n_T_R4Energy --> n_T_R4EnergyParts
  n_D_R4 --> n_T_R4EnergyParts
  n_D_R4 --> n_T_R4EtaBlock
+ n_T_R4C2 --> n_T_R4GateRows
+ n_D_R4 --> n_T_R4GateRows
  n_D_R4 --> n_T_R4K1
  n_D_R4 --> n_T_R4K2
  n_D_R4 --> n_T_R4K2End
@@ -371,11 +398,27 @@ flowchart LR
  n_T_R4K2 --> n_T_R4K5
  n_T_R4PointsQ --> n_T_R4K5
  n_D_R4 --> n_T_R4K5
+ n_T_R4K5 --> n_T_R4K5Hei
+ n_D_R4 --> n_T_R4K5Hei
  n_T_R4K5 --> n_T_R4K5R0
  n_D_R4 --> n_T_R4K5R0
  n_T_R4C2 --> n_T_R4LineC
  n_T_R4PointsQ --> n_T_R4LineC
  n_D_R4 --> n_T_R4LineC
+ n_T_R4K4 --> n_T_R4M3Cond
+ n_T_R4K1 --> n_T_R4M3Cond
+ n_T_R4K2 --> n_T_R4M3Cond
+ n_T_R4K3 --> n_T_R4M3Cond
+ n_T_R4K5 --> n_T_R4M3Cond
+ n_T_R4K5R0 --> n_T_R4M3Cond
+ n_T_R4K5Hei --> n_T_R4M3Cond
+ n_T_R4Cons --> n_T_R4M3Cond
+ n_T_R4CountOnce --> n_T_R4M3Cond
+ n_T_R4Rest --> n_T_R4M3Cond
+ n_T_R4K2End --> n_T_R4M3Cond
+ n_T_R4Energy --> n_T_R4M3Cond
+ n_T_R4EnergyParts --> n_T_R4M3Cond
+ n_D_R4 --> n_T_R4M3Cond
  n_D_R4 --> n_T_R4MassQuad
  n_D_R4 --> n_T_R4NoSeam
  n_T_R4Step --> n_T_R4Order
@@ -701,14 +744,17 @@ flowchart LR
 | T.R4Energy | M4 1 歩で E_{n+1}＝E_n−τa(y_m,y_m)−𝒟・𝒟≥0（全運動量も厳密） | paper2 | — | 未登録 | 未登録 |
 | T.R4EnergyParts | M4 の内訳 2𝒟＝‖(1−P₀)z‖²_n＋(‖P₀z‖²_n−‖RP₀z‖²_{n+1})＋‖(1−P⁺)RP₀z‖²_{n+1} | paper2 | — | 未登録 | 未登録 |
 | T.R4EtaBlock | 塊の多項式 q_a を点の旧い位置 η の多項式に取れば (b) は写像 Φ の形に依らず成り塊が欠けない | paper2 | — | 未登録 | 未登録 |
+| T.R4GateRows | 道 4′ の歩ごとの門の形で、段の質量の行列・Gram の下からの一様は G3（塊ごとの一般固有値の定め）の量から出て、#2 の行の因子は G13（切れたセルでは多項式をセルの全体で読む）の量で抑えられ、本当の誤差の sup を別に使わない（切れた K の sup には延長の定数 C₂ が残る。紙の候補・条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.R4K1 | K1 質量はセル×相ごとの共有の面の流束で厳密に収支する（重なりの点） | paper2 | — | 未登録 | 未登録 |
 | T.R4K2 | K2 運動量の収支が共有の面の流束の等式で余りなしに成る（射影の流束は P₀ の 1 組・Λ_p（則の外れは q の道に含む）） | paper2 | — | 未登録 | 未登録 |
 | T.R4K2End | 終わりの射影 P⁺ が替えるセル×相の小片 K の運動量は、弧の項つきで面の流束の和に等しい：−Σ_{ξ∈K}ω n(ξ)＝τ∮_{∂K}T′ν（T′＝−P̂′I＋Σ_a H′_a。格子の面でも弧でも値は 1 つで、セルで足すと弧の項は消える） | paper2 | — | 未登録 | 未登録 |
 | T.R4K3 | K3 一様な流れでは射影・継ぎ目の流束が 0 で運びは U·F^m_e（運びと質量が同じ q・Λ_p。M_e は検査だけ） | paper2 | — | 未登録 | 未登録 |
 | T.R4K4 | K4 P₀z を面の近くで読んでよければ流束の読む幅は固定（塊 3 段分と基底の台と 1 回の動き） | paper2 | — | 未登録 | 未登録 |
 | T.R4K5 | K5 射影の流束の流出を引いて読めば応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} ℓ（𝓔 が q 次を仮定に置く） | paper2 | — | 未登録 | 未登録 |
+| T.R4K5Hei | 再写像を丙 R̂＝S₀Ŝ_mR₀ に替えた形でも、K5 の射影の流出を引いた応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} L_f（条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.R4K5R0 | 再写像を甲 R₀・乙 S₀R₀ に替えた形でも、K5 の射影の流出を引いた応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} L_f（条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.R4LineC | h≤h₀ で、q4 が成り直前の歩と今の歩の誤差の限りが在る歩では、その歩の線 (c) Σθ_K≤1/8・Σθ⁰_K≤1/8 が成る | paper2 | — | 未登録 | 未登録 |
+| T.R4M3Cond | (M3) の条件つきの 1 本（読み。(M3) は未判定で、採用でも成立でもない）：道 4′ の甲 R₀・乙 S₀R₀・丙 R̂ の列で、条件 あ1〜あ5・い1〜い5・(う) は下の仮定の一覧の下で 1 行ずつ引け（あ5 は作りの句のみ。い4 の 𝒢_n≤0 は甲・乙で失う）、見た 13 組の中に両方を満たす作りが無い組は見つからない | paper2 | H.E1、H.E1p、H.N | 未登録 | 未登録 |
 | T.R4MassQuad | 中点則の写像では弧・小片・重なりの面積と質量の流束が閉じた式で出て収支は丸めで成る | paper2 | — | 未登録 | 作りの句（D4 8032955871、D4 1 人。等式の仮定ではない）：面積の式の S は K の中の点を原点に取って計算する・門は新しいセルごとの和＝新しい相の面積で見る（旧い K ごとの和は S が誤っていても合う） |
 | T.R4NoSeam | 歩の終わりのノルムと次の歩の始めのノルムは同じ数で継ぎ目の外れ ε_n は 0 | paper2 | — | 未登録 | 未登録 |
 | T.R4Order | 道 4′ の段の解と継ぎ目は時刻 n の仮定だけで決まり帰納の順は循環しない（順の 1〜5。紙の候補） | paper2 | H.N | 未登録 | 未登録 |
