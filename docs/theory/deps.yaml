@@ -56,14 +56,14 @@ items:
     state: active
     needs: [D.P1, D.P2, D.P3, D.P4, C.RegA]
     at:
-      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "c558ff8de094ef2a"}
+      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "54c37efa093cda6b"}
   - id: H.V
-    name: (V) 粘性が同じ、または (E2)
+    name: (V) 密度も粘性も同じ、または (E2)
     kind: hypothesis
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| **(V)** |", sha: "be6645ca40b9422c"}
+      - {note: "187", start: "| **(V)** |", sha: "7bf52bce115be519"}
   - id: H.E1p
     name: (E1′) 4 方向の接点で接触は 3 次まで
     kind: hypothesis
@@ -314,7 +314,7 @@ items:
 
   # ---- 収束の定理 ----
   - id: T.187A
-    name: 定理 A（粘性が同じ。4 次）【見直し中：証明の行の抜け】
+    name: 定理 A（密度も粘性も同じ。4 次）【見直し中：直した升目の 2 人目待ち】
     kind: theorem
     level: paper2
     state: active
@@ -337,10 +337,10 @@ items:
     checked: ["C:8017712342", "D:8017731758"]
     at:
       - {note: "187", start: "**結論**：h ≤ h₀ なら段は解け", sha: "0d19fb26c1778380"}
-      - {note: "187", start: "> **定理 A（粘性が同じ）**", sha: "6a9b4f56110913dc"}
+      - {note: "187", start: "> **定理 A（密度も粘性も同じ）**", sha: "44d2675cad57d685"}
       - {note: "187", start: "> **`𝓔_N² + cΣτ‖∇e_m‖² ≤ C[𝓔₀²", sha: "5b2f595f99973a96"}
   - id: T.187Ap
-    name: 定理 A′（粘性が違う。(E2) で 4 次）【見直し中：証明の行の抜け】
+    name: 定理 A′（密度か粘性が違う。(E2) で 4 次）【見直し中：直した升目の 2 人目待ち】
     kind: theorem
     level: paper2
     state: active
@@ -364,10 +364,10 @@ items:
     const: "a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2）"
     checked: ["C:8017856092", "C:8018047515"]
     at:
-      - {note: "187", start: "**結論（定理 A′。粘性比", sha: "e0662b7b64023efd"}
-      - {note: "187", start: "**4. 足し合わせ**：任意の", sha: "7000f6acb8fc83bc"}
+      - {note: "187", start: "**結論（定理 A′。密度比", sha: "1d897b9a577f2f76"}
+      - {note: "187", start: "**4. 足し合わせ**：任意の", sha: "549b244cb6239e11"}
   - id: T.187B
-    name: 定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：証明の行の抜け】
+    name: 定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：証明はまだ直していない】
     kind: theorem
     level: paper2
     state: active
@@ -389,7 +389,7 @@ items:
     checked: ["C:8017712342", "D:8017731758", "C:8017916050", "B:8017944285"]
     at:
       - {note: "187", start: "**足す仮定**：(E2)。**反復と丸めの残差", sha: "282cd38b11d158dc"}
-      - {note: "187", start: "*証明*：`τ²` の行", sha: "3d42f00a69a07527"}
+      - {note: "187", start: "*証明*：`τ²` の行", sha: "8d04a0d98ece8a94"}
   - id: T.P
     name: 定理 P（反復・丸めの残差つき）
     kind: theorem
@@ -418,20 +418,20 @@ items:
       - {note: "187", start: "**定理 P**：2 節の仮定", sha: "ff8991d64708aabd"}
       - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "7d7cc44a41c0ec38"}
   - id: P.E
-    name: 命題 E（射影の数値散逸は消える）【見直し中：ΣD_num の次数は誤り】
+    name: 命題 E（射影の数値散逸は τ³ で消える）【見直し中：直した升目の 2 人目待ち】
     kind: theorem
     level: paper2
     state: active
     scope: {step: h2, time: finite}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, X.Reexam]
     hyps: {e1: "(E1)", e2: "(V)", e3: "(E1′)", e4: "(N)", e5: "(S)", e6: "(Q) 求積", e7: "R≤c₀h^{2+δ}", e8: "接線の残差の和の条件", e9: "Θ の隙間の和の条件"}
-    exceptions: {x1: "粘性が違えば ΣD_num は h⁷（下からも h⁷ は跳びが消えない流れで (E2) の下）", x2: "粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
+    exceptions: {x1: "ΣD_num は τ³（τ≍h² で h⁶。勾配の分が 0 でない流れ）", x2: "粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
     uses:
       - {id: T.P, meets: &mP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", p8: "187 §2.1 の表（P と同じ仮定）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「粘性が違う時」（同じ例外が残る）"}}
     checked: ["C:8013229419", "E:8013275643"]
     at:
-      - {note: "186", start: "### 16.4 命題 E", sha: "c0ec2ade18fa547d"}
-      - {note: "186", start: "*証明*：187 の 3.2 節の式を ½ 倍すると", sha: "91b11557333a0458"}
+      - {note: "186", start: "### 16.4 命題 E", sha: "9f550d668f4bfd6e"}
+      - {note: "186", start: "*証明*：187 の 3.2 節の式を ½ 倍すると", sha: "2f2e86931f3d2fa5"}
   - id: P.W
     name: 命題 W（弱形式の残りが消える）
     kind: theorem
