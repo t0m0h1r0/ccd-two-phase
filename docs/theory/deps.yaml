@@ -208,7 +208,7 @@ items:
     lean: [StepExist.step_exists, StepExist.segGrad_secant]
     checked: ["B:8016511713", "B:8016545577"]
     at:
-      - {note: "186", start: "| T3 解の存在・一意 | 1 歩の段 |", sha: "eabd9bf8d692ebd2"}
+      - {note: "186", start: "| T3 解の存在・一意 | 1 歩の段 |", sha: "6e1af8b13772dbb8"}
       - {note: "186", start: "| (H4) 段の解の存在 |", sha: "eda7f5b73ef921a3"}
   - id: C.Sparts
     name: 186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）
@@ -271,19 +271,12 @@ items:
     at:
       - {note: "187", start: "**正則の注**〔階の数え", sha: "a3407410c79bb14d"}
 
-  - id: X.LongRows
-    name: 行の足し待ち（長い時間の定理。186 の 16.4 の表に 4 行と交差項）
-    kind: theorem
-    level: open
-    state: active
-    post: 8022290798
-
   - id: C.Kc
     name: 187 の 5 節の補題 (K-c)（すべりの項の離散の部分積分）
     kind: theorem
     level: paper2
     state: active
-    hyps: {k1: "a が W^{1,∞}", k2: "厳密な曲線の接線が W^{4,∞}、|X′|/H の上下の限りと、番号 1 つ当たりの替わりが CH 以下", k3: "‖∂_sξ‖≤C𝓔、𝓔≤h^{2+δ}、H≍h", k4: "補題 (K-t)（(ウ) の半節点ずらし）", k5: "(ア) の試しと曲線の基底が同じ偶の φ̃、求積は区間の真ん中に対称"}
+    hyps: {k1: "a が W^{1,∞}", k2: "厳密な曲線の接線が W^{4,∞}、|X′|/H の上下の限りと、番号 1 つ当たりの替わりが CH 以下", k3: "‖∂_sξ‖≤C(𝓔+τ²)、𝓔≤h^{2+δ}、H≍h", k4: "補題 (K-t)（(ウ) の半節点ずらし）", k5: "(ア) の試しと曲線の基底が同じ偶の φ̃、求積は区間の真ん中に対称"}
     checked: ["D:8022473286", "C:8022521308", "B:8022443556"]
     post: 8022379255
     at:
@@ -483,7 +476,7 @@ items:
       - {id: P.W, meets: &mW {w1: "H.E1", w2: "H.V", w3: "H.E1p", w4: "H.N", w5: "H.S", w6: "H.Qquad", w7: "H.Qres", w8: "H.Qres", w9: "H.Qres", w10: "186 §16.3 の文", x1: "H.V", x2: "H.Qres"}}
       - {id: C.Sparts, meets: *mS}
     at:
-      - {note: "186", start: "| T1 物理的整合性 |", sha: "6eef282b827b5796"}
+      - {note: "186", start: "| T1 物理的整合性 |", sha: "64ec34c8ed19d751"}
       - {note: "186", start: "**T1 の帰着の全部の行**", sha: "72ccf1eb099ea799"}
   - id: T.T2
     name: T2 CCD の近似
@@ -497,7 +490,7 @@ items:
       - {id: C.Rspace, meets: *mRs}
       - {id: C.A4b, meets: *mA4}
     at:
-      - {note: "186", start: "| T2 CCD の近似 | S・相への制限", sha: "ca6222a728c634ec"}
+      - {note: "186", start: "| T2 CCD の近似 | S・相への制限", sha: "ce8ec9b5a9145caa"}
       - {note: "186", start: "### 6.0 収束の証明が使う近似の文の表", sha: "daea787a142585d4"}
   - id: T.T4
     name: T4 保存（相の質量・全運動量・非圧縮）
@@ -511,7 +504,7 @@ items:
       - {id: T.D, meets: &mD {H1: "186 §0 の 2 と 187 §6 の帰納（187 の仮定の下）", H2: "construction", H3: "construction", H4: "186 §5 の (H4) の 2 行（段の存在は T3 と帰納。a の対称・非負は定義）", H5: "186 §5 の表の (H5) の行", H6: "186 §5 の表の (H6) の行", H7: "186 §5 の表の (H7) の行（外力 0 の場合だけ）"}}
       - {id: T.Theta, meets: &mTh4 {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "186 §16.1 の目標の表（Θ の残りを除く）", x2: "186 §15 の (S6)"}}
     at:
-      - {note: "186", start: "| T4 保存 | 質量・運動量・非圧縮 |", sha: "363408419221339d"}
+      - {note: "186", start: "| T4 保存 | 質量・運動量・非圧縮 |", sha: "94bca5e2aa4f553b"}
   - id: T.T5
     name: T5 エネルギー
     kind: theorem
@@ -526,22 +519,25 @@ items:
       - {id: T.Theta, meets: *mTh4}
       - {id: P.E, meets: {e1: "H.E1", e2: "H.V", e3: "H.E1p", e4: "H.N", e5: "H.S", e6: "H.Qquad", e7: "H.Qres", e8: "H.Qres", e9: "H.Qres", x1: "186 §16.4 の「粘性が違う時」の行", x2: "H.Qres"}}
     at:
-      - {note: "186", start: "| T5 エネルギー | 不等式と", sha: "f8945f6b4691d2e4"}
+      - {note: "186", start: "| T5 エネルギー | 不等式と", sha: "6d1055ef07f9e3cd"}
   - id: T.T6
     name: T6 安定・頑健（長い時間の一部は 1 人）
     kind: theorem
     level: paper1
     state: active
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres, X.LongRows]
-    exceptions: {x1: "滑らかな解の近くだけ", x2: "並進の T の 1 次と流れが伸ばす指数は外せない", x3: "16.4 の表への、予測の曲線のずれ × すべりの行は D4 の 1 人（#685 8022088956）", x4: "長い時間の文は行の足し待ち：4 行と交差項（#685 8022290798。下書き 8022460857）"}
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    exceptions: {x1: "滑らかな解の近くだけ", x2: "並進の T の 1 次と流れが伸ばす指数は外せない", x3: "16.4 の表の −a∂_sη の行と誤差のすべりは D4 の 1 人（#685 8022088956）", x4: "弱い外力（B）は T≤ch^{-3/2} まで（粘性が違うか、継ぎ目が全運動量を厳密に保たなければ c/h）"}
     uses:
       - {id: T.T3, meets: *mT3}
       - {id: T.D, meets: *mD}
       - {id: T.Theta, meets: *mTh4}
       - {id: C.Sparts, meets: *mS}
+      - {id: C.SlipRow, meets: *mSl}
+      - {id: C.Kc, meets: *mKc}
+      - {id: C.GridRows}
     at:
-      - {note: "186", start: "| T6 安定・頑健 | 擾乱・長い時間", sha: "60551b58dc862c10"}
-      - {note: "186", start: "**長い時間（T6）**", sha: "1451e6c099e43456"}
+      - {note: "186", start: "| T6 安定・頑健 | 擾乱・長い時間", sha: "2bbf0804c0111653"}
+      - {note: "186", start: "**長い時間（T6）**", sha: "4aadcbbd10ad46b8"}
   - id: T.T7
     name: T7 収束（元の方程式へ）
     kind: theorem
