@@ -1,0 +1,9 @@
+rel. diff core-dense: mu 6.59e-10 muh 6.59e-10 s 2.05e-12 | K 49, cut K 7
+rel. diff core-dense: mu 3.31e-10 muh 3.79e-10 s 5.98e-13 | K 49, cut K 7
+rel. diff core-dense: mu 1.13e-11 muh 1.13e-11 s 5.40e-14 | K 49, cut K 7
+rel. diff core-dense: mu 1.80e-12 muh 1.80e-12 s 5.49e-13 | K 49, cut K 7
+rel. diff core-dense: mu 1.88e-04 muh 1.88e-04 s 1.09e-07 | K 49, cut K 7
+rel. diff core-dense: mu 8.20e-01 muh 8.20e-01 s 1.86e-07 | K 49, cut K 7
+lift 12 C2 1.9e+08 | abs diff mu 8.67e-07 muh 2.15e-06
+lift 18 C2 1.9e+09 | abs diff mu 9.59e-06 muh 2.39e-06
+lift 24 C2 1.0e+10 | abs diff mu 5.77e-05 muh 2.37e-04
