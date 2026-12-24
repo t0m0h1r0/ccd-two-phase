@@ -44,7 +44,7 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 | 拘束つきの近似と数 (N) | `BlockNeumann.solve2`・`exists_unique_solution`、`OverlapSchur.node_schur`、`Rotation.*` | ε の値（`design/checks/685_*` の区間演算）・曲線への移し |
 | T3 段の解 | `StepExist.step_exists`、`StepExist.segGrad_secant` | 面積の条件つきの形 |
 | T4・T5 保存とエネルギー（定理 D） | `StepTheorem.step_theorem`・`seam_growth`、`StepResidual.step_points`、`Area.midpoint_map`、`Steps.midpoint_area` | 相の質量、Θ、(H1)〜(H7) を実装が満たすか、重力 |
-| T7 収束（187） | `ThreeSpaces.identity`（3 節の恒等式の、比べる相手を 1 歩の間**止めた**形） | 動く相手 `w_m` への移し（E 8005935931）、(R)・1 次の項の吸収・補題 W・曲線の整合・帰納・定数の全部 |
+| T7 収束（187） | `CommonTarget.identity`・`dissipated`・`stage_term`（3.2 の、共通の相手の 1 歩の式。確定の文 #685 8017990820）、`ThreeSpaces.identity`（前の 3 節の恒等式の、比べる相手を 1 歩の間**止めた**形） | 今の相手（4 つの配置に共通の空間）の側：相手の取り替え `d_n`、対の規則、段の式の残差、曲線の整合、帰納・定数の全部。前の相手の側：動く相手 `w_m` への移し（E 8005935931）、(R)・1 次の項の吸収・補題 W |
 | 定理 K・M・P、命題 E・W | 無い（E の土台の恒等式だけ、T7 の行） | 残りの全部〔紙〕 |
 | M3 セルごとの運動量 | 成立の証明は無い。在るのは条件・障害の側の `Projection.balance_determined_iff`、`SwitchProjection.budget_forces_mem` ほか | **未判定** |
 
@@ -256,3 +256,10 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 | --- | --- | --- | --- |
 | (55) | `ThreeSpaces.identity` | `‖P₁z‖² = ‖e + (2G_m − G₀)‖² − 4D(e_m) − ‖z − P₁z‖²`（`z = 2y_m − y − w`、`e = y − P₀w`、`G = (1−P)w`、`e_m = y_m − P_mw`）。3 つの空間は任意 | 共通の内積と歩の中で固定の `w`。`D` は段の式の残りの線形の項。次数は含まない |
 | (56) | `ThreeSpaces.two_reflections`・`drift` | 角 `∓δ` の直線への鏡映の合成は角 `4δ` の回転で、`N` 組の後の隔たりは `2|sin(2Nδ)|` | 2 次元の反例の回転の部分。CREST の空間で起きるとは言わない |
+
+## 共通の相手の 1 歩の式（研究 #685、D1 8017990820 の 3.2）
+| # | Lean の名 | 証明した事 | 限り |
+| --- | --- | --- | --- |
+| (57) | `CommonTarget.identity` | `‖u₁‖² = ‖u‖² + 4⟨e_m − u, e_m⟩ + 2⟨x, r⟩ + ‖r‖² − 2⟨ζ, G⟩ − ‖ζ‖²`（`u = y_n − c_n`、`u₁ = P(2y_m − y_n) − c_{n+1}`、`e_m = y_m − c_m`、`x = 2e_m − u`、`r = 2c_m − c_n − c_{n+1}`、`G = (1−P)c_{n+1}`、`ζ = (1−P)(x+r) − G`、P は終わりの空間への直交射影） | 相手と段の値は任意の元。内積は 1 歩の中で共通。相手の取り替え（d_n）・段の式の残差・次数は含まない |
+| (58) | `CommonTarget.dissipated` | `(1−P)(2y_m − y_n) = ζ + 2G` | 同上 |
+| (59) | `CommonTarget.stage_term` | 段の式が `Z_m` の試しで成り `y_m, c_m ∈ Z_m` なら `⟨e_m − u, e_m⟩ = −D(e_m) − ⟨c_m − c_n, e_m⟩` | `D` は段の式の残りの線形の項。`c_m ∈ Z_m` はここで使う |
