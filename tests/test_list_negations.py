@@ -66,6 +66,16 @@ class ListNegations(unittest.TestCase):
         self.assertNotIn("囲みの中", text)
         self.assertEqual(len(list(ln.negations(self.old))), 3)
 
+    def test_a_table_row_is_read_as_a_whole(self):
+        # 量は左の升、否定は右の升（C 8029375678 の漏れ）
+        rows = ln.pick(list(ln.negations(self.old)), ["α_n"])
+        self.assertEqual([r["line"] for r in rows], [3])
+        self.assertIn("効かない", rows[0]["text"])
+
+    def test_a_sentence_outside_a_table_is_not_widened(self):
+        self.new.write_text("`ξ_t` を読む。ほかの物は使わない。\n", encoding="utf-8")
+        self.assertEqual(ln.pick(list(ln.negations(self.new)), ["ξ_t"]), [])
+
     def test_symbol_query_outside_the_table(self):
         self.assertEqual(len(ln.pick(list(ln.negations(self.old)), ["Foo_x"])), 1)
 
