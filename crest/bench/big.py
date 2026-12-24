@@ -1,0 +1,11 @@
+"""N = 72, 96: circle, own-point mass, density ratio 100; one sparse factorisation with the real values and the Schur matrix (no dense counterpart is run). big.py step1 writes the matrices, step 2 (other venv) factors."""
+import sys, json, time, numpy as np, scipy.sparse as sps
+if sys.argv[1] == "make":
+    sys.path[:0] = __import__("os").environ["CREST_TOOL_PATH"].split(":"); import r3o2 as D; T3, R = D.T3, D.R; D.setup(); c = D.RM.make_c(D.NC, (0.10*D.N, 0.05*D.N), D.N); S = R.Space(c, D.N, {"L": .01, "H": .01}); E, _ = R.build_ext(S, 1); M = sps.csr_matrix(S.M); E = sps.csr_matrix(E); w = np.where(np.arange(S.ndof) >= S.off["H"], 1.0, 0.01); G = sps.diags(w) @ M + D.TAU/2*sps.csr_matrix(S.A); C = S.constraint_rows(); mr = np.asarray(E.multiply(M @ E).sum(0)).ravel(); keep = np.ones(E.shape[1], bool)
+    for ph in "LH": i = [v for q, v in S.ext_rows[ph][0].items() if q[0] != "const"]; keep[i[int(np.argmax(mr[i]))]] = False
+    E = E[:, np.nonzero(keep)[0]]; sps.save_npz(sys.argv[2] + "_K.npz", (E.T @ G @ E).tocsc()); np.save(sys.argv[2] + "_C.npy", np.delete(C, D.NC - 1, 0) @ E)
+else:
+    import cvxopt, cvxopt.cholmod as ch, scipy.linalg as sl, resource; K = sps.load_npz(sys.argv[2] + "_K.npz"); C = np.load(sys.argv[2] + "_C.npy"); q = 1/np.sqrt(K.diagonal()); K = sps.diags(q) @ K @ sps.diags(q); L = sps.tril(K, format="coo"); C = C*q; C /= np.linalg.norm(C, axis=1)[:, None]; A = cvxopt.spmatrix(cvxopt.matrix(L.data), cvxopt.matrix(L.row.astype(np.int64)), cvxopt.matrix(L.col.astype(np.int64)), L.shape); r0 = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss; T = []
+    t = time.perf_counter(); F = ch.symbolic(A); T.append(time.perf_counter() - t); 
+    for _ in range(3): t = time.perf_counter(); ch.numeric(A, F); T.append(time.perf_counter() - t)
+    X = cvxopt.matrix(C.T.copy(order="F")); t = time.perf_counter(); ch.solve(F, X); S = C @ np.array(X); T.append(time.perf_counter() - t); ev = np.linalg.eigvalsh((S + S.T)/2); d = np.array(ch.diag(F)).ravel(); print(json.dumps(dict(n=K.shape[0], nnzK=int(K.nnz), symbolic=round(T[0], 3), factor=round(float(np.median(T[1:4])), 3), schur=round(T[4], 3), pivot2=float((d.min()/d.max())**2), S=float(ev[0]/ev[-1]), extra_rss_MB=round((resource.getrusage(resource.RUSAGE_SELF).ru_maxrss - r0)/1024))))
