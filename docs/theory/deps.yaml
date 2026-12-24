@@ -418,7 +418,7 @@ items:
       - {note: "187", start: "**定理 P**：2 節の仮定", sha: "ff8991d64708aabd"}
       - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "7d7cc44a41c0ec38"}
   - id: P.E
-    name: 命題 E（射影の数値散逸は τ³ で消える）
+    name: 命題 E（射影の数値散逸は τ³ で消える）【見直し中：6 節の帰納の 2 人目待ち】
     kind: theorem
     level: paper2
     state: active
