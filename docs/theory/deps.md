@@ -13,7 +13,7 @@ flowchart LR
  n_D_P3["D.P3<br/>界面の運動学の条件"]
  n_D_P4["D.P4<br/>界面の力の釣合い"]
  n_H_E1["H.E1<br/>(E1) 相ごとに滑らかな厳密解・可縮な界面 1 本・周期の一様格子・γ>0"]:::hyp
- n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）【残差つきは 1 人。2 人目待ち】"]
+ n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）"]
  n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
  n_T_187A["T.187A<br/>定理 A（密度も粘性も同じ。4 次）"]
  n_T_187Ap["T.187Ap<br/>定理 A′（密度か粘性が違う。(E2) で 4 次）"]
@@ -74,7 +74,7 @@ flowchart LR
  n_C_A4b["C.A4b<br/>(A4b) 界面から離れた所の移流と粘性の残り"]
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
  n_D_P5["D.P5<br/>CCD の内部の 2 行"]
- n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）【残差つきは 1 人。2 人目待ち】"]
+ n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）"]
  n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
  n_T_187A["T.187A<br/>定理 A（密度も粘性も同じ。4 次）"]
  n_T_187Ap["T.187Ap<br/>定理 A′（密度か粘性が違う。(E2) で 4 次）"]
@@ -150,7 +150,7 @@ flowchart LR
  n_H_Qres["H.Qres<br/>(Q) 反復と丸めの残差 R≤Ch⁴"]:::hyp
  n_H_S["H.S<br/>(S) τ≍h²・始めの節点は等間隔・始めの誤差 h⁴"]:::hyp
  n_H_V["H.V<br/>(V) 密度も粘性も同じ、または (E2)"]:::hyp
- n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）【残差つきは 1 人。2 人目待ち】"]
+ n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）"]
  n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
  n_T_187A["T.187A<br/>定理 A（密度も粘性も同じ。4 次）"]
  n_T_187Ap["T.187Ap<br/>定理 A′（密度か粘性が違う。(E2) で 4 次）"]
@@ -186,7 +186,6 @@ flowchart LR
  n_H_N --> n_P_E
  n_H_S --> n_P_E
  n_H_Qquad --> n_P_E
- n_X_Reexam --> n_P_E
  n_T_P --> n_P_W
  n_H_E1 --> n_P_W
  n_H_V --> n_P_W
@@ -194,6 +193,7 @@ flowchart LR
  n_H_N --> n_P_W
  n_H_S --> n_P_W
  n_H_Qquad --> n_P_W
+ n_X_Reexam --> n_P_W
  n_C_Rspace --> n_T_187A
  n_C_A4b --> n_T_187A
  n_C_Sparts --> n_T_187A
@@ -271,7 +271,6 @@ flowchart LR
  n_H_S --> n_T_P
  n_H_Qquad --> n_T_P
  n_C_RegB --> n_T_P
- n_X_Reexam --> n_T_P
  n_C_R45 --> n_T_P
  n_D_P5 --> n_T_Rapprox
  classDef open fill:#f8d0d0,color:#000
@@ -284,23 +283,18 @@ flowchart LR
 
 ```mermaid
 flowchart LR
- n_P_E["P.E<br/>命題 E（射影の数値散逸は τ³ で消える）【残差つきは 1 人。2 人目待ち】"]
  n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
  n_T_187B["T.187B<br/>定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：証明はまだ直していない】"]
- n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
  n_T_RemapCrest["T.RemapCrest<br/>今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき。補題は 2 人・ε の上界は 1 人）"]:::one
  n_T_T1["T.T1<br/>T1 物理的整合性"]
  n_T_T5["T.T5<br/>T5 エネルギー"]
  n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
  n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
  n_X_Reexam["X.Reexam<br/>見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442）"]:::open
- n_T_P --> n_P_E
- n_X_Reexam --> n_P_E
- n_T_P --> n_P_W
+ n_X_Reexam --> n_P_W
  n_X_Reexam --> n_T_187B
- n_X_Reexam --> n_T_P
  n_P_W --> n_T_T1
- n_P_E --> n_T_T5
+ n_X_Reexam --> n_T_T5
  n_X_Reexam --> n_T_T6
  n_P_W --> n_T_T7
  classDef open fill:#f8d0d0,color:#000
@@ -315,7 +309,7 @@ flowchart LR
 | --- | --- | --- |
 | T.RemapCrest 今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき。補題は 2 人・ε の上界は 1 人） | paper1 | — |
 | T.T6 T6 安定・頑健（長い時間の一部は 1 人） | paper1 | — |
-| X.Reexam 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442） | open | P.E、P.W、T.187B、T.P、T.T1、T.T5、T.T6、T.T7 |
+| X.Reexam 見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442） | open | P.W、T.187B、T.T1、T.T5、T.T6、T.T7 |
 
 ## 定理ごとの仮定
 
@@ -334,7 +328,7 @@ flowchart LR
 | C.W1 | (W1) 重みつきの超近似（結びと M_C・M_T を保つ局所の準補間） | paper2 | — | 未登録 | 未登録 |
 | C.W2 | (W2) 密度の跳ぶ楕円型の問題の重みつきの正則 | paper2 | — | 未登録 | 未登録 |
 | C.lemmaA | 補題 A（射影の重みつきの安定） | paper2 | H.E1、H.N | 未登録 | 未登録 |
-| P.E | 命題 E（射影の数値散逸は τ³ で消える）【残差つきは 1 人。2 人目待ち】 | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 未登録 |
+| P.E | 命題 E（射影の数値散逸は τ³ で消える） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 未登録 |
 | P.W | 命題 W（弱形式の残りが消える） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 未登録 |
 | T.187A | 定理 A（密度も粘性も同じ。4 次） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | C に密度比は入らない・1/ν_min（187 §6） | 残差の線は τh⁴（ノルムは 187 §5.1）：#685 8021010075 の 2・5・7 節。今の固定の線は h→0 で満たさない |
 | T.187Ap | 定理 A′（密度か粘性が違う。(E2) で 4 次） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S | a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2） | 残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数 |

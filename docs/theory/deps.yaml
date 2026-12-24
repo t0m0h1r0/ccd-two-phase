@@ -397,7 +397,7 @@ items:
     state: active
     impl: "各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節）"
     scope: {step: h2, time: finite}
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, C.RegB, X.Reexam]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, C.RegB]
     hyps: {p1: "(E1)", p2: "(V)", p3: "(E1′)", p4: "(N)", p5: "(S)", p6: "(Q) 求積", p7: "R≤c₀h^{5/2+δ}", p8: "接線の残差の和≤c₀h^{1/2+δ}", p9: "Σh⁻¹‖j_n‖∞≤C"}
     exceptions: {x1: "密度か粘性が違い (E2) が無ければ C(h^{3.5}+τ²+R) まで", x2: "密度か粘性が違い R が Ch⁴ より大きければ C(h^{3.5}+τ²+R) まで"}
     uses:
@@ -413,24 +413,24 @@ items:
       - {id: T.Rapprox, meets: *mRa}
       - {id: C.Nnum}
       - {id: C.lemmaA, meets: *mLA}
-    checked: ["C:8013348976", "C:8015712940", "C:8015754128", "C:8024640768"]
+    checked: ["C:8013348976", "C:8015712940", "C:8015754128", "C:8024640768", "C:8025058591"]
     at:
-      - {note: "187", start: "**定理 P**：2 節の仮定", sha: "ff3acb11a13286e0"}
+      - {note: "187", start: "**定理 P**：2 節の仮定", sha: "579b0900b81b6afc"}
       - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "c09477ef015afda9"}
   - id: P.E
-    name: 命題 E（射影の数値散逸は τ³ で消える）【残差つきは 1 人。2 人目待ち】
+    name: 命題 E（射影の数値散逸は τ³ で消える）
     kind: theorem
     level: paper2
     state: active
     scope: {step: h2, time: finite}
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, X.Reexam]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad]
     hyps: {e1: "(E1)", e2: "(V)", e3: "(E1′)", e4: "(N)", e5: "(S)", e6: "(Q) 求積", e7: "R≤c₀h^{5/2+δ}", e8: "接線の残差の和の条件", e9: "Θ の隙間の和の条件"}
     exceptions: {x1: "ΣD_num は τ³（τ≍h² で h⁶。勾配の分が 0 でない流れ）", x2: "密度か粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
     uses:
       - {id: T.P, meets: &mP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", p8: "187 §2.1 の表（P と同じ仮定）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「密度か粘性が違う時」（同じ例外が残る）"}}
-    checked: ["C:8013229419", "E:8013275643"]
+    checked: ["C:8013229419", "E:8013275643", "C:8025058591"]
     at:
-      - {note: "186", start: "### 16.4 命題 E", sha: "d826da1f5553eee2"}
+      - {note: "186", start: "### 16.4 命題 E", sha: "5ae9d9fa2d327852"}
       - {note: "186", start: "*証明*：187 の 3.2 節の式を ½ 倍すると", sha: "2f2e86931f3d2fa5"}
   - id: P.W
     name: 命題 W（弱形式の残りが消える）
@@ -438,7 +438,7 @@ items:
     level: paper2
     state: active
     scope: {step: h2, time: finite}
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, X.Reexam]
     hyps: {w1: "(E1)", w2: "(V)", w3: "(E1′)", w4: "(N)", w5: "(S)", w6: "(Q) 求積", w7: "R≤c₀h^{5/2+δ}", w8: "接線の残差の和の条件", w9: "Θ の隙間の和の条件", w10: "試験関数は C³・発散 0・終わりの時刻の近くで 0"}
     exceptions: {x1: "密度か粘性が違い (E2) が無ければ h^{3.5}", x2: "密度か粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
     uses:
@@ -519,7 +519,7 @@ items:
     level: paper2
     state: active
     scope: {step: h2, time: finite}
-    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres, X.Reexam]
     exceptions: {x1: "重力は入っていない"}
     uses:
       - {id: T.T3, meets: *mT3}
