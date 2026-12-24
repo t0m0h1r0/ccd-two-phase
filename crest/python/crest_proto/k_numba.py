@@ -43,7 +43,7 @@ def _carry(nt, lut, off, nc, nn, y, x, z, tau, F, X, Z, tol, nmax):
 @njit(inline="always")
 def second(t, F, n, s2):
     for a in range(6): s2[a] = (((20*F[5, a])*t + 12*F[4, a])*t + 6*F[3, a])*t + 2*F[2, a]; s2[a] = s2[a]*n*n
-def _assemble(lut, off, nc, nn, x, z, w, g0, g1, F, M, visc):
+def _blocks(lut, off, nc, nn, x, z, w, g0, g1, F, visc):
     N = lut.shape[0]; n = len(x); cell = np.empty(n, np.int64); start = np.zeros(N*N + 1, np.int64); m = 36 + nc
     for p in range(n): cell[p] = (int(np.floor(x[p]*N)) % N)*N + int(np.floor(z[p]*N)) % N; start[cell[p] + 1] += 1
     act = np.flatnonzero(start[1:]); start = np.cumsum(start); pos = start.copy(); order = np.empty(n, np.int64)
@@ -66,11 +66,46 @@ def _assemble(lut, off, nc, nn, x, z, w, g0, g1, F, M, visc):
                 for s in range(m): L[r, s] += gu*u[s] + gv*v[s]
         for a in range(6):
             for b in range(6): col[h, 6*a + b] = off + lut[ii[a], kk[b]] if lut[ii[a], kk[b]] >= 0 else -1
-    for h in range(len(act)):
+    return act, blk, col
+def _dense(blk, col, M):
+    m = col.shape[1]
+    for h in range(len(blk)):
         for r in range(m):
             if col[h, r] < 0: continue
             for s in range(m):
                 if col[h, s] >= 0: M[col[h, r], col[h, s]] += blk[h, r, s]
+def _stencil(blk, col, off, D, P, Q):
+    """the same sums, kept as 11 x 11 neighbours per node (D), the two constant columns (P) and their 2 x 2 block (Q)"""
+    for h in range(len(blk)):
+        for r in range(36):
+            j = col[h, r] - off
+            if j < 0: continue
+            for s in range(36):
+                if col[h, s] >= 0: D[j, 11*(s//6 - r//6 + 5) + s%6 - r%6 + 5] += blk[h, r, s]
+            for s in range(36, col.shape[1]): P[j, s - 36] += blk[h, r, s]
+        for r in range(36, col.shape[1]):
+            for s in range(36, col.shape[1]): Q[r - 36, s - 36] += blk[h, r, s]
+def _index(lut, off, D, P, ptr, idx, val):
+    """rows of one phase in compressed form (columns increasing); returns the number of entries. Call with empty idx to count."""
+    N = lut.shape[0]; nn = D.shape[0]; ii = np.empty(nn, np.int64); kk = np.empty(nn, np.int64); n = 0; c = np.empty(121, np.int64); v = np.empty(121)
+    for i in range(N):
+        for k in range(N):
+            if lut[i, k] >= 0: ii[lut[i, k]] = i; kk[lut[i, k]] = k
+    for j in range(nn):
+        m = 0
+        for a in range(11):
+            for b in range(11):
+                q = lut[(ii[j] + a - 5) % N, (kk[j] + b - 5) % N]
+                if q >= 0 and D[j, 11*a + b] != 0.0: c[m] = off + q; v[m] = D[j, 11*a + b]; m += 1
+        if len(idx):
+            o = np.argsort(c[:m])
+            for t in range(m): idx[n + t] = c[o[t]]; val[n + t] = v[o[t]]
+        n += m
+        for t in range(P.shape[1]):
+            if len(idx): idx[n] = off + nn + t; val[n] = P[j, t]
+            n += 1
+        ptr[j + 1] = n
+    return n
 def _load(nt, lut, off, nc, nn, x, z, w, rho, tu, tv, y, F, r):
     e0, e1 = (y[off + nn], y[off + nn + 1]) if nc else (0.0, 0.0); n = len(x); R = np.zeros((nt, len(r)))
     for t in prange(nt):
@@ -83,12 +118,18 @@ def _load(nt, lut, off, nc, nn, x, z, w, rho, tu, tv, y, F, r):
                     if j >= 0: o[off + j] += du*a0[a]*b1[b] - dv*a1[a]*b0[b]
             if nc: o[off + nn] += du; o[off + nn + 1] += dv
     for t in range(nt): r += R[t]
-opt = dict(cache=True, parallel=True); vel_, carry_, assemble_, load_ = njit(**opt)(_vel), njit(**opt)(_carry), njit(**opt)(_assemble), njit(**opt)(_load)
+opt = dict(cache=True, parallel=True); vel_, carry_, blocks_, load_ = njit(**opt)(_vel), njit(**opt)(_carry), njit(**opt)(_blocks), njit(**opt)(_load); dense_, stencil_, index_ = njit(cache=True)(_dense), njit(cache=True)(_stencil), njit(cache=True)(_index)
 def sp4(s): return s[0], s[1], s[2], int(s[0].max()) + 1
 def vel(sp, y, x, z, F): u, v = np.empty(len(x)), np.empty(len(x)); b = vel_(nb.get_num_threads(), *sp4(sp), y, x, z, F, u, v); return u, v, b
 def carry(sp, y, x, z, tau, F, tol=8e-16, nmax=60): X, Z = np.empty(len(x)), np.empty(len(x)); ch, it, b = carry_(nb.get_num_threads(), *sp4(sp), y, x, z, tau, F, X, Z, tol, nmax); return X, Z, ch, it, b
-def assemble(sp, x, z, w, rho, F, M): assemble_(*sp4(sp), x, z, w, rho, rho, F, M, False)
-def viscous(sp, x, z, w, mu, F, A): assemble_(sp[0], sp[1], 0, int(sp[0].max()) + 1, x, z, w, 4*mu, mu, F, A, True)
+def assemble(sp, x, z, w, rho, F, M): dense_(*blocks_(*sp4(sp), x, z, w, rho, rho, F, False)[1:], M)
+def viscous(sp, x, z, w, mu, F, A): dense_(*blocks_(sp[0], sp[1], 0, int(sp[0].max()) + 1, x, z, w, 4*mu, mu, F, True)[1:], A)
+def sparse(sp, x, z, w, g0, g1, F, visc):
+    """(data, indices, indptr) of the rows of this phase (nodes, then the constant columns), same sums as assemble / viscous; the grid must have at least 11 cells per side"""
+    lut, off, nc, nn = sp4(sp); assert len(lut) >= 11; m = 0 if visc else nc; _, blk, col = blocks_(lut, off, m, nn, x, z, w, g0, g1, F, visc); D, P, Q = np.zeros((nn, 121)), np.zeros((nn, m)), np.zeros((m, m)); stencil_(blk, col, off, D, P, Q); del blk; ptr = np.zeros(nn + 1, np.int64); e = np.empty(0, np.int64)
+    n = index_(lut, off, D, P, ptr, e, P.ravel()[:0]); idx, val = np.empty(n, np.int64), np.empty(n); index_(lut, off, D, P, ptr, idx, val)
+    if nc: r = [np.r_[P[:, t], Q[t]] if m else np.empty(0) for t in range(2)]; c = np.r_[off + np.arange(nn), off + nn, off + nn + 1]; val = np.r_[val, r[0], r[1]]; idx = np.r_[idx, np.tile(c, 2)] if m else idx; ptr = np.r_[ptr, ptr[-1] + len(r[0]), ptr[-1] + len(r[0]) + len(r[1])]
+    return val, idx, ptr
 def load(sp, x, z, w, rho, tu, tv, y, F, r): load_(nb.get_num_threads(), *sp4(sp), x, z, w, rho, tu, tv, y, F, r)
 def stage(A, y, Bs, x, z, w, rho, tau, F, M): X, Z, ch, it, b = carry(A, y, x, z, tau, F); tu, tv, _ = vel(A, y, x, z, F); assemble(Bs, X, Z, w, rho, F, M); return X, Z, tu, tv, ch, it
 threads = nb.set_num_threads
