@@ -1,0 +1,18 @@
+T1 R=1: int (g_x)^2 = 1.795195802 +- 1.67e-04, exact 1.795195802, inside True
+T2 R=1: max |sum_b M_b| = 1.19e-15, its bound 4.03e-03, contains 0: True
+T1 R=1.25: int (g_x)^2 = 1.795195802 +- 1.67e-04, exact 1.795195802, inside True
+T2 R=1.25: max |sum_b M_b| = 3.94e-16, its bound 8.81e-04, contains 0: True
+T3 product window mu0=1e-4: {'ok': False, 'why': 'not closed', 'left': 13376064, 'cells': 25928160, 'errH': np.float64(0.0), 'Lr': np.float64(1.2301186457628308), 'Lt': np.float64(6.000000000000002)}
+17s
+M done 37s, 9 terms, max bound 5.45e-05
+point min kappa^2 0.006780 at k=(0.0000, 0.4745)
+certify mu0=0.005: {"ok": true, "cells": 22867184, "levels": 10, "errH": 0.00013215740265859588, "Lr": 2.0635835534597, "Lt": 10.880352543150039}
+box N=8: min ratio 0.006780 (dim 126)
+45s
+M done 103s, 21 terms, max bound 1.22e-05
+point min kappa^2 0.004382 at k=(0.0001, 0.0000)
+certify mu0=0.003: {"ok": false, "why": "not closed", "left": 1917676, "cells": 28184000, "errH": 3.965544662736026e-05, "Lr": 1.4280610893989132, "Lt": 7.032356406853349}
+box N=8: min ratio 0.004462 (dim 126)
+124s
+R=1.25 mu0=0.001 maxcells=3e+07: {"ok": true, "cells": 10798592, "levels": 9, "errH": 3.965544662735975e-05, "Lr": 1.4280610893989132, "Lt": 7.032356406853349}
+R=1.25 mu0=0.003 maxcells=2e+08: {"ok": true, "cells": 35854704, "levels": 10, "errH": 3.965544662735975e-05, "Lr": 1.4280610893989132, "Lt": 7.032356406853349}
