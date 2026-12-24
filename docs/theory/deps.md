@@ -18,6 +18,7 @@ flowchart LR
  n_T_187A["T.187A<br/>定理 A（粘性が同じ。4 次）"]
  n_T_187Ap["T.187Ap<br/>定理 A′（粘性が違う。(E2) で 4 次）"]
  n_T_187B["T.187B<br/>定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次）"]
+ n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき。系は 2 人、依る分解が 1 人）"]:::one
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
  n_T_T1["T.T1<br/>T1 物理的整合性"]
  n_T_T2["T.T2<br/>T2 CCD の近似"]
@@ -42,6 +43,9 @@ flowchart LR
  n_H_E1 --> n_T_187Ap
  n_C_Rspace --> n_T_187B
  n_H_E1 --> n_T_187B
+ n_T_187A --> n_T_ForceDual
+ n_T_187Ap --> n_T_ForceDual
+ n_H_E1 --> n_T_ForceDual
  n_C_Rspace --> n_T_P
  n_C_lemmaA --> n_T_P
  n_H_E1 --> n_T_P
@@ -75,6 +79,7 @@ flowchart LR
  n_T_187A["T.187A<br/>定理 A（粘性が同じ。4 次）"]
  n_T_187Ap["T.187Ap<br/>定理 A′（粘性が違う。(E2) で 4 次）"]
  n_T_187B["T.187B<br/>定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次）"]
+ n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき。系は 2 人、依る分解が 1 人）"]:::one
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
  n_T_Rapprox["T.Rapprox<br/>定理 R（拘束つきの近似。2 相の右逆）"]
  n_T_T1["T.T1<br/>T1 物理的整合性"]
@@ -93,6 +98,9 @@ flowchart LR
  n_T_Rapprox --> n_T_187Ap
  n_C_Rspace --> n_T_187B
  n_C_A4b --> n_T_187B
+ n_T_187A --> n_T_ForceDual
+ n_T_187Ap --> n_T_ForceDual
+ n_T_Rapprox --> n_T_ForceDual
  n_C_Rspace --> n_T_P
  n_C_A4b --> n_T_P
  n_T_Rapprox --> n_T_P
@@ -272,7 +280,15 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+ n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき。系は 2 人、依る分解が 1 人）"]:::one
+ n_T_ForceSplit["T.ForceSplit<br/>発散 0 の場に効く界面の力は定数の圧力を引いた H^{-1/2}(Γ) の距離（一般の文）"]:::one
+ n_T_RemapCrest["T.RemapCrest<br/>今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき）"]:::one
+ n_T_RemapMomentum["T.RemapMomentum<br/>運動量を厳密にする時の場の替わりの下界 |D_c|/√Σm（一般の文）"]:::one
+ n_T_RemapRelaxed["T.RemapRelaxed<br/>(1+ε+Cη²) に緩めた固定幅の再写像（一般の文）"]:::one
+ n_T_StartRecoverSharp["T.StartRecoverSharp<br/>同じ仮定で全部の時刻で C(h⁴+τ²)t^{-3/4}（定理 3′。一般の文）"]:::one
  n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
+ n_T_ForceSplit --> n_T_ForceDual
+ n_T_RemapRelaxed --> n_T_RemapCrest
  classDef open fill:#f8d0d0,color:#000
  classDef one fill:#fff3c4,color:#000
  classDef hyp fill:#e0e0e0,color:#000
@@ -283,6 +299,12 @@ flowchart LR
 
 | 物 | 水準 | これに（間接も）依る定理 |
 | --- | --- | --- |
+| T.ForceDual CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき。系は 2 人、依る分解が 1 人） | paper1 | — |
+| T.ForceSplit 発散 0 の場に効く界面の力は定数の圧力を引いた H^{-1/2}(Γ) の距離（一般の文） | paper1 | T.ForceDual |
+| T.RemapCrest 今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき） | paper1 | — |
+| T.RemapMomentum 運動量を厳密にする時の場の替わりの下界 |D_c|/√Σm（一般の文） | paper1 | — |
+| T.RemapRelaxed (1+ε+Cη²) に緩めた固定幅の再写像（一般の文） | paper1 | T.RemapCrest |
+| T.StartRecoverSharp 同じ仮定で全部の時刻で C(h⁴+τ²)t^{-3/4}（定理 3′。一般の文） | paper1 | — |
 | T.T6 T6 安定・頑健（長い時間の一部は 1 人） | paper1 | — |
 
 ## 定理ごとの仮定
@@ -308,10 +330,22 @@ flowchart LR
 | T.187Ap | 定理 A′（粘性が違う。(E2) で 4 次） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S | a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2） | 残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数 |
 | T.187B | 定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 残差の線は τh^{4.5}：#685 8021010075 の 2・5 節（Θ は 8020187993 の②の表）。今の固定の線は h→0 で満たさない |
 | T.D | 定理 D（1 歩の質量・全運動量・エネルギー） | paper2 | — | 未登録 | 未登録 |
+| T.ForceDual | CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき。系は 2 人、依る分解が 1 人） | paper1 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
+| T.ForceSplit | 発散 0 の場に効く界面の力は定数の圧力を引いた H^{-1/2}(Γ) の距離（一般の文） | paper1 | — | 未登録 | 未登録 |
 | T.K | 定理 K（今の空間の離散 Korn） | paper2 | — | 未登録 | 粘性の行列の則と点数：#685 8020312193 の 1・2 節（厳密な a との一般固有値の測りは無い） |
+| T.MidpointLoad | 中点則の源への応答は勾配の大きさだけでは ν と歩の数に一様でない（一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
 | T.P | 定理 P（反復・丸めの残差つき） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節） |
+| T.PhysRatio | 線形の 2 相 Stokes の応答の物性比への依り方（一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
 | T.Rapprox | 定理 R（拘束つきの近似。2 相の右逆） | paper2 | — | 未登録 | 拘束の行の残り → κ の換算：#685 8021042700 の 1 節（9 配置の数） |
+| T.RemapCrest | 今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき） | paper1 | — | 未登録 | 未登録 |
+| T.RemapMomentum | 運動量を厳密にする時の場の替わりの下界 |D_c|/√Σm（一般の文） | paper1 | — | 未登録 | 未登録 |
+| T.RemapRelaxed | (1+ε+Cη²) に緩めた固定幅の再写像（一般の文） | paper1 | — | 未登録 | 未登録 |
+| T.RemapWidth | 局所に安定な基底では固定幅の縮小の再写像が在る ⇔ G+≼G-（一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
+| T.RestA | 静止・一様な並進は全部の歩で厳密な解（今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
+| T.RestB | その静止の歩は面積の式の小さい根で一意（今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.Rresid | 定理 R（反復の残差は増幅されない。13 節） | lean | — | 未登録 | 未登録 |
+| T.StartRecover | 静止から放した問題の正の時刻の誤差 C(τ²t^{-3/4}+h^{4.5}t^{-5/4})（一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
+| T.StartRecoverSharp | 同じ仮定で全部の時刻で C(h⁴+τ²)t^{-3/4}（定理 3′。一般の文） | paper1 | — | 未登録 | 未登録 |
 | T.T1 | T1 物理的整合性 | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.T2 | T2 CCD の近似 | paper2 | H.E1、H.E1p、H.N、H.S | 未登録 | 未登録 |
 | T.T3 | T3 段の解の存在・一意と写像 | paper2 | — | 未登録 | 未登録 |

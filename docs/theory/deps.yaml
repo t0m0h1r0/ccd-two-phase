@@ -552,3 +552,115 @@ items:
       - {id: P.W, meets: *mW}
     at:
       - {note: "186", start: "| T7 収束 | 元の方程式へ |", sha: "4a72dedc13deb59e"}
+
+  # ---- 増員の担当の結果（一般の文・今の方式の条件つき。#685） ----
+  - id: T.RestA
+    name: 静止・一様な並進は全部の歩で厳密な解（今の方式、条件つき）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "結びが作れる", a2: "K* の系が解ける", a3: "L_Q と A を節点の区間だけで積む", a4: "厳密な算術・重力と外力なし", a5: "始めが強い停留点で速度が一様"}
+    exceptions: {x1: "不等間隔の円の標本は静止でない", x2: "丸めと反復の残差は含まない", x3: "滴 2 つ以上で λ が 1 本"}
+    checked: ["E:8023374880"]
+    post: 8023503779
+  - id: T.RestB
+    name: その静止の歩は面積の式の小さい根で一意（今の方式、条件つき）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a0: "T.RestA の仮定", b1: "跡の逆不等式が切れ方に一様", b2: "K* の系の逆が一様", b3: "K* の重みが質量の重み", b4: "H≍h", b5: "L_Q の求積の重みが正", b6: "面積の式の小さい根", b7: "τ≤c₁h((ρ_L+ρ_H)R/γ)^{1/2}"}
+    exceptions: {x1: "重み ½ では条件が密度比に依る", x2: "弱い停留点は言わない", x3: "流束の閉じを外した所は D9 と E の略算（D5 は見ていない）"}
+    checked: ["D:8023405252", "E:8023374880"]
+    post: 8023503779
+  - id: T.PhysRatio
+    name: 線形の 2 相 Stokes の応答の物性比への依り方（一般の文。CREST の文ではない）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {l1: "平らで動かない界面", l2: "移流なし（下界は NS でも厳密）", l3: "ρ_H≥ρ_L", l4: "上界は γ=0", l5: "上界は t≤T・周期の箱の帯"}
+    exceptions: {x1: "γ>0 の上界は未証明", x2: "rm<1 では下界の因子が下がる", x3: "曲がった・動く界面は言わない"}
+    checked: ["D:8023417041"]
+    post: 8023512935
+  - id: T.MidpointLoad
+    name: 中点則の源への応答は勾配の大きさだけでは ν と歩の数に一様でない（一般の文。CREST の文ではない）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {l1: "線形・a は対称で非負・端で 0", l2: "空間は歩で替わらない", l3: "‖∇g_n‖≤1 だけを使う"}
+    exceptions: {x1: "Σ‖g_n‖ か歩ごとの差が小さければ一様", x2: "CREST の実の源がこの向きを持つとは言わない"}
+    checked: ["D:8023417041", "D:8023438757"]
+    post: 8023512935
+  - id: T.StartRecover
+    name: 静止から放した問題の正の時刻の誤差 C(τ²t^{-3/4}+h^{4.5}t^{-5/4})（一般の文。CREST の文ではない）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {s1: "空間は時刻に依らない", s2: "c₁h²≤τ≤c₂h²", s3: "切れ方に一様な逆不等式（186 の (J4)）", s4: "K* の積率を写し L²・H¹ で有界な写し（187 の 4.2 節、(N) の下）", s5: "Korn（定理 K）", s6: "始めの速度 0・始めの界面は滑らか", s7: "G は ω₀ だけずらす"}
+    exceptions: {x1: "動く界面", x2: "曲がった界面", x3: "表の替わり", x4: "物性の比への依り方は見ていない", x5: "引いた標準の定理の文献は未確認"}
+    checked: ["D:8023430195"]
+    post: 8023571003
+  - id: T.StartRecoverSharp
+    name: 同じ仮定で全部の時刻で C(h⁴+τ²)t^{-3/4}（定理 3′。一般の文）
+    kind: theorem
+    level: paper1
+    state: active
+    hyps: {s1: "空間は時刻に依らない", s2: "c₁h²≤τ≤c₂h²", s3: "切れ方に一様な逆不等式（186 の (J4)）", s4: "K* の積率を写し L²・H¹ で有界な写し（187 の 4.2 節、(N) の下）", s5: "Korn（定理 K）", s6: "始めの速度 0・始めの界面は滑らか", s7: "G は ω₀ だけずらす", s8: "曲線の空間の逆不等式"}
+    exceptions: {x1: "動く界面", x2: "曲がった界面", x3: "表の替わり", x4: "物性の比への依り方は見ていない", x5: "引いた標準の定理の文献は未確認"}
+    post: 8023571003
+  - id: T.RemapWidth
+    name: 局所に安定な基底では固定幅の縮小の再写像が在る ⇔ G+≼G-（一般の文。CREST の文ではない）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a1: "(L) 局所の安定が両側", a2: "対角の正の質量"}
+    exceptions: {x1: "(L) が破れる空間（今の CREST の速度の空間は (L) を示していない）"}
+    checked: ["D:8023420802"]
+    post: 8023370746
+  - id: T.RemapRelaxed
+    name: (1+ε+Cη²) に緩めた固定幅の再写像（一般の文）
+    kind: theorem
+    level: paper1
+    state: active
+    hyps: {a1: "(L) 局所の安定が両側", a2: "対角の正の質量", a3: "ν<1"}
+    exceptions: {x1: "D≠0 の歩は運動量が厳密でない"}
+    post: 8023489142
+  - id: T.RemapCrest
+    name: 今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき）
+    kind: theorem
+    level: paper1
+    state: active
+    hyps: {c1: "(G)", c2: "(G′)", c3: "1 歩の動きが ch 以下", c4: "V̂ の上の ε の上界"}
+    exceptions: {x1: "D≠0 の歩は運動量が厳密でない", x2: "薄い膜は外"}
+    uses:
+      - {id: T.RemapRelaxed, meets: {a1: "construction", a2: "construction", a3: "T.RemapCrest の仮定の下で", x1: "この項の x1"}}
+    post: 8023568930
+  - id: T.RemapMomentum
+    name: 運動量を厳密にする時の場の替わりの下界 |D_c|/√Σm（一般の文）
+    kind: theorem
+    level: paper1
+    state: active
+    hyps: {a1: "対角の正の質量"}
+    post: 8023568930
+  - id: T.ForceSplit
+    name: 発散 0 の場に効く界面の力は定数の圧力を引いた H^{-1/2}(Γ) の距離（一般の文）
+    kind: theorem
+    level: paper1
+    state: active
+    hyps: {a1: "Γ が滑らか・可縮", a2: "周期の箱"}
+    exceptions: {x1: "慣性だけの極限では読みが替わる"}
+    post: 8023565962
+  - id: T.ForceDual
+    name: CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき。系は 2 人、依る分解が 1 人）
+    kind: theorem
+    level: paper1
+    state: active
+    scope: {step: h2, time: finite}
+    hyps: {d1: "κ は厳密な界面の法線の足の値・予測の曲線の上で読む", d2: "曲線の空間への射影の測度が (ア) の行の積分と同じ", d3: "流束の求積が閉じ K* の重みは曲線に沿って一定", d4: "結びが作れる・C₀h≤H・管の半径・(N)"}
+    exceptions: {x1: "重み ½ の h⁴ の行", x2: "エネルギーの勾配でない力には H^{-1} の読みは当たらない"}
+    uses:
+      - {id: T.ForceSplit, meets: {a1: "H.E1", a2: "H.E1", x1: "慣性を含む今の方式"}}
+      - {id: T.187A, meets: {scope.viscosity: "粘性が同じ時の側", x1: "段の値で読む", x2: "相ごとの延長との差で読む", x3: "力の誤差だけを言う（圧力は言わない）"}}
+      - {id: T.187Ap, meets: {scope.viscosity: "粘性が違う時の側（(E2)）", x1: "H.E2", x2: "段の値で読む", x3: "H.Qres", x4: "有限の時間の文"}}
+      - {id: T.Rapprox, meets: *mRa}
+    checked: ["D:8023405252"]
+    post: 8023565962
