@@ -1,0 +1,7 @@
+46c9d8926034ab500c3c1bf1a8fb977e98b984ae5cbfcab91c6885486f010f60  pred.md
+6cd9909970a691abca63063a114ffeb97b5f0bbb6e704e84dda4c015eb7d583e  l.py
+Thu Dec 24 03:05:05 UTC 2026
+変更（本番の行を見る前）：T2 が 5.5e-3 で外れ。訳は最高の波(kh~25)を 8 点で積む評価。nq の既定を 8→16。見込み・線は替えない
+969c9f12cb8648f2e15423f04bd3f3addc08c532e502d6d1dd60926ba0fd417c  l.py
+46c9d8926034ab500c3c1bf1a8fb977e98b984ae5cbfcab91c6885486f010f60  pred.md
+Thu Dec 24 03:05:27 UTC 2026
