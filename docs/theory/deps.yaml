@@ -1013,3 +1013,180 @@ items:
     exceptions: {x1: "切れたセル・2 相は言わない", x2: "測りの値は 1 人（2 人目は見ていない）"}
     checked: ["D:8024659596"]
     post: 8024687230
+
+  # ---- (M3) の候補の紙（第 20 版：道 4′・再写像の分割。#685 8026929293）の主張。紙の候補で採用ではない。(M3) は未判定。流体つきの段は未計算 ----
+  - id: T.R4Cons
+    name: 道 4′ の段でエネルギー・全運動量・面積・q の等式が成る（λ・δ′・弁なし。紙の候補）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {c1: "力は運びの K* の行列の転置", c2: "割線の ∇̄L", c3: "相の重み w は定数", c4: "則は (ア) の両辺と (イ) で同じ・節点と格子の線で切った各片で 9 次まで厳密", c5: "面積・q には X＝X̄ まで解く", c6: "定数の場が段の空間に在る"}
+    exceptions: {x1: "箱を 1 周する界面は外"}
+    checked: ["D:8025828563"]
+    post: 8026161279
+  - id: T.R4Step
+    name: 道 4′ の段の解は予測の曲線のまわりの球（H¹・半径 h²）の中にただ 1 つ（紙の候補）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2}
+    hyps: {s1: "τ≍h²", s2: "時刻 n の誤差 𝓔_n≤Kh⁴・h≤h₀(K)", s3: "段の曲線以外は予測の曲線 c_P で固定", s4: "(ア) の則は 1 片 28 点"}
+    exceptions: {x1: "球の外の解は除いていない"}
+    checked: ["D:8025828563", "D:8026263156"]
+    post: 8026161279
+  - id: T.R4Order
+    name: 道 4′ の段の解は時刻 n の仮定だけで決まり帰納の順は循環しない（紙の候補）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2}
+    hyps: {o1: "T.R4Step の仮定"}
+    exceptions: {x1: "不等式の書き直しは含まない（4 次の定理ではない）"}
+    uses:
+      - {id: T.R4Step, meets: {s1: "この項の o1", s2: "induction", s3: "construction", s4: "この項の o1", x1: "この項も球の中の解だけを言う"}}
+    checked: ["D:8025828563"]
+    post: 8026161279
+  - id: T.R4OrderK
+    name: 再写像の回数 k を幾何だけから選ぶ形も帰納の順に入り循環しない
+    kind: theorem
+    level: paper1
+    state: active
+    scope: {step: h2}
+    hyps: {k1: "T.R4Step の仮定", k2: "窓の和が h に依らず有界（細かい格子で k=1）", k3: "k は線 (c) を幾何から直に計算して決め z を読まない"}
+    exceptions: {x1: "次数は含まない"}
+    uses:
+      - {id: T.R4Order, meets: {o1: "この項の k1", x1: "この項も次数を含まない"}}
+    post: 8026675038
+  - id: T.R4Remap
+    name: 固定幅の再写像 R の縮小（代数。‖Rv‖≤‖v‖・一様な場・相ごとの全運動量）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {a: "どの小片でも重なりの重みが質量に合う", b: "塊の上で m 次以下の多項式なら小片の点と重なりの点でも同じ多項式・重みの塊がそれを決める", c: "点ごとの和 Σθ_K≤1/8 と Σθ⁰_K≤1/8（入力 v は旧い空間の元）"}
+    exceptions: {x1: "(c) が実用の格子で成る事は言わない（十分条件）"}
+    checked: ["D:8026395343"]
+    post: 8026354949
+  - id: T.R4Gram
+    name: 中間の空間を毎回作り直す形で Gram の下の限りと射影 P_i の入力が k と切れ方に一様
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {g1: "表・塊・重みを 3 つとも同じ配置から作る", g2: "自由な節点・辺・面は台に満ちたセルを持つ物（K_full）", g3: "表を隣のセルの分まで延ばしておく", g4: "到達距離に 1 歩の動き D の余り", g5: "則 (Q)"}
+    exceptions: {x1: "線 (c) が成る事・次数は言わない", x2: "K_full で可縮な所がいつも取れるかはこの項に含まない（グラフの箱の補題は 1 人）"}
+    checked: ["D:8026796842"]
+    post: 8026756859
+  - id: T.R4BlockRead
+    name: (b) は小片の点と重なりの点の評価に使う旧いセルの全部が読む自由な辺の台の満ちたセルを塊に含めば成る（前の取り方では壊れる例が在る）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {b1: "表・塊・重みを同じ配置から作る・自由な物は K_full", b2: "塊は小片の点・重なりの点の評価に使う旧いセルの全部が読む自由な辺の台の満ちたセルを含む", b3: "結びの鎖の写し E¹ が m 次以下の多項式を再現する", b4: "表を隣のセルの分まで延ばしておく"}
+    exceptions: {x1: "Gram と P_i の入力は T.R4Gram", x2: "m=3 の値・広い塊での窓の和・滴 2 つ以上・薄い膜は見ていない"}
+    checked: ["D:8027294152"]
+    post: 8027205670
+  - id: T.R4K1
+    name: K1 分割つきでも質量はセル×相ごとの共有の面の流束で厳密に収支し流束は k に依らない
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {m1: "段が解ける・(τ/2)L が 1 より小", m2: "Θ の像が c_{n+1} にちょうど重なる", m3: "小刻みは Φ_i＝Ψ_{i/k}∘Ψ_{(i−1)/k}^{−1}・最後だけ Θ", m4: "段の表を旧い相が占める隣のセルの分まで延ばす", m5: "重なりの重みの和を質量に合わせる"}
+    exceptions: {x1: "箱を 1 周する界面は外", x2: "閉じた式の求積は T.R4MassQuad（1 人）", x3: "中点則 1 回の Θ で像が重なる事そのものは見ていない"}
+    checked: ["D:8027069546"]
+    post: 8026826877
+  - id: T.R4MassQuad
+    name: 中点則の写像では弧・小片・重なりの面積と質量の流束が閉じた式で出て収支は丸めで成る
+    kind: theorem
+    level: paper1
+    state: active
+    hyps: {q1: "段の速度の流れ関数の陰な中点則の写像", q2: "交点と角を越える時刻を丸めまで解く"}
+    exceptions: {x1: "重なりの面積・2 相・Θ・k≥2 は計算で照らしていない"}
+    post: 8027069546
+  - id: T.R4K2
+    name: K2 分割つきの運動量の収支が共有の面の流束の等式で余りなしに成る
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {p1: "段が解ける・Θ の像がちょうど重なる", p2: "どの回も (a)(b) と像の重なり", p3: "V_i＝X^tie の基底が定数を再現する（ベクトルの形 Σ_{a∈𝒜_j}Φ_a＝e_j）", p4: "塊と基底の台を含む有界な範囲で相のセルが面でつながる"}
+    exceptions: {x1: "箱を 1 周する界面は外", x2: "全運動量が厳密なのは P⁺ の前まで相ごと・後は 2 相の和"}
+    checked: ["D:8026888819", "D:8027069077"]
+    post: 8026826877
+  - id: T.R4K3
+    name: K3 分割つきで一様な流れでは射影と継ぎ目の流束が 0 で運びは U·M_e
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {u1: "z が相の中で一様な場 U", u2: "T.R4K2 の仮定", u3: "V_i が定数の場を含む", u4: "運びの流束の則は定数の場に M_e を返すように重みをそろえる"}
+    exceptions: {x1: "箱を 1 周する界面は外"}
+    checked: ["D:8026888819"]
+    post: 8026826877
+  - id: T.R4K4
+    name: K4 中間の場を面の近くで読んでよければ流束の読む幅は 1 回分で k に依らない
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {w1: "中間の場 w_i と P_i の結果を面の近くで読んでよい（この読みはユーザーの判断）", w2: "塊と基底の台が有界"}
+    exceptions: {x1: "読めるのが y_n・y_m・曲線・圧力 2 つだけなら固定幅で書けない（P₀ が在れば k=1 でも）", x2: "幅の値は測っていない"}
+    checked: ["D:8026888819"]
+    post: 8026826877
+  - id: T.R4K5
+    name: K5 分割つきの応力の 1 歩ごとの面の誤差は C_δ h^{q−2−δ} ℓ_f（𝓔 が q 次を仮定に置く）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2}
+    hyps: {t1: "𝓔≤Ch^q（q=4 は密度も粘性も同じか (E2)・(E2) なしは 3.5）", t2: "射影の流束は基底ごとに近くの面で渡して作り流出として引いて合計で読む", t3: "(ア) の則は節点と格子の線で切る", t4: "射影が捨てる量の大きさ（D6・D4）と X^tie の一様な Gram", t5: "ℓ_f は 1 歩の全部の配置の面の濡れた長さの和（終わりの長さでない）"}
+    exceptions: {x1: "時間の窓で平均して良くなる文は言えない", x2: "荷重の式は点に載せて運んで読んだ時の等式", x3: "h が十分小さい時の文（いまの走りの格子では言えない）"}
+    checked: ["D:8026886883", "D:8026888819", "D:8026950806"]
+    post: 8026826877
+  - id: T.R4Energy
+    name: M4 分割つきの 1 歩で E⁺≤E_n−τa(y_m,y_m)（余りの項も κ も無い）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {e1: "(a)(b)(c) が k 回の全部で成る", e2: "T.R4Cons の仮定の全部（段で X を合わせ切る事も）", e3: "像が c_{n+1} にちょうど重なる", e4: "V_i＝X^tie が段の空間と相ごとの定数を含み Gram が解ける", e5: "中間の配置の全部で重なりの重みの和を質量に合わせる"}
+    exceptions: {x1: "内訳 𝒟 の式は T.R4EnergyParts（1 人）", x2: "箱を 1 周する界面は外"}
+    uses:
+      - {id: T.R4Cons, meets: {c1: "この項の e2", c2: "この項の e2", c3: "この項の e2", c4: "この項の e2", c5: "この項の e2", c6: "この項の e4", x1: "この項の x2"}}
+      - {id: T.R4Remap, meets: {a: "この項の e1", b: "この項の e1", c: "この項の e1", x1: "この項も (c) を仮定に置く"}}
+    checked: ["D:8026584081", "D:8026675038"]
+    post: 8026544304
+  - id: T.R4EnergyParts
+    name: M4 の内訳 2𝒟 は P₀・R・P_i・P⁺ が捨てる分の和
+    kind: theorem
+    level: paper1
+    state: active
+    hyps: {d1: "T.R4Energy の仮定"}
+    uses:
+      - {id: T.R4Energy, meets: {e1: "この項の d1", e2: "この項の d1", e3: "この項の d1", e4: "この項の d1", e5: "この項の d1", x1: "この項がその内訳", x2: "この項の d1"}}
+    post: 8026675038
+  - id: T.R4Rate1
+    name: 道 4′ の分割なしの系。密度も粘性も同じなら 4 次・違えば (E2) で 4 次・無ければ 3.5 次・時間 2 次（紙の候補）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2, time: finite}
+    needs: [H.E1, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    hyps: {r1: "ν が正・縮む 1 本の閉曲線・T 固定", r2: "R の (a)(b)(c)（(c) は仮定）と z の余りの線（点で重なる和で比べる）", r3: "像がちょうど重なる Θ", r4: "違う時の 4 次は (E2)"}
+    exceptions: {x1: "(c) が当たる格子の上の文（τ=1.8h² の走りの格子 N=24〜128 は外）", x2: "定理 B の 4.5 次・広い刻み・長い時間・ν→0・頂点・薄い膜・重力・箱を 1 周する界面は言わない"}
+    uses:
+      - {id: T.R4Step, meets: {s1: "H.S", s2: "induction", s3: "construction", s4: "construction", x1: "この項も球の中の解で帰納する"}}
+      - {id: T.R4Order, meets: {o1: "induction", x1: "この項の不等式（5′ 節）で別に示す"}}
+      - {id: T.R4Remap, meets: {a: "この項の r2", b: "この項の r2", c: "この項の r2", x1: "この項の x1"}}
+    checked: ["D:8026371844", "D:8026781630"]
+    post: 8026666413
+  - id: T.R4Rate
+    name: 道 4′ の分割つき（k 回の再写像）でも系は同じ。同じなら 4 次・違えば (E2) で 4 次・無ければ 3.5 次・時間 2 次（紙の候補）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2, time: finite}
+    needs: [H.E1, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    hyps: {r1: "187 の帰納と 5′ 節の仮定（段の球・帰納の順）", r2: "(a)(b)(c) が k 回の全部で成る", r3: "表・塊・重みを同じ配置から作りその一様さが成る", r4: "X^tie が発散 0 でない物も含む相ごとの滑らかな場を結びの所でも h⁵ で近似する（成分ごとの多項式を再現する鎖の写し）", r5: "則の誤差 ε′≤Ch⁶（k 回の全部で）", r6: "先に決めた k≤k_max・h≤h₀(K)", r7: "k を歩ごとに替える回数は Ch^{−3/2} 以下", r8: "像がちょうど重なる Θ", r9: "K_full で可縮な所が取れる", r10: "違う時の 4 次は (E2)", r11: "S_m は m=2・3 のどちらでもよい（m=2 の札は D6 8027246157・2 人目 D4）"}
+    exceptions: {x1: "(c) が当たる格子の上の文（いまの走りの格子では言えない）", x2: "密度か粘性が違う時は定数が最大 √(1+k) 倍", x3: "定理 B の 4.5 次・広い刻み・長い時間・ν→0・頂点・薄い膜・重力は言わない", x4: "m=2 では S_m の行が余り無しの h⁴"}
+    uses:
+      - {id: T.R4Step, meets: {s1: "H.S", s2: "induction", s3: "construction", s4: "construction", x1: "この項も球の中の解で帰納する"}}
+      - {id: T.R4Order, meets: {o1: "induction", x1: "この項の不等式で別に示す"}}
+      - {id: T.R4Remap, meets: {a: "この項の r2", b: "この項の r2", c: "この項の r2", x1: "この項の x1"}}
+      - {id: T.R4Gram, meets: {g1: "この項の r3", g2: "この項の r9", g3: "この項の r3", g4: "この項の r3", g5: "H.Qquad", x1: "この項の r2 と x1", x2: "この項の r9"}}
+    checked: ["D:8027049969", "D:8027270346"]
+    post: 8026840544
