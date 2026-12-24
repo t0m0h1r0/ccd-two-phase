@@ -37,6 +37,7 @@ import CrestFormal.CnDuhamel
 import CrestFormal.Rotation
 import CrestFormal.ThreeSpaces
 import CrestFormal.CommonTarget
+import CrestFormal.L1.Contraction
 import CrestFormal.L2.Gronwall
 import CrestFormal.L2.SwitchJ
 import CrestFormal.L2.SumByParts
