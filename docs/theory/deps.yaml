@@ -56,21 +56,21 @@ items:
     state: active
     needs: [D.P1, D.P2, D.P3, D.P4, C.RegA]
     at:
-      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "66ac9f184e164d13"}
+      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "78ffe0ffb492fff3"}
   - id: H.V
     name: (V) 密度も粘性も同じ、または (E2)
     kind: hypothesis
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| **(V)** |", sha: "2791483e3ac9142a"}
+      - {note: "187", start: "| **(V)** |", sha: "779a413ee112cc5c"}
   - id: H.E1p
     name: (E1′) 4 方向の接点で接触は 3 次まで
     kind: hypothesis
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| (E1′) | `[0, T]` のどの時刻でも", sha: "0881a3bcd92e7cdb"}
+      - {note: "187", start: "| (E1′) | `[0, T]` のどの時刻でも", sha: "9ec51ff99dc4be99"}
   - id: H.E2
     name: (E2) 厳密な界面が格子の角を通る回数の条件
     kind: hypothesis
@@ -84,7 +84,7 @@ items:
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| (N) | **厳密な界面の周の条件**", sha: "b2f3d8944c6afc0d"}
+      - {note: "187", start: "| (N) | **厳密な界面の周の条件**", sha: "b65df68be8bc6ad5"}
   - id: H.S
     name: (S) τ≍h²・始めの節点は等間隔・始めの誤差 h⁴
     kind: hypothesis
@@ -99,15 +99,15 @@ items:
     state: active
     impl: "点の数：#685 7997721131 の表（訂正 7999890443。粘性は 8020312193、Θ の標本は 8020187993）"
     at:
-      - {note: "187", start: "| (Q) 求積 | 1 歩の求積の残り", sha: "b864ca2e78e3da53"}
+      - {note: "187", start: "| (Q) 求積 | 1 歩の求積の残り", sha: "edd74e642ba456c8"}
   - id: H.Qres
-    name: (Q) 反復と丸めの残差 R≤Ch⁴
+    name: (Q) 反復と丸めの残差 R≤Ch⁴（R は曲線の式の残差の接線の分の和を含む）
     kind: hypothesis
     level: assumed
     state: active
     impl: "#685 8021010075 の 2 節の表。今の固定の線は h→0 で満たさない（187 §8）"
     at:
-      - {note: "187", start: "| (Q) 残差 | 反復の打ち切り", sha: "ba79acb2596d52fb"}
+      - {note: "187", start: "| (Q) 残差 | 反復の打ち切り", sha: "db5c82e4abfb3ce8"}
   - id: H.betaK
     name: (β_K) 5 つの配置で K* の積率も写す下限の仮定（使わなくなった）
     kind: hypothesis
@@ -426,7 +426,7 @@ items:
     impl: "各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節）"
     scope: {step: h2, time: finite}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, C.RegB]
-    hyps: {p1: "(E1)", p2: "(V)", p3: "(E1′)", p4: "(N)", p5: "(S)", p6: "(Q) 求積", p7: "R≤c₀h^{5/2+δ}", p8: "接線の残差の和≤c₀h^{1/2+δ}", p9: "Σh⁻¹‖j_n‖∞≤C"}
+    hyps: {p1: "(E1)", p2: "(V)", p3: "(E1′)", p4: "(N)", p5: "(S)", p6: "(Q) 求積", p7: "R≤c₀h^{5/2+δ}（R は曲線の式の残差の接線の分の和を含む。前の版の別の仮定 p8 は消した）", p9: "Σh⁻¹‖j_n‖∞≤C"}
     exceptions: {x1: "密度か粘性が違い (E2) が無ければ C(h^{3.5}+τ²+R) まで", x2: "密度か粘性が違い R が Ch⁴ より大きければ C(h^{3.5}+τ²+R) まで"}
     uses:
       - {id: C.Rspace, meets: *mRs}
@@ -441,10 +441,10 @@ items:
       - {id: T.Rapprox, meets: *mRa}
       - {id: C.Nnum}
       - {id: C.lemmaA, meets: *mLA}
-    checked: ["C:8013348976", "C:8015712940", "C:8015754128", "C:8024640768", "C:8025058591"]
+    checked: ["C:8013348976", "C:8015712940", "C:8015754128", "C:8024640768", "C:8025058591", "D4:8028680609", "D2:8028804840", "D6:8028829844"]
     at:
-      - {note: "187", start: "**定理 P**：2 節の仮定", sha: "579b0900b81b6afc"}
-      - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "c09477ef015afda9"}
+      - {note: "187", start: "**定理 P**：2 節の仮定", sha: "b779e02f221a48ed"}
+      - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "10ff7f7dc78cf7fb"}
   - id: P.E
     name: 命題 E（射影の数値散逸は τ³ で消える）
     kind: theorem
@@ -452,10 +452,10 @@ items:
     state: active
     scope: {step: h2, time: finite}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad]
-    hyps: {e1: "(E1)", e2: "(V)", e3: "(E1′)", e4: "(N)", e5: "(S)", e6: "(Q) 求積", e7: "R≤c₀h^{5/2+δ}", e8: "接線の残差の和の条件", e9: "Θ の隙間の和の条件"}
+    hyps: {e1: "(E1)", e2: "(V)", e3: "(E1′)", e4: "(N)", e5: "(S)", e6: "(Q) 求積", e7: "R≤c₀h^{5/2+δ}（R は接線の残差の和を含む）", e9: "Θ の隙間の和の条件"}
     exceptions: {x1: "ΣD_num は τ³（τ≍h² で h⁶。勾配の分が 0 でない流れ）", x2: "密度か粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
     uses:
-      - {id: T.P, meets: &mP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", p8: "187 §2.1 の表（P と同じ仮定）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「密度か粘性が違う時」（同じ例外が残る）"}}
+      - {id: T.P, meets: &mP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「密度か粘性が違う時」（同じ例外が残る）"}}
     checked: ["C:8013229419", "E:8013275643", "C:8025058591"]
     at:
       - {note: "186", start: "### 16.4 命題 E", sha: "41a823e9ecf41f3e"}
@@ -467,7 +467,7 @@ items:
     state: active
     scope: {step: h2, time: finite}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, X.Reexam]
-    hyps: {w1: "(E1)", w2: "(V)", w3: "(E1′)", w4: "(N)", w5: "(S)", w6: "(Q) 求積", w7: "R≤c₀h^{5/2+δ}", w8: "接線の残差の和の条件", w9: "Θ の隙間の和の条件", w10: "試験関数は C³・発散 0・終わりの時刻の近くで 0"}
+    hyps: {w1: "(E1)", w2: "(V)", w3: "(E1′)", w4: "(N)", w5: "(S)", w6: "(Q) 求積", w7: "R≤c₀h^{5/2+δ}（R は接線の残差の和を含む）", w9: "Θ の隙間の和の条件", w10: "試験関数は C³・発散 0・終わりの時刻の近くで 0"}
     exceptions: {x1: "密度か粘性が違い (E2) が無ければ h^{3.5}", x2: "密度か粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
     uses:
       - {id: T.P, meets: *mP}
@@ -526,7 +526,7 @@ items:
     scope: {step: h2, time: finite}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     uses:
-      - {id: P.W, meets: &mW {w1: "H.E1", w2: "H.V", w3: "H.E1p", w4: "H.N", w5: "H.S", w6: "H.Qquad", w7: "H.Qres", w8: "H.Qres", w9: "H.Qres", w10: "186 §16.3 の文", x1: "H.V", x2: "H.Qres"}}
+      - {id: P.W, meets: &mW {w1: "H.E1", w2: "H.V", w3: "H.E1p", w4: "H.N", w5: "H.S", w6: "H.Qquad", w7: "H.Qres", w9: "H.Qres", w10: "186 §16.3 の文", x1: "H.V", x2: "H.Qres"}}
       - {id: C.Sparts, meets: *mS}
     at:
       - {note: "186", start: "| T1 物理的整合性 |", sha: "64ec34c8ed19d751"}
@@ -570,7 +570,7 @@ items:
       - {id: T.T3, meets: *mT3}
       - {id: T.D, meets: *mD}
       - {id: T.Theta, meets: *mTh4}
-      - {id: P.E, meets: {e1: "H.E1", e2: "H.V", e3: "H.E1p", e4: "H.N", e5: "H.S", e6: "H.Qquad", e7: "H.Qres", e8: "H.Qres", e9: "H.Qres", x1: "186 §16.4 の「粘性が違う時」の行", x2: "H.Qres"}}
+      - {id: P.E, meets: {e1: "H.E1", e2: "H.V", e3: "H.E1p", e4: "H.N", e5: "H.S", e6: "H.Qquad", e7: "H.Qres", e9: "H.Qres", x1: "186 §16.4 の「粘性が違う時」の行", x2: "H.Qres"}}
     at:
       - {note: "186", start: "| T5 エネルギー | 不等式と", sha: "6d1055ef07f9e3cd"}
   - id: T.T6
