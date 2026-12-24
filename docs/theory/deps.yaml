@@ -97,6 +97,7 @@ items:
     kind: hypothesis
     level: assumed
     state: active
+    impl: "点の数：#685 7997721131 の表（訂正 7999890443。粘性は 8020312193、Θ の標本は 8020187993）"
     at:
       - {note: "187", start: "| (Q) 求積 | 1 歩の求積の残り", sha: "6ff7dbd34fa2f8f1"}
   - id: H.Qres
@@ -104,6 +105,7 @@ items:
     kind: hypothesis
     level: assumed
     state: active
+    impl: "#685 8021010075 の 2 節の表。今の固定の線は h→0 で満たさない（187 §8）"
     at:
       - {note: "187", start: "| (Q) 残差 | 反復の打ち切り", sha: "ee3a0333c76adf74"}
   - id: H.betaK
@@ -120,6 +122,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    impl: "拘束の行の残り → κ の換算：#685 8021042700 の 1 節（9 配置の数）"
     needs: [D.P5]
     hyps: {h1: "数 q=ε√(1+2√(w_Lw_H)) が 1 より小", h2: "ε が両方の基底の組で成る", h3: "拘束の読みがノルム 1 以下", h4: "2 相が同じデータの空間で w は一定"}
     exceptions: {x1: "曲線では h→0 の極限の文（有限の格子の保証でない）"}
@@ -177,6 +180,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    impl: "粘性の行列の則と点数：#685 8020312193 の 1・2 節（厳密な a との一般固有値の測りは無い）"
     hyps: {k1: "Γ_h が一様に滑らかで滴が離れている", k2: "接線の行 M_T を落とさない", k3: "a が厳密な積分（求積なら一様に同等）"}
     checked: ["E:7993037072"]
     post: 7992930413
@@ -187,6 +191,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    impl: "標本 1024 点・止め 1e-12・3 回・帯 0.08：#685 8021010075 の 2 節の Θ の 2 行、隙間の測りは 8020187993"
     hyps: {h1: "Γ₁ は単純な閉じた C² 曲線で曲率がリプシッツ", h2: "帯の幅 W が到達距離より小さい", h3: "ずれ e がリプシッツで W/5 以下", h4: "囲む面積が等しい（成分ごと）"}
     exceptions: {x1: "今の作りの繰り返しの収束は覆わない", x2: "動きの大きさは ‖e‖ の定数倍でなく原始関数÷W"}
     checked: ["E:7976764242"]
@@ -264,6 +269,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    impl: "残差の線は τh⁴（ノルムは 187 §5.1）：#685 8021010075 の 2・5・7 節。今の固定の線は h→0 で満たさない"
     scope: {viscosity: equal, step: h2, time: finite}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     uses:
@@ -286,6 +292,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    impl: "残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数"
     scope: {viscosity: differ, step: h2, time: finite}
     needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     uses:
@@ -309,6 +316,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    impl: "残差の線は τh^{4.5}：#685 8021010075 の 2・5 節（Θ は 8020187993 の②の表）。今の固定の線は h→0 で満たさない"
     scope: {viscosity: equal, step: h2, time: finite}
     needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     hyps: {b1: "(E2)", b2: "R≤Ch^{4.5}", b3: "𝓔₀≤Ch^{4.5}", b4: "u∈X⁶ と D⁵u が各時刻で有界", b5: "u・D_t u が相ごとに C³", b6: "(E1)(E1′)(N)(S)", b7: "(Q) 求積"}
@@ -329,6 +337,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    impl: "各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節）"
     scope: {step: h2, time: finite}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad]
     hyps: {p1: "(E1)", p2: "(V)", p3: "(E1′)", p4: "(N)", p5: "(S)", p6: "(Q) 求積", p7: "R≤c₀h^{2+δ}", p8: "接線の残差の和≤c₀h^{1/2+δ}", p9: "Σh⁻¹‖g_n‖∞≤C"}
