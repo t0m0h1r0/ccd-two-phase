@@ -5,6 +5,7 @@
     python tools/theory/check_deps.py --graph         # docs/theory/deps.md を作り直す
     python tools/theory/check_deps.py --stamp ID ...  # 名指した項の指紋を、今のノートの塊で書き直す（読み直した後だけ）
     python tools/theory/check_deps.py --impact ID     # ID に（間接も）依る項
+    python tools/theory/check_deps.py --lists         # 根に届かない定理と、1 人・未証明の物に依る定理（落とさない一覧）
 
 台帳は索引で、正本はノート。食い違えばノートが正しい。この道具は**台帳の中の辻褄**と
 「指した塊が替わっていない事」だけを見る。**台帳に書かれていない仮定・例外・撤回は見つけない。**
@@ -39,6 +40,7 @@ AXES = {
     "interface": ("moving", "static"),    # 動く界面／止まった界面
     "residual": ("zero", "present"),      # 反復・丸めの残差が 0 の時だけ／在っても成る
 }
+GENERAL = "一般の文"                              # 名にこの句が在る定理は、方式や問題に依らない文
 FREE_TARGETS = ("induction", "construction")   # 帰納から／作りから
 ID_RE = re.compile(r"^(?:T|H|C|D|P|X)\d*[A-Za-z]*\.[A-Za-z0-9_.']+$")
 
@@ -236,6 +238,72 @@ def impact(registry):
     return out
 
 
+def root_reach(registry):
+    """定理ごとに、（間接も）どの根に届くか：[(ID, 届く根の組の名)]。
+
+    根の組は roots の physics（物理の定義）・ccd（方式の基本の式）と、ほかの定義の項（kind: definition。
+    弱形式・方式の定義）。届くとは、台帳の uses・needs・meets をたどって着く事だけで、証明が実際に使う事ではない。"""
+    items = {r["id"]: r for r in registry.get("items") or []}
+    named = {key: set((registry.get("roots") or {}).get(key) or []) for key in ("physics", "ccd")}
+    named["definition"] = {i for i, r in items.items() if r.get("kind") == "definition"} - named["physics"] - named["ccd"]
+    out = []
+    for ident, row in items.items():
+        if row.get("kind") == "theorem" and row.get("state") != "withdrawn":
+            below = closure(items, ident, _refs)
+            out.append((ident, [key for key, group in named.items() if group & below]))
+    return out
+
+
+def weak_support(registry):
+    """水準が 1 人（paper1）・未証明（open）の項に依る定理：[(ID, 水準, 直に依る物, 間接に依る物, E8 が見ない道だけの物)]。
+
+    E8 は uses だけをたどる。仮定（needs）や行き先（meets）を通る物は E8 では落ちないので、別に示す。"""
+    items = {r["id"]: r for r in registry.get("items") or []}
+    weak = {i for i, r in items.items() if r.get("level") in ("paper1", "open")}
+    out = []
+    for ident, row in items.items():
+        if row.get("kind") != "theorem" or row.get("state") == "withdrawn":
+            continue
+        reach = closure(items, ident, _refs) & weak
+        if reach:
+            direct = reach & set(_refs(row))
+            by_uses = closure(items, ident, lambda r: [u.get("id") for u in _uses(r)])
+            out.append((ident, row.get("level"), sorted(direct), sorted(reach - direct), sorted(reach - by_uses)))
+    return out
+
+
+def lists(registry):
+    """落とさない一覧 2 つの行。"""
+    label = {"physics": "物理", "ccd": "CCD の基本の式", "definition": "ほかの定義"}
+    items = {r["id"]: r for r in registry.get("items") or []}
+    if find_cycle(items):
+        return ["循環が在るので、たどれない。先に検査の誤り E2 を直す"]
+    final = set((registry.get("roots") or {}).get("final") or [])
+    reach = root_reach(registry)
+    mark = lambda ident: ident + ("〔最終〕" if ident in final else "")
+    out = ["## 1. 根に届くか（定理 %d）" % len(reach), ""]
+    general = lambda ident: GENERAL in items[ident].get("name", "")
+    short = lambda text: text if len(text) <= 60 else text[:60] + "…"
+    for title, wanted in (("どの根にも届かない、方式・問題についての文（見る所）", lambda i, got: not got and not general(i)),
+                          ("物理の定義に届かない（ほかの根には届く）", lambda i, got: got and "physics" not in got),
+                          ("方式の側（CCD の基本の式・ほかの定義）に届かない（物理には届く）", lambda i, got: got == ["physics"])):
+        rows = [(i, got) for i, got in reach if wanted(i, got)]
+        out.append("### %s：%d" % (title, len(rows)))
+        out += ["- %s %s%s" % (mark(i), short(items[i].get("name", "")),
+                               "（届く根：%s）" % "・".join(label[k] for k in got) if got else "") for i, got in rows]
+        out.append("")
+    rows = [i for i, got in reach if not got and general(i)]
+    out += ["### どの根にも届かない、名に「%s」と在る物（届かないのが普通）：%d" % (GENERAL, len(rows)), "、".join(rows) or "—", ""]
+    weak = weak_support(registry)
+    out += ["## 2. 1 人・未証明の項に依る定理：%d" % len(weak), "",
+            "| 定理 | 水準 | 直に | 間接に | うち E8 が見ない道（仮定・行き先）だけの物 |", "| --- | --- | --- | --- | --- |"]
+    show = lambda ids: "、".join("%s(%s)" % (i, items[i].get("level")) for i in ids) or "—"
+    out += ["| %s | %s | %s | %s | %s |" % (mark(i), level, show(a), show(b), "、".join(c) or "—") for i, level, a, b, c in weak]
+    out += ["", "一覧だけで、誤りではない。純粋な代数・解析の補題は、根に届かないのが正しい事が在る。"
+            "台帳に書かれていない依り方は、ここにも出ない。"]
+    return out
+
+
 def _node(ident):
     return "n_" + re.sub(r"[^A-Za-z0-9]", "_", ident)
 
@@ -331,6 +399,7 @@ def main(argv=None):
     group.add_argument("--graph", action="store_true")
     group.add_argument("--stamp", nargs="+", metavar="ID")
     group.add_argument("--impact", metavar="ID")
+    group.add_argument("--lists", action="store_true")
     args = ap.parse_args(argv)
     if args.stamp:
         stamp(args.root, args.stamp)
@@ -342,6 +411,9 @@ def main(argv=None):
     if args.impact:
         items = {r["id"]: r for r in registry["items"]}
         print("\n".join(dependents(items, args.impact)))
+        return 0
+    if args.lists:
+        print("\n".join(lists(registry)))
         return 0
     errors = check(registry, args.root)
     target = Path(args.root) / GRAPH

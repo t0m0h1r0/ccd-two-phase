@@ -276,3 +276,61 @@ def test_real_registry_is_consistent():
     registry = cd.load(ROOT)
     assert cd.check(registry, ROOT, hashes=False) == []
     assert copy.deepcopy(registry)["items"]
+
+
+# ---- 落とさない一覧 2 つ（--lists） ----
+
+def rooted():
+    """根 3 種と、届く定理・届かない定理を 1 つずつ。"""
+    reg = {"notes": {}, "roots": {"physics": ["D.Phys"], "ccd": ["D.Ccd"], "final": ["T.All"]}, "items": [
+        item("D.Phys", "definition", "def"), item("D.Ccd", "definition", "def"), item("D.Weak", "definition", "def"),
+        item("H.E", "hypothesis", "assumed", needs=["D.Phys"]),
+        item("T.Ccd", needs=["D.Ccd"]),
+        item("T.All", hyps={"a": "滑らか"}, needs=["H.E", "D.Weak"], uses=[{"id": "T.Ccd"}]),
+        item("T.Alone"),
+        item("T.General"),
+    ]}
+    get(reg, "T.General")["name"] = "行列の不等式（一般の文）"
+    return reg
+
+
+def test_root_reach_follows_uses_needs_and_meets():
+    reg = rooted()
+    assert dict(cd.root_reach(reg)) == {"T.Ccd": ["ccd"], "T.All": ["physics", "ccd", "definition"], "T.Alone": [], "T.General": []}
+    use_all = {"id": "T.All", "meets": {"a": "H.E"}}
+    reg["items"].append(item("T.Top", uses=[use_all]))
+    assert dict(cd.root_reach(reg))["T.Top"] == ["physics", "ccd", "definition"]
+    get(reg, "T.All")["needs"] = []          # 仮定への辺を消すと、物理に届かなくなる
+    assert dict(cd.root_reach(reg))["T.All"] == ["ccd"]
+
+
+def test_lists_separate_general_statements_and_never_fail():
+    text = "\n".join(cd.lists(rooted()))
+    look, general = text.split("（届かないのが普通）")
+    assert "T.Alone" in look and "T.General" not in look and "T.General" in general
+
+
+def test_weak_support_shows_direct_indirect_and_what_e8_misses():
+    reg = rooted()
+    assert cd.weak_support(reg) == []
+    get(reg, "T.Ccd")["level"] = "paper1"
+    reg["items"].append(item("T.Top", uses=[{"id": "T.All", "meets": {"a": "construction"}}]))
+    assert cd.weak_support(reg) == [("T.All", "paper2", ["T.Ccd"], [], []), ("T.Top", "paper2", [], ["T.Ccd"], [])]
+    assert "E8" in codes(reg)
+    # 仮定（needs）だけを通る 1 人の物は、E8 では落ちない。一覧には出る
+    reg = rooted()
+    reg["items"].append(item("T.One", level="paper1"))
+    get(reg, "H.E")["needs"].append("T.One")
+    assert "E8" not in codes(reg)
+    assert cd.weak_support(reg) == [("T.All", "paper2", [], ["T.One"], ["T.One"])]
+
+
+def test_lists_on_a_cycle_says_so_instead_of_guessing():
+    reg = rooted()
+    get(reg, "D.Phys")["needs"] = ["T.All"]
+    assert cd.lists(reg) == ["循環が在るので、たどれない。先に検査の誤り E2 を直す"]
+
+
+def test_lists_run_on_the_real_registry_and_exit_zero(capsys):
+    assert cd.main(["--lists"]) == 0
+    assert "## 2. 1 人・未証明の項に依る定理" in capsys.readouterr().out
