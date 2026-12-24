@@ -56,7 +56,7 @@ items:
     state: active
     needs: [D.P1, D.P2, D.P3, D.P4, C.RegA]
     at:
-      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "54c37efa093cda6b"}
+      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "587865ec2401cc17"}
   - id: H.V
     name: (V) 密度も粘性も同じ、または (E2)
     kind: hypothesis
@@ -314,7 +314,7 @@ items:
 
   # ---- 収束の定理 ----
   - id: T.187A
-    name: 定理 A（密度も粘性も同じ。4 次）【見直し中：直した升目の 2 人目待ち】
+    name: 定理 A（密度も粘性も同じ。4 次）【見直し中：6 節の帰納の 2 人目待ち】
     kind: theorem
     level: paper2
     state: active
@@ -340,7 +340,7 @@ items:
       - {note: "187", start: "> **定理 A（密度も粘性も同じ）**", sha: "44d2675cad57d685"}
       - {note: "187", start: "> **`𝓔_N² + cΣτ‖∇e_m‖² ≤ C[𝓔₀²", sha: "5b2f595f99973a96"}
   - id: T.187Ap
-    name: 定理 A′（密度か粘性が違う。(E2) で 4 次）【見直し中：直した升目の 2 人目待ち】
+    name: 定理 A′（密度か粘性が違う。(E2) で 4 次）【見直し中：6 節の帰納の 2 人目待ち】
     kind: theorem
     level: paper2
     state: active
@@ -364,7 +364,7 @@ items:
     const: "a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2）"
     checked: ["C:8017856092", "C:8018047515"]
     at:
-      - {note: "187", start: "**結論（定理 A′。密度比", sha: "1d897b9a577f2f76"}
+      - {note: "187", start: "**結論（定理 A′。密度比", sha: "8232c9d25bd32f80"}
       - {note: "187", start: "**4. 足し合わせ**：任意の", sha: "549b244cb6239e11"}
   - id: T.187B
     name: 定理 B（密度も粘性も同じ。主の誤差を抜いた残りが 4.5 次）【見直し中：証明はまだ直していない】
@@ -418,7 +418,7 @@ items:
       - {note: "187", start: "**定理 P**：2 節の仮定", sha: "ff8991d64708aabd"}
       - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "7d7cc44a41c0ec38"}
   - id: P.E
-    name: 命題 E（射影の数値散逸は τ³ で消える）【見直し中：直した升目の 2 人目待ち】
+    name: 命題 E（射影の数値散逸は τ³ で消える）
     kind: theorem
     level: paper2
     state: active
