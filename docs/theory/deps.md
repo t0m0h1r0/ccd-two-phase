@@ -117,6 +117,8 @@ flowchart LR
 ```mermaid
 flowchart LR
  n_C_A4b["C.A4b<br/>(A4b) 界面から離れた所の移流と粘性の残り"]
+ n_C_GridRows["C.GridRows<br/>187 の 5 節の「升目から足したほかの行」（5 行）"]
+ n_C_Kc["C.Kc<br/>187 の 5 節の補題 (K-c)（すべりの項の離散の部分積分）"]
  n_C_Nnum["C.Nnum<br/>(N) の帯で q<1 になる数"]
  n_C_R45["C.R45<br/>45° の線の跡の行の下限（保証つきの計算）"]
  n_C_RegA["C.RegA<br/>(E1) の階が 5.5 強で足りるという数え（定理 A の分。(Q) は除く）"]
@@ -150,7 +152,6 @@ flowchart LR
  n_T_Rapprox["T.Rapprox<br/>定理 R（拘束つきの近似。2 相の右逆）"]
  n_T_T3["T.T3<br/>T3 段の解の存在・一意と写像"]
  n_T_Theta["T.Theta<br/>Θ の存在（面積を保って像の曲線を重ねる写像）"]
- n_X_GridRows["X.GridRows<br/>行の足し待ち（187 の 5 節の「まだ入れていない行」4 つ。うち 1 つは入れ替えの補題が未証明）"]:::open
  n_D_P5 --> n_C_A4b
  n_T_Rapprox --> n_C_Rspace
  n_C_Nnum --> n_C_Rspace
@@ -176,7 +177,6 @@ flowchart LR
  n_H_N --> n_P_E
  n_H_S --> n_P_E
  n_H_Qquad --> n_P_E
- n_X_GridRows --> n_P_E
  n_T_P --> n_P_W
  n_H_E1 --> n_P_W
  n_H_V --> n_P_W
@@ -184,11 +184,12 @@ flowchart LR
  n_H_N --> n_P_W
  n_H_S --> n_P_W
  n_H_Qquad --> n_P_W
- n_X_GridRows --> n_P_W
  n_C_Rspace --> n_T_187A
  n_C_A4b --> n_T_187A
  n_C_Sparts --> n_T_187A
  n_C_SlipRow --> n_T_187A
+ n_C_Kc --> n_T_187A
+ n_C_GridRows --> n_T_187A
  n_T_K --> n_T_187A
  n_T_Theta --> n_T_187A
  n_T_T3 --> n_T_187A
@@ -199,12 +200,13 @@ flowchart LR
  n_H_S --> n_T_187A
  n_H_Qquad --> n_T_187A
  n_H_Qres --> n_T_187A
- n_X_GridRows --> n_T_187A
  n_C_R45 --> n_T_187A
  n_C_Rspace --> n_T_187Ap
  n_C_A4b --> n_T_187Ap
  n_C_Sparts --> n_T_187Ap
  n_C_SlipRow --> n_T_187Ap
+ n_C_Kc --> n_T_187Ap
+ n_C_GridRows --> n_T_187Ap
  n_T_K --> n_T_187Ap
  n_T_Theta --> n_T_187Ap
  n_T_T3 --> n_T_187Ap
@@ -219,12 +221,13 @@ flowchart LR
  n_H_Qquad --> n_T_187Ap
  n_H_Qres --> n_T_187Ap
  n_C_RegB --> n_T_187Ap
- n_X_GridRows --> n_T_187Ap
  n_C_R45 --> n_T_187Ap
  n_C_Rspace --> n_T_187B
  n_C_A4b --> n_T_187B
  n_C_Sparts --> n_T_187B
  n_C_SlipRow --> n_T_187B
+ n_C_Kc --> n_T_187B
+ n_C_GridRows --> n_T_187B
  n_T_K --> n_T_187B
  n_T_Theta --> n_T_187B
  n_T_T3 --> n_T_187B
@@ -237,12 +240,13 @@ flowchart LR
  n_H_Qquad --> n_T_187B
  n_H_Qres --> n_T_187B
  n_C_RegB --> n_T_187B
- n_X_GridRows --> n_T_187B
  n_C_R45 --> n_T_187B
  n_C_Rspace --> n_T_P
  n_C_A4b --> n_T_P
  n_C_Sparts --> n_T_P
  n_C_SlipRow --> n_T_P
+ n_C_Kc --> n_T_P
+ n_C_GridRows --> n_T_P
  n_T_K --> n_T_P
  n_T_Theta --> n_T_P
  n_T_T3 --> n_T_P
@@ -256,7 +260,6 @@ flowchart LR
  n_H_S --> n_T_P
  n_H_Qquad --> n_T_P
  n_C_RegB --> n_T_P
- n_X_GridRows --> n_T_P
  n_C_R45 --> n_T_P
  n_D_P5 --> n_T_Rapprox
  classDef open fill:#f8d0d0,color:#000
@@ -272,7 +275,6 @@ flowchart LR
  n_C_RegB["C.RegB<br/>同じ数え（定理 A′ の粘性が違う所の行と、定理 B の全部の行は 1 人）"]:::one
  n_P_E["P.E<br/>命題 E（射影の数値散逸は消える）"]
  n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
- n_T_187A["T.187A<br/>定理 A（粘性が同じ。4 次）"]
  n_T_187Ap["T.187Ap<br/>定理 A′（粘性が違う。(E2) で 4 次）"]
  n_T_187B["T.187B<br/>定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次）"]
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき）"]
@@ -280,24 +282,17 @@ flowchart LR
  n_T_T5["T.T5<br/>T5 エネルギー"]
  n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
  n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
- n_X_GridRows["X.GridRows<br/>行の足し待ち（187 の 5 節の「まだ入れていない行」4 つ。うち 1 つは入れ替えの補題が未証明）"]:::open
+ n_X_LongRows["X.LongRows<br/>行の足し待ち（長い時間の定理。186 の 16.4 の表に 4 行と交差項）"]:::open
  n_T_P --> n_P_E
- n_X_GridRows --> n_P_E
  n_T_P --> n_P_W
- n_X_GridRows --> n_P_W
- n_X_GridRows --> n_T_187A
  n_C_RegB --> n_T_187Ap
- n_X_GridRows --> n_T_187Ap
  n_C_RegB --> n_T_187B
- n_X_GridRows --> n_T_187B
  n_C_RegB --> n_T_P
- n_X_GridRows --> n_T_P
  n_P_W --> n_T_T1
  n_P_E --> n_T_T5
- n_T_187A --> n_T_T7
+ n_X_LongRows --> n_T_T6
  n_T_187Ap --> n_T_T7
  n_P_W --> n_T_T7
- n_X_GridRows --> n_T_T7
  classDef open fill:#f8d0d0,color:#000
  classDef one fill:#fff3c4,color:#000
  classDef hyp fill:#e0e0e0,color:#000
@@ -310,13 +305,15 @@ flowchart LR
 | --- | --- | --- |
 | C.RegB 同じ数え（定理 A′ の粘性が違う所の行と、定理 B の全部の行は 1 人） | paper1 | P.E、P.W、T.187Ap、T.187B、T.P、T.T1、T.T5、T.T7 |
 | T.T6 T6 安定・頑健（長い時間の一部は 1 人） | paper1 | — |
-| X.GridRows 行の足し待ち（187 の 5 節の「まだ入れていない行」4 つ。うち 1 つは入れ替えの補題が未証明） | open | P.E、P.W、T.187A、T.187Ap、T.187B、T.P、T.T1、T.T5、T.T7 |
+| X.LongRows 行の足し待ち（長い時間の定理。186 の 16.4 の表に 4 行と交差項） | open | T.T6 |
 
 ## 定理ごとの仮定
 
 | ID | 名 | 水準 | 要る仮定（間接も） | 定数の依存 | 実装との対応 |
 | --- | --- | --- | --- | --- | --- |
 | C.A4b | (A4b) 界面から離れた所の移流と粘性の残り | paper2 | — | 未登録 | 未登録 |
+| C.GridRows | 187 の 5 節の「升目から足したほかの行」（5 行） | paper2 | — | 未登録 | 未登録 |
+| C.Kc | 187 の 5 節の補題 (K-c)（すべりの項の離散の部分積分） | paper2 | — | 未登録 | 未登録 |
 | C.Nnum | (N) の帯で q<1 になる数 | num | — | 未登録 | 未登録 |
 | C.R45 | 45° の線の跡の行の下限（保証つきの計算） | num | — | 未登録 | 未登録 |
 | C.RegA | (E1) の階が 5.5 強で足りるという数え（定理 A の分。(Q) は除く） | paper2 | — | 未登録 | 未登録 |
@@ -345,4 +342,4 @@ flowchart LR
 | T.T6 | T6 安定・頑健（長い時間の一部は 1 人） | paper1 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.T7 | T7 収束（元の方程式へ） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.Theta | Θ の存在（面積を保って像の曲線を重ねる写像） | paper2 | — | 未登録 | 標本 1024 点・止め 1e-12・3 回・帯 0.08：#685 8021010075 の 2 節の Θ の 2 行、隙間の測りは 8020187993 |
-| X.GridRows | 行の足し待ち（187 の 5 節の「まだ入れていない行」4 つ。うち 1 つは入れ替えの補題が未証明） | open | — | 未登録 | 未登録 |
+| X.LongRows | 行の足し待ち（長い時間の定理。186 の 16.4 の表に 4 行と交差項） | open | — | 未登録 | 未登録 |
