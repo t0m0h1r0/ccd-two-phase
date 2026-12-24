@@ -164,6 +164,9 @@ flowchart LR
  n_T_R4Remap --> n_T_R4Rate
  n_T_R4LineC --> n_T_R4Rate
  n_T_R4PointsQ --> n_T_R4Rate
+ n_T_R4OverlapPoints --> n_T_R4Rate
+ n_T_R4EtaBlock --> n_T_R4Rate
+ n_T_R4NoSeam --> n_T_R4Rate
  n_H_E1 --> n_T_R4Rate
  n_D_R4 --> n_T_R4Rate
  n_T_R4Step --> n_T_R4RateRes
@@ -171,6 +174,9 @@ flowchart LR
  n_T_R4Remap --> n_T_R4RateRes
  n_T_R4LineC --> n_T_R4RateRes
  n_T_R4PointsQ --> n_T_R4RateRes
+ n_T_R4OverlapPoints --> n_T_R4RateRes
+ n_T_R4EtaBlock --> n_T_R4RateRes
+ n_T_R4NoSeam --> n_T_R4RateRes
  n_H_E1 --> n_T_R4RateRes
  n_D_R4 --> n_T_R4RateRes
  n_D_R4 --> n_T_R4Remap
@@ -361,12 +367,18 @@ flowchart LR
  n_T_R4Remap --> n_T_R4Rate
  n_T_R4LineC --> n_T_R4Rate
  n_T_R4PointsQ --> n_T_R4Rate
+ n_T_R4OverlapPoints --> n_T_R4Rate
+ n_T_R4EtaBlock --> n_T_R4Rate
+ n_T_R4NoSeam --> n_T_R4Rate
  n_D_R4 --> n_T_R4Rate
  n_T_R4Step --> n_T_R4RateRes
  n_T_R4Order --> n_T_R4RateRes
  n_T_R4Remap --> n_T_R4RateRes
  n_T_R4LineC --> n_T_R4RateRes
  n_T_R4PointsQ --> n_T_R4RateRes
+ n_T_R4OverlapPoints --> n_T_R4RateRes
+ n_T_R4EtaBlock --> n_T_R4RateRes
+ n_T_R4NoSeam --> n_T_R4RateRes
  n_D_R4 --> n_T_R4RateRes
  n_D_R4 --> n_T_R4Remap
  n_D_R4 --> n_T_R4Step
