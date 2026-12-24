@@ -286,11 +286,11 @@ items:
     level: paper2
     state: active
     hyps: {s1: "すべり a が s に 2 階・t に 1 階まで有界", s2: "K* の 3 行の系の逆と曲線の逆不等式が一様", s3: "K* の随伴が H^{1/2} で安定", s4: "予測の曲線の傾きの 1 歩の替わりが O(τ)、𝓔≤h^{2+δ}", s5: "終わりの射影の式", s6: "運びの発散は O(τ)", s7: "τ≤c₂h^{7/4}"}
-    exceptions: {x1: "広い刻み（187 §5.3）と定理 P への当てはめは 1 人", x2: "長い時間の定理への当てはめは 1 人（#685 8022088956）"}
-    checked: ["C:8021965570", "C:8022002952", "D:8021958345"]
+    exceptions: {x1: "長い時間の定理への当てはめは 1 人（#685 8022088956）"}
+    checked: ["C:8021965570", "C:8022002952", "C:8022197250", "D:8021958345"]
     post: 8022112339
     at:
-      - {note: "187", start: "**補題（予測の曲線のずれ × 節点のすべり）**", sha: "664557cd82d7ee92"}
+      - {note: "187", start: "**補題（予測の曲線のずれ × 節点のすべり）**", sha: "431a5489df5fa4c3"}
 
   # ---- 収束の定理 ----
   - id: T.187A
@@ -305,7 +305,7 @@ items:
       - {id: C.Rspace, meets: &mRs {r1: "H.S", r2: "H.E1p", r3: "187 §8 の小ささの条件（近くの角は 1 本の線に乗る）", r4: "H.N", r5: "C.R45", r6: "187 §3 の (R) の筋③", r7: "H.E1", x1: "187 §3 の (R) の筋②（2 本の組）", x2: "187 §3 の (R) の筋③④", x3: "H.E1p"}}
       - {id: C.A4b, meets: &mA4 {a1: "H.E1", a2: "H.E1", a3: "H.N", x1: "186 §15 の (S2) の帯の中の行"}}
       - {id: C.Sparts, meets: &mS {s1: "H.E1", s2: "H.E1", s3: "H.Qquad", s4: "H.N", s5: "H.Qquad", s6: "induction", s7: "induction", s8: "H.Qquad", x1: "H.E1", x2: "H.N"}}
-      - {id: C.SlipRow, meets: &mSl {s1: "H.E1", s2: "H.N", s3: construction, s4: induction, s5: construction, s6: construction, s7: "H.S", x1: "H.S", x2: "187 §2 の結論（t_n≤T の文）"}}
+      - {id: C.SlipRow, meets: &mSl {s1: "H.E1", s2: "H.N", s3: construction, s4: induction, s5: construction, s6: construction, s7: "H.S", x1: "187 §2 の結論（t_n≤T の文）"}}
       - {id: T.K, meets: &mK {k1: "induction", k2: "construction", k3: "H.Qquad"}}
       - {id: T.Theta, meets: &mTh {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "187 §5.1 の g_n（止めた残りは R）", x2: "186 §15 の (S6)"}}
       - {id: T.T3, meets: &mT3 {h1: "construction", h2: "H.S", h3: "induction", h4: "induction", x1: "construction"}}
@@ -388,7 +388,7 @@ items:
     checked: ["C:8013348976", "C:8015712940", "C:8015754128"]
     at:
       - {note: "187", start: "**定理 P**：2 節の仮定", sha: "ff8991d64708aabd"}
-      - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "b031e6a29c000568"}
+      - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "7d7cc44a41c0ec38"}
   - id: P.E
     name: 命題 E（射影の数値散逸は消える）
     kind: theorem
