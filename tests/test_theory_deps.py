@@ -1,0 +1,179 @@
+"""定理の依存の台帳の検査（tools/theory/check_deps.py）の試験。
+
+過去の 4 件は、**台帳の欠けを手で作った物**。示せるのは「欠けが台帳の形に現れれば道具が落ちる」事と、
+「台帳が拾い落としていれば通ってしまう」事の両方で、過去の 4 件を道具が自分で見つけられた、という事ではない。
+"""
+
+import copy
+import importlib.util
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("check_deps", ROOT / "tools" / "theory" / "check_deps.py")
+cd = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(cd)
+
+
+def item(ident, kind="theorem", level="paper2", **kw):
+    return dict(id=ident, name=ident, kind=kind, level=level, state="active", post=1, **kw)
+
+
+def base():
+    """4 件の形だけを写した小さい台帳（誤り 0）。"""
+    return {"notes": {}, "items": [
+        item("H.Reach", "hypothesis", "assumed"),
+        item("H.V", "hypothesis", "assumed"),
+        # Θ の存在：帯の幅は H2
+        item("T.Theta", hyps={"H1": "滑らか", "H2": "帯の幅＜到達距離"}),
+        # (R) の元の証明：傾き 1/2・2 だけ別の解き方
+        item("T.Rorig", exceptions={"x1": "傾き 1/2・2 の 2 本組"}),
+        # 粘性が同じ時だけの定理
+        item("P.E", scope={"viscosity": "equal"}),
+        item("X.betaK", "hypothesis", "assumed"),
+        item("T.187A", scope={"viscosity": "equal"}, needs=["H.V"], uses=[
+            {"id": "T.Theta", "meets": {"H1": "construction", "H2": "H.Reach"}},
+            {"id": "T.Rorig", "meets": {"x1": "187 §3 の②"}},
+            {"id": "P.E"},
+        ]),
+    ]}
+
+
+def codes(registry, **kw):
+    return sorted({c for c, _, _ in cd.check(registry, hashes=False, **kw)})
+
+
+def get(registry, ident):
+    return next(r for r in registry["items"] if r["id"] == ident)
+
+
+def use(registry, parent, dep):
+    return next(u for u in get(registry, parent)["uses"] if u["id"] == dep)
+
+
+def test_base_is_clean():
+    assert cd.check(base(), hashes=False) == []
+
+
+# ---- 過去の 4 件（落ちる形と、拾い落とせば通る形） ----
+
+def test_case1_band_width_missing_target_fails():
+    r = base()
+    del use(r, "T.187A", "T.Theta")["meets"]["H2"]
+    assert codes(r) == ["E3"]
+
+
+def test_case1_passes_if_registry_itself_dropped_the_hypothesis():
+    r = base()
+    del use(r, "T.187A", "T.Theta")["meets"]["H2"]
+    del get(r, "T.Theta")["hyps"]["H2"]
+    assert codes(r) == []          # 機械では言えない：元の「仮定」の文と人が突き合わせる
+
+
+def test_case2_exception_missing_target_fails():
+    r = base()
+    use(r, "T.187A", "T.Rorig")["meets"] = {}
+    assert codes(r) == ["E4"]
+
+
+def test_case2_passes_if_exception_was_never_registered():
+    r = base()
+    use(r, "T.187A", "T.Rorig")["meets"] = {}
+    del get(r, "T.Rorig")["exceptions"]
+    assert codes(r) == []
+
+
+def test_case3_withdrawn_dependency_fails_even_indirectly():
+    r = base()
+    get(r, "P.E")["needs"] = ["X.betaK"]
+    get(r, "X.betaK")["state"] = "withdrawn"
+    assert codes(r) == ["E5"]
+    assert {i for c, i, _ in cd.check(r, hashes=False)} == {"P.E", "T.187A"}
+
+
+def test_case3_passes_if_withdrawal_was_not_recorded():
+    r = base()
+    get(r, "P.E")["needs"] = ["X.betaK"]
+    assert codes(r) == []
+
+
+def test_case4_equal_viscosity_theorem_used_without_condition_fails():
+    r = base()
+    del get(r, "T.187A")["scope"]
+    assert codes(r) == ["SC"]
+    use(r, "T.187A", "P.E")["meets"] = {"scope.viscosity": "H.V"}
+    assert codes(r) == []
+
+
+def test_case4_passes_if_scope_tag_is_missing():
+    r = base()
+    del get(r, "T.187A")["scope"]
+    del get(r, "P.E")["scope"]
+    assert codes(r) == []
+
+
+# ---- ほかの検査 ----
+
+def test_missing_reference_and_cycle():
+    r = base()
+    get(r, "P.E")["needs"] = ["H.Nothing"]
+    assert codes(r) == ["E1"]
+    r = base()
+    get(r, "T.Theta")["uses"] = [{"id": "T.187A", "meets": {}}]
+    assert "E2" in codes(r)
+
+
+def test_level_rule_looks_at_uses_not_at_hypotheses():
+    r = base()
+    assert get(r, "H.V")["level"] == "assumed" and codes(r) == []
+    get(r, "T.Theta")["level"] = "paper1"
+    assert codes(r) == ["E8"]
+    r = base()
+    get(r, "T.Theta")["level"] = "lean"
+    get(r, "T.Theta")["uses"] = [{"id": "P.E", "meets": {"scope.viscosity": "H.V"}}]
+    assert codes(r) == ["E8"]
+
+
+def test_changed_block_asks_to_recheck_dependents(tmp_path):
+    (tmp_path / "n.md").write_text("前\n> **定理** x\n> 続き\n\n後\n", encoding="utf-8")
+    r = base()
+    r["notes"] = {"n": "n.md"}
+    theta = get(r, "T.Theta")
+    theta["at"] = [{"note": "n", "start": "> **定理**", "sha": cd.fingerprint(cd.block(tmp_path, "n.md", "> **定理**"))}]
+    assert cd.check(r, tmp_path) == []
+    (tmp_path / "n.md").write_text("前\n> **定理** y\n> 続き\n\n後\n", encoding="utf-8")
+    errors = cd.check(r, tmp_path)
+    assert [c for c, _, _ in errors] == ["E6", "E6"] and "T.187A" in errors[1][2]
+    (tmp_path / "n.md").write_text("前\n\n後\n", encoding="utf-8")
+    with pytest.raises(LookupError):
+        cd.block(tmp_path, "n.md", "> **定理**")
+
+
+def test_stamp_rewrites_only_named_fingerprints(tmp_path):
+    (tmp_path / "docs" / "theory").mkdir(parents=True)
+    (tmp_path / "n.md").write_text("> **A** 文\n\n> **B** 文\n", encoding="utf-8")
+    body = ('notes: {n: n.md}\nitems:\n'
+            '- id: T.a\n  at:\n  - {note: n, start: "> **A**", sha: ""}\n'
+            '- id: T.b\n  at:\n  - {note: n, start: "> **B**", sha: ""}\n')
+    (tmp_path / "docs" / "theory" / "deps.yaml").write_text(body, encoding="utf-8")
+    cd.stamp(tmp_path, ["T.a"])
+    rows = yaml.safe_load((tmp_path / "docs" / "theory" / "deps.yaml").read_text(encoding="utf-8"))["items"]
+    assert rows[0]["at"][0]["sha"] == cd.fingerprint("> **A** 文") and rows[1]["at"][0]["sha"] == ""
+
+
+def test_render_lists_hypotheses_and_unregistered_fields():
+    r = base()
+    r["roots"] = {"physics": ["H.Reach"], "ccd": ["T.Rorig"], "final": ["T.187A"]}
+    text = cd.render(copy.deepcopy(r))
+    assert text.count("```mermaid") == 4
+    assert "| T.187A | T.187A | paper2 | H.Reach、H.V | 未登録 | 未登録 |" in text
+
+
+# ---- 本物の台帳：形の辻褄だけ（塊の指紋は、ノートを直す PR が --check で見る） ----
+
+def test_real_registry_is_consistent():
+    registry = cd.load(ROOT)
+    assert cd.check(registry, ROOT, hashes=False) == []
+    assert copy.deepcopy(registry)["items"]

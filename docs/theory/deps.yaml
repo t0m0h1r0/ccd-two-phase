@@ -1,0 +1,465 @@
+# 定理の依存の台帳（研究 #685、課題 10）。索引であり、正本はノート。食い違えばノートが正しい。
+# 文と証明は写さない。hyps・exceptions は札と一句だけ。指紋は check_deps.py --stamp で書く。
+# meets の "induction"＝帰納から、"construction"＝作りから。&m… は同じ行き先の使い回し。
+notes:
+  "186": docs/notes/186_crest_mathematical_system.md
+  "187": docs/notes/187_crest_convergence_theorem.md
+
+roots:
+  physics: [D.P1, D.P2, D.P3, D.P4]
+  ccd: [D.P5]
+  final: [T.187A, T.187Ap, T.187B, P.E, P.W]
+
+items:
+  # ---- 出発の式 ----
+  - id: D.P1
+    name: 相ごとの運動量の式
+    kind: definition
+    level: def
+    state: active
+    at:
+      - {note: "186", start: "| (P1) | 相 α の中で", sha: "fe34099059d28ddb"}
+  - id: D.P2
+    name: 質量の式と非圧縮
+    kind: definition
+    level: def
+    state: active
+    at:
+      - {note: "186", start: "| (P2) | `∂_t ρ_α", sha: "e1909fd95e690ed0"}
+  - id: D.P3
+    name: 界面の運動学の条件
+    kind: definition
+    level: def
+    state: active
+    at:
+      - {note: "186", start: "| (P3) | Γ の法線の速度", sha: "ef7d1d6f76332c39"}
+  - id: D.P4
+    name: 界面の力の釣合い
+    kind: definition
+    level: def
+    state: active
+    at:
+      - {note: "186", start: "| (P4) | `(σ_L − σ_H) n", sha: "7b694a28ef0e3864"}
+  - id: D.P5
+    name: CCD の内部の 2 行
+    kind: definition
+    level: def
+    state: active
+    at:
+      - {note: "186", start: "| (P5) | CCD の内部の 2 行", sha: "e0cc8567a3054020"}
+
+  # ---- 仮定 ----
+  - id: H.E1
+    name: (E1) 相ごとに滑らかな厳密解・可縮な界面 1 本・周期の一様格子・γ>0
+    kind: hypothesis
+    level: assumed
+    state: active
+    needs: [D.P1, D.P2, D.P3, D.P4, C.Reg]
+    at:
+      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "c558ff8de094ef2a"}
+  - id: H.V
+    name: (V) 粘性が同じ、または (E2)
+    kind: hypothesis
+    level: assumed
+    state: active
+    at:
+      - {note: "187", start: "| **(V)** |", sha: "be6645ca40b9422c"}
+  - id: H.E1p
+    name: (E1′) 4 方向の接点で接触は 3 次まで
+    kind: hypothesis
+    level: assumed
+    state: active
+    at:
+      - {note: "187", start: "| (E1′) | `[0, T]` のどの時刻でも", sha: "cc49af6b5d3248ae"}
+  - id: H.E2
+    name: (E2) 厳密な界面が格子の角を通る回数の条件
+    kind: hypothesis
+    level: assumed
+    state: active
+    at:
+      - {note: "187", start: "**足す仮定 (E2)**", sha: "ffcdf05b7ad0cad9"}
+  - id: H.N
+    name: (N) 厳密な界面の周の条件
+    kind: hypothesis
+    level: assumed
+    state: active
+    at:
+      - {note: "187", start: "| (N) | **厳密な界面の周の条件**", sha: "d9f187eccbc3235d"}
+  - id: H.S
+    name: (S) τ≍h²・始めの節点は等間隔・始めの誤差 h⁴
+    kind: hypothesis
+    level: assumed
+    state: active
+    at:
+      - {note: "187", start: "| (S) | `c₁h² ≤ τ ≤ c₂h²`", sha: "15721d59de3c89de"}
+  - id: H.Qquad
+    name: (Q) 求積の残り（Θ の帯の幅 W が到達距離より小さい事を含む）
+    kind: hypothesis
+    level: assumed
+    state: active
+    at:
+      - {note: "187", start: "| (Q) 求積 | 1 歩の求積の残り", sha: "6ff7dbd34fa2f8f1"}
+  - id: H.Qres
+    name: (Q) 反復と丸めの残差 R≤Ch⁴
+    kind: hypothesis
+    level: assumed
+    state: active
+    at:
+      - {note: "187", start: "| (Q) 残差 | 反復の打ち切り", sha: "ee3a0333c76adf74"}
+  - id: H.betaK
+    name: (β_K) 5 つの配置で K* の積率も写す下限の仮定（使わなくなった）
+    kind: hypothesis
+    level: assumed
+    state: withdrawn
+    at:
+      - {note: "187", start: "| 続く 5 つの配置に共通の空間で K", sha: "0b639f2f84dfdda8"}
+
+  # ---- 共通の空間への近似 ----
+  - id: T.Rapprox
+    name: 定理 R（拘束つきの近似。2 相の右逆）
+    kind: theorem
+    level: paper2
+    state: active
+    needs: [D.P5]
+    hyps: {h1: "数 q=ε√(1+2√(w_Lw_H)) が 1 より小", h2: "ε が両方の基底の組で成る", h3: "拘束の読みがノルム 1 以下", h4: "2 相が同じデータの空間で w は一定"}
+    exceptions: {x1: "曲線では h→0 の極限の文（有限の格子の保証でない）"}
+    lean: [Rotation.rotate_sq, Rotation.same_basis, Rotation.two_bases]
+    checked: ["C:7996781026"]
+    post: 7996760654
+    at:
+      - {note: "186", start: "- *成立の条件は数 1 つ*", sha: "a264866a406245f0"}
+  - id: C.Nnum
+    name: (N) の帯で q<1 になる数
+    kind: theorem
+    level: num
+    state: active
+    at:
+      - {note: "187", start: "**(N) の範囲 `[2.346, 3.066]` の数**", sha: "0bf5237d420fec6a"}
+  - id: C.R45
+    name: 45° の線の跡の行の下限（保証つきの計算）
+    kind: theorem
+    level: num
+    state: active
+    checked: ["C:8001634918", "C:8005701237"]
+    post: 8001587530
+  - id: C.Rspace
+    name: (R) 続く 4 つの配置に共通の空間
+    kind: theorem
+    level: paper2
+    state: active
+    needs: [D.P5, H.E1, H.E1p, H.N, H.S]
+    hyps: {r1: "続く配置の曲線が O(h²) しか離れない", r2: "(E1′) で塊が有界", r3: "h≤h₀（近くの角は 1 本の線に乗る）", r4: "(N) の相ごとの右逆", r5: "45° の角度の下限", r6: "格子に平行で法線の 3 本が独立", r7: "u が相ごとに滑らか・r∈H^{3/2}"}
+    exceptions: {x1: "傾き 1/2・2 は 2 本を組で直す", x2: "45°・格子に平行は別に角度の下限が要る", x3: "5 次以上に平らな所が格子の線に居続ける時"}
+    uses:
+      - {id: T.Rapprox, meets: &mRa {h1: "H.N", h2: "186 §6 の「成立の条件は数 1 つ」", h3: "186 §6 の統合の近似定理の「作り」（直交射影）", h4: "construction", x1: "187 §2 の結論（h≤h₀ の文）"}}
+      - {id: C.Nnum}
+      - {id: C.R45}
+    checked: ["C:8001086489", "C:8001203046", "C:8020585466"]
+    post: 8001025707
+    at:
+      - {note: "187", start: "**(R) 共通の空間**：`W_n`", sha: "a83620b1660737d4"}
+      - {note: "187", start: "*筋*：①4 本の曲線は", sha: "a968f534fe5134b3"}
+  - id: C.A4b
+    name: (A4b) 界面から離れた所の移流と粘性の残り
+    kind: theorem
+    level: paper2
+    state: active
+    needs: [D.P5]
+    hyps: {a1: "一様な格子（平行移動の不変）と節点の厳密さ", a2: "u が滑らか", a3: "帯の直しつきの準補間 I_n"}
+    exceptions: {x1: "帯の中の移流・粘性はこの文の外"}
+    checked: ["C:7980332337", "C:7980393051"]
+    at:
+      - {note: "186", start: "- *移流と粘性、帯の外*：(A4b)", sha: "604175ef1c869b63"}
+
+  # ---- 1 歩の部品 ----
+  - id: T.K
+    name: 定理 K（今の空間の離散 Korn）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {k1: "Γ_h が一様に滑らかで滴が離れている", k2: "接線の行 M_T を落とさない", k3: "a が厳密な積分（求積なら一様に同等）"}
+    checked: ["E:7993037072"]
+    post: 7992930413
+    at:
+      - {note: "186", start: "**定理 K（今の空間の離散 Korn）**", sha: "bf1fab90286679bf"}
+  - id: T.Theta
+    name: Θ の存在（面積を保って像の曲線を重ねる写像）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {h1: "Γ₁ は単純な閉じた C² 曲線で曲率がリプシッツ", h2: "帯の幅 W が到達距離より小さい", h3: "ずれ e がリプシッツで W/5 以下", h4: "囲む面積が等しい（成分ごと）"}
+    exceptions: {x1: "今の作りの繰り返しの収束は覆わない", x2: "動きの大きさは ‖e‖ の定数倍でなく原始関数÷W"}
+    checked: ["E:7976764242"]
+    post: 7976738339
+    at:
+      - {note: "186", start: "**Θ の存在の定理の仮定と、CREST での行き先**", sha: "45553742fac5c8c9"}
+  - id: T.T3
+    name: T3 段の解の存在・一意と写像
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {h1: "中点の空間・K*・d が前の値で決まる段", h2: "刻みが τ≤ch^{7/6}（一意）以内", h3: "‖∇P_m y_n‖∞≤M（写像は τ≤ch^{7/4}）", h4: "前の歩の長さと ‖y₀‖ の上界"}
+    exceptions: {x1: "面積の式の大きい根の解は言わない"}
+    lean: [StepExist.step_exists, StepExist.segGrad_secant]
+    checked: ["B:8016511713", "B:8016545577"]
+    at:
+      - {note: "186", start: "| T3 解の存在・一意 | 1 歩の段 |", sha: "6e1af8b13772dbb8"}
+      - {note: "186", start: "| (H4) 段の解の存在 |", sha: "eda7f5b73ef921a3"}
+  - id: C.Sparts
+    name: 186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {s1: "(A1) 滑らかな解・閉じた界面・γ>0", s2: "(A1′) 周期の一様格子・始めの間隔", s3: "(A3b) 求積の整合（弧長は 5 点以上）", s4: "(A4a) 帯の直しの補題", s5: "(A6) 継ぎ目の和が有界", s6: "(A7) 段が解ける・H_c≥C₀h", s7: "(A8) 曲線の助変数が正則", s8: "Θ の帯の幅 W"}
+    exceptions: {x1: "γ=0 の不安定な形・薄い膜・合体は外", x2: "Nc≫N は外"}
+    checked: ["C:7980183264", "C:7980601622", "C:7980699975"]
+    at:
+      - {note: "186", start: "**(S1) 安定**", sha: "a9eabdb20d1c2f65"}
+      - {note: "186", start: "**(S2) 空間の替わり**", sha: "5c465018f58f5ed4"}
+      - {note: "186", start: "**(S3) 比べる相手の直し", sha: "0a306f88767ab6f2"}
+      - {note: "186", start: "**(S5) 整合の 3 つ**", sha: "4e340c096cc72531"}
+      - {note: "186", start: "**(S6) Θ の分**", sha: "31a206aaa08c985c"}
+  - id: C.lemmaA
+    name: 補題 A（射影の重みつきの安定）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {l1: "(E1)", l2: "(E1′)", l3: "(N)", l4: "K₁ が十分大きい", l5: "α は 1/2 と 1 の間", l6: "曲率と管の半径が一様"}
+    checked: ["C:8016296526", "C:8016306422"]
+    at:
+      - {note: "187", start: "**補題 A（重みつきの安定）**", sha: "1b3871b449b48105"}
+  - id: C.Reg
+    name: (E1) の階が 5.5 強で足りるという数え（4.1 節と部分積分の行の外は 1 人）
+    kind: theorem
+    level: paper1
+    state: active
+    checked: ["C:8017856092"]
+    post: 8017773283
+    at:
+      - {note: "187", start: "**正則の注**〔階の数え", sha: "a3407410c79bb14d"}
+
+  # ---- 収束の定理 ----
+  - id: T.187A
+    name: 定理 A（粘性が同じ。4 次）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {viscosity: equal, step: h2, time: finite}
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    uses:
+      - {id: C.Rspace, meets: &mRs {r1: "H.S", r2: "H.E1p", r3: "induction", r4: "H.N", r5: "C.R45", r6: "187 §3 の (R) の筋③", r7: "H.E1", x1: "187 §3 の (R) の筋②（2 本の組）", x2: "187 §3 の (R) の筋③④", x3: "H.E1p"}}
+      - {id: C.A4b, meets: &mA4 {a1: "H.E1", a2: "H.E1", a3: "H.N", x1: "186 §15 の (S2) の帯の中の行"}}
+      - {id: C.Sparts, meets: &mS {s1: "H.E1", s2: "H.E1", s3: "H.Qquad", s4: "H.N", s5: "H.Qquad", s6: "induction", s7: "induction", s8: "H.Qquad", x1: "H.E1", x2: "H.N"}}
+      - {id: T.K, meets: &mK {k1: "induction", k2: "construction", k3: "H.Qquad"}}
+      - {id: T.Theta, meets: &mTh {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "187 §5.1 の g_n（止めた残りは R）", x2: "186 §15 の (S6)"}}
+      - {id: T.T3, meets: &mT3 {h1: "construction", h2: "H.S", h3: "induction", h4: "induction", x1: "construction"}}
+    exceptions: {x1: "歩の端の値の勾配は h³ まで", x2: "勾配は相ごとの延長との差", x3: "圧力・界面の応力・(M3) は言わない"}
+    lean: [CommonTarget.identity, CommonTarget.dissipated, CommonTarget.stage_term]
+    const: "C に密度比は入らない・1/ν_min（187 §6）"
+    checked: ["C:8017712342", "D:8017731758"]
+    at:
+      - {note: "187", start: "**結論**：h ≤ h₀ なら段は解け", sha: "0d19fb26c1778380"}
+      - {note: "187", start: "> **定理 A（粘性が同じ）**", sha: "6a9b4f56110913dc"}
+      - {note: "187", start: "> **`𝓔_N² + cΣτ‖∇e_m‖² ≤ C[𝓔₀²", sha: "5b2f595f99973a96"}
+  - id: T.187Ap
+    name: 定理 A′（粘性が違う。(E2) で 4 次）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {viscosity: differ, step: h2, time: finite}
+    needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    uses:
+      - {id: C.Rspace, meets: *mRs}
+      - {id: C.A4b, meets: *mA4}
+      - {id: C.Sparts, meets: *mS}
+      - {id: T.K, meets: *mK}
+      - {id: T.Theta, meets: *mTh}
+      - {id: T.T3, meets: *mT3}
+      - {id: T.Rapprox, meets: *mRa}
+      - {id: C.Nnum}
+      - {id: C.lemmaA, meets: &mLA {l1: "H.E1", l2: "H.E1p", l3: "H.N", l4: "construction", l5: "construction", l6: "induction"}}
+    exceptions: {x1: "(E2) が無ければ 3.5 次", x2: "歩の端の値の勾配は 4 次にならない", x3: "R が Ch⁴ より大きければ 3.5 次の側", x4: "長い時間には使えない"}
+    const: "a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2）"
+    checked: ["C:8017856092", "C:8018047515"]
+    at:
+      - {note: "187", start: "**結論（定理 A′。粘性比", sha: "e0662b7b64023efd"}
+      - {note: "187", start: "**4. 足し合わせ**：任意の", sha: "7000f6acb8fc83bc"}
+  - id: T.187B
+    name: 定理 B（粘性が同じ。主の誤差を抜いた残りが 4.5 次）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {viscosity: equal, step: h2, time: finite}
+    needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    hyps: {b1: "(E2)", b2: "R≤Ch^{4.5}", b3: "𝓔₀≤Ch^{4.5}", b4: "u∈X⁶ と D⁵u が各時刻で有界", b5: "u・D_t u が相ごとに C³", b6: "(E1)(E1′)(N)(S)", b7: "(Q) 求積"}
+    exceptions: {x1: "(E2) が無ければ残りも h⁴", x2: "粘性が違う時は出ない"}
+    uses:
+      - {id: C.Rspace, meets: *mRs}
+      - {id: C.A4b, meets: *mA4}
+      - {id: C.Sparts, meets: *mS}
+      - {id: T.K, meets: *mK}
+      - {id: T.Theta, meets: *mTh}
+      - {id: T.T3, meets: *mT3}
+    checked: ["C:8017712342", "D:8017731758", "C:8017916050", "B:8017944285"]
+    at:
+      - {note: "187", start: "**足す仮定**：(E2)。**反復と丸めの残差", sha: "209d5091916c0db4"}
+      - {note: "187", start: "*証明*：`τ²` の行", sha: "034b3e55fb4bf4da"}
+  - id: T.P
+    name: 定理 P（反復・丸めの残差つき）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2, time: finite}
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad]
+    hyps: {p1: "(E1)", p2: "(V)", p3: "(E1′)", p4: "(N)", p5: "(S)", p6: "(Q) 求積", p7: "R≤c₀h^{2+δ}", p8: "接線の残差の和≤c₀h^{1/2+δ}", p9: "Σh⁻¹‖g_n‖∞≤C"}
+    exceptions: {x1: "粘性が違い (E2) が無ければ h^{3.5}", x2: "粘性が違い R が Ch⁴ より大きければ C(h^{3.5}+τ²+R) まで"}
+    uses:
+      - {id: C.Rspace, meets: *mRs}
+      - {id: C.A4b, meets: *mA4}
+      - {id: C.Sparts, meets: *mS}
+      - {id: T.K, meets: *mK}
+      - {id: T.Theta, meets: *mTh}
+      - {id: T.T3, meets: *mT3}
+      - {id: T.Rapprox, meets: *mRa}
+      - {id: C.Nnum}
+      - {id: C.lemmaA, meets: *mLA}
+    checked: ["C:8013348976", "C:8015712940", "C:8015754128"]
+    at:
+      - {note: "187", start: "**定理 P**：2 節の仮定", sha: "ff8991d64708aabd"}
+      - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "c89f2e40fa266201"}
+  - id: P.E
+    name: 命題 E（射影の数値散逸は消える）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2, time: finite}
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad]
+    hyps: {e1: "(E1)", e2: "(V)", e3: "(E1′)", e4: "(N)", e5: "(S)", e6: "(Q) 求積", e7: "R≤c₀h^{2+δ}", e8: "接線の残差の和の条件", e9: "Θ の隙間の和の条件"}
+    exceptions: {x1: "粘性が違えば ΣD_num は h⁷（下からも h⁷ は跳びが消えない流れで (E2) の下）", x2: "粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
+    uses:
+      - {id: T.P, meets: &mP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", p8: "187 §2.1 の表（P と同じ仮定）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「粘性が違う時」（同じ例外が残る）"}}
+    checked: ["C:8013229419", "E:8013275643"]
+    at:
+      - {note: "186", start: "### 16.4 命題 E", sha: "1eb729cd624b155b"}
+      - {note: "186", start: "*証明*：187 の 3.2 節の式を ½ 倍すると", sha: "91b11557333a0458"}
+  - id: P.W
+    name: 命題 W（弱形式の残りが消える）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2, time: finite}
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad]
+    hyps: {w1: "(E1)", w2: "(V)", w3: "(E1′)", w4: "(N)", w5: "(S)", w6: "(Q) 求積", w7: "R≤c₀h^{2+δ}", w8: "接線の残差の和の条件", w9: "Θ の隙間の和の条件", w10: "試験関数は C³・発散 0・終わりの時刻の近くで 0"}
+    exceptions: {x1: "粘性が違い (E2) が無ければ h^{3.5}", x2: "粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
+    uses:
+      - {id: T.P, meets: *mP}
+    checked: ["C:8013348390"]
+    at:
+      - {note: "186", start: "### 16.3 命題 W", sha: "232869f06692cea7"}
+      - {note: "186", start: "*証明*：`R_h` は `(u_h, Γ_h)`", sha: "7ec937056500769d"}
+
+  # ---- 保存とエネルギー・反復 ----
+  - id: T.D
+    name: 定理 D（1 歩の質量・全運動量・エネルギー）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {H1: "相の像が面積を保つ全単射で重なり・隙間なし", H2: "運んだ内積が等しく定数を保つ", H3: "P₁ は直交射影・y_m∈Z_m", H4: "段が解け、a は対称・非負・a(e,e)=0", H5: "運びと力が同じ K*・割線の勾配", H6: "定数が空間に在り勾配が並進に直交", H7: "外力 0 または重力の交換"}
+    lean: [StepTheorem.step_theorem, StepTheorem.seam_growth, Area.midpoint_map, Steps.midpoint_area]
+    at:
+      - {note: "186", start: "- (H1) `Φ̂_α` は相 α を", sha: "1c023e6d998fad74"}
+      - {note: "186", start: "**結論**：(a) 相ごとの質量は等しい", sha: "ad2088640110e611"}
+      - {note: "186", start: "**証明**〔紙：この節。部品は Lean〕", sha: "6efd9a5887faddce"}
+  - id: T.Rresid
+    name: 定理 R（反復の残差は増幅されない。13 節）
+    kind: theorem
+    level: lean
+    state: active
+    hyps: {h1: "同じ空間・同じ力の厳密な 1 歩との差", h2: "段を残差つきで解いた解が Z_m に在る", h3: "射影の誤差 q′"}
+    exceptions: {x1: "空間・力が解に依る今の方式では n 歩の和は上界でない"}
+    lean: [StepResidual.residual_step, StepResidual.residual_sum]
+    at:
+      - {note: "186", start: "**定理 R**〔Lean〕(32)", sha: "ac6d1a9ce1026b45"}
+      - {note: "186", start: "**n 歩の限り**", sha: "dd58309b2db4f582"}
+
+  # ---- 要求 T1〜T7 ----
+  - id: T.T1
+    name: T1 物理的整合性
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2, time: finite}
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    uses:
+      - {id: P.W, meets: &mW {w1: "H.E1", w2: "H.V", w3: "H.E1p", w4: "H.N", w5: "H.S", w6: "H.Qquad", w7: "H.Qres", w8: "H.Qres", w9: "H.Qres", w10: "186 §16.3 の文", x1: "H.V", x2: "H.Qres"}}
+      - {id: C.Sparts, meets: *mS}
+    at:
+      - {note: "186", start: "| T1 物理的整合性 |", sha: "64ec34c8ed19d751"}
+      - {note: "186", start: "**T1 の帰着の全部の行**", sha: "72ccf1eb099ea799"}
+  - id: T.T2
+    name: T2 CCD の近似
+    kind: theorem
+    level: paper2
+    state: active
+    needs: [D.P5, H.E1, H.E1p, H.N, H.S]
+    exceptions: {x1: "壁・非一様な格子は範囲の外"}
+    uses:
+      - {id: T.Rapprox, meets: *mRa}
+      - {id: C.Rspace, meets: *mRs}
+      - {id: C.A4b, meets: *mA4}
+    at:
+      - {note: "186", start: "| T2 CCD の近似 | S・相への制限", sha: "ce8ec9b5a9145caa"}
+      - {note: "186", start: "### 6.0 収束の証明が使う近似の文の表", sha: "a560e3a081d3ffaa"}
+  - id: T.T4
+    name: T4 保存（相の質量・全運動量・非圧縮）
+    kind: theorem
+    level: paper2
+    state: active
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    exceptions: {x1: "セルごとの運動量 (M3) は成らない", x2: "反復・Θ・継ぎ目の残りを除く"}
+    uses:
+      - {id: T.D, meets: &mD {H1: "186 §0 の 2 と 187 §6 の帰納（187 の仮定の下）", H2: "construction", H3: "construction", H4: "construction", H5: "186 §5 の表の (H5) の行", H6: "186 §5 の表の (H6) の行", H7: "186 §5 の表の (H7) の行（外力 0 の場合だけ）"}}
+      - {id: T.Theta, meets: &mTh4 {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "186 §16.1 の目標の表（Θ の残りを除く）", x2: "186 §15 の (S6)"}}
+    at:
+      - {note: "186", start: "| T4 保存 | 質量・運動量・非圧縮 |", sha: "94bca5e2aa4f553b"}
+  - id: T.T5
+    name: T5 エネルギー
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2, time: finite}
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    exceptions: {x1: "重力は入っていない"}
+    uses:
+      - {id: T.D, meets: *mD}
+      - {id: T.Theta, meets: *mTh4}
+      - {id: P.E, meets: {e1: "H.E1", e2: "H.V", e3: "H.E1p", e4: "H.N", e5: "H.S", e6: "H.Qquad", e7: "H.Qres", e8: "H.Qres", e9: "H.Qres", x1: "186 §16.4 の「粘性が違う時」の行", x2: "H.Qres"}}
+    at:
+      - {note: "186", start: "| T5 エネルギー | 不等式と", sha: "6d1055ef07f9e3cd"}
+  - id: T.T6
+    name: T6 安定・頑健（長い時間の一部は 1 人）
+    kind: theorem
+    level: paper1
+    state: active
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    exceptions: {x1: "滑らかな解の近くだけ", x2: "並進の T の 1 次と流れが伸ばす指数は外せない"}
+    uses:
+      - {id: T.D, meets: *mD}
+      - {id: T.Theta, meets: *mTh4}
+      - {id: C.Sparts, meets: *mS}
+    at:
+      - {note: "186", start: "| T6 安定・頑健 | 擾乱・長い時間", sha: "2bbf0804c0111653"}
+      - {note: "186", start: "**長い時間（T6）**", sha: "2ad27676b7fc902d"}
+  - id: T.T7
+    name: T7 収束（元の方程式へ）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2, time: finite}
+    needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    uses:
+      - {id: T.187A, meets: {scope.viscosity: "187 §2 の (V) の粘性が同じ側", x1: "186 §16.2 の G5 の行（段の値で読む）", x2: "186 §16.2 の G5 の行", x3: "186 §16.2 の M3 の行（未判定）"}}
+      - {id: T.187Ap, meets: {scope.viscosity: "187 §2 の (V) の (E2) の側", x1: "H.V", x2: "186 §16.2 の G5 の行", x3: "H.Qres", x4: "187 §2 の結論（t_n≤T の文）"}}
+      - {id: P.W, meets: *mW}
+    at:
+      - {note: "186", start: "| T7 収束 | 元の方程式へ |", sha: "4a72dedc13deb59e"}
