@@ -171,6 +171,71 @@ def test_render_lists_hypotheses_and_unregistered_fields():
     assert "| T.187A | T.187A | paper2 | H.Reach、H.V | 未登録 | 未登録 |" in text
 
 
+# ---- 道具が「いつも通る」形に壊れた時に落ちる事（E 8021166354） ----
+
+def _tree(tmp_path, registry):
+    """命令の入口を通すための、小さい木（台帳・ノート・図）。"""
+    (tmp_path / "docs" / "theory").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "docs" / "theory" / "deps.yaml").write_text(
+        yaml.safe_dump(registry, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    (tmp_path / "docs" / "theory" / "deps.md").write_text(cd.render(registry), encoding="utf-8")
+
+
+def _with_note(tmp_path):
+    (tmp_path / "n.md").write_text("> **定理** x\n", encoding="utf-8")
+    r = base()
+    r["notes"] = {"n": "n.md"}
+    get(r, "T.Theta")["at"] = [{"note": "n", "start": "> **定理**", "sha": cd.fingerprint("> **定理** x")}]
+    return r
+
+
+def test_main_exit_value(tmp_path, capsys):
+    r = _with_note(tmp_path)
+    _tree(tmp_path, r)
+    assert cd.main(["--root", str(tmp_path)]) == 0
+    del use(r, "T.187A", "T.Theta")["meets"]["H2"]
+    _tree(tmp_path, r)
+    assert cd.main(["--root", str(tmp_path)]) == 1
+    assert "E3 T.187A" in capsys.readouterr().out
+
+
+def test_main_fails_when_the_note_block_changed(tmp_path, capsys):
+    _tree(tmp_path, _with_note(tmp_path))
+    (tmp_path / "n.md").write_text("> **定理** y\n", encoding="utf-8")
+    assert cd.main(["--root", str(tmp_path)]) == 1
+    assert "E6 T.Theta" in capsys.readouterr().out
+
+
+def test_main_fails_when_the_graph_is_stale(tmp_path, capsys):
+    _tree(tmp_path, _with_note(tmp_path))
+    with open(tmp_path / "docs" / "theory" / "deps.md", "a", encoding="utf-8") as f:
+        f.write("手で足した行\n")
+    assert cd.main(["--root", str(tmp_path)]) == 1
+    assert "GR " in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("change", [
+    lambda r: r["items"].append(dict(get(r, "H.V"))),                    # 同じ ID が 2 つ
+    lambda r: get(r, "P.E").update(level="paper3"),                       # 水準の語
+    lambda r: get(r, "P.E").update(scope={"viscosity": "both"}),          # 範囲の語
+    lambda r: get(r, "P.E").pop("post"),                                  # 原文の場所が無い
+    lambda r: use(r, "T.187A", "T.Theta")["meets"].update(H9="H.V"),      # meets の知らない鍵
+])
+def test_shape_errors(change):
+    r = base()
+    change(r)
+    assert "SH" in codes(r)
+
+
+def test_blank_target_does_not_count():
+    r = base()
+    use(r, "T.187A", "T.Theta")["meets"]["H2"] = "  "
+    assert codes(r) == ["E3"]
+    r = base()
+    use(r, "T.187A", "T.Rorig")["meets"]["x1"] = ""
+    assert codes(r) == ["E4"]
+
+
 # ---- 本物の台帳：形の辻褄だけ（塊の指紋は、ノートを直す PR が --check で見る） ----
 
 def test_real_registry_is_consistent():

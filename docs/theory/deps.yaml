@@ -219,12 +219,32 @@ items:
       - {note: "186", start: "**(S3) 比べる相手の直し", sha: "0a306f88767ab6f2"}
       - {note: "186", start: "**(S5) 整合の 3 つ**", sha: "4e340c096cc72531"}
       - {note: "186", start: "**(S6) Θ の分**", sha: "31a206aaa08c985c"}
+  - id: C.W1
+    name: (W1) 重みつきの超近似（結びと M_C・M_T を保つ局所の準補間）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {k1: "右逆が一様（(N)）", k2: "結びの空間の逆不等式が切れ方に一様", k3: "Γ が滑らか・H_c≍h", k4: "ψ の相ごとの正規化"}
+    checked: ["B:8016324177"]
+    post: 8016324177
+  - id: C.W2
+    name: (W2) 密度の跳ぶ楕円型の問題の重みつきの正則
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {g1: "2 次元・周期・右辺の平均 0", g2: "ρ は相ごとの定数", g3: "Γ は滑らかな閉曲線（曲がった分は曲率の有界）", g4: "0<α<1"}
+    exceptions: {x1: "自己交差に近い界面は言えない"}
+    checked: ["E:8016301410", "E:8020324234", "B:8020340839"]
+    post: 8016301410
   - id: C.lemmaA
     name: 補題 A（射影の重みつきの安定）
     kind: theorem
     level: paper2
     state: active
     hyps: {l1: "(E1)", l2: "(E1′)", l3: "(N)", l4: "K₁ が十分大きい", l5: "α は 1/2 と 1 の間", l6: "曲率と管の半径が一様"}
+    uses:
+      - {id: C.W1, meets: {k1: "H.N", k2: construction, k3: "H.E1", k4: construction}}
+      - {id: C.W2, meets: {g1: construction, g2: construction, g3: induction, g4: construction, x1: "H.E1"}}
     checked: ["C:8016296526", "C:8016306422"]
     at:
       - {note: "187", start: "**補題 A（重みつきの安定）**", sha: "1b3871b449b48105"}
@@ -247,7 +267,7 @@ items:
     scope: {viscosity: equal, step: h2, time: finite}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     uses:
-      - {id: C.Rspace, meets: &mRs {r1: "H.S", r2: "H.E1p", r3: "induction", r4: "H.N", r5: "C.R45", r6: "187 §3 の (R) の筋③", r7: "H.E1", x1: "187 §3 の (R) の筋②（2 本の組）", x2: "187 §3 の (R) の筋③④", x3: "H.E1p"}}
+      - {id: C.Rspace, meets: &mRs {r1: "H.S", r2: "H.E1p", r3: "187 §8 の小ささの条件（近くの角は 1 本の線に乗る）", r4: "H.N", r5: "C.R45", r6: "187 §3 の (R) の筋③", r7: "H.E1", x1: "187 §3 の (R) の筋②（2 本の組）", x2: "187 §3 の (R) の筋③④", x3: "H.E1p"}}
       - {id: C.A4b, meets: &mA4 {a1: "H.E1", a2: "H.E1", a3: "H.N", x1: "186 §15 の (S2) の帯の中の行"}}
       - {id: C.Sparts, meets: &mS {s1: "H.E1", s2: "H.E1", s3: "H.Qquad", s4: "H.N", s5: "H.Qquad", s6: "induction", s7: "induction", s8: "H.Qquad", x1: "H.E1", x2: "H.N"}}
       - {id: T.K, meets: &mK {k1: "induction", k2: "construction", k3: "H.Qquad"}}
@@ -418,7 +438,8 @@ items:
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     exceptions: {x1: "セルごとの運動量 (M3) は成らない", x2: "反復・Θ・継ぎ目の残りを除く"}
     uses:
-      - {id: T.D, meets: &mD {H1: "186 §0 の 2 と 187 §6 の帰納（187 の仮定の下）", H2: "construction", H3: "construction", H4: "construction", H5: "186 §5 の表の (H5) の行", H6: "186 §5 の表の (H6) の行", H7: "186 §5 の表の (H7) の行（外力 0 の場合だけ）"}}
+      - {id: T.T3, meets: *mT3}
+      - {id: T.D, meets: &mD {H1: "186 §0 の 2 と 187 §6 の帰納（187 の仮定の下）", H2: "construction", H3: "construction", H4: "186 §5 の (H4) の 2 行（段の存在は T3 と帰納。a の対称・非負は定義）", H5: "186 §5 の表の (H5) の行", H6: "186 §5 の表の (H6) の行", H7: "186 §5 の表の (H7) の行（外力 0 の場合だけ）"}}
       - {id: T.Theta, meets: &mTh4 {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "186 §16.1 の目標の表（Θ の残りを除く）", x2: "186 §15 の (S6)"}}
     at:
       - {note: "186", start: "| T4 保存 | 質量・運動量・非圧縮 |", sha: "94bca5e2aa4f553b"}
@@ -431,6 +452,7 @@ items:
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     exceptions: {x1: "重力は入っていない"}
     uses:
+      - {id: T.T3, meets: *mT3}
       - {id: T.D, meets: *mD}
       - {id: T.Theta, meets: *mTh4}
       - {id: P.E, meets: {e1: "H.E1", e2: "H.V", e3: "H.E1p", e4: "H.N", e5: "H.S", e6: "H.Qquad", e7: "H.Qres", e8: "H.Qres", e9: "H.Qres", x1: "186 §16.4 の「粘性が違う時」の行", x2: "H.Qres"}}
@@ -444,6 +466,7 @@ items:
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     exceptions: {x1: "滑らかな解の近くだけ", x2: "並進の T の 1 次と流れが伸ばす指数は外せない"}
     uses:
+      - {id: T.T3, meets: *mT3}
       - {id: T.D, meets: *mD}
       - {id: T.Theta, meets: *mTh4}
       - {id: C.Sparts, meets: *mS}

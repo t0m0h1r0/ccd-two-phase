@@ -7,6 +7,7 @@
 ```mermaid
 flowchart LR
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
+ n_C_lemmaA["C.lemmaA<br/>補題 A（射影の重みつきの安定）"]
  n_D_P1["D.P1<br/>相ごとの運動量の式"]
  n_D_P2["D.P2<br/>質量の式と非圧縮"]
  n_D_P3["D.P3<br/>界面の運動学の条件"]
@@ -25,6 +26,7 @@ flowchart LR
  n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
  n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
  n_H_E1 --> n_C_Rspace
+ n_H_E1 --> n_C_lemmaA
  n_D_P1 --> n_H_E1
  n_D_P2 --> n_H_E1
  n_D_P3 --> n_H_E1
@@ -36,10 +38,12 @@ flowchart LR
  n_C_Rspace --> n_T_187A
  n_H_E1 --> n_T_187A
  n_C_Rspace --> n_T_187Ap
+ n_C_lemmaA --> n_T_187Ap
  n_H_E1 --> n_T_187Ap
  n_C_Rspace --> n_T_187B
  n_H_E1 --> n_T_187B
  n_C_Rspace --> n_T_P
+ n_C_lemmaA --> n_T_P
  n_H_E1 --> n_T_P
  n_P_W --> n_T_T1
  n_H_E1 --> n_T_T1
@@ -118,6 +122,8 @@ flowchart LR
  n_C_Reg["C.Reg<br/>(E1) の階が 5.5 強で足りるという数え（4.1 節と部分積分の行の外は 1 人）"]:::one
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
  n_C_Sparts["C.Sparts<br/>186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）"]
+ n_C_W1["C.W1<br/>(W1) 重みつきの超近似（結びと M_C・M_T を保つ局所の準補間）"]
+ n_C_W2["C.W2<br/>(W2) 密度の跳ぶ楕円型の問題の重みつきの正則"]
  n_C_lemmaA["C.lemmaA<br/>補題 A（射影の重みつきの安定）"]
  n_D_P1["D.P1<br/>相ごとの運動量の式"]
  n_D_P2["D.P2<br/>質量の式と非圧縮"]
@@ -151,6 +157,10 @@ flowchart LR
  n_H_E1p --> n_C_Rspace
  n_H_N --> n_C_Rspace
  n_H_S --> n_C_Rspace
+ n_C_W1 --> n_C_lemmaA
+ n_C_W2 --> n_C_lemmaA
+ n_H_N --> n_C_lemmaA
+ n_H_E1 --> n_C_lemmaA
  n_D_P1 --> n_H_E1
  n_D_P2 --> n_H_E1
  n_D_P3 --> n_H_E1
@@ -245,6 +255,7 @@ flowchart LR
 flowchart LR
  n_C_Reg["C.Reg<br/>(E1) の階が 5.5 強で足りるという数え（4.1 節と部分積分の行の外は 1 人）"]:::one
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
+ n_C_lemmaA["C.lemmaA<br/>補題 A（射影の重みつきの安定）"]
  n_H_E1["H.E1<br/>(E1) 相ごとに滑らかな厳密解・可縮な界面 1 本・周期の一様格子・γ>0"]:::hyp
  n_P_E["P.E<br/>命題 E（射影の数値散逸は消える）"]
  n_P_W["P.W<br/>命題 W（弱形式の残りが消える）"]
@@ -259,6 +270,7 @@ flowchart LR
  n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
  n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
  n_H_E1 --> n_C_Rspace
+ n_H_E1 --> n_C_lemmaA
  n_C_Reg --> n_H_E1
  n_T_P --> n_P_E
  n_H_E1 --> n_P_E
@@ -267,10 +279,12 @@ flowchart LR
  n_C_Rspace --> n_T_187A
  n_H_E1 --> n_T_187A
  n_C_Rspace --> n_T_187Ap
+ n_C_lemmaA --> n_T_187Ap
  n_H_E1 --> n_T_187Ap
  n_C_Rspace --> n_T_187B
  n_H_E1 --> n_T_187B
  n_C_Rspace --> n_T_P
+ n_C_lemmaA --> n_T_P
  n_H_E1 --> n_T_P
  n_P_W --> n_T_T1
  n_H_E1 --> n_T_T1
@@ -300,7 +314,9 @@ flowchart LR
 | C.Reg | (E1) の階が 5.5 強で足りるという数え（4.1 節と部分積分の行の外は 1 人） | paper1 | — | 未登録 | 未登録 |
 | C.Rspace | (R) 続く 4 つの配置に共通の空間 | paper2 | H.E1、H.E1p、H.N、H.S | 未登録 | 未登録 |
 | C.Sparts | 186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない） | paper2 | — | 未登録 | 未登録 |
-| C.lemmaA | 補題 A（射影の重みつきの安定） | paper2 | — | 未登録 | 未登録 |
+| C.W1 | (W1) 重みつきの超近似（結びと M_C・M_T を保つ局所の準補間） | paper2 | — | 未登録 | 未登録 |
+| C.W2 | (W2) 密度の跳ぶ楕円型の問題の重みつきの正則 | paper2 | — | 未登録 | 未登録 |
+| C.lemmaA | 補題 A（射影の重みつきの安定） | paper2 | H.E1、H.N | 未登録 | 未登録 |
 | P.E | 命題 E（射影の数値散逸は消える） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 未登録 |
 | P.W | 命題 W（弱形式の残りが消える） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | 未登録 | 未登録 |
 | T.187A | 定理 A（粘性が同じ。4 次） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | C に密度比は入らない・1/ν_min（187 §6） | 未登録 |
