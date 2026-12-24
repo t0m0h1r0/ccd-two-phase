@@ -282,7 +282,6 @@ flowchart LR
  n_T_T5["T.T5<br/>T5 エネルギー"]
  n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
  n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
- n_X_LongRows["X.LongRows<br/>行の足し待ち（長い時間の定理。186 の 16.4 の表に 4 行と交差項）"]:::open
  n_T_P --> n_P_E
  n_T_P --> n_P_W
  n_C_RegB --> n_T_187Ap
@@ -290,7 +289,6 @@ flowchart LR
  n_C_RegB --> n_T_P
  n_P_W --> n_T_T1
  n_P_E --> n_T_T5
- n_X_LongRows --> n_T_T6
  n_T_187Ap --> n_T_T7
  n_P_W --> n_T_T7
  classDef open fill:#f8d0d0,color:#000
@@ -305,7 +303,6 @@ flowchart LR
 | --- | --- | --- |
 | C.RegB 同じ数え（定理 A′ の粘性が違う所の行と、定理 B の全部の行は 1 人） | paper1 | P.E、P.W、T.187Ap、T.187B、T.P、T.T1、T.T5、T.T7 |
 | T.T6 T6 安定・頑健（長い時間の一部は 1 人） | paper1 | — |
-| X.LongRows 行の足し待ち（長い時間の定理。186 の 16.4 の表に 4 行と交差項） | open | T.T6 |
 
 ## 定理ごとの仮定
 
@@ -342,4 +339,3 @@ flowchart LR
 | T.T6 | T6 安定・頑健（長い時間の一部は 1 人） | paper1 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.T7 | T7 収束（元の方程式へ） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.Theta | Θ の存在（面積を保って像の曲線を重ねる写像） | paper2 | — | 未登録 | 標本 1024 点・止め 1e-12・3 回・帯 0.08：#685 8021010075 の 2 節の Θ の 2 行、隙間の測りは 8020187993 |
-| X.LongRows | 行の足し待ち（長い時間の定理。186 の 16.4 の表に 4 行と交差項） | open | — | 未登録 | 未登録 |
