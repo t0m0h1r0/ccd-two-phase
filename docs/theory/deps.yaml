@@ -1360,7 +1360,7 @@ items:
       - {id: T.R4Energy, meets: {e1: "この項の d1", e2: "この項の d1", e3: "この項の d1", e4: "この項の d1", e5: "この項の d1", x1: "この項の d1", x2: "この項の d1"}}
     checked: ["D:8029303762"]
     post: 8029255951
-    lean: [EnergyParts.energy_parts, EnergyParts.dissipation_lower, EnergyParts.dissipation_nonneg]  # 部品：内訳の恒等式と下からの限り（𝒟≥0 は、R がこの場でノルムを増やさない事を仮定に置く）。段の解の在る事・X の合わせ切り・P₀ と P⁺ を解く事は Lean の外。Lean の 3 つの文は線 (c) を使わない
+    lean: [A.EnergyParts.energy_parts, A.EnergyParts.dissipation_lower, A.EnergyParts.dissipation_nonneg]  # 部品：内訳の恒等式と下からの限り（𝒟≥0 は、R がこの場でノルムを増やさない事を仮定に置く）。段の解の在る事・X の合わせ切り・P₀ と P⁺ を解く事は Lean の外。Lean の 3 つの文は線 (c) を使わない
   - id: T.R4Rate
     name: "第 21 版（分割なし・重なりの点）の次数（紙の候補・条件つき・残差 0）。(H1)〜(H5) の下で定数 C₁ と h₀>0 が在り、h≤h₀・Nτ≤T なら、各歩で T.R4Step の球の中の段の解を取った数値解は max_{n≤N}𝓔_n＋(Σ_{n<N}τ‖∇e_m‖²)^{1/2}≤C₁h^q（q は密度も粘性も同じか (E2) の下で 4、どちらかが違い (E2) が無い時 3.5。時間は 2 次：τ≍h² なので h⁴＋τ² と同じ。𝓔 は 187 の 1 節、速度のノルムはその時刻の点 Q_n の和）。使う格子では h≤h₀ を確かめる手が無い（使う格子に当たるとは言えない）"
     kind: theorem
