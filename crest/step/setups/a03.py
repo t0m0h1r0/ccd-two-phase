@@ -1,0 +1,11 @@
+"""A0-A3 (#685): ONE step of the scheme of series T (improved Python, #729) from the projection of the exact flow. States only are written; no measured quantity is computed or printed (B 8019610216: closed until C and D1 have posted and E opens). a03.py OUT"""
+import sys, os, json, time, resource, numpy as np; t0 = time.time(); import fastA, r3t as T, flow
+from curve import area_quad
+out = sys.argv[1]; D, RM, G, T3 = T.D, T.RM, T.G, T.D.T3; assert not os.path.exists(out + ".npz"), "already run"
+D.setup(); F = flow.setup(D); N, NC, TAU = D.N, D.NC, D.TAU; KEEP = {}; T3.FORCE = D.force; T3.uref = D.uref = lambda x, y, t: F["u"]("L", x, y, t)      # used by unread diagnostics of the light phase only
+def hook(Pm, ym, c0, c1, tau): KEEP.update(cm=np.asarray(Pm["c"]), ym=ym); return {}
+T3.LEAK = hook; T.GR.update(L=float("nan"), H=float("nan")); z0 = D.CTR[0] + 1j*D.CTR[1] + .25*np.exp(2j*np.pi*np.arange(1024)/1024); D.ZEX.update(z=z0, t=0.); c0 = np.asarray(RM.make_c(NC, flow.TH, N)); A0 = area_quad(c0); P = RM.space(c0); S, Z = P["S"], P["Z"]; q = G.Pts(c0, [(0, 0)]); B = q.B(S, (0, 0)); tg = {p: np.concatenate(F["u"](p, *q.p[p][:2], 0.)) for p in "LH"}; y, _ = G.solve(Z.T @ q.gram(B).toarray() @ Z, Z, lambda y: q.load(B, {p: tg[p] - B[p] @ y for p in B}), np.zeros(S.ndof), 5); t1 = time.time(); Zs = float(P["k"]["smin_rel"]); nd = S.ndof
+del B, tg, q; P["Z"] = None; P.pop("Mr", None); S.M = S.A = S.E = S.Z = None; T.SP.clear()      # memory only: the step uses P0 through its points, nodes and K* (nothing of these matrices)
+P1, y1, inf = T3.step(P, y, A0, 0.); t2 = time.time(); keep = {k: inf[k] for k in ("theta", "its", "dc", "map_its", "map_res", "bad_w", "npts", "rows", "smin", "q_mid", "q_end", "th_H1", "th_max")}; keep["area"] = [A0, area_quad(P1["c"])]; W = [Zs, float(P1["k"]["smin_rel"])]
+np.savez(out + ".npz", c0=c0, y0=y, c1=P1["c"], y1=y1, **KEEP, **{k + p: v for p in "LH" for k, v in zip("XZ", T3.CARRIED[p])}); json.dump(dict(N=N, case=flow.CASE3, place=flow.PLACE, uprime=flow.UP, ctrl=flow.CTRL, tau=TAU, sL=F["sL"], sH=F["sH"], mu=F["mu"], rho=F["rho"], theta=flow.TH, smin=W, info=keep), open(out + ".json", "w"), default=float)
+print("done", N, flow.CASE3, flow.PLACE, "start %.0f s step %.0f s peak %.2f GB ndof %d" % (t1 - t0, t2 - t1, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/2**20, nd), flush=True)
