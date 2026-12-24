@@ -171,6 +171,14 @@ def test_render_lists_hypotheses_and_unregistered_fields():
     assert "| T.187A | T.187A | paper2 | H.Reach、H.V | 未登録 | 未登録 |" in text
 
 
+def test_render_lists_theorems_reaching_a_one_person_row_through_hypotheses():
+    r = base()
+    r["items"].append(item("C.Count", level="paper1"))
+    get(r, "H.V")["needs"] = ["C.Count"]
+    assert codes(r) == []                       # 水準の検査は uses だけ：落とさない
+    assert "| C.Count C.Count | paper1 | T.187A |" in cd.render(r)
+
+
 # ---- 道具が「いつも通る」形に壊れた時に落ちる事（E 8021166354） ----
 
 def _tree(tmp_path, registry):
