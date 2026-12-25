@@ -13,3 +13,13 @@ def test_off_is_the_present_step(tmp_path):
     a = run(f'"{sys.executable}" "{one}" A 0 a.npz', tmp_path); b = run(f'"{sys.executable}" -c "{load}" "{one}" A 0 b.npz', tmp_path, PA="0"); assert a.returncode == b.returncode == 0, a.stderr[-1500:] + b.stderr[-1500:]
     x, y = np.load(tmp_path/"a.npz"), np.load(tmp_path/"b.npz"); assert sorted(x) == sorted(y)
     for k in x: assert x[k].tobytes() == y[k].tobytes(), k
+
+def test_off_in_the_run_script(tmp_path):
+    """the run script with PA=0 against the same script without the switch line: the first step with the stop lines (theorem A setting, N = 24), all saved arrays to the last bit"""
+    src = open(f"{ROOT}/setups/pillar_a/tg.py").read(); line = [l for l in src.split("\n") if "import pa; pa.install()" in l]; assert len(line) == 1; (tmp_path/"bare").mkdir()
+    for f, s in (("tg.py", src.replace(line[0] + "\n", "")), ("stop.py", open(f"{ROOT}/setups/pillar_a/stop.py").read())): (tmp_path/"bare"/f).write_text(s)
+    for d, out in ((f"{ROOT}/setups/pillar_a", "with"), (tmp_path/"bare", "without")):
+        p = subprocess.run(["bash", "-c", f'source "{ROOT}/env.sh" theoremA 24 1; export PYTHONPATH="{d}":$PYTHONPATH SHIFT=0 NST=1; "{sys.executable}" "{d}/tg.py" {out}'], cwd=tmp_path, env={**os.environ, "PA": "0"}, capture_output=True, text=True); assert p.returncode == 0, p.stderr[-1500:]
+    for f in ("s_000.npz", "s_001.npz", "st_001.npz"):
+        x, y = np.load(tmp_path/"with"/f), np.load(tmp_path/"without"/f); assert sorted(x) == sorted(y)
+        for k in x: assert x[k].tobytes() == y[k].tobytes(), (f, k)
