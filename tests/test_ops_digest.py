@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -84,7 +85,6 @@ def test_sheet_links_back_and_marks_edits(capsys):
     assert "| 200 | B |" in e and "| 300 |" in e                                  # E は後で 200 を引いた
     assert "| 拾えず |" in text.split("### F：1")[1].split("###")[0]
     assert "| 90 | #757 12-24 10:00（書き替え） | F |" in text
-    assert text.rstrip().endswith("次に流す時：`--since 2026-12-25T02:00:00Z`")
 
 
 def test_last_post_of_each_role_ignores_later_edits(capsys):
@@ -97,8 +97,41 @@ def test_last_post_of_each_role_ignores_later_edits(capsys):
 def test_row_names_that_look_like_roles_need_a_post_of_that_role():
     ask = dict(issue=1, id=1, at="2026-12-25T01:00:00Z", edited=False, body="【C 監修】表\n- **L2**：行の名\n- **E**：頼み")
     other = dict(issue=1, id=2, at="2026-12-25T02:00:00Z", edited=False, body="【L2】投稿")
-    assert "### L2" not in dg.sheet([ask], SINCE, [1]) and "### E：1" in dg.sheet([ask], SINCE, [1])
-    assert "### L2：1" in dg.sheet([ask, other], SINCE, [1])
+    assert "読んだ範囲にその担当の投稿が無い）：L2 1 行" in dg.sheet([ask], SINCE, [1], SINCE)
+    assert "### L2" not in dg.sheet([ask], SINCE, [1], SINCE) and "### E：1" in dg.sheet([ask], SINCE, [1], SINCE)
+    text = dg.sheet([ask, other], SINCE, [1], SINCE)
+    assert "### L2：1" in text and "担当と読まなかった名" not in text
+
+
+def at(text):
+    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
+def test_the_next_start_loses_nothing_that_arrived_while_reading(capsys):
+    """#685 を読んだ後に #685 へ 1 つ、その後 #757 へ 1 つ来る。次の回で #685 の物が出る事（E の要修正）。"""
+    world = {685: [post(1, "2026-12-25T01:00:00Z", D1)], 145: [], 757: []}
+
+    def api(path):
+        n, since = int(path.split("/issues/")[1].split("/")[0]), path.split("since=")[1]
+        got = [c for c in world[n] if c["updated_at"] >= since]
+        if n == 685 and len(world[685]) == 1:
+            world[685].append(post(2, "2026-12-25T03:00:01Z", E1))
+            world[757].append(post(3, "2026-12-25T03:00:02Z", D1))
+        return got
+
+    assert dg.main(["--since", SINCE], api, lambda: at("2026-12-25T03:00:00Z")) == 0
+    first = capsys.readouterr().out
+    assert "| 3 |" in first and "| 2 |" not in first
+    following = first.split("次に流す時：`--since ")[1][:20]
+    assert following == "2026-12-25T02:58:00Z"
+    assert dg.main(["--since", following], api, lambda: at("2026-12-25T04:00:00Z")) == 0
+    assert "| 2 |" in capsys.readouterr().out
+
+
+def test_the_next_start_never_goes_back_and_the_boundary_post_is_new(capsys):
+    assert dg.next_since("2026-12-25T03:00:00Z", at("2026-12-25T03:00:30Z")) == "2026-12-25T03:00:00Z"
+    got = dg.collect([685], "2026-12-25T01:00:00Z", fake())
+    assert [p["edited"] for p in got] == [False, False]                         # ちょうど境の時刻の投稿は、書き替えではない
 
 
 def test_after_skip_and_to(capsys):
@@ -109,7 +142,7 @@ def test_after_skip_and_to(capsys):
 
 def test_long_lines_are_cut_with_a_mark_and_cells_are_escaped():
     p = [dict(issue=1, id=1, at="2026-12-25T01:00:00Z", edited=False, body="【C 監修】" + "あ" * 50 + "\n- **E**：a | b")]
-    text = dg.sheet(p, SINCE, [1], width=20)
+    text = dg.sheet(p, SINCE, [1], SINCE, width=20)
     assert "あ" * 20 + "…" in text and "あ" * 21 not in text and "a \\| b" in text
 
 

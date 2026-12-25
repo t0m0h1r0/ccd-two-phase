@@ -12,7 +12,8 @@
 
 **限り**：形で拾う（行の頭・句点の後の「X：」、太字の名で始まる表の升、「X へ」、頼みの行の「X＝」）。文の途中の頼みは拾えない。
 「拾えず」は「無い」の意味ではない。C2・G2・L1・L2・R1 は表の行の名と同じ字なので、
-読んだ範囲にその担当の投稿が在る時だけ、担当と読む。合否の語は 1 行めに在る字で、判定ではない（「合格とは書かない」も拾う）。「引いた投稿」は番号が在る事だけで、
+読んだ範囲にその担当の投稿が在る時だけ、担当と読む
+（読まなかった名と行の数は、終わりに出す）。合否の語は 1 行めに在る字で、判定ではない（「合格とは書かない」も拾う）。「引いた投稿」は番号が在る事だけで、
 済んだ事ではない。長い所は切り、切った印「…」を付ける。--since より前の投稿でも、後で書き替えた物は「書き替え」と付けて出す。
 終了の値：0 出した／1 読めない（一部だけの 1 枚は出さない）／2 引数の誤り。
 """
@@ -25,9 +26,10 @@ import re
 import subprocess
 import sys
 from collections import OrderedDict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 REPO = "t0m0h1r0/ccd-two-phase"
+OVERLAP = 120                                               # 次の回と重ねる秒。この計算機と GitHub の時計のずれの分
 ISSUES = (685, 145, 757)
 NAME = r"(?:担当 E-2|D1[01](?!\d)|D[1-9](?!\d)|[CG]2(?!\d)|L[12](?!\d)|R1(?!\d)|[A-G](?![\w′-]))"      # 作りの句の番号（A1・B2 など）は担当でない
 AMBIGUOUS = {"C2", "G2", "L1", "L2", "R1"}      # 句・表の行の名と同じ字の担当。読んだ範囲で、その担当の投稿が在る時だけ担当と読む
@@ -146,13 +148,13 @@ def collect(issues, since: str, api) -> list[dict]:
             raise Unreadable("#%d の返りの形が違う" % n)
         for c in got:
             try:
-                out.append(dict(issue=n, id=int(c["id"]), at=c["created_at"], edited=c["created_at"] <= since, body=c["body"] or ""))
+                out.append(dict(issue=n, id=int(c["id"]), at=c["created_at"], edited=c["created_at"] < since, body=c["body"] or ""))
             except (KeyError, TypeError, ValueError):
                 raise Unreadable("#%d の投稿の形が違う" % n) from None
     return sorted(out, key=lambda p: (p["at"], p["id"]))
 
 
-def sheet(posts: list[dict], since: str, issues, to=None, width: int = 160) -> str:
+def sheet(posts: list[dict], since: str, issues, following: str, to=None, width: int = 160) -> str:
     out = ["# %s の後の投稿：%d（%s）" % (since, len(posts), "・".join("#%d" % n for n in issues)), "",
            "字の写しで、判定ではない。「拾えず」は「無い」ではない。", ""]
     if not to:
@@ -168,10 +170,11 @@ def sheet(posts: list[dict], since: str, issues, to=None, width: int = 160) -> s
         out += ["| %s | %d | #%d %s | %s |" % (who, p["id"], p["issue"], p["at"][5:16].replace("T", " "), cell(cut(headline(p["body"]), width))) for who, p in sorted(last.items())]
         out.append("")
     wrote = {author(p["body"]) for p in posts}
-    asked = OrderedDict()
+    asked, unread = OrderedDict(), {}
     for p in posts:
         for who, what in requests(p["body"]):
             if who in AMBIGUOUS and who not in wrote:
+                unread[who] = unread.get(who, 0) + 1
                 continue
             asked.setdefault(who, []).append((p, what))
     out += ["## 求められた物（担当ごと）", ""]
@@ -185,15 +188,22 @@ def sheet(posts: list[dict], since: str, issues, to=None, width: int = 160) -> s
         out.append("")
     if to:
         out += ["### %s：拾えず" % n for n in to if n not in asked]
+    if unread:
+        out.append("担当と読まなかった名（表の行の名と同じ字。読んだ範囲にその担当の投稿が無い）：" + "・".join("%s %d 行" % x for x in sorted(unread.items())))
     odd = [str(p["id"]) for p in posts if author(p["body"]) == "印なし"]
     if odd:
         out.append("担当の印の無い投稿：" + "・".join(odd))
-    last = max([p["at"] for p in posts], default=since)
-    out.append("次に流す時：`--since %s`" % last)
+    out.append("次に流す時：`--since %s`（読み始める %d 秒前。境の投稿は 2 度出る事が在る。落とすよりよい）" % (following, OVERLAP))
     return "\n".join(out)
 
 
-def main(argv=None, api=gh_get) -> int:
+def next_since(since: str, start: datetime) -> str:
+    """次の回の始まり。最後の投稿の時刻では駄目：Issue は順に読むので、先に読んだ Issue に、読んだ後・最後の投稿の前に来た物が落ちる。
+    読み始めた時刻から、時計のずれの分を引く。指した時刻より前へは戻さない。"""
+    return max(since, (start - timedelta(seconds=OVERLAP)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+
+
+def main(argv=None, api=gh_get, clock=lambda: datetime.now(timezone.utc)) -> int:
     ap = argparse.ArgumentParser(description="指した時刻の後の投稿を 1 枚に（読むだけ）")
     when = ap.add_mutually_exclusive_group(required=True)
     when.add_argument("--since", help="例 2026-12-25T00:00:00Z（UTC）")
@@ -203,6 +213,7 @@ def main(argv=None, api=gh_get) -> int:
     ap.add_argument("--skip", type=int, nargs="+", default=[], metavar="投稿の番号", help="除く投稿（待ちの表など、自分が書き替える物）")
     ap.add_argument("--width", type=int, default=160)
     args = ap.parse_args(argv)
+    start = clock()                                         # 読み始める前の時刻
     try:
         since = args.since
         if args.after:
@@ -219,7 +230,7 @@ def main(argv=None, api=gh_get) -> int:
         print("読めない：%s。1 枚は出さない" % e, file=sys.stderr)
         return 1
     posts = [p for p in posts if p["id"] not in {args.after, *args.skip}]
-    print(sheet(posts, since, args.issues, args.to, args.width))
+    print(sheet(posts, since, args.issues, next_since(since, start), args.to, args.width))
     return 0
 
 
