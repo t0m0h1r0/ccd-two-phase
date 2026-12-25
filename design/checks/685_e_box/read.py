@@ -10,3 +10,8 @@ for p in ('L', 'H'):
         for nm, q in (('D', D_[:, d]), ('M', M_[:, d]), ('D-M', D_[:, d] - M_[:, d])):
             for cl, s1, sT in (('interior', act & ~band[:, d], act & ~ever), ('band', act & band[:, d], act & ever)):
                 v = q[s1]; t = q.sum(0)[sT]; print('%s %s %-3s %-8s | step max %.2e rms %.2e | sum max %.2e rms %.2e | boxes %d' % (p, 'xy'[d], nm, cl, np.abs(v).max(), np.sqrt((v**2).mean()), np.abs(t).max(), np.sqrt((t**2).mean()), sT.sum()))
+h = 1/24
+for p in ('L', 'H'):
+    q = np.stack([z['D%s%02d' % (p, n)] - z['M%s%02d' % (p, n)] for n in range(24)]); qh = np.stack([z['H%s%02d' % (p, n)] for n in range(24)])
+    for j in (1, 2, 3):
+        t = q[:8*j].sum(0); th = qh[::-1][24 - 8*j:].sum(0); F = h*np.sqrt((t**2).sum()); f = h*np.sqrt(((t - th)**2).sum()); print('F %s %dT/3 = %.3e | floor f %.2e | M %.3e D %.3e' % (p, j, F, f, h*np.sqrt((z['M%s%02d' % (p, 0)]*0 + sum(z['M%s%02d' % (p, n)] for n in range(8*j))**2).sum()), h*np.sqrt((sum(z['D%s%02d' % (p, n)] for n in range(8*j))**2).sum())))

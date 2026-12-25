@@ -40,6 +40,7 @@ def sigma_of(c, w):                                                   # nearest 
     for _ in range(8):
         e = evalz(c, s) - w; e -= np.round(e.real) + 1j*np.round(e.imag); d1 = evalz(c, s, 1); d2 = evalz(c, s, 2); s = s - (np.conj(d1)*e).real/(np.abs(d1)**2 + (np.conj(d2)*e).real)
     return s
+def wrapc(d): return d - np.round(d.real) - 1j*np.round(d.imag)
 def step(n, tool=None, gs_=8, gx_=4):
     a, st, b = np.load(f"{RUN}/s_{n:03d}.npz"), np.load(f"{RUN}/st_{n + 1:03d}.npz"), np.load(f"{RUN}/s_{n + 1:03d}.npz"); cp, cm, ym, c1, y1 = a["c1"], st["cm"], st["ym"], b["c1"], b["y1"].copy()
     Pm, P1 = RM.space(cm), RM.space(c1); Sm, S = Pm["S"], P1["S"]; q = pts(cp); qn = pts(c1)
@@ -57,6 +58,20 @@ def step(n, tool=None, gs_=8, gx_=4):
         y1, _ = D._solve(P1["Z"].T @ Q.gram(B).toarray() @ P1["Z"], P1["Z"], lambda y: Q.load(B, {p: tg[p] - B[p] @ y for p in PH}), np.zeros(S.ndof), 5)
         print('uniform field reproduced to %.1e' % max(np.abs(B[p] @ y1 - tg[p]).max() for p in PH))
     res = {}; chk = dict(fit=0., badcells=0, badw=0.)
+    sg = np.arange(NC*256 + 1)/256; zz_ = evalz(cp, sg); roots = []; crossings = [{}, {}]
+    for ax in (0, 1):
+        val = (zz_.real if ax == 0 else zz_.imag)*N; j = np.nonzero(np.floor(val[1:]) != np.floor(val[:-1]))[0]; line = np.maximum(np.floor(val[j]), np.floor(val[j + 1])).astype(int)
+        t = sg[j] + (line - val[j])/(val[j + 1] - val[j])/256
+        for _ in range(6):
+            z_ = evalz(cp, t); d_ = evalz(cp, t, 1); t = t - ((z_.real if ax == 0 else z_.imag)*N - line)/((d_.real if ax == 0 else d_.imag)*N)
+        z_ = evalz(cp, t); assert np.abs((z_.real if ax == 0 else z_.imag)*N - line).max() < 1e-10
+        for l_, q_ in zip(line, z_): crossings[ax].setdefault(int(l_) % N, []).append(float((q_.imag if ax == 0 else q_.real) % 1))
+        crossings[ax] = {k: np.array(v) for k, v in crossings[ax].items()}
+        roots += [(tt, ax, l_) for tt, l_ in zip(t % NC, line)]
+    roots.sort(); ts = np.array([r_[0] for r_ in roots]); ca = evalz(cp, ts)
+    ca = np.where(np.array([r_[1] for r_ in roots]) == 0, np.array([r_[2] for r_ in roots])*h + 1j*ca.imag, ca.real + 1j*np.array([r_[2] for r_ in roots])*h)
+    cmid = evalz(cp, ts + ((np.roll(ts, -1) - ts) % NC)/2); cmid = (cmid.real % 1) + 1j*(cmid.imag % 1)
+    orient = 1. if np.sum(zz_[:-1].real*np.diff(zz_.imag)) > 0 else -1.
     for p in PH:
         Do, Mo = np.zeros((2, N*N)), np.zeros((2, N*N)); x, z, w = q[p]; xn, zn, wn = qn[p]
         X, Z = Phi(p, x, z); cx, cz = np.floor(x*N).astype(int), np.floor(z*N).astype(int); dx, dz = np.floor(X*N).astype(int), np.floor(Z*N).astype(int)
@@ -68,53 +83,39 @@ def step(n, tool=None, gs_=8, gx_=4):
             scatter(Do, ix, iz, xx, zz, [sign*rho[p]*ww*u, sign*rho[p]*ww*v]); chk['badw'] = max(chk['badw'], float(ww[bad].sum()))
             r = np.random.default_rng(1).integers(0, len(xx), 400); cu, cv = C(ix[r], iz[r], xx[r], zz[r]); ok = ~C.bad[(iz[r] % N)*N + ix[r] % N]
             if tool is not None or ok.any(): chk['fit'] = max(chk['fit'], float(np.abs(cu - u[r])[ok].max()), float(np.abs(cv - v[r])[ok].max()))
-        # M, point part: - sum over crossed points of rho w y^K (B^K - B^K')
-        m = (cx != dx) | (cz != dz); u, v = C(cx[m], cz[m], X[m], Z[m]); f = [rho[p]*w[m]*u, rho[p]*w[m]*v]
-        scatter(Mo, cx[m], cz[m], X[m], Z[m], [-f[0], -f[1]]); scatter(Mo, dx[m], dz[m], X[m], Z[m], f)
-        # M, area part: slivers between each face and its image (faces restricted to the phase at time n)
+        # D - M = sum over old tiles K of [points of K: rho w y^K B^K(Phi q) - integral of rho y^K B^K over Phi(K and phase)], the integral by Green along the image of the tile boundary
+        DM = np.zeros((2, N*N)); u, v = C(cx, cz, X, Z); scatter(DM, cx, cz, X, Z, [rho[p]*w*u, rho[p]*w*v])
+        def green(ownx, ownz, bx, bz, dz):                        # minus the line integral of P dz, P = int_{xc}^{x} rho y B dx, over boundary points (bx, bz)
+            xc = (ownx + .5)*h
+            for g_, gw_ in zip(gr, grw):
+                t_ = xc + (bx - xc)*g_; wt = -rho[p]*dz*(bx - xc)*gw_
+                u, v = C(ownx, ownz, t_, bz); scatter(DM, ownx, ownz, t_, bz, [wt*u, wt*v])
+        def unwrap(a_, ref): return ref + (a_ - ref + .5) % 1 - .5
         gs, gsw = np.polynomial.legendre.leggauss(gs_); gs, gsw = (gs + 1)/2, gsw/2; gr, grw = np.polynomial.legendre.leggauss(gx_); gr, grw = (gr + 1)/2, grw/2
-        for ax in (0, 1):                                             # 0: faces x = k h, 1: faces z = k h
-            pa, pb = (poly.real, poly.imag) if ax == 0 else (poly.imag, poly.real)
-            S0_, K_, L_, R_, ENDS = [], [], [], [], []
+        for ax in (0, 1):                                         # faces: ax=0 lines x = k h, ax=1 lines z = k h
+            cr = crossings[ax]; S_, K_, W_, R_ = [], [], [], []
             for k in range(N):
-                d0 = (pa - k*h + .5) % 1 - .5; d1 = np.roll(d0, -1); j = np.nonzero((np.sign(d0) != np.sign(d1)) & (np.abs(d0 - d1) < .5))[0]
-                cuts = (pb[j] + (np.roll(pb, -1)[j] - pb[j])*d0[j]/(d0[j] - d1[j])) % 1
-                e = np.unique(np.concatenate([np.arange(N + 1)*h, cuts])); lo, up = e[:-1], e[1:]; mid = (lo + up)/2; keep = up - lo > 1e-13; lo, up, mid = lo[keep], up[keep], mid[keep]
+                e = np.unique(np.concatenate([np.arange(N + 1)*h, cr.get(k, np.zeros(0))])); lo, up = e[:-1], e[1:]; keep = up - lo > 1e-13; lo, up = lo[keep], up[keep]; mid = (lo + up)/2
                 xm, zm = (np.full(len(mid), k*h), mid) if ax == 0 else (mid, np.full(len(mid), k*h))
                 isin = inside(poly, xm, zm); keep = isin if p == inner else ~isin
                 for l_, u_ in zip(lo[keep], up[keep]):
-                    for end_, sg_ in ((u_, 1.), (l_, -1.)):
-                        if len(cuts) and np.abs(cuts - end_).min() < 1e-13: ENDS.append((k, int(math.floor((l_ + u_)/2*N)), end_, sg_))
-                    s = l_ + (u_ - l_)*gs; S0_.append(s); K_.append(np.full(len(s), k)); L_.append(np.full(len(s), (u_ - l_))*gsw); R_.append(np.full(len(s), int(math.floor((l_ + u_)/2*N))))
-            s, k, sw, row = [np.concatenate(v_) for v_ in (S0_, K_, L_, R_)]; e_ = 1e-6*h
-            def face(s_): return Phi(p, k*h, s_) if ax == 0 else Phi(p, s_, k*h)
-            F = face(s); Fp = face(s + e_); Fm = face(s - e_); along = (Fp[1 - ax] - Fm[1 - ax])/(2*e_); disp = F[ax] - k*h; disp = (disp + .5) % 1 - .5
-            fr = np.where(disp >= 0, k - 1, k)
-            if tool == 'count': print('p', p, 'ax', ax, 'face points', len(s), 'max disp/h %.3f' % (np.abs(disp).max()/h))
-            if ENDS:                                                  # closure of each sliver along the interface c^{n+1}
-                ek, erow, es, esg = [np.array(v_) for v_ in zip(*ENDS)]; E = face_at(p, ax, ek, es, Phi)
-                sig = sigma_of(c1, E[0] + 1j*E[1]); X0 = ek*h; s2 = sig.copy()
-                for _ in range(30):
-                    z_ = evalz(c1, s2); d_ = evalz(c1, s2, 1); fz = (z_.real if ax == 0 else z_.imag) - X0; fz = (fz + .5) % 1 - .5; dv_ = d_.real if ax == 0 else d_.imag; s2 = s2 - np.clip(fz/dv_, -.2, .2)
-                res_ = (((evalz(c1, s2).real if ax == 0 else evalz(c1, s2).imag) - X0 + .5) % 1 - .5)
-                ok = (np.abs(res_) < 1e-12) & (np.abs(s2 - sig) < .5); chk['ends_bad'] = chk.get('ends_bad', 0) + int((~ok).sum()); chk['ends'] = chk.get('ends', 0) + len(ok)
-                chk['end_off'] = max(chk.get('end_off', 0.), float(np.abs(evalz(c1, sig) - (E[0] + 1j*E[1]) - np.round((evalz(c1, sig) - (E[0] + 1j*E[1])).real)).max()))
-                ek, erow, esg, sig, s2, X0 = ek[ok], erow[ok], esg[ok], sig[ok], s2[ok], X0[ok]; fr2 = np.where(((E[ax][ok] - X0 + .5) % 1 - .5) >= 0, ek - 1, ek)
-                for g1, w1 in zip(gs[::1], gsw):                      # sigma from E to the face line
-                    sg1 = sig + (s2 - sig)*g1; z_ = evalz(c1, sg1); d_ = evalz(c1, sg1, 1); xa = (z_.real, z_.imag); da = (d_.real, d_.imag)
-                    wsum = w1*(s2 - sig); across = X0 + ((xa[ax] - X0 + .5) % 1 - .5); al = xa[1 - ax]
-                    al = (erow + .5)*h + ((al - (erow + .5)*h + .5) % 1 - .5)
-                    for g_, gw_ in zip(gr, grw):
-                        t_ = X0 + (across - X0)*g_; xx, zz = (t_, al) if ax == 0 else (al, t_); wt = rho[p]*esg*wsum*da[1 - ax]*(across - X0)*gw_
-                        own = (fr2, erow) if ax == 0 else (erow, fr2); left = (ek - 1, erow) if ax == 0 else (erow, ek - 1); right = (ek, erow) if ax == 0 else (erow, ek)
-                        u, v = C(own[0], own[1], xx, zz); f = [wt*u, wt*v]
-                        scatter(Mo, left[0], left[1], xx, zz, f); scatter(Mo, right[0], right[1], xx, zz, [-f[0], -f[1]])
-            for g_, gw_ in zip(gr, grw):
-                ta_ = k*h + disp*g_; tb_ = F[1 - ax]; xx, zz = (ta_, tb_) if ax == 0 else (tb_, ta_)
-                wt = rho[p]*sw*along*disp*gw_
-                own = (fr, row) if ax == 0 else (row, fr); left = (k - 1, row) if ax == 0 else (row, k - 1); right = (k, row) if ax == 0 else (row, k)
-                u, v = C(own[0], own[1], xx, zz); f = [wt*u, wt*v]
-                scatter(Mo, left[0], left[1], xx, zz, f); scatter(Mo, right[0], right[1], xx, zz, [-f[0], -f[1]])
+                    s_ = l_ + (u_ - l_)*gs; S_.append(s_); K_.append(np.full(len(s_), k)); W_.append((u_ - l_)*gsw); R_.append(np.full(len(s_), int(math.floor((l_ + u_)/2*N))))
+            s_, k, sw, row = [np.concatenate(v_) for v_ in (S_, K_, W_, R_)]; e_ = 1e-6*h
+            def face(t): return Phi(p, k*h, t) if ax == 0 else Phi(p, t, k*h)
+            F = face(s_); Fp = face(s_ + e_); Fm = face(s_ - e_); dF = [(Fp[i] - Fm[i])/(2*e_) for i in (0, 1)]
+            Fx = unwrap(F[0], k*h if ax == 0 else (row + .5)*h); Fz = unwrap(F[1], (row + .5)*h if ax == 0 else k*h); wz = sw*dF[1]
+            if ax == 0:      # x = k h run in +z: right face of cell k-1 (ccw), left face of cell k (reversed)
+                green(k - 1, row, Fx, Fz, wz); green(k, row, Fx, Fz, -wz)
+            else:            # z = k h run in +x: bottom face of cell row k (ccw), top face of cell row k-1 (reversed)
+                green(row, k, Fx, Fz, wz); green(row, k - 1, Fx, Fz, -wz)
+        # interface pieces of the tiles: arcs of c^{n+1} between the images of the crossing points of c^n
+        A1 = Phi(p, ca.real, ca.imag); s1 = sigma_of(c1, A1[0] + 1j*A1[1]); chk['end_off'] = max(chk.get('end_off', 0.), float(np.abs(wrapc(evalz(c1, s1) - (A1[0] + 1j*A1[1]))).max()))
+        ds = (np.roll(s1, -1) - s1 + NC/2) % NC - NC/2; assert np.abs(ds).max() < 3, 'long arc'
+        mx, mz = np.floor(cmid.real*N).astype(int), np.floor(cmid.imag*N).astype(int); sg_ = (1. if p == inner else -1.)*orient
+        for g_, gw_ in zip(gs, gsw):
+            t_ = s1 + ds*g_; z_ = evalz(c1, t_); d_ = evalz(c1, t_, 1)
+            green(mx, mz, unwrap(z_.real % 1, (mx + .5)*h), unwrap(z_.imag % 1, (mz + .5)*h), sg_*gw_*ds*d_.imag)
+        Mo = Do - DM
         res[p] = (Do/(rho[p]*h*h), Mo/(rho[p]*h*h))
     cut = np.zeros(N*N, bool)
     for c in (cp, c1):
@@ -141,7 +142,9 @@ if __name__ == '__main__':
     else:
         keep = {}
         for n in range(24):
-            res, band, chk = step(n)
-            keep.update({'D%s%02d' % (p, n): res[p][0] for p in PH}); keep.update({'M%s%02d' % (p, n): res[p][1] for p in PH}); keep['band%02d' % n] = band
-            print(n, 'badw %.1e fit %.1e' % (chk['badw'], chk['fit']), flush=True)
-        np.savez('n24.npz', **keep)
+            res, band, chk = step(n, None, 96, 4); hi = step(n, None, 192, 4)[0]
+            for p in PH:
+                keep['D%s%02d' % (p, n)] = res[p][0]; keep['M%s%02d' % (p, n)] = res[p][1]; keep['H%s%02d' % (p, n)] = hi[p][0] - hi[p][1]
+            keep['band%02d' % n] = band
+            print(n, 'badw %.1e fit %.1e | D-M max %.2e | change 96->192 %.2e' % (chk['badw'], chk['fit'], max(np.abs(res[p][0] - res[p][1]).max() for p in PH), max(np.abs(res[p][0] - res[p][1] - (hi[p][0] - hi[p][1])).max() for p in PH)), flush=True)
+            np.savez('n24.npz', **keep)
