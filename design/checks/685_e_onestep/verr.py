@@ -1,6 +1,7 @@
 """E: velocity error of the end field of one step.  usage (env as run.sh): verr.py DIR..."""
 import os, sys, json, math, numpy as np
 RUNS = sys.argv[1:]; sys.argv = ['ta.py', '--lib']; A = os.environ['TADIR']
+if int(os.environ.get('EXT3', 0)): import ext3
 src = open(A + '/ta.py').read(); exec(src[:src.index("def check():")].replace("T3.NTH == 64*NC", "T3.NTH == int(os.environ['NTH'])"))
 for d in RUNS:
     z = np.load(d + '/s_001.npz'); S = RM.space(z['c1'])['S']; o = {}

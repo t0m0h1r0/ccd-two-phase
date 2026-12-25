@@ -2,6 +2,7 @@
 usage (env as ta/run.sh, NC = the run's): kread.py RUNDIR poly|state  -> one json line"""
 import os, sys, json, math, numpy as np
 RUN, MODE = sys.argv[1], sys.argv[2]; sys.argv = ['ta.py', '--lib']; A = os.environ['TADIR']
+if int(os.environ.get('EXT3', 0)): import ext3
 src = open(A + '/ta.py').read(); exec(src[:src.index("def check():")].replace("T3.NTH == 64*NC", "T3.NTH == int(os.environ['NTH'])"))
 rho = T3.rho; h = 1./N; CH = .5 - .5*np.cos((2*np.arange(6) + 1)*np.pi/12); from numpy.polynomial import chebyshev as Cb
 VINV = np.linalg.inv(Cb.chebvander(2*CH - 1, 5))                       # values at the Chebyshev points -> Chebyshev coefficients on [0, 1]
@@ -13,7 +14,7 @@ def inside(poly, x, z):
         m = (b0 > z) != (b1 > z)
         if m.any(): out[m] ^= x[m] < a0 + (z[m] - b0)*(a1 - a0)/(b1 - b0)
     return out
-zex = np.asarray(D.trace(z0, 0., TAU)); fz = np.fft.fft(zex); M = 8192; G_ = np.zeros(M, complex); n = len(zex); G_[:n//2] = fz[:n//2]; G_[-(n//2):] = fz[-(n//2):]; dense = np.fft.ifft(G_)*M/n
+zex = np.asarray(z0 if int(os.environ.get("BAND0", 0)) else D.trace(z0, 0., TAU)); fz = np.fft.fft(zex); M = 8192; G_ = np.zeros(M, complex); n = len(zex); G_[:n//2] = fz[:n//2]; G_[-(n//2):] = fz[-(n//2):]; dense = np.fft.ifft(G_)*M/n
 def dist(x, z):
     w = x + 1j*z; return np.concatenate([np.abs(w[i:i+2000, None] - dense[None, :]).min(1) for i in range(0, len(w), 2000)])
 def read(c, y):
