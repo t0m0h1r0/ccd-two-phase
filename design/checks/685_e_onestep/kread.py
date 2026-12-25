@@ -28,7 +28,7 @@ def read(c, y):
     S = None if MODE == 'poly' else RM.space(c)["S"]; out = {}
     tmp = G.points(c, [(0, 0)], T3.NGQ); light = 'L' if rho['L'] < rho['H'] else 'H'; inn = 'L' if inside(poly, tmp['L'][0], tmp['L'][1]).mean() > .5 else 'H'
     for p in 'LH':
-        tot = dict(all=0., band4=0., band1=0.)
+        tot = dict(all=0., band4=0., band1=0.); faces = {}
         for ax in (0, 1):
             XS, ZS, W, K_, R_ = [], [], [], [], []
             for k in range(N):
@@ -54,7 +54,9 @@ def read(c, y):
                 sides.append([np.einsum('na,nab,nb->n', d2 if ax == 0 else px_, a[inv], pz_ if ax == 0 else d2)*N*N for a in coef])
             j2 = (sides[1][0] - sides[0][0])**2 + (sides[1][1] - sides[0][1])**2; d = dist(x, z)
             tot['all'] += float(w @ j2); tot['band4'] += float(w[d <= 4*h] @ j2[d <= 4*h]); tot['band1'] += float(w[d < h] @ j2[d < h])
-        out[p] = {k_: math.sqrt(h*v) for k_, v in tot.items()}
+            wj = np.where(d <= 4*h, w*j2, 0.)
+            for key, v_ in zip(zip(k.tolist(), r.tolist()), wj.tolist()): faces[(ax,) + key] = faces.get((ax,) + key, 0.) + v_
+        out[p] = {k_: math.sqrt(h*v) for k_, v in tot.items()}; top = max(faces, key=faces.get); out[p]['face'] = math.sqrt(h*faces.get((0, 15, 29), 0.)); out[p]['top'] = [list(top), math.sqrt(h*faces[top])]
     return out, light
 if MODE == 'poly':
     c = np.load(RUN + '/s_000.npz')['c1']; o, light = read(c, None); print(json.dumps(dict(poly=o)))
