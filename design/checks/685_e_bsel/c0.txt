@@ -1,0 +1,14 @@
+qty t | scatter36 | p36>48 p48>60 (fit, geometric mean) | centre fit vs run (C0)
+uL   1T/3 | 1.495 | 6.22 5.28 | 5.36/6.50  run 9.26/9.45  | value fit/run (N=48) 0.0016 scatter,range,clause
+uL   2T/3 | 2.034 | 4.67 5.18 | 0.76/8.98  run 7.11/9.28  | value fit/run (N=48) 0.00035 scatter,range
+uL   3T/3 | 0.790 | 7.54 5.05 | 8.63/3.34  run 5.94/7.46  | value fit/run (N=48) 3.6e-05 scatter,range,clause
+uH   1T/3 | 0.016 | 5.04 5.05 | 5.05/5.01  run 9.57/6.47  | value fit/run (N=48) 0.0023 range
+uH   2T/3 | 0.019 | 5.11 4.93 | 5.14/4.82  run 9.47/5.03  | value fit/run (N=48) 0.00028 range
+uH   3T/3 | 0.101 | 5.02 4.87 | 5.33/4.34  run 7.56/6.26  | value fit/run (N=48) 3.9e-05 range
+dnu  1T/3 | 0.302 | 7.61 3.96 | 7.66/3.94  run 8.21/7.21  | value fit/run (N=48) 1.1 scatter,range,clause
+dnu  2T/3 | 0.185 | 7.59 6.15 | 7.73/6.11  run 8.23/6.25  | value fit/run (N=48) 1 range,clause
+dnu  3T/3 | 0.086 | 6.86 5.86 | 6.91/6.02  run 7.59/5.76  | value fit/run (N=48) 1.1 range,clause
+grad 1T/3 | 0.165 | 4.25 4.10 | 4.28/4.30  run 8.77/8.95  | value fit/run (N=48) 0.0095 
+grad 2T/3 | 0.020 | 4.42 4.03 | 4.17/4.35  run 7.38/6.97  | value fit/run (N=48) 0.002 
+grad 3T/3 | 0.066 | 4.47 4.01 | 4.24/4.37  run 6.56/5.85  | value fit/run (N=48) 0.00053 
+fails: {'scatter': 4, 'clause': 5, 'range': 9} | far from run (of 24): 17 | ratio range [(2.4504421927754816, 2.6013855100982184), (2.4504422561977757, 2.5933049462160085), (2.4504422662470016, 2.59196356243056)]
