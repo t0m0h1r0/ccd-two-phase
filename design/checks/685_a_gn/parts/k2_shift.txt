@@ -1,0 +1,15 @@
+built 105s rules 77s smin 3.6e-05 sums th0 1.7e-14 hat 2.3e-09
+shift still kou OK P0 zero-sum=0.0e+00 R zero-sum=0.0e+00 P+ zero-sum=0.0e+00 cell_balance=0.0e+00 total=0.0e+00 route=0 change=0.0e+00 value=0.0e+00
+shift still otsu OK P0 zero-sum=0.0e+00 R zero-sum=0.0e+00 P+ zero-sum=0.0e+00 cell_balance=0.0e+00 total=0.0e+00 route=0 change=0.0e+00 value=0.0e+00
+shift still hei OK P0 zero-sum=0.0e+00 R zero-sum=0.0e+00 P+ zero-sum=0.0e+00 cell_balance=0.0e+00 total=0.0e+00 route=0 change=0.0e+00 value=0.0e+00
+shift uniform kou OK P0 zero-sum=1.9e-16 R zero-sum=9.8e-16 P+ zero-sum=1.9e-16 cell_balance=1.6e-15 total=2.2e-16 route=14 change=9.6e-02 value=6.0e-14 flux - U mass=3.5e-15
+shift uniform otsu OK P0 zero-sum=1.9e-16 R zero-sum=9.8e-16 P+ zero-sum=1.6e-16 cell_balance=1.8e-15 total=6.5e-16 route=14 change=9.6e-02 value=6.0e-14 flux - U mass=3.5e-15
+shift uniform hei OK P0 zero-sum=1.9e-16 R zero-sum=9.8e-16 P+ zero-sum=1.7e-16 cell_balance=1.9e-15 total=8.7e-16 route=14 change=9.6e-02 value=6.0e-14 flux - U mass=3.5e-15
+shift wave kou OK P0 zero-sum=1.4e-16 R zero-sum=6.1e-16 P+ zero-sum=1.3e-16 cell_balance=7.9e-16 total=1.2e-16 route=14 change=7.7e-02
+shift wave otsu OK P0 zero-sum=1.4e-16 R zero-sum=6.1e-16 P+ zero-sum=1.4e-16 cell_balance=8.2e-16 total=5.9e-16 route=14 change=7.7e-02
+shift wave hei OK P0 zero-sum=1.4e-16 R zero-sum=6.1e-16 P+ zero-sum=1.1e-16 cell_balance=8.8e-16 total=1.5e-17 route=14 change=7.7e-02
+shift noise kou OK P0 zero-sum=3.4e-16 R zero-sum=1.6e-16 P+ zero-sum=2.5e-16 cell_balance=1.6e-14 total=1.2e-14 route=14 change=1.6e-01
+shift noise otsu OK P0 zero-sum=3.4e-16 R zero-sum=1.6e-16 P+ zero-sum=1.8e-16 cell_balance=1.6e-14 total=1.3e-14 route=14 change=1.6e-01
+shift noise hei OK P0 zero-sum=3.4e-16 R zero-sum=1.6e-16 P+ zero-sum=3.2e-16 cell_balance=1.6e-14 total=1.3e-14 route=14 change=1.6e-01
+unity 4.4e-13 n 328 cells 103 142s
+TOOLS OK
