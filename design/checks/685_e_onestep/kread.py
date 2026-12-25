@@ -64,4 +64,6 @@ else:
     res = {}
     for nm, f, ck, yk in (('K0', 's_000', 'c1', 'y1'), ('K1', 's_001', 'c1', 'y1'), ('Km', 'st_001', 'cm', 'ym')):
         z = np.load('%s/%s.npz' % (RUN, f)); o, light = read(z[ck], z[yk]); res[nm] = o
+    if os.path.exists(RUN + '/pre.npz'):
+        z = np.load(RUN + '/pre.npz'); res['Kpre'], _ = read(z['c'], z['y'])
     res['light'] = light; res['ratio_check'] = None; print(json.dumps(res))
