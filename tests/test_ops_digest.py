@@ -87,6 +87,20 @@ def test_sheet_links_back_and_marks_edits(capsys):
     assert text.rstrip().endswith("次に流す時：`--since 2026-12-25T02:00:00Z`")
 
 
+def test_last_post_of_each_role_ignores_later_edits(capsys):
+    assert dg.main(["--since", SINCE], fake()) == 0
+    part = capsys.readouterr().out.split("## 担当ごとの最後の投稿")[1].split("## 求められた物")[0]
+    assert "| E | 300 | #685 12-25 02:00 | #1（B 200）：固定。 |" in part and "| D1 | 250 |" in part and "| B | 200 |" in part
+    assert "| F |" not in part                                                  # 書き替えただけの前の投稿は、新しい投稿ではない
+
+
+def test_row_names_that_look_like_roles_need_a_post_of_that_role():
+    ask = dict(issue=1, id=1, at="2026-12-25T01:00:00Z", edited=False, body="【C 監修】表\n- **L2**：行の名\n- **E**：頼み")
+    other = dict(issue=1, id=2, at="2026-12-25T02:00:00Z", edited=False, body="【L2】投稿")
+    assert "### L2" not in dg.sheet([ask], SINCE, [1]) and "### E：1" in dg.sheet([ask], SINCE, [1])
+    assert "### L2：1" in dg.sheet([ask, other], SINCE, [1])
+
+
 def test_after_skip_and_to(capsys):
     assert dg.main(["--after", "200", "--skip", "90", "--to", "C", "G"], fake()) == 0
     text = capsys.readouterr().out

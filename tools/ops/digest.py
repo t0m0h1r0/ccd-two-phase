@@ -7,10 +7,12 @@
 
 出る物（どれも投稿の字の写し。言い直さず、要約もしない）：
   1. 投稿ごとの 1 行：番号・時刻・書いた担当・1 行め・人数の札・合否の語
-  2. 担当ごとの「求められた物」：誰のどの投稿の、どの行か。その投稿の番号を、求められた担当が後で引いていれば「引いた投稿」
+  2. 担当ごとの最後の投稿：番号・時刻・1 行め（待ちの表の「今」の欄のため）
+  3. 担当ごとの「求められた物」：誰のどの投稿の、どの行か。その投稿の番号を、求められた担当が後で引いていれば「引いた投稿」
 
 **限り**：形で拾う（行の頭・句点の後の「X：」、太字の名で始まる表の升、「X へ」、頼みの行の「X＝」）。文の途中の頼みは拾えない。
-「拾えず」は「無い」の意味ではない。合否の語は 1 行めに在る字で、判定ではない（「合格とは書かない」も拾う）。「引いた投稿」は番号が在る事だけで、
+「拾えず」は「無い」の意味ではない。C2・G2・L1・L2・R1 は表の行の名と同じ字なので、
+読んだ範囲にその担当の投稿が在る時だけ、担当と読む。合否の語は 1 行めに在る字で、判定ではない（「合格とは書かない」も拾う）。「引いた投稿」は番号が在る事だけで、
 済んだ事ではない。長い所は切り、切った印「…」を付ける。--since より前の投稿でも、後で書き替えた物は「書き替え」と付けて出す。
 終了の値：0 出した／1 読めない（一部だけの 1 枚は出さない）／2 引数の誤り。
 """
@@ -28,6 +30,7 @@ from datetime import datetime, timezone
 REPO = "t0m0h1r0/ccd-two-phase"
 ISSUES = (685, 145, 757)
 NAME = r"(?:担当 E-2|D1[01](?!\d)|D[1-9](?!\d)|[CG]2(?!\d)|L[12](?!\d)|R1(?!\d)|[A-G](?![\w′-]))"      # 作りの句の番号（A1・B2 など）は担当でない
+AMBIGUOUS = {"C2", "G2", "L1", "L2", "R1"}      # 句・表の行の名と同じ字の担当。読んだ範囲で、その担当の投稿が在る時だけ担当と読む
 HEAD = re.compile(r"\s*【(%s)(?:[ 　][^】]*)?】" % NAME)
 STAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 NAMES = r"%s(?:[・、,/と] ?\*{0,2}%s)*" % (NAME, NAME)
@@ -74,6 +77,10 @@ def cell(text: str) -> str:
 def author(body: str) -> str:
     m = HEAD.match(body)
     return m.group(1).replace("担当 ", "") if m else "印なし"
+
+
+def headline(body: str) -> str:
+    return HEAD.sub("", (lines_of(body) or [""])[0], count=1).replace("**", "")
 
 
 def names(text: str) -> list[str]:
@@ -151,15 +158,21 @@ def sheet(posts: list[dict], since: str, issues, to=None, width: int = 160) -> s
     if not to:
         out += ["## 投稿ごと", "", "| 番号 | 所・時刻（UTC） | 書いた担当 | 1 行め | 人数の札 | 1 行めの合否の語 |", "| --- | --- | --- | --- | --- | --- |"]
         for p in posts:
-            first = HEAD.sub("", (lines_of(p["body"]) or [""])[0], count=1).replace("**", "")
             tags = people(p["body"])
             out.append("| %d | #%d %s%s | %s | %s | %s | %s |" % (
-                p["id"], p["issue"], p["at"][5:16].replace("T", " "), "（書き替え）" if p["edited"] else "", author(p["body"]), cell(cut(first, width)),
+                p["id"], p["issue"], p["at"][5:16].replace("T", " "), "（書き替え）" if p["edited"] else "", author(p["body"]), cell(cut(headline(p["body"]), width)),
                 cell("・".join(tags[:4]) + ("・ほか %d" % (len(tags) - 4) if len(tags) > 4 else "")) or "拾えず", "・".join(results(p["body"])) or "拾えず"))
         out.append("")
+        last = {author(p["body"]): p for p in posts if not p["edited"]}
+        out += ["## 担当ごとの最後の投稿", "", "| 担当 | 番号 | 所・時刻（UTC） | 1 行め |", "| --- | --- | --- | --- |"]
+        out += ["| %s | %d | #%d %s | %s |" % (who, p["id"], p["issue"], p["at"][5:16].replace("T", " "), cell(cut(headline(p["body"]), width))) for who, p in sorted(last.items())]
+        out.append("")
+    wrote = {author(p["body"]) for p in posts}
     asked = OrderedDict()
     for p in posts:
         for who, what in requests(p["body"]):
+            if who in AMBIGUOUS and who not in wrote:
+                continue
             asked.setdefault(who, []).append((p, what))
     out += ["## 求められた物（担当ごと）", ""]
     for who in sorted(asked):
