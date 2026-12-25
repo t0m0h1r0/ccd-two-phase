@@ -1,9 +1,9 @@
-L D-M partial sums: max 7.61e-09 | F(T) 1.13e-09 | max_t F 1.13e-09 | rms over active boxes: max_t 1.07e-09 | one step max 6.80e-09
+L D-M partial sums: max 4.06e-09 | F(T) 4.70e-10 | max_t F 4.70e-10 | rms over active boxes: max_t 4.45e-10 | one step max 6.91e-09
 L M partial sums: max 1.19e-06 | F(T) 2.77e-07 | max_t F 2.77e-07 | rms over active boxes: max_t 2.62e-07 | one step max 5.28e-08
-  largest partial sum at step 20 comp 0 box i=18 j=11
-H D-M partial sums: max 1.31e-08 | F(T) 2.51e-09 | max_t F 2.51e-09 | rms over active boxes: max_t 1.80e-09 | one step max 1.18e-08
-H M partial sums: max 1.10e-06 | F(T) 4.06e-07 | max_t F 4.06e-07 | rms over active boxes: max_t 2.90e-07 | one step max 5.24e-08
-  largest partial sum at step 23 comp 1 box i=14 j=6
+  largest partial sum at step 19 comp 0 box i=19 j=13
+H D-M partial sums: max 5.00e-08 | F(T) 5.01e-09 | max_t F 5.01e-09 | rms over active boxes: max_t 3.59e-09 | one step max 1.22e-08
+H M partial sums: max 1.10e-06 | F(T) 4.06e-07 | max_t F 4.06e-07 | rms over active boxes: max_t 2.90e-07 | one step max 5.23e-08
+  largest partial sum at step 23 comp 0 box i=10 j=8
 --- 192-point values
-L D-M(192) partial max 6.35e-09 | one step max 7.03e-09 | F(T) 1.13e-09 | max change of partial sums 96->192 5.95e-09
-H D-M(192) partial max 1.00e-08 | one step max 1.07e-08 | F(T) 2.14e-09 | max change of partial sums 96->192 8.33e-09
+L D-M(192) partial max 4.06e-09 | one step max 6.91e-09 | F(T) 4.70e-10 | max change of partial sums 96->192 2.26e-11
+H D-M(192) partial max 5.00e-08 | one step max 1.22e-08 | F(T) 5.01e-09 | max change of partial sums 96->192 5.91e-11

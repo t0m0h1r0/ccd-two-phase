@@ -1,30 +1,30 @@
 L x D   interior | step max 4.71e-08 rms 1.37e-08 | sum max 1.03e-06 rms 5.22e-07 | boxes 15
 L x D   band     | step max 5.28e-08 rms 1.15e-08 | sum max 1.19e-06 rms 2.55e-07 | boxes 304
-L x M   interior | step max 4.72e-08 rms 1.37e-08 | sum max 1.03e-06 rms 5.22e-07 | boxes 15
+L x M   interior | step max 4.71e-08 rms 1.37e-08 | sum max 1.03e-06 rms 5.22e-07 | boxes 15
 L x M   band     | step max 5.28e-08 rms 1.15e-08 | sum max 1.19e-06 rms 2.55e-07 | boxes 304
-L x D-M interior | step max 1.07e-09 rms 7.37e-11 | sum max 2.30e-09 rms 1.39e-09 | boxes 15
-L x D-M band     | step max 6.80e-09 rms 2.97e-10 | sum max 7.18e-09 rms 1.29e-09 | boxes 304
+L x D-M interior | step max 1.10e-09 rms 6.11e-11 | sum max 3.46e-10 rms 9.16e-11 | boxes 15
+L x D-M band     | step max 6.91e-09 rms 2.46e-10 | sum max 3.78e-09 rms 5.82e-10 | boxes 304
 L y D   interior | step max 4.71e-08 rms 1.19e-08 | sum max 7.73e-07 rms 4.08e-07 | boxes 13
 L y D   band     | step max 4.68e-08 rms 1.08e-08 | sum max 1.00e-06 rms 2.42e-07 | boxes 309
-L y M   interior | step max 4.70e-08 rms 1.19e-08 | sum max 7.72e-07 rms 4.08e-07 | boxes 13
+L y M   interior | step max 4.71e-08 rms 1.19e-08 | sum max 7.73e-07 rms 4.08e-07 | boxes 13
 L y M   band     | step max 4.68e-08 rms 1.08e-08 | sum max 1.00e-06 rms 2.42e-07 | boxes 309
-L y D-M interior | step max 3.89e-10 rms 3.33e-11 | sum max 1.03e-09 rms 5.99e-10 | boxes 13
-L y D-M band     | step max 3.67e-09 rms 1.80e-10 | sum max 3.30e-09 rms 8.03e-10 | boxes 309
+L y D-M interior | step max 3.76e-10 rms 2.60e-11 | sum max 1.67e-10 rms 6.13e-11 | boxes 13
+L y D-M band     | step max 3.45e-09 rms 1.64e-10 | sum max 1.31e-09 rms 2.79e-10 | boxes 309
 H x D   interior | step max 4.71e-08 rms 1.50e-08 | sum max 9.89e-07 rms 3.65e-07 | boxes 257
 H x D   band     | step max 4.76e-08 rms 8.45e-09 | sum max 9.68e-07 rms 2.00e-07 | boxes 304
-H x M   interior | step max 4.72e-08 rms 1.50e-08 | sum max 9.90e-07 rms 3.65e-07 | boxes 257
-H x M   band     | step max 4.75e-08 rms 8.45e-09 | sum max 9.66e-07 rms 2.00e-07 | boxes 304
-H x D-M interior | step max 8.16e-10 rms 6.88e-11 | sum max 3.58e-09 rms 1.33e-09 | boxes 257
-H x D-M band     | step max 3.70e-09 rms 2.32e-10 | sum max 4.24e-09 rms 1.21e-09 | boxes 304
+H x M   interior | step max 4.71e-08 rms 1.50e-08 | sum max 9.89e-07 rms 3.65e-07 | boxes 257
+H x M   band     | step max 4.75e-08 rms 8.45e-09 | sum max 9.68e-07 rms 2.00e-07 | boxes 304
+H x D-M interior | step max 8.31e-10 rms 3.56e-11 | sum max 3.59e-10 rms 8.99e-11 | boxes 257
+H x D-M band     | step max 1.22e-08 rms 6.11e-10 | sum max 5.00e-08 rms 6.72e-09 | boxes 304
 H y D   interior | step max 5.23e-08 rms 1.54e-08 | sum max 9.89e-07 rms 3.74e-07 | boxes 254
 H y D   band     | step max 5.13e-08 rms 8.35e-09 | sum max 1.10e-06 rms 2.05e-07 | boxes 309
-H y M   interior | step max 5.24e-08 rms 1.54e-08 | sum max 9.90e-07 rms 3.74e-07 | boxes 254
-H y M   band     | step max 5.12e-08 rms 8.32e-09 | sum max 1.10e-06 rms 2.05e-07 | boxes 309
-H y D-M interior | step max 1.60e-09 rms 1.03e-10 | sum max 3.10e-09 rms 1.49e-09 | boxes 254
-H y D-M band     | step max 1.18e-08 rms 6.66e-10 | sum max 1.31e-08 rms 2.64e-09 | boxes 309
-F L 1T/3 = 3.894e-10 | floor f 1.83e-10 | M 1.019e-07 D 1.019e-07
-F L 2T/3 = 8.168e-10 | floor f 3.13e-10 | M 1.961e-07 D 1.961e-07
-F L 3T/3 = 1.130e-09 | floor f 6.16e-10 | M 2.768e-07 D 2.768e-07
-F H 1T/3 = 6.300e-10 | floor f 1.88e-10 | M 1.508e-07 D 1.508e-07
-F H 2T/3 = 1.509e-09 | floor f 5.16e-10 | M 2.838e-07 D 2.838e-07
-F H 3T/3 = 2.512e-09 | floor f 1.00e-09 | M 4.056e-07 D 4.057e-07
+H y M   interior | step max 5.23e-08 rms 1.54e-08 | sum max 9.89e-07 rms 3.74e-07 | boxes 254
+H y M   band     | step max 5.12e-08 rms 8.33e-09 | sum max 1.10e-06 rms 2.05e-07 | boxes 309
+H y D-M interior | step max 1.61e-09 rms 7.65e-11 | sum max 7.19e-10 rms 1.39e-10 | boxes 254
+H y D-M band     | step max 1.07e-08 rms 5.84e-10 | sum max 1.02e-08 rms 1.51e-09 | boxes 309
+F L 1T/3 = 7.810e-11 | floor f 4.70e-13 | M 1.019e-07 D 1.019e-07
+F L 2T/3 = 2.091e-10 | floor f 1.57e-12 | M 1.961e-07 D 1.961e-07
+F L 3T/3 = 4.698e-10 | floor f 2.80e-12 | M 2.768e-07 D 2.768e-07
+F H 1T/3 = 2.328e-10 | floor f 1.60e-12 | M 1.508e-07 D 1.508e-07
+F H 2T/3 = 1.911e-09 | floor f 4.66e-12 | M 2.839e-07 D 2.838e-07
+F H 3T/3 = 5.009e-09 | floor f 5.72e-12 | M 4.058e-07 D 4.057e-07
