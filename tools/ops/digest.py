@@ -190,6 +190,7 @@ def user_sheet(body: str, posts: list[dict], since: str, width: int = 160) -> st
     asks = [p for p in mine if ASK.search(headline(p["body"])) and p["id"] not in users]
     cited = {p["id"]: [q["id"] for q in mine if q["id"] > p["id"] and str(p["id"]) in q["body"]] for p in asks}
     left = [p for p in asks if not users & set(cited[p["id"]])]
+    mixed = [p for p in mine if p not in asks and any(ASK.search(x) for x in [headline(p["body"]), *(x for x in lines_of(p["body"]) if x.startswith("#"))])]      # 記録・割り当てなどに同居したお願い（E 8055416139）
     out += ["", "## B のお願いの投稿のうち、後のユーザーの字の記録が番号を引いていない物（%s の後の %d のうち %d）" % (since, len(asks), len(left)), "",
             "| 番号 | 時刻（UTC） | 1 行め | 後で引いた B のほかの投稿 | 本文の表に番号 |", "| --- | --- | --- | --- | --- |"]
     for p in left:
@@ -197,6 +198,8 @@ def user_sheet(body: str, posts: list[dict], since: str, width: int = 160) -> st
                                                    "・".join(map(str, cited[p["id"]])) or "拾えず", "在る" if str(p["id"]) in body else "無い"))
     out += ["", "番号を引いた記録が在る物（お願い → 記録。全部に答えた事ではない：「保留」も在る）：" + (
         "／".join("%d → %s" % (p["id"], "・".join(str(i) for i in cited[p["id"]] if i in users)) for p in asks if p not in left) or "拾えず"),
+            "上の 2 つに入れていない B の投稿で、1 行めか節の見出しにお願いの語が在る物（新しいお願いが同居するかは、開いて読む）：" + ("" if mixed else "拾えず"),
+            *("- %d %s：%s" % (p["id"], p["at"][5:16].replace("T", " "), cut(headline(p["body"]), width)) for p in mixed), "",
             "上の表は「答えが無い」ではない（番号を書かずに答えた記録は拾えない）。", ""]
     return "\n".join(out)
 

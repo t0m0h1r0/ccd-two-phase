@@ -229,6 +229,16 @@ def test_user_sheet_copies_the_table_and_splits_the_asks(capsys):
     assert "8003 → 8006" in text and "後の投稿" not in text                      # --user だけなら、投稿の表は出ない
 
 
+def test_an_ask_inside_a_record_is_not_dropped(capsys):
+    more = [post(8007, "2026-12-25T02:10:00Z", "【B 総監督】**ユーザーの指示の記録と、B のお願い：どちらかを選んでください**"),
+            post(8008, "2026-12-25T02:20:00Z", "【B 総監督】**ユーザーの指示の記録**\n# 3. 判断のお願い\n形を選ぶ"),
+            post(8009, "2026-12-25T02:30:00Z", "【B 総監督】**ユーザーの指示の記録**\nお願いの語は、文の中だけ")]
+    assert dg.main(["--user"], board(asks=ASKS + more), lambda: at(NOW)) == 0
+    last = capsys.readouterr().out.split("開いて読む）：")[1]
+    assert "- 8006 " in last and "- 8007 12-25 02:10：ユーザーの指示の記録と、B のお願い" in last and "- 8008 " in last
+    assert "- 8009 " not in last and "- 8001 " not in last and "- 8005 " not in last
+
+
 @pytest.mark.parametrize("body", ["## 正本\n", BODY.replace("## ユーザーの判断待ち", "## 判断"), "## ユーザーの判断待ち\n表は移した\n## 次\n| a |\n| - |\n| b |\n"])
 def test_a_changed_table_is_said_and_not_read_as_nothing(body, capsys):
     assert dg.main(["--user"], board(body), lambda: at(NOW)) == 0
