@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """指した時刻の後の投稿を 1 枚にまとめる（研究 #685 8053807594）。読むだけ・流した時だけ動く。
 
-    python3 tools/ops/digest.py --since 2026-12-25T00:00:00Z            # #685・#145・#757 の、その時刻の後の投稿
+    python3 tools/ops/digest.py --since 2026-12-25T00:00:00Z            # #842・#685・#145・#757 の、その時刻の後の投稿
     python3 tools/ops/digest.py --after 8053807594                       # その投稿の後
-    python3 tools/ops/digest.py --since … --issues 685 --to F --width 200 --skip 8037618708
+    python3 tools/ops/digest.py --since … --issues 842 --to F --width 200 --skip 8037618708
     python3 tools/ops/digest.py --turn F                                 # 回の始めの 1 行：前に --turn で読んだ所の後。B・F には 0 も付く
     python3 tools/ops/digest.py --turn F --after 8055283439              # 初めての回だけ、始まりを指す
     python3 tools/ops/digest.py --turn F --again                         # 前の回と同じ始まりで、もう 1 度（途中で切れた時）
@@ -20,7 +20,8 @@
 読んだ範囲にその担当の投稿が在る時だけ、担当と読む
 （読まなかった名と行の数は、終わりに出す）。合否の語は 1 行めに在る字で、判定ではない（「合格とは書かない」も拾う）。「引いた投稿」は番号が在る事だけで、
 済んだ事ではない。長い所は切り、切った印「…」を付ける。--since より前の投稿でも、後で書き替えた物は「書き替え」と付けて出す。
---turn は、読み始めた時刻を、この計算機の ~/.local/state/ops-digest/ の担当ごとのファイル 1 つに書く（1 枚を出し終えた後だけ。GitHub には何も書かない）。
+--turn は、読み始めた時刻と読んだ Issue を、この計算機の ~/.local/state/ops-digest/ の担当ごとのファイル 1 つに書く（1 枚を出し終えた後だけ。GitHub には何も書かない）。
+読む Issue が増えた時は、前の回に読んでいない Issue だけ、始めの投稿から全部出す（替わり目の投稿を落とさない）。
 答えが在るか・待っているかは、判定しない：表の「状態」の字と、引いた投稿の番号だけを写す。
 終了の値：0 出した／1 読めない（一部だけの 1 枚は出さない）／2 引数の誤り。
 """
@@ -39,7 +40,9 @@ from pathlib import Path
 
 REPO = "t0m0h1r0/ccd-two-phase"
 OVERLAP = 120                                               # 次の回と重ねる秒。この計算機と GitHub の時計のずれの分
-ISSUES = (685, 145, 757)
+ISSUES = (842, 685, 145, 757)                              # #842 は #685 の続き（#685 は投稿が一杯。2026-12-25）
+BEFORE_842 = (685, 145, 757)                                # 控えに Issue の欄が無い時（#842 を足す前の版が書いた控え）に、読んであった物
+ALL = "1970-01-01T00:00:00Z"
 BOARD = 145                                                 # 「ユーザーの判断待ち」の表と、B のお願いの在る Issue
 ASK_DAYS = 3                                                # お願いの投稿を遡る日数。それより前は、表だけ
 ASK = re.compile(r"お願い|伺い|判断の(?:依頼|求め)|判断待ち|上げる判断")      # B の投稿の 1 行めの字
@@ -153,15 +156,17 @@ def results(body: str) -> list[str]:
     return list(OrderedDict.fromkeys(m.group(0).replace("*", "") for m in RESULT.finditer(first[0]))) if first else []
 
 
-def collect(issues, since: str, api) -> list[dict]:
+def collect(issues, since: str, api, fresh=()) -> list[dict]:
+    """fresh：前の回に読んでいない Issue。始めの投稿から全部読む。"""
     out = []
     for n in issues:
-        got = api("repos/%s/issues/%d/comments?per_page=100&since=%s" % (REPO, n, since))
+        start = ALL if n in fresh else since
+        got = api("repos/%s/issues/%d/comments?per_page=100&since=%s" % (REPO, n, start))
         if not isinstance(got, list):
             raise Unreadable("#%d の返りの形が違う" % n)
         for c in got:
             try:
-                out.append(dict(issue=n, id=int(c["id"]), at=c["created_at"], edited=c["created_at"] < since, body=c["body"] or ""))
+                out.append(dict(issue=n, id=int(c["id"]), at=c["created_at"], edited=c["created_at"] < start, body=c["body"] or ""))
             except (KeyError, TypeError, ValueError):
                 raise Unreadable("#%d の投稿の形が違う" % n) from None
     return sorted(out, key=lambda p: (p["at"], p["id"]))
@@ -209,10 +214,13 @@ def state_file(role: str) -> Path:
 
 
 def load(role: str) -> dict:
-    """前の回の {"from": 始まり, "next": 次の始まり}。無ければ空。壊れていれば読めない。"""
+    """前の回の {"from": 始まり, "next": 次の始まり, "issues": 読んだ Issue, "fresh": うち全部を読んだ物}。無ければ空。壊れていれば読めない。"""
     try:
         got = json.loads(state_file(role).read_text(encoding="utf-8"))
         if not (STAMP.fullmatch(got["from"]) and STAMP.fullmatch(got["next"])):
+            raise ValueError
+        got = {"issues": list(BEFORE_842), "fresh": [], **got}
+        if not all(isinstance(got[k], list) and all(type(n) is int for n in got[k]) for k in ("issues", "fresh")):
             raise ValueError
         return got
     except FileNotFoundError:
@@ -221,11 +229,11 @@ def load(role: str) -> dict:
         raise Unreadable("前の回の控えが壊れている。--since か --after で始まりを指す") from None
 
 
-def save(role: str, since: str, following: str) -> None:
+def save(role: str, since: str, following: str, issues, fresh) -> None:
     path = state_file(role)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"from": since, "next": following}), encoding="utf-8")
+    tmp.write_text(json.dumps({"from": since, "next": following, "issues": list(issues), "fresh": list(fresh)}), encoding="utf-8")
     os.replace(tmp, path)
 
 
@@ -299,15 +307,18 @@ def main(argv=None, api=gh_get, clock=lambda: datetime.now(timezone.utc)) -> int
         print("--since・--after・--turn・--user のどれかが要る（--again は --turn と）", file=sys.stderr)
         return 2
     start = clock()                                         # 読み始める前の時刻
-    issues, out, posts, since = args.issues or list(ISSUES), [], [], args.since
+    issues, out, posts, since, fresh = args.issues or list(ISSUES), [], [], args.since, []
     try:
         if args.after:
             since = str(api("repos/%s/issues/comments/%d" % (REPO, args.after))["created_at"])
         elif args.turn and not since:
-            since = load(args.turn).get("from" if args.again else "next")
+            last = load(args.turn)
+            since = last.get("from" if args.again else "next")
             if not since:
                 print("%s の前の回の控えが無い。初めての回は --after か --since で始まりを指す" % args.turn, file=sys.stderr)
                 return 2
+            fresh = last["fresh"] if args.again else []
+            fresh = [n for n in issues if n in fresh or n not in last["issues"]]
         if since:
             if not STAMP.fullmatch(since):
                 print("時刻の形が違う（例 2026-12-25T00:00:00Z）", file=sys.stderr)
@@ -317,7 +328,7 @@ def main(argv=None, api=gh_get, clock=lambda: datetime.now(timezone.utc)) -> int
             back = (start - timedelta(days=ASK_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
             out.append(user_sheet(str(api("repos/%s/issues/%d" % (REPO, BOARD))["body"]), collect([BOARD], back, api), back, args.width))
         if since:
-            posts = collect(issues, since, api)
+            posts = collect(issues, since, api, fresh)
     except ValueError:
         print("時刻が正しくない", file=sys.stderr)
         return 2
@@ -328,12 +339,14 @@ def main(argv=None, api=gh_get, clock=lambda: datetime.now(timezone.utc)) -> int
         own = {p["id"] for p in posts if args.turn and p["edited"] and author(p["body"]) == args.turn}      # 自分で書き替えた前の投稿
         posts = [p for p in posts if p["id"] not in {args.after, *args.skip, *own}]
         out.append(sheet(posts, since, issues, next_since(since, start), args.to, args.width))
+        if fresh:
+            out.append("前の回に読んでいない Issue。始めの投稿から全部出した：" + "・".join("#%d" % n for n in fresh))
         if own:
             out.append("自分で書き替えた前の投稿（出していない）：" + "・".join(map(str, sorted(own))))
     print("\n".join(out), flush=True)
     if args.turn:
         try:
-            save(args.turn, since, next_since(since, start))
+            save(args.turn, since, next_since(since, start), issues, fresh)
         except OSError as e:
             print("控えを書けない（%s）。次の回は、上の --since で始まりを指す" % type(e).__name__, file=sys.stderr)
             return 1
