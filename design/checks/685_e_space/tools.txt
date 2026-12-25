@@ -1,0 +1,9 @@
+T1 L inner max 1.0e-03 l2 1.000000e-03 | near max 2.0e-03 l2 2.000000e-03 (inner 1e-3, near 2e-3 unless a cut cell reaches d > delta) {'inner': 10163, 'near': 63565, 'whole': 73728}
+T1 H inner max 1.0e-03 l2 1.000000e-03 | near max 2.0e-03 l2 2.000000e-03 (inner 1e-3, near 2e-3 unless a cut cell reaches d > delta) {'inner': 55840, 'near': 67168, 'whole': 123008}
+T1 all inner max 1.0e-03 l2 1.000000e-03 | near max 2.0e-03 l2 2.000000e-03 (inner 1e-3, near 2e-3 unless a cut cell reaches d > delta) {'inner': 66003, 'near': 130733, 'whole': 196736}
+T2 distance to circle: max error 2.4e-05
+T3 synthetic h^4.0: M1 True (36), M2 True (108)
+T3 synthetic h^3.7: M1 False (36), M2 True (108)
+T3 synthetic h^2.0: M1 False (36), M2 True (108)
+T3 synthetic h^1.7: M1 False (36), M2 False (108)
+T4 one bad value: M1 False [('L', 'inner', 'max', '2', 'p', 3.37, 4.82)] | M2 True
