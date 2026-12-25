@@ -1,4 +1,4 @@
-"""The copies are the ones of MANIFEST.json; one step of series T (N = 24, start; every build, about 2 minutes together) reproduces the kept curve within the line of #729; the default build keeps every diagnostic column, asks for nothing beyond requirements/cpu.lock, and stops when the constraint rows lose their rank."""
+"""The copies are the ones of MANIFEST.json; one step of series T (N = 24, start; every build, about 3 minutes together, with the former stop lines) reproduces the kept curve within the line of #729; the default build keeps every diagnostic column, asks for nothing beyond requirements/cpu.lock, and stops when the constraint rows lose their rank."""
 import hashlib, json, math, os, re, subprocess, sys
 import numpy as np, pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,13 +16,25 @@ def test_manifest():
 @pytest.mark.parametrize("build", ["sparse", "blocks", "dense", "old"])
 def test_one_step(build, tmp_path):
     out = tmp_path / "s.npz"
-    p = run(f'exec "{sys.executable}" "{ROOT}/one_step.py" {build} 0 "{out}"', tmp_path); assert p.returncode == 0, p.stderr[-2000:]
+    p = run(f'exec "{sys.executable}" "{ROOT}/one_step.py" {build} 0 "{out}"', tmp_path, CREST_STOP="fixed"); assert p.returncode == 0, p.stderr[-2000:]
     x = np.load(out)
     r = json.load(open(os.path.join(ROOT, "tests", "ref_24.json")))["start"]
     c = np.array(r["c_real"]) + 1j*np.array(r["c_imag"])
     assert np.abs(x["c"] - c).max()/.25 <= 1e-13                       # line of #729 for one step
     assert np.allclose(x["mass2"], r["mass2"], rtol=1e-11, atol=0)
     assert int(x["ndof"]) == r["ndof"] and np.abs(x["its"] - np.array(r["iterations"])).max() <= 1
+
+def test_stop_lines(tmp_path):
+    """The lines proportional to tau h^4 (the default): sparse and dense agree, the curve is the one of the former lines, and a line out of reach stops the run."""
+    x = {}
+    for b, s in (("sparse", "tau_h4"), ("dense", "tau_h4"), ("sparse", "fixed")):
+        p = run(f'exec "{sys.executable}" "{ROOT}/one_step.py" {b} 0 "{tmp_path}/{b}_{s}.npz"', tmp_path, CREST_STOP=s); assert p.returncode == 0, p.stderr[-2000:]
+        x[b, s] = np.load(tmp_path/f"{b}_{s}.npz")
+    a, d, f = x["sparse", "tau_h4"], x["dense", "tau_h4"], x["sparse", "fixed"]; line = .01*.1/32/24**4
+    assert np.abs(a["c"] - d["c"]).max()/.25 <= 1e-13 and np.allclose(a["mass2"], d["mass2"], rtol=1e-11, atol=0) and (a["its"] == d["its"]).all() and max(a["q"]) <= line
+    assert np.abs(a["c"] - f["c"]).max()/.25 <= 1e-13 and np.allclose(a["mass2"], f["mass2"], rtol=100*line, atol=0)
+    (tmp_path/"far.py").write_text(f"import runpy, sys, version; version.load(); import stop; stop.CQ = 1e-9; sys.argv = ['one_step.py', 'sparse', '0', 'x.npz']; runpy.run_path({ROOT!r} + '/one_step.py', run_name='__main__')")
+    p = run(f'exec "{sys.executable}" "{tmp_path}/far.py"', tmp_path); assert p.returncode != 0 and "stop line not reached" in p.stderr
 
 def numbers(d, p=""):
     for k, v in (d.items() if isinstance(d, dict) else enumerate(d)):
@@ -37,6 +49,7 @@ def test_every_column_is_kept(tmp_path):
     top = lambda d: {k.split(".")[0] for k in d}
     assert top(rec["dense"]) <= top(rec["sparse"])
     assert not [k for k, v in rec["dense"].items() if v == v and not math.isfinite(rec["sparse"].get(k, 0.))]
+    assert all(rec[b]["stop." + k] <= rec[b]["stop_lines." + k] for b in rec for k in ("curve", "solve", "theta", "map"))
     for k in ("smin", "rows.0", "rows.1", "seam.0", "seam.1", "its", "npts"): assert math.isclose(rec["sparse"][k], rec["dense"][k], rel_tol=1e-6, abs_tol=1e-12), k
     assert rec["sparse"]["resid"] < 1e-12
 

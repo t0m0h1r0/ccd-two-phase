@@ -3,9 +3,9 @@
   blocks  points in blocks, dense linear algebra (fastB)
   dense   the improved Python of #729 (fastA): the build of the runs up to 2026-12-24
   old     the research scripts as they are
-CREST_STEP chooses; load(name) overrides. One build per process. `python version.py` runs series T from the start (environment: env.sh)."""
+CREST_STEP chooses; load(name) overrides. CREST_STOP = tau_h4 (the default: stop lines proportional to tau h^4, stop.py) | fixed (the lines of the runs up to 2026-12-24). One build per process. `python version.py` runs series T from the start (environment: env.sh)."""
 import os, sys, types
-BUILDS = ("sparse", "blocks", "dense", "old"); DEFAULT = "sparse"; used = None
+BUILDS = ("sparse", "blocks", "dense", "old"); DEFAULT = "sparse"; STOPS = ("tau_h4", "fixed"); used = None
 def _keep_resid():
     """the sparse solve leaves the column `resid` empty (nan); readers use it as a gate at every step. Same definition as r3o2.solve_rec: |d Z^T res(y)|_inf / |d Z^T res(0)|_inf with the dense kernel basis Z (made at every step for the diagnostics anyway) and d = diag(Z^T G Z)^(-1/2)."""
     import numpy as np, r3g as G, r3o2 as D
@@ -13,10 +13,12 @@ def _keep_resid():
     def solve(Gm, Z, res, y, n=4):
         y1, h = inner(Gm, Z, res, y, n); Q = Z.dense(); d = 1/np.sqrt(np.einsum("ij,ij->j", Q, Gm.G @ Q)); f = lambda v: float(np.abs(d*(Q.T @ res(v))).max()); D.RESID[-1] = f(y1)/max(f(np.zeros_like(y1)), 1e-300); return y1, h
     G.solve = solve
-def load(name=None):
+def load(name=None, stop=None):
     """load the scripts in the chosen build; returns the module r3t."""
     global used
     name = name or os.environ.get("CREST_STEP") or DEFAULT
+    stop = stop or os.environ.get("CREST_STOP") or STOPS[0]
+    if stop not in STOPS: raise ValueError(f"unknown stop lines {stop!r}: one of {STOPS}")
     if name not in BUILDS: raise ValueError(f"unknown build {name!r}: one of {BUILDS}")
     if used not in (None, name) or (used is None and "r3r_d" in sys.modules): raise RuntimeError(f"build {name!r} asked for, but the scripts are already loaded ({used or 'directly'}): one build per process")
     here = os.path.dirname(os.path.abspath(__file__)); here in sys.path or sys.path.insert(0, here); used = name
@@ -27,5 +29,6 @@ def load(name=None):
     elif name == "blocks": import fastB, r3t
     elif name == "dense": import fastA, r3t
     else: import r3t
+    if stop == "tau_h4": import stop as lines; lines.install()
     return sys.modules["r3t"]
 if __name__ == "__main__": import version; version.load().D.main()
