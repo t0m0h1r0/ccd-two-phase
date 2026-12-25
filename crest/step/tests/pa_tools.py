@@ -28,4 +28,15 @@ step = wired("1", "2,3e-3,-5e-3"); a1, a2 = [np.array(step(P0, None, None, t)[2]
 try: pa.install("1"); two = False
 except RuntimeError: two = True
 row(15, "a second install is refused", two, two); T3.step, G.solve, G.points = st, so, po
+# impulse: loads with a known sum on the assembled space (stand-in for the stage)
+fd = {"L": (.7, -.4), "H": (-.2, .9)}; ld = np.zeros(S1.ndof); want = np.zeros(2); tau = D.TAU
+for p in "LH": x, z, w = S1.pts[p][:3]; u, v, cols = S1.evalv(p, x, z); np.add.at(ld, cols, (u*fd[p][0] + v*fd[p][1])*w[:, None]); want += tau*w.sum()*np.array(fd[p])
+o0 = RM.Op(c1); v1 = T3.cvec(c1); X = np.stack([o0.dP @ v1[0::2], o0.dP @ v1[1::2]], 1); den = o0.sp + np.hypot(*X.T); gg = np.zeros(2*NC)
+for d_ in range(2): gg[d_::2] = (o0.W*(o0.Xp[:, d_] + X[:, d_])/den) @ o0.dP
+sten = -(tau/2)*T3.SG*(P1["Kst"].T @ gg); i = pa.impulse(G, rho, P1, ld, sten, tau); e1, e2 = np.abs(np.array(i["pa_I"]) - want).max()/np.abs(want).max(), np.abs(i["pa_Ist"]).max()/np.abs(sten).max()
+row(16, "impulse of a load with a constant density per phase = tau x area x density (relative)", f"{e1:.1e}", e1 <= 1e-11); row(17, "surface tension of the closed curve gives no impulse (relative to the largest entry)", f"{e2:.1e}", e2 <= 1e-10)
+one_sided = ld.copy(); one_sided[S1.off["H"]:] = 0; m_ = np.abs(np.array(pa.impulse(G, rho, P1, one_sided, sten, tau)["pa_I"]) - want).max()/np.abs(want).max(); row(18, "control: the load of the heavy phase dropped is seen", f"{m_:.1e}", m_ > .1)
+def stage(P0, y0, A0, tn):
+    F = T3.FORCE(P1, tn); lin = lambda y: F - y; G.solve(H1, Z1, lin, np.zeros(S1.ndof), 1); G.solve(H1, Z1, lambda y: lin(y) + sten, np.zeros(S1.ndof), 1); T3.CARRIED.update(XZ); P2 = dict(P1, Z=Z1.copy()); T.SP[id(P2["Z"])] = P2; y = G.solve(H1, P2["Z"], lambda y: q.load(B1, {p: f(*XZ[p]) - B1[p] @ y for p in B1}), np.zeros(S1.ndof), 5)[0]; return P2, y, {}
+f0 = T3.FORCE; T3.step, T3.FORCE = stage, lambda Pm, t: ld; pa.install("rec"); inf = T3.step(P0, None, None, 0.)[2]; row(19, "impulse through the step = direct call; FORCE is put back", inf["pa_I"], np.array_equal(inf["pa_I"], i["pa_I"]) and np.abs(np.array(inf["pa_Ist"]) - i["pa_Ist"]).max() <= 1e-12*np.abs(want).max() and T3.FORCE(None, 0.) is ld); T3.step, T3.FORCE, G.solve, G.points = st, f0, so, po
 print(f"RHO {D.r:g} N {N}: {sum(ROWS)} of {len(ROWS)} rows as they must be"); sys.exit(not all(ROWS))

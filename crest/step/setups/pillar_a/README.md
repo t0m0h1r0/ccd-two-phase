@@ -9,4 +9,4 @@
 
 - `PA` を置かないか `0`：`pa.py` を読み込みもしない。`PA=rec`：量を記録するだけ。`PA=1`：直す。`PAINJ=k,κx,κz`：わざと入れる欠け。
 - 走り：`source crest/step/env.sh theoremA 24 1; export PYTHONPATH=$PWD/crest/step/setups/pillar_a:$PYTHONPATH SHIFT=0; python crest/step/setups/pillar_a/tg.py 出力の場所`
-- 道具の行：`crest/step/tests/pa_tools.py`（15 行）と `tests/test_pa.py`。拘束を入れた歩を進める行は、まだ無い（今の版の測りが全部終わるまで流さない）。
+- 道具の行：`crest/step/tests/pa_tools.py`（19 行。16〜19 は外力の力積 `pa_I`・`pa_Ist`、定義は E の `qa/685-pillar-a` cf664488）と `tests/test_pa.py`。拘束を入れた歩を進める行は、まだ無い（今の版の測りが全部終わるまで流さない）。
