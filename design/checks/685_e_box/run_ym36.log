@@ -1,0 +1,37 @@
+1 sum M 2.3e-16 -1.1e-16 | badw 0.0e+00  25s
+2 sum M 3.6e-16 2.3e-16 | badw 0.0e+00  35s
+3 sum M -2.9e-16 1.8e-16 | badw 0.0e+00  28s
+4 sum M -2.8e-16 1.4e-16 | badw 0.0e+00  34s
+5 sum M -2.0e-16 2.3e-16 | badw 0.0e+00  29s
+6 sum M -3.4e-16 1.2e-15 | badw 0.0e+00  20s
+7 sum M 2.1e-16 7.5e-16 | badw 0.0e+00 | change 6->10 8.57e-14 48s
+8 sum M -9.9e-16 1.2e-16 | badw 0.0e+00  30s
+9 sum M -6.6e-16 -4.9e-16 | badw 0.0e+00  46s
+10 sum M -1.8e-17 5.0e-16 | badw 0.0e+00  24s
+11 sum M -8.2e-16 -4.4e-16 | badw 0.0e+00  16s
+12 sum M 7.3e-17 -1.3e-16 | badw 0.0e+00  25s
+13 sum M 3.8e-17 -1.2e-15 | badw 0.0e+00  36s
+14 sum M -4.7e-16 -1.9e-18 | badw 0.0e+00 | change 6->10 1.59e-13 46s
+15 sum M -2.6e-16 -5.1e-16 | badw 0.0e+00  40s
+16 sum M -2.9e-16 -3.4e-16 | badw 0.0e+00  45s
+17 sum M -1.5e-16 -6.4e-16 | badw 0.0e+00  35s
+18 sum M 7.0e-16 -1.2e-15 | badw 0.0e+00  39s
+19 sum M -7.1e-16 -4.7e-16 | badw 0.0e+00  24s
+20 sum M 8.8e-16 -1.3e-17 | badw 0.0e+00  33s
+21 sum M -1.2e-15 1.0e-15 | badw 0.0e+00  30s
+22 sum M -3.9e-18 -1.1e-15 | badw 0.0e+00  17s
+23 sum M -6.3e-16 -1.8e-16 | badw 0.0e+00  20s
+24 sum M 6.5e-16 -6.8e-16 | badw 0.0e+00  35s
+25 sum M -9.7e-16 5.7e-16 | badw 0.0e+00  53s
+26 sum M 1.1e-16 6.1e-16 | badw 0.0e+00  58s
+27 sum M -2.7e-16 5.4e-16 | badw 0.0e+00  43s
+28 sum M -8.3e-16 1.2e-15 | badw 0.0e+00  23s
+29 sum M -1.1e-15 1.1e-15 | badw 0.0e+00  27s
+30 sum M -6.0e-16 9.1e-16 | badw 0.0e+00  22s
+31 sum M -9.6e-16 4.5e-16 | badw 0.0e+00  21s
+32 sum M -1.1e-15 1.8e-16 | badw 0.0e+00  20s
+33 sum M -4.5e-17 9.9e-17 | badw 0.0e+00  21s
+34 sum M 3.1e-16 -2.4e-16 | badw 0.0e+00  22s
+35 sum M 4.2e-16 1.5e-16 | badw 0.0e+00  36s
+F stage-field light N=36 T/3 = 5.4183e-12 | F/(steps*F1) 1.200 | F1 2.508e-13
+F stage-field light N=36 2T/3 = 1.4338e-11 | F/(steps*F1) 1.588 | F1 2.508e-13
