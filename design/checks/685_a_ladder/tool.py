@@ -1,0 +1,8 @@
+"""rows: (a) AMP 1, V 0, the former circle: first step against the kept density-ratio-1 run; (c) the exact flow: divergence, vorticity equation, circle carried; run through run.sh"""
+import sys, os, numpy as np; out = sys.argv[1]; sys.argv = ["lad.py", "--lib"]; src = open("lad.py").read(); exec(src[:src.index("def check():")])
+h = 1e-3; r = np.random.default_rng(0); x, y = r.random(200), r.random(200); t = .04; u = lambda a, b, s: np.array(D.uref(a, b, s)); d = lambda f, i: (f(1)*8 - f(-1)*8 - f(2) + f(-2))/(12*h); ux = d(lambda k: u(x + k*h, y, t), 0); uy = d(lambda k: u(x, y + k*h, t), 0); w = lambda a, b, s: d(lambda k: u(a + k*h, b, s)[1], 0) - d(lambda k: u(a, b + k*h, s)[0], 0)
+W = w(x, y, t); wt = d(lambda k: w(x, y, t + k*h), 0); wx, wy = d(lambda k: w(x + k*h, y, t), 0), d(lambda k: w(x, y + k*h, t), 0); lap = (sum(w(x + i*h, y + j*h, t) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))) - 4*W)/h**2; U_ = u(x, y, t); print("exact flow: divergence %.1e, vorticity equation %.1e (terms up to %.1e)" % (np.abs(ux[0] + uy[1]).max(), np.abs(wt + U_[0]*wx + U_[1]*wy - .01*lap).max(), max(np.abs(wt).max(), np.abs(lap).max()*.01, 1e-300)))
+z = D.trace(z0, 0., .075); q = z0.copy(); n = 400; k_ = .075/n
+f = lambda q, s: (lambda a: a[0] + 1j*a[1])(np.array(D.uref(q.real, q.imag, s)))
+for i in range(n): s = i*k_; a = f(q, s); b = f(q + k_/2*a, s + k_/2); c = f(q + k_/2*b, s + k_/2); e = f(q + k_*c, s + k_); q = q + k_*(a + 2*b + 2*c + e)/6
+print("curve carried by trace against Runge-Kutta in the box frame: %.1e | distance from the circle that only translates, in cells: %.2f" % (np.abs(z - q).max(), np.abs(np.abs(z - (CTR[0] + 1j*CTR[1]) - .075*(galilei.V[0] + 1j*galilei.V[1])) - R).max()*N))
