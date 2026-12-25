@@ -50,7 +50,8 @@ def fake(calls=None):
 
 
 @pytest.fixture(autouse=True)
-def no_real_gh(monkeypatch):
+def no_real_gh(monkeypatch, tmp_path):
+    monkeypatch.setenv("HOME", str(tmp_path))                                   # 控えも、本物の所に書かない
     def stop(*a, **k):
         raise AssertionError("本物の命令を呼んだ")
     monkeypatch.setattr(subprocess, "run", stop)
@@ -177,3 +178,100 @@ def test_only_reads(monkeypatch):
     with pytest.raises(dg.Unreadable):
         dg.gh_get("x")
     assert json.loads("[]") == []
+
+
+BODY = """## 正本
+| a | b |
+| --- | --- |
+| 前の節の表 | 出さない |
+
+## ユーザーの判断待ち（B が一元で保つ）
+| | 事項 | 状態 |
+| --- | --- | --- |
+| いま | 経路の読み（8001） | 答え待ち |
+| --- | --- | --- |
+| — | 済み（12-24）：古い物 | — |
+| U-1 | 貼る文 | **済み**（12-15） |
+
+## 次の節
+| 後の節の表 | 出さない |
+"""
+ASKS = [post(8001, "2026-12-25T01:00:00Z", "【B 総監督】**ユーザーの判断のお願い：経路**"),
+        post(8002, "2026-12-25T01:10:00Z", "【B 総監督】**#757 の伺い直し（ユーザーの指示 #145 7000 の分）：全歩の記録に当てて全部内**"),
+        post(8003, "2026-12-25T01:20:00Z", "【B 総監督】**判断のお願い：答えの来た物**"),
+        post(8004, "2026-12-25T01:30:00Z", "【F 研究執行】判断のお願いの写し（B の投稿ではない）"),
+        post(8005, "2026-12-25T01:40:00Z", "【B 総監督】割り当て。8002 は待つ"),
+        post(8006, "2026-12-25T02:00:00Z", "【B 総監督】**ユーザーの判断の記録と、前のお願いの今の状態**\n8003 への答え")]
+
+
+def board(body=BODY, asks=ASKS):
+    good = fake()
+
+    def api(path):
+        if path == "repos/%s/issues/145" % dg.REPO:
+            return {"body": body}
+        return asks if "/issues/145/" in path else good(path)
+    return api
+
+
+NOW = "2026-12-25T03:00:00Z"
+
+
+def test_user_sheet_copies_the_table_and_splits_the_asks(capsys):
+    assert dg.main(["--user"], board(), lambda: at(NOW)) == 0
+    text = capsys.readouterr().out
+    assert "| いま | 経路の読み（8001） | 答え待ち |" in text and "升が「済み」で始まる行：2" in text
+    assert "出さない |" not in text and "貼る文" not in text and text.count("\n| --- | --- | --- |\n") == 1
+    left = text.split("番号を引いていない物")[1].split("番号を引いた記録が在る物")[0]
+    assert "のうち 2）" in left and "| 拾えず | 在る |" in left and "| 8005 | 無い |" in left
+    assert "| 8001 |" in left and "| 8002 |" in left                            # 1 行めに「記録」の字が在っても、お願いはお願い
+    assert "| 8003 |" not in left and "| 8004 |" not in left and "| 8006 |" not in left
+    assert "8003 → 8006" in text and "後の投稿" not in text                      # --user だけなら、投稿の表は出ない
+
+
+@pytest.mark.parametrize("body", ["## 正本\n", BODY.replace("## ユーザーの判断待ち", "## 判断"), "## ユーザーの判断待ち\n表は移した\n## 次\n| a |\n| - |\n| b |\n"])
+def test_a_changed_table_is_said_and_not_read_as_nothing(body, capsys):
+    assert dg.main(["--user"], board(body), lambda: at(NOW)) == 0
+    text = capsys.readouterr().out
+    assert "表を読めない" in text and "「無い」ではない" in text and "| 8001 |" in text
+
+
+def test_turn_goes_on_from_the_last_reading(capsys):
+    assert dg.main(["--turn", "F"], board(), lambda: at(NOW)) == 2                # 始まりを知らないのに、始めない
+    assert not dg.state_file("F").exists() and "控えが無い" in capsys.readouterr().err
+    assert dg.main(["--turn", "F", "--since", SINCE], board(), lambda: at(NOW)) == 0
+    text = capsys.readouterr().out
+    assert text.index("# ユーザーの判断待ち") < text.index("の後の投稿") and "| 90 |" not in text and "出していない）：90" in text      # 自分の待ちの表の書き替え
+    calls = []
+
+    def api(path):
+        calls.append(path)
+        return board()(path)
+    assert dg.main(["--turn", "F"], api, lambda: at("2026-12-25T05:00:00Z")) == 0
+    assert "repos/%s/issues/685/comments?per_page=100&since=2026-12-25T02:58:00Z" % dg.REPO in calls
+    assert dg.main(["--turn", "F", "--again"], api, lambda: at("2026-12-25T06:00:00Z")) == 0
+    assert capsys.readouterr().out.count("# 2026-12-25T02:58:00Z の後の投稿") == 2
+    assert json.loads(dg.state_file("F").read_text()) == {"from": "2026-12-25T02:58:00Z", "next": "2026-12-25T05:58:00Z"}
+
+
+def test_turn_of_other_roles_has_no_user_sheet_and_its_own_state(capsys):
+    assert dg.main(["--turn", "E", "--since", SINCE], board(), lambda: at(NOW)) == 0
+    assert "# ユーザーの判断待ち" not in capsys.readouterr().out
+    assert dg.state_file("E").exists() and not dg.state_file("F").exists()
+
+
+def test_a_failed_turn_does_not_move_the_start(capsys):
+    dg.save("B", SINCE, SINCE)
+    before = dg.state_file("B").read_text()
+    good = board()
+    assert dg.main(["--turn", "B"], lambda path: {} if "/757/" in path else good(path), lambda: at(NOW)) == 1
+    assert dg.state_file("B").read_text() == before and capsys.readouterr().out == ""
+    dg.state_file("B").write_text("{")
+    assert dg.main(["--turn", "B"], good, lambda: at(NOW)) == 1 and "壊れている" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("args", [[], ["--again"], ["--turn", "../x"], ["--turn", "F", "--issues", "685", "--since", SINCE], ["--turn", "F", "--to", "C", "--since", SINCE], ["--again", "--user"]])
+def test_wrong_combinations_are_refused_before_reading(args, capsys):
+    calls = []
+    assert dg.main(args, fake(calls)) == 2
+    assert calls == [] and capsys.readouterr().out == ""
