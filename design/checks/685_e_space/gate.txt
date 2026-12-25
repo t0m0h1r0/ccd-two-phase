@@ -1,0 +1,15 @@
+n36      N=36 r=100 steps 54/54 done True | outside 0 ratio [2.4505, 2.6013] | gate steps 54 R/h4 2.25e-04
+n48      N=48 r=100 steps 96/96 done True | outside 0 ratio [2.4505, 2.5926] | gate steps 96 R/h4 1.28e-04
+s36p     N=36 r=100 steps 54/54 done True | outside 0 ratio [2.4505, 2.6010] | gate steps 54 R/h4 2.45e-04
+s36m     N=36 r=100 steps 54/54 done True | outside 0 ratio [2.4505, 2.6004] | gate steps 54 R/h4 1.91e-04
+s48p     N=48 r=100 steps 96/96 done True | outside 0 ratio [2.4505, 2.5915] | gate steps 96 R/h4 1.55e-04
+s48m     N=48 r=100 steps 96/96 done True | outside 0 ratio [2.4505, 2.5933] | gate steps 96 R/h4 1.03e-04
+s60p     N=60 r=100 steps 150/150 done True | outside 0 ratio [2.4504, 2.5906] | gate steps 150 R/h4 1.10e-04
+s60m     N=60 r=100 steps 150/150 done True | outside 0 ratio [2.4504, 2.5920] | gate steps 150 R/h4 8.72e-05
+r1000_24 N=24 r=1000 steps 24/24 done True | outside 0 ratio [2.4503, 2.6224] | gate steps 24 R/h4 2.93e-04
+r1000_36 N=36 r=1000 steps 54/54 done True | outside 0 ratio [2.4505, 2.6013] | gate steps 54 R/h4 2.26e-04
+r1000_48 N=48 r=1000 steps 96/96 done True | outside 0 ratio [2.4505, 2.5926] | gate steps 96 R/h4 1.28e-04
+r1_24    N=24 r=1 steps 24/24 done True | outside 0 ratio [2.4503, 2.6200] | gate steps 24 R/h4 3.00e-04
+r1_36    N=36 r=1 steps 54/54 done True | outside 0 ratio [2.4505, 2.6015] | gate steps 54 R/h4 1.92e-04
+r1_48    N=48 r=1 steps 96/96 done True | outside 0 ratio [2.4505, 2.5926] | gate steps 96 R/h4 1.28e-04
+n60_run  N=60 r=100 steps 150/150 done True | outside 0 ratio [2.4504, 2.5914] | gate steps 150 R/h4 9.80e-05
