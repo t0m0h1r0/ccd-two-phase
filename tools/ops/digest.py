@@ -4,8 +4,13 @@
     python3 tools/ops/digest.py --since 2026-12-25T00:00:00Z            # #685・#145・#757 の、その時刻の後の投稿
     python3 tools/ops/digest.py --after 8053807594                       # その投稿の後
     python3 tools/ops/digest.py --since … --issues 685 --to F --width 200 --skip 8037618708
+    python3 tools/ops/digest.py --turn F                                 # 回の始めの 1 行：前に --turn で読んだ所の後。B・F には 0 も付く
+    python3 tools/ops/digest.py --turn F --after 8055283439              # 初めての回だけ、始まりを指す
+    python3 tools/ops/digest.py --turn F --again                         # 前の回と同じ始まりで、もう 1 度（途中で切れた時）
+    python3 tools/ops/digest.py --user                                   # 0 だけ
 
 出る物（どれも投稿の字の写し。言い直さず、要約もしない）：
+  0. ユーザーの判断待ち（--user か、--turn B・F）：#145 の本文の表の行と、B の「お願い」の投稿。後の、ユーザーの字の記録がその番号を引いた物と、引いていない物に分ける
   1. 投稿ごとの 1 行：番号・時刻・書いた担当・1 行め・人数の札・合否の語
   2. 担当ごとの最後の投稿：番号・時刻・1 行め（待ちの表の「今」の欄のため）
   3. 担当ごとの「求められた物」：誰のどの投稿の、どの行か。その投稿の番号を、求められた担当が後で引いていれば「引いた投稿」
@@ -15,6 +20,8 @@
 読んだ範囲にその担当の投稿が在る時だけ、担当と読む
 （読まなかった名と行の数は、終わりに出す）。合否の語は 1 行めに在る字で、判定ではない（「合格とは書かない」も拾う）。「引いた投稿」は番号が在る事だけで、
 済んだ事ではない。長い所は切り、切った印「…」を付ける。--since より前の投稿でも、後で書き替えた物は「書き替え」と付けて出す。
+--turn は、読み始めた時刻を、この計算機の ~/.local/state/ops-digest/ の担当ごとのファイル 1 つに書く（1 枚を出し終えた後だけ。GitHub には何も書かない）。
+答えが在るか・待っているかは、判定しない：表の「状態」の字と、引いた投稿の番号だけを写す。
 終了の値：0 出した／1 読めない（一部だけの 1 枚は出さない）／2 引数の誤り。
 """
 
@@ -22,15 +29,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 REPO = "t0m0h1r0/ccd-two-phase"
 OVERLAP = 120                                               # 次の回と重ねる秒。この計算機と GitHub の時計のずれの分
 ISSUES = (685, 145, 757)
+BOARD = 145                                                 # 「ユーザーの判断待ち」の表と、B のお願いの在る Issue
+ASK_DAYS = 3                                                # お願いの投稿を遡る日数。それより前は、表だけ
+ASK = re.compile(r"お願い|伺い|判断の(?:依頼|求め)|判断待ち|上げる判断")      # B の投稿の 1 行めの字
+RECORD = re.compile(r"ユーザー(?:から)?の(?:判断|指示|承認|回答|補足|レビュー)(?!の(?:お願い|依頼|求め)|待ち)")      # 1 行めの頭。ユーザーの字を写した投稿
 NAME = r"(?:担当 E-2|D1[01](?!\d)|D[1-9](?!\d)|[CG]2(?!\d)|L[12](?!\d)|R1(?!\d)|[A-G](?![\w′-]))"      # 作りの句の番号（A1・B2 など）は担当でない
 AMBIGUOUS = {"C2", "G2", "L1", "L2", "R1"}      # 句・表の行の名と同じ字の担当。読んだ範囲で、その担当の投稿が在る時だけ担当と読む
 HEAD = re.compile(r"\s*【(%s)(?:[ 　][^】]*)?】" % NAME)
@@ -154,6 +167,68 @@ def collect(issues, since: str, api) -> list[dict]:
     return sorted(out, key=lambda p: (p["at"], p["id"]))
 
 
+def waiting_rows(body: str) -> tuple[list[str], int] | None:
+    """#145 の本文の「ユーザーの判断待ち」の表：(写した行, 「済み」で始まる行の数)。節か表が無ければ None。"""
+    part = re.search(r"^## ユーザーの判断待ち.*?$(.*?)(?=^## |\Z)", body.replace("\r\n", "\n"), re.S | re.M)
+    table = [x.strip() for x in part.group(1).split("\n") if x.lstrip().startswith("|")] if part else []
+    if len(table) < 3:
+        return None
+    rows = [x for x in table[2:] if set(x) - set("|-: ")]                      # 表の途中の区切りの行は落とす
+    done = [x for x in rows if any(c.strip(" *").startswith("済み") for c in re.split(r"(?<!\\)\|", x.strip("|")))]
+    return table[:2] + [x for x in rows if x not in done], len(done)
+
+
+def user_sheet(body: str, posts: list[dict], since: str, width: int = 160) -> str:
+    got = waiting_rows(body)
+    out = ["# ユーザーの判断待ち（#%d の写し。判定ではない）" % BOARD, "", "## 本文の表", ""]
+    if got is None:
+        out.append("**表を読めない**（節の見出しか表の形が替わった）。「無い」ではない。#%d の本文を開く" % BOARD)
+    else:
+        out += got[0] + ["", "ほかに、升が「済み」で始まる行：%d（出していない）" % got[1]]
+    mine = [p for p in posts if author(p["body"]) == "B" and not p["edited"]]
+    users = {p["id"] for p in mine if RECORD.match(headline(p["body"]))}
+    asks = [p for p in mine if ASK.search(headline(p["body"])) and p["id"] not in users]
+    cited = {p["id"]: [q["id"] for q in mine if q["id"] > p["id"] and str(p["id"]) in q["body"]] for p in asks}
+    left = [p for p in asks if not users & set(cited[p["id"]])]
+    mixed = [p for p in mine if p not in asks and any(ASK.search(x) for x in [headline(p["body"]), *(x for x in lines_of(p["body"]) if x.startswith("#"))])]      # 記録・割り当てなどに同居したお願い（E 8055416139）
+    out += ["", "## B のお願いの投稿のうち、後のユーザーの字の記録が番号を引いていない物（%s の後の %d のうち %d）" % (since, len(asks), len(left)), "",
+            "| 番号 | 時刻（UTC） | 1 行め | 後で引いた B のほかの投稿 | 本文の表に番号 |", "| --- | --- | --- | --- | --- |"]
+    for p in left:
+        out.append("| %d | %s | %s | %s | %s |" % (p["id"], p["at"][5:16].replace("T", " "), cell(cut(headline(p["body"]), width)),
+                                                   "・".join(map(str, cited[p["id"]])) or "拾えず", "在る" if str(p["id"]) in body else "無い"))
+    out += ["", "番号を引いた記録が在る物（お願い → 記録。全部に答えた事ではない：「保留」も在る）：" + (
+        "／".join("%d → %s" % (p["id"], "・".join(str(i) for i in cited[p["id"]] if i in users)) for p in asks if p not in left) or "拾えず"),
+            "上の 2 つに入れていない B の投稿で、1 行めか節の見出しにお願いの語が在る物（新しいお願いが同居するかは、開いて読む）：" + ("" if mixed else "拾えず"),
+            *("- %d %s：%s" % (p["id"], p["at"][5:16].replace("T", " "), cut(headline(p["body"]), width)) for p in mixed), "",
+            "上の表は「答えが無い」ではない（番号を書かずに答えた記録は拾えない）。", ""]
+    return "\n".join(out)
+
+
+def state_file(role: str) -> Path:
+    return Path(os.path.expanduser("~")) / ".local" / "state" / "ops-digest" / (role + ".json")
+
+
+def load(role: str) -> dict:
+    """前の回の {"from": 始まり, "next": 次の始まり}。無ければ空。壊れていれば読めない。"""
+    try:
+        got = json.loads(state_file(role).read_text(encoding="utf-8"))
+        if not (STAMP.fullmatch(got["from"]) and STAMP.fullmatch(got["next"])):
+            raise ValueError
+        return got
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError, KeyError, TypeError):
+        raise Unreadable("前の回の控えが壊れている。--since か --after で始まりを指す") from None
+
+
+def save(role: str, since: str, following: str) -> None:
+    path = state_file(role)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"from": since, "next": following}), encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def sheet(posts: list[dict], since: str, issues, following: str, to=None, width: int = 160) -> str:
     out = ["# %s の後の投稿：%d（%s）" % (since, len(posts), "・".join("#%d" % n for n in issues)), "",
            "字の写しで、判定ではない。「拾えず」は「無い」ではない。", ""]
@@ -205,32 +280,64 @@ def next_since(since: str, start: datetime) -> str:
 
 def main(argv=None, api=gh_get, clock=lambda: datetime.now(timezone.utc)) -> int:
     ap = argparse.ArgumentParser(description="指した時刻の後の投稿を 1 枚に（読むだけ）")
-    when = ap.add_mutually_exclusive_group(required=True)
+    when = ap.add_mutually_exclusive_group()
     when.add_argument("--since", help="例 2026-12-25T00:00:00Z（UTC）")
     when.add_argument("--after", type=int, metavar="投稿の番号")
-    ap.add_argument("--issues", type=int, nargs="+", default=list(ISSUES))
+    when.add_argument("--again", action="store_true", help="--turn の前の回と同じ始まりで、もう 1 度")
+    ap.add_argument("--turn", metavar="担当", help="回の始め：前に --turn で読んだ所の後を出し、読み始めた時刻を控える")
+    ap.add_argument("--user", action="store_true", help="「ユーザーの判断待ち」を出す（--turn B・F には付く）")
+    ap.add_argument("--issues", type=int, nargs="+", help="既定は %s" % "・".join(map(str, ISSUES)))
     ap.add_argument("--to", nargs="+", metavar="担当", help="この担当に求められた物だけ")
     ap.add_argument("--skip", type=int, nargs="+", default=[], metavar="投稿の番号", help="除く投稿（待ちの表など、自分が書き替える物）")
     ap.add_argument("--width", type=int, default=160)
     args = ap.parse_args(argv)
+    timed = bool(args.since or args.after)
+    if args.turn and (args.issues or args.to or not re.fullmatch(NAME, args.turn)):
+        print("--turn は担当の名 1 つ。--issues・--to とは一緒に使えない（読まなかった分が、次の回に落ちる）", file=sys.stderr)
+        return 2
+    if (args.again and not args.turn) or not (timed or args.turn or args.user):
+        print("--since・--after・--turn・--user のどれかが要る（--again は --turn と）", file=sys.stderr)
+        return 2
     start = clock()                                         # 読み始める前の時刻
+    issues, out, posts, since = args.issues or list(ISSUES), [], [], args.since
     try:
-        since = args.since
         if args.after:
             since = str(api("repos/%s/issues/comments/%d" % (REPO, args.after))["created_at"])
-        if not STAMP.fullmatch(since):
-            print("時刻の形が違う（例 2026-12-25T00:00:00Z）", file=sys.stderr)
-            return 2
-        datetime.strptime(since, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-        posts = collect(args.issues, since, api)
+        elif args.turn and not since:
+            since = load(args.turn).get("from" if args.again else "next")
+            if not since:
+                print("%s の前の回の控えが無い。初めての回は --after か --since で始まりを指す" % args.turn, file=sys.stderr)
+                return 2
+        if since:
+            if not STAMP.fullmatch(since):
+                print("時刻の形が違う（例 2026-12-25T00:00:00Z）", file=sys.stderr)
+                return 2
+            datetime.strptime(since, "%Y-%m-%dT%H:%M:%SZ")
+        if args.user or args.turn in ("B", "F"):
+            back = (start - timedelta(days=ASK_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            out.append(user_sheet(str(api("repos/%s/issues/%d" % (REPO, BOARD))["body"]), collect([BOARD], back, api), back, args.width))
+        if since:
+            posts = collect(issues, since, api)
     except ValueError:
         print("時刻が正しくない", file=sys.stderr)
         return 2
     except (Unreadable, KeyError, TypeError) as e:
         print("読めない：%s。1 枚は出さない" % e, file=sys.stderr)
         return 1
-    posts = [p for p in posts if p["id"] not in {args.after, *args.skip}]
-    print(sheet(posts, since, args.issues, next_since(since, start), args.to, args.width))
+    if since:
+        own = {p["id"] for p in posts if args.turn and p["edited"] and author(p["body"]) == args.turn}      # 自分で書き替えた前の投稿
+        posts = [p for p in posts if p["id"] not in {args.after, *args.skip, *own}]
+        out.append(sheet(posts, since, issues, next_since(since, start), args.to, args.width))
+        if own:
+            out.append("自分で書き替えた前の投稿（出していない）：" + "・".join(map(str, sorted(own))))
+    print("\n".join(out), flush=True)
+    if args.turn:
+        try:
+            save(args.turn, since, next_since(since, start))
+        except OSError as e:
+            print("控えを書けない（%s）。次の回は、上の --since で始まりを指す" % type(e).__name__, file=sys.stderr)
+            return 1
+        print("控えた：次の回は `--turn %s` だけでよい" % args.turn)
     return 0
 
 
