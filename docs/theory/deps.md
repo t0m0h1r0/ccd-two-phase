@@ -29,7 +29,10 @@ flowchart LR
  n_T_D["T.D<br/>定理 D（1 歩の質量・全運動量・エネルギー）"]
  n_T_Floor["T.Floor<br/>毎歩同じ残差が保つ寄生流は拘束つき最小問題の解で大きさは残差÷τ（今の方式、条件つき）"]
  n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）"]
+ n_T_InfSupMixed["T.InfSupMixed<br/>結びの空間の混合の問題（圧力 2 つ＋M_C・M_T）の下界 β は h・切れ方・密度比・粘性比に依らず在り、余りは (1,1,−1,0) の 1 次元。積率 0 の試しに限っても圧力の側は同じ（今の方式、条件つき）"]
  n_T_K["T.K<br/>定理 K（今の空間の離散 Korn）"]
+ n_T_MixedEq["T.MixedEq<br/>今の方式の段は、相ごとの圧力と界面の応力を乗数に持つ混合の問題と解を替えずに同値で、乗数は在り余りは圧力の定数の 1 次元（今の方式、条件つき。終わりの射影が同じ形である事は D11 1 人：x5）"]
+ n_T_MultConv["T.MultConv<br/>密度か粘性が違う時、段と終わりの乗数の和は厳密の圧力と界面の応力へ、圧力の L²・応力の H^{-1/2} の時間の 2 乗平均で h^{3−δ}。段の乗数だけでは決まったずれ 2τπ̂（h²）が残る（今の方式、条件つき。確かめは一部）"]:::one
  n_T_NoPersist["T.NoPersist<br/>CREST で時間で繰り返す解は段の速度 y_m が一様（今の方式）"]
  n_T_NoPersistYn["T.NoPersistYn<br/>界面が止まった（並進でない）時間で繰り返す解は y_n も 0（表が替わらない時。今の方式、条件つき）"]
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき。各時刻の最大の 𝓔 と段の勾配の時間の 2 乗平均）"]
@@ -131,7 +134,15 @@ flowchart LR
  n_T_187A --> n_T_ForceDual
  n_T_187Ap --> n_T_ForceDual
  n_H_E1 --> n_T_ForceDual
+ n_T_MixedEq --> n_T_InfSupMixed
+ n_D_iiM --> n_T_InfSupMixed
+ n_H_E1 --> n_T_InfSupMixed
  n_D_iiM --> n_T_K
+ n_D_iiM --> n_T_MixedEq
+ n_H_E1 --> n_T_MixedEq
+ n_T_InfSupMixed --> n_T_MultConv
+ n_T_187Ap --> n_T_MultConv
+ n_D_iiM --> n_T_MultConv
  n_T_D --> n_T_NoPersist
  n_D_iiM --> n_T_NoPersistYn
  n_C_Rspace --> n_T_P
@@ -279,7 +290,10 @@ flowchart LR
  n_T_D["T.D<br/>定理 D（1 歩の質量・全運動量・エネルギー）"]
  n_T_Floor["T.Floor<br/>毎歩同じ残差が保つ寄生流は拘束つき最小問題の解で大きさは残差÷τ（今の方式、条件つき）"]
  n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）"]
+ n_T_InfSupMixed["T.InfSupMixed<br/>結びの空間の混合の問題（圧力 2 つ＋M_C・M_T）の下界 β は h・切れ方・密度比・粘性比に依らず在り、余りは (1,1,−1,0) の 1 次元。積率 0 の試しに限っても圧力の側は同じ（今の方式、条件つき）"]
  n_T_K["T.K<br/>定理 K（今の空間の離散 Korn）"]
+ n_T_MixedEq["T.MixedEq<br/>今の方式の段は、相ごとの圧力と界面の応力を乗数に持つ混合の問題と解を替えずに同値で、乗数は在り余りは圧力の定数の 1 次元（今の方式、条件つき。終わりの射影が同じ形である事は D11 1 人：x5）"]
+ n_T_MultConv["T.MultConv<br/>密度か粘性が違う時、段と終わりの乗数の和は厳密の圧力と界面の応力へ、圧力の L²・応力の H^{-1/2} の時間の 2 乗平均で h^{3−δ}。段の乗数だけでは決まったずれ 2τπ̂（h²）が残る（今の方式、条件つき。確かめは一部）"]:::one
  n_T_NoPersist["T.NoPersist<br/>CREST で時間で繰り返す解は段の速度 y_m が一様（今の方式）"]
  n_T_NoPersistYn["T.NoPersistYn<br/>界面が止まった（並進でない）時間で繰り返す解は y_n も 0（表が替わらない時。今の方式、条件つき）"]
  n_T_P["T.P<br/>定理 P（反復・丸めの残差つき。各時刻の最大の 𝓔 と段の勾配の時間の 2 乗平均）"]
@@ -368,7 +382,15 @@ flowchart LR
  n_T_187A --> n_T_ForceDual
  n_T_187Ap --> n_T_ForceDual
  n_T_Rapprox --> n_T_ForceDual
+ n_T_MixedEq --> n_T_InfSupMixed
+ n_T_Rapprox --> n_T_InfSupMixed
+ n_D_iiM --> n_T_InfSupMixed
  n_D_iiM --> n_T_K
+ n_T_Rapprox --> n_T_MixedEq
+ n_D_iiM --> n_T_MixedEq
+ n_T_InfSupMixed --> n_T_MultConv
+ n_T_187Ap --> n_T_MultConv
+ n_D_iiM --> n_T_MultConv
  n_T_D --> n_T_NoPersist
  n_D_iiM --> n_T_NoPersistYn
  n_C_Rspace --> n_T_P
@@ -669,6 +691,7 @@ flowchart LR
  n_T_APosterioriEq["T.APosterioriEq<br/>密度も粘性も同じ時の条件つきの事後の不等式（187 に替わる物でない別の文の候補）：(H1)〜(H4) の持ち上げと滑らかな本当の解が在れば、相対エネルギー E は exp(∫A)·(E(0)+∫Res) で抑わる。(N0)・近さ・h の条件は入らない（全体は D2 1 人。行 4・5・6・8 だけ 2 人）"]:::one
  n_T_M3MinimalPairs["T.M3MinimalPairs<br/>同じ定理 1 の (a)(c)（流束と全運動量の同値、両立しない極小の 2 つ組）"]:::one
  n_T_M3PressureUniform["T.M3PressureUniform<br/>定理 2 の (i) 場所に依らない規則では速度だけの固定幅の流束は作れない"]:::one
+ n_T_MultConv["T.MultConv<br/>密度か粘性が違う時、段と終わりの乗数の和は厳密の圧力と界面の応力へ、圧力の L²・応力の H^{-1/2} の時間の 2 乗平均で h^{3−δ}。段の乗数だけでは決まったずれ 2τπ̂（h²）が残る（今の方式、条件つき。確かめは一部）"]:::one
  n_T_RemapCrest["T.RemapCrest<br/>今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき。補題は 2 人・ε の上界は 1 人）"]:::one
  n_T_RemapPairFlux["T.RemapPairFlux<br/>D7.L8u 受け渡しの組で書け X(U)=U·m なら流束は F(U)=U·F_m"]:::one
  n_T_StuckRecover["T.StuckRecover<br/>同じ歩の列で P_m y は中点法で進み y_m は正の時刻に回復する（D8-3 の回復の分）"]:::one
@@ -687,6 +710,7 @@ flowchart LR
 | T.APosterioriEq 密度も粘性も同じ時の条件つきの事後の不等式（187 に替わる物でない別の文の候補）：(H1)〜(H4) の持ち上げと滑らかな本当の解が在れば、相対エネルギー E は exp(∫A)·(E(0)+∫Res) で抑わる。(N0)・近さ・h の条件は入らない（全体は D2 1 人。行 4・5・6・8 だけ 2 人） | paper1 | — |
 | T.M3MinimalPairs 同じ定理 1 の (a)(c)（流束と全運動量の同値、両立しない極小の 2 つ組） | paper1 | — |
 | T.M3PressureUniform 定理 2 の (i) 場所に依らない規則では速度だけの固定幅の流束は作れない | paper1 | — |
+| T.MultConv 密度か粘性が違う時、段と終わりの乗数の和は厳密の圧力と界面の応力へ、圧力の L²・応力の H^{-1/2} の時間の 2 乗平均で h^{3−δ}。段の乗数だけでは決まったずれ 2τπ̂（h²）が残る（今の方式、条件つき。確かめは一部） | paper1 | — |
 | T.RemapCrest 今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき。補題は 2 人・ε の上界は 1 人） | paper1 | — |
 | T.RemapPairFlux D7.L8u 受け渡しの組で書け X(U)=U·m なら流束は F(U)=U·F_m | paper1 | — |
 | T.StuckRecover 同じ歩の列で P_m y は中点法で進み y_m は正の時刻に回復する（D8-3 の回復の分） | paper1 | — |
@@ -726,6 +750,7 @@ flowchart LR
 | T.ForceDual | CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.ForceSplit | 発散 0 の場に効く界面の力は定数の圧力を引いた H^{-1/2}(Γ) の距離（一般の文） | paper2 | — | 未登録 | 未登録 |
 | T.GapFixEnergy | D7.L9e 隙間を埋める直しの継ぎ目のエネルギー（片側の値・両側の平均の行） | paper2 | — | 未登録 | 未登録 |
+| T.InfSupMixed | 結びの空間の混合の問題（圧力 2 つ＋M_C・M_T）の下界 β は h・切れ方・密度比・粘性比に依らず在り、余りは (1,1,−1,0) の 1 次元。積率 0 の試しに限っても圧力の側は同じ（今の方式、条件つき） | paper2 | H.E1、H.N | 未登録 | 未登録 |
 | T.K | 定理 K（今の空間の離散 Korn） | paper2 | — | 未登録 | 粘性の行列の則と点数：#685 8020312193 の 1・2 節（厳密な a との一般固有値の測りは無い） |
 | T.K5Flux | K5 段と終わりの応力の流束の和は厳密の応力へ h^{q−2−δ}（和の荷重の等式。後処理の読み） | paper2 | — | 未登録 | 未登録 |
 | T.KornSharp | 粘性の重みつき Korn の後ろの項の最良の係数（一般の文） | paper2 | — | 未登録 | 未登録 |
@@ -737,6 +762,8 @@ flowchart LR
 | T.M3PressureUniform | 定理 2 の (i) 場所に依らない規則では速度だけの固定幅の流束は作れない | paper1 | — | 未登録 | 未登録 |
 | T.M3Quadrature | 定理 3 固定の点の則では継ぎ目の欠けの主の項 τ³h²K が則に依らない（次数の文） | paper2 | — | 未登録 | 未登録 |
 | T.MidpointLoad | 中点則の源への応答は勾配の大きさだけでは ν と歩の数の両方に一様な界が出ない（一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
+| T.MixedEq | 今の方式の段は、相ごとの圧力と界面の応力を乗数に持つ混合の問題と解を替えずに同値で、乗数は在り余りは圧力の定数の 1 次元（今の方式、条件つき。終わりの射影が同じ形である事は D11 1 人：x5） | paper2 | H.E1、H.N | 未登録 | 未登録 |
+| T.MultConv | 密度か粘性が違う時、段と終わりの乗数の和は厳密の圧力と界面の応力へ、圧力の L²・応力の H^{-1/2} の時間の 2 乗平均で h^{3−δ}。段の乗数だけでは決まったずれ 2τπ̂（h²）が残る（今の方式、条件つき。確かめは一部） | paper1 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S | 未登録 | 未登録 |
 | T.NoPersist | CREST で時間で繰り返す解は段の速度 y_m が一様（今の方式） | paper2 | — | 未登録 | 未登録 |
 | T.NoPersistYn | 界面が止まった（並進でない）時間で繰り返す解は y_n も 0（表が替わらない時。今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.NoRecoverWide | 命題 7（τ=c₁h では回復しない。固定の空間・熱型の下界）（D8-7） | paper2 | — | 未登録 | 未登録 |
