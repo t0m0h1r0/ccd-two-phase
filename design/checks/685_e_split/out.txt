@@ -1,0 +1,8 @@
+rows 24; residual |Z^T r| max stage 2.2e-16 end 2.6e-17
+max |E|/beta 0.2 0.1 | max |T|/beta 0.2 0.1 | beta max 2.9e-16
+T/3  x | s_J 2.131e-11 s_Rs 1.558e-16 s_Re 3.622e-17 | s_E 1.5e-16 s_dP 4.287e-04 s_I 4.287e-04 s_F(K*e) 2.26e-18 | steps |J|>10beta 8/8 | sum J 1.669e-11 sum dP -4.287e-04 | J>=Rs+Re: True
+T/3  y | s_J 5.421e-12 s_Rs 1.091e-16 s_Re 5.780e-17 | s_E 9.4e-17 s_dP 5.538e-04 s_I 5.538e-04 s_F(K*e) 1.84e-18 | steps |J|>10beta 8/8 | sum J -3.759e-12 sum dP -5.538e-04 | J>=Rs+Re: True
+2T/3 x | s_J 3.309e-10 s_Rs 3.240e-16 s_Re 1.067e-16 | s_E 3.0e-16 s_dP 6.253e-04 s_I 6.253e-04 s_F(K*e) 3.81e-18 | steps |J|>10beta 16/16 | sum J 3.263e-10 sum dP -2.500e-04 | J>=Rs+Re: True
+2T/3 y | s_J 3.764e-11 s_Rs 1.988e-16 s_Re 1.274e-16 | s_E 2.1e-16 s_dP 1.213e-03 s_I 1.213e-03 s_F(K*e) 3.85e-18 | steps |J|>10beta 16/16 | sum J -1.270e-11 sum dP -1.213e-03 | J>=Rs+Re: True
+T    x | s_J 8.181e-10 s_Rs 4.824e-16 s_Re 1.217e-16 | s_E 4.4e-16 s_dP 1.309e-03 s_I 1.309e-03 s_F(K*e) 6.91e-18 | steps |J|>10beta 24/24 | sum J 8.135e-10 sum dP 4.334e-04 | J>=Rs+Re: True
+T    y | s_J 1.549e-10 s_Rs 3.368e-16 s_Re 2.106e-16 | s_E 2.7e-16 s_dP 1.944e-03 s_I 1.944e-03 s_F(K*e) 5.09e-18 | steps |J|>10beta 24/24 | sum J -1.905e-11 sum dP -1.944e-03 | J>=Rs+Re: True
