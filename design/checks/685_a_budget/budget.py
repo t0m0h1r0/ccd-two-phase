@@ -1,6 +1,6 @@
 """Daily core-hour ledger (limits decided by the user: 24 core-hours per UTC day, 24 GB at once). CPU time is read from the kernel, so threads and gates count by themselves.
   budget.py meter              sample every 20 s: CPU of every python process working under ROOT -> state.json; pauses those above 60 s of CPU (SIGSTOP; short tools go on) when the day reaches STOP
-  budget.py ask NAME H GB      admission before a start or a resume: H = estimate of run + gate still to be used (core-hours). Exit 0 and a reservation, or exit 1 = do not start
+  budget.py ask NAME H GB      admission before a start or a resume: H = estimate of run + gate still to be used (core-hours), GB = peak memory; NAME must be the last part of an argument of the process (runs/NAME). Exit 0 and a reservation, or exit 1 = do not start
   budget.py done NAME          release the reservation, print the day
   budget.py other NAME H       core-hours reported by another role today
   budget.py show"""
@@ -12,7 +12,7 @@ def procs():
     for d in glob.glob("/proc/[0-9]*"):
         try:
             p = int(d[6:]); cwd = os.readlink(d + "/cwd") + "/"; s = open(d + "/stat").read(); name = s[s.index("(") + 1:s.rindex(")")]; f = s[s.rindex(")") + 2:].split()
-            if cwd.startswith(ROOT) and name.startswith("python") and p != os.getpid() and b"budget.py" not in open(d + "/cmdline", "rb").read(): o[f"{p}:{f[19]}"] = ((int(f[11]) + int(f[12]))/HZ/3600, int(f[21])*PG/2**30)
+            if cwd.startswith(ROOT) and name.startswith("python") and p != os.getpid() and b"budget.py" not in (cl := open(d + "/cmdline", "rb").read()): o[f"{p}:{f[19]}"] = ((int(f[11]) + int(f[12]))/HZ/3600, int(f[21])*PG/2**30, [os.path.basename(x) for x in cl.decode(errors="replace").split("\0")])
         except (OSError, ValueError): pass
     return o
 class State:
@@ -22,12 +22,22 @@ class State:
         self.sample(); return self
     def sample(self):
         p = procs(); q = self.d["days"].setdefault(day(), dict(cpu=0., peak_GB=0., other={}, paused=None)); c = self.d["cpu"]
-        for k, (h, _) in p.items(): q["cpu"] += max(0., h - c.get(k, 0.)); c[k] = h
+        for k, (h, _, args) in p.items():
+            dh = max(0., h - c.get(k, 0.)); q["cpu"] += dh; c[k] = h
+            for n, r in self.d["reserved"].items():
+                if n in args: r["used"] += dh; break
         for k in [k for k in c if k not in p]: del c[k]
         q["GB"] = sum(v[1] for v in p.values()); q["peak_GB"] = max(q["peak_GB"], q["GB"]); q["seen"] = time.time(); self.q, self.p = q, p; q["total"] = q["cpu"] + sum(q["other"].values())
     def __exit__(self, *a):
         t = self.f + ".tmp"; json.dump(self.d, open(t, "w"), indent=1); os.replace(t, self.f); self.k.close()
-def left(s): return sum(max(0., r["h"] - (s.d["days"][day()]["cpu"] - r["at"] if r["day"] == day() and len(s.d["reserved"]) == 1 else 0.)) for r in s.d["reserved"].values())   # with several reservations the use cannot be split between them: count them in full (safe side)
+left = lambda s: sum(max(0., r["h"] - r["used"]) for r in s.d["reserved"].values())   # what is still to come; only the CPU of processes with NAME as (the last part of) an argument uses up a reservation
+def memory(s, new, g):   # processes without a reservation at their present size, each reservation at the larger of its GB and its present size
+    res = {n: r["GB"] for n, r in s.d["reserved"].items()}; res[new] = g; use = dict.fromkeys(res, 0.); free = 0.
+    for _, m, args in s.p.values():
+        n = next((n for n in res if n in args), None)
+        if n is None: free += m
+        else: use[n] += m
+    return free + sum(max(res[n], use[n]) for n in res)
 def main(a):
     if a[0] == "meter":
         while True:
@@ -40,13 +50,13 @@ def main(a):
     with State() as s:
         r = s.d["reserved"]
         if a[0] == "ask":
-            n, h, g = a[1], float(a[2]), float(a[3]); m = s.q.get("meter", 0); tot = s.q["total"] + left(s) + h
-            why = "the meter is not running" if time.time() - m > 3*DT + 5 else "paused today" if s.q["paused"] else "name already reserved" if n in r else f"day would reach {tot:.3g} > {LIMIT:g} core-hours" if tot > LIMIT else f"memory would reach {s.q['GB'] + g:.1f} > {GB:g} GB" if s.q["GB"] + g > GB else None
-            print(f"{n}: " + (f"NO ({why})" if why else f"yes, day at most {tot:.3g} of {LIMIT:g}")); 
+            n, h, g = a[1], float(a[2]), float(a[3]); m = s.q.get("meter", 0); tot = s.q["total"] + left(s) + h; mem = memory(s, n, g)
+            why = "the meter is not running" if time.time() - m > 3*DT + 5 else "paused today" if s.q["paused"] else "name already reserved" if n in r else f"day would reach {tot:.3g} > {STOP:g} core-hours" if tot > STOP else f"memory would reach {mem:.3g} > {GB:g} GB" if mem > GB else None
+            print(f"{n}: " + (f"NO ({why})" if why else f"yes, day at most {tot:.3g} of {STOP:g}, memory at most {mem:.3g} GB")); 
             if why: return 1
-            r[n] = dict(h=h, day=day(), at=s.q["cpu"])
+            r[n] = dict(h=h, GB=g, used=0., day=day())
         elif a[0] == "done": r.pop(a[1], None)
         elif a[0] == "other": s.q["other"][a[1]] = s.q["other"].get(a[1], 0.) + float(a[2])
-        if a[0] != "ask": print(json.dumps(dict(day=day(), used=round(s.q["total"], 3), cpu=round(s.q["cpu"], 3), other=s.q["other"], GB=round(s.q["GB"], 2), peak_GB=round(s.q["peak_GB"], 2), paused=s.q["paused"], reserved={k: v["h"] for k, v in r.items()})))
+        if a[0] != "ask": print(json.dumps(dict(day=day(), used=round(s.q["total"], 3), cpu=round(s.q["cpu"], 3), other=s.q["other"], GB=round(s.q["GB"], 2), peak_GB=round(s.q["peak_GB"], 2), paused=s.q["paused"], reserved={k: [v["h"], round(v["used"], 3), v["GB"]] for k, v in r.items()})))
     return 0
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
