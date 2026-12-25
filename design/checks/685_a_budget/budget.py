@@ -1,6 +1,7 @@
 """Daily core-hour ledger (limits decided by the user: 24 core-hours per UTC day, 24 GB at once; 96 core-hours from 2026-12-26 00:00 to 2026-12-28 00:00 UTC, all roles together, #145 8077068024: after that, or after "close", the tool is back at 24 by itself). CPU time is read from the kernel, so threads and gates count by themselves.
   budget.py meter              sample every 20 s: CPU of every python process working under BUDGET_ROOT (all roles) -> state.json; pauses, of those under BUDGET_PAUSE (own jobs only), those above 60 s of CPU (SIGSTOP; short tools go on) when the day reaches STOP
   budget.py ask NAME H GB      admission before a start or a resume: H = estimate of run + gate still to be used (core-hours), GB = peak memory; NAME must be the last part of an argument of the process (runs/NAME). Exit 0 and a reservation, or exit 1 = do not start
+  budget.py run NAME H GB -- COMMAND ...   the one way to start: asks, and only after a "yes" starts COMMAND; releases the reservation at its end; exit code of COMMAND (1 and nothing started after a "NO")
   budget.py done NAME          release the reservation, print the day
   budget.py other NAME H       core-hours reported by another role today
   budget.py close              the three computations of the approval are finished: back to 24 now
@@ -43,6 +44,12 @@ def memory(s, new, g):   # processes without a reservation at their present size
         else: use[n] += m
     return free + sum(max(res[n], use[n]) for n in res)
 def main(a):
+    if a[0] == "run":
+        if len(a) < 6 or a[4] != "--": print("usage: run NAME H GB -- COMMAND ..."); return 2
+        if main(["ask", *a[1:4]]): print(f"{a[1]}: not started"); return 1
+        import subprocess
+        try: return subprocess.call(a[5:])
+        finally: main(["done", a[1]])
     if a[0] == "meter":
         while True:
             with State() as s:
