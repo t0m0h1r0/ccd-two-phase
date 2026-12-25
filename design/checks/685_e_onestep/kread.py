@@ -2,7 +2,7 @@
 usage (env as ta/run.sh, NC = the run's): kread.py RUNDIR poly|state  -> one json line"""
 import os, sys, json, math, numpy as np
 RUN, MODE = sys.argv[1], sys.argv[2]; sys.argv = ['ta.py', '--lib']; A = os.environ['TADIR']
-src = open(A + '/ta.py').read(); exec(src[:src.index("def check():")].replace("T3.NTH == 64*NC", "T3.NTH == 2048"))
+src = open(A + '/ta.py').read(); exec(src[:src.index("def check():")].replace("T3.NTH == 64*NC", "T3.NTH == int(os.environ['NTH'])"))
 rho = T3.rho; h = 1./N; CH = .5 - .5*np.cos((2*np.arange(6) + 1)*np.pi/12); from numpy.polynomial import chebyshev as Cb
 VINV = np.linalg.inv(Cb.chebvander(2*CH - 1, 5))                       # values at the Chebyshev points -> Chebyshev coefficients on [0, 1]
 DD = np.array([np.pad(Cb.chebder(e, 2, 2.), (0, 2)) for e in np.eye(6)]).T
