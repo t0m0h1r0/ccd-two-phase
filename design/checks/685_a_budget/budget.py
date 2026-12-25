@@ -1,28 +1,32 @@
-"""Daily core-hour ledger (limits decided by the user: 24 core-hours per UTC day, 24 GB at once). CPU time is read from the kernel, so threads and gates count by themselves.
-  budget.py meter              sample every 20 s: CPU of every python process working under ROOT -> state.json; pauses those above 60 s of CPU (SIGSTOP; short tools go on) when the day reaches STOP
+"""Daily core-hour ledger (limits decided by the user: 24 core-hours per UTC day, 24 GB at once; 96 core-hours from 2026-12-26 00:00 to 2026-12-28 00:00 UTC, all roles together, #145 8077068024: after that, or after "close", the tool is back at 24 by itself). CPU time is read from the kernel, so threads and gates count by themselves.
+  budget.py meter              sample every 20 s: CPU of every python process working under BUDGET_ROOT (all roles) -> state.json; pauses, of those under BUDGET_PAUSE (own jobs only), those above 60 s of CPU (SIGSTOP; short tools go on) when the day reaches STOP
   budget.py ask NAME H GB      admission before a start or a resume: H = estimate of run + gate still to be used (core-hours), GB = peak memory; NAME must be the last part of an argument of the process (runs/NAME). Exit 0 and a reservation, or exit 1 = do not start
   budget.py done NAME          release the reservation, print the day
   budget.py other NAME H       core-hours reported by another role today
+  budget.py close              the three computations of the approval are finished: back to 24 now
   budget.py show"""
 import sys, os, json, time, signal, fcntl, glob
-ROOT = os.environ["BUDGET_ROOT"] + "/"; HERE = os.environ.get("BUDGET_DIR", os.path.dirname(os.path.abspath(__file__))); LIMIT = float(os.environ.get("BUDGET_LIMIT", 24)); STOP = LIMIT - .5*LIMIT/24; GB = 24.; DT = float(os.environ.get("BUDGET_DT", 20)); HZ = os.sysconf("SC_CLK_TCK"); MIN = float(os.environ.get("BUDGET_MIN", 60)); PG = os.sysconf("SC_PAGE_SIZE")
+ROOT = os.environ["BUDGET_ROOT"] + "/"; HERE = os.environ.get("BUDGET_DIR", os.path.dirname(os.path.abspath(__file__))); BASE = float(os.environ.get("BUDGET_LIMIT", 24)); UP, T0, T1 = [float(v) for v in os.environ.get("BUDGET_RAISE", "96 1798243200 1798416000").split()]; PAUSE = os.environ.get("BUDGET_PAUSE", os.environ["BUDGET_ROOT"]) + "/"; GB = 24.; DT = float(os.environ.get("BUDGET_DT", 20)); HZ = os.sysconf("SC_CLK_TCK"); MIN = float(os.environ.get("BUDGET_MIN", 60)); PG = os.sysconf("SC_PAGE_SIZE")
 day = lambda: time.strftime("%Y-%m-%d", time.gmtime())
+def limits(d):   # (limit of the day, line at which starts are refused and own jobs are paused)
+    l = UP if T0 <= time.time() < T1 and not d.get("closed") else BASE; return l, l - min(.5, .5*l/24)
 def procs():
     o = {}
     for d in glob.glob("/proc/[0-9]*"):
         try:
             p = int(d[6:]); cwd = os.readlink(d + "/cwd") + "/"; s = open(d + "/stat").read(); name = s[s.index("(") + 1:s.rindex(")")]; f = s[s.rindex(")") + 2:].split()
-            if cwd.startswith(ROOT) and name.startswith("python") and p != os.getpid() and b"budget.py" not in (cl := open(d + "/cmdline", "rb").read()): o[f"{p}:{f[19]}"] = ((int(f[11]) + int(f[12]))/HZ/3600, int(f[21])*PG/2**30, [os.path.basename(x) for x in cl.decode(errors="replace").split("\0")])
+            if cwd.startswith(ROOT) and name.startswith("python") and p != os.getpid() and b"budget.py" not in (cl := open(d + "/cmdline", "rb").read()): o[f"{p}:{f[19]}"] = ((int(f[11]) + int(f[12]))/HZ/3600, int(f[21])*PG/2**30, [os.path.basename(x) for x in cl.decode(errors="replace").split("\0")], cwd.startswith(PAUSE))
         except (OSError, ValueError): pass
     return o
 class State:
     def __enter__(self):
         self.k = open(HERE + "/lock", "w"); fcntl.flock(self.k, fcntl.LOCK_EX); self.f = HERE + "/state.json"; self.d = json.load(open(self.f)) if os.path.exists(self.f) else None
-        if self.d is None: self.d = dict(cpu={k: v[0] for k, v in procs().items()}, days={}, reserved={})   # already running at the first use: only what comes after counts
-        self.sample(); return self
+        if self.d is None: self.d = dict(cpu={k: v[0] for k, v in procs().items()}, days={}, reserved={}, root=ROOT)   # already running at the first use: only what comes after counts
+        if self.d.get("root") != ROOT: self.d["cpu"].update({k: v[0] for k, v in procs().items() if k not in self.d["cpu"]}); self.d["root"] = ROOT   # a wider root: what the newly seen processes used before is not today's
+        self.sample(); self.lim, self.stop = limits(self.d); return self
     def sample(self):
         p = procs(); q = self.d["days"].setdefault(day(), dict(cpu=0., peak_GB=0., other={}, paused=None)); c = self.d["cpu"]
-        for k, (h, _, args) in p.items():
+        for k, (h, _, args, _) in p.items():
             dh = max(0., h - c.get(k, 0.)); q["cpu"] += dh; c[k] = h
             for n, r in self.d["reserved"].items():
                 if n in args: r["used"] += dh; break
@@ -33,7 +37,7 @@ class State:
 left = lambda s: sum(max(0., r["h"] - r["used"]) for r in s.d["reserved"].values())   # what is still to come; only the CPU of processes with NAME as (the last part of) an argument uses up a reservation
 def memory(s, new, g):   # processes without a reservation at their present size, each reservation at the larger of its GB and its present size
     res = {n: r["GB"] for n, r in s.d["reserved"].items()}; res[new] = g; use = dict.fromkeys(res, 0.); free = 0.
-    for _, m, args in s.p.values():
+    for _, m, args, _ in s.p.values():
         n = next((n for n in res if n in args), None)
         if n is None: free += m
         else: use[n] += m
@@ -43,20 +47,21 @@ def main(a):
         while True:
             with State() as s:
                 s.q["meter"] = time.time()
-                if s.q["total"] >= STOP:
-                    for k in [k for k, v in s.p.items() if v[0]*3600 > MIN]: os.kill(int(k.split(":")[0]), signal.SIGSTOP)
+                if s.q["total"] >= s.stop:
+                    for k in [k for k, v in s.p.items() if v[3] and v[0]*3600 > MIN]: os.kill(int(k.split(":")[0]), signal.SIGSTOP)
                     s.q["paused"] = s.q["paused"] or time.strftime("%H:%M", time.gmtime())
             time.sleep(DT)
     with State() as s:
         r = s.d["reserved"]
         if a[0] == "ask":
             n, h, g = a[1], float(a[2]), float(a[3]); m = s.q.get("meter", 0); tot = s.q["total"] + left(s) + h; mem = memory(s, n, g)
-            why = "the meter is not running" if time.time() - m > 3*DT + 5 else "paused today" if s.q["paused"] else "name already reserved" if n in r else f"day would reach {tot:.3g} > {STOP:g} core-hours" if tot > STOP else f"memory would reach {mem:.3g} > {GB:g} GB" if mem > GB else None
-            print(f"{n}: " + (f"NO ({why})" if why else f"yes, day at most {tot:.3g} of {STOP:g}, memory at most {mem:.3g} GB")); 
+            why = "the meter is not running" if time.time() - m > 3*DT + 5 else "paused today" if s.q["paused"] else "name already reserved" if n in r else f"day would reach {tot:.3g} > {s.stop:g} core-hours" if tot > s.stop else f"memory would reach {mem:.3g} > {GB:g} GB" if mem > GB else None
+            print(f"{n}: " + (f"NO ({why})" if why else f"yes, day at most {tot:.3g} of {s.stop:g}, memory at most {mem:.3g} GB")); 
             if why: return 1
             r[n] = dict(h=h, GB=g, used=0., day=day())
         elif a[0] == "done": r.pop(a[1], None)
+        elif a[0] == "close": s.d["closed"] = time.strftime("%Y-%m-%dT%H:%M", time.gmtime()); s.lim, s.stop = limits(s.d)
         elif a[0] == "other": s.q["other"][a[1]] = s.q["other"].get(a[1], 0.) + float(a[2])
-        if a[0] != "ask": print(json.dumps(dict(day=day(), used=round(s.q["total"], 3), cpu=round(s.q["cpu"], 3), other=s.q["other"], GB=round(s.q["GB"], 2), peak_GB=round(s.q["peak_GB"], 2), paused=s.q["paused"], reserved={k: [v["h"], round(v["used"], 3), v["GB"]] for k, v in r.items()})))
+        if a[0] != "ask": print(json.dumps(dict(day=day(), limit=s.lim, line=s.stop, used=round(s.q["total"], 3), cpu=round(s.q["cpu"], 3), other=s.q["other"], GB=round(s.q["GB"], 2), peak_GB=round(s.q["peak_GB"], 2), paused=s.q["paused"], reserved={k: [v["h"], round(v["used"], 3), v["GB"]] for k, v in r.items()})))
     return 0
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
