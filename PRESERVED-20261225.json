@@ -1,0 +1,111 @@
+{
+ "cleanup": "2026-12-25",
+ "approval": "#145 8055884905",
+ "list_comment": "#685 8055313544",
+ "branches": [
+  {
+   "branch": "audit/20261201-h2-projection",
+   "head": "5be749ecb2a036af715819a34fac701347040f7e",
+   "pr": "#430",
+   "issue": "#685",
+   "reason": "main に入った枝の整理",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  },
+  {
+   "branch": "audit/20261201-i372-time-order",
+   "head": "97b69424e5e2c3f0ca5d432d41aec300746bd675",
+   "pr": "#428",
+   "issue": "#685",
+   "reason": "main に入った枝の整理",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  },
+  {
+   "branch": "b/preserve-d10-187",
+   "head": "34face80d761db0bae6756187dec834bb7c9ff9a",
+   "pr": null,
+   "issue": "#685",
+   "reason": "main に入った枝の整理",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  },
+  {
+   "branch": "b/preserve-r1-189",
+   "head": "a4025768de47b5d9231b5256899911fdcf0a172b",
+   "pr": null,
+   "issue": "#685",
+   "reason": "main に入った枝の整理",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  },
+  {
+   "branch": "r0p1-time-order",
+   "head": "d3bb3d13fa402d58c64bd3f6555995f29dad32de",
+   "pr": "#143",
+   "issue": "#685",
+   "reason": "main に入った枝の整理",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  },
+  {
+   "branch": "step95-pccd-interface",
+   "head": "2ea97d757ed6f7e90ebe7bb8e1ad9eac7ec5ef66",
+   "pr": "#106",
+   "issue": "#685",
+   "reason": "main に入った枝の整理",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  },
+  {
+   "branch": "step97-archive",
+   "head": "74b8a2834e9a9b7fd7c6a78ce428552f92123518",
+   "pr": "#107",
+   "issue": "#685",
+   "reason": "main に入った枝の整理",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  },
+  {
+   "branch": "d2/685-closing-scripts",
+   "head": "0e83f9d4df0ff9c60fef3b04ce24e48fce78bd6a",
+   "pr": null,
+   "issue": "#685",
+   "reason": "休止した担当の枝の整理（main に無い commit を保全）",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  },
+  {
+   "branch": "d3/checks-685",
+   "head": "b646597399a62876c64613dde7dcb57480f5959c",
+   "pr": null,
+   "issue": "#685",
+   "reason": "休止した担当の枝の整理（main に無い commit を保全）",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  },
+  {
+   "branch": "d6/188-acceleration-pressure",
+   "head": "1177278b347938783c18084bb9000b99f3824abb",
+   "pr": null,
+   "issue": "#685",
+   "reason": "休止した担当の枝の整理（main に無い commit を保全）",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  },
+  {
+   "branch": "d6/checks",
+   "head": "e4b66c01337291e3ad249bee74452930e690a551",
+   "pr": null,
+   "issue": "#685",
+   "reason": "休止した担当の枝の整理（main に無い commit を保全）",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  },
+  {
+   "branch": "design/685-d5-checks",
+   "head": "77a1588ad19fb4a67111763cb03f8f26551f5d6e",
+   "pr": null,
+   "issue": "#685",
+   "reason": "休止した担当の枝の整理（main に無い commit を保全）",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  },
+  {
+   "branch": "design/685-e2-count",
+   "head": "60c976ad8c339cc80152ca76e21f39a2040850e6",
+   "pr": null,
+   "issue": "#685",
+   "reason": "休止した担当の枝の整理（main に無い commit を保全）",
+   "resume": "この head から枝を作り直す（git branch <名> <head>）"
+  }
+ ]
+}
