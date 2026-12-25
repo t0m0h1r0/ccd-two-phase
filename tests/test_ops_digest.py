@@ -34,7 +34,7 @@ def post(ident, at, body, updated=None):
     return dict(id=ident, created_at=at, updated_at=updated or at, body=body)
 
 
-POSTS = {685: [post(200, "2026-12-25T01:00:00Z", B), post(300, "2026-12-25T02:00:00Z", E1)], 145: [post(250, "2026-12-25T01:30:00Z", D1)],
+POSTS = {842: [], 685: [post(200, "2026-12-25T01:00:00Z", B), post(300, "2026-12-25T02:00:00Z", E1)], 145: [post(250, "2026-12-25T01:30:00Z", D1)],
          757: [post(90, "2026-12-24T10:00:00Z", "【F 研究執行】待ちの表\n- **G**：道具", "2026-12-25T01:10:00Z")]}
 
 
@@ -110,7 +110,7 @@ def at(text):
 
 def test_the_next_start_loses_nothing_that_arrived_while_reading(capsys):
     """#685 を読んだ後に #685 へ 1 つ、その後 #757 へ 1 つ来る。次の回で #685 の物が出る事（E の要修正）。"""
-    world = {685: [post(1, "2026-12-25T01:00:00Z", D1)], 145: [], 757: []}
+    world = {842: [], 685: [post(1, "2026-12-25T01:00:00Z", D1)], 145: [], 757: []}
 
     def api(path):
         n, since = int(path.split("/issues/")[1].split("/")[0]), path.split("since=")[1]
@@ -261,7 +261,7 @@ def test_turn_goes_on_from_the_last_reading(capsys):
     assert "repos/%s/issues/685/comments?per_page=100&since=2026-12-25T02:58:00Z" % dg.REPO in calls
     assert dg.main(["--turn", "F", "--again"], api, lambda: at("2026-12-25T06:00:00Z")) == 0
     assert capsys.readouterr().out.count("# 2026-12-25T02:58:00Z の後の投稿") == 2
-    assert json.loads(dg.state_file("F").read_text()) == {"from": "2026-12-25T02:58:00Z", "next": "2026-12-25T05:58:00Z"}
+    assert json.loads(dg.state_file("F").read_text()) == {"from": "2026-12-25T02:58:00Z", "next": "2026-12-25T05:58:00Z", "issues": list(dg.ISSUES), "fresh": []}
 
 
 def test_turn_of_other_roles_has_no_user_sheet_and_its_own_state(capsys):
@@ -271,7 +271,7 @@ def test_turn_of_other_roles_has_no_user_sheet_and_its_own_state(capsys):
 
 
 def test_a_failed_turn_does_not_move_the_start(capsys):
-    dg.save("B", SINCE, SINCE)
+    dg.save("B", SINCE, SINCE, dg.ISSUES, ())
     before = dg.state_file("B").read_text()
     good = board()
     assert dg.main(["--turn", "B"], lambda path: {} if "/757/" in path else good(path), lambda: at(NOW)) == 1
@@ -285,3 +285,33 @@ def test_wrong_combinations_are_refused_before_reading(args, capsys):
     calls = []
     assert dg.main(args, fake(calls)) == 2
     assert calls == [] and capsys.readouterr().out == ""
+
+
+def test_an_issue_added_later_is_read_from_its_first_post_once(capsys):
+    """替わり目：#842 を足す前の版が控えを書いた時、その前に #842 へ来た投稿も出る。次の回からは普通に読む。"""
+    dg.save("C", SINCE, "2026-12-25T05:00:00Z", (), ())
+    dg.state_file("C").write_text(json.dumps({"from": SINCE, "next": "2026-12-25T05:00:00Z"}))      # 前の版の形
+    world = {842: [post(900, "2026-12-25T04:00:00Z", B)], 685: [], 145: [], 757: []}
+    calls = []
+
+    def api(path):
+        calls.append(path)
+        n, since = int(path.split("/issues/")[1].split("/")[0]), path.rsplit("since=", 1)[1]
+        return [c for c in world[n] if c["updated_at"] >= since]
+    assert dg.main(["--turn", "C"], api, lambda: at("2026-12-25T06:00:00Z")) == 0
+    out = capsys.readouterr().out
+    assert "| 900 | #842 12-25 04:00 | B |" in out and "（書き替え）" not in out and "始めの投稿から全部出した：#842" in out
+    assert [c.rsplit("since=", 1)[1] for c in calls] == [dg.ALL] + ["2026-12-25T05:00:00Z"]*3
+    assert dg.main(["--turn", "C", "--again"], api, lambda: at("2026-12-25T06:01:00Z")) == 0
+    assert "| 900 | #842" in capsys.readouterr().out                                    # もう 1 度でも落ちない
+    assert dg.main(["--turn", "C"], api, lambda: at("2026-12-25T07:00:00Z")) == 0
+    out = capsys.readouterr().out
+    assert "| 900 |" not in out and "全部出した" not in out
+
+
+@pytest.mark.parametrize("bad", ["842", ["842"], [True], None])
+def test_a_broken_issue_list_in_the_state_is_unreadable(bad, capsys):
+    dg.save("C", SINCE, SINCE, dg.ISSUES, ())
+    got = json.loads(dg.state_file("C").read_text())
+    dg.state_file("C").write_text(json.dumps({**got, "issues": bad}))
+    assert dg.main(["--turn", "C"], fake(), lambda: at(NOW)) == 1 and "壊れている" in capsys.readouterr().err
