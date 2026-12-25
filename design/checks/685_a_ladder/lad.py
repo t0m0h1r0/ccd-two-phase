@@ -4,7 +4,7 @@ import sys, os, json, time, numpy as np; t0 = time.time(); import fastA, r3t as 
 from curve import evalz, area_quad
 import stop, galilei
 D, RM, G, T3 = T.D, T.RM, T.G, T.D.T3; N, NC = D.N, D.NC; SH = float(os.environ.get("SHIFT", 0.)); R = float(os.environ["RAD"]); TE = .075; M0 = {24: 24, 36: 54, 48: 96, 60: 150}[N]; M = int(os.environ['M']); CTR = np.array([float(os.environ["CX"]), float(os.environ["CY"])]) + SH/N
-assert D.M == M and T3.NTH == 64*NC and D.r == 1. and T3.NGQ == 12 and D.r == 1. and D.mm == 1. and D.CASE == "tgs" and D.WT == "mass" and D.SGM == .1 and T3.R.Space.PAD == 1
+assert D.M == M and T3.NTH == int(os.environ["THS"])*NC and D.r == 1. and T3.NGQ == 12 and D.r == 1. and D.mm == 1. and D.CASE == "tgs" and D.WT == "mass" and D.SGM == .1 and T3.R.Space.PAD == 1
 galilei.install(); D.a = D.a_ = T3.a = t4.R0 = R; D.CTR = CTR; D.T = TE; D.TAU = TE/M; D.setup(); TAU = D.TAU; assert T3.TAU == TAU and T3.a == R and abs(TAU*N*N - 1.8*M0/M) < 1e-11
 OFF = (CTR - .5)*N; c0 = np.asarray(RM.make_c(NC, OFF, N)); z0 = CTR[0] + 1j*CTR[1] + R*np.exp(2j*np.pi*np.arange(1024)/1024); A0 = area_quad(c0)
 def check():
