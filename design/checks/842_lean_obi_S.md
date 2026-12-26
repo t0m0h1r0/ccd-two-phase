@@ -4,246 +4,111 @@
 
 # 192 の系 3（動く界面の帯の箱）と 10 節（全運動量の欠け）の Lean の鎖
 
-**系 3（帯）は、紙の (R4-b) が直るまで止めた**。書いた所まで（1 度もコンパイルしていない）は `design/checks/842_lean_obi_band_stopped.lean.txt`。
-**全運動量は続ける。下は、証明を通す前に置いた定理の文（2 版め：(R4) の行に `ξ` の項を足した）。まだコンパイルしていない。**
+読んだ版：基 `2237f6df`（PR #880 の先頭）。192・191 は main `e2acd5cd64382ac931bd17d4400b67e44445e86f` と PR #885 の `ec48fe34ad128cd237058b61eef2ffbce829f1aa`（食い違う字は後の版に合わせた。10 節の違いは、標本の間の項の字 `‖∂_sξ_n‖` → `‖ξ_{θ,n}‖_{H¹}`）。
 
-読んだ版：基 `2237f6df`（PR #880 の先頭）、192 は main `e2acd5cd64382ac931bd17d4400b67e44445e86f` と PR #885 の `ec48fe34ad128cd237058b61eef2ffbce829f1aa`。
+**結論**
+1. **全運動量の欠けの鎖は通った**：`S(T) ≤ Ch⁴`（主）・`Ch^{3.5}`（系）。ただし **(R4) の行に、紙に足りない字 `Cτ‖ξ_{θ,n}‖_{H¹}` を足した形**で。
+2. **系 3（帯の箱）は、紙の (R4-b) が直るまで止めた。** 書いた所までは `design/checks/842_lean_obi_band_stopped.lean.txt` に在る（**1 度もコンパイルしていない**）。
+3. Lean が確かめたのは推論の鎖だけ。1 歩の上界・(Z) の線・収束の仮定は紙のまま。今の CREST が仮定を満たす事は Lean の外。
 
-```lean
-import Mathlib
-import CrestFormal.BudgetNow
+- 自分で確かめた所：下の 1 節の文（2 つのファイルのコンパイル、公理の一覧）。
+- 読んだだけの所：10 節の表の 7 行の上界そのもの、(R4-b) の穴（知らせの字のまま。自分では引き直していない）。
+- **流していない**：全部の確かめ（`check.py` を引数なし）。`leanchecker` の確かめ直しも、これに入るので未確認。
 
-namespace CrestFormal.BudgetChain
+191 の「一覧の 20・26 番」：今の 191 の 5 節の 20 は別の物（186 の 16.4 節の継ぎ目）で、26 は無い。中身で、191 の 1 節の行 L（帯の箱、界面が動く問題）と行 S（全運動量の欠け）に合わせた。
 
-open Finset Real
+## 1. 文の一覧と、紙の行との対応
 
-variable {ι : Type*}
+`formal/CrestFormal/BudgetTotal.lean`（`BudgetChain.*`）
 
-/-! 1. 全運動量の欠け（192 の 10 節） -/
+| Lean の名 | 紙 | 状態 |
+| --- | --- | --- |
+| `Run.Stot`・`TotalRows`（`S1`〜`S7`） | 10 節の表の「1 歩の、全部の箱の和」の列 (R1)〜(R7)。`S4` は紙の字 `CτhX_n` に `C_ξτ‖ξ_{θ,n}‖_{H¹}` を足した形（`Cx = 0` で紙の字のまま） | 定義 |
+| `total_chain` | 10 節の結論の式、相ごと：`h²·｜Σ_nΣ_eδ｜ ≤ C_a h^{p+1/2} + C₅hΣ(s_n+t_n) + C₆ΣJ_n + C₇ΣΩ_n + C_ξΣτ‖ξ_{θ,n}‖_{H¹}` | 通った |
+| `total_order` | 同、(Z1)（2 本）・(Z2)・(Z3)・`‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p` を入れて `h^p` | 通った |
+| `total_momentum` | (P2) で付け替え M が消える事 | 通った |
+| `totalDefect`・`totalDefect_le` | `S(T) = ｜Σ_nΣ_αΣ_eD｜ ÷ 全質量`、全質量 `= Σ_αρ_α｜Ω_α｜` | 通った |
+| **`total_conclusion`** | 10 節の結論の式（`S(T)` の形。`∃ C` が走り・相・箱の全称の前） | 通った |
+| **`order_total`** | 10 節の「主（`p = 4`）は `Ch⁴`、系（`p = 3.5`）は `Ch^{3.5}`」。(Z2) は仮定に置かず、9 節の分け（止めた残り・3′ の式・`ξ` の項）から出す | 通った |
+| `nonvacuous_total` | 仮定が空でない例（どの k でも `h = 1/(k+1)`、相 2 つ・箱 2 つ） | 通った |
 
-/-- 1 つの相・1 つの成分の分：`h²·|Σ_n Σ_e δ_e^n|`。 -/
-noncomputable def Run.Stot [Fintype ι] (R : Run ι) : ℝ :=
-  R.h ^ 2 * |∑ n ∈ range R.N, ∑ e, R.defect e n|
+`formal/CrestFormal/BudgetTotalLink.lean`（`ConvergenceChain.*`）
 
-/-- **10 節の表**の「1 歩の、全部の箱の和（`h²` × 和の絶対値）」の列。`t` ＝接線の残差 `t_n = ‖σ_n·t‖_{H¹(Γ)}`、
-`Ξ` ＝数値の曲線の誤差 `‖ξ_{θ,n}‖_{H¹}`。欄の名 `S1`〜`S7` は、紙の行 (R1)〜(R7)。
-**(R4) の行の `C_ξτ‖ξ_{θ,n}‖_{H¹}` は、紙の 10 節の表に字が無い項**（紙の字は `CτhX_n` だけ。相手のずれの、
-曲線に沿った変わり (R4-b) が、数値の曲線の誤差の分を数えていないため）。紙の字のままは `Cx = 0`。 -/
-structure TotalRows [Fintype ι] (c : Consts) (Cx : ℝ) (R : Run ι) (t Ξ : ℕ → ℝ) : Prop where
-  /-- **(R1)** `Ch⁸` -/
-  S1 : ∀ n < R.N, R.h ^ 2 * |∑ e, R.d1 e n| ≤ c.C1 * R.h ^ (8:ℝ)
-  /-- **(R2)** `Ch³U_{n+1}` -/
-  S2 : ∀ n < R.N, R.h ^ 2 * |∑ e, R.d2 e n| ≤ c.C2 * R.h ^ (3:ℝ) * R.U (n + 1)
-  /-- **(R3)** `Cτh^{1/2}(A_n + E_n)` -/
-  S3 : ∀ n < R.N,
-    R.h ^ 2 * |∑ e, R.d3 e n| ≤ c.C3 * R.τ * R.h ^ (1 / 2 : ℝ) * (R.A n + R.E n)
-  /-- **(R4)** `CτhX_n`（紙の字）`+ C_ξτ‖ξ_{θ,n}‖_{H¹}`（**紙に足りない字**） -/
-  S4 : ∀ n < R.N,
-    R.h ^ 2 * |∑ e, R.d4 e n| ≤ c.C4 * R.τ * R.h * R.X n + Cx * R.τ * Ξ n
-  /-- **(R5)** `Ch(s_n + t_n)` -/
-  S5 : ∀ n < R.N, R.h ^ 2 * |∑ e, R.d5 e n| ≤ c.C5 * R.h * (R.s n + t n)
-  /-- **(R6)** `C·J_n` -/
-  S6 : ∀ n < R.N, R.h ^ 2 * |∑ e, R.d6 e n| ≤ c.C6 * R.J n
-  /-- **(R7)** `C·Ω_n` -/
-  S7 : ∀ n < R.N, R.h ^ 2 * |∑ e, R.d7 e n| ≤ c.C7 * R.Ω n
+| Lean の名 | 紙 | 状態 |
+| --- | --- | --- |
+| `LocalBase`・`TotalLink` | 2 節の (G1)(P1)、10 節の行、(P2)(Z1)(Z3)、9 節の (Z2) の分けを、(N1)(N2) を除いて並べた物 | 定義 |
+| `crest_inputs` | 9 節の (N1)(N2) の出どころ（187 の結論から）と、`𝓔_n + X ≤ C h^{p_b}` | 通った |
+| **`crest_total`**、系 **`crest_total_E2`**・**`crest_total_noE2`** | 収束の鎖とつないで `S(T) ≤ Ch^{p_b}`、`p_b = 5 − κ/2`。`N_替 ≤ C_ch^{−2}`（(E2) の帰結）で 4 次、`N_替 ≤ Ch^{−3}`（条件なし）で 3.5 次 | 通った |
 
-/-- `h^{p+1/2}` の項の定数。 -/
-noncomputable def Consts.CSa (c : Consts) : ℝ :=
-  c.T / c.c1 * (c.C1 + c.C2 * c.KU) + c.C3 * (√c.T * c.KA + c.T * c.KE)
-    + c.C4 * c.T * (c.KE + 2 * c.KU + c.KE * c.KU + 1)
+止めた物（`842_lean_obi_band_stopped.lean.txt`。文と証明の下書き、未確認）
 
-/-- (Z1)〜(Z3) と `‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p` を入れた後の定数。`KJ` は (Z2) の全部の列の定数。 -/
-noncomputable def Consts.CS (c : Consts) (Kt KJ Cx KΞ : ℝ) : ℝ :=
-  c.CSa + c.C5 * (c.Ks + Kt) + c.C6 * KJ + c.C7 * c.KΩ + Cx * c.T * KΞ
+| 名 | 紙 | (R4) に依るか |
+| --- | --- | --- |
+| `cut_count`・`band_count` | 9 節の末、補題 G4 の段 1（`N_帯 ≥ 面積(S)/(4n_ah²)`。平面の測度で） | 依らない |
+| `band_le_all_area` | 系 3 の不等式 `F^帯 ≤ (4n_a/面積(S))^{1/2}·F` | 依らない |
+| `L_band_moving`・`order_band_moving`・`crest_band_moving`（`_E2`・`_noE2`） | 系 3 の次数（主 3.5・系 3） | **依る**（全部の箱の列の (R4) `C₄τX_n`。今の紙では出ない） |
+| `nonvacuous_moving` | 例 | 依らない（例の (R4) の分は 0） |
 
-/-- **10 節の結論の式（相ごと）**。 -/
-theorem total_chain [Fintype ι] {c : Consts} (hc : c.Valid) {Cx : ℝ} {R : Run ι} {t Ξ : ℕ → ℝ}
-    (H : Base c R) (S : TotalRows c Cx R t Ξ) :
-    R.Stot ≤ c.CSa * R.h ^ (R.p + 1 / 2) + c.C5 * (R.h * ∑ n ∈ range R.N, (R.s n + t n))
-      + c.C6 * ∑ n ∈ range R.N, R.J n + c.C7 * ∑ n ∈ range R.N, R.Ω n
-      + Cx * ∑ n ∈ range R.N, R.τ * Ξ n
+- **基に在る定理 L の鎖（`L_all`・`third_order_all`・`crest_budget` ほか）も、同じ欄 (R4) `C₄τX_n` を仮定に置く**。推論は正しいまま、仮定の紙の支えが無い。ここでは直していない。
+- 全運動量の鎖は、定理 L の (R4) の欄（`AllBoxes`・`LocalAll`）をどこにも使わない。
 
-/-- 相ごとの次数：`Σ_nJ_n ≤ K_Jh^p` と `‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p` を入れると `h^p`。
-余りが 0 の行は (R6) と、(R4) に足した `ξ` の項の 2 つ（ほかは 1/2 以上）。 -/
-theorem total_order [Fintype ι] {c : Consts} (hc : c.Valid) {Kt KJ Cx KΞ : ℝ} (hKt : 0 ≤ Kt)
-    (hCx : 0 ≤ Cx) (hKΞ : 0 ≤ KΞ) {R : Run ι} {t Ξ : ℕ → ℝ} (H : Base c R)
-    (S : TotalRows c Cx R t Ξ)
-    (Z1 : ∑ n ∈ range R.N, R.s n ≤ c.Ks * R.h ^ (R.p - 1 / 2))
-    (Z1t : ∑ n ∈ range R.N, t n ≤ Kt * R.h ^ (R.p - 1 / 2))
-    (Z2 : ∑ n ∈ range R.N, R.J n ≤ KJ * R.h ^ R.p)
-    (Z3 : ∑ n ∈ range R.N, R.Ω n ≤ c.KΩ * R.h ^ (R.p + 1 / 2))
-    (slope : ∀ n < R.N, Ξ n ≤ KΞ * R.h ^ R.p) :
-    R.Stot ≤ c.CS Kt KJ Cx KΞ * R.h ^ R.p
+## 2. 仮定の一覧（全運動量）
 
-/-- (P2) `Σ_eM_e^n = 0` ⇒ 付け替えは効かない：`|Σ_nΣ_eD_e^n| = ρ_α·h²·|Σ_nΣ_eδ_e^n|`。 -/
-theorem total_momentum [Fintype ι] (R : Run ι) (hh : 0 < R.h) (hρ : 0 < R.ρ)
-    (P2 : ∀ n < R.N, ∑ e, R.M e n = 0) :
-    |∑ n ∈ range R.N, ∑ e, R.D e n| = R.ρ * R.Stot
+| 欄 | 紙 | 札 |
+| --- | --- | --- |
+| `Base`：`G1`・`horizon`・`P1`・`N1`・`N2E`・`N2U`・`3 ≤ p ≤ 4.5` | 2 節 (G1)(P1)(N1)(N2) | 紙。`BudgetTotalLink` では (N1)(N2) は仮定でなく、段 2 の結論から出す |
+| `S1`〜`S3`・`S5`〜`S7` | 10 節の表 | 紙（読んだだけ） |
+| **`S4` の `C_ξτ‖ξ_{θ,n}‖_{H¹}`** | **字が無い** | **紙に足りない字**（3 節の 1） |
+| `P2`：`Σ_eM_e^n = 0` | 2 節 (P2) | 紙（片の上の等式は `Sliver.sum_M` で証明済み） |
+| `Z1`・`Z1t`・`Z3` | 2 節の (Z) の表 | (Z1) は設定、(Z3) は丸めの床（範囲つき） |
+| `Z2AllParts`（`parts`・`stop`・`p ≤ 4`） | 9 節の (Z2) 全部の行。`Ξ_n` は `‖ξ_{θ,n}‖_{H¹}` と読む（係数に `m_s^{−1}`） | 紙 |
+| 曲線の誤差 | `order_total` では `‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p`、`crest_total` では `≤ C_Ξ(𝓔_n + X)`（9 節の `C(h^p + τ² + S_σ)` に当たる） | 紙 |
+| `am ≤ ｜Ω_α｜` | **字が無い** | 相の面積の下の限り（3 節の 2） |
+| 段 2 の側：`Core`・`SwRow`・数え・`R ≤ c_Rh^{p_b}`・`Link` | 187 | 基の (79)(80) の限りのまま |
 
-/-- **`S(T) = |Σ_nΣ_αΣ_e D^n_{e,α}| ÷ 全質量`**、全質量 `= Σ_α ρ_α|Ω_α|`（`a α = |Ω_α|`）。 -/
-noncomputable def totalDefect {P : Type*} [Fintype P] [Fintype ι] (R : P → Run ι) (a : P → ℝ) : ℝ :=
-  |∑ α, ∑ n ∈ range (R α).N, ∑ e, (R α).D e n| / ∑ α, (R α).ρ * a α
+- 仮定に結論は無い：`S(T)`・`Stot` の上界は、どの欄にも無い。冪 4・3.5 は、(Z2) の分け（`h⁴` と `h^p`）と曲線の誤差（`h^p`）と、歩の和から出る。
+- **余りが 0 の項は 3 つ**：止めた残り（`h⁴`）、(R6) の中の `ξ` の項（`h^p`）、(R4) に足した `ξ` の項（`h^p`）。ほかは 1/2 以上の余り。
+- 例 `nonvacuous_total`：`p = 3.5`、付け替え `(1, −1)`（0 でない）、`‖ξ_{θ,n}‖_{H¹} = h^{3.5}`、`t_n > 0`、`S(T) = h^{3.5}` ちょうど（この仮定の組では、冪は上げられない）。限り：欠けは (R6) の分だけで、(R1)〜(R5)・(R7) の行は左辺 0。`ρ_n`・`A_n`・`E_n`・`U_n`・`s_n`・`Ω_n` は 0。`TotalLink` の例は無い。CREST の走りではない。
 
-/-- 相ごとの上界 `B` から `S(T) ≤ B/a_min`（`a_min ≤ |Ω_α|`）。 -/
-theorem totalDefect_le {P : Type*} [Fintype P] [Nonempty P] [Fintype ι] (R : P → Run ι)
-    (a : P → ℝ) {am B : ℝ} (ham : 0 < am) (ha : ∀ α, am ≤ a α) (hh : ∀ α, 0 < (R α).h)
-    (hρ : ∀ α, 0 < (R α).ρ) (P2 : ∀ α, ∀ n < (R α).N, ∑ e, (R α).M e n = 0)
-    (hB : ∀ α, (R α).Stot ≤ B) : totalDefect R a ≤ B / am
+## 3. 直しの要る字（前 → 今。ここでは直していない）
 
-/-- **10 節の結論の式**：`S(T) ≤ C(h^{p+1/2} + ΣJ_n + ΣΩ_n + hΣ(s_n + t_n) + Στ‖ξ_{θ,n}‖_{H¹})`
-（最後の項は紙に字が無い。`σ, j, ω, x` ＝相に共通の、和の上界）。 -/
-theorem total_conclusion {c : Consts} (hc : c.Valid) {Cx : ℝ} (hCx : 0 ≤ Cx) {am : ℝ}
-    (ham : 0 < am) :
-    ∃ C : ℝ, ∀ (P ι : Type) [Fintype P] [Nonempty P] [Fintype ι] (R : P → Run ι)
-      (t Ξ : P → ℕ → ℝ) (a : P → ℝ) (h p σ j ω x : ℝ),
-      (∀ α, Base c (R α) ∧ TotalRows c Cx (R α) (t α) (Ξ α) ∧ (R α).h = h ∧ (R α).p = p
-        ∧ 0 < (R α).ρ ∧ am ≤ a α ∧ (∀ n < (R α).N, ∑ e, (R α).M e n = 0)
-        ∧ 0 ≤ σ ∧ ∑ n ∈ range (R α).N, ((R α).s n + t α n) ≤ σ
-        ∧ 0 ≤ j ∧ ∑ n ∈ range (R α).N, (R α).J n ≤ j
-        ∧ 0 ≤ ω ∧ ∑ n ∈ range (R α).N, (R α).Ω n ≤ ω
-        ∧ 0 ≤ x ∧ ∑ n ∈ range (R α).N, (R α).τ * Ξ α n ≤ x) →
-      totalDefect R a ≤ C * (h ^ (p + 1 / 2) + j + ω + h * σ + x)
+| # | 所 | 前の字 → 今の字 |
+| --- | --- | --- |
+| 1 | 192 の 10 節の表の (R4) | `CτhX_n` → `CτhX_n + Cτ‖ξ_{θ,n}‖_{H¹}`。T までの和は `h^{4.5}`・`h⁵` → `h^{3.5}`・`h⁴` |
+| 1b | 192 の 10 節の結論、191 の行 S | `S(T) ≤ C(…)` に `+ Στ‖ξ_{θ,n}‖_{H¹}` を足す。「主で 4 次を決めるのは、この 2 つ」に、(R4) の `ξ` の項も足す。次数 4・3.5 は替わらない |
+| 2 | 192 の 10 節の定め | 「÷ 全質量」に、全質量 `≥ a_minΣ_αρ_α`（相の面積が下から離れる事）を足す |
+| 3 | 191 の行 S | `hΣs_n` → `hΣ(s_n + t_n)`（192 の今の字）。Lean の欄「部品の恒等式だけ」→ `BudgetChain.total_conclusion`・`order_total`、`ConvergenceChain.crest_total`（全部の確かめが通った後に） |
+| 4 | `BudgetChain.lean` の注（`Band`・`third_order_band`） | `BudgetTotal.lean` の `L_band_moving`・`order_band_moving` を名指すが、その名はまだ `formal/` に無い → 「系 3 の鎖は止めている」 |
+| 5 | `BudgetNow.lean` の `GapRun.Ξ` の注 | `‖∂_sξ_n‖_{L²(Γ)}` → 全部の列では `‖ξ_{θ,n}‖_{H¹}`（係数 `m_s^{−2}` → `m_s^{−1}`） |
 
-/-- **全運動量の次数：主（`p = 4`）で `Ch⁴`、系（`p = 3.5`）で `Ch^{3.5}`**。(Z2) の全部の列は仮定に置かず、
-止めた残り（和 `K_ρh⁴`）・3′ の式・標本の間の `ξ` の項（`Z2AllParts`。その `Ξ_n` は、192 の今の字の `‖ξ_{θ,n}‖_{H¹}` と
-読む）から出す。(R4) に足した `ξ` の項も、同じ `Ξ_n` で受ける。 -/
-theorem order_total {c : Consts} (hc : c.Valid) {Kt : ℝ} (hKt : 0 ≤ Kt) {g : GapConsts}
-    (hg : g.Valid) {Cx : ℝ} (hCx : 0 ≤ Cx) {am : ℝ} (ham : 0 < am) :
-    ∃ C : ℝ, ∀ (P ι : Type) [Fintype P] [Nonempty P] [Fintype ι] (R : P → Run ι)
-      (t : P → ℕ → ℝ) (G : P → GapRun) (a : P → ℝ) (h p : ℝ),
-      (∀ α, Base c (R α) ∧ TotalRows c Cx (R α) (t α) (G α).Ξ ∧ (R α).h = h ∧ (R α).p = p
-        ∧ 0 < (R α).ρ ∧ am ≤ a α ∧ (∀ n < (R α).N, ∑ e, (R α).M e n = 0)
-        ∧ ∑ n ∈ range (R α).N, (R α).s n ≤ c.Ks * (R α).h ^ ((R α).p - 1 / 2)
-        ∧ ∑ n ∈ range (R α).N, t α n ≤ Kt * (R α).h ^ ((R α).p - 1 / 2)
-        ∧ Z2AllParts g (R α) (G α)
-        ∧ ∑ n ∈ range (R α).N, (R α).Ω n ≤ c.KΩ * (R α).h ^ ((R α).p + 1 / 2)) →
-      (p = 4 → totalDefect R a ≤ C * h ^ (4:ℝ))
-      ∧ (p = 7 / 2 → totalDefect R a ≤ C * h ^ (7 / 2 : ℝ))
+## 4. `CrestFormal.lean` と README に足す字
 
-/-! 2. 仮定が空でない例 -/
+`formal/CrestFormal.lean` の末に（ファイルが 2 つなので 2 行）：
 
-/-- 全運動量：相 2 つ・箱 2 つ・`h = 1/(k+1)`、付け替えは `(1, −1)`（0 でない）、
-`‖ξ_{θ,n}‖_{H¹} = h^{3.5}`・`t_n > 0`、欠けは (R6) の分だけ（(R4) の `ξ` の項は左辺 0 で成る）。
-仮定が全部成り、`S(T) = h^{3.5}` ちょうど（`p = 3.5`。冪は落とせない）。 -/
-theorem nonvacuous_total (k : ℕ) : ∃ (h : ℝ) (R : Bool → Run Bool) (t : Bool → ℕ → ℝ)
-    (G : Bool → GapRun) (a : Bool → ℝ), h = 1 / (k + 1) ∧ 0 < h
-    ∧ (∀ α, Base exConsts (R α) ∧ TotalRows exConsts 1 (R α) (t α) (G α).Ξ ∧ (R α).h = h ∧ (R α).p = 7 / 2
-      ∧ 0 < (R α).ρ ∧ 1 ≤ a α ∧ (∀ n < (R α).N, ∑ e, (R α).M e n = 0)
-      ∧ ∑ n ∈ range (R α).N, (R α).s n ≤ exConsts.Ks * (R α).h ^ ((R α).p - 1 / 2)
-      ∧ ∑ n ∈ range (R α).N, t α n ≤ 1 * (R α).h ^ ((R α).p - 1 / 2)
-      ∧ Z2AllParts exGap (R α) (G α)
-      ∧ ∑ n ∈ range (R α).N, (R α).Ω n ≤ exConsts.KΩ * (R α).h ^ ((R α).p + 1 / 2)
-      ∧ (R α).M true 0 = 1 ∧ (∀ n, 0 < t α n) ∧ (∀ n, 0 < (G α).Ξ n))
-    ∧ totalDefect R a = h ^ (7 / 2 : ℝ)
-
-end CrestFormal.BudgetChain
+```
+import CrestFormal.BudgetTotal
+import CrestFormal.BudgetTotalLink
 ```
 
-段 2 とつないだ形（`BudgetTotalLink.lean`。証明を通す前に置いた文）：
+足すまで、全部の確かめは「読み込まれていない .lean が在る」で落ちる。
 
-```lean
-namespace CrestFormal.ConvergenceChain
+`formal/README.md`（番号は仮。(88)〜(96) は枝 `fleet/1226-lean-all` が仮に使っている）：
 
-variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+| # | Lean の名 | 証明した事 | 限り |
+| --- | --- | --- | --- |
+| (97) | `BudgetChain.TotalRows`、`total_chain`・`total_order`・`total_momentum`・`totalDefect_le`・**`total_conclusion`**・**`order_total`**・`nonvacuous_total` | 192 の 10 節の鎖：`S(T) ≤ C(h^{p+1/2} + ΣJ_n + ΣΩ_n + hΣ(s_n+t_n) + Στ‖ξ_{θ,n}‖_{H¹})`、主 4 次・系 3.5 次。(Z2) の全部の列は 9 節の分けから出す。例の `S(T)` は `h^{3.5}` ちょうど | 表の 7 行は仮定。**(R4) の行の `ξ` の項は紙に足りない字**。相の面積の下の限りを足した。例は (R6) の分だけ |
+| (98) | `ConvergenceChain.LocalBase`・`TotalLink`、`crest_inputs`・**`crest_total`**・**`crest_total_E2`**・**`crest_total_noE2`** | 収束の鎖とつないだ形：`N_替 ≤ C_ch^{−2}` で `S(T) ≤ Ch⁴`、条件なしで `Ch^{3.5}`。(N1)(N2) と曲線の誤差の大きさは段 2 の結論から出す。定理 L の (R4) の欄は使わない | (79)(80) の限りのまま。`‖ξ_{θ,n}‖_{H¹} ≤ C_Ξ(𝓔_n + X)` は仮定。`TotalLink` の例は無い |
 
-/-- **段 1 の共通の仮定のうち、収束の入力 (N1)(N2) のほか**（`BudgetChain.Base` から `N1`・`N2E`・`N2U` を除いた欄）。
-**1 箱・全部の箱の列 (R1)〜(R7) は入っていない**（`LocalAll` は (R4) の全部の箱の列を含むので、ここでは使わない）。 -/
-structure LocalBase {ι : Type*} (cb : BudgetChain.Consts) (Rb : BudgetChain.Run ι) : Prop where
-  h_pos : 0 < Rb.h
-  h_le_one : Rb.h ≤ 1
-  p_range : 3 ≤ Rb.p ∧ Rb.p ≤ 9 / 2
-  G1 : cb.c1 * Rb.h ^ 2 ≤ Rb.τ ∧ Rb.τ ≤ cb.c2 * Rb.h ^ 2
-  horizon : Rb.N * Rb.τ ≤ cb.T
-  E_nonneg : ∀ n, 0 ≤ Rb.E n
-  U_nonneg : ∀ n, 0 ≤ Rb.U n
-  P1 : ∀ e, ∀ n < Rb.N,
-    Rb.defect e n = Rb.d1 e n + Rb.d2 e n + Rb.d3 e n + Rb.d4 e n + Rb.d5 e n + Rb.d6 e n + Rb.d7 e n
+## 5. 確かめの記録
 
-/-- **1 つの相の、全運動量の仮定の全部**（(N1)(N2) と曲線の誤差の大きさは入っていない）。 -/
-structure TotalLink {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (cb : BudgetChain.Consts)
-    (Kt Cx CΞ : ℝ) (g : BudgetChain.GapConsts) (am pb : ℝ) (R : Run V) (Rb : BudgetChain.Run ι)
-    (t : ℕ → ℝ) (G : BudgetChain.GapRun) (a : ℝ) : Prop where
-  /-- 段 1 と段 2 の量のつなぎ -/
-  link : Link c l pb R Rb
-  /-- 段 1 の共通の仮定（(N1)(N2) のほか） -/
-  base : LocalBase cb Rb
-  /-- 10 節の表の 7 行（(R4) は紙に足りない字を足した形） -/
-  rows : BudgetChain.TotalRows cb Cx Rb t G.Ξ
-  /-- (P2) -/
-  P2 : ∀ n < Rb.N, ∑ e, Rb.M e n = 0
-  /-- `ρ_α > 0` -/
-  ρ_pos : 0 < Rb.ρ
-  /-- 相の面積 `|Ω_α| ≥ a_min` -/
-  area : am ≤ a
-  /-- **(Z1)** 法線 -/
-  Z1 : ∑ n ∈ range Rb.N, Rb.s n ≤ cb.Ks * Rb.h ^ (Rb.p - 1 / 2)
-  /-- **(Z1)** 接線 -/
-  Z1t : ∑ n ∈ range Rb.N, t n ≤ Kt * Rb.h ^ (Rb.p - 1 / 2)
-  /-- **(Z3)** 全部の箱 -/
-  Z3 : ∑ n ∈ range Rb.N, Rb.Ω n ≤ cb.KΩ * Rb.h ^ (Rb.p + 1 / 2)
-  /-- **(Z2)** 全部の列の 1 歩の分け（`BudgetChain.Z2AllParts.parts`）：止めた残り・3′ の式・`ξ` の項 -/
-  gap : ∀ n < Rb.N, Rb.J n ≤ g.Cρ * G.ρ n
-      + g.C3p * Rb.τ * Rb.h ^ (1 / 2 : ℝ) * (Rb.h ^ (9 / 2 : ℝ) + Rb.A n) + g.cξ * Rb.τ * G.Ξ n
-  /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴` -/
-  stop : ∑ n ∈ range Rb.N, G.ρ n ≤ g.Kρ * Rb.h ^ (4:ℝ)
-  /-- 曲線の誤差：`‖ξ_{θ,n}‖_{H¹} ≤ C_Ξ(𝓔_n + X)`（187 の `𝓔_n` の界面の分と、間隔の偏り） -/
-  curve : ∀ n < R.N, G.Ξ n ≤ CΞ * (R.Ed n + R.X c.p)
+- `BudgetTotal.lean`・`BudgetTotalLink.lean`：`check.py run -- lake env lean` で終了の値 0、警告なし、メモリの最大 0.47 GB・0.37 GB。
+- コンパイル済みの物：`BudgetChain`・`ConvergenceChain`（とその下）は、ほかのクローンの物（`093e92da` の字）を写した。基 `2237f6df` との差は注だけ（差分で見た）。`BudgetNow` は自分の所で作った。
+- `#print axioms`（自分のファイルの外の 1 枚から）：`total_chain`・`total_order`・`total_momentum`・`totalDefect_le`・`total_conclusion`・`order_total`・`nonvacuous_total`・`crest_inputs`・`crest_total`・`crest_total_E2`・`crest_total_noE2` の 11 本とも、`propext`・`Classical.choice`・`Quot.sound` の 3 つだけ。
+- 文を先に置いた commit：`53d6275d`（初めの版。系 3 を含む）、`29cdcbac`（(R4) の行に項を足した版）、`1dc361a3`（段 2 とつないだ形）。どれもコンパイルが通る前。`29cdcbac`・`1dc361a3` の後、文は替えていない。初めの版からの替えは、紙の (R4-b) の知らせに依る。
+- 似た枝との重なり：`fleet/1226-lean-all` と、手元に在る `fleet/1226-*` の枝の `formal/CrestFormal` を「全運動量・面積(S)・`TotalRows`」で検索し、同じ鎖は無かった（当たったのは `BudgetChain` と `L1/StepD` だけ）。名に `sys3` が付く枝は、送られた物には無い（手元のクローンは main のままで、ファイルは足されていなかった）。
 
-/-- **段 2 の結論から段 1 の入力を出す**（`crest_budget` と同じ仮定）：収束の仮定（`Core`・`SwRow`）＋数え
-`N_替 ≤ C_c h^{−κ}`（κ ≥ 2）＋残差 `R ≤ c_R h^{p_b}` ＋つなぎ（`Link`）⇒ `BudgetChain.Base`（(N1)(N2) つき）と、
-`𝓔_n + X ≤ (K+1)·sx·h^{p_b}`（曲線の誤差 `‖ξ_{θ,n}‖_{H¹}` を受ける形）。`sx`・`h₀` は走りの全称の前。 -/
-theorem crest_inputs (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
-    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
-    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (κ pb : ℝ) (hκ : 2 ≤ κ)
-    (hpb : pb = 5 - κ / 2) :
-    ∃ sx h0 : ℝ, 0 ≤ sx ∧ 0 < h0 ∧ ∀ (V ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-      (R : Run V) (Rb : BudgetChain.Run ι),
-      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-κ) → R.R ≤ l.cR * R.h ^ pb →
-      Link c l pb R Rb → R.h ≤ h0 → LocalBase cb Rb →
-        (bridge c sx l cb).Valid ∧ BudgetChain.Base (bridge c sx l cb) Rb
-        ∧ ∀ n ≤ R.N, R.Ed n + R.X c.p ≤ (c.K + 1) * sx * R.h ^ pb 
+## 6. 言えない事
 
-/-- **全運動量の欠けを段 2 とつないだ形**：`S(T) ≤ C h^{p_b}`（`p_b = 5 − κ/2`）。 -/
-theorem crest_total (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
-    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
-    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (κ pb : ℝ) (hκ : 2 ≤ κ)
-    (hpb : pb = 5 - κ / 2) {Kt : ℝ} (hKt : 0 ≤ Kt)
-    {Cx CΞ : ℝ} (hCx : 0 ≤ Cx) (hCΞ : 0 ≤ CΞ) {g : BudgetChain.GapConsts} (hg : g.Valid)
-    {am : ℝ} (ham : 0 < am) :
-    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V P ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-      [Fintype P] [Nonempty P] [Fintype ι] (R : Run V) (Rb : P → BudgetChain.Run ι)
-      (t : P → ℕ → ℝ) (G : P → BudgetChain.GapRun) (a : P → ℝ),
-      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-κ) → R.R ≤ l.cR * R.h ^ pb →
-      R.h ≤ h0 → (∀ α, TotalLink c l cb Kt Cx CΞ g am pb R (Rb α) (t α) (G α) (a α)) →
-        BudgetChain.totalDefect Rb a ≤ C * R.h ^ pb 
-
-/-- **主：`N_替 ≤ C_ch^{−2}`（(E2) の帰結）⇒ `S(T) ≤ Ch⁴`**。 -/
-theorem crest_total_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
-    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
-    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc)
-    {Kt : ℝ} (hKt : 0 ≤ Kt)
-    {Cx CΞ : ℝ} (hCx : 0 ≤ Cx) (hCΞ : 0 ≤ CΞ) {g : BudgetChain.GapConsts} (hg : g.Valid)
-    {am : ℝ} (ham : 0 < am) :
-    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V P ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-      [Fintype P] [Nonempty P] [Fintype ι] (R : Run V) (Rb : P → BudgetChain.Run ι)
-      (t : P → ℕ → ℝ) (G : P → BudgetChain.GapRun) (a : P → ℝ),
-      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-(2:ℝ)) → R.R ≤ l.cR * R.h ^ (4:ℝ) →
-      R.h ≤ h0 → (∀ α, TotalLink c l cb Kt Cx CΞ g am 4 R (Rb α) (t α) (G α) (a α)) →
-        BudgetChain.totalDefect Rb a ≤ C * R.h ^ (4:ℝ) 
-
-/-- **系：条件なし（`N_替 ≤ Ch^{−3}`）⇒ `S(T) ≤ Ch^{3.5}`**。 -/
-theorem crest_total_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
-    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
-    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc)
-    {Kt : ℝ} (hKt : 0 ≤ Kt)
-    {Cx CΞ : ℝ} (hCx : 0 ≤ Cx) (hCΞ : 0 ≤ CΞ) {g : BudgetChain.GapConsts} (hg : g.Valid)
-    {am : ℝ} (ham : 0 < am) :
-    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V P ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-      [Fintype P] [Nonempty P] [Fintype ι] (R : Run V) (Rb : P → BudgetChain.Run ι)
-      (t : P → ℕ → ℝ) (G : P → BudgetChain.GapRun) (a : P → ℝ),
-      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-(3:ℝ)) → R.R ≤ l.cR * R.h ^ (7 / 2 : ℝ) →
-      R.h ≤ h0 → (∀ α, TotalLink c l cb Kt Cx CΞ g am (7 / 2) R (Rb α) (t α) (G α) (a α)) →
-        BudgetChain.totalDefect Rb a ≤ C * R.h ^ (7 / 2 : ℝ) 
-
-end CrestFormal.ConvergenceChain
-```
+- 10 節の 7 行の上界が成る事、`Cτ‖ξ_{θ,n}‖_{H¹}` が (R4) の足りない分をちょうど覆う事（知らせの「見込み」の形を仮定に置いただけ）。
+- 帯の箱・全部の箱の、今の紙での次数（ここでは引いていない）。
+- 下からの限り、符号つきで読んで系を 4 次に上げる事、`h₀`・C の値。
