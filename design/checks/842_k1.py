@@ -31,6 +31,7 @@ def flat(ph, shift=0.5):
     n1 = qa(lambda x: np.abs(ph(x))); Md = np.array([qa(lambda x: np.abs(ph(x - shift))*np.abs(ph(x - j, 1))) for j in J])
     G0 = sum(qa(lambda x: np.abs(ph(x))*np.abs(ph(x - j))) for j in J)
     return dict(gmin=float(g.min()), gmax=float(g.max()), cI1=float(np.sqrt((k1/g).max())), cI2=float(np.sqrt((k2/g).max())), cI2pi=float(np.sqrt(k2[-1]/g[-1])),
+                iota=float((np.abs(D)/np.sqrt(g[1:]*k1[1:])).min()), iotapi=float(abs(D[-1])/math.sqrt(g[-1]*k1[-1])),
                 Dsum=float(Dj.sum()), A0=float((J*Dj).sum()), astar=float(min(np.abs(A).min(), abs((J*Dj).sum()))), Api=float(abs(A[-1])),
                 Phi0=float(P0), Phi1=float(P1), n1=n1, G0=float(G0), G1=float(Md.sum()), G2=float((np.abs(J)*Md).sum()), Dj=Dj, J=J)
 hat = lambda x, d=0: (np.maximum(1 - np.abs(x), 0) if d == 0 else np.where((x >= -1) & (x < 0), 1.0, 0.0) - np.where((x >= 0) & (x < 1), 1.0, 0.0)) if d < 2 else 0*x
@@ -112,15 +113,17 @@ def steps(c, fc, ng=t4.NG, seed=0, quiet=False):
         rhs = np.r_[F, cm, np.zeros(Nc)]; cd = pin @ rhs; res = max(res, float(np.abs(op.B @ cd - rhs).max()/np.abs(rhs).max()))
         a = Ra.T @ cd; bb = Rb.T @ cd; e = np.roll(bb, -1) - bb; x, y, ne = np.linalg.norm(a), np.linalg.norm(bb), np.linalg.norm(e)
         Ft = np.linalg.norm(F)/(wm*fc["gmin"]); ct = abs(cm)/(math.sqrt(Nc)*wm); bbar = math.sqrt(Nc)*abs(bb.mean())
-        i1 = x/(k1*(Ft + 3*r*fc["G0"]/fc["gmin"]*vth*y)); i2 = ne/((1 + r)*r*fc["G1"]/fc["astar"]/(1 - g2)*(3*vth*x + 4.5*vth**2*y)) if x + y > 0 else 0
-        i3 = bbar/(k3*(ct + r*fc["n1"]*(Nc/4*ne + 3*vth*x)))
+        # the three inequalities before dividing by (1 - gamma): valid whether or not gamma < 1
+        i1 = wm*fc["gmin"]*x/(np.linalg.norm(F) + 4.5*vth**2*wp*fc["G0"]*x + 3*vth*wp*fc["G0"]*y)
+        i2 = fc["astar"]*wm*ne/((1 + r)*(3*vth*wp*fc["G1"]*x + 4.5*vth**2*wp*fc["G1"]*y + 3*wd*fc["G2"]*ne))
+        i3 = geo["L"]*abs(bb.mean())/(abs(cm) + 4.5*vth**2*wp*fc["n1"]*Nc*abs(bb.mean()) + wp*fc["n1"]*math.sqrt(Nc)*(Nc/4*ne + 3*vth*x))
         worst = [max(worst[0], i1), max(worst[1], i2), max(worst[2], i3)]
-    good = max(worst) <= 1 and res < 1e-9 and min(1 - g1, 1 - g2, 1 - g3) > 0; ok &= good
+    good = max(worst) <= 1 and res < 1e-9; ok &= good; applies = max(g1, g2, g3, g4, g5) < 1
     Kn = pin[:, :Nc]; Km = pin[:, Nc]
     xa = nrm2(Ra.T @ Kn)*wm*fc["gmin"]; ya = nrm2(Rb.T @ Kn)*wm*fc["gmin"]; xc = float(np.linalg.norm(Ra.T @ Km))*math.sqrt(Nc)*wm; yc = float(np.linalg.norm(Rb.T @ Km))*math.sqrt(Nc)*wm
     out = dict(ok=ok, Nc=Nc, r=r, vth=vth, om2=om2, Lam=Lam, g=(g1, g2, g3, g4, g5), worst=worst, res=res, xa=xa, ya=ya, xc=xc, yc=yc, rank=int(np.linalg.matrix_rank(op.B)))
     if not quiet:
-        print(f"   scalar steps on the real solution (24 random data): lhs/rhs max = (a) {worst[0]:.4f}, (e) {worst[1]:.4f}, (bbar) {worst[2]:.4f}; rows solved to {res:.1e}; rank B = {out['rank']} of {2*Nc}", "OK" if good else "NG")
+        print(f"   scalar steps on the real solution (24 random data): lhs/rhs max = (a) {worst[0]:.4f}, (e) {worst[1]:.4f}, (bbar) {worst[2]:.4f}; rows solved to {res:.1e}; rank B = {out['rank']} of {2*Nc}; gamma_1..5 < 1: {'yes' if applies else 'no'}", "OK" if good else "NG")
     return out
 
 if TOOLS:
@@ -148,8 +151,8 @@ if TOOLS:
 
 fc = flat(t4.phi)
 print("== 1. flat constants of phi~ (support [-3, 3), piecewise degree 5, C2)")
-for k in ("gmin", "gmax", "cI1", "cI2", "cI2pi", "astar", "Api", "Phi0", "Phi1", "n1", "G0", "G1", "G2"): print(f"   {k:6s} = {fc[k]:.6f}")
-print(f"   pi^2 = {math.pi**2:.6f}; cI2/pi^2 = {fc['cI2']/math.pi**2:.6f}")
+for k in ("gmin", "gmax", "cI1", "cI2", "cI2pi", "astar", "Api", "iota", "iotapi", "Phi0", "Phi1", "n1", "G0", "G1", "G2"): print(f"   {k:6s} = {fc[k]:.6f}")
+print(f"   pi^2 = {math.pi**2:.6f}; cI2/pi^2 = {fc['cI2']/math.pi**2:.6f};  iota = min |D|/sqrt(g s1): the angle between span(mu_m) and the derivatives of the curve space, in L2 (1 = same space)")
 print("\n== 2. the steps of the proof on real operators (lhs, rhs, lhs/rhs)")
 allok = True; tab = []
 for a3, saw in ((0.0, 0.0), (0.1, 0.0), (0.3, 0.0), (0.1, 0.02), (0.1, 0.1)):
