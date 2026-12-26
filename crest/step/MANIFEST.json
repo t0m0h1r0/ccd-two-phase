@@ -77,13 +77,17 @@
   "sha256_used": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536"
  },
  "r3o2.py": {
-  "changed_lines": [],
-  "sha256_copy": "2f13d22fb408649f2defa6045ee435333269f3e244185778908f12761a11a965",
+  "changed_lines": [
+   2
+  ],
+  "sha256_copy": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",
   "sha256_used": "2f13d22fb408649f2defa6045ee435333269f3e244185778908f12761a11a965"
  },
  "r3r_d.py": {
-  "changed_lines": [],
-  "sha256_copy": "e3e3cd33456a9a2c72a661bff4f74c31b8174d4b485318f78904f4bb87187b3e",
+  "changed_lines": [
+   5
+  ],
+  "sha256_copy": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",
   "sha256_used": "e3e3cd33456a9a2c72a661bff4f74c31b8174d4b485318f78904f4bb87187b3e"
  },
  "r3t.py": {

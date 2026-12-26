@@ -2,7 +2,7 @@
 L = 1, R = 0.25, rho (in, out) = (1, RHO), mu = (1, RV), q^2 = 0.5 R^2, T = 0.069 R^2, W = 1/T, w0 = W plateau. Reference: C's Radial.
 Step: Phi1 = midpoint flow (tau/2) of w[y0]; mid solve on Gamma(c0 + tau/2 K* y0) with rho and phases of the OLD points; Phi = midpoint flow (tau) of w[y_m];
 end: X form, y1 = argmin sum w rho |B1(Phi x) a - (2 B_m(Phi1 x) y_m - B_0(x) y0)|^2. Quadrature: old cells only (not split at the curved inverse images):
-the seam number lam_max/min(M1 at the carried points, M1 on S1's own points) - 1 is recorded each step. Theta is NOT applied: e_n = max distance of Phi(Gamma0) to
+the seam number lam_max/min(M1 at the carried points, M1 on S1's own points) - 1 is recorded each step. Theta is NOT applied: e_n = max distance of Phi(Gamma0) to [Note 2026-12-26 (K16): written for the R3-r runs. The base scheme run today (theoremA setups) applies Theta; its settings are in docs/notes/190_crest_scheme_definition.md.]
 Gamma(c1) / R is recorded per phase. Env: N NC M RHO RV SG NGQ NST."""
 import os, sys, json, time, numpy as np, scipy.linalg as sl
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
