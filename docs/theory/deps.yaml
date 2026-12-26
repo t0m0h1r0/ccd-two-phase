@@ -76,21 +76,21 @@ items:
     state: active
     needs: [D.P1, D.P2, D.P3, D.P4, C.RegA]
     at:
-      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "78ffe0ffb492fff3"}
+      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "213b3a28af17e638"}
   - id: H.V
     name: (V) 密度も粘性も同じ、または (E2)
     kind: hypothesis
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| **(V)** |", sha: "779a413ee112cc5c"}
+      - {note: "187", start: "| **(V)** |", sha: "b9d8759d1d35ce4e"}
   - id: H.E1p
     name: (E1′) 4 方向の接点で接触は 3 次まで
     kind: hypothesis
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| (E1′) | `[0, T]` のどの時刻でも", sha: "9ec51ff99dc4be99"}
+      - {note: "187", start: "| (E1′) | `[0, T]` のどの時刻でも", sha: "11593046beca0ebe"}
   - id: H.E2
     name: (E2) 厳密な界面が格子の角を通る回数の条件
     kind: hypothesis
@@ -111,7 +111,7 @@ items:
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| (N) | **厳密な界面の周の条件**", sha: "b65df68be8bc6ad5"}
+      - {note: "187", start: "| (N) | **厳密な界面の周の条件**", sha: "2cadd05f9bc8cc8d"}
   - id: H.S
     name: (S) τ≍h²・始めの節点は等間隔・始めの誤差 h⁴
     kind: hypothesis
@@ -126,7 +126,7 @@ items:
     state: active
     impl: "点の数：#685 7997721131 の表（訂正 7999890443。粘性は 8020312193、Θ の標本は 8020187993）"
     at:
-      - {note: "187", start: "| (Q) 求積 | 1 歩の求積の残り", sha: "edd74e642ba456c8"}
+      - {note: "187", start: "| (Q) 求積 | 1 歩の求積の残り", sha: "b486eecf0fb00c29"}
   - id: H.Qres
     name: (Q) 反復と丸めの残差 R≤Ch⁴（R は曲線の式の残差の接線の分の和を含む）
     kind: hypothesis
@@ -541,7 +541,7 @@ items:
     kind: theorem
     level: paper2
     state: active
-    impl: "行ごとに 2 人（一覧は #685 8026938667 の 6 節）。通しで読んだのは D1 だけ。数は恒等式と 1 次元の模型だけ。入力は T.187Ap35（(E2) を置かない列）"
+    impl: "行ごとに 2 人（一覧は #685 8026938667 の 6 節）。通し読みは D1 と C #842 8082243149（独立でない）。数は恒等式と 1 次元の模型だけ。入力は T.187Ap35（(E2) を置かない列）"
     scope: {viscosity: differ, step: h2, time: finite, residual: present}
     needs: [H.E1, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     uses:
@@ -551,7 +551,7 @@ items:
     const: "C_D ~ exp(CγT/μ_min) が終わりの Gronwall に入り 2 重の指数。1/√γ（行 18）。187 §5.2 の 5 の⑤"
     checked: ["E:8021843032", "C:8021834654", "C:8023505107", "C:8023686799", "D3:8021896242", "D3:8023839491", "E:8023557074", "D5:8023755684", "D5:8024005545", "D2:8022290798", "E:8026973647"]
     at:
-      - {note: "187", start: "**5. (E2) が無い時：段の値の時間の 2 乗平均では 4 次（命題 A″）**", sha: "328cc3bf1644528a"}
+      - {note: "187", start: "**5. (E2) が無い時：段の値の時間の 2 乗平均では 4 次（命題 A″）**", sha: "d7f973c63519a5bd"}
       - {note: "187", start: "> **命題 A″（密度か粘性が違う時。(E2) は置かない）**", sha: "1dbf6142db664058"}
 
   - id: P.WXi
@@ -631,7 +631,7 @@ items:
       - {note: "192", start: "> - **停止の線 `τh⁴` の版", sha: "62636ef3d8768f23"}
 
   - id: T.L842
-    name: 定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。主：(E2) の下で全部の箱は h^{3.5} 以下、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は今の入力から h^{2.5}（(Z2) の最大の列を仮定すれば h³）。系：(E2) が無くても全部の箱は h³ 以下、帯の箱は界面が動く問題で h³・動かない時 h^{2.5}、最大の箱は今の入力から h²（同じ仮定で h^{2.5}）。条件つき）
+    name: 定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。主：(E2) の下で全部の箱は h^{3.5} 以下、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は全部の箱の定理の仮定だけから h^{2.5}（F^大 ≤ h^{−1}F。(Z2) の最大の列を仮定すれば h³）。系：(E2) が無くても全部の箱は h³ 以下、帯の箱は界面が動く問題で h³・動かない時 h^{2.5}、最大の箱は同じ道で h²（同じ仮定で h^{2.5}）。条件つき）
     kind: theorem
     level: paper2
     state: active
@@ -644,7 +644,7 @@ items:
       - {id: T.P, meets: *mLP}
       - {id: C.L842G, meets: *mLG}
       - {id: C.L842G4, meets: {h1: "192 の系 3 の前提（厳密解 1 つ）", h2: "187 §6 の 1 行め", h3: "(G1)", h4: "192 の 9 節の (h4)", scope.residual: "幾何の補題で、残差の量を含まない"}}
-    checked: ["C:8080372278", "C:8081524208", "C:8081556776", "C:8082787908"]
+    checked: ["C:8080372278", "C:8081524208", "C:8081556776", "C:8082787908", "C:8087545466", "C:8082534520", "C:8088634836"]
     at:
       - {note: "192", start: "| 読み | 量 |", sha: "b1f0d0063d8e53e0"}
 
