@@ -13,6 +13,8 @@ flowchart LR
  n_C_LemmaNp["C.LemmaNp<br/>補題 N⁺（節点の速度の法線の成分の、微分 2 つ。h → 0 の文）"]:::one
  n_C_LipDD["C.LipDD<br/>補題 Δ（K* の答えの、曲線の誤差による分の、続く 2 本の曲線の間の差。h → 0 の文）と、η の分けの表"]:::one
  n_C_LipG["C.LipG<br/>補題 L・系 L′（1 歩の隙間の主の項は曲線に H¹ で Lipschitz。h → 0 の文）"]
+ n_C_NuDecay["C.NuDecay<br/>命題 ν2（(β₂) の下で、曲線の誤差の 2 階の微分の時間の和は h^{p−1/2} 以下。表面張力と粘性の釣り合い）"]
+ n_C_NuGap["C.NuGap<br/>補題 ν1（隙間の中の曲線の誤差の分の微分は、曲線の誤差の 2 階の微分と H¹ で抑わる。h → 0 の文）"]
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
  n_C_Sparts["C.Sparts<br/>186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）"]
  n_C_lemmaA["C.lemmaA<br/>補題 A（射影の重みつきの安定）"]
@@ -38,7 +40,8 @@ flowchart LR
  n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）"]
  n_T_InfSupMixed["T.InfSupMixed<br/>結びの空間の混合の問題（圧力 2 つ＋M_C・M_T）の下界 β は h・切れ方・密度比・粘性比に依らず在り、余りは (1,1,−1,0) の 1 次元。積率 0 の試しに限っても圧力の側は同じ（今の方式、条件つき）"]
  n_T_K["T.K<br/>定理 K（今の空間の離散 Korn）"]
- n_T_L842["T.L842<br/>定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。主：(E2) の下で全部の箱は h^{3.5} 以下、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は全部の箱の定理の仮定だけから h^{2.5}（F^大 ≤ h^{−1}F。(Z2) の最大の列を仮定すれば h³）。系：(E2) が無くても全部の箱は h³ 以下、帯の箱は界面が動く問題で h³・動かない時 h^{2.5}、最大の箱は同じ道で h²（同じ仮定で h^{2.5}）。条件つき）"]
+ n_T_L842["T.L842<br/>定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。今の仮定で言える次数。主：(E2) の下で全部の箱は h³ 以下、帯の箱も h³、最大の箱は h^{2.5}。系：(E2) が無くても全部の箱は h^{2.5} 以下、帯の箱も h^{2.5}、最大の箱は h²。主張の主 3.5 次・系 3 次には仮定 (β₂) が要る：T.L842b。条件つき）"]
+ n_T_L842b["T.L842b<br/>定理 L の主張の次数（仮定 (β₂) の下。主：(E2) の下で全部の箱は h^{3.5}、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は h^{2.5}。系：全部の箱は h³、帯は h³・h^{2.5}、最大は h²。条件つき）"]
  n_T_MixedEq["T.MixedEq<br/>今の方式の段は、相ごとの圧力と界面の応力を乗数に持つ混合の問題と解を替えずに同値で、乗数は在り余りは圧力の定数の 1 次元（今の方式、条件つき。終わりの射影が同じ形である事は D11 1 人：x5）"]
  n_T_MultConv["T.MultConv<br/>密度か粘性が違う時、段と終わりの乗数の和は厳密の圧力と界面の応力へ、圧力の L²・応力の H^{-1/2} の時間の 2 乗平均で h^{3−δ}。段の乗数だけでは決まったずれ 2τπ̂（h²）が残る（今の方式、条件つき。M_C・M_T の近似の次数と面積の直しの行は見ていない）"]
  n_T_NoPersist["T.NoPersist<br/>CREST で時間で繰り返す解は段の速度 y_m が一様（今の方式）"]
@@ -101,6 +104,13 @@ flowchart LR
  n_C_LemmaN --> n_C_LipDD
  n_C_Kstab --> n_C_LipG
  n_C_KstarD --> n_C_LipG
+ n_T_P --> n_C_NuDecay
+ n_C_NuGap --> n_C_NuDecay
+ n_C_Kstab --> n_C_NuDecay
+ n_C_LemmaN --> n_C_NuDecay
+ n_H_E1 --> n_C_NuDecay
+ n_C_LipG --> n_C_NuGap
+ n_C_LemmaN --> n_C_NuGap
  n_H_E1 --> n_C_Rspace
  n_C_LemmaN --> n_C_Sparts
  n_D_iiM --> n_C_Sparts
@@ -169,7 +179,12 @@ flowchart LR
  n_H_E1 --> n_T_InfSupMixed
  n_D_iiM --> n_T_K
  n_T_P --> n_T_L842
+ n_C_NuGap --> n_T_L842
  n_H_E1 --> n_T_L842
+ n_T_L842 --> n_T_L842b
+ n_C_NuDecay --> n_T_L842b
+ n_T_P --> n_T_L842b
+ n_H_E1 --> n_T_L842b
  n_D_iiM --> n_T_MixedEq
  n_H_E1 --> n_T_MixedEq
  n_T_InfSupMixed --> n_T_MultConv
@@ -270,6 +285,7 @@ flowchart LR
  n_T_RestA --> n_T_RestPressure
  n_D_iiM --> n_T_RestPressure
  n_T_P --> n_T_S842
+ n_C_NuGap --> n_T_S842
  n_H_E1 --> n_T_S842
  n_T_SeamIdentity --> n_T_SeamCounter
  n_T_T4 --> n_T_SeamIdentity
@@ -319,6 +335,8 @@ flowchart LR
  n_C_LemmaNp["C.LemmaNp<br/>補題 N⁺（節点の速度の法線の成分の、微分 2 つ。h → 0 の文）"]:::one
  n_C_LipDD["C.LipDD<br/>補題 Δ（K* の答えの、曲線の誤差による分の、続く 2 本の曲線の間の差。h → 0 の文）と、η の分けの表"]:::one
  n_C_LipG["C.LipG<br/>補題 L・系 L′（1 歩の隙間の主の項は曲線に H¹ で Lipschitz。h → 0 の文）"]
+ n_C_NuDecay["C.NuDecay<br/>命題 ν2（(β₂) の下で、曲線の誤差の 2 階の微分の時間の和は h^{p−1/2} 以下。表面張力と粘性の釣り合い）"]
+ n_C_NuGap["C.NuGap<br/>補題 ν1（隙間の中の曲線の誤差の分の微分は、曲線の誤差の 2 階の微分と H¹ で抑わる。h → 0 の文）"]
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
  n_C_Sparts["C.Sparts<br/>186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）"]
  n_D_P5["D.P5<br/>CCD の内部の 2 行"]
@@ -336,7 +354,8 @@ flowchart LR
  n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）"]
  n_T_InfSupMixed["T.InfSupMixed<br/>結びの空間の混合の問題（圧力 2 つ＋M_C・M_T）の下界 β は h・切れ方・密度比・粘性比に依らず在り、余りは (1,1,−1,0) の 1 次元。積率 0 の試しに限っても圧力の側は同じ（今の方式、条件つき）"]
  n_T_K["T.K<br/>定理 K（今の空間の離散 Korn）"]
- n_T_L842["T.L842<br/>定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。主：(E2) の下で全部の箱は h^{3.5} 以下、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は全部の箱の定理の仮定だけから h^{2.5}（F^大 ≤ h^{−1}F。(Z2) の最大の列を仮定すれば h³）。系：(E2) が無くても全部の箱は h³ 以下、帯の箱は界面が動く問題で h³・動かない時 h^{2.5}、最大の箱は同じ道で h²（同じ仮定で h^{2.5}）。条件つき）"]
+ n_T_L842["T.L842<br/>定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。今の仮定で言える次数。主：(E2) の下で全部の箱は h³ 以下、帯の箱も h³、最大の箱は h^{2.5}。系：(E2) が無くても全部の箱は h^{2.5} 以下、帯の箱も h^{2.5}、最大の箱は h²。主張の主 3.5 次・系 3 次には仮定 (β₂) が要る：T.L842b。条件つき）"]
+ n_T_L842b["T.L842b<br/>定理 L の主張の次数（仮定 (β₂) の下。主：(E2) の下で全部の箱は h^{3.5}、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は h^{2.5}。系：全部の箱は h³、帯は h³・h^{2.5}、最大は h²。条件つき）"]
  n_T_MixedEq["T.MixedEq<br/>今の方式の段は、相ごとの圧力と界面の応力を乗数に持つ混合の問題と解を替えずに同値で、乗数は在り余りは圧力の定数の 1 次元（今の方式、条件つき。終わりの射影が同じ形である事は D11 1 人：x5）"]
  n_T_MultConv["T.MultConv<br/>密度か粘性が違う時、段と終わりの乗数の和は厳密の圧力と界面の応力へ、圧力の L²・応力の H^{-1/2} の時間の 2 乗平均で h^{3−δ}。段の乗数だけでは決まったずれ 2τπ̂（h²）が残る（今の方式、条件つき。M_C・M_T の近似の次数と面積の直しの行は見ていない）"]
  n_T_NoPersist["T.NoPersist<br/>CREST で時間で繰り返す解は段の速度 y_m が一様（今の方式）"]
@@ -400,6 +419,12 @@ flowchart LR
  n_C_LemmaN --> n_C_LipDD
  n_C_Kstab --> n_C_LipG
  n_C_KstarD --> n_C_LipG
+ n_T_P --> n_C_NuDecay
+ n_C_NuGap --> n_C_NuDecay
+ n_C_Kstab --> n_C_NuDecay
+ n_C_LemmaN --> n_C_NuDecay
+ n_C_LipG --> n_C_NuGap
+ n_C_LemmaN --> n_C_NuGap
  n_T_Rapprox --> n_C_Rspace
  n_D_P5 --> n_C_Rspace
  n_C_LemmaN --> n_C_Sparts
@@ -453,6 +478,10 @@ flowchart LR
  n_D_iiM --> n_T_InfSupMixed
  n_D_iiM --> n_T_K
  n_T_P --> n_T_L842
+ n_C_NuGap --> n_T_L842
+ n_T_L842 --> n_T_L842b
+ n_C_NuDecay --> n_T_L842b
+ n_T_P --> n_T_L842b
  n_T_Rapprox --> n_T_MixedEq
  n_D_iiM --> n_T_MixedEq
  n_T_InfSupMixed --> n_T_MultConv
@@ -551,6 +580,7 @@ flowchart LR
  n_T_RestA --> n_T_RestPressure
  n_D_iiM --> n_T_RestPressure
  n_T_P --> n_T_S842
+ n_C_NuGap --> n_T_S842
  n_T_SeamIdentity --> n_T_SeamCounter
  n_T_T4 --> n_T_SeamIdentity
  n_T_SeamIdentity --> n_T_SeamUpper
@@ -784,8 +814,11 @@ flowchart LR
 flowchart LR
  n_C_LemmaNp["C.LemmaNp<br/>補題 N⁺（節点の速度の法線の成分の、微分 2 つ。h → 0 の文）"]:::one
  n_C_LipDD["C.LipDD<br/>補題 Δ（K* の答えの、曲線の誤差による分の、続く 2 本の曲線の間の差。h → 0 の文）と、η の分けの表"]:::one
+ n_C_NuDecay["C.NuDecay<br/>命題 ν2（(β₂) の下で、曲線の誤差の 2 階の微分の時間の和は h^{p−1/2} 以下。表面張力と粘性の釣り合い）"]
  n_C_OmegaGap["C.OmegaGap<br/>補題 ω（像の曲線の標本の反復の残り ω_n^Γ は、Θ を通って C‖ω_n^Γ‖_{L²(Γ)} で入る。h → 0 の文）"]:::one
+ n_H_beta2["H.beta2<br/>(β₂) 続く 2 つの段の結びの表の両方に入る、L² で有界な写しが在る（局所の収支の主張の次数 3.5・3 だけが使う。証明は無い。Issue"]:::open
  n_T_APosterioriEq["T.APosterioriEq<br/>密度も粘性も同じ時の条件つきの事後の不等式（187 に替わる物でない別の文の候補）：(H1)〜(H4) の持ち上げと滑らかな本当の解が在れば、相対エネルギー E は exp(∫A)·(E(0)+∫Res) で抑わる。(N0)・近さ・h の条件は入らない（全体は D2 1 人。行 4・5・6・8 だけ 2 人）"]:::one
+ n_T_L842b["T.L842b<br/>定理 L の主張の次数（仮定 (β₂) の下。主：(E2) の下で全部の箱は h^{3.5}、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は h^{2.5}。系：全部の箱は h³、帯は h³・h^{2.5}、最大は h²。条件つき）"]
  n_T_M3MinimalPairs["T.M3MinimalPairs<br/>同じ定理 1 の (a)(c)（流束と全運動量の同値、両立しない極小の 2 つ組）"]:::one
  n_T_M3PressureUniform["T.M3PressureUniform<br/>定理 2 の (i) 場所に依らない規則では速度だけの固定幅の流束は作れない"]:::one
  n_T_RemapCrest["T.RemapCrest<br/>今の空間で緩めた固定幅の再写像が切れ方・密度比に一様（条件つき。補題は 2 人・ε の上界は 1 人）"]:::one
@@ -793,6 +826,9 @@ flowchart LR
  n_T_StuckRecover["T.StuckRecover<br/>同じ歩の列で P_m y は中点法で進み y_m は正の時刻に回復する（D8-3 の回復の分）"]:::one
  n_T_T6["T.T6<br/>T6 安定・頑健（長い時間の一部は 1 人）"]:::one
  n_X_Reexam["X.Reexam<br/>見直し中の印を依る物へ届かせる（ΣD_num と密度の違う時の行。#685 8023675442）。2026-12-24 に、引く所を数え直して外した（どの項の needs にも無い）"]:::open
+ n_H_beta2 --> n_C_NuDecay
+ n_C_NuDecay --> n_T_L842b
+ n_H_beta2 --> n_T_L842b
  classDef open fill:#f8d0d0,color:#000
  classDef one fill:#fff3c4,color:#000
  classDef hyp fill:#e0e0e0,color:#000
@@ -806,6 +842,7 @@ flowchart LR
 | C.LemmaNp 補題 N⁺（節点の速度の法線の成分の、微分 2 つ。h → 0 の文） | paper1 | — |
 | C.LipDD 補題 Δ（K* の答えの、曲線の誤差による分の、続く 2 本の曲線の間の差。h → 0 の文）と、η の分けの表 | paper1 | — |
 | C.OmegaGap 補題 ω（像の曲線の標本の反復の残り ω_n^Γ は、Θ を通って C‖ω_n^Γ‖_{L²(Γ)} で入る。h → 0 の文） | paper1 | — |
+| H.beta2 (β₂) 続く 2 つの段の結びの表の両方に入る、L² で有界な写しが在る（局所の収支の主張の次数 3.5・3 だけが使う。証明は無い。Issue | open | C.NuDecay、T.L842b |
 | T.APosterioriEq 密度も粘性も同じ時の条件つきの事後の不等式（187 に替わる物でない別の文の候補）：(H1)〜(H4) の持ち上げと滑らかな本当の解が在れば、相対エネルギー E は exp(∫A)·(E(0)+∫Res) で抑わる。(N0)・近さ・h の条件は入らない（全体は D2 1 人。行 4・5・6・8 だけ 2 人） | paper1 | — |
 | T.M3MinimalPairs 同じ定理 1 の (a)(c)（流束と全運動量の同値、両立しない極小の 2 つ組） | paper1 | — |
 | T.M3PressureUniform 定理 2 の (i) 場所に依らない規則では速度だけの固定幅の流束は作れない | paper1 | — |
@@ -832,6 +869,8 @@ flowchart LR
 | C.LipDD | 補題 Δ（K* の答えの、曲線の誤差による分の、続く 2 本の曲線の間の差。h → 0 の文）と、η の分けの表 | paper1 | — | 未登録 | 187 の 5 節。落ちの指摘は design/checks/885_toshi_atama.md の F1。照らしは曲線だけの模型（格子の値の列で育たない）。T.187A・T.187Ap・T.P・T.187B と 5.3 節が使う（2 人目の後に uses へ） |
 | C.LipG | 補題 L・系 L′（1 歩の隙間の主の項は曲線に H¹ で Lipschitz。h → 0 の文） | paper2 | — | 未登録 | 今の格子での定数は模型の数だけ。系 L′ の逆不等式の定数は数えていない。証明の行は 187 の 5 節（枝 design/842-local-balance の 9.3・9.4 節を写した）。補題 θ の組の通しの確かめは済んでいない |
 | C.Nnum | (N) の帯で q<1 になる数 | num | — | 未登録 | 未登録 |
+| C.NuDecay | 命題 ν2（(β₂) の下で、曲線の誤差の 2 階の微分の時間の和は h^{p−1/2} 以下。表面張力と粘性の釣り合い） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V、H.beta2 | 未登録 | 192 の 14.3 節。補題 ν3・ν4 を含む。188 の補題 b・c と P2 の足し合わせの表、187 の補題 A・L4・Q・J∞ と (K-t) も引く（台帳に項が無い物は uses に無い） |
+| C.NuGap | 補題 ν1（隙間の中の曲線の誤差の分の微分は、曲線の誤差の 2 階の微分と H¹ で抑わる。h → 0 の文） | paper2 | — | 未登録 | 192 の 7 節の末。187 の補題 L の系 L′ より細かい形。(R4-b) が使う |
 | C.OmegaGap | 補題 ω（像の曲線の標本の反復の残り ω_n^Γ は、Θ を通って C‖ω_n^Γ‖_{L²(Γ)} で入る。h → 0 の文） | paper1 | — | 未登録 | 187 の 5.1 節。R に足す項の訳。今の版の停止の線（最後の変化 8.9e-16、固定）は標本の呼び出しにも掛かるが、門の記録は歩の点の側だけ。T.P が使う（2 人目の後に uses へ） |
 | C.R45 | 45° の線の跡の行の下限（保証つきの計算） | num | — | 未登録 | 未登録 |
 | C.RegA | (E1) の階が 5.5 強で足りるという数え（定理 A の分。(Q) は除く） | paper2 | — | 未登録 | 未登録 |
@@ -863,7 +902,8 @@ flowchart LR
 | T.K5Flux | K5 段と終わりの応力の流束の和は厳密の応力へ h^{q−2−δ}（和の荷重の等式。後処理の読み） | paper2 | — | 未登録 | 未登録 |
 | T.KornSharp | 粘性の重みつき Korn の後ろの項の最良の係数（一般の文） | paper2 | — | 未登録 | 未登録 |
 | T.KornUnweighted | 補題 K′（重みの無い Korn。定数の表の L7 を外す） | paper2 | — | 未登録 | 未登録 |
-| T.L842 | 定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。主：(E2) の下で全部の箱は h^{3.5} 以下、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は全部の箱の定理の仮定だけから h^{2.5}（F^大 ≤ h^{−1}F。(Z2) の最大の列を仮定すれば h³）。系：(E2) が無くても全部の箱は h³ 以下、帯の箱は界面が動く問題で h³・動かない時 h^{2.5}、最大の箱は同じ道で h²（同じ仮定で h^{2.5}）。条件つき） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
+| T.L842 | 定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。今の仮定で言える次数。主：(E2) の下で全部の箱は h³ 以下、帯の箱も h³、最大の箱は h^{2.5}。系：(E2) が無くても全部の箱は h^{2.5} 以下、帯の箱も h^{2.5}、最大の箱は h²。主張の主 3.5 次・系 3 次には仮定 (β₂) が要る：T.L842b。条件つき） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 主張の字（#145 8081410168：主 3.5・系 3）は替えていない。入力の 187 の行は直している途中（T.P の impl）。像の曲線の標本の残りの受け先は 187 の補題 ω（C.OmegaGap、1 人）を引く（uses には入れていない：T.P と同じ扱い）。直しの一覧は design/checks/842_192ji.md |
+| T.L842b | 定理 L の主張の次数（仮定 (β₂) の下。主：(E2) の下で全部の箱は h^{3.5}、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は h^{2.5}。系：全部の箱は h³、帯は h³・h^{2.5}、最大は h²。条件つき） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V、H.beta2 | 未登録 | 192 の 14.1 節の系 5。(β₂) は証明が無い |
 | T.LaplaceSplit | 円では平均の圧力差は力の一定の分だけ・寄生流は残りだけを読む（一般の文） | paper2 | — | 未登録 | 未登録 |
 | T.M3Minimal | 継ぎ目の条件の定理 1 の (b)(d)（U と E から P、場を替える最小の量の式。一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
 | T.M3MinimalPairs | 同じ定理 1 の (a)(c)（流束と全運動量の同値、両立しない極小の 2 つ組） | paper1 | — | 未登録 | 未登録 |
