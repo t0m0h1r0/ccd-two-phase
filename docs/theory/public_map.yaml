@@ -1,0 +1,60 @@
+# 公開用の全体図の箱の表（docs/crest_theorems.md の図の元）。道具が読む。
+# 書くのは「どの ID を 1 つの箱に束ねるか・箱の短い名・置く段と順」だけ。
+# 矢印と状態は台帳 docs/theory/deps.yaml から道具が作る。ここに矢印は書かない。
+#
+# 矢印と状態の決めは tools/theory/check_deps.py（--public）に在る。直している途中の印は、台帳の repair の欄。
+# 名は #873 の対応表の下書き（日本語の短い名）から。ID は表の端に小さく残す。
+version: 1
+
+# 上から下への順。side は図の横に置く段。
+stages:
+  - {id: base, name: 基本方程式と CCD}
+  - {id: step, name: 1 歩の作り}
+  - {id: assume, name: 仮定}
+  - {id: parts, name: 支える部品}
+  - {id: conv, name: 収束の定理}
+  - {id: result, name: そこから言える事}
+  - {id: side, name: 横に並ぶ定理, side: true}
+
+boxes:
+  # ---- 基本方程式と CCD ----
+  - {id: equations, stage: base, name: 流体の基本方程式と、その弱形式, ids: [D.P1, D.P2, D.P3, D.P4, D.W]}
+  - {id: ccd, stage: base, name: CCD の 2 行の式, ids: [D.P5]}
+  # ---- 1 歩の作り ----
+  - {id: onestep, stage: step, name: 方式の 1 歩（5 つの段）, ids: [D.iiM]}
+  # ---- 仮定 ----
+  - {id: a_problem, stage: assume, name: 解く問題の側の仮定, ids: [H.E1, H.E1p, H.N, H.V]}
+  - {id: a_corner, stage: assume, name: 界面が格子の角を通る回数の限り, ids: [H.E2]}
+  - {id: a_setting, stage: assume, name: 計算の設定の側の仮定, ids: [H.S, H.Qquad, H.Qres]}
+  # ---- 支える部品 ----
+  - {id: approx, stage: parts, name: 界面が在っても良い近似が在る, ids: [T.Rapprox, C.Nnum, C.R45, C.Rspace, C.A4b]}
+  - {id: solvable, stage: parts, name: 1 歩の連立が解ける, ids: [T.T3]}
+  - {id: remap, stage: parts, name: 面積を保つ重ね直しが在る, ids: [T.Theta]}
+  - {id: korn, stage: parts, name: 粘性が速度の傾きを抑える, ids: [T.K]}
+  - {id: curve, stage: parts, name: 曲線を動かす写しの安定, ids: [C.Kstab, C.KstarD, C.LipG, C.Jinf]}
+  - {id: steperror, stage: parts, name: 1 歩の誤差の見積もり, ids: [C.Sparts, C.SlipRow, C.Kc, C.GridRows]}
+  - {id: weighted, stage: parts, name: 物性が違う時の射影の安定, ids: [C.lemmaA, C.W1, C.W2, C.RegB]}
+  - {id: boxparts, stage: parts, name: 場所ごとに数えるための部品, ids: [C.L842G, C.L842G4]}
+  # ---- 収束の定理 ----
+  - {id: conv_same, stage: conv, name: 収束：密度も粘性も同じ時, ids: [T.187A]}
+  - {id: conv_diff, stage: conv, name: 収束：物性が違う時, ids: [T.187Ap, T.187Ap35]}
+  - {id: conv_residual, stage: conv, name: 収束：反復と丸めの残差つき, ids: [T.P]}
+  # ---- そこから言える事 ----
+  - {id: dissipation, stage: result, name: 数値散逸の合計が消える, ids: [P.E]}
+  - {id: weakresidual, stage: result, name: 元の運動の式に近づく, ids: [P.W]}
+  - {id: momentum, stage: result, name: 全体の運動量のずれが消える, ids: [T.S842]}
+  - {id: local, stage: result, name: 場所ごとの運動量の収支, ids: [T.L842]}
+  # ---- 横 ----
+  - {id: conservation, stage: side, name: 1 歩の保存とエネルギー, ids: [T.D]}
+  - {id: pressure_form, stage: side, name: 圧力と応力：式の読み替え, ids: [T.MixedEq, T.InfSupMixed]}
+  - {id: pressure_conv, stage: side, name: 圧力と応力：誤差が消える, ids: [T.MultConv]}
+  - {id: rest, stage: side, name: 静止した滴, ids: [T.RestA, T.RestB]}
+
+# 図に出さない主な ID と、その訳（漏れでない事の印。道具は読まなくてよい）。
+omit:
+  - {ids: [T.187B, P.WXi, H.E2p], why: 本線の外。文書の表にだけ書く（4 次まで）}
+  - {ids: [P.A2], why: 見直し中。本線の定理は引かない}
+  - {ids: [C.RegA], why: 滑らかさの階の数え。仮定 H.E1 の中身}
+  - {ids: [T.T1, T.T2, T.T4, T.T5, T.T6, T.T7], why: 要求ごとの束ね。中身は上の箱と同じ}
+  - {ids: [T.RestPressure, T.Parasitic, T.Floor], why: 静止した滴の枝葉。文書の節にだけ書く}
+  - {ids: [T.Rresid, X.Reexam], why: 今の方式の本線では使わない}

@@ -320,6 +320,8 @@ items:
     kind: theorem
     level: paper2
     state: active
+    impl: "札は直している途中（密度が違う時の、箱を横切る一様な流れの扱い。文と冪は同じ。直した証明は 187 の 5.2 節に入った。札が戻るのは最終の通しの後。#842 8099459480）"
+    repair: "札は直している途中（密度が違う時の、箱を横切る一様な流れの扱い。文と冪は同じ。直した証明は 187 の 5.2 節に入った。札が戻るのは最終の通しの後。#842 8099459480）"
     scope: {residual: present}
     hyps: {l1: "(E1)", l2: "(E1′)", l3: "(N)", l4: "K₁ が十分大きい", l5: "α は 1/2 と 1 の間", l6: "曲率・その弧長の微分・管の半径・箱を回る帯の幅が一様"}
     uses:
@@ -538,6 +540,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    repair: "札は直している途中（Θ の標本の間の行。#842 8090206928）"
     impl: "札は直している途中（Θ の標本の間の行。#842 8090206928）。残差の線は τh⁴（ノルムは 187 §5.1）：#685 8021010075 の 2・5・7 節。今の固定の線は h→0 で満たさない。12-26 の #885 の直しの補題（C.LemmaNp・C.LipDD・C.OmegaGap）は 2 人になったので uses に入れた。ほかに 1 人で足した行（187 の直しの履歴。どれも h の余りが在るか R の内）が残る：札が戻るのは、頭からの通しの後"
     scope: {viscosity: equal, step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qmass, H.Qres]
@@ -569,6 +572,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    repair: "札は直している途中（Θ の標本の間の行。#842 8090206928）"
     impl: "札は直している途中（Θ の標本の間の行。#842 8090206928）。残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数。12-26 の #885 の直しの補題（C.LemmaNp・C.LipDD・C.OmegaGap）は 2 人になったので uses に入れた。ほかに 1 人で足した行（187 の直しの履歴。どれも h の余りが在るか R の内）が残る：札が戻るのは、頭からの通しの後"
     scope: {viscosity: differ, step: h2, time: finite, residual: present}
     needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qmass, H.Qres, C.RegB]
@@ -602,6 +606,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    repair: "札は直している途中（Θ の標本の間の行。#842 8090206928）"
     impl: "札は直している途中（Θ の標本の間の行。#842 8090206928）。定理 A′ と同じ証明で、G の行だけを ‖G‖² で受ける（187 §5.2 の 4 の「(E2) なし」の行）。12-26 の #885 の直しの補題（C.LemmaNp・C.LipDD・C.OmegaGap）は 2 人になったので uses に入れた。ほかに 1 人で足した行（187 の直しの履歴。どれも h の余りが在るか R の内）が残る：札が戻るのは、頭からの通しの後"
     scope: {viscosity: differ, step: h2, time: finite, residual: present}
     needs: [H.E1, H.E1p, H.N, H.S, H.Qquad, H.Qmass, H.Qres, C.RegB]
@@ -669,6 +674,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    repair: "札は直している途中（Θ の標本の間の行。#842 8090206928）"
     impl: "札は直している途中（Θ の標本の間の行。#842 8090206928）。各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節）。12-26 の #885 の直しの補題（C.LemmaNp・C.LipDD・C.OmegaGap）は 2 人になったので uses に入れた。ほかに 1 人で足した行（187 の直しの履歴。どれも h の余りが在るか R の内）が残る：札が戻るのは、頭からの通しの後"
     scope: {step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qmass, C.RegB]
@@ -704,7 +710,7 @@ items:
     kind: theorem
     level: paper2
     state: active
-    impl: "T.P を引くので、同じ「直している途中」（187 の 0 節）"
+    impl: "T.P を引くので、札は T.P の札（187 の 0 節）が戻るまで待つ"
     scope: {step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qmass]
     hyps: {e1: "(E1)", e2: "(V)", e3: "(E1′)", e4: "(N)", e5: "(S)", e6: "(Q) 求積", e7: "R≤c₀h^{5/2+δ}（R は接線の残差の和と、像の曲線の標本の反復の残り Σ‖ω_n^Γ‖ を含む）", e9: "Θ の隙間の和の条件（ほかの仮定から出る：C.Jinf）"}
@@ -722,7 +728,7 @@ items:
     kind: theorem
     level: paper2
     state: active
-    impl: "T.P を引くので、同じ「直している途中」（187 の 0 節）"
+    impl: "T.P を引くので、札は T.P の札（187 の 0 節）が戻るまで待つ"
     scope: {step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qmass]
     hyps: {w1: "(E1)", w2: "(V)", w3: "(E1′)", w4: "(N)", w5: "(S)", w6: "(Q) 求積", w7: "R≤c₀h^{5/2+δ}（R は接線の残差の和と、像の曲線の標本の反復の残り Σ‖ω_n^Γ‖ を含む）", w9: "Θ の隙間の和の条件（ほかの仮定から出る：C.Jinf）", w10: "試験関数は C³・発散 0・終わりの時刻の近くで 0"}
@@ -849,6 +855,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    repair: "今の証明で言えるのは主 3・系 2.5 次まで。3.5・3 次には示していない条件が要る（#892）"
     scope: {step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qmass, H.Qres]
     hyps: {l1: "192 の 2 節の仮定（番号は #842 8079969334・8080029010）", l2: "入力 (N1)(N2) は 187 の定理 A′・P の結論（厳密解が (E1)）。(N3)（曲線の誤差 Ξ_n の時間の和）は 187 の (2.5) と逆不等式で q = p − 1", l3: "帯の箱の読みは、(G4)＝補題 G4（厳密解が 1 つで (h1)〜(h4)）。界面が動く問題は系 3（全部の箱の読みから。定数は掃く面積の −1/2 乗）、動かない時と最大の箱は系 4（分ごとの直の読み）", l4: "主は (E2)（187 の 5.2 節の定め）。停止の線 τh⁴ は替えない"}

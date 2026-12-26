@@ -2,7 +2,7 @@
 枝：k/885-hitotsu
 先に見た物：手引き `885_awase.md`（枝 `k/885-awase` の `2752cf59`）、`842_ji44.md`、`842_leanme.md`、`885_naoshi5.md`、記憶の一覧（題だけ）
 
-読んだ版：187 `ed57c3c6bcea3917febd6b724408aac2d5f8a418`、192・190 `d157258b327c3aebb83add0941d87ff72b44f17a`、main `506e06569960b654cfc9e1c505da9d611bae0456`、Lean `8003b03a96860f4f46c7a8d1e14c88ddc59445e0`（中身は `2f8bb08892ceb9486e6a40eb3a37e2aca0dcfbd3`）、字の直しの一覧 `bfaf60ecd4d464eb04c6acf0b81c88a31d259509`
+読んだ版：187 `ed57c3c6bcea3917febd6b724408aac2d5f8a418`、192・190 `d157258b327c3aebb83add0941d87ff72b44f17a`、main `506e06569960b654cfc9e1c505da9d611bae0456`（途中で進んだので `fa0a18077384b8d9f6a40f02036a58ac15bc7c3d` も）、Lean `8003b03a96860f4f46c7a8d1e14c88ddc59445e0`（中身は `2f8bb08892ceb9486e6a40eb3a37e2aca0dcfbd3`）、字の直しの一覧 `bfaf60ecd4d464eb04c6acf0b81c88a31d259509`
 
 **結論**
 1. 4 つを 1 本に合わせた（履歴は書き換えていない）。**187 は `ed57c3c6` と 1 字も違わない。** 定理の文・次数・仮定は替えていない。
@@ -17,8 +17,9 @@
 | 1 | `t/842-z3` | `docs/theory/deps.md` | 作り直した |
 | 2 | main | 192 の頭、`docs/notes/README.md` | 192：main の警告の 1 行をそのまま残し、「状態」から下は `t/842-z3` の側。README：192 の行は `t/842-z3` の側、193 の行は main のまま |
 | 3 | `v/842-leanme` | 0 | — |
+| 4 | main の続き（#900・#901） | `docs/theory/deps.yaml` の 4 項、`deps.md` | 台帳：`impl` はこの枝の側、`repair`（main で足された欄）は main のまま。main の新しい決まり（`impl` の「直している途中」と `repair` は 1 対 1、`P.E`・`P.W` は「土台が直している途中」）に合わせて、`P.E`・`P.W` の `impl` の字を「札は T.P の札が戻るまで待つ」に、補題 A の 2 欄の「直した版は枝」を「直した証明は 187 の 5.2 節に入った」に。図は 2 つとも作り直した（`docs/crest_theorems.md` は表の 1 行だけ動いた） |
 
-リポジトリの頭の `README.md`・`docs/now.md`・`docs/handover_overview.md`・`docs/decisions.md`・`docs/basilisk_port.md` は main と 1 字も違わない（機械）。
+リポジトリの頭の `README.md`・`docs/now.md`・`docs/handover_overview.md`・`docs/decisions.md`・`docs/basilisk_port.md`・`docs/crest_overview.md` は main と 1 字も違わない（機械）。
 
 ## 2. (R4) の最大の列（紙と Lean）
 - **紙（192）**：7 節の「(R4-b) に入る、ほかの分」の、相手の局所の直し q の分は、微分が `Cτ(h⁴ + E_n + U_n + ‖ξ_θ‖_{H¹})`。最大の箱は曲線の L² の `h^{−1/2}` 倍で読むので、`Cτh^{−1/2}(E_n + U_n)` が残り、`X_n` の内に入らない。歩の和は `T(K_E + K_U)h^{p−1/2}`、要る冪は `h^{q−1/2}`（`q ≤ p − 1/2`）なので 1/2 以上余る。直した所：2 節の表、3 節の鎖の 5・9、系 4 の証明、冪の表（最大の列を `h^{min(p−1/2, 7/2)}` に）、7 節の (R4-b) の行と「ほかの分」、15 節の履歴。
@@ -72,6 +73,7 @@
 | 31 1 人の行の札 | **残した** | 最終の通しの後に 1 回で。187 を替えない |
 | 32 `docs/now.md`・`docs/decisions.md` | **残した** | 決めた役だけが触る。main のまま |
 | 33 PR #885 の本文 | **残した** | 投稿しない頼み。骨は手引きの 4 節 |
+| ほか（33 の外）：`docs/crest_theorems.md` の 6 節（main と枝の版の違い）と、箱の表 `public_map.yaml` | **残した** | この枝が main に入る時に、6 節の「まだ main に入っていません」と表を直す。箱の表には、`H.Qmass`・補題 Γ・N・N⁺・Δ・ω・ν1 が無い（道具は落とさない注意） |
 | ほか（33 の外）：Lean の (Z3) の欄 | **残した** | 丸めの項を右辺に残す形は、次の Lean の仕事 |
 
 （数え：直した 27〔うち `naoshi5` だけで直っていた物 5：2・5・6・22・23〕、直さなくてよい 1〔17〕、残した 5〔21・29・31・32・33〕。終わりの行は手引きの 5 節の物で、33 の外。）
@@ -91,8 +93,8 @@
 | 点検 | 結果 |
 | --- | --- |
 | Lean の全部の確かめ（`python3 -I formal/check.py`。計算の台帳を通した） | 通った：定理 1365・宣言 3003、公理は許した 3 つだけ、核の確かめ直しも。CPU 926 秒、メモリの最大 1.27 GB。確かめた `formal/` の木は `de18ab64b40694359d23ef77b138023f1f07993d`（この枝の先頭と同じ） |
-| 台帳 `check_deps.py` | 150 項・誤り 0。塊が替わった 2 項（`C.Sparts`・`P.E`）は読み直して指紋を付け直し、図を作り直した |
-| `tests/test_theory_deps.py`・`tests/test_merge_check.py` | 93 passed |
+| 台帳 `check_deps.py` | 150 項・誤り 0。公開の図の検査 `--public --check` も通る。塊が替わった 2 項（`C.Sparts`・`P.E`）は読み直して指紋を付け直し、図を作り直した |
+| `tests/test_theory_deps.py`・`tests/test_merge_check.py` | 113 passed（main の続きを合わせた後） |
 | 番号の引き（186〜192 の【仮・量・相・出】） | 表に無い番号 0 |
 | 台帳の Lean の名 | `formal/` に無い名 0 |
 | Lean の README の (70)〜(98) の名 | `formal/` に無い名 0 |
