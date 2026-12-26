@@ -43,3 +43,14 @@ for k, (f36, f48, p24) in F.items():
         if x <= 0 or y <= 0: out.append(f"s={s} q={q}: no positive fit"); continue
         f60 = x*.8**s + y*.8**q; out.append(f"s={s} q={q}: slow share at 48 {x/f48*100:.0f}%, slope 48->60 {sl(f48, f60, 48, 60):.2f}")
     print(k, " | ".join(out))
+print("== 6. (C 8087091931) a space h^4 coefficient b in units of h^4 at T hidden in P: fast part 48 -> 60, its power, value at 72 (velocity, T)")
+for k in (("vL", "T"), ("vH", "T")):
+    v = ERR[k]; e48, e60 = v[2]/h4[48], v[3]/h4[60]; a = A[k]
+    for b in (0., 10., 20., 40.):
+        if e60 - a - b <= 0: print(k, f"b = {b}: not possible"); continue
+        f48, f60 = e48 - a - b, e60 - a - b; q = math.log(f48/f60)/math.log(1.25); f72 = f60*(60/72)**q; print(k, f"b = {b:4.0f}: fast {f48:.1f} -> {f60:.1f}, power beyond 4: {q:.2f}, at 72: fast {f72:.1f} vs h^4 terms {a + b:.1f}  -> {'h^4 terms lead at 72' if f72 < a + b else 'fast part leads at 72'}")
+print("== 7. T/3: remainder by straight difference and by squares (orthogonal), N where remainder = time term")
+for k in (("vL", "T/3"), ("vH", "T/3")):
+    v = ERR[k]; a = A[k]; r = {n: v[i]/h4[n] for i, n in enumerate(N)}
+    for name, lev in (("difference", 2*a), ("squares", math.sqrt(2)*a)):
+        nx = 48*1.25**(math.log(r[48]/lev)/math.log(r[48]/r[60])); print(k, name, f"crossing N = {nx:.1f}", f"share at 60: {(a/r[60] if name == 'difference' else (a/r[60])**2)*100:.0f}%", f"remainder at 60: {((r[60] - a) if name == 'difference' else math.sqrt(r[60]**2 - a*a))*h4[60]:.3e}")
