@@ -24,11 +24,11 @@ Definition: `docs/notes/190_crest_scheme_definition.md`; mathematics: `docs/note
 
 ```mermaid
 flowchart TD
-  A["1. start of step: velocity, interface, quadrature points"]
-  B["2. carry the points; solve the mid-time equations together with the interface motion"]
-  C["3. correct the area and fix the new interface"]
-  D["4. map the carried points onto it and project the velocity onto the new space"]
-  E["5. rebuild the points for the next step (the seam)"]
+  A["1. start of the step: velocity, interface, quadrature points"]
+  B["2. carry the points to mid-time and solve, together, the mid-time velocity and the interface motion (including the area-preserving correction) → new interface"]
+  C["3. carry the points to the end of the step and fit them onto the new interface (weights unchanged)"]
+  D["4. project onto the velocity space that matches the new interface → new velocity"]
+  E["5. rebuild the points for the next step (the seam, where a small momentum error enters)"]
   A --> B --> C --> D --> E
   E -. next step .-> A
 ```
