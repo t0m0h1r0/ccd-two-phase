@@ -1,0 +1,193 @@
+{
+ "rows": {
+  "1_lite_equals_full_space": {
+   "ok": true,
+   "info": {
+    "ndof": 1883,
+    "n_pts": {
+     "L": 73728,
+     "H": 123008
+    }
+   }
+  },
+  "2_weights": {
+   "ok": true,
+   "info": {
+    "sum": 1.0,
+    "wL_over_area_quad": 0.9999999999999998,
+    "area_over_pi_R2": 1.0000000000000002
+   }
+  },
+  "3a_trig_distance_circle": {
+   "ok": true,
+   "info": {
+    "max_err": 1.9290125052862095e-15,
+    "foot": 4.490654913053226e-16
+   }
+  },
+  "3b_spline_distance_circle": {
+   "ok": true,
+   "info": {
+    "max_err": 1.0564386310196738e-09,
+    "foot": 4.992295312360767e-16,
+    "note": "c0 is the interpolated circle: 1e-6 bound"
+   }
+  },
+  "3c_traced_area_equals_pi_R2": {
+   "ok": true,
+   "info": {
+    "rel": -5.551115123125783e-16
+   }
+  },
+  "4a_constant_field": {
+   "ok": true,
+   "info": {
+    "int|L": [
+     0.9999999999999998,
+     1.0,
+     10163
+    ],
+    "near|L": [
+     0.9999999999999978,
+     1.0,
+     63565
+    ],
+    "all|L": [
+     1.0000000000000002,
+     1.0,
+     73728
+    ],
+    "int|H": [
+     1.000000000000007,
+     1.0,
+     55840
+    ],
+    "near|H": [
+     0.9999999999999987,
+     1.0,
+     67168
+    ],
+    "all|H": [
+     1.0000000000000058,
+     1.0,
+     123008
+    ],
+    "int|LH": [
+     1.000000000000002,
+     1.0,
+     66003
+    ],
+    "near|LH": [
+     0.9999999999999982,
+     1.0,
+     130733
+    ],
+    "all|LH": [
+     1.0000000000000058,
+     1.0,
+     196736
+    ]
+   }
+  },
+  "4b_field_x_analytic_all": {
+   "ok": true,
+   "info": {
+    "L": -9.992007221626409e-16,
+    "H": -2.220446049250313e-16,
+    "LH": -3.3306690738754696e-16
+   }
+  },
+  "4c_region_sums_vs_analytic_distance": {
+   "ok": true,
+   "info": {
+    "max_diff_of_region_sums": 0.0
+   }
+  },
+  "4c2_region_areas_vs_circle_formula_sampling_noise": {
+   "ok": true,
+   "info": {
+    "int_L": -5.138327041320778e-05,
+    "int_H": -0.00014477346452612672,
+    "near_LH": 0.00019615673493916796,
+    "note": "the indicator of a region cut inside uncut cells is sampled by the 8x8 Gauss points: sums differ from the circle formula by O(1e-4); not a bug of the reader"
+   }
+  },
+  "4d_nan_raises": {
+   "ok": true,
+   "info": {}
+  },
+  "4e_empty_region_raises": {
+   "ok": true,
+   "info": {}
+  },
+  "4f_slope_function": {
+   "ok": true,
+   "info": {
+    "p": [
+     4.000000000000002,
+     3.999999999999999
+    ]
+   }
+  },
+  "5_end_to_end_t0_vs_meas": {
+   "ok": true,
+   "info": {
+    "mine": {
+     "L": 2.0421074608406827e-08,
+     "H": 9.03683127967341e-09
+    },
+    "meas": {
+     "L": 2.0421074608406827e-08,
+     "H": 9.03683127967341e-09
+    },
+    "ndof": 1883,
+    "same_dof_layout_as_lite": true
+   }
+  },
+  "6a_position_shift": {
+   "ok": true,
+   "info": {
+    "pos": {
+     "l2": 0.0007071064543054467,
+     "max": 0.001000000900336917,
+     "n2e": 0.001000000900336917,
+     "e2n": 0.001000000900336806
+    },
+    "area": {
+     "dev": 3.920802122119719e-16,
+     "cons": 1.3069340407065728e-16,
+     "A1": 0.21237166338267013
+    },
+    "foot": [
+     5.057976481654865e-16,
+     3.1799370921580135e-16
+    ],
+    "expected_max": 0.001,
+    "expected_l2": 0.0007071067811865475
+   }
+  },
+  "6b_position_area_radius": {
+   "ok": true,
+   "info": {
+    "pos": {
+     "l2": 0.00026000000000074477,
+     "max": 0.00026000090123819885,
+     "n2e": 0.00026000090123819885,
+     "e2n": 0.0002600009012381818
+    },
+    "area": {
+     "dev": 0.0020010000000001936,
+     "cons": 0.0020009999999999317,
+     "A1": 0.21279661908109881
+    },
+    "foot": [
+     4.2277504455582624e-16,
+     3.1593245648123686e-16
+    ],
+    "expected": 0.00026000000000000003,
+    "expected_area": 0.0020009999999996975
+   }
+  }
+ },
+ "failed": []
+}

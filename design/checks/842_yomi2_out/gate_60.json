@@ -1,0 +1,29 @@
+{
+ "M": 150,
+ "done": true,
+ "stopped": 0,
+ "steps": 150,
+ "steps_ok": true,
+ "gate_steps_ok": true,
+ "bad_w_max": 0,
+ "stop_ok": true,
+ "stop_worst_ratio_to_line": {
+  "curve": 0.06405132834375903,
+  "theta": 0.33030314628716767
+ },
+ "ratio_log": [
+  2.450449006093585,
+  2.591371982105283
+ ],
+ "ratio_gate": [
+  2.450449006093585,
+  2.591371982105283
+ ],
+ "ratio_ok": true,
+ "R_over_h4_tight": 9.795614620746016e-05,
+ "R_over_h4_loose": 7.028250188429096e-07,
+ "R_ok_tight": true,
+ "R_ok_loose": true,
+ "gate_pass_tight": true,
+ "gate_pass_loose": true
+}
