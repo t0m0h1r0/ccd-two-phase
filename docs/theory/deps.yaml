@@ -426,7 +426,7 @@ items:
     kind: theorem
     level: paper2
     state: active
-    impl: "残差の線は τh⁴（ノルムは 187 §5.1）：#685 8021010075 の 2・5・7 節。今の固定の線は h→0 で満たさない"
+    impl: "札は直している途中（Θ の標本の間の行。#842 8090206928）。残差の線は τh⁴（ノルムは 187 §5.1）：#685 8021010075 の 2・5・7 節。今の固定の線は h→0 で満たさない"
     scope: {viscosity: equal, step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     uses:
@@ -453,7 +453,7 @@ items:
     kind: theorem
     level: paper2
     state: active
-    impl: "残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数"
+    impl: "札は直している途中（Θ の標本の間の行。#842 8090206928）。残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数"
     scope: {viscosity: differ, step: h2, time: finite, residual: present}
     needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB]
     uses:
@@ -482,7 +482,7 @@ items:
     kind: theorem
     level: paper2
     state: active
-    impl: "定理 A′ と同じ証明で、G の行だけを ‖G‖² で受ける（187 §5.2 の 4 の「(E2) なし」の行）"
+    impl: "札は直している途中（Θ の標本の間の行。#842 8090206928）。定理 A′ と同じ証明で、G の行だけを ‖G‖² で受ける（187 §5.2 の 4 の「(E2) なし」の行）"
     scope: {viscosity: differ, step: h2, time: finite, residual: present}
     needs: [H.E1, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB]
     uses:
@@ -540,7 +540,7 @@ items:
     kind: theorem
     level: paper2
     state: active
-    impl: "各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節）"
+    impl: "札は直している途中（Θ の標本の間の行。#842 8090206928）。各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節）"
     scope: {step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, C.RegB]
     hyps: {p1: "(E1)", p2: "(V)", p3: "(E1′)", p4: "(N)", p5: "(S)", p6: "(Q) 求積", p7: "R≤c₀h^{5/2+δ}（R は曲線の式の残差の接線の分の和を含む。前の版の別の仮定 p8 は消した）"}
