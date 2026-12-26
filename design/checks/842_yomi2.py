@@ -103,7 +103,7 @@ def read_time(run, N, k, M):
         d, r = dist_to_trig(Gc, x + 1j*y); worst = max(worst, r); pts[ph] = (x, y, w, e, d)
     cut = np.array([i*N + j for i, j in S.cut]); col = columns(pts, cut, N)
     im = interface_metrics(c1, Gc, state(run, 0)[0])
-    o = dict(k=k, t=t, ndof=int(S.ndof), bad_points=badpts, foot_residual=[worst, r1, r2], npts={ph: int(len(pts[ph][0])) for ph in pts},
+    o = dict(k=k, t=t, ndof=int(S.ndof), bad_points=badpts, foot_residual=worst, npts={ph: int(len(pts[ph][0])) for ph in pts},
              cols={f"{r}|{p}": dict(l2=v[0], linf=v[1], n=v[2], sumw=v[3]) for (r, p), v in col.items()},
              pos=im['pos'], area=im['area'], foot_residual_iface=im['foot'])
     return o
@@ -162,4 +162,5 @@ if __name__ == "__main__":
     elif mode == "table": print(json.dumps(table(sys.argv[2]), indent=1, default=float))
     elif mode == "read":
         load_modules(); run, N = sys.argv[2], int(sys.argv[3]); M = MSTEP[N]
-        times = [read_time(run, N, k, M) for k in (M//3, 2*M//3, M)]; print(json.dumps(dict(N=N, M=M, times=times), default=float))
+        which = [int(v) for v in sys.argv[4].split(",")] if len(sys.argv) > 4 else [1, 2, 3]
+        times = [read_time(run, N, k*M//3, M) for k in which]; print(json.dumps(dict(N=N, M=M, which=which, times=times), default=float))
