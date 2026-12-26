@@ -42,7 +42,7 @@ def kstar(op, vfun):
     vn = (vv*op.Nv).sum(1); vt = (vv*op.Xp).sum(1)
     rhs = np.r_[(op.W[:, None]*op.P*vn[:, None]).sum(0), (op.W*vt).sum(), np.zeros(op.Nc)]
     cd, *_ = np.linalg.lstsq(op.B, rhs, rcond=None)
-    return cd, float(np.abs(op.B @ cd - rhs).max()/max(np.abs(rhs).max(), 1e-300))
+    return cd, float(np.abs(op.B @ cd - rhs).max()/max(np.abs(rhs).max(), 1e-300)), float(np.abs(op.B @ cd - rhs).max())
 
 def patterns(Nc):
     k = np.arange(Nc); rng = np.random.default_rng(1); b = np.zeros(Nc); b[Nc//8] = 1.0
@@ -58,7 +58,7 @@ def row(N, a3, vfun, pat, comp, amp_rule, mutate=None):
     d = patterns(Nc)[pat]*(nrm if comp == "n" else 1j*nrm)
     sp0 = np.abs(evalz(c0, sig, 1)); xi1p = evalz(d, sig, 1); amp = amp_rule(h)/float(np.sqrt((W*np.abs(xi1p)**2/sp0).sum()))
     c1 = c0 + amp*d; op1 = t4.Op(c1)
-    cd0, r0 = kstar(op0, vfun); cd1, r1 = kstar(op1, vfun); C0 = cd0[0::2] + 1j*cd0[1::2]; C1 = cd1[0::2] + 1j*cd1[1::2]
+    cd0, r0, ra0 = kstar(op0, vfun); cd1, r1, ra1 = kstar(op1, vfun); C0 = cd0[0::2] + 1j*cd0[1::2]; C1 = cd1[0::2] + 1j*cd1[1::2]
     X0 = evalz(c0, sig); X1 = evalz(c1, sig); Xp0 = evalz(c0, sig, 1); Xp1 = evalz(c1, sig, 1)
     xi = X1 - X0; xip = Xp1 - Xp0; n0 = perp(Xp0)/np.abs(Xp0); n1 = perp(Xp1)/np.abs(Xp1)
     w0 = vfun(X0); w1 = vfun(X1); Cd0 = evalz(C0, sig); Cd1 = evalz(C1, sig); Cd0p = evalz(C0, sig, 1)
@@ -75,7 +75,9 @@ def row(N, a3, vfun, pat, comp, amp_rule, mutate=None):
     ci = dot(Xp1, w1 - w0) + dot(xip, psi)
     qu = np.zeros(Nc) if mutate == "noq" else -(W[:, None]*op1.Dh*dot(xip, Cd0p)[:, None]).sum(0)
     rhs = np.r_[(W[:, None]*op1.P*F1[:, None]).sum(0), (W*ci).sum(), qu]
-    out["rows"] = float(np.abs(op1.B @ (cd1 - cd0) - rhs).max()/np.abs(rhs).max())
+    out["rows"] = float(np.abs(op1.B @ (cd1 - cd0) - rhs).max()/np.abs(rhs).max()); out["rows_abs"] = float(np.abs(op1.B @ (cd1 - cd0) - rhs).max())
+    out["floor"] = 20*(ra0 + ra1 + 2.2e-16*float((np.abs(op1.B) @ np.abs(cd0)).max()))   # roundoff floor: the two solves and the product B1 cd0
+    out["rhsmax"] = float(np.abs(rhs).max())
     return out
 
 NS = (24, 48, 96, 192); PATS = ("saw", "per3", "bump", "rand", "long")
@@ -90,17 +92,17 @@ if TOOLS:
     for N in (24, 192):
         for comp in ("n", "t"):
             r = row(N, 0.1, tg, "rand", comp, lambda h: 0.5*h*h); sc = r["dg"]
-            p = r["ident"] < 1e-10*max(r["supdg"], 1e-300) or r["ident"] < 1e-15; q = r["rows"] < 1e-8 and r["res"] < 1e-10
-            print(f"T3 N={N} comp={comp}: identity gap {r['ident']:.2e} (sup|dg| {r['supdg']:.2e}), difference rows rel. residual {r['rows']:.2e}, lstsq residual {r['res']:.2e}", "OK" if p and q else "NG"); ok &= p and q
+            p = r["ident"] < 1e-10*max(r["supdg"], 1e-300) or r["ident"] < 1e-15; q = r["rows_abs"] < 1e-8*r["rhsmax"] + r["floor"] and r["res"] < 1e-10
+            print(f"T3 N={N} comp={comp}: identity gap {r['ident']:.2e} (sup|dg| {r['supdg']:.2e}), difference rows: abs. residual {r['rows_abs']:.2e} (line 1e-8 x max|rhs| {1e-8*r['rhsmax']:.2e} + roundoff floor {r['floor']:.2e}), lstsq residual {r['res']:.2e}", "OK" if p and q else "NG"); ok &= p and q
     # T4 mutants of the difference rows must be seen
     for N in (24, 192):
         for mut, comp in (("noperp", "n"), ("noq", "t")):
-            r = row(N, 0.1, tg, "rand", comp, lambda h: 0.5*h*h, mutate=mut); p = r["rows"] > 1e-3
+            r = row(N, 0.1, tg, "rand", comp, lambda h: 0.5*h*h, mutate=mut); p = r["rows"] > 1e-3 and r["rows_abs"] > 100*r["floor"]
             print(f"T4 N={N} mutant {mut} (comp={comp}): rel. residual {r['rows']:.2e}  (must be seen: > 1e-3)", "OK" if p else "NG"); ok &= p
     # T5 the unperturbed gap is small on the smooth curve (the instrument sees g itself): sup|g0| falls with N
     v = []
     for N in (24, 48, 96):
-        Nc = 2*N//3; P, nrm, L = target(Nc, 0.1); c0 = coeffs(P); op = t4.Op(c0); cd, _ = kstar(op, tg); C = cd[0::2] + 1j*cd[1::2]
+        Nc = 2*N//3; P, nrm, L = target(Nc, 0.1); c0 = coeffs(P); op = t4.Op(c0); cd, _, _ = kstar(op, tg); C = cd[0::2] + 1j*cd[1::2]
         Xp = evalz(c0, op.sig, 1); v.append(float(np.abs(dot(perp(Xp)/np.abs(Xp), tg(evalz(c0, op.sig)) - evalz(C, op.sig))).max()))
     sl = [math.log(v[i + 1]/v[i])/math.log(2) for i in range(2)]; p = all(s < -3.5 for s in sl)
     print(f"T5 sup|g(Xh)| = {v[0]:.2e}, {v[1]:.2e}, {v[2]:.2e}; slopes {sl[0]:.2f}, {sl[1]:.2f}  (known: about -5; pass below -3.5)", "OK" if p else "NG"); ok &= p
