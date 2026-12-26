@@ -5,6 +5,7 @@
 notes:
   "186": docs/notes/186_crest_mathematical_system.md
   "187": docs/notes/187_crest_convergence_theorem.md
+  "192": docs/notes/192_local_balance_theorem.md
 
 roots:
   physics: [D.P1, D.P2, D.P3, D.P4]
@@ -592,6 +593,17 @@ items:
     at:
       - {note: "186", start: "**定理 R**〔Lean〕(32)", sha: "ac6d1a9ce1026b45"}
       - {note: "186", start: "**n 歩の限り**", sha: "dd58309b2db4f582"}
+
+  - id: T.L842
+    name: 定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均は、全部の箱・帯の箱で h³ 以下、最大の箱で h^{2.5}。(E2) なし、条件つき）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {l1: "192 の 2 節の仮定（番号は #842 8079969334・8080029010）", l2: "入力 (N1)(N2) は 187 の定理 A′・P の結論（厳密解が (E1)）", l3: "帯の箱の読みは (G4)"}
+    exceptions: {x1: "静止から放す表面張力の問題（歪めた滴・毛管波・楕円の並進）は (E1) の外", x2: "1 人のままの行と、仮定のままの行は 192 の 0 節", x3: "全運動量の欠けは 4 次まで（4.5 次には仮定が 3 つ）"}
+    checked: ["C:8080372278"]
+    at:
+      - {note: "192", start: "| 読み | 量 |", sha: "78b29a79b0fa9792"}
 
   # ---- 要求 T1〜T7 ----
   # G6 の (M1)・(M2)（#145 の G6 の行の要件）の測りの記録（今の方式。#145 8074398438、E #685 8074137506、C 8074386917）：
