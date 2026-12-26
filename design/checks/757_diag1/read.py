@@ -1,0 +1,8 @@
+"""Reads the rows of case1.py against the lines 1-3 of LINES.md (plan 1): read.py ROWS.jsonl N [K0 K1]   Exit 0 all inside, 1 something outside, 2 rows missing, doubled or not finite. By o4."""
+import sys, json, math; N = int(sys.argv[2]); M = {24: 24, 36: 54, 48: 96}[N]; k0, k1 = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 3 else (0, M + 1)
+r = [json.loads(l) for l in open(sys.argv[1])]; want = sorted([("s", k) for k in range(k0, k1)] + [("st", k) for k in range(max(k0, 1), k1)]); got = sorted((q["at"], q["k"]) for q in r)
+if got != want or any(q["N"] != N for q in r) or not all(math.isfinite(q[c]) for q in r for c in ("tool", "fast", "same")): print("rows missing, doubled or not finite:", len(got), "of", len(want), sorted(set(want) - set(got))[:9]); sys.exit(2)
+big = lambda c: max(r, key=lambda q: q[c]); o = dict(N=N, spaces=len(r)); L = {}
+for c, v in (("diff", "fast"), ("diff_same", "same")): b = big(c); o[c] = [b[c], b["at"], b["k"]]; L["1 " + v] = b[c] <= 1e-12; L["2 " + v] = all((q["tool"] > 1e-8) == (q[v] > 1e-8) for q in r)
+L["3 dropped columns are exact zeros"] = all(q["tool_dropped_max"] == 0 for q in r); L["3 enough columns"] = all(min(q["nonzero"], q["tool_nonzero"]) >= q["rows"] for q in r); rg = lambda c: [min(q[c] for q in r), max(q[c] for q in r)]
+o.update(smin_rel=rg("tool"), columns=rg("tool_columns"), nonzero=rg("tool_nonzero"), nonzero_from_sparse_parts=rg("nonzero"), other_count=sum(q["nonzero"] != q["tool_nonzero"] or q["columns"] != q["tool_columns"] for q in r), rows=rg("rows"), against_run=max(abs(q["tool"] - q["run"]) for q in r if q["run"] is not None), inside=L); print(json.dumps(o)); sys.exit(not all(L.values()))
