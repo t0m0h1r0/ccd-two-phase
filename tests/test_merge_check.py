@@ -1006,3 +1006,22 @@ def test_main_reads_the_words_line(monkeypatch, capsys):
     assert run("字だけ：C", WORDS + ["design/checks/a.py"]) == (1, ["C", "E"])
     assert run("字だけ：C", WORDS, branch="c/x") == (1, ["C", "E"])
     assert run("字だけ：E", WORDS) == (1, ["E"])
+
+
+# ---- 役の表と切り替えの値（ai-research-harness #294 の【11】） ----------------------------------------------------------
+def test_v_is_read_but_fills_the_slots_only_after_the_switch(monkeypatch):
+    v = com("【V 検証】#1 head `2a0d7a1`：**判定：OK**", "2026-12-27T02:00:00Z")
+    short = com("【V】#1 head `2a0d7a1`：**判定：要修正**", "2026-12-27T03:00:00Z")
+    c_ng = _c("C", "要修正", "2026-12-27T01:00:00Z")
+    assert MC.SATISFY == "C+E"
+    assert MC.latest_ok([v], "V") == v and MC.one(H, [v], "V")[0] and MC.latest_ok([v, short], "V") is None   # form read
+    for files in (None, ["tools/ops/x.py"], ["basilisk_cupy/a.py"], ["README.md"]):
+        assert not MC.decide(H, [v], files)[0], files                                       # V fills neither slot
+    assert MC.extra_from(["needs:v"], "要る監修：V") == () and MC.words_only(WORDS, "字だけ：V", "f/x") is None
+    for b in ("v/x", "t/x", "n/x", "k/x", "p/x"):                                           # the new branch heads are read
+        assert MC.words_only(WORDS, "字だけ：C", b) == "C" and MC.words_only(WORDS, "字だけ：E", b) == "E", b
+    monkeypatch.setattr(MC, "SATISFY", "V")
+    assert MC.decide(H, [c_ng, v]) == (True, []) and not MC.decide(H, [v, short])[0]         # the latest of old and new
+    assert MC.extra_from(["needs:v"], "") == ("C", "E")
+    assert MC.words_only(WORDS, "字だけ：V", "f/x") == "C" and MC.words_only(WORDS, "字だけ：V", "v/x") is None
+    assert MC.words_only(WORDS, "字だけ：C", "v/x") is None                                    # V's own words: not by V
