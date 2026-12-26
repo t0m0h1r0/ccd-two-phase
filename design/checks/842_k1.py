@@ -152,7 +152,7 @@ def slide(c, vfun, mutate=False):
     b0 = rho*C1 - C2; beta = b0 + (glob(w*tv)[1] - glob(w*b0)[1])/glob(w)[1]
     cd = kstar(t4.Op(c), vfun); cdv = evalz(cd, sig.ravel())
     return dict(Et=float(np.abs((np.conj(t)*cdv).real - beta).max()), En=float(np.abs((np.conj(n)*cdv).real - a).max()), amax=float(np.abs(tv - beta).max()),
-                rho=rho, per=abs(rho*T1 - T2), bv=float(np.abs(beta - tv).max()))
+                rho=rho, per=abs(rho*T1 - T2), bv=float(np.abs(beta - tv).max()), vth=float(np.abs(thp).max()))
 
 if TOOLS:
     ok = True; print("== tool rows (known answers)")
@@ -217,8 +217,8 @@ for q in (Nc, 2*Nc, 4*Nc, 16*Nc):
 print("\n== 5. Lemma A: K* v against the comparison function a n + beta t (Taylor-Green).  sup over 25 Chebyshev points per node interval")
 sl = lambda a, b, ha, hb: math.log(a/b)/math.log(ha/hb)
 for a3 in (0.0, 0.1, 0.3):
-    prev = None; print(f" a3 = {a3}:   N    Nc   sup|t.cdot - beta|  slope   sup|n.cdot - a|  slope   sup|slide alpha|   rho~")
-    for N in (24, 36, 48, 60, 96, 144):
+    prev = None; print(f" a3 = {a3}:   N    Nc   sup|t.cdot - beta|  slope   sup|n.cdot - a|  slope   sup|slide alpha|   rho~        vth = sup|theta'|")
+    for N in (24, 36, 48, 60, 96, 144) + ((192, 288, 384) if a3 == 0.3 else ()):                 # a3 = 0.3: finer grids, to see whether the low slopes are pre-asymptotic
         r = slide(curve(2*N//3, a3), tg); s1 = f"{sl(prev[1], r['Et'], N, prev[0]):+.2f}" if prev else "  -  "; s2 = f"{sl(prev[2], r['En'], N, prev[0]):+.2f}" if prev else "  -  "
-        print(f"          {N:4d} {2*N//3:4d}   {r['Et']:.4e}       {s1}   {r['En']:.4e}    {s2}   {r['amax']:.4f}          {r['rho']:+.6f}"); prev = (N, r["Et"], r["En"])
+        print(f"          {N:4d} {2*N//3:4d}   {r['Et']:.4e}       {s1}   {r['En']:.4e}    {s2}   {r['amax']:.4f}          {r['rho']:+.6f}   {r['vth']:.4f}"); prev = (N, r["Et"], r["En"])
 print("\nall steps:", "OK" if allok else "NG"); sys.exit(0 if allok else 1)
