@@ -20,7 +20,7 @@ for N, (M, ks) in GR.items():
     log = rd(os.path.join(RUN, "r1000_%d" % N, "log"))
     head = log[0]["head"]
     lines = [x for x in log if "lines" in x][0]
-    rec = {x["rec"]["k"]: x["rec"] for x in log if "rec" in x}
+    rec = {x["rec"]["k"]: x["rec"] for x in log if "rec" in x and x["rec"]["k"] >= 1}
     done = [x for x in log if "done" in x]
     gate = {g["k"]: g for g in rd(os.path.join(RUN, "r1000_%d" % N, "gate.jsonl"))}
     res[N] = dict(M=M, ks=ks, S=rd_, head=head, lines=lines, rec=rec, done=done, gate=gate)
