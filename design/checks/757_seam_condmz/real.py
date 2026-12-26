@@ -23,8 +23,8 @@ def one(k):
     if k % 6 == 0 or N == 24: t = clock(); e = sl.eigh(Z1.T @ G1 @ Z1, Z1.T @ G0 @ Z1, eigvals_only=True); o.update(dense=[float(e[0] - 1), float(e[-1] - 1)], s_dense=clock() - t); o["diff_dense"] = [v[i] - o["dense"][i] for i in (0, 1)]
     if os.environ.get("SAVE"): np.savez(os.environ["SAVE"], M=S1.M, G1=G1, E=S1.E, C=R2.rows_for_kernel(S1.C, S1.cv.Nc), keep=K1.keep, h=S1.off["H"], rho=[T3.rho["L"], T3.rho["H"]])
     return dict(k=k, N=N, r=D.r, ndof=S1.ndof, cond_stage=cm, cond_end=ce, seam=o)
-a = [int(v) for v in steps.split(":")]; f = open(out, "a")
-for k in range(a[0], a[1], a[2] if len(a) > 2 else 1):
+a = [int(v) for v in steps.split(":")] if ":" in steps else None; f = open(out, "a")      # STEPS: a:b[:c], or a comma list (o5: the order of the list is kept)
+for k in (range(a[0], a[1], a[2] if len(a) > 2 else 1) if a else [int(v) for v in steps.split(",")]):
     if k in had: continue
     if clock() > lim: print("CPU limit before step", k); break
     t = clock()
