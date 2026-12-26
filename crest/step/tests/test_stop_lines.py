@@ -29,3 +29,8 @@ def test_check24(tmp_path):
         for k in range(25): a, b, g, e = env["REF"][near(k)]; L.append(dict(rec=dict(k=k, e_L=a, un_L=1., e_H=b, un_H=1., e_G=g*(1 + move*(k == 16)), E=e, area=env["AREA"], bad_w=0., stop={q: .5 for q in lines})))
         (d/"log").write_text("\n".join(json.dumps(q) for q in L + [dict(done=True)]) + "\n"); return subprocess.run([sys.executable, "-I", f, str(d)], capture_output=True, text=True).returncode
     assert [code("same"), code("inside", 5e-9), code("moved", 2e-8), code("other", r=1000.)] == [0, 0, 1, 2]
+
+def test_no_name_is_shared():
+    """crest/step puts itself first on the path when it is loaded, so a module of the same name there would silently replace the one the run scripts mean (found in #757: stop.py)"""
+    mods = lambda d: {f for f in os.listdir(d) if f.endswith(".py")}
+    assert not mods(ROOT) & mods(HERE) and not mods(ROOT) & mods(os.path.join(ROOT, "setups"))
