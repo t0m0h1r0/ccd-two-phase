@@ -15,6 +15,10 @@ TIMES = ("T/3", "2T/3", "T"); NAMES = ("L", "H", "I"); COLS = [(t, n) for t in T
 # 表（b5d28772）に書かれた d3（基の問題、密度比 100、格子 24→48 の差）：同じ答えの確かめの許しの元
 D3_N24 = dict(zip(COLS, [1.04e-5, 3.09e-6, 1.27e-6, 1.99e-5, 5.90e-6, 2.50e-6, 2.02e-5, 1.01e-5, 3.63e-6]))
 RATIO_BAND = (2.346, 3.066); R1, R2 = 3.3, 2.83; SLOPE = 1.8; CQ_LINE = .01
+# 足し書き 3：この組は NTH = 256 N_c（格子 24・36・48 で 4096・6144・8192）。256 の字はここ 1 か所。128 点の走りは語・差・d3・傾きのどれにも混ぜない。
+NTH_FIXED = 256
+COUNT_LINE = f"1 区間 {NTH_FIXED} 点の設定で（足し書き 4。基の方式の測りに数えるかは、ユーザーの答えの前は「数えるか未定」で、答えの前は値を開かない）"
+STOP_RECORD = "記録：128 点では、格子 24（4 歩目）と格子 36（1 歩目）が停止の線に届かずに止まった（A 8098919783）"
 
 
 def g(d, scope, key):
@@ -180,9 +184,27 @@ def ratios(dd, K):
     return out
 
 
-def time_read(B, D12, D24, D48, D96, DEEP, S64=None, nth=None, N=48):
-    nth = nth or infer_nth(D96)
-    if nth is None: return "読めない", ["96 歩の走りの log の頭が読めない（標本の数が決まらない）"]
+def pre_check(dirs, same_id):
+    """差を取る前の入口（足し書き 3）：全部の走り（床の行を含む）の頭が NTH = 256·Nc でなければ「読めない」。256 点の同じ答えの確かめの番号が無ければ値を開かない。
+    返り値：終わる時は (語, 行)、通る時は None。値の欄は 1 つも計算しない。"""
+    head = [COUNT_LINE, STOP_RECORD]; bad = []
+    for name, d in dirs:
+        L = load_log(d); h = (L or {}).get("head")
+        if not h: bad.append(f"{name}：log の頭が読めない"); continue
+        n = g(h, "head", "NTH") // g(h, "head", "Nc")
+        if n != NTH_FIXED: bad.append(f"{name}：NTH/Nc = {n}（要 {NTH_FIXED}）")
+    if bad: return "読めない", head + ["全部の走りの頭が NTH = 256·Nc でない（128 点の走りは語に混ぜない）："] + bad
+    if not same_id: return "開かない", head + ["256 点の同じ答えの確かめの番号が無い（足し書き 3：「合う」の番号が出るまで 256 点の組の誤差の欄を開かない）。--same256 <番号> で渡す"]
+    return None
+
+
+def time_read(B, D12, D24, D48, D96, DEEP, S64=None, same_id=None, N=48):
+    pc = pre_check([("12 歩", D12), ("24 歩", D24), ("48 歩", D48), ("96 歩", D96), ("床の行の走り", DEEP)], same_id)
+    if pc: return pc
+    w, L = _time_read(B, D12, D24, D48, D96, DEEP, S64, NTH_FIXED, N); return w, [COUNT_LINE, STOP_RECORD, f"256 点の同じ答えの確かめ：番号 {same_id}（引数。この台本は中身を確かめない）"] + L
+
+
+def _time_read(B, D12, D24, D48, D96, DEEP, S64=None, nth=NTH_FIXED, N=48):
     lines = []; runs = {12: D12, 24: D24, 48: D48, 96: D96}; word = None
     gt = {m: gate(d, N, m, nth) for m, d in runs.items()}
     for m in gt: lines.append(f"門 {m} 歩：" + ("通った" if not gt[m] else "外れ：" + "；".join(gt[m][:4])))
@@ -224,13 +246,20 @@ def sample_read(B, S64, D48, D96, nth, N, d3):
     return "標本の数で替わらない" if not bad else "標本の数で替わる（欄：" + ",".join("/".join(c) for c in bad) + "）。時間の語は細かい標本の走りで出すが基の設定の値としては読まない"
 
 
-def same_read(B=None, *_):
-    """済み（E 8089672120「合う」）。やり直さない。粘性の跳びの誤差の欄を開く根拠として、この番号を引く（足し書き 11）。"""
-    return "128 点の分は済み（E 8089672120「合う」）。256 点の分は E の表の固定と A の走りの後（台本は再計算しない）", ["256 点の同じ答えの確かめ n24：許しは 128 点の時と同じ取り方。この台本は流さない"]
+def same_read(B=None, same_id=None):
+    """256 点の同じ答えの確かめ（足し書き 3）は、A の走りと E の読みの結果の番号を引数で受ける。128 点の「合う」（8089672120）は根拠にしない。無ければ値を開かない。"""
+    if not same_id: return "開かない", [COUNT_LINE, "256 点の同じ答えの確かめの番号が無い（128 点の 8089672120 は 256 点の組の根拠にしない）"]
+    return f"番号 {same_id} を 256 点の確かめとして引く（中身は確かめない）", [COUNT_LINE]
 
 
-def g5_read(B, D24, D36, D48):
-    nth = infer_nth(D48)
+def g5_read(B, D24, D36, D48, same_id=None):
+    pc = pre_check([("格子 24", D24), ("格子 36", D36), ("格子 48", D48)], same_id)
+    if pc: return pc
+    w, L = _g5_read(B, D24, D36, D48); return w, [COUNT_LINE, STOP_RECORD, f"256 点の同じ答えの確かめ：番号 {same_id}（引数）"] + L
+
+
+def _g5_read(B, D24, D36, D48):
+    nth = NTH_FIXED
     spec = {24: (D24, 24), 36: (D36, 54), 48: (D48, 96)}; lines = []
     for N, (d, M) in spec.items():
         gg = gate(d, N, M, nth, r=1000.)
@@ -276,6 +305,7 @@ def mkfake(d, fn, bits, q=None):
 
 
 def tools():
+    tr = lambda *a, **k: time_read(*a, same_id="9", **k); gr = lambda *a, **k: g5_read(*a, same_id="9", **k)
     T = tempfile.mkdtemp(prefix="k1tool_"); B = FakeBackend(); rows = []; P = lambda *a: os.path.join(T, *a)
     def chk(name, got, want): rows.append((name, got == want, got, want))
     def setup(p=2., Mfun=None, nth=256, N=48, mods=None, tag="a", scale=None):
@@ -286,46 +316,58 @@ def tools():
         d = P(tag + "deep"); mklog(d, N, 48, nth); mkfake(d, lambda c: sc(c) * (e(48) + 1e-3 * (e(48) - e(96))), "deep" + tag)
         return [P(tag + s) for s in ("12", "24", "48", "96", "deep")]
     W = lambda r: r[0].split("（")[0] if r[0] != "読めない" else "読めない"
-    r = time_read(B, *setup(2., tag="p2"));  chk("T1 2 次の誤差", W(r), "時間 2 次と合う")
-    r = time_read(B, *setup(1., tag="p1")); chk("T2 1 次の誤差", W(r), "合わない")
-    r = time_read(B, *setup(1.65, tag="p15"))
+    r = tr(B, *setup(2., tag="p2"));  chk("T1 2 次の誤差", W(r), "時間 2 次と合う")
+    r = tr(B, *setup(1., tag="p1")); chk("T2 1 次の誤差", W(r), "合わない")
+    r = tr(B, *setup(1.65, tag="p15"))
     chk("T3 比 2.83〜3.3 の間（p=1.65 は比 3.14）", W(r), "読めない")
-    r = time_read(B, *setup(2., tag="s12", mods={12: dict(done=False, nlast=7)})); chk("T4 12 歩が止まる：比 1 組で読む", r[0], "読めない（比 1 組：r2 が全欄 3.3 以上でも「合う」とは言わない。値は記録）")
-    r = time_read(B, *setup(2., tag="s24", mods={24: dict(done=False, nlast=7)})); chk("T5 24 歩が止まる", r[0], "読めない")
-    r = time_read(B, *setup(2., tag="g1", mods={96: dict(over=5)})); chk("T6a 停止の線の超え", r[0], "読めない")
-    r = time_read(B, *setup(2., tag="g2", mods={48: dict(bad_w_at=3)})); chk("T6b 外の点", r[0], "読めない")
-    r = time_read(B, *setup(2., tag="g3", mods={48: dict(ratio=(2.2, 2.9))})); chk("T6c 節点の比", r[0], "読めない")
-    r = time_read(B, *setup(2., tag="g4", mods={48: dict(eta=1.)})); chk("T6d R/h^4", r[0], "読めない")
-    r = time_read(B, *setup(2., tag="g7", mods={48: dict(grad_y0=1.2)})); chk("T6g grad_y0 ≥ 1", r[0], "読めない")
-    r = time_read(B, *setup(2., tag="g8", mods={96: dict(nogate=True)})); chk("T6h gate.jsonl 無し＝未評価", r[0], "読めない")
-    ss = setup(2., tag="g5"); mklog(ss[2], 48, 48, 128); chk("T6e 走りの間で NTH が違う（96 歩は 256、48 歩は 128）", time_read(B, *ss)[0], "読めない")
-    chk("T6e2 128 点の組でも頭から読んで通る（128 を台本に書き込んでいない）", time_read(B, *setup(2., tag="n128", nth=128))[0].startswith("時間 2 次と合う"), True)
-    chk("T6e3 256 点の組（作り物）", time_read(B, *setup(2., tag="n256", nth=256))[0].startswith("時間 2 次と合う"), True)
-    chk("T6e4 NTH を頭から読んだと出る", any("1 区間 256 点" in l for l in time_read(B, *setup(2., tag="n256b", nth=256))[1]), True)
-    chk("T6i lines の行が無い", time_read(B, *setup(2., tag="nl", mods={24: dict(no_lines=True)}))[0], "読めない")
-    chk("T6j CQ が .01 でない", time_read(B, *setup(2., tag="cq", mods={24: dict(cq=.1)}))[0], "読めない")
-    chk("T6k stop の _it の鍵は線と比べない", time_read(B, *setup(2., tag="it", mods={48: dict(over_it=3)}))[0].startswith("時間 2 次と合う"), True)
+    r = tr(B, *setup(2., tag="s12", mods={12: dict(done=False, nlast=7)})); chk("T4 12 歩が止まる：比 1 組で読む", r[0], "読めない（比 1 組：r2 が全欄 3.3 以上でも「合う」とは言わない。値は記録）")
+    r = tr(B, *setup(2., tag="s24", mods={24: dict(done=False, nlast=7)})); chk("T5 24 歩が止まる", r[0], "読めない")
+    r = tr(B, *setup(2., tag="g1", mods={96: dict(over=5)})); chk("T6a 停止の線の超え", r[0], "読めない")
+    r = tr(B, *setup(2., tag="g2", mods={48: dict(bad_w_at=3)})); chk("T6b 外の点", r[0], "読めない")
+    r = tr(B, *setup(2., tag="g3", mods={48: dict(ratio=(2.2, 2.9))})); chk("T6c 節点の比", r[0], "読めない")
+    r = tr(B, *setup(2., tag="g4", mods={48: dict(eta=1.)})); chk("T6d R/h^4", r[0], "読めない")
+    r = tr(B, *setup(2., tag="g7", mods={48: dict(grad_y0=1.2)})); chk("T6g grad_y0 ≥ 1", r[0], "読めない")
+    r = tr(B, *setup(2., tag="g8", mods={96: dict(nogate=True)})); chk("T6h gate.jsonl 無し＝未評価", r[0], "読めない")
+    ss = setup(2., tag="g5"); mklog(ss[2], 48, 48, 128); chk("T6e 走りの間で NTH が違う（96 歩は 256、48 歩は 128）", tr(B, *ss)[0], "読めない")
+    class NoCalls(FakeBackend):
+        n = 0
+        def cols(self, *a): NoCalls.n += 1; return super().cols(*a)
+        def bits_equal(self, *a): NoCalls.n += 1; return super().bits_equal(*a)
+        def q(self, *a): NoCalls.n += 1; return super().q(*a)
+    NB = NoCalls(); n0 = NoCalls.n
+    r = time_read(NB, *setup(2., tag="n128", nth=128), same_id="9"); chk("T6e2 128 点の組（作り物）は差を取る前に読めない（値の欄の計算 0 回）", (r[0], NoCalls.n - n0), ("読めない", 0))
+    ss = setup(2., tag="d128"); mklog(ss[4], 48, 48, 128); r = time_read(NB, *ss, same_id="9"); chk("T6e5 床の行の走りだけ 128 点：読めない（計算 0 回）", (r[0], NoCalls.n - n0, any("床の行の走り" in l for l in r[1])), ("読めない", 0, True))
+    r = time_read(NB, *setup(2., tag="nid"), same_id=None); chk("T6e6 256 点の確かめの番号が無い：開かない（計算 0 回）", (r[0], NoCalls.n - n0), ("開かない", 0))
+    g128 = {}
+    for N_, M_ in ((24, 24), (36, 54), (48, 96)): g128[N_] = P(f"g128_{N_}"); mklog(g128[N_], N_, M_, 128); mkfake(g128[N_], lambda c: 0, "g", q=dict(Q1L=1., Q1H=1., Q2=1.))
+    r = g5_read(NB, g128[24], g128[36], g128[48], same_id="9"); chk("T6e7 G5 も 128 点の組は読めない（計算 0 回）", (r[0], NoCalls.n - n0), ("読めない", 0))
+    chk("T6e8 読みの行に「1 区間 256 点の設定で」と、128 点で止まった記録（A 8098919783）が出る（読めない時も）", all(any(x in l for l in r[1]) for x in ("1 区間 256 点の設定で", "格子 24（4 歩目）と格子 36（1 歩目）", "8098919783")), True)
+    chk("T6e3 256 点の組（作り物）", tr(B, *setup(2., tag="n256", nth=256))[0].startswith("時間 2 次と合う"), True)
+    chk("T6e4 NTH を頭から読んだと出る", any("1 区間 256 点" in l for l in tr(B, *setup(2., tag="n256b", nth=256))[1]), True)
+    chk("T6i lines の行が無い", tr(B, *setup(2., tag="nl", mods={24: dict(no_lines=True)}))[0], "読めない")
+    chk("T6j CQ が .01 でない", tr(B, *setup(2., tag="cq", mods={24: dict(cq=.1)}))[0], "読めない")
+    chk("T6k stop の _it の鍵は線と比べない", tr(B, *setup(2., tag="it", mods={48: dict(over_it=3)}))[0].startswith("時間 2 次と合う"), True)
     chk("T6l 実の形：歩 0 に bad_w・stop が無くても落ちない（progress・gate・DEEP）", progress(P("n256b48"))["ok"], True)
-    r = time_read(B, *setup(2., tag="g6", mods={96: dict(wk=2.)})); chk("T6f W·κ", r[0], "読めない")
-    r = time_read(B, *setup(2., tag="nn", scale=lambda c: float("nan") if c == ("T", "I") else 1.)); chk("T7 NaN の欄", r[0], "読めない")
+    r = tr(B, *setup(2., tag="g6", mods={96: dict(wk=2.)})); chk("T6f W·κ", r[0], "読めない")
+    r = tr(B, *setup(2., tag="nn", scale=lambda c: float("nan") if c == ("T", "I") else 1.)); chk("T7 NaN の欄", r[0], "読めない")
     # 床の行
-    fl = setup(2., tag="f1"); mkfake(fl[4], lambda c: (1. / 48) ** 2 + 5 * ((1. / 48) ** 2 - (1. / 96) ** 2), "dd"); chk("T8 床が外れる", time_read(B, *fl)[0], "読めない")
-    fl = setup(2., tag="f2"); mkfake(fl[4], lambda c: (1. / 48) ** 2, "b48f2"); chk("T9 状態がビットまで同じ＝試していない", time_read(B, *fl)[1][-1].startswith("床の行：2 本の状態がビットまで同じ"), True)
+    fl = setup(2., tag="f1"); mkfake(fl[4], lambda c: (1. / 48) ** 2 + 5 * ((1. / 48) ** 2 - (1. / 96) ** 2), "dd"); chk("T8 床が外れる", tr(B, *fl)[0], "読めない")
+    fl = setup(2., tag="f2"); mkfake(fl[4], lambda c: (1. / 48) ** 2, "b48f2"); chk("T9 状態がビットまで同じ＝試していない", tr(B, *fl)[1][-1].startswith("床の行：2 本の状態がビットまで同じ"), True)
     # 標本の比べ
     s = setup(2., tag="m1"); sd = P("m1s64"); mklog(sd, 48, 48, 64); mkfake(sd, lambda c: (1. / 48) ** 2 + 1e-4 * ((1. / 48) ** 2 - (1. / 96) ** 2), "s64")
-    chk("T10 標本で替わらない", any("標本の数で替わらない" in l for l in time_read(B, *s, sd)[1]), True)
+    chk("T10 標本で替わらない", any("標本の数で替わらない" in l for l in tr(B, *s, sd)[1]), True)
     mkfake(sd, lambda c: (1. / 48) ** 2 + (5. if c == ("2T/3", "H") else 1e-4) * ((1. / 48) ** 2 - (1. / 96) ** 2), "s64b")
-    chk("T11 標本で替わる（欄 2T/3/H）", any("標本の数で替わる（欄：2T/3/H）" in l for l in time_read(B, *s, sd)[1]), True)
-    shutil.rmtree(sd); chk("T12 64 点の走りが無い", any("比べられない" in l for l in time_read(B, *s, sd)[1]), True)
+    chk("T11 標本で替わる（欄 2T/3/H）", any("標本の数で替わる（欄：2T/3/H）" in l for l in tr(B, *s, sd)[1]), True)
+    shutil.rmtree(sd); chk("T12 64 点の走りが無い", any("比べられない" in l for l in tr(B, *s, sd)[1]), True)
     # 同じ答えの確かめ
-    chk("S1 128 点の分は済みを引く・256 点の分は未定（再計算しない）", same_read()[0].startswith("128 点の分は済み（E 8089672120"), True)
+    chk("S1 256 点の確かめの番号が無ければ開かない（128 点の 8089672120 は根拠にしない）・あれば引く", (same_read()[0], same_read(same_id="77")[0].startswith("番号 77")), ("開かない", True))
     # G5
     g = {}
     for N, M in ((24, 24), (36, 54), (48, 96)): g[N] = P(f"g5_{N}"); mklog(g[N], N, M, 256); mkfake(g[N], lambda c: 0, "g", q=dict(Q1L=N ** -2., Q1H=N ** -2., Q2=N ** -2.))
-    chk("G1 傾き 2", g5_read(B, g[24], g[36], g[48])[0], "この問題で、数値で線を超えた")
-    mkfake(g[48], lambda c: 0, "g", q=dict(Q1L=48 ** -2., Q1H=48 ** -1.5, Q2=48 ** -2.)); chk("G2 重い相の傾きが 1.8 未満", g5_read(B, g[24], g[36], g[48])[0].startswith("超えない（Q1H 36→48"), True)
-    mkfake(g[48], lambda c: 0, "g", q=dict(Q1L=0., Q1H=1., Q2=1.)); chk("G3 0 の誤差は傾きが作れない", g5_read(B, g[24], g[36], g[48])[0], "読めない")
-    mklog(g[36], 36, 54, 256, done=False, nlast=3); chk("G4 36 が止まる", g5_read(B, g[24], g[36], g[48])[0], "読めない")
+    chk("G1 傾き 2", gr(B, g[24], g[36], g[48])[0], "この問題で、数値で線を超えた")
+    mkfake(g[48], lambda c: 0, "g", q=dict(Q1L=48 ** -2., Q1H=48 ** -1.5, Q2=48 ** -2.)); chk("G2 重い相の傾きが 1.8 未満", gr(B, g[24], g[36], g[48])[0].startswith("超えない（Q1H 36→48"), True)
+    mkfake(g[48], lambda c: 0, "g", q=dict(Q1L=0., Q1H=1., Q2=1.)); chk("G3 0 の誤差は傾きが作れない", gr(B, g[24], g[36], g[48])[0], "読めない")
+    mklog(g[36], 36, 54, 256, done=False, nlast=3); chk("G4 36 が止まる", gr(B, g[24], g[36], g[48])[0], "読めない")
     # 進み具合（値を見ずに）
     pr = progress(P("s1212")); chk("P1 歩の数・止まり", (pr["ok"], pr["steps"]), (False, 7))
     pr = progress(P("g248")); chk("P2 外の点の歩を言う", pr["bad_w_steps"], [3])
@@ -346,9 +388,11 @@ def main(a):
     if "--open" not in a: print("値を開く命令は --open を付けた時だけ動く。--tools か --progress を使う。"); sys.exit(2)
     B = RealBackend(); i = a.index("--open"); mode = a[i + 1]; ds = a[i + 2:]
     try:
-        if mode == "--time": w, L = time_read(B, *ds)
-        elif mode == "--same": w, L = same_read(B, *ds)
-        elif mode == "--g5": w, L = g5_read(B, *ds)
+        sid = None
+        if "--same256" in ds: k = ds.index("--same256"); sid = ds[k + 1]; ds = ds[:k] + ds[k + 2:]
+        if mode == "--time": w, L = time_read(B, *ds, same_id=sid)
+        elif mode == "--same": w, L = same_read(B, sid)
+        elif mode == "--g5": w, L = g5_read(B, *ds, same_id=sid)
         else: print("未知の形"); sys.exit(2)
     except NotImplementedError as e: w, L = "読めない", [str(e)]
     print(w); [print(l) for l in L]; print("読んだ鍵：", sorted(READ))
