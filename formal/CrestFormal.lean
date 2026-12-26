@@ -57,3 +57,12 @@ import CrestFormal.BudgetChain
 import CrestFormal.ConvergenceChain
 import CrestFormal.BudgetNow
 import CrestFormal.BudgetNowLink
+import CrestFormal.EnergyChain
+import CrestFormal.SwitchRows
+import CrestFormal.RemChain
+import CrestFormal.HorizonPartner
+import CrestFormal.GapSup
+import CrestFormal.EqualFluids
+import CrestFormal.ResidualLines
+import CrestFormal.BoxCount
+import CrestFormal.StageLink
