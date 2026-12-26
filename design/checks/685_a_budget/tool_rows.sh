@@ -1,6 +1,6 @@
 #!/bin/bash
 # known answers: a busy process with 2 threads' worth of work (2 children) must be counted by CPU, then paused at the line. Runs in its own directory with a small limit; touches only processes working in that directory.
-set -u; P=$1; T=$(mktemp -d); H=$(cd "$(dirname "$0")" && pwd); export BUDGET_ROOT=$T/w BUDGET_DIR=$T/s BUDGET_LIMIT=${LIM:-.02} BUDGET_RAISE="0 0 0" BUDGET_DT=1 BUDGET_MIN=5; mkdir $T/w $T/s; B="$P -I $H/budget.py"
+set -u; P=$1; T=$(mktemp -d); H=$(cd "$(dirname "$0")" && pwd); export BUDGET_ROOT=$T/w BUDGET_DIR=$T/s BUDGET_LIMIT=${LIM:-.02} BUDGET_RAISE="0 0 0" BUDGET_GB_RAISE="0 0 0" BUDGET_DT=1 BUDGET_MIN=5; mkdir $T/w $T/s; B="$P -I $H/budget.py"
 $B ask x .001 1; echo "row1 no meter -> refuse: exit $?"
 $B meter & M=$!; sleep 2
 $B ask big .03 1; echo "row2 over the day -> refuse: exit $?"
@@ -25,6 +25,7 @@ $B ask a6 10 1; echo "row21 after the end, 20+10 -> refuse: exit $?"; $B ask a7 
 $B run b1 10 1 -- touch $T/w/started; echo "row26 run after a NO -> refuse: exit $?, started: $(ls $T/w | grep -c started)"
 $B run b2 1 1 -- bash -c "touch $T/w/started; exit 7" > /dev/null; echo "row27 run after a yes -> exit $? (the command's own 7), started: $(ls $T/w | grep -c started), still reserved: $($B show | grep -c b2)"
 $B run b3 1 1 touch $T/w/started2; echo "row28 without -- -> usage: exit $?, started: $(ls $T/w | grep -c started2), reserved: $($B show | grep -c b3)"
+N=$(date +%s); export BUDGET_GB_RAISE="40 $((N+4)) $((N+12))"; $B ask g1 .1 30; echo "row32 memory before the raise, 30 -> refuse: exit $?"; sleep 5; $B ask g2 .1 30; echo "row33 inside, 30 -> exit $?"; $B ask g3 .1 11; echo "row34 inside, 30 + 11 > 40 -> refuse: exit $?"; $B ask g4 .1 9; echo "row35 inside, 39 -> exit $?"; $B done g4 > /dev/null; sleep 8; $B ask g5 .1 1; echo "row36 after the end, 30 held + 1 > 24 -> refuse: exit $?"; $B done g2 > /dev/null; $B ask g6 .1 23; echo "row37 after the end, 23 -> exit $?"; $B done g6 > /dev/null; export BUDGET_GB_RAISE="0 0 0"
 export BUDGET_RAISE="96 0 9999999999"; $B ask a8 10 1; echo "row23 inside again -> exit $?"; $B done a8 > /dev/null; $B close > /dev/null; $B ask a9 10 1; echo "row24 closed early -> refuse: exit $?"
 (cd $T/w/own && exec $P -c 'while True: pass') & A=$!; (cd $T/w/other && exec $P -c 'while True: pass') & C=$!; S=$M; sleep 7; $B other seed 5; sleep 3; echo "row25 at the line own is paused, another role's is not: $(ps -o stat= -p $A) $(ps -o stat= -p $C)"
 kill -KILL $A $C $M; wait 2>/dev/null
