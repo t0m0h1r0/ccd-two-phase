@@ -1,0 +1,11 @@
+ok  hand (3,4,0): 1 {"dense": 1.0, "light": 1.0}
+ok  hand: same space, basis turned by 45 degrees: 0.7071 {"value": 0.7071067811865476}
+ok  hand (0,3,4), renumbered: 0.8 {"dense": 0.8, "light": 0.8}
+ok  jump: first pivot +1e-17 / -1e-17 gives two values (dense code) {"values": [0.8623962924983118, 0.8575746330662839]}
+ok  60 random cases: max_coef inside the line {"outside": 0, "largest_part_of_line": 0.0007761378426544274}
+ok  lemma: rows and columns outside P are unit, exactly {"defect": 0}
+ok  60 random cases: sat, light/dense within 10 {"smallest": 0.17759594240029886, "largest": 2.6426683291760096, "dense_orders_spread_median": 1.1074583038852832, "dense_orders_spread_max": 2.0318396564234473}
+ok  control: numbering reversed, the dense max_coef changes {"before": 127.48546441611131, "after": 115.86362636151523, "rownorm_before": 246.45778334822947, "rownorm_after": 246.4577833482295}
+ok  control: one touched column left out of P, sat breaks {"sat": 12.043730037006728}
+ok  memory grows at most like n, not n^2 (n, p, peak MB of light, cpu s, MB of Z alone) {"rows": [[1000, 123, 0.93, 0.004, 7.8], [2000, 124, 1.4, 0.004, 30.8], [4000, 124, 2.6, 0.005, 122.7]]}
+tools: 10 rows, 0 not ok

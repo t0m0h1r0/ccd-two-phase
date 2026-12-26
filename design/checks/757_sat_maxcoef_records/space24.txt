@@ -1,0 +1,68 @@
+{"N": 24, "Nc": 16, "ndof": 947, "tool": {"sat": 8.790554038494264e-14, "max_coef": 1398049.2754544562, "smin_rel": 0.048545665381779235, "condMz": 26691.346559602585}, "cpu_s": 17.8}
+dense_ref gives the tool's Z to the last bit: True ; largest difference 0.0
+{
+ "dense": {
+  "sat": 8.790554038494264e-14,
+  "max_coef": 1398049.2754544562,
+  "smin_rel": 0.048545665381779235,
+  "rownorm": 1571782.6758992537
+ },
+ "light": {
+  "max_coef": 1398049.2754544567,
+  "sat": 8.804894257154123e-14,
+  "max_in_P": 1398049.2754544567,
+  "max_outside_P": 70.51760653131265,
+  "n": 767,
+  "m": 31,
+  "p": 475,
+  "smin_rel": 0.04854566538177927,
+  "rownorm": 1571782.6758992544,
+  "resid": 978146.7681662088
+ },
+ "rel_max_coef": 4.440892098500626e-16,
+ "line": 4.573932670997478e-12,
+ "same": true,
+ "rel_smin": 6.661338147750939e-16,
+ "rel_rownorm": 4.440892098500626e-16,
+ "sat_ratio": 1.0016313213703099,
+ "sat_dense_orders": {
+  "as the tool": 8.790554038494264e-14,
+  "row by row": 8.79091254396076e-14,
+  "reversed sum": 8.771973547414997e-14,
+  "sparse E, C": 8.791808807627001e-14,
+  "(C E) Zr": 8.79915816969018e-14,
+  "C Z in long double": 8.789779462970451e-14
+ },
+ "lemma_defect": 0.0,
+ "untouched": 292,
+ "max_at_column": 184,
+ "max_column_in_P": true,
+ "pivots_exactly_zero": 3,
+ "pivot_min_nonzero": 2.9687175606696314e-08,
+ "max_coef_upper_ok": true,
+ "rel_resid_number": 0.0,
+ "dropped": {
+  "L": {
+   "column": 101,
+   "second": 117,
+   "gap": 0.003089281127085175,
+   "within_1e12": 1
+  },
+  "H": {
+   "column": 358,
+   "second": 571,
+   "gap": 9.016817114071429e-07,
+   "within_1e12": 1
+  }
+ }
+}
+dropped columns when the diagonal is summed over the nonzeros only: {'L': 101, 'H': 358} ; max_coef with that diagonal, relative to the tool: 4.440892098500626e-16
+second-heaviest column dropped in L : max_coef 1398049.3901289008 relative to the tool 8.20246084387577e-08 ; rownorm 1571782.8253860206
+second-heaviest column dropped in H : max_coef 1398049.2763203974 relative to the tool 6.193925372599551e-10 ; rownorm 1571782.6760238996
+numbering reversed (dense): max_coef 1402190.32145126 relative 0.0029620171974680254 sat 8.793422082226236e-14 rownorm 1571782.6758992544
+pivots with |alpha|/length < 1e-6: {0: (0.0, 'row of A^T has 14 nonzeros'), 1: (0.0, 'row of A^T has 15 nonzeros'), 2: (0.0, 'row of A^T has 16 nonzeros'), 3: (-2.9687175565316816e-08, 'row of A^T has 19 nonzeros')}
+dense max_coef, input moved by one rounding, 8 times, relative to the tool: [2.2e-16, 0.0, 0.0, 2.2e-16, 2.2e-16, -2.2e-16, 2.2e-16, 0.0]
+the largest entry sits in the row of an outer (tied) node , largest entry of E in that row 11025.0 , largest entry of Z over the inner nodes 3071.648587970582
+sat by rows: the dropped normal row 8.790554038494264e-14 , the largest of the rows used in the QR 1.0375148200408808e-14 ; sum of the normal rows (0 in exact arithmetic), largest entry / largest entry of C 1.8547896490467144e-15 ; the same sum times Z 8.799051522149037e-14
+columns touched by the interface rows: 475 of 767
+cpu s, one time each, one thread: {'dense lines (QR, svd, Z, sat, max_coef)': 0.038, 'light (QR, svd, sat, max_coef, rownorm)': 0.02} ; peak memory of the whole process GB 0.36
