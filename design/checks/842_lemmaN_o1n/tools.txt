@@ -1,0 +1,21 @@
+T0 phi~ nodal (8/15,2/9,1/90,0)                      2.220e-16  tol 1e-14  OK  
+T0 phi~' nodal (0,-2/5,-1/20)                        7.772e-16  tol 1e-13  OK  
+T0 phi~'' nodal (-9/10,4/15,11/60)                   5.551e-16  tol 1e-12  OK  
+T0 partition of unity sum_k phi~(x-k)                8.882e-16  tol 1e-13  OK  
+T1 const w -> Cdot = U (ellipse Nc=16)               1.695e-13  tol 1e-11  OK  
+T1 rank B = 2Nc (sigma_min/sigma_max) Nc=16          -1.973e-03  tol -1e-08  OK  sv_min/max = 1.97e-03
+T2 rotation -> cdot = i Om (c - z0) (circle Nc=16)   4.429e-14  tol 1e-11  OK  
+T2 sup|d_s Cdot| = Om  Nc=16                         1.923e-13  tol 1e-11  OK  
+T3 dilation -> cdot = 0.8 (c - z0) (circle Nc=16)    4.213e-15  tol 1e-11  OK  
+T5 A2 rotation = Om|e^(i Om tau)-1|sqrt(L)/tau Nc=16 1.812e-12  tol 1e-08  OK  
+T1 const w -> Cdot = U (ellipse Nc=64)               3.836e-14  tol 1e-11  OK  
+T1 rank B = 2Nc (sigma_min/sigma_max) Nc=64          -7.294e-04  tol -1e-08  OK  sv_min/max = 7.29e-04
+T2 rotation -> cdot = i Om (c - z0) (circle Nc=64)   2.236e-13  tol 1e-11  OK  
+T2 sup|d_s Cdot| = Om  Nc=64                         3.831e-12  tol 1e-11  OK  
+T3 dilation -> cdot = 0.8 (c - z0) (circle Nc=64)    1.554e-14  tol 1e-11  OK  
+T5 A2 rotation = Om|e^(i Om tau)-1|sqrt(L)/tau Nc=64 8.300e-13  tol 1e-08  OK  
+T4 NG 25 vs 12 (trefoil Nc=48, TG): max|cdot diff|   7.236e-14  tol 1e-11  OK  
+T6 phi~ vs ba.S1                                     4.441e-16  tol 1e-12  OK  
+T6 B vs t4.Op.B (trefoil Nc=8) rel                   5.210e-16  tol 1e-12  OK  
+T6 B vs t4.Op.B (trefoil Nc=16) rel                  7.022e-16  tol 1e-12  OK  
+TOOLS ALL OK
