@@ -1,21 +1,53 @@
 # CCD Two-Phase (CREST)
 
-Research code for **CREST**, a method for two-phase incompressible flow (for example a light drop in a heavy
-liquid) built on **CCD**, the combined compact difference method: the first derivative f′ and the second
-derivative f″ are unknowns of one coupled implicit system, which is where the high accuracy comes from. (CCD is
-not the same as "compact difference" in general.) The aim is high spatial and temporal accuracy near the
-interface, with mass, momentum and energy balances that hold, at large density ratios.
+**CREST** is a research method for two-phase incompressible flow (for example a light drop in a heavy liquid)
+built on **CCD**, the combined compact difference method: the first derivative f′ and the second derivative f″
+are unknowns of one coupled implicit system (CCD is not "compact difference" in general). The aim is high spatial
+and temporal accuracy near the interface, with mass, momentum and energy balances that hold, at large density
+ratios. This repository is the code, the notes and the machine-checked (Lean) parts of the proofs.
 
-The GitHub repository is `ccd-two-phase` (formerly `basilisk-cupy`). The Python package is still called
-`basilisk_cupy`: it started as a Python/CuPy port of the [Basilisk](http://basilisk.fr) flow solver and holds the
-CCD / FCCD operator library. That earlier description of the project is kept unchanged in
-[`docs/basilisk_port.md`](docs/basilisk_port.md).
+## The five basic ideas
+
+Definition: `docs/notes/190_crest_scheme_definition.md`; mathematics: `docs/notes/186_crest_mathematical_system.md`.
+1. **CCD builds a smooth approximation space; it is not used to replace derivatives by differences.** Viscous and
+   force terms come from integrals over that space (the weak form).
+2. **The velocity is the curl of a stream function, one per fluid.** So the volume is created at no point, and no
+   pressure unknown is needed.
+3. **The interface is one smooth closed curve built from the same basis.** The two fluids are tied weakly on that
+   curve. The interface is not fitted to the grid.
+4. **The computational points are carried with the flow and their weights are never changed.** Inside one step,
+   the mass and momentum balances then follow from the construction.
+5. **The mid-time equations and the interface motion are solved together; at the end the velocity is projected onto
+   the new interface's space.** The one-step energy inequality follows from this.
+
+## One step
+
+```mermaid
+flowchart TD
+  A["1. start of step: velocity, interface, quadrature points"]
+  B["2. carry the points; solve the mid-time equations together with the interface motion"]
+  C["3. correct the area and fix the new interface"]
+  D["4. map the carried points onto it and project the velocity onto the new space"]
+  E["5. rebuild the points for the next step (the seam)"]
+  A --> B --> C --> D --> E
+  E -. next step .-> A
+```
+
+## What is conserved and what is approximate
+
+Inside one step, fluid-wise mass, total momentum (up to the external force) and energy have proofs under stated
+assumptions (the number of independent checks is not recorded); parts are machine-checked in Lean. The price:
+- Momentum is slightly off at the seam between steps, where the points are rebuilt.
+- The balance is not exact place by place (local momentum conservation, see below).
+- The time step is tied to the square of the grid width (`tau` of order `h^2`).
+- There is a rounding floor.
 
 ## Status
 
 This is research in progress. What follows is what two people have checked, with the range it was measured in.
 Anything that changes is written only in [`docs/now.md`](docs/now.md); the one-page hand-over for newcomers is
 [`docs/handover_overview.md`](docs/handover_overview.md) (in Japanese).
+"order n" means that halving the grid width divides the error by 2^n.
 
 **What can be said.** Setting for all items: two dimensions, periodic box, one circular drop, a smooth flow with a
 known answer, equal viscosity in both fluids, short final time.
@@ -25,10 +57,6 @@ known answer, equal viscosity in both fluids, short final time.
   Density ratio 1000: the same, for one drop position. This means "above the threshold on these grids", not a proven order.
 - Time step halved on a fixed grid of 48, density ratios 100 and 1000: consistent with second order in time. On
   coarser grids (density ratio 100) it is not: grid 24 does not agree, and grid 36 could not be decided.
-
-**Written proofs** (listed apart, because the number of independent checks is not recorded). Within one time step,
-fluid-wise mass, total momentum (up to the external force) and energy have proofs under stated assumptions; parts of
-them are machine-checked in Lean (see `formal/README.md`).
 
 **What cannot be said yet.**
 - The convergence theorem is still being repaired. No error order is claimed as proven.
@@ -83,17 +111,19 @@ These three files take about one minute on one core (30 tests). The step scripts
 
 - `crest/`: the CREST scripts. `crest/step/` holds the one-time-step scripts of the current method (kept);
   the rest is a set of speed-comparison prototypes (Numba, Rust, sparse solvers) that are not adopted.
-- `basilisk_cupy/`: the Python package (name kept): grids, CCD / FCCD operators, solvers, VOF / level-set
-  interfaces, time integrators, with NumPy and CuPy back ends.
+- `basilisk_cupy/`: the Python package (the repository was formerly called `basilisk-cupy`): grids, CCD / FCCD
+  operators, solvers, VOF / level-set interfaces, time integrators, with NumPy and CuPy back ends. It began as a
+  port of [Basilisk](http://basilisk.fr); see [`docs/basilisk_port.md`](docs/basilisk_port.md).
 - `formal/`: Lean 4 + Mathlib proofs of the algebra behind the method's theorems, and the checker `check.py`.
 - `docs/`: `now.md` (current state), `decisions.md` (decisions), `notes/` (numbered design and theory notes),
-  `theory/`, `figures/`, `operations.md`, and `basilisk_port.md` (the former README).
+  `theory/`, `figures/`, `operations.md`, and `basilisk_port.md`.
 - `design/`: scripts and records of numerical design checks; `cases/`, `tests/`, `tools/`, `prototypes/`:
   research cases, tests, helper scripts, early prototypes. `requirements/`: pinned dependencies.
 
 ## Reading order
 
-1. This file, then `docs/handover_overview.md` (the method in one page, results, open problems; Japanese).
+1. This file, then `docs/crest_overview.md` (the ideas, step by step, for a newcomer; Japanese), then
+   `docs/handover_overview.md` (the method in one page, results, open problems; Japanese).
 2. `docs/now.md` and `docs/decisions.md`: where things stand and what was decided.
 3. `docs/notes/190_crest_scheme_definition.md` (the definition of the method), then `191_crest_theorem_table.md`
    (which statements are proved, under which assumptions), `186_crest_mathematical_system.md`,
