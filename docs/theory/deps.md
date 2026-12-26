@@ -9,6 +9,7 @@ flowchart LR
  n_C_Jinf["C.Jinf<br/>補題 J∞（Θ の隙間の最大の和。Σh^{-1}‖j_n‖∞≤C は定理 P のほかの仮定から出る）"]
  n_C_Kstab["C.Kstab<br/>補題 K（K* の L² の安定と、曲線の空間の逆の不等式。h → 0 の文）"]
  n_C_KstarD["C.KstarD<br/>補題 K の右辺に足し物が在る形（設計の枝の補題 A の d の行。C.lemmaA とは別の物）"]
+ n_C_LemmaN["C.LemmaN<br/>補題 N（比べる相手の節点の速度 K*_X̂v の ∂_s の有界と時間の替わり。h → 0 の文）"]
  n_C_LipG["C.LipG<br/>補題 L・系 L′（1 歩の隙間の主の項は曲線に H¹ で Lipschitz。h → 0 の文）"]
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
  n_C_Sparts["C.Sparts<br/>186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）"]
@@ -90,9 +91,12 @@ flowchart LR
  n_H_E1 --> n_C_Jinf
  n_D_iiM --> n_C_Kstab
  n_C_Kstab --> n_C_KstarD
+ n_C_Kstab --> n_C_LemmaN
+ n_C_KstarD --> n_C_LemmaN
  n_C_Kstab --> n_C_LipG
  n_C_KstarD --> n_C_LipG
  n_H_E1 --> n_C_Rspace
+ n_C_LemmaN --> n_C_Sparts
  n_D_iiM --> n_C_Sparts
  n_H_E1 --> n_C_lemmaA
  n_D_W --> n_D_R4
@@ -115,6 +119,7 @@ flowchart LR
  n_C_Sparts --> n_T_187A
  n_T_K --> n_T_187A
  n_C_LipG --> n_T_187A
+ n_C_LemmaN --> n_T_187A
  n_T_Theta --> n_T_187A
  n_T_T3 --> n_T_187A
  n_H_E1 --> n_T_187A
@@ -122,6 +127,7 @@ flowchart LR
  n_C_Sparts --> n_T_187Ap
  n_T_K --> n_T_187Ap
  n_C_LipG --> n_T_187Ap
+ n_C_LemmaN --> n_T_187Ap
  n_T_Theta --> n_T_187Ap
  n_T_T3 --> n_T_187Ap
  n_C_lemmaA --> n_T_187Ap
@@ -130,6 +136,7 @@ flowchart LR
  n_C_Sparts --> n_T_187Ap35
  n_T_K --> n_T_187Ap35
  n_C_LipG --> n_T_187Ap35
+ n_C_LemmaN --> n_T_187Ap35
  n_T_Theta --> n_T_187Ap35
  n_T_T3 --> n_T_187Ap35
  n_C_lemmaA --> n_T_187Ap35
@@ -167,6 +174,7 @@ flowchart LR
  n_C_Sparts --> n_T_P
  n_T_K --> n_T_P
  n_C_LipG --> n_T_P
+ n_C_LemmaN --> n_T_P
  n_C_Jinf --> n_T_P
  n_T_Theta --> n_T_P
  n_T_T3 --> n_T_P
@@ -300,6 +308,7 @@ flowchart LR
  n_C_Jinf["C.Jinf<br/>補題 J∞（Θ の隙間の最大の和。Σh^{-1}‖j_n‖∞≤C は定理 P のほかの仮定から出る）"]
  n_C_Kstab["C.Kstab<br/>補題 K（K* の L² の安定と、曲線の空間の逆の不等式。h → 0 の文）"]
  n_C_KstarD["C.KstarD<br/>補題 K の右辺に足し物が在る形（設計の枝の補題 A の d の行。C.lemmaA とは別の物）"]
+ n_C_LemmaN["C.LemmaN<br/>補題 N（比べる相手の節点の速度 K*_X̂v の ∂_s の有界と時間の替わり。h → 0 の文）"]
  n_C_LipG["C.LipG<br/>補題 L・系 L′（1 歩の隙間の主の項は曲線に H¹ で Lipschitz。h → 0 の文）"]
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
  n_C_Sparts["C.Sparts<br/>186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）"]
@@ -374,10 +383,13 @@ flowchart LR
  n_C_LipG --> n_C_Jinf
  n_D_iiM --> n_C_Kstab
  n_C_Kstab --> n_C_KstarD
+ n_C_Kstab --> n_C_LemmaN
+ n_C_KstarD --> n_C_LemmaN
  n_C_Kstab --> n_C_LipG
  n_C_KstarD --> n_C_LipG
  n_T_Rapprox --> n_C_Rspace
  n_D_P5 --> n_C_Rspace
+ n_C_LemmaN --> n_C_Sparts
  n_D_iiM --> n_C_Sparts
  n_D_iiM --> n_D_R4
  n_D_P5 --> n_D_iiM
@@ -389,6 +401,7 @@ flowchart LR
  n_C_Sparts --> n_T_187A
  n_T_K --> n_T_187A
  n_C_LipG --> n_T_187A
+ n_C_LemmaN --> n_T_187A
  n_T_Theta --> n_T_187A
  n_T_T3 --> n_T_187A
  n_C_Rspace --> n_T_187Ap
@@ -396,6 +409,7 @@ flowchart LR
  n_C_Sparts --> n_T_187Ap
  n_T_K --> n_T_187Ap
  n_C_LipG --> n_T_187Ap
+ n_C_LemmaN --> n_T_187Ap
  n_T_Theta --> n_T_187Ap
  n_T_T3 --> n_T_187Ap
  n_T_Rapprox --> n_T_187Ap
@@ -404,6 +418,7 @@ flowchart LR
  n_C_Sparts --> n_T_187Ap35
  n_T_K --> n_T_187Ap35
  n_C_LipG --> n_T_187Ap35
+ n_C_LemmaN --> n_T_187Ap35
  n_T_Theta --> n_T_187Ap35
  n_T_T3 --> n_T_187Ap35
  n_T_Rapprox --> n_T_187Ap35
@@ -436,6 +451,7 @@ flowchart LR
  n_C_Sparts --> n_T_P
  n_T_K --> n_T_P
  n_C_LipG --> n_T_P
+ n_C_LemmaN --> n_T_P
  n_C_Jinf --> n_T_P
  n_T_Theta --> n_T_P
  n_T_T3 --> n_T_P
@@ -563,6 +579,7 @@ flowchart LR
  n_C_Kc["C.Kc<br/>187 の 5 節の補題 (K-c)（すべりの項の離散の部分積分）"]
  n_C_Kstab["C.Kstab<br/>補題 K（K* の L² の安定と、曲線の空間の逆の不等式。h → 0 の文）"]
  n_C_KstarD["C.KstarD<br/>補題 K の右辺に足し物が在る形（設計の枝の補題 A の d の行。C.lemmaA とは別の物）"]
+ n_C_LemmaN["C.LemmaN<br/>補題 N（比べる相手の節点の速度 K*_X̂v の ∂_s の有界と時間の替わり。h → 0 の文）"]
  n_C_LipG["C.LipG<br/>補題 L・系 L′（1 歩の隙間の主の項は曲線に H¹ で Lipschitz。h → 0 の文）"]
  n_C_Nnum["C.Nnum<br/>(N) の帯で q<1 になる数"]
  n_C_R45["C.R45<br/>45° の線の跡の行の下限（保証つきの計算）"]
@@ -606,6 +623,8 @@ flowchart LR
  n_H_E1 --> n_C_Jinf
  n_D_iiM --> n_C_Kstab
  n_C_Kstab --> n_C_KstarD
+ n_C_Kstab --> n_C_LemmaN
+ n_C_KstarD --> n_C_LemmaN
  n_C_Kstab --> n_C_LipG
  n_C_KstarD --> n_C_LipG
  n_T_Rapprox --> n_C_Rspace
@@ -616,6 +635,7 @@ flowchart LR
  n_H_E1p --> n_C_Rspace
  n_H_N --> n_C_Rspace
  n_H_S --> n_C_Rspace
+ n_C_LemmaN --> n_C_Sparts
  n_D_iiM --> n_C_Sparts
  n_C_W1 --> n_C_lemmaA
  n_C_W2 --> n_C_lemmaA
@@ -654,6 +674,7 @@ flowchart LR
  n_C_GridRows --> n_T_187A
  n_T_K --> n_T_187A
  n_C_LipG --> n_T_187A
+ n_C_LemmaN --> n_T_187A
  n_T_Theta --> n_T_187A
  n_T_T3 --> n_T_187A
  n_H_E1 --> n_T_187A
@@ -672,6 +693,7 @@ flowchart LR
  n_C_GridRows --> n_T_187Ap
  n_T_K --> n_T_187Ap
  n_C_LipG --> n_T_187Ap
+ n_C_LemmaN --> n_T_187Ap
  n_T_Theta --> n_T_187Ap
  n_T_T3 --> n_T_187Ap
  n_T_Rapprox --> n_T_187Ap
@@ -717,6 +739,7 @@ flowchart LR
  n_C_GridRows --> n_T_P
  n_T_K --> n_T_P
  n_C_LipG --> n_T_P
+ n_C_LemmaN --> n_T_P
  n_C_Jinf --> n_T_P
  n_T_Theta --> n_T_P
  n_T_T3 --> n_T_P
@@ -783,6 +806,7 @@ flowchart LR
 | C.KstarD | 補題 K の右辺に足し物が在る形（設計の枝の補題 A の d の行。C.lemmaA とは別の物） | paper2 | — | 未登録 | 引くのは比べる相手と d の行だけ（同じ節の仮定 (a3) は成らない） |
 | C.L842G | 補題 G（(R4-g)：中点が隣のセルに落ちる分は、1 歩・1 箱 Cτ(h⁷ + h‖e_m‖) 以下） | paper2 | — | 未登録 | 未登録 |
 | C.L842G4 | 補題 G4（(G4)：帯の箱の一様さ。厳密解が 1 つなら c_m は h に依らない） | paper2 | — | 未登録 | 未登録 |
+| C.LemmaN | 補題 N（比べる相手の節点の速度 K*_X̂v の ∂_s の有界と時間の替わり。h → 0 の文） | paper2 | — | 未登録 | h→0 の文：補題 K の境は今の格子（節点 16〜96）に掛からない。今の格子での定数は数えていない。(N-Q) の作り（Q̃ の式と 8/15）は C の物で D1 は引き直していない。鍵は C 8090935398・8090939986（独立でない）。証明の行は 187 の 5 節（枝 design/842-local-balance の design/842_lemma_N.md の 1〜5 節を写した）。補題 θ の組の通しの確かめは済んでいない |
 | C.LipG | 補題 L・系 L′（1 歩の隙間の主の項は曲線に H¹ で Lipschitz。h → 0 の文） | paper2 | — | 未登録 | 今の格子での定数は模型の数だけ。系 L′ の逆不等式の定数は数えていない。証明の行は 187 の 5 節（枝 design/842-local-balance の 9.3・9.4 節を写した）。補題 θ の組の通しの確かめは済んでいない |
 | C.Nnum | (N) の帯で q<1 になる数 | num | — | 未登録 | 未登録 |
 | C.R45 | 45° の線の跡の行の下限（保証つきの計算） | num | — | 未登録 | 未登録 |

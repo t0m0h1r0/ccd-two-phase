@@ -258,9 +258,11 @@ items:
     scope: {residual: present}
     hyps: {s1: "(A1) 滑らかな解・閉じた界面・γ>0", s2: "(A1′) 周期の一様格子・始めの間隔", s3: "(A3b) 求積の整合（弧長は 5 点以上）", s4: "(A4a) 帯の直しの補題", s5: "(A6) 継ぎ目の和が有界", s6: "(A7) 段が解ける・H_c≥C₀h", s7: "(A8) 曲線の助変数が正則", s8: "Θ の帯の幅 W"}
     exceptions: {x1: "γ=0 の不安定な形・薄い膜・合体は外", x2: "Nc≫N は外"}
+    uses:
+      - {id: C.LemmaN, meets: {nk: "h≤h₀（相手の曲線の形の数。187 の補題 L の (L4) と同じ）", nx: "(A1) と 187 の (K-c) の仮定 2（相手は厳密な曲線の準補間）", nv: "(A1)", nq: construction, nt: "(A1)（相手は時刻に依らない線形の準補間）"}}
     checked: ["C:7980183264", "C:7980601622", "C:7980699975"]
     at:
-      - {note: "186", start: "**(S1) 安定**", sha: "f093f62e268e83e5"}
+      - {note: "186", start: "**(S1) 安定**", sha: "529cf8eb11b06627"}
       - {note: "186", start: "**(S2) 空間の替わり**", sha: "bb31d2473c092a94"}
       - {note: "186", start: "**(S3) 比べる相手の直し", sha: "0a306f88767ab6f2"}
       - {note: "186", start: "**(S5) 整合の 3 つ**", sha: "814109265728f35f"}
@@ -373,7 +375,22 @@ items:
     checked: ["C:8089510238"]
     post: 8089491856
     at:
-      - {note: "187", start: "> **補題 L**。(L1)〜(L4) の下で", sha: "145c410b4ce1232f"}
+      - {note: "187", start: "> **補題 L**。(L1)〜(L4) の下で", sha: "c79bb546a955caad"}
+  - id: C.LemmaN
+    name: 補題 N（比べる相手の節点の速度 K*_X̂v の ∂_s の有界と時間の替わり。h → 0 の文）
+    kind: theorem
+    level: paper2
+    state: active
+    impl: "h→0 の文：補題 K の境は今の格子（節点 16〜96）に掛からない。今の格子での定数は数えていない。(N-Q) の作り（Q̃ の式と 8/15）は C の物で D1 は引き直していない。鍵は C 8090935398・8090939986（独立でない）。証明の行は 187 の 5 節（枝 design/842-local-balance の design/842_lemma_N.md の 1〜5 節を写した）。補題 θ の組の通しの確かめは済んでいない"
+    scope: {residual: present}
+    hyps: {nk: "(N-K) 補題 K の条件が相手の曲線で成る", nx: "(N-X) 相手の曲線が区間ごとに 4 階（厳密な曲線は ∂_s²κ まで）・節点の跳びが H⁴ 以下", nv: "(N-v) v が 3 階・∂_tv が 1 階まで有界", nq: "(N-Q) 局所で有界な準補間 Q̃（作れる：C 8091090692）", nt: "(N-t) 相手の族が t に滑らか"}
+    uses:
+      - {id: C.Kstab, meets: {k1: construction, k2: construction, k3: "(N-K)"}}
+      - {id: C.KstarD, meets: {a1: "(N-K)", a2: "(N-v)"}}
+    checked: ["C:8091090692", "C:8091094431"]
+    post: 8091068074
+    at:
+      - {note: "187", start: "> **補題 N**。上の仮定で", sha: "ae115b45d91e7842"}
   - id: C.Jinf
     name: 補題 J∞（Θ の隙間の最大の和。Σh^{-1}‖j_n‖∞≤C は定理 P のほかの仮定から出る）
     kind: theorem
@@ -440,6 +457,7 @@ items:
       - {id: C.GridRows, meets: &mGR {xF: "裁定の句で、数学の条件ではない"}}
       - {id: T.K, meets: &mK {k1: "induction", k2: "construction", k3: "H.Qquad"}}
       - {id: C.LipG, meets: &mLipG {l1: "H.E1", l2: "187 の補題 L の (L2)（(E1)・(N)）", l3: induction, l4: induction, l5: "187 の 5 節の補題 θ（窓は帰納）"}}
+      - {id: C.LemmaN, meets: &mLN {nk: "h≤h₀（相手の曲線の形の数。187 の補題 L の (L4) と同じ）", nx: "H.E1（相手は厳密な曲線の準補間。(K-c) の仮定 2 の内）", nv: "H.E1", nq: construction, nt: "H.E1（相手は時刻に依らない線形の準補間）"}}
       - {id: T.Theta, meets: &mTh {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "187 §5.1 の j_n（止めた残りは R。標本の間の分は式で受ける：187 の補題 L）", x2: "186 §15 の (S6)"}}
       - {id: T.T3, meets: &mT3 {h1: "construction", h2: "H.S", h3: "induction", h4: "induction", x1: "construction"}}
     exceptions: {x1: "歩の端の値の勾配は h³ まで", x2: "勾配は相ごとの延長との差", x3: "圧力・界面の応力・(M3) は言わない"}
@@ -467,6 +485,7 @@ items:
       - {id: C.GridRows, meets: *mGR}
       - {id: T.K, meets: *mK}
       - {id: C.LipG, meets: *mLipG}
+      - {id: C.LemmaN, meets: *mLN}
       - {id: T.Theta, meets: *mTh}
       - {id: T.T3, meets: *mT3}
       - {id: T.Rapprox, meets: *mRa}
@@ -496,6 +515,7 @@ items:
       - {id: C.GridRows, meets: *mGR}
       - {id: T.K, meets: *mK}
       - {id: C.LipG, meets: *mLipG}
+      - {id: C.LemmaN, meets: *mLN}
       - {id: T.Theta, meets: *mTh}
       - {id: T.T3, meets: *mT3}
       - {id: T.Rapprox, meets: *mRa}
@@ -556,6 +576,7 @@ items:
       - {id: C.GridRows, meets: *mGR}
       - {id: T.K, meets: {k1: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）", k2: "作り。外れの場 d は 5.1 節の⑤（κ_n）", k3: "H.Qquad"}}
       - {id: C.LipG, meets: {l1: "H.E1", l2: "187 の補題 L の (L2)（(E1)・(N)）", l3: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）", l4: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）", l5: "187 の 5 節の補題 θ（窓は帰納）"}}
+      - {id: C.LemmaN, meets: *mLN}
       - {id: C.Jinf, meets: {j1: "H.Qquad", j2: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）"}}
       - {id: T.Theta, meets: {h1: "186 §5 の Θ の表の (H1) の行（作りと帰納）。残差つきは 187 §6 の 2 行め：‖∂_s³ξ‖_∞ ≤ Ch^{-5/2}(𝓔+τ²+S_t) ≤ Ch^δ", h2: "H.Qquad", h3: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）", h4: "作り。外れは 5.1 節の α_n・j_n", x1: "187 §5.1 の j_n（止めた残りは R。標本の間の分は式で受ける：187 の補題 L）", x2: "186 §15 の (S6)"}}
       - {id: T.T3, meets: {h1: "construction", h2: "H.S", h3: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）", h4: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）", x1: "construction"}}
