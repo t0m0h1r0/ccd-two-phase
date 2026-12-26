@@ -43,7 +43,7 @@ if TOOLS:
     print(f"T1 rigid rotation (1.5 rad): max rel. error of L, kappa, A = {e:.2e}  (known: 0)", "OK" if e < 1e-9 else "NG"); ok &= e < 1e-9
     # T2 pure strain u = s (x, -y) about the centre: ellipse with semi-axes R e^{sT}, R e^{-sT}
     s = 4.0; r = run(lambda z, t: s*np.conj(z - CTR), 1024, 400); a = R0*math.exp(s*T); b = R0*math.exp(-s*T)
-    phi = np.linspace(0, 2*math.pi, 200001); Lex = float(np.trapz(np.sqrt((a*np.sin(phi))**2 + (b*np.cos(phi))**2), phi))
+    phi = 2*math.pi*np.arange(200000)/200000; Lex = float(np.sqrt((a*np.sin(phi))**2 + (b*np.cos(phi))**2).mean()*2*math.pi)   # periodic rectangle rule
     e = max(abs(r["L"]/Lex - 1), abs(r["kmin"]/(b/a**2) - 1), abs(r["kmax"]/(a/b**2) - 1), r["dA"])
     print(f"T2 pure strain (axis ratio {a/b:.3f}): rel. error of L, kappa_min, kappa_max, A = {e:.2e}  (known: ellipse)", "OK" if e < 1e-8 else "NG"); ok &= e < 1e-8
     # T3 an inflection is seen: a curve with kappa < 0 somewhere, and the (E1') measure is small when kappa = d_s kappa = 0 at a grid direction
