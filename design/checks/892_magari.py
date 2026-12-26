@@ -1,5 +1,6 @@
 """892_magari.md の照らし：閉じた曲線（円・楕円）で、2 つの結びの表の共通の空間が K* の積率を取れるか。
-長さの単位は格子の幅。使い方: python 892_magari.py tools|timing|search <組> <種> [出力 JSONL]
+長さの単位は格子の幅。使い方: python 892_magari.py tools|tools2
+|search <出力 JSONL> <CPU 秒> <R/h:軸の比:置き方の数> ...|climb（同じ引数）|summary <JSONL> ...
 """
 import importlib.util
 import json
@@ -354,6 +355,74 @@ def search(out, budget, *groups):
                                 except np.linalg.LinAlgError:
                                     res.append((lv, kind, wt, "linalg"))
                 print(json.dumps(dict(key=key, Nc=Nc, r=g.r, ctr=ctr, rot=rot, res=res)), file=f, flush=True)
+
+
+def climb(out, budget, *groups):
+    """角ごとの札を 1 つずつ替えて、2 つの表の下限を下げる（δ_max = κh、重み ½）。groups = "R:al:始めの数"。"""
+    f = open(out, "a")
+    for gr in groups:
+        R, al, n = [float(v) for v in gr.split(":")]
+        for k in range(int(n)):
+            if time.process_time() > float(budget):
+                print("budget"), sys.exit()
+            rng = np.random.default_rng([7, int(R * 100), int(al * 100), k])
+            ctr = [(0., 0.), (.5, .5)][k] if k < 2 else tuple(rng.random(2))
+            rot = 0. if k < 2 else rng.uniform(0, np.pi)
+            g = Oval(R, round(8 * R / 3), ctr, al, rot)
+            g.build()
+            i, j = [v.ravel() for v in np.meshgrid(*[np.arange(-40, 41)] * 2, indexing="ij")]
+            m = np.abs(g.sd(i * 1., j * 1.)) <= 1 / R
+            free = [(e, a % 64, b % 64) for e in (0, 1) for a, b in zip(i[m], j[m])]
+            z = rng.choice([-1., 1.], (2, 64, 64))
+            lab = lambda e: (lambda x, y: z[e][np.rint(x).astype(int) % 64, np.rint(y).astype(int) % 64] / R)
+            val = lambda: g.beta([lab(0), lab(1)])
+            best = first = val()
+            cnt = 1
+            while True:
+                moved = False
+                for q in rng.permutation(len(free)):
+                    c = free[q]
+                    z[c] *= -1
+                    v = val()
+                    cnt += 1
+                    if v < best - 1e-7:
+                        best, moved = v, True
+                    else:
+                        z[c] *= -1
+                if not moved or cnt > 5 * len(free):
+                    break
+            r = {w: [min(g.beta([lab(e)], *WTS[w]) for e in (0, 1)), g.beta([lab(0), lab(1)], *WTS[w])] for w in WTS}
+            g.build(24)
+            r24 = {w: [min(g.beta([lab(e)], *WTS[w]) for e in (0, 1)), g.beta([lab(0), lab(1)], *WTS[w])] for w in WTS}
+            print(json.dumps(dict(R=R, al=al, k=k, r=g.r, free=len(free), evals=cnt, first=first, q8=r, q24=r24)), file=f, flush=True)
+
+
+def summary(*files):
+    """探しの記録を、組ごとにまとめる。"""
+    from collections import defaultdict
+    a, bad, same = defaultdict(list), defaultdict(int), defaultdict(int)
+    drop, keep = 0, 9
+    for l in (l for fn in files for l in open(fn)):
+        d = json.loads(l)
+        R, al, k, big = d["key"]
+        if not d["res"]:
+            bad[R, al, "Nc<6"] += 1
+        for v in d["res"]:
+            lv, kind, wt = v[:3]
+            if not 2.346 <= d["r"] <= 3.066:
+                bad[R, al, "(N) の外"] += 1
+            elif len(v) == 4:
+                bad[R, al, v[3]] += 1
+            else:
+                a[R, al, lv, wt].append((v[4] / v[3], v[4], v[3], kind, k, big))
+                same[R, al, lv, wt] += v[7] == 0
+                keep, drop = min(keep, v[5]), max(drop, v[6])
+    for q in sorted(a):
+        v = a[q]
+        w = min(v)
+        print(*q, "| n", len(v), "same", same[q], f"| one min {min(x[2] for x in v):.4f} | two min {min(x[1] for x in v):.4f} | ratio min {w[0]:.4f}", w[3:])
+    print("kept min", keep, "dropped max", drop)
+    print("not counted", dict(bad))
 
 
 if __name__ == "__main__":
