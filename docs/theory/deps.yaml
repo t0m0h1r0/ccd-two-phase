@@ -803,7 +803,7 @@ items:
     scope: {step: h2, time: finite}
     needs: [H.E1, H.V, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     uses:
-      - {id: T.187A, meets: {scope.viscosity: "187 §2 の (V) の粘性が同じ側", x1: "186 §16.2 の G5 の行（段の値で読む）", x2: "186 §16.2 の G5 の行", x3: "186 §16.2 の M3 の行（未判定）"}}
+      - {id: T.187A, meets: {scope.viscosity: "187 §2 の (V) の粘性が同じ側", x1: "186 §16.2 の G5 の行（段の値で読む）", x2: "186 §16.2 の G5 の行", x3: "186 §16.2 の M3 の行（今の版では決めた合格の条件を満たさない）"}}
       - {id: T.187Ap, meets: {scope.viscosity: "187 §2 の (V) の (E2) の側", x1: "H.V", x2: "186 §16.2 の G5 の行", x3: "H.Qres", x4: "187 §2 の結論（t_n≤T の文）"}}
       - {id: P.W, meets: *mW}
     lean: [CommonTarget.identity, CommonTarget.dissipated, CommonTarget.stage_term]  # 部品：1 歩の恒等式の代数だけ。T7 の全体は Lean の外
