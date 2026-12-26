@@ -1,0 +1,146 @@
+"""read_kink2.py の道具の行。作り物の記録だけ（実の走りは読まない）。答えの分かる例：成る例・外れる例・欠けた走り・NaN・止まった走り。
+作り物の記録は ta_run.py の書く行（24・27・28・29）の鍵の名で手で書く（書く側の実物は流していない＝SPEC の「確かめていない所」）。
+流し方：PYSH=<副の入口スクリプト> K2TMP=<作業の置き場> <入口> tools_kink2.py   （値を開く CLI の行は、--open の有無も見る）"""
+import os, sys, json, math, shutil, subprocess, tempfile
+here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
+import read_kink2 as R
+
+ROOT = tempfile.mkdtemp(prefix="k2tool_", dir=os.environ.get("K2TMP", here + "/../../../.."))
+RES = []
+def row(name, got, want):
+    ok = got == want; RES.append(ok); print(("OK   " if ok else "NG   ") + name + " : " + (str(got) if ok else "得た=%r 答え=%r" % (got, want)))
+
+
+def make(name, M, N=48, nth=128, r=1000., mmu=100., stop_over=0, bad_w=0, ratio=(2.5, 2.9), wk=.3, gradp=.2, resid=None, done=True, stopped=None, drop=(), nan=False,
+         gradL=None, gradH=None, q2=None, cols=None, bits="a", tau=None):
+    d = os.path.join(ROOT, name); os.makedirs(d, exist_ok=True); Nc = 16; tau = .075 / M if tau is None else tau
+    resid = .01 / N ** 4 if resid is None else resid
+    L = [dict(head=dict(N=N, Nc=Nc, M=M, r=r, mmu=mmu, NTH=nth * Nc, T=.075, tau=tau))]
+    L.append(dict(rec=dict(k=0, e_L=1e-3)))
+    for k in range(1, M + 1):
+        if k in drop: continue
+        rec = dict(k=k, e_L=1e-3, ratio=list(ratio), W_kappa=float("nan") if (nan and k == 2) else wk, resid=resid, bad_w=bad_w if k == 3 else 0,
+                   stop={"q": 1e-9}, stop_lines={"q": 1e-8 if k != 5 or not stop_over else 1e-10}, gradP=gradp)
+        if gradL is not None: rec.update(grad_L=gradL, grad_H=gradH)
+        if q2 is not None: rec["q2"] = q2
+        L.append(dict(rec=rec))
+    if stopped: L.append(dict(stopped=stopped, bad_w=1))
+    if done is not None: L.append(dict(done=done))
+    with open(d + "/log", "w") as f:
+        for x in L: f.write(json.dumps(x) + "\n")
+    json.dump(dict(cols=cols or {R.CN(c): 1.0 for c in R.COLS}, bits=bits), open(d + "/toy.json", "w"))
+    return d
+
+
+def lg(d): return R.read_log(d + "/log")
+def gate_of(d, M, N=48, nth=128, gp="gradP", **k): return R.gate(lg(d), M, N, nth, gp, **k)
+
+# ---- 歩の数・止まり・門 ----
+d = make("good", 12); row("そろった走り：complete", R.complete(lg(d), 12)["state"], "終了"); row("そろった走り：門", gate_of(d, 12)[0], True)
+row("歩が欠けた", R.complete(lg(make("drop", 12, drop=(7,))), 12)["state"].split("（")[0], "欠け")
+row("done 行なし（途中・落ちた）", R.complete(lg(make("nodone", 12, done=None)), 12)["state"].split("（")[0], "終わらない")
+row("止まった走り（stopped 行）", R.complete(lg(make("stopd", 12, stopped=7, done=False)), 12)["state"].split("（")[0], "止まった")
+row("記録なし", R.complete(R.read_log(ROOT + "/nonexistent/log"), 12)["state"], "記録なし")
+row("停止の線を超えた歩を数える", R.complete(lg(make("over", 12, stop_over=1)), 12)["over_stop"], [(5, "超え")])
+row("停止の線を超えた歩 → 門が外れる", gate_of(make("over2", 12, stop_over=1), 12)[0], False)
+row("外の点（bad_w）が歩 3 に在る", R.complete(lg(make("bw", 12, bad_w=2)), 12)["bad_w_steps"], [3]); row("外の点 → 門", gate_of(make("bw2", 12, bad_w=2), 12)[0], False)
+row("NaN（W_kappa）→ 門が外れる", gate_of(make("nan", 12, nan=True), 12)[0], False)
+row("局所の比が外（3.2）", gate_of(make("rat", 12, ratio=(2.5, 3.2)), 12)[0], False); row("局所の比がぎりぎり内", gate_of(make("rat2", 12, ratio=(2.346, 3.066)), 12)[0], True)
+row("W·κ = 1 は外（< 1 の門）", gate_of(make("wk", 12, wk=1.0), 12)[0], False)
+row("残り R > .1h⁴ → 外", gate_of(make("res", 12, resid=.2 / 48 ** 4), 12)[0], False); row("残り R = .1h⁴ は内", gate_of(make("res2", 12, resid=.1 / 48 ** 4), 12)[0], True)
+row("標本 64 点の走りは 128 点の門で外れる", gate_of(make("n64", 12, nth=64), 12)[0], False); row("標本 64 点の走りは 64 点の門で通る", gate_of(make("n64b", 12, nth=64), 12, nth=64)[0], True)
+row("密度比が違う走り（100）は外れる", gate_of(make("rho", 12, r=100.), 12)[0], False)
+row("(τ/2)max|∇P| の鍵を名指さない → 未評価で外れる", R.gate(lg(d), 12, 48, 128, None)[0], False)
+row("(τ/2)max|∇P| = 1.1 → 外", gate_of(make("gp", 12, gradp=1.1), 12)[0], False)
+
+# ---- 時間の読み（トイ：v(M) = v∞ + c·M^-p。比 = 2^p の答え）----
+def toy_runs(p, bad_col=None, pbad=1.0, tag=""):
+    out = {}
+    for M in (12, 24, 48, 96):
+        cols = {R.CN(c): 1.0 + 5.0 * M ** -(pbad if R.CN(c) == bad_col else p) for c in R.COLS}
+        out[M] = make("t%s_%d" % (tag, M), M, cols=cols)
+    return out
+def tread(runs, g12=True, deep="same", one=None, p48=None):
+    bk = R.ToyBackend(); ref = runs[96]; d1 = bk.diff9(runs[12], runs[24], ref); d2 = bk.diff9(runs[24], runs[48], ref); d3 = bk.diff9(runs[48], runs[96], ref)
+    fl = R.read_floor(bk.diff9(runs[48], deep, ref), d3, bk.identical(runs[48], deep))
+    return R.read_time(d1, d2, d3, {12: g12, 24: True, 48: True, 96: True}, fl, one)[0]
+def deep_for(runs, nm): return make(nm, 48, cols={k: v + 0.0 for k, v in json.load(open(runs[48] + "/toy.json"))["cols"].items()}, bits="b")
+ru = toy_runs(2.0, tag="a"); deep_small = make("deep_small", 48, cols={k: v + 1e-12 for k, v in json.load(open(ru[48] + "/toy.json"))["cols"].items()}, bits="b")
+deep_big = make("deep_big", 48, cols={k: v + 1e-2 for k, v in json.load(open(ru[48] + "/toy.json"))["cols"].items()}, bits="c")
+row("p=2（比 4）・床が小さい差 → 合う", tread(ru, deep=deep_small).split("（")[0], "時間 2 次と合う")
+row("床が 2 本ビット同じ → 読まない（試していない）", tread(ru, deep=make("deep_same", 48, cols=json.load(open(ru[48] + "/toy.json"))["cols"])).startswith("読まない（床の行：2 本"), True)
+row("床の差が大きい → 読まない", tread(ru, deep=deep_big).startswith("読まない（床の行が外れた"), True)
+rb = toy_runs(1.0, tag="b"); row("p=1（比 2）→ 合わない（全 9 欄）", tread(rb, deep=make("deep_b", 48, cols={k: v + 1e-12 for k, v in json.load(open(rb[48] + "/toy.json"))["cols"].items()}, bits="b")).startswith("合わない（欄"), True)
+rc = toy_runs(2.0, bad_col="H_T2/3", pbad=1.0, tag="c"); w = tread(rc, deep=make("deep_c", 48, cols={k: v + 1e-12 for k, v in json.load(open(rc[48] + "/toy.json"))["cols"].items()}, bits="b"))
+row("1 欄だけ p=1 → 合わない（その欄だけを名指す）", w, "合わない（欄 ['H_T2/3']）")
+rd_ = toy_runs(1.7, tag="d"); row("p=1.7（比 3.25）→ 読めない（ほか）", tread(rd_, deep=make("deep_d", 48, cols={k: v + 1e-12 for k, v in json.load(open(rd_[48] + "/toy.json"))["cols"].items()}, bits="b")).startswith("読めない（ほか）"), True)
+re_ = toy_runs(math.log2(3.29), tag="e"); row("p=1.72（比 3.29：3.3 未満）→ 読めない（ほか）", tread(re_, deep=deep_for(re_, "de")).startswith("読めない（ほか）"), True)
+row("p=log2(3.3)（比がちょうど 3.3）→ 合う（以上）", tread((rf_ := toy_runs(math.log2(3.3 + 1e-9), tag="e2")), deep=deep_for(rf_, "df")).startswith("時間 2 次と合う"), True)
+row("12 歩の門が外れ p=1 → 合わない（比 1 組）", tread(rb, g12=False, deep=make("deep_b2", 48, cols={k: v + 1e-12 for k, v in json.load(open(rb[48] + "/toy.json"))["cols"].items()}, bits="b")).startswith("合わない（比 1 組"), True)
+row("12 歩の門が外れ p=2 → 読めない（未決 5。語を決めない）", "未決 5" in tread(ru, g12=False, deep=deep_small), True)
+row("24 歩の門が外れる → 読めない", R.read_time({}, {}, {}, {12: True, 24: False, 48: True, 96: True}, True)[0].startswith("読めない（24・48・96"), True)
+zero = make("zero", 48, cols={R.CN(c): 1.0 for c in R.COLS}); rz = dict(ru); rz[96] = make("zero96", 96, cols={R.CN(c): 1.0 for c in R.COLS}); rz[48] = zero; rz[24] = zero
+row("差が 0 → 読めない（未決 6）", "未決 6" in tread(rz, deep=deep_for(rz, "dz")), True)
+
+# ---- 64 点と 128 点の比べ・同じ答えの確かめ ----
+bk = R.ToyBackend(); c0 = {R.CN(c): 1.0 for c in R.COLS}; d3 = {k: 1e-4 for k in c0}
+mk = lambda n, dv: make(n, 48, cols={k: v + dv.get(k, 0) for k, v in c0.items()})
+a64, a128 = mk("nth64", {}), mk("nth128", {"L_T": 5e-6})
+row("64 点と 128 点の差 ≤ d3/10 の全部 → 標本の数で替わらない", R.read_nth(bk.diff9(a64, a128), d3, True), "標本の数で替わらない")
+a128b = mk("nth128b", {"H_T/3": 2e-5})
+row("1 欄だけ d3/10 を超える → 替わる（欄を名指す）", R.read_nth(bk.diff9(a64, a128b), d3, True).startswith("標本の数で替わる（欄 ['H_T/3']）"), True)
+row("64 点の走りが門の外 → 比べられない", R.read_nth({}, {}, False).startswith("比べられない"), True)
+row("差が NaN → 読めない", R.read_nth({R.CN(c): float("nan") for c in R.COLS}, d3, True).startswith("読めない"), True)
+mkd = lambda dv: {k: SAME * dv for k, SAME in R.SAME_D3.items()}
+row("同じ答え：全欄が d3/10 の 0.9 倍 → 合う", R.read_same(mkd(.09), True).startswith("合う"), True)
+row("同じ答え：全欄が d3/10 の 1.1 倍 → 合わない（欄 9 つ）", R.read_same(mkd(.11), True).count("_") >= 9, True)
+x = mkd(.09); x["I_T"] = R.SAME_D3["I_T"] * .11
+row("同じ答え：界面 T の 1 欄だけ超える → その欄だけ", "欄 ['I_T']" in R.read_same(x, True), True)
+row("同じ答え：128 点の走りが終わらない → 合わない", R.read_same(None, False).startswith("合わない：128 点の走りが終わらない"), True)
+row("同じ答え：差が NaN → 合わない", R.read_same({k: float("nan") for k in R.SAME_D3}, True).startswith("合わない（差が有限"), True)
+row("SAME_D3 の字（TABLE_KINK の d3 の 9 つ）", [R.SAME_D3[k] for k in ("L_T/3", "L_T2/3", "L_T", "H_T/3", "H_T2/3", "H_T", "I_T/3", "I_T2/3", "I_T")], [1.04e-5, 1.99e-5, 2.02e-5, 3.09e-6, 5.90e-6, 1.01e-5, 1.27e-6, 2.50e-6, 3.63e-6])
+
+# ---- G5：Q1・Q2 の傾き（E = C N^-p。傾きは p）----
+def g5vals(p1, p2, pq2=2.0):
+    v = {}
+    for n in (24, 36, 48):
+        v[n] = dict(Q1L=1e-2 * n ** -p1, Q1H=2e-2 * n ** -p2, Q2=3e-2 * n ** -pq2)
+    return v
+G = {24: True, 36: True, 48: True}
+w, sl = R.read_g5(g5vals(2.0, 2.0), G); row("G5：p=2 の 3 欄 → 超えた", w.startswith("この問題で、数値で線を超えた"), True); row("G5：傾きの値 = p", all(abs(v - 2.0) < 1e-12 for v in sl.values()) and len(sl) == 6, True)
+w, sl = R.read_g5(g5vals(2.0, 1.5), G); row("G5：重い相の Q1 が p=1.5 → 超えない（Q1H の 2 組）", w, "超えない(['Q1H 24→36', 'Q1H 36→48'])".replace("(", "（").replace(")", "）") if False else "超えない（['Q1H 24→36', 'Q1H 36→48']）")
+v = g5vals(2.0, 2.0); v[36]["Q1H"] *= 1.3; w, sl = R.read_g5(v, G); row("G5：36 の値だけ崩す → 2 組とも名指し（1.8 を割る組だけ）", w.startswith("超えない") and "Q1H 24→36" in w, True)
+row("G5：傾き 1.8 ちょうど → 超えた（以上）", R.read_g5(g5vals(1.8 + 1e-9, 1.8 + 1e-9, 1.8 + 1e-9), G)[0].startswith("この問題で、数値で線を超えた"), True)
+row("G5：Q2 が無い（鍵なし）→ 読めない", R.read_g5({n: dict(Q1L=1., Q1H=1., Q2=None) for n in (24, 36, 48)}, G)[0].startswith("読めない"), True)
+row("G5：門の外れ → 読めない", R.read_g5(g5vals(2, 2), {24: True, 36: False, 48: True})[0].startswith("読めない"), True)
+row("G5：値が負・0 → 読めない", R.read_g5(g5vals(0, 0, 0) if False else {n: dict(Q1L=0., Q1H=1., Q2=1.) for n in (24, 36, 48)}, G)[0].startswith("読めない"), True)
+# Q1・Q2 を記録から（Q1 = sqrt(Σ τ grad)）
+dq = make("q1_48", 96, N=48, gradL=4e-2 * 0 + 1e-6, gradH=2e-6, q2=3e-4)
+row("Q1 = sqrt(Σ τ·grad)（grad 一定 g → sqrt(T g)）", abs(R.q1(lg(dq), "L") - math.sqrt(.075 * 1e-6)) < 1e-15, True)
+row("Q2 = 2 乗平均の根 ÷ μ_max", abs(R.q2(lg(dq), "q2") - 3e-4 / .01) < 1e-12, True); row("Q2 の鍵が無い → None", R.q2(lg(dq), "nokey"), None)
+
+# ---- 命令の行：--open が無ければ値を開かない、同じ答えの前は開かない ----
+py = os.environ["PYSH"]
+def cli(*args):
+    p = subprocess.run([py, here + "/read_kink2.py", *args], capture_output=True, text=True, timeout=50); return p.returncode, p.stdout + p.stderr
+rc_, out = cli("time", "--backend", "toy", *sum([["--run", "m%d=%s" % (M, ru[M])] for M in ru], []))
+row("--open なし：終了コード 2・値を出さない", (rc_, "toy.cols" in out, "--open が無い" in out), (2, False, True))
+rc_, out = cli("time", "--open", "--backend", "toy", *sum([["--run", "m%d=%s" % (M, ru[M])] for M in ru], []))
+row("--open あり・同じ答えの file なし → 開かない（assert）", (rc_ != 0, "同じ答えの確かめが" in out), (True, True))
+sa = os.path.join(ROOT, "same.txt"); open(sa, "w").write("合わない：x\n")
+rc_, out = cli("time", "--open", "--backend", "toy", "--same-answer-file", sa, *sum([["--run", "m%d=%s" % (M, ru[M])] for M in ru], []))
+row("同じ答えの file が『合わない』 → 開かない", (rc_ != 0, "同じ答えの確かめが" in out), (True, True))
+open(sa, "w").write("合う\n")
+runs_t = [("m%d" % M, ru[M]) for M in ru] + [("deep48", deep_small)]
+rc_, out = cli("time", "--open", "--backend", "toy", "--same-answer-file", sa, "--gradp-key", "gradP", *sum([["--run", "%s=%s" % t] for t in runs_t], []))
+row("『合う』の file・トイ：語と、読んだ鍵の一覧を出す", (rc_, "時間 2 次と合う" in out, "読んだ鍵" in out, "toy.cols" in out), (0, True, True, True))
+rc_, out = cli("time", "--open", "--backend", "crest", "--same-answer-file", sa, "--gradp-key", "gradP", *sum([["--run", "%s=%s" % t] for t in runs_t], []))
+row("本物の差は未実装（止まって、そう書く）", (rc_ != 0, "未実装" in out), (True, True))
+rc_, out = cli("complete", *sum([["--run", "%s=%s" % t] for t in [("m12", ru[12]), ("nodone", ROOT + "/nodone")]], []))
+row("complete：--open なしで動く・誤差の鍵を読まない", (rc_, "e_L" in out.split("読んだ鍵")[-1]), (0, False))
+rc_, out = cli("gate", "--gradp-key", "gradP", "--run", "g=" + ru[12])
+row("gate：--open なしで動く", (rc_, "門 通る" in out), (0, True))
+
+shutil.rmtree(ROOT, ignore_errors=True)
+print("行の数 %d、合う %d、外れ %d" % (len(RES), sum(RES), len(RES) - sum(RES)))
+sys.exit(0 if all(RES) else 1)
