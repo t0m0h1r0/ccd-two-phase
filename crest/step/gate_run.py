@@ -15,8 +15,8 @@ def kappa(P, y):
     """smallest mass norm of a field with the constraint residual of y"""
     r = P["Z"].C @ y; s = P["S"]._rho; q = s.cn*r; return float(np.sqrt(max(q @ sl.cho_solve(s.S, q), 0.)))
 def strain_dual(Saddle, S, Z, r, M):
-    """norm of r (already 0 on the constants) in the dual of the viscous form a(w, v) = r(v). A has the constants in its kernel: solve with A + s M and correct until the residual is gone. The part C^T lam of r (the interface pressure, large) is taken off first, as in Saddle.dual, and the norm is a(w, w), not r(w): both would leave the square root of the round-off."""
-    F = Saddle(S.A + .05*M, Z.E, Z.C)
+    """norm of r (already 0 on the constants) in the dual of the viscous form a(w, v) = r(v). A has the constants in its kernel: solve with A + s M and correct until the residual is gone (M: the mass with density 1 in both phases, s: the smaller viscosity; with the true density 1/1000 the light phase would almost float and the solver stops). The part C^T lam of r (the interface pressure, large) is taken off first, as in Saddle.dual, and the norm is a(w, w), not r(w): both would leave the square root of the round-off."""
+    F = Saddle(S.A + M, Z.E, Z.C)
     def clean(R):
         for _ in range(3): R = R - F.C.T @ sl.cho_solve(F.S, F.C @ F._k(R[:, None])[:, 0])
         return R
@@ -33,7 +33,7 @@ def quantities(T, k, P0, y0, Pm, ym, P1, y1, A0, q, X, B0, Bm, Mm, last, W, I, S
     Op = RM.Op(cp); v = T3.cvec(c1); XX = np.stack([Op.dP @ v[0::2], Op.dP @ v[1::2]], 1); den = Op.sp + np.hypot(*XX.T); g = np.zeros(2*NC); dm, Km = Pm["d"], Pm["Kst"]
     for d in range(2): g[d::2] = (Op.W*(Op.Xp[:, d] + XX[:, d])/den) @ Op.dP
     nm = RM.gradA((cp + c1)/2); qf = g - nm*(dm @ g)/(nm @ dm); r = q.load(Bm, {p: V0[p] - Vm[p] for p in Bm}) - TAU/2*(Sm.A @ ym) + (TAU/2*T3.FORCE(Pm, (k - .5)*TAU) if T3.FORCE else 0.) - TAU/2*T3.SG*(Km.T @ qf); o["q"] = Sm._rho.dual(r); o["m"] = float(np.abs(E.T @ r).sum())
-    own = np.where(np.arange(Sm.ndof) >= Sm.off["H"], T3.rho["H"], T3.rho["L"])[:, None]*Sm.M; ME = own @ E; o["eta"] = strain_dual(Saddle, Sm, Zm, r - ME @ np.linalg.solve(E.T @ ME, E.T @ r), own)
+    own = np.where(np.arange(Sm.ndof) >= Sm.off["H"], T3.rho["H"], T3.rho["L"])[:, None]*Sm.M; ME = own @ E; o["eta"] = strain_dual(Saddle, Sm, Zm, r - ME @ np.linalg.solve(E.T @ ME, E.T @ r), min(RM.MU.values())*Sm.M)
     o["kappa"] = [kappa(Pm, ym), kappa(P1, y1)]; lam, cc = RM.area_newton(T3.cvec(cp) + TAU*(Km @ ym), dm, A0); ds = c1 - cc; s = np.arange(0, NC, 1/16); sg, dg, zp, zpp = evalz(ds, s), evalz(ds, s, 1), evalz(c1, s, 1), evalz(c1, s, 2); L = np.abs(zp); t_ = zp/L; n_ = -1j*t_; wt = L/16; tp = zpp/L - zp*(np.conj(zp)*zpp).real/L**3; dn = (np.conj(n_)*dg + np.conj(-1j*tp)*sg).real/L; dt = (np.conj(t_)*dg + np.conj(tp)*sg).real/L; sn, stt = (np.conj(n_)*sg).real, (np.conj(t_)*sg).real; nr = lambda f: float(np.sqrt(wt @ f**2))
     o["s"] = np.sqrt(T3.SG)*nr(dn) + nr(sn); o["st"] = float(np.hypot(nr(dt), nr(stt))); o["area"] = abs(area_quad(c1) - A0); o["gap"], o["gapmax"], o["omega"] = [], [], []
     for p in "LH":
