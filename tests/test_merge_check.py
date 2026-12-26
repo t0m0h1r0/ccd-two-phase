@@ -1017,13 +1017,19 @@ def _v(weight, lines=(), word="成る", t="2026-12-27T02:00:00Z", head=H):
 V3 = (("独立", "a"), ("通し", "b"), ("最終", "c"))
 
 
-def _vcheck(files=("basilisk_cupy/a.py",), branch="t/1-x", seen="## 先に見た物\n無し", heads=None, status="diverged",
-            same_file=False):
-    """v_reasons on fakes: the result commit "aaa…" is the head of v/1-a and holds r/a.md."""
+def _result(c, **over):
+    """A result file of the sub on v/1-<c>（基盤 #295 の欄）; a field given as None is left out."""
+    d = dict({"副": "V-1-" + c, "枝": "v/1-" + c, "先に見た物": "無し"}, **over)
+    return "# 結果\n" + "".join("- %s：%s\n" % (k, v) for k, v in d.items() if v is not None)
+
+
+def _vcheck(files=("basilisk_cupy/a.py",), branch="t/1-x", over={}, on=True, status="diverged"):
+    """v_reasons on fakes: the result commit "aaa…" holds r/a.md, written by the sub V-1-a on v/1-a. over: the fields
+    of one file, by its letter."""
     def fetch_at(sha):
-        return lambda path: None if path != "r/%s.md" % sha[0] else (seen + ("" if same_file else sha[0])).encode()
+        return lambda path: None if path != "r/%s.md" % sha[0] else _result(sha[0], **over.get(sha[0], {})).encode()
     return lambda body: MC.v_reasons(body, H, list(files), branch, lambda h: None if h[0] == "d" else (h + h[0] * 40)[:40],
-                                     fetch_at, heads or (lambda sha: ["v/1-" + sha[0]]), lambda a, b: status)
+                                     fetch_at, lambda name, sha: on, lambda a, b: status)
 
 
 def test_v_is_read_but_fills_the_slots_only_after_the_switch(monkeypatch):
@@ -1063,13 +1069,20 @@ def test_v_result_lines(monkeypatch):
         (_v("重", V3 + (("独立", "e"),)), {}, "2 つ以上"),
         (_v("中", (("独立", "d"),)), {}, "が無い"),                                  # no such commit
         (_v("中", V3[:1], head="b" * 40), {}, "今の head"),
-        (_v("中", V3[:1]), {"seen": "結論だけ。先に見た物は無い"}, "欄が無い"),
-        (_v("中", V3[:1]), {"heads": lambda s: []}, "先頭でない"),
-        (_v("中", V3[:1]), {"heads": lambda s: ["t/1-x", "qa/1-x"]}, "先頭でない"),
-        (_v("中", V3[:1]), {"heads": lambda s: None}, "先頭でない"),
+        (_v("中", V3[:1]), {"over": {"a": {"副": None}}}, "副 の欄が無い"),
+        (_v("中", V3[:1]), {"over": {"a": {"枝": None}}}, "枝 の欄が無い"),
+        (_v("中", V3[:1]), {"over": {"a": {"先に見た物": ""}}}, "先に見た物 の欄が無い"),
+        (_v("重", V3), {"over": {"b": {"副": "`v-1-A`"}}}, "副が同じ"),              # one sub on two branches
+        (_v("重", V3), {"over": {"c": {"枝": "v/1-b"}}}, "枝が同じ"),
+        (_v("中", V3[:1]), {"over": {"a": {"枝": "qa/1-a"}}}, "V の枝"),
+        (_v("中", V3[:1]), {"over": {"a": {"枝": "v/x...main"}}}, "V の枝"),
+        (_v("中", V3[:1]), {"over": {"a": {"副": "T-1-x"}}}, "書き手の物"),
+        (_v("中", V3[:1]), {"over": {"a": {"枝": "t/1-x"}}}, "書き手の物"),
+        (_v("中", V3[:1]), {"on": False}, "の上に無い"),
         (_v("重", V3), {"status": "ahead"}, "一方が他方を含む"),
         (_v("重", V3), {"status": None}, "一方が他方を含む"),
-        (_v("重", V3), {"same_file": True}, "中身が"),
+        (com("【V 検証】重 | 対象 %s | 成る\n独立：r/a.md %s\n通し：r/a.md %s\n最終：r/c.md %s"
+             % (H, "a" * 40, "a" * 39 + "b", "c" * 40), "t"), {}, "ファイルが同じ"),
         (_v("中", V3[:1]), {"branch": "v/1-own"}, "書き手"),
         (_v("中", V3[:1]), {"branch": None}, "書き手"),
         (com("【V 検証】中 | 対象 %s | 成る\n独立：r/a.md" % H, "t"), {}, "行の形"),
@@ -1081,11 +1094,11 @@ def test_v_result_lines(monkeypatch):
 
 
 def test_main_checks_the_v_lines_without_real_gh(monkeypatch, capsys):
-    """main under "V": the commits, the branches and the result file are asked of (a fake) gh and nothing else."""
+    """main under "V": the commits, the branch and the result file are asked of (a fake) gh and nothing else."""
     monkeypatch.setattr(MC, "SATISFY", "V")
     body = _v("中", V3[:1])["body"] + "\n方式の同一性：該当なし"
 
-    def run(heads):
+    def run(status):
         def output(cmd, **k):
             data = ([{"filename": "tools/ops/x.py", "status": "added", "deletions": 0}] if "/files?" in cmd[2] else
                     [com(body, "2026-12-27T02:00:00Z")] if "/comments?" in cmd[2] else
@@ -1096,14 +1109,14 @@ def test_main_checks_the_v_lines_without_real_gh(monkeypatch, capsys):
             url = cmd[2]
             if url.endswith("/commits/" + "a" * 40):
                 return subprocess.CompletedProcess(cmd, 0, "a" * 40 + "\n", "")
-            if url.endswith("/branches-where-head"):
-                return subprocess.CompletedProcess(cmd, 0, json.dumps(heads), "")
+            if url.endswith("/compare/v%2F1-a..." + "a" * 40):
+                return subprocess.CompletedProcess(cmd, 0, status + "\n", "")
             if url.endswith("/contents/r/a.md?ref=" + "a" * 40):
-                d = {"content": base64.b64encode("先に見た物：無し".encode()).decode(), "encoding": "base64", "size": 9}
+                d = {"content": base64.b64encode(_result("a").encode()).decode(), "encoding": "base64", "size": 9}
                 return subprocess.CompletedProcess(cmd, 0, json.dumps(d), "")
             pytest.fail("偽物に無い呼び出し：%r" % (cmd,))
         monkeypatch.setattr(MC.subprocess, "check_output", output)
         monkeypatch.setattr(MC.subprocess, "run", call)
         return MC.main(["9"]), json.loads(capsys.readouterr().out)["reasons"]
-    assert run(["v/1-a"]) == (0, [])
-    assert run(["main"])[0] == 1
+    assert run("behind") == (0, []) and run("identical") == (0, [])
+    assert run("diverged")[0] == 1

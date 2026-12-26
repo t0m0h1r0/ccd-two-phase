@@ -42,7 +42,8 @@ roles     (ai-research-harness #294 の【11】) the roles' letters, headings (�
           which roles' verdicts fill a slot is the one switch SATISFY (today: C fills C, E fills E; V's verdict is read
           but fills neither). Under "V" a V verdict fills a slot only with its result lines (v_reasons; #294 の決め、
           ユーザーの答え 2026-12-26): first line `【V 検証】重|中|軽 | 対象 <40 桁> | 成る|要修正|言えない`, then
-          `独立：`・`通し：`・`最終：`・`一人目：` <結果のファイル> <commit>.
+          `独立：`・`通し：`・`最終：`・`一人目：` <結果のファイル> <commit>. Each result file says `副：`・`枝：`・
+          `先に見た物：` (the form of ai-research-harness #295's results_ok).
 Usage: python tools/ops/merge_check.py <pr-number>  -> prints JSON with the FULL head sha it checked; exit 0 iff ok.
 """
 
@@ -55,6 +56,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.parse
 
 # The research repository by name (#145 7692740596 item 3, the renaming's stage 0 (c)): the old and the new name of
 # the same repository, chosen by RESEARCH_REPO (default: the new name from stage 2 on). Any third name stops the tool
@@ -124,7 +126,9 @@ def verdicts_of(comments, slot):
 V_FIRST = re.compile(r"^【V(?: 検証)?】\s*(重|中|軽)\s*\|\s*対象\s*`?([0-9a-f]{40})`?\s*\|\s*\**(成る|要修正|言えない)\**\s*(?:$|[（(。])")
 V_LINE = re.compile(r"^[ \t]*[-*]?[ \t]*(独立|通し|最終|一人目)[ \t]*[：:](.*)$", re.M)
 V_RESULT = re.compile(r"^\s*`?([^\s`]+)`?\s+`?([0-9a-f]{7,40})`?\s*$")
-V_SEEN = re.compile(r"^\s*(?:#+|[-*|])?\s*\**先に見た物", re.M)          # 結果のファイルの欄
+# 結果のファイルの欄（基盤 #295 の results_ok と同じ名。値は欄と同じ行に書く）
+V_FIELD = {k: re.compile(r"^\s*(?:[-*#]+\s*)?\**%s\**[ \t]*[：:][ \t]*(\S.*)$" % k, re.M) for k in ("副", "枝", "先に見た物")}
+V_BRANCH = re.compile(r"^[\w.-]+(?:/[\w.-]+)+$")
 V_NEED = {"定理": ("独立", "通し", "最終"), "測り": ("独立", "一人目"), "中": ("独立",), "軽": ()}
 
 
@@ -285,10 +289,11 @@ def extra_from(labels, body):
     return tuple(s for r in who for s in slots_of(r))
 
 
-def v_reasons(body, head, files, branch, full_sha, fetch_at, heads_of, compare):
+def v_reasons(body, head, files, branch, full_sha, fetch_at, on_branch, compare):
     """Reasons (empty = ok) why V's 成る does not fill a slot. full_sha(h) -> 40 桁 or None; fetch_at(sha)(path) ->
-    bytes / None / TOO_BIG; heads_of(sha) -> the branches whose head it is, or None; compare(a, b) -> the status of b
-    against a ("diverged": neither contains the other), or None. What a result says, and who wrote it, is not seen."""
+    bytes / None / TOO_BIG; on_branch(name, sha) -> the commit is on that branch; compare(a, b) -> the status of b
+    against a ("diverged": neither contains the other), or None. Two results count only with different 副・枝・commit・
+    file. The fields are the writers' own words: what a result says, and who really wrote it, is not seen."""
     body = body.lstrip().replace("\r", "")
     m = V_FIRST.match(body.split("\n", 1)[0])
     if not m:
@@ -312,7 +317,8 @@ def v_reasons(body, head, files, branch, full_sha, fetch_at, heads_of, compare):
         r.append("重さ（%s）に要る行が無い：%s" % (weight, "・".join(miss)))
     if weight == "軽" and not words_files(files):
         r.append("軽は、字だけの場所（%s の %s）だけを変える PR に限る" % ("・".join(WORDS_PLACES), "・".join(WORDS_TEXTS)))
-    seen, contents = [], []
+    seen, used = [], {"副": [], "枝": [], "ファイル": []}
+    writer = str(branch).replace("/", "-").lower()                  # 枝 v/885-x と副 V-885-x
     for kind, rest in lines:
         g = V_RESULT.match(rest)
         if not g:
@@ -330,17 +336,27 @@ def v_reasons(body, head, files, branch, full_sha, fetch_at, heads_of, compare):
         elif any(compare(a, sha) != "diverged" for a in seen):
             r.append("「%s：」の commit と、ほかの行の commit が、一方が他方を含む（別の枝でない）か、比べが読めない" % kind)
         seen.append(sha)
-        if not any(b.startswith(mine) and b != branch for b in heads_of(sha) or []):
-            r.append("「%s：」の commit が、V の枝（%s）の先頭でない" % (kind, "・".join(mine)))
         raw, why = _read(fetch_at(sha), path, "「%s：」の結果のファイル" % kind)
         if why:
             r.append(why)
             continue
-        if not V_SEEN.search(raw.decode("utf-8", "replace")):
-            r.append("「%s：」の結果のファイルに「先に見た物」の欄が無い" % kind)
-        if raw in contents:
-            r.append("「%s：」の結果のファイルの中身が、ほかの行と同じ" % kind)
-        contents.append(raw)
+        text = raw.decode("utf-8", "replace").replace("\r", "")
+        got = {k: rx.search(text) for k, rx in V_FIELD.items()}
+        lack = [k for k, x in got.items() if not x]
+        if lack:
+            r.append("「%s：」の結果のファイルに、%s の欄が無い" % (kind, "・".join(lack)))
+            continue
+        who, at = (got[k].group(1).strip(" `*") for k in ("副", "枝"))
+        if at == branch or who.lower() == writer:
+            r.append("「%s：」は書き手の物（%s・%s）" % (kind, who, at))
+        if not (at.startswith(mine) and V_BRANCH.match(at) and ".." not in at):
+            r.append("「%s：」の枝が、V の枝（%s）でない：%s" % (kind, "・".join(mine), at))
+        elif not on_branch(at, sha):
+            r.append("「%s：」の commit %s が、名指した枝 %s の上に無い" % (kind, sha[:7], at))
+        for k, v in (("副", who.lower()), ("枝", at), ("ファイル", path)):
+            if v in used[k]:
+                r.append("「%s：」と、ほかの行の結果の%sが同じ" % (kind, k))
+            used[k].append(v)
     return r
 
 
@@ -812,13 +828,11 @@ def _full_sha(h):
     return s if p.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", s) else None
 
 
-def _heads_of(sha):
-    p = subprocess.run(["gh", "api", "%s/commits/%s/branches-where-head" % (REPO, sha), "--jq", "[.[].name]"],
-                       capture_output=True, text=True)
-    try:
-        return json.loads(p.stdout) if p.returncode == 0 else None
-    except ValueError:
-        return None
+def _on_branch(branch, sha):
+    """The commit is the branch's head or its ancestor (unreadable: no)."""
+    p = subprocess.run(["gh", "api", "%s/compare/%s...%s" % (REPO, urllib.parse.quote(branch, safe=""), sha),
+                        "--jq", ".status"], capture_output=True, text=True)
+    return p.returncode == 0 and p.stdout.strip() in ("identical", "behind")
 
 
 IMPACT_HEAD = "## 門の変更が効く PR"
@@ -898,7 +912,7 @@ def main(argv):
     words = words_only(files, pr.get("body"), branch)
 
     def v_check(body):
-        return v_reasons(body, head, files, branch, _full_sha, _fetch_at, _heads_of,
+        return v_reasons(body, head, files, branch, _full_sha, _fetch_at, _on_branch,
                          lambda a, b: (_compare_to(b)(a) or {}).get("status"))
     ok, reasons = decide(head, comments, files, extra, gate_only, branch, words, v_check)
     c_ok, e_ok = (latest_ok(comments, s) for s in SLOTS)
