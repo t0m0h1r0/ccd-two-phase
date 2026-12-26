@@ -10,3 +10,5 @@
 | `cmp_24.txt`・`cmp_36.txt` | 歩ごとの差（`cmp_ref.py` の出力） |
 
 `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1` で流した。
+
+密度比 1000：`run_ratio.py crest190.py N 1000 出力の所`（`crest190.py` は 1 字も替えていない）。流す前の書き出しは `before_r1000.md`、比べ（`env.sh` の後に `RHO=1e3`）は `cmp_r1000_24.txt`・`cmp_r1000_36.txt`。
