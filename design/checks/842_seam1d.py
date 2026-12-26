@@ -1,0 +1,171 @@
+"""継ぎ目の折れの汎関数の 1 次元の照らし（186 の 832 行の 2 人目の、別の道）。
+
+問い：格子ごとに多項式で C¹（2 階の微分が節点で跳ぶ）の場 F について、|F|² を
+  Q₊ ＝格子に合った Gauss 12 点の則（新しい点）
+  Q₋ ＝同じ則を D だけずらした物（運んだ旧い点。折れがセルの中に入る）
+で積んだ差が、Σ_節点 [∂²(F²)]·D³/6 になるか（D が一番端の Gauss 点の手前の時）。
+
+流体・曲線・方式の実装は使わない（1 次元の模型。数は模型の数）。
+使い方：  python 842_seam1d.py --tools   道具の行だけ
+          python 842_seam1d.py           本体
+"""
+import sys
+import numpy as np
+
+XG, WG = np.polynomial.legendre.leggauss(12)
+XG = 0.5 * (XG + 1.0)          # [0,1] の上の点
+WG = 0.5 * WG
+X1 = XG[0]                      # 一番端の Gauss 点（セルの幅の比）
+
+
+def g(x):
+    return np.exp(np.sin(2 * np.pi * x))
+
+
+def dg(x):
+    return 2 * np.pi * np.cos(2 * np.pi * x) * g(x)
+
+
+def pieces(N):
+    """3 次の Hermite の補間（C¹）。セル i の係数 a0..a3（局所の座標 s ∈ [0,1]）。"""
+    h = 1.0 / N
+    x = np.arange(N) * h
+    f0, f1 = g(x), g(x + h)
+    d0, d1 = dg(x) * h, dg(x + h) * h
+    a0 = f0
+    a1 = d0
+    a2 = 3 * (f1 - f0) - 2 * d0 - d1
+    a3 = -2 * (f1 - f0) + d0 + d1
+    return h, np.stack([a0, a1, a2, a3])
+
+
+def ev(co, i, s):
+    """セル i の多項式を、局所の座標 s で（s はセルの外でもよい：延長）。"""
+    a = co[:, i]
+    return a[0] + s * (a[1] + s * (a[2] + s * a[3]))
+
+
+def jumps(N, co, h):
+    """節点 i での 2 階の微分の跳び（右 − 左）と、節点の値。"""
+    right = 2 * co[2] / h**2                       # セル i の s = 0
+    left = (2 * co[2] + 6 * co[3]) / h**2          # セル i の s = 1
+    J = right - np.roll(left, 1)
+    return J, co[0]
+
+
+def q_plus(N, co, h, power=2):
+    tot = 0.0
+    for i in range(N):
+        tot += h * np.sum(WG * ev(co, i, XG) ** power)
+    return tot
+
+
+def q_minus(N, co, h, D, power=2):
+    """ずらしたセル [x_i − D, x_{i+1} − D] の上の則。場は本当の（区分の）F。"""
+    tot = 0.0
+    for i in range(N):
+        s = XG - D / h                              # セル i の局所の座標
+        left = s < 0
+        v = np.where(left, ev(co, (i - 1) % N, s + 1.0), ev(co, i, s))
+        tot += h * np.sum(WG * v ** power)
+    return tot
+
+
+def strip_exact(N, co, h, D, power=2):
+    """則が見ない帯 [x_i − D, x_i] の上の、(右の延長)^p − (左)^p の厳密な積分。"""
+    tot = 0.0
+    for i in range(N):
+        s = -D / h * (1.0 - XG)                     # s ∈ [−D/h, 0]
+        r = ev(co, i, s) ** power
+        l = ev(co, (i - 1) % N, s + 1.0) ** power
+        tot += D * np.sum(WG * (r - l))
+    return tot
+
+
+def lead(N, co, h, D):
+    J, F0 = jumps(N, co, h)
+    return np.sum(2 * F0 * J) * D**3 / 6
+
+
+def tools():
+    ok = True
+    # T1：跳びが無い場（1 本の 3 次式を全部のセルに）では、差は丸めだけ
+    N = 16
+    h = 1.0 / N
+    co = np.zeros((4, N))
+    for i in range(N):
+        x0 = i * h                                   # p(x) = 1 + x + x² − x³ を局所へ
+        co[0, i] = 1 + x0 + x0**2 - x0**3
+        co[1, i] = (1 + 2 * x0 - 3 * x0**2) * h
+        co[2, i] = (1 - 3 * x0) * h**2
+        co[3, i] = -h**3
+    # 周期でないので、端の 1 つのセルだけ左の隣が違う：内側の節点の跳びを見る
+    J, _ = jumps(N, co, h)
+    t1 = np.max(np.abs(J[1:]))
+    print(f"T1 跳びの無い 3 次式：内側の節点の跳びの最大 {t1:.2e}（丸めだけのはず）",
+          "OK" if t1 < 1e-9 else "NG")
+    ok &= t1 < 1e-9
+    # T2：既知の答え。[0,h] の (d − x)₊²、d = h²/12（187 の例）：則は 0、厳密は d³/3
+    hh = 0.1
+    d = hh**2 / 12
+    val = hh * np.sum(WG * np.maximum(d - hh * XG, 0.0) ** 2)
+    ex = d**3 / 3
+    print(f"T2 (d−x)₊²：則 {val:.3e}、厳密 {ex:.6e}、d/h = {d/hh:.5f} 対 端の点 {X1:.5f}",
+          "OK" if val == 0.0 and d / hh < X1 else "NG")
+    ok &= (val == 0.0 and d / hh < X1)
+    # T3：Q₊ は多項式に厳密（6 次まで）：2N のセルに割った則と同じ
+    h, co = pieces(16)
+    a = q_plus(16, co, h)
+    b = 0.0
+    for i in range(16):
+        for half in (0.0, 0.5):
+            b += 0.5 * h * np.sum(WG * ev(co, i, half + 0.5 * XG) ** 2)
+    print(f"T3 Q₊ とセルを半分に割った則の差 {abs(a-b):.2e}", "OK" if abs(a - b) < 1e-13 else "NG")
+    ok &= abs(a - b) < 1e-13
+    # T4：道具の感度。跳びを 2 倍に数え違えた式（D³/3）は、本体の比を 0.5 にする
+    D = 0.005 * h
+    r = (q_minus(16, co, h, D) - q_plus(16, co, h)) / (2 * lead(16, co, h, D))
+    print(f"T4 わざと 2 倍にした式との比 {r:.4f}（0.5 の近くのはず）",
+          "OK" if abs(r - 0.5) < 0.02 else "NG")
+    ok &= abs(r - 0.5) < 0.02
+    print("tools:", "all OK" if ok else "NG")
+    return ok
+
+
+def main():
+    ok = True
+    print(f"一番端の Gauss 点 X1 = {X1:.6f}（セルの幅の比）")
+    print("N   D/h     Q₋−Q₊        帯の厳密     主項 ΣJD³/6   (Q₋−Q₊)/帯   (Q₋−Q₊)/主項")
+    for N in (8, 16, 32):
+        h, co = pieces(N)
+        qp = q_plus(N, co, h)
+        prev = None
+        for r in (0.002, 0.004, 0.008, 0.02):
+            D = r * h
+            diff = q_minus(N, co, h, D) - qp
+            se = strip_exact(N, co, h, D)
+            ld = lead(N, co, h, D)
+            print(f"{N:<3d} {r:<7.3f} {diff:+.5e} {se:+.5e} {ld:+.5e} {diff/se:10.6f} {diff/ld:10.4f}")
+            if r < X1:
+                # S-1：端の点の手前では、差は帯の積分と同じ（丸めまで）、主項とは D/h の程度で合う
+                c1 = abs(diff / se - 1) < 1e-3
+                c2 = abs(diff / ld - 1) < 4 * r + 1e-3
+                ok &= c1 and c2
+                if prev is not None:
+                    sl = np.log(abs(diff / prev[1])) / np.log(r / prev[0])
+                    c3 = abs(sl - 3) < 0.05
+                    ok &= c3
+                    print(f"      D の傾き {sl:.3f}", "OK" if c3 else "NG")
+                prev = (r, diff)
+            else:
+                # S-3：端の点を越えた時：大きさは主項の 3 倍の内
+                c4 = abs(diff / ld) <= 3
+                ok &= c4
+                print("      端の点を越えた行：絶対値の比 ≤ 3", "OK" if c4 else "NG")
+    print("all rows:", "OK" if ok else "NG")
+    return ok
+
+
+if __name__ == "__main__":
+    good = tools() if "--tools" in sys.argv else main()
+    sys.exit(0 if good else 1)
