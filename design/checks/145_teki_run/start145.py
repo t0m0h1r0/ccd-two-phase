@@ -6,7 +6,12 @@ from t4 import pphi, Op
 from curve import evalz, area_quad
 R, CTR, RL, RH, MU, GAM = .26, np.array([.5473, .5119]), 1e-3, 1., .01, .1; Z0 = CTR[0] + 1j*CTR[1]
 S_BOX = -3.51323226 + 9.73412177j; PHI, TH0 = -math.pi/4, .1
-def interp(z): n = len(z); return np.linalg.solve(np.stack([pphi(np.arange(n)*1. - m, n) for m in range(n)], 1), z)
+NODE = {}
+def interp(z):
+    """coefficients of the curve through the points z"""
+    n = len(z)
+    if n not in NODE: NODE[n] = np.stack([pphi(np.arange(n)*1. - m, n) for m in range(n)], 1)
+    return np.linalg.solve(NODE[n], z)
 def even(n): return interp(Z0 + R*np.exp(2j*np.pi*np.arange(n)/n))
 def uneven(n): t = 2*np.pi*np.arange(n)/n; return interp(Z0 + R*np.exp(1j*(t + .02*np.sin(2*t + .7))))
 vec = lambda c: np.c_[c.real, c.imag].ravel(); com = lambda v: v[0::2] + 1j*v[1::2]; OPS = {}
@@ -36,7 +41,7 @@ def lat(n, z):
     """sum over the lattice of (z - w)^-n: near points one by one, far points by their Taylor series (|z| <= .75 against 3)"""
     return sum((z - w)**(-float(n)) for w in NEAR) + (-1)**n*sum(math.comb(n + j - 1, j)*GF[n + j]*z**j for j in range(0, 30) if GF[n + j])
 class Mode:
-    def __init__(s, MS=(1, 3, 5, 7, 9, 11), sv=S_BOX, box=True, rL=RL, rH=RH, mL=MU, mH=MU, g=GAM, Rr=R, refine=True):
+    def __init__(s, MS=tuple(range(1, 24, 2)), sv=S_BOX, box=True, rL=RL, rH=RH, mL=MU, mH=MU, g=GAM, Rr=R, refine=True):
         s.MS, s.box, s.rho, s.mu, s.g, s.R = MS, box, dict(L=rL, H=rH), dict(L=mL, H=mH), g, Rr; s.at(sv)
         if refine: sv = s.root(sv)
         A = s.system(); s.scale = np.abs(A).max(1); B = A/s.scale[:, None]; U, S, V = np.linalg.svd(B); s.sing = S[-2:]; c = V[-1].conj(); t = 2*np.pi*(np.arange(64) + .5)/64; ur = (s.basis("L", Rr*np.exp(1j*t)) @ c[:2*len(MS)]); ur = ur[1]*np.cos(t) + ur[2]*np.sin(t); xi = np.array([2*(np.cos(m*t) @ ur)/64/sv for m in MS]); c = c/xi[MS.index(3)]; s.c = c; s.eta = xi/xi[MS.index(3)]; s.residual = float(np.abs(B @ c).max()/np.abs(c).max())
@@ -68,8 +73,9 @@ class Mode:
                 an(f, d, dd, R**m)
             k = s.kH; W = NEAR if s.box else [0.]; F = {}
             for w in W:
-                q = z - w; rho, al = np.abs(q), np.angle(q)
-                for n in range(-max(s.MS) - 2, max(s.MS) + 3): F[n] = F.get(n, 0) + kve(abs(n), k*rho)*np.exp(k*(R - rho))*np.exp(1j*n*al)
+                q = z - w; rho = np.abs(q); e = q/rho; a = k*rho; top = max(s.MS) + 2; g = np.exp(k*(R - rho)); K = [kve(0, a)*g, kve(1, a)*g]; en = np.ones_like(e)
+                for n in range(1, top): K.append(K[n - 1] + 2*n/a*K[n])      # upward recurrence, stable for K
+                for n in range(top + 1): F[n] = F.get(n, 0) + K[n]*en; F[-n] = F.get(-n, 0) + K[n]*en.conj() if n else F[0]; en = en*e
             for m in s.MS:
                 K0 = kve(m, k*R); f = lambda u: (F[m + u] - F[-m + u])/2j/K0; dp, dm, pp, mm, la = -k*f(1), -k*f(-1), k*k*f(2), k*k*f(-2), k*k*f(0); fx, fy = (dp + dm)/2, (dp - dm)/2j; xx, yy, xy = (pp + mm + 2*la)/4, (2*la - pp - mm)/4, (pp - mm)/4j; o.append([0*fx, fy, -fx, xy, yy, -xx, -xy])
         return np.array(o).transpose(1, 2, 0)

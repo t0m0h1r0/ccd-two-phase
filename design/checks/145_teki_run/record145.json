@@ -1,0 +1,245 @@
+{
+"head": {
+"name": "W_24",
+"drop": "light inside",
+"N": 24,
+"Nc": 16,
+"M": 120,
+"r": 1000.0,
+"rL": 0.001,
+"rH": 1.0,
+"muL": 0.01,
+"muH": 0.01,
+"theta": 0.08,
+"NTH": 1024,
+"WT": "mass",
+"WL": 0.0009990009990009992,
+"SGM": 0.1,
+"R": 0.26,
+"center": [
+0.5473,
+0.5119
+],
+"T": 0.375,
+"tau": 0.003125,
+"force": 0,
+"load": 0,
+"CQ": 0.01,
+"DEEP": 0,
+"lines_sha256": "",
+"start_sha256": "",
+"sha256": {}
+},
+"rec0": {
+"k": 0,
+"e_L": 0,
+"mass_L": 0,
+"e_H": 0,
+"mass_H": 0,
+"e_G": 0,
+"E": 0,
+"mom": [
+0,
+0
+],
+"area": 0,
+"sat": 0,
+"umax_L": 0,
+"umax_H": 0,
+"u_rho": 0
+},
+"rec": {
+"k": 0,
+"stop": {
+"map": 0,
+"solve": 0,
+"curve_it": [
+0,
+0
+],
+"curve": 0,
+"theta_it": [
+[
+0,
+0
+],
+[
+0,
+0
+]
+],
+"theta": 0
+},
+"e_L": 0,
+"mass_L": 0,
+"e_H": 0,
+"mass_H": 0,
+"e_G": 0,
+"E": 0,
+"mom": [
+0,
+0
+],
+"area": 0,
+"sat": 0,
+"umax_L": 0,
+"umax_H": 0,
+"u_rho": 0,
+"s_n": 0,
+"s_ref": 0,
+"o_n": 0,
+"o_ref": 0,
+"o_dev": 0,
+"leak_L": {
+"l": 0,
+"Lam": 0,
+"kappa": 0,
+"ident": 0,
+"mean": 0
+},
+"leak_H": {
+"l": 0,
+"Lam": 0,
+"kappa": 0,
+"ident": 0,
+"mean": 0
+},
+"leak_mean": 0,
+"leak_K": 0,
+"st_L": 0,
+"st11_L": 0,
+"st_H": 0,
+"st11_H": 0,
+"st_K": 0,
+"st_G": 0,
+"st_E": 0,
+"st_Ex": 0,
+"wave_L": 0,
+"en_mean_L": 0,
+"wave_H": 0,
+"en_mean_H": 0,
+"dsurf": 0,
+"gain": 0,
+"theta": {
+"L": [
+0,
+0
+],
+"H": [
+0,
+0
+]
+},
+"work": 0,
+"its": 0,
+"dc": 0,
+"map_its": [
+0,
+0
+],
+"map_res": [
+0,
+0
+],
+"bad_w": 0,
+"corr": [
+0,
+0
+],
+"lam": 0,
+"e_n": {
+"L": 0,
+"H": 0
+},
+"seam": [
+0,
+0
+],
+"npts": 0,
+"rows": [
+0,
+0
+],
+"smin": 0,
+"E_step": {
+"before": 0,
+"after": 0,
+"visc": 0
+},
+"mult": {
+"norm_N": 0,
+"watch_N": 0,
+"mean_N": 0,
+"spread_N": 0,
+"norm_T": 0,
+"watch_T": 0,
+"mean_T": 0,
+"spread_T": 0
+},
+"ratio": [
+0,
+0
+],
+"un_L": 0,
+"un_H": 0,
+"grad_L": 0,
+"grad_H": 0,
+"q_mid": 0,
+"q_end": 0,
+"th_H1": [
+0,
+0
+],
+"th_max": [
+0,
+0
+],
+"resid": 0,
+"smin_all": [
+0,
+0,
+0
+],
+"W_kappa": 0,
+"secs": 0
+},
+"gate": {
+"k": 0,
+"grad": 0,
+"grad_y0": 0,
+"q": 0,
+"m": 0,
+"eta": 0,
+"kappa": [
+0,
+0
+],
+"s": 0,
+"st": 0,
+"area": 0,
+"gap": [
+0,
+0
+],
+"gapmax": [
+0,
+0
+],
+"omega": [
+0,
+0
+],
+"qend": 0,
+"W_kappa": 0,
+"ratio": [
+0,
+0
+]
+},
+"end": {
+"done": true,
+"secs": 0,
+"cpu": 0,
+"peak_GB": 0
+}
+}

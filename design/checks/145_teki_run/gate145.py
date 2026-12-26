@@ -6,6 +6,7 @@ def rep(a, b):
 rep('src = open(os.path.dirname(os.path.abspath(__file__)) + "/ts.py").read(); exec(src[:src.index("def check():")]);', "globals().update({k: getattr(Q, k) for k in 'D RM G T3 N NC SH R TE M TAU CTR OFF c0 z0 A0 evalz area_quad np time'.split()});")
 src = src[:src.index("with open(D_ +")]; exec(compile(src, "ts_gate.py (functions)", "exec")); np.seterr(divide="ignore", invalid="ignore")
 if __name__ == "__main__":
+    if not WANT and not json.loads(open(OUT + "/log").read().splitlines()[-1]).get("done"): sys.exit("the run has not ended: no gate")
     f = OUT + "/gate.jsonl"; have = {}
     if os.path.exists(f):
         for l in open(f):
