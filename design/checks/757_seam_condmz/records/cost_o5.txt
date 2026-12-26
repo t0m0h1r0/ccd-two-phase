@@ -1,0 +1,10 @@
+== r100
+dense: n 2709 condMz part 11.98 s, seam part 12.07 s, memory above the inputs 456 MB, whole process 0.77 GB ['1.139022578312e+05', '-6.571917190190e-05', '5.054309390085e-05']
+new: n 2709 condMz part 0.77 s, seam part 0.86 s, memory above the inputs 90 MB, whole process 0.14 GB ['1.139022578323e+05', '-6.571917187895e-05', '5.054309392144e-05']
+dense: n 2709 condMz part 13.35 s, seam part 13.82 s, memory above the inputs 456 MB, whole process 0.78 GB ['1.139022578312e+05', '-6.571917190190e-05', '5.054309390085e-05']
+new: n 2709 condMz part 0.38 s, seam part 0.44 s, memory above the inputs 91 MB, whole process 0.14 GB ['1.139022578323e+05', '-6.571917187895e-05', '5.054309392144e-05']
+== r1000
+dense: n 2709 condMz part 12.06 s, seam part 11.74 s, memory above the inputs 456 MB, whole process 0.77 GB ['1.139022805062e+05', '-6.589023941661e-05', '5.066401306886e-05']
+new: n 2709 condMz part 0.40 s, seam part 0.45 s, memory above the inputs 90 MB, whole process 0.14 GB ['1.139022805071e+05', '-6.589023941040e-05', '5.066401306069e-05']
+dense: n 2709 condMz part 8.03 s, seam part 7.93 s, memory above the inputs 456 MB, whole process 0.78 GB ['1.139022805062e+05', '-6.589023941661e-05', '5.066401306886e-05']
+new: n 2709 condMz part 0.41 s, seam part 0.43 s, memory above the inputs 92 MB, whole process 0.15 GB ['1.139022805071e+05', '-6.589023941040e-05', '5.066401306069e-05']
