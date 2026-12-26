@@ -102,11 +102,20 @@ def test_after_the_change(tmp_path, capsys):
     (NEW, "Thm.LocalBalance/Lem.Remap", "`Thm.LocalBalance/Lem.Remap`"),
     (NEW, "Lem.R3", "`Lem.R3`"),
     (NEW, "`Thm.LocalBalance/R3`", "`Thm.LocalBalance/R3`"),
+    (NEW, "字\n台帳 `T.L842` の行", "旧い ID がノートに残っている：n0.md の 2 行め `T.L842`"),
+    (NEW, "対応表に無い旧い ID（C.lemmaA）", "旧い ID がノートに残っている：n0.md の 1 行め `C.lemmaA`"),
     (NEW, "`…/Lem.RemapBand`", "親を省いた ID（照らせない）：n0.md の 1 行め"),
 ])
 def test_after_the_change_each_fault_fails(tmp_path, capsys, ledger, note, words):
     code, out = run(tmp_path, capsys, GOOD, ledger, [note], done=True)
     assert code == 1 and words in out and "誤り 1、" in out
+
+
+def test_old_ids_and_lean_names_in_a_note(tmp_path, capsys):
+    note = ["`T.L842`、Lean の `Projection.balance_of_mem`・`Complex.cycle_exact`"]
+    assert run(tmp_path, capsys, GOOD, OLD, note)[0] == 0                   # 置き換えの前は落とさない
+    code, out = run(tmp_path, capsys, GOOD, NEW, note, done=True)
+    assert code == 1 and "誤り 1、" in out                                    # Lean の宣言の名は旧い ID と読まない
 
 
 def test_notes_need_the_ledger(tmp_path):

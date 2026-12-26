@@ -9,7 +9,7 @@
 `…/種類.語` の親は、ファイルの中の「`…/` は `親/`」の字から取る。
 
 落ちる物：形（`種類.語`、親の下は 1 段）／語の数字・4 語以上／同じ ID が 2 行／親が表に無い／名前が無い・同じ名前が 2 つ／
-同じ旧い台帳の ID が 2 行／**語が同じで種類だけ違う ID**／（台帳）表に無い新しい ID・台帳に無い表の ID・名前の無い項／（ノート）台帳に無い ID・親を省いた ID。
+同じ旧い台帳の ID が 2 行／**語が同じで種類だけ違う ID**／（台帳）表に無い新しい ID・台帳に無い表の ID・名前の無い項／（ノート）台帳に無い ID・親を省いた ID・（--done）旧い台帳の ID。
 並べるだけの物：種類が違い語の一部が同じ組、10〜20 字から外れる名前、表にまだ無い旧い台帳の ID。
 """
 
@@ -26,6 +26,7 @@ PART = r"(?:%s)\.[A-Za-z0-9_]+" % "|".join(KINDS)
 FORM = re.compile(r"(?:%s)\.(?:[A-Z][a-z]+){1,3}(?:/(?:%s)\.(?:[A-Z][a-z]+){1,3})?" % ("|".join(KINDS), "|".join(KINDS)))
 TOKEN = re.compile(r"(?<![A-Za-z0-9_./])%s(?:/[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)*" % PART)      # 親の下が旧い字（/R3）でも拾う
 OLD = re.compile(r"(?:T|H|C|D|P|X)\d*[A-Za-z]*\.[A-Za-z0-9_.']+")     # check_deps.py の旧い形
+LEFT = re.compile(r"(?<![A-Za-z0-9_./])[THCDPX]\.[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*")      # ノートに残った旧い台帳の ID（頭は 1 字）
 NAMES = (10, 20)
 
 last = lambda ident: ident.split("/")[-1]
@@ -128,12 +129,14 @@ def check_ledger(rows, items, done):
     return bad, note
 
 
-def check_note(name, text, known):
+def check_note(name, text, known, done):
     out = []
     for i, line in enumerate(text.split("\n"), 1):
         for m in TOKEN.finditer(line):
             if m[0] not in known:
                 out.append("台帳に無い ID：%s の %d 行め `%s`" % (name, i, m[0]))
+        for m in LEFT.finditer(line) if done else ():
+            out.append("旧い ID がノートに残っている：%s の %d 行め `%s`" % (name, i, m[0]))
         for m in re.finditer(r"…/%s" % PART, line):
             out.append("親を省いた ID（照らせない）：%s の %d 行め `%s`" % (name, i, m[0]))
     return out
@@ -157,7 +160,7 @@ def main(argv=None):
         bad, note = bad + b, note + n
         known = {str(x.get("id")) for x in items}
         for p in args.notes:
-            bad += check_note(Path(p).name, Path(p).read_text(encoding="utf-8"), known)
+            bad += check_note(Path(p).name, Path(p).read_text(encoding="utf-8"), known, args.done)
     print("\n".join(["誤り %s" % x for x in bad] + ["一覧 %s" % x for x in note]))
     print("対応表 %d 行、誤り %d、一覧（落とさない）%d" % (len(rows), len(bad), len(note)))
     return 1 if bad else 0
