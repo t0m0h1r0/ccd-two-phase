@@ -445,7 +445,8 @@ structure AllBoxes {ι : Type*} [Fintype ι] (c : Consts) (R : Run ι) : Prop
     nrmAll R.h (fun e => R.d3 e n) ≤ c.C3 * R.τ * R.h ^ (-(1 / 2) : ℝ) * (R.A n + R.E n)
   /-- **(R4)** `‖δ^{n,4}‖_全 ≤ C₄τX_n` -/
   R4 : ∀ n < R.N, nrmAll R.h (fun e => R.d4 e n) ≤ c.C4 * R.τ * R.X n
-  /-- **(R5)** `‖δ^{n,5}‖_全 ≤ C₅s_n` -/
+  /-- **(R5)** `‖δ^{n,5}‖_全 ≤ C₅s_n`。192 では右辺が `C₅(s_n + t_n)` になった（`t_n` ＝接線の残差。
+  `s` を `s + t` と読めば鎖は同じ。帯・最大の列の (R5) も同じ読み） -/
   R5 : ∀ n < R.N, nrmAll R.h (fun e => R.d5 e n) ≤ c.C5 * R.s n
   /-- **(R6)** `‖δ^{n,6}‖_全 ≤ C₆h^{−1/2}J_n` -/
   R6 : ∀ n < R.N, nrmAll R.h (fun e => R.d6 e n) ≤ c.C6 * R.h ^ (-(1 / 2) : ℝ) * R.J n
@@ -460,8 +461,8 @@ structure AllBoxes {ι : Type*} [Fintype ι] (c : Consts) (R : Run ι) : Prop
 
 /-- **帯の箱の読みの仮定**（同じ表の「帯」の列。`N_帯` ＝帯の箱の数）。
 **帯の列の (Z2)(Z3) を仮定した形**：界面が動かない時、この列は今の入力からは半次下でしか出ない
-（192 の 3・9 節、2026-12-26 の直し 2）。帯の列を使わない形は `BudgetNow.lean` の `L_band_direct`（動かない時）と、
-`BudgetTotal.lean` の `L_band_moving`（動く時。系 3）。
+（192 の 3・9 節、2026-12-26 の直し 2）。帯の列を使わない形は `BudgetNow.lean` の `L_band_direct`（動かない時）。
+界面が動く時（系 3）の Lean は、まだ無い（次の PR）。紙は 192 の 3 節の系 3。
 (G3)(G4) は鎖に出ない（紙で (R2)(R3)(R5) の帯の列を導く時に使う）ので、欄に無い。 -/
 structure Band {ι : Type*} (c : Consts) (R : Run ι) : Prop
     extends Base c R where
@@ -827,7 +828,7 @@ theorem third_order_all (c : Consts) (hc : c.Valid) :
 
 /-- **帯の箱の読みの 3 次の形（`p = 3.5`、残差の線は帯の列）。どの相でも `F^帯_α ≤ C h³`**。
 **仮定つきの読み**：界面が動かない時、帯の列の (Z2) の `p = 3.5` は今の入力から出ず、紙の読みは 2.5 次
-（`BudgetNow.order_direct`）。界面が動く時の 3 次は、帯の列を使わない系 3（`BudgetTotal.order_band_moving`）で出る。 -/
+（`BudgetNow.order_direct`）。界面が動く時の 3 次（帯の列を使わない系 3）の Lean は、まだ無い（次の PR）。紙は 192 の 3 節の系 3。 -/
 theorem third_order_band (c : Consts) (hc : c.Valid) :
     ∃ C : ℝ, ∀ (P ι : Type) (R : P → Run ι),
       (∀ α, Band c (R α) ∧ (R α).p = 7 / 2) → ∀ α, (R α).FBand ≤ C * (R α).h ^ (3:ℝ) := by
