@@ -194,6 +194,8 @@ def pre_check(dirs, same_id):
         n = g(h, "head", "NTH") // g(h, "head", "Nc")
         if n != NTH_FIXED: bad.append(f"{name}：NTH/Nc = {n}（要 {NTH_FIXED}）")
     if bad: return "読めない", head + ["全部の走りの頭が NTH = 256·Nc でない（128 点の走りは語に混ぜない）："] + bad
+    if same_id is not None and (not str(same_id).isdigit() or str(same_id) == "8089672120"):
+        return "開かない", head + [f"--same256 の値 {same_id!r} は使えない（数字だけの番号で、128 点の 8089672120 ではない）。256 点の確かめの番号を渡す"]
     if not same_id: return "開かない", head + ["256 点の同じ答えの確かめの番号が無い（足し書き 3：「合う」の番号が出るまで 256 点の組の誤差の欄を開かない）。--same256 <番号> で渡す"]
     return None
 
@@ -248,6 +250,7 @@ def sample_read(B, S64, D48, D96, nth, N, d3):
 
 def same_read(B=None, same_id=None):
     """256 点の同じ答えの確かめ（足し書き 3）は、A の走りと E の読みの結果の番号を引数で受ける。128 点の「合う」（8089672120）は根拠にしない。無ければ値を開かない。"""
+    if same_id is not None and (not str(same_id).isdigit() or str(same_id) == "8089672120"): return "開かない", [COUNT_LINE, f"--same256 の値 {same_id!r} は使えない（数字だけの番号で、128 点の 8089672120 ではない）"]
     if not same_id: return "開かない", [COUNT_LINE, "256 点の同じ答えの確かめの番号が無い（128 点の 8089672120 は 256 点の組の根拠にしない）"]
     return f"番号 {same_id} を 256 点の確かめとして引く（中身は確かめない）", [COUNT_LINE]
 
@@ -338,6 +341,8 @@ def tools():
     r = time_read(NB, *setup(2., tag="n128", nth=128), same_id="9"); chk("T6e2 128 点の組（作り物）は差を取る前に読めない（値の欄の計算 0 回）", (r[0], NoCalls.n - n0), ("読めない", 0))
     ss = setup(2., tag="d128"); mklog(ss[4], 48, 48, 128); r = time_read(NB, *ss, same_id="9"); chk("T6e5 床の行の走りだけ 128 点：読めない（計算 0 回）", (r[0], NoCalls.n - n0, any("床の行の走り" in l for l in r[1])), ("読めない", 0, True))
     r = time_read(NB, *setup(2., tag="nid"), same_id=None); chk("T6e6 256 点の確かめの番号が無い：開かない（計算 0 回）", (r[0], NoCalls.n - n0), ("開かない", 0))
+    r = time_read(NB, *setup(2., tag="b128"), same_id="8089672120"); chk("T6e9 --same256 に 128 点の番号 8089672120：開かない（計算 0 回）", (r[0], NoCalls.n - n0), ("開かない", 0))
+    r = time_read(NB, *setup(2., tag="bxx"), same_id="abc"); chk("T6e10 --same256 が数字でない：開かない（計算 0 回）", (r[0], NoCalls.n - n0), ("開かない", 0))
     g128 = {}
     for N_, M_ in ((24, 24), (36, 54), (48, 96)): g128[N_] = P(f"g128_{N_}"); mklog(g128[N_], N_, M_, 128); mkfake(g128[N_], lambda c: 0, "g", q=dict(Q1L=1., Q1H=1., Q2=1.))
     r = g5_read(NB, g128[24], g128[36], g128[48], same_id="9"); chk("T6e7 G5 も 128 点の組は読めない（計算 0 回）", (r[0], NoCalls.n - n0), ("読めない", 0))
