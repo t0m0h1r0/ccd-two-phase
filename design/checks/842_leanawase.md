@@ -2,7 +2,7 @@
 枝：t/842-leanawase
 先に見た物：頼みに名が在る `design/checks/842_leanbun_a.md`（a5e3e48c）・`842_leanbun_b.md`（c46a278a）、紙の 187・192（下の版）、`formal/README.md`、記憶の一覧の見出し
 
-**進み**：済んだファイル（1 ファイルずつの確かめ、どれも終了の値 0）：`ConvergenceChain`・`RemChain`・`SwitchRows`・`EqualFluids`・`HorizonPartner`・`BudgetTotalLink`・`BudgetChain`・`BudgetNow`・`BudgetNowLink`・`BoxCount`・`ResidualLines`・`BudgetTotal`・`GapSup`・`StageLink`。README の表も直した。全部の確かめ：流している途中。
+**進み**：済んだファイル（1 ファイルずつの確かめ、どれも終了の値 0）：`ConvergenceChain`・`RemChain`・`SwitchRows`・`EqualFluids`・`HorizonPartner`・`BudgetTotalLink`・`BudgetChain`・`BudgetNow`・`BudgetNowLink`・`BoxCount`・`ResidualLines`・`BudgetTotal`・`GapSup`・`StageLink`。README の表も直した。全部の確かめ：通った（終了の値 0。4 節）。
 
 読んだ版
 - Lean の基：133638878f0b746b532aba289959aa6fb69ce84a
@@ -72,7 +72,19 @@
 
 ## 4. 全部の確かめ
 
-流している途中（`ledger.sh run lean_awase_1227 1 4`）。
+`ledger.sh run lean_awase_1227 1 4 -- python3 -I formal/check.py`：**通った**（終了の値 0）。Lean のファイルは commit 3c8430ea36845edfd76b86f319ad4e0f1a75ba40 の物で、その後は README とこのファイルだけを替えた。
+
+| 量 | 前（13363887） | 今 |
+| --- | --- | --- |
+| 道具の数えの定理（構造体の欄の射影なども含む） | 1291 | 1343 |
+| 宣言 | 2886 | 2973 |
+| `theorem` と書いた行（`formal/CrestFormal/` の全部） | 762 | 781（足した名 25、消した名 6） |
+| 公理 | 3 つだけ | 3 つだけ（`propext`・`Classical.choice`・`Quot.sound`：1324、`propext`・`Quot.sound`：2、無し：17） |
+
+落とす書き方（`sorry`・自前の公理・`native_decide` ほか）0、核での確かめ直しも通った。CPU 1432 秒、メモリの最大 1.27 GB。
+
+- 消した名：`BudgetChain.third_order_all`・`third_order_band`、`ConvergenceChain.budget_all_run`・`budget_max_run`、`SwitchRows.lemmaG_sum9`、`ResidualLines.Step.part_a`。
+- 足した名：`BudgetChain` の `order_all_now`・`order_all_beta2`・`order_band`・`Q_split`・`rest_all`・`part4_core`・`Consts.C_drop4`・`abs_le_nrmAll`・`nrmBand_le_nrmAll`・`ex_q`・`ex_N3`・`exJ_N3`、`ConvergenceChain` の `crest_N3_now`・`crest_X`・`allBoxes_of_local`・`maxBox_of_local`・`Run.*` の 5 つ、`GapSup.thmP_now`、`SwitchRows.TabConsts.PF0_nonneg`、`ResidualLines.Step.ya_all`・`ya_max`。
 
 ## 5. ほかの文書で直しが要る字（この枝では触っていない）
 
