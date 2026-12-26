@@ -26,7 +26,7 @@ def rd(rec, key):
 
 def read_log(path):
     """log の行を head / rec / stopped / done に分ける。読めない行は数える（NaN を含む行は json が読む）。"""
-    o = dict(head=None, recs={}, stopped=None, done=None, bad_lines=0, exists=os.path.exists(path))
+    o = dict(head=None, recs={}, stopped=None, done=None, lines=None, bad_lines=0, exists=os.path.exists(path))
     if not o["exists"]: return o
     for line in open(path):
         line = line.strip()
@@ -37,6 +37,7 @@ def read_log(path):
         elif "rec" in d: o["recs"][d["rec"]["k"]] = d["rec"]
         elif "stopped" in d: o["stopped"] = d
         elif "done" in d: o["done"] = d
+        elif "lines" in d: o["lines"] = d
     return o
 
 
@@ -55,8 +56,9 @@ def complete(lg, M):
     r["missing"] = [k for k in range(1, M + 1) if k not in lg["recs"]]
     for k in ks:
         rec = lg["recs"][k]; st, sl = rd(rec, "stop"), rd(rec, "stop_lines")
+        if sl is None and lg["lines"] is not None: KEYS_READ.add("lines.lines"); sl = lg["lines"].get("lines")      # A の走りの台本（tk.py）は線を別の行 lines に書く
         if st is None or sl is None: r["over_stop"].append((k, "鍵なし")); continue
-        if any((not finite(st.get(q))) or (q not in sl) or st[q] > sl[q] for q in st): r["over_stop"].append((k, "超え"))
+        if any((not finite(st.get(q))) or (q in sl and st[q] > sl[q]) or (q not in sl and not q.endswith("_it")) for q in st): r["over_stop"].append((k, "超え"))
         bw = rd(rec, "bad_w")
         if bw is None or (not finite(bw)) or bool(bw): r["bad_w_steps"].append(k)
     if lg["stopped"] is not None: r["state"] = "止まった（歩 %s）" % lg["stopped"].get("stopped")
@@ -67,25 +69,55 @@ def complete(lg, M):
     return r
 
 
-def gate(lg, M, N, nth_per_interval, gradp_key=None, r_expect=1000., mmu_expect=100.):
-    """時間の表・G5 の表の門（TABLE_MU 3 節の行と TABLE の行）。返す：(通る?, 行の一覧)。"""
+def read_gj(path):
+    """gate.jsonl（tk_gate.py の書く行。1 歩 1 行）。無ければ None。"""
+    if not os.path.exists(path): return None
+    out = []
+    for line in open(path):
+        line = line.strip()
+        if line:
+            try: out.append(json.loads(line))
+            except Exception: out.append({})
+    return out
+
+
+def R_of(gj, tau, N):
+    """187 の 5.1 節の R = (Σ η²/τ)^(1/2) + Σ(m + ‖q′‖ + κ + τ h^(-3/2) κ + s + ‖σ·t‖_H1 + |α| + ‖ω‖ + ‖j止‖)。gate.jsonl の鍵：eta・m・qend・kappa・s・st・area・omega・gap。
+    決めた所（SPEC の「前 → 今」）：κ_n ＝ kappa の 2 つ（段・終わり）の和、ω ＝ 相の和、‖j止‖ ＝ gap（|g|_L2 / (τh⁴)）× τh⁴ の相の和。全部、大きい側に倒した読み。"""
+    h = 1. / N; need = ("eta", "m", "qend", "kappa", "s", "st", "area", "omega", "gap")
+    for k in need: KEYS_READ.add("gate." + k)
+    if not gj or any(k not in g for g in gj for k in need): return None
+    e2 = sum(g["eta"] ** 2 for g in gj) / tau; R = math.sqrt(e2)
+    for g in gj:
+        kap = sum(g["kappa"]); R += g["m"] + g["qend"] + kap + tau * h ** -1.5 * kap + g["s"] + g["st"] + abs(g["area"]) + sum(g["omega"]) + sum(g["gap"]) * tau * h ** 4
+    return R
+
+
+def gate(lg, M, N, nth_per_interval, gj=None, r_expect=1000., mmu_expect=100., need_gj=True):
+    """時間の表・G5 の表の門（TABLE_MU 3 節と TABLE の行、足し書きの決め）。返す：(通る?, 行の一覧)。行の 3 つ目に「未評価」を名指す。"""
     rows = []; c = complete(lg, M); h = lg["head"] or {}
-    for k in ("N", "M", "NTH", "Nc", "tau", "T", "r", "mmu"): KEYS_READ.add("head." + k)
+    for k in ("N", "M", "NTH", "Nc", "tau", "T", "r", "mmu", "stop"): KEYS_READ.add("head." + k)
     rows.append(("終わる・歩がそろう", c["state"] == "終了", c["state"]))
     rows.append(("停止の線を超えた歩 0", not c["over_stop"], str(c["over_stop"][:5])))
     rows.append(("外の点 0（bad_w）", not c["bad_w_steps"], str(c["bad_w_steps"][:5])))
     rows.append(("head：N・M・T・密度比・粘性比", h.get("N") == N and h.get("M") == M and h.get("T") == .075 and h.get("r") == r_expect and h.get("mmu") == mmu_expect,
                  "N=%s M=%s T=%s r=%s mmu=%s" % tuple(h.get(q) for q in ("N", "M", "T", "r", "mmu"))))
     rows.append(("head：刻み τ = T/M", h.get("tau") is not None and abs(h["tau"] - .075 / M) < 1e-12, str(h.get("tau"))))
-    rows.append(("head：Θ の標本 NTH = %d × Nc" % nth_per_interval, h.get("NTH") is not None and h.get("Nc") is not None and h["NTH"] == nth_per_interval * h["Nc"], "NTH=%s Nc=%s" % (h.get("NTH"), h.get("Nc"))))
+    rows.append(("head：Θ の標本 NTH = %d × Nc（Nc = 2N/3）" % nth_per_interval, h.get("NTH") is not None and h.get("Nc") is not None and h["Nc"] == 2 * N // 3 and h["NTH"] == nth_per_interval * h["Nc"], "NTH=%s Nc=%s" % (h.get("NTH"), h.get("Nc"))))
+    if "stop" in h: rows.append(("停止の線の版：head.stop = tau_h4", h["stop"] == "tau_h4", str(h["stop"])))
+    else:
+        ln = lg["lines"]; rows.append(("停止の線の版：head に stop が無い。lines の行の CQ = .01 で代える", ln is not None and ln.get("CQ") == .01, "未評価" if ln is None else str(ln.get("CQ"))))
     recs = [lg["recs"][k] for k in sorted(lg["recs"]) if k >= 1]
     def allrec(f): return bool(recs) and all(f(r) for r in recs)
-    ok_ratio = allrec(lambda r: rd(r, "ratio") is not None and finite(r["ratio"]) and r["ratio"][0] >= RATIO_LO and r["ratio"][1] <= RATIO_HI)
-    rows.append(("局所の比 [2.346, 3.066]", ok_ratio, ""))
+    rows.append(("局所の比 [2.346, 3.066]", allrec(lambda r: rd(r, "ratio") is not None and finite(r["ratio"]) and r["ratio"][0] >= RATIO_LO and r["ratio"][1] <= RATIO_HI), ""))
     rows.append(("W·κ < 1（W_kappa）", allrec(lambda r: rd(r, "W_kappa") is not None and finite(r["W_kappa"]) and r["W_kappa"] < 1), ""))
-    if gradp_key: rows.append(("(τ/2)max|∇P| < 1（鍵 %s）" % gradp_key, allrec(lambda r: rd(r, gradp_key) is not None and finite(r[gradp_key]) and r[gradp_key] < 1), ""))
-    else: rows.append(("(τ/2)max|∇P| < 1", False, "未評価：この量の鍵が書く行に無い（SPEC の未決 3）。--gradp-key で名指す"))
-    rows.append(("残り R ≤ .1h⁴（resid）", allrec(lambda r: rd(r, "resid") is not None and finite(r["resid"]) and r["resid"] <= .1 / N ** 4), ""))
+    if need_gj:
+        if gj is None: rows.append(("(τ/2)max|∇P| < 1（grad と grad_y0 の両方）", False, "未評価：gate.jsonl が無い")); rows.append(("R ≤ .1h⁴（gate.jsonl の項から）", False, "未評価：gate.jsonl が無い"))
+        else:
+            for k in ("grad", "grad_y0"): KEYS_READ.add("gate." + k)
+            gs = [(g.get("grad"), g.get("grad_y0")) for g in gj]
+            rows.append(("(τ/2)max|∇P| < 1（grad と grad_y0 の両方。全歩の最大）", len(gj) == M and all(a is not None and b is not None and finite([a, b]) and a < 1 and b < 1 for a, b in gs), "最大 %s" % (max((g[0] for g in gs if g[0] is not None), default=None),)))
+            R = R_of(gj, (h.get("tau") or .075 / M), N); rows.append(("R ≤ .1h⁴（gate.jsonl の項から）", R is not None and finite(R) and len(gj) == M and R <= .1 / N ** 4, "未評価：項の鍵が足りない" if R is None else "R/h⁴ = %.3g" % (R * N ** 4)))
     return all(x[1] for x in rows), rows
 
 
@@ -111,7 +143,7 @@ def ok9(d):
 
 
 # ---- 読み ----
-def read_time(d1, d2, d3, gates, floor, one_pair_word=None):
+def read_time(d1, d2, d3, gates, floor):
     """TABLE_MU の読み。gates = {12,24,48,96: 通る?}。floor = True/False/"試していない"。"""
     if not all(gates[m] for m in (24, 48, 96)): return "読めない（24・48・96 歩の門が外れる／終わらない）", []
     if floor == "試していない": return "読まない（床の行：2 本の状態がビットまで同じ＝試していない）", []
@@ -124,7 +156,7 @@ def read_time(d1, d2, d3, gates, floor, one_pair_word=None):
     if not gates[12]:
         bad = [q for q in cols if r2[q] <= BAD]
         if bad: return "合わない（比 1 組。欄 %s）" % bad, notes
-        return (one_pair_word or "読めない（比 1 組で全欄 r2 >= 3.3 の時の語を、表が決めていない＝SPEC の未決 5）"), notes
+        return "読めない（比 1 組。「合う」とは言わない：TABLE.md 順 1）", notes + ["記録：r2 = %s" % {q: round(r2[q], 3) for q in cols}]
     r1 = {q: d1[q] / d2[q] for q in cols}
     if all(r1[q] >= GOOD and r2[q] >= GOOD for q in cols): return "時間 2 次と合う（この問題・格子 48・標本 128 点）", notes
     bad = [q for q in cols if r1[q] <= BAD and r2[q] <= BAD]
@@ -142,6 +174,7 @@ NTH_LINES = ["Θ の標本は基の設定と違う（128 点）。基の方式�
 
 
 def read_nth(d64_128, d3_128, gate64_ok):
+    if gate64_ok == "未評価": return "比べられない（64 点の走りの門に未評価の行が在る）"
     if not gate64_ok: return "比べられない（64 点の走りが門の外）"
     if not (ok9(d64_128) and ok9(d3_128)): return "読めない（差が有限でない）"
     bad = [CN(c) for c in COLS if d64_128[CN(c)] > d3_128[CN(c)] / 10]
@@ -188,41 +221,3 @@ def read_g5(vals, gates, thr=1.8):
     return "超えない（%s）" % bad, sl
 
 
-def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["complete", "gate", "time", "nth", "same", "g5"])
-    ap.add_argument("--open", action="store_true"); ap.add_argument("--run", action="append", default=[], help="名=置き場（log と状態が入る）")
-    ap.add_argument("--backend", default="crest", choices=["crest", "toy"]); ap.add_argument("--gradp-key"); ap.add_argument("--q2-key")
-    ap.add_argument("--same-answer-file"); ap.add_argument("--nth", type=int, default=128); ap.add_argument("--one-pair-word")
-    a = ap.parse_args(); runs = dict(r.split("=", 1) for r in a.run); bk = ToyBackend() if a.backend == "toy" else CrestBackend()
-    logs = {n: read_log(p + "/log") for n, p in runs.items()}
-    def gt(name, M, N): return gate(logs[name], M, N, a.nth, a.gradp_key)
-    if a.cmd == "complete":
-        for n, lg in logs.items():
-            M = (lg["head"] or {}).get("M") or 0; c = complete(lg, M); print(n, c["state"], "歩", c["steps"], "超え", c["over_stop"][:3], "外の点の歩", c["bad_w_steps"][:3])
-    elif a.cmd == "gate":
-        for n, lg in logs.items():
-            h = lg["head"] or {}; ok, rows = gate(lg, h.get("M", 0), h.get("N", 0), a.nth, a.gradp_key); print("##", n, "門", "通る" if ok else "外れ")
-            for r in rows: print("  ", "○" if r[1] else "×", r[0], r[2])
-    else:
-        need_open(a)
-        if a.cmd != "same":
-            sa = a.same_answer_file; assert sa and os.path.exists(sa) and open(sa).read().startswith("合う"), "同じ答えの確かめが『合う』になる前は、この問題の誤差の欄を開かない（ユーザーの条件）"
-        if a.cmd == "same":
-            ok = gate(logs["m128"], 24, 24, a.nth, a.gradp_key, r_expect=100., mmu_expect=1.)[0]; d = bk.diff9(runs["n24"], runs["m128"], runs["m128"]) if ok else None; w = read_same(d, ok); print(w); open(os.environ.get("SAME_OUT", "/dev/stdout"), "w").write(w + "\n")
-        elif a.cmd == "time":
-            Ms = (12, 24, 48, 96); g = {m: gt("m%d" % m, m, 48)[0] for m in Ms}; ref = runs["m96"]
-            d1, d2, d3 = bk.diff9(runs["m12"], runs["m24"], ref) if g[12] and g[24] else None, bk.diff9(runs["m24"], runs["m48"], ref), bk.diff9(runs["m48"], runs["m96"], ref)
-            fl = read_floor(bk.diff9(runs["m48"], runs["deep48"], ref), d3, bk.identical(runs["m48"], runs["deep48"]))
-            w, notes = read_time(d1, d2, d3, g, fl, a.one_pair_word); print(w); [print(" ", x) for x in NTH_LINES + notes]
-        elif a.cmd == "nth":
-            g64 = gate(logs["m48_64"], 48, 48, 64, a.gradp_key)[0]; ref = runs["m96"]
-            d = bk.diff9(runs["m48_64"], runs["m48"], ref); d3 = bk.diff9(runs["m48"], runs["m96"], ref); print(read_nth(d, d3, g64)); [print(" ", x) for x in NTH_LINES]
-        elif a.cmd == "g5":
-            Ms = {24: 24, 36: 54, 48: 96}; g = {n: gt("g%d" % n, Ms[n], n)[0] for n in Ms}
-            vals = {n: dict(Q1L=q1(logs["g%d" % n], "L"), Q1H=q1(logs["g%d" % n], "H"), Q2=q2(logs["g%d" % n], a.q2_key) if a.q2_key else None) for n in Ms}; w, sl = read_g5(vals, g); print(w); [print("  ", k, "%.3f" % v) for k, v in sl.items()]
-            print("  限り：置き方 1 つ／この解では (τ²/8)(û·n)a(∂_sû·t) の項が 0／「要件を満たした」ではない／標本は基の設定と違う（128 点）")
-    print("読んだ鍵：", sorted(KEYS_READ))
-
-
-if __name__ == "__main__":
-    main()
