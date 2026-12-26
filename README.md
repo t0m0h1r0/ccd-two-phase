@@ -20,8 +20,9 @@ Anything that changes is written only in [`docs/now.md`](docs/now.md); the one-p
 **What can be said.** Setting for all items: two dimensions, periodic box, one circular drop, a smooth flow with a
 known answer, equal viscosity in both fluids, short final time.
 - Density ratio 100, grids 36, 48 and 60, three drop positions: as the grid is refined, the velocity error shrinks
-  faster than the lines fixed beforehand, both away from the interface (line 3.8) and near it (line 1.8).
-  Density ratio 1000: the same, for one drop position. This means "above the line on these grids", not a proven order.
+  faster than the thresholds fixed beforehand: a slope (error exponent in the grid size) of 3.8 away from the
+  interface and 1.8 near it.
+  Density ratio 1000: the same, for one drop position. This means "above the threshold on these grids", not a proven order.
 - Time step halved on a fixed grid of 48, density ratios 100 and 1000: consistent with second order in time. On
   coarser grids (density ratio 100) it is not: grid 24 does not agree, and grid 36 could not be decided.
 - Within one time step, fluid-wise mass, total momentum (up to the external force) and energy have proofs under
@@ -29,7 +30,8 @@ known answer, equal viscosity in both fluids, short final time.
 
 **What cannot be said yet.**
 - The convergence theorem is still being repaired. No error order is claimed as proven.
-- Local momentum conservation does not meet the agreed acceptance criteria in the current version.
+- Local momentum conservation does not meet the agreed acceptance criteria in the current version (criteria and
+  results: `docs/handover_overview.md`, `docs/decisions.md`).
 - No requirement is claimed as satisfied.
 - Gravity, three dimensions, walls, several drops, merging or breakup, and GPU are not part of the method yet.
 - Measurements with different viscosities in the two fluids, of a drop at rest, of surface waves and of the energy
@@ -49,12 +51,13 @@ This takes about 15 seconds with a network connection. A GPU needs `requirements
 
 **2. Smallest CREST example**: one time step of the drop problem on a 24 x 24 grid, one thread, a few seconds.
 ```bash
-source crest/step/env.sh seriesT 24 1
-python crest/step/one_step.py sparse 0 out.npz
+source crest/step/env.sh seriesT 24 1                # problem name, grid size, number of threads
+python crest/step/one_step.py sparse 0 out.npz      # version "sparse", starting from step 0
 python -c "import numpy as np; q = np.load('out.npz'); print(q['mass2'], q['ndof'], q['its'])"
 ```
 It is right if the last line prints `[0.09986619 0.39767266] 948 [2 7 7 2 2]`: the integral of the squared velocity
-in each fluid, the number of unknowns, and the iteration counts. The run takes about 10 seconds and 0.4 GB. Other grids and versions, and more steps:
+in each fluid, the number of unknowns, and the iteration counts. The run takes about 10 seconds and 0.4 GB.
+Other grids and versions, and more steps:
 `crest/step/README.md` (in Japanese). Larger grids need much more memory (grid 48 with the default version: about 3 GB).
 
 **3. Lean proofs** (`formal/`): needs the Lean toolchain (v4.36.0, installed by `elan`) and a prepared Mathlib
