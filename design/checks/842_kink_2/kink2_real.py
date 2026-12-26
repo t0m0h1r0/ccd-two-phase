@@ -2,8 +2,7 @@
 決め（TABLE_KINK.md 足し書き 538c60c1）：
 - 速度の欄：組（粗 a・細 b）ごとに、時刻 jT/3 の **参照（96 歩）の走りの空間の求積の点**（相ごと S.pts[p]、重み w）で、同じ相の多項式の値の差 (Σ w |u_a − u_b|²)^(1/2)。密度は掛けない。
   係数の外に落ちる点（G.ev の bad）の重みが 0 でなければ読めない（NaN にして notes に書く）。
-- 界面の欄：差の場のノルム。細かい側 b の曲線の媒介の等間隔 1024 点 σ_i で、d(σ_i) = ∂_sν_b(σ_i) − ∂_sν_a(foot_a(σ_i))（foot_a ＝ σ_i の点から粗い側の曲線 a への最近点）。√γ (Σ_i |d|² |z_b'| Δσ)^(1/2)、γ = .1。
-  ∂_sν は 2 次元で ν = −i t、∂_sν = −i (dt/dσ) / |z'|。（足し書きは read_colT.dsnu を指すが、その台本は開いていない。この式は台本の読み＝SPEC に「読み」と書く）
+- 界面の欄：√γ‖∂_s ν‖、ν ＝ 細かい側 b の点から粗い側 a の曲線への法線の向きの距離（E の点検 8098912383 の直し。単位法線の差ではない）。b の媒介の等間隔 1024 点。
 - Q2：段の状態 st_k の（c_m, y_m）から。曲線 c_m の媒介の等間隔 1024 点、重み |dz/dσ|Δσ、各相の多項式の片側の勾配で r = μ_L t·(∇y+∇yᵀ) n|_L − μ_H t·(…)|_H。Q2 = (Σ_k τ‖r_k‖² / Σ_k τ)^(1/2) ÷ μ_H。
 環境（N・Nc・NTH・RHO・RV…）は env.sh の theoremA の物に合わせる。1 つの処理で 1 つの N。"""
 import os, sys, math, numpy as np
@@ -40,18 +39,16 @@ def vel_diff(X, ca, ya, cb, yb, cref):
     return out[0], out[1], badw
 
 
-def _dnu(X, c, s):
-    z1, z2 = X.evalz(c, s, 1), X.evalz(c, s, 2); L = np.abs(z1); tp = z2 / L - z1 * (np.conj(z1) * z2).real / L ** 3; return -1j * tp / L
-
-
 def dsnu(X, ca, cb, n=1024):
-    """界面の欄：√γ‖∂_s(ν_b − ν_a∘foot)‖、細かい側 b の媒介の等間隔 n 点の上。"""
+    """界面の欄：√γ‖∂_s ν‖。ν ＝ 細かい側 b の曲線の点から、粗い側 a の曲線への、法線の向きの符号つきの距離（「曲線の法線の向きの距離」。単位法線の差ではない）。
+    b の媒介の等間隔 n 点の上で ν を取り、σ で（周期の）スペクトルの微分、弧長で割る。重み |z_b'|Δσ。答えの分かる例：同心の円→0、R + ε cos kθ（対 R）→ √γ ε k (π/R)^(1/2)。"""
     NCb, NCa = len(cb), len(ca); s = np.arange(n) * NCb / n; zb = X.evalz(cb, s); zb1 = X.evalz(cb, s, 1)
     sg = np.arange(0, NCa, 1 / 64); zc = X.evalz(ca, sg); sa = sg[np.abs(zb[:, None] - zc[None, :]).argmin(1)]
     for _ in range(12):
         d = X.evalz(ca, sa) - zb; p = X.evalz(ca, sa, 1); pp = X.evalz(ca, sa, 2); sa = sa - np.clip((np.conj(d) * p).real / (np.abs(p) ** 2 + (np.conj(d) * pp).real), -.05, .05)
-    d = _dnu(X, ca, sa % NCa) - _dnu(X, cb, s); wt = np.abs(zb1) * NCb / n
-    return float(math.sqrt(GAMMA) * math.sqrt(wt @ np.abs(d) ** 2))
+    pa = X.evalz(ca, sa % NCa); p1 = X.evalz(ca, sa % NCa, 1); na = -1j * p1 / np.abs(p1); nu = ((zb - pa) * np.conj(na)).real
+    m = np.fft.fftfreq(n, 1 / n); dnu = np.fft.ifft(1j * 2 * np.pi * m / NCb * np.fft.fft(nu)).real; ds = dnu / np.abs(zb1); wt = np.abs(zb1) * NCb / n
+    return float(math.sqrt(GAMMA) * math.sqrt(wt @ ds ** 2))
 
 
 def traction(a, b, cc, d, t, nn, kind="tangent"):

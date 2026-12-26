@@ -141,6 +141,14 @@ row("complete：--open なしで動く・誤差の鍵を読まない", (rc_, "e_
 rc_, out = cli("gate", "--run", "g=" + ru[12])
 row("gate：--open なしで動く", (rc_, "門 通る" in out), (0, True))
 
+# ---- 標本の点数は記録の頭から読む（台本に 128 を書き込まない）----
+d256 = make("n256", 12, nth=256); d100 = make("n100", 12, nth=100)
+row("256 点の作り物：点数を指定せず、記録の頭から読んで門が通る", R.gate(lg(d256), 12, 48, None, R.read_gj(d256 + "/gate.jsonl"))[0], True)
+row("256 点の作り物を 128 点と指定すると外れる（頭と照らす）", R.gate(lg(d256), 12, 48, 128, R.read_gj(d256 + "/gate.jsonl"))[0], False)
+row("頭の点数が 64・128・256 以外（100）は外れる", R.gate(lg(d100), 12, 48, None, R.read_gj(d100 + "/gate.jsonl"))[0], False)
+row("門の行に、読んだ 1 区間の点数が出る", any("1 区間 256 点" in x[2] for x in R.gate(lg(d256), 12, 48, None, R.read_gj(d256 + "/gate.jsonl"))[1]), True)
+row("台本の字に標本の点数の固定が残っていない（128 は 64/128/256 の許す一覧と、同じ答えの確かめの字だけ）", [l for l in open(os.path.join(here, "read_kink2.py")) if "128" in l and "(64, 128, 256)" not in l and "SAME" not in l and "same" not in l.lower() and "d64_128" not in l and "d3_128" not in l and "gate128" not in l and "n24_128" not in l and "NTH_LINES" not in l and "def read_same" not in l and "128 点の走りが終わらない" not in l], [])
+
 shutil.rmtree(ROOT, ignore_errors=True)
 print("行の数 %d、合う %d、外れ %d" % (len(RES), sum(RES), len(RES) - sum(RES)))
 sys.exit(0 if all(RES) else 1)
