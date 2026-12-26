@@ -1,0 +1,14 @@
+N = 48, density ratio 100, step 95, end space, CPU seconds, one thread, other jobs running (zreal.py, three times)
+n 2712 m 63 rows of E 3112
+E^T M E dense [1.643, 1.671, 1.749]
+E^T M E sparse [0.014, 0.004, 0.005]
+QR complete [0.888, 0.429, 0.939]
+Zr [0.033, 0.017, 0.023]
+Z = E Zr dense [0.746, 0.7, 0.715]
+Z = E Zr, E sparse [0.012, 0.014, 0.015]
+sat [0.024, 0.023, 0.034]
+max_coef [0.015, 0.014, 0.029]
+Z^T M Z [1.737, 1.558, 1.7]
+eigvalsh [2.646, 2.014, 1.713]
+seam grams [3.023, 3.26, 3.163]
+seam eigh [4.761, 4.505, 5.64]
