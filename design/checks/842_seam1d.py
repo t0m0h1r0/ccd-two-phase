@@ -20,12 +20,17 @@ WG = 0.5 * WG
 X1 = XG[0]                      # 一番端の Gauss 点（セルの幅の比）
 
 
+def _ph(x):
+    # 対称の軸を持たない位相（exp(sin 2πx) だけだと x = 1/4 について偶で、主項が消える）
+    return np.sin(2 * np.pi * x) + 0.5 * np.sin(4 * np.pi * x)
+
+
 def g(x):
-    return np.exp(np.sin(2 * np.pi * x))
+    return np.exp(_ph(x))
 
 
 def dg(x):
-    return 2 * np.pi * np.cos(2 * np.pi * x) * g(x)
+    return (2 * np.pi * np.cos(2 * np.pi * x) + 2 * np.pi * np.cos(4 * np.pi * x)) * g(x)
 
 
 def pieces(N):
