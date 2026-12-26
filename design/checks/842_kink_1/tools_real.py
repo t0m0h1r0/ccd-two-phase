@@ -40,8 +40,11 @@ def A():
     from curve import evalz
     chk("曲線 c は半径 R の円（媒介の 1024 点の半径の幅）", np.ptp(np.abs(evalz(cs["a"], np.arange(1024) * L["NC"] / 1024) - complex(*K.centre(0.)))) < 1e-6 * K.RAD, f"{np.ptp(np.abs(evalz(cs['a'], np.arange(1024) * L['NC'] / 1024) - complex(*K.centre(0.)))):.1e}")
     chk("同じ曲線の界面の差が 0", K.dsnu_diff(cs["a"], cs["a"]) < 1e-12)
-    ra, rb = K.RAD, K.RAD * (1 + eps); want = math.sqrt(K.GAM) * abs(1 / ra - 1 / rb) * math.sqrt(2 * math.pi * rb); got = K.dsnu_diff(cs["a"], cs["b"])
-    chk("同心の円の界面の差が √γ|1/ρa - 1/ρb|√(2πρb)（答えの分かる例）", abs(got / want - 1) < 1e-3, f"得 {got:.6e} 答 {want:.6e}")
+    chk("同心の円の界面の差が 0（半径の比 1.05。単位法線の向きの差の微分なら 0 でない）", K.dsnu_diff(cs["a"], cs["b"]) < 1e-6, f"{K.dsnu_diff(cs['a'], cs['b']):.2e}")
+    for kk, eps in ((2, 1e-4), (3, 1e-4)):
+        Nc = 64; ca = K.wavy_curve(Nc, K.RAD, 0., 1); cb = K.wavy_curve(Nc, K.RAD, eps, kk); want = math.sqrt(K.GAM) * eps * kk * math.sqrt(math.pi / K.RAD); got = K.dsnu_diff(ca, cb)
+        chk(f"R + ε cos kθ（k={kk}）と円の差が √γ ε k (π/R)^(1/2)（ε の 1 次）", abs(got / want - 1) < 3e-3, f"得 {got:.6e} 答 {want:.6e}")
+        got2 = K.dsnu_diff(ca, K.wavy_curve(Nc, K.RAD, 2 * eps, kk)); chk(f"  ε を 2 倍で 2 倍（k={kk}）", abs(got2 / got - 2) < 3e-3, f"{got2 / got:.5f}")
     q2, r = K.q2_resid(cs["a"], lambda ph, x, z: K.exact_grad(ph, x, z, 0.))
     chk("q2_resid：厳密な勾配で、曲線 c の上の r が小さい（曲線の近似の分だけ）", q2 < 1e-3 * K.MU["H"] * abs(K.jump_a()), f"{q2:.2e}")
     bad = 0
@@ -102,11 +105,22 @@ def S(files):
     return 0 if ok else 1
 
 
+def P0(d):
+    """実の走りの始めの状態 s_000.npz だけを読む（ほかの状態・結果の値は開かない）：始めの当てはめの誤差が小さい事、y の長さが走りの空間と同じ事。"""
+    z = np.load(os.path.join(d, "s_000.npz")); c, y = z["c1"], z["y1"]; N = 2 * len(c) // 2 * 3 // 2 // 1 if False else int(round(len(c) * 3 / 2)); L = K.lib(N)
+    P = L["RM"].space(c); S = P["S"]; q = L["G"].Pts(c, [(0, 0)]); out = dict(N=N, ndof=int(S.ndof), len_y=len(y), PAD=int(L["R"].Space.PAD))
+    for ph in "LH":
+        x, zz, w = q.p[ph]; u, v, _ = K.vel_at(S, ph, y, x, zz); a, b = K.exact_u(ph, x, zz, 0.)
+        out["err_" + ph] = float(np.sqrt(w @ ((u - a) ** 2 + (v - b) ** 2))); out["size_" + ph] = float(np.sqrt(w @ (a * a + b * b)))
+    print(json.dumps(out)); ok = out["ndof"] == out["len_y"] and all(out["err_" + p] < .1 * out["size_" + p] for p in "LH"); print("合" if ok else "外", "：実の s_000 を読み、空間の自由度が y の長さと同じで、始めの当てはめの誤差が場の大きさの 1/10 より小さい"); return 0 if ok else 1
+
+
 if __name__ == "__main__":
     m = sys.argv[1]
     if m == "A": sys.exit(1 if A() else 0)
     if m == "G": G(int(sys.argv[2]))
     if m == "E": sys.exit(E(sys.argv[2]))
+    if m == "P0": sys.exit(P0(sys.argv[2]))
     if m == "Q":
         import read_kink1 as RK; print(json.dumps(RK.RealBackend().q_here(sys.argv[2])))
     if m == "S": sys.exit(S(sys.argv[2:]))

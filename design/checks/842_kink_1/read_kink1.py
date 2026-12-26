@@ -1,4 +1,4 @@
-"""粘性の跳びの組（密度比 1000・粘性比 100・1 区間 128 点）の読みの台本（1 人目）。仕様は SPEC.md。
+"""粘性の跳びの組（密度比 1000・粘性比 100・1 区間の標本の数は記録の頭の NTH/Nc から読む）の読みの台本（1 人目）。仕様は SPEC.md。
 流し方（Python は必ず py.sh 経由）：
   read_kink1.py --tools                       道具の行（作り物の記録だけ。実の走りの置き場は開かない）
   read_kink1.py --progress DIR [DIR ...]      走りがそろったか（値を見ずに：歩の数・停止・外の点・停止の線の超え）
@@ -14,7 +14,7 @@ READ = set()
 TIMES = ("T/3", "2T/3", "T"); NAMES = ("L", "H", "I"); COLS = [(t, n) for t in TIMES for n in NAMES]
 # 表（b5d28772）に書かれた d3（基の問題、密度比 100、格子 24→48 の差）：同じ答えの確かめの許しの元
 D3_N24 = dict(zip(COLS, [1.04e-5, 3.09e-6, 1.27e-6, 1.99e-5, 5.90e-6, 2.50e-6, 2.02e-5, 1.01e-5, 3.63e-6]))
-RATIO_BAND = (2.346, 3.066); R1, R2 = 3.3, 2.83; SLOPE = 1.8; NTH_PER_INTERVAL = int(os.environ.get("KINK1_NTH", 128))
+RATIO_BAND = (2.346, 3.066); R1, R2 = 3.3, 2.83; SLOPE = 1.8; CQ_LINE = .01
 
 
 def g(d, scope, key):
@@ -25,13 +25,14 @@ def load_log(d):
     """log の行：head / rec / stopped / done（setups/ta_run.py 24, 26-28）。無ければ None。"""
     p = os.path.join(d, "log")
     if not os.path.isfile(p): return None
-    L = dict(head=None, recs={}, stopped=None, done=None)
+    L = dict(head=None, recs={}, stopped=None, done=None, lines=None)
     for line in open(p):
         line = line.strip()
         if not line: continue
         o = json.loads(line)
         if "head" in o: L["head"] = o["head"]
         elif "rec" in o: L["recs"][o["rec"]["k"]] = o["rec"]
+        elif "lines" in o: L["lines"] = o
         elif "stopped" in o: L["stopped"] = o
         elif "done" in o: L["done"] = o["done"]
     return L
@@ -53,6 +54,21 @@ def R_of(gj, tau, N):
     return tot
 
 
+def stop_over(L, k):
+    """歩 k の stop（`_it` で終わる鍵を除く）が、log の lines の行の線を超えた鍵（lines の行は tk.py 24 の書く行）。"""
+    ln = g(L["lines"], "lines", "lines"); s = g(L["recs"][k], "rec", "stop")
+    return [n for n in s if not n.endswith("_it") and n in ln and s[n] > ln[n]]
+
+
+def lines_ok(L):
+    return L["lines"] is not None and g(L["lines"], "lines", "CQ") == CQ_LINE
+
+
+def infer_nth(d):
+    L = load_log(d); h = (L or {}).get("head")
+    return None if not h else g(h, "head", "NTH") // g(h, "head", "Nc")
+
+
 def progress(d):
     """値を見ずに：歩の数・止まった所・外の点・停止の線の超え。誤差の鍵は読まない。"""
     L = load_log(d)
@@ -60,12 +76,9 @@ def progress(d):
     h = L["head"] or {}
     M = g(h, "head", "M") if h else None; ks = sorted(k for k in L["recs"] if k > 0)
     bad = [k for k in ks if g(L["recs"][k], "rec", "bad_w")]
-    over = []
-    for k in ks:
-        s, sl = g(L["recs"][k], "rec", "stop"), g(L["recs"][k], "rec", "stop_lines")
-        if any(s[n] > sl[n] for n in s): over.append(k)
-    st = L["stopped"]; ok = bool(L["done"]) and M is not None and ks == list(range(1, M + 1)) and not bad and not over
-    return dict(dir=d, ok=ok, steps=len(ks), M=M, N=h.get("N"), NTH=h.get("NTH"), done=L["done"], stopped=(st or {}).get("stopped"),
+    over = [k for k in ks if lines_ok(L) and stop_over(L, k)]
+    st = L["stopped"]; ok = bool(L["done"]) and M is not None and ks == list(range(1, M + 1)) and not bad and not over and lines_ok(L)
+    return dict(dir=d, ok=ok, steps=len(ks), M=M, N=h.get("N"), NTH=h.get("NTH"), lines_row=L["lines"] is not None, done=L["done"], stopped=(st or {}).get("stopped"),
                 bad_w_steps=bad, over_line_steps=over, why=None if ok else "終わっていない・止まった・外の点・停止の線の超えのどれか")
 
 
@@ -76,8 +89,8 @@ def gate(d, N, M, nth, r=None):
     out = []; h = L["head"] or {}
     if g(h, "head", "N") != N: out.append(f"N={h.get('N')}（要 {N}）")
     if g(h, "head", "M") != M: out.append(f"M={h.get('M')}（要 {M}）")
-    if g(h, "head", "NTH") != nth * g(h, "head", "Nc"): out.append(f"NTH={h.get('NTH')}（要 {nth}×Nc）")
-    if g(h, "head", "stop") != "tau_h4": out.append("停止の線が tau_h4 でない")
+    if nth is not None and g(h, "head", "NTH") != nth * g(h, "head", "Nc"): out.append(f"NTH={h.get('NTH')}（要 {nth}×Nc）")
+    if not lines_ok(L): out.append("log の lines の行が無いか CQ が .01 でない（読めない：足し書き 14 の直し）")
     if r is not None and g(h, "head", "r") != r: out.append(f"密度比 r={h.get('r')}（要 {r}）")
     if not L["done"]: out.append("終わっていない（done 無し" + (f"・stopped={L['stopped']['stopped']}" if L["stopped"] else "・stopped 行も無い＝例外で止まった") + "）")
     ks = list(range(1, M + 1))
@@ -89,11 +102,10 @@ def gate(d, N, M, nth, r=None):
         lo, hi = g(r_, "rec", "ratio")
         if not (RATIO_BAND[0] <= lo and hi <= RATIO_BAND[1]): out.append(f"節点の比 [{lo:.3f},{hi:.3f}]（歩 {k}）")
         if not g(r_, "rec", "W_kappa") < 1: out.append(f"W·κ ≥ 1（歩 {k}）")
-        s, sl = g(r_, "rec", "stop"), g(r_, "rec", "stop_lines")
-        for n in s:
-            if s[n] > sl[n]: out.append(f"停止の線の超え {n}（歩 {k}）")
+        if lines_ok(L):
+            for n in stop_over(L, k): out.append(f"停止の線の超え {n}（歩 {k}）")
     gj = load_gate(d)
-    if gj is None: out.append("未評価：gate.jsonl が無い（grad・grad_y0・R が読めない）" if nth >= 128 else "未評価：gate.jsonl が無い")
+    if gj is None: out.append("未評価：gate.jsonl が無い（grad・grad_y0・R が読めない）" if (nth or 0) >= 128 else "未評価：gate.jsonl が無い")
     else:
         if sorted(x["k"] for x in gj) != ks: out.append("gate.jsonl の歩が足りない")
         mx = max((max(abs(g(x, "gate", "grad")), abs(g(x, "gate", "grad_y0"))) for x in gj), default=float("nan"))
@@ -168,7 +180,9 @@ def ratios(dd, K):
     return out
 
 
-def time_read(B, D12, D24, D48, D96, DEEP, S64=None, nth=NTH_PER_INTERVAL, N=48):
+def time_read(B, D12, D24, D48, D96, DEEP, S64=None, nth=None, N=48):
+    nth = nth or infer_nth(D96)
+    if nth is None: return "読めない", ["96 歩の走りの log の頭が読めない（標本の数が決まらない）"]
     lines = []; runs = {12: D12, 24: D24, 48: D48, 96: D96}; word = None
     gt = {m: gate(d, N, m, nth) for m, d in runs.items()}
     for m in gt: lines.append(f"門 {m} 歩：" + ("通った" if not gt[m] else "外れ：" + "；".join(gt[m][:4])))
@@ -178,7 +192,7 @@ def time_read(B, D12, D24, D48, D96, DEEP, S64=None, nth=NTH_PER_INTERVAL, N=48)
     d3 = d[(48, 96)]
     # 床の行：同じ 48 歩を DEEP=1 でもう 1 本。元の 48 歩との差が全部の欄で d3/10 以下。2 本の状態がビットまで同じなら「試していない」。
     ld = load_log(DEEP); hd = (ld or {}).get("head") or {}
-    if ld is None or not ld["done"] or g(hd, "head", "M") != 48 or any(g(x, "rec", "bad_w") for x in ld["recs"].values()): return "読めない", lines + ["床の行：DEEP の走りが 48 歩の全部を終えていない／外の点が在る（U6：ほかの門は記録）"]
+    if ld is None or not ld["done"] or g(hd, "head", "M") != 48 or any(g(x, "rec", "bad_w") for k_, x in ld["recs"].items() if k_ >= 1): return "読めない", lines + ["床の行：DEEP の走りが 48 歩の全部を終えていない／外の点が在る（U6：ほかの門は記録）"]
     if B.bits_equal(D48, DEEP): return "読めない", lines + ["床の行：2 本の状態がビットまで同じ＝試していない"]
     fl = B.cols(D48, DEEP, D96); bad = [c for c in COLS if not (fl[c] <= d3[c] / 10)]
     lines.append("床の行：" + ("全部の欄が d3/10 以下" if not bad else "外れ：" + ",".join("/".join(c) for c in bad)))
@@ -200,25 +214,26 @@ def time_read(B, D12, D24, D48, D96, DEEP, S64=None, nth=NTH_PER_INTERVAL, N=48)
     if S64 is not None:
         lines.append("標本の比べ：" + sample_read(B, S64, D48, D96, nth, N, d3))
     for m_, dd in runs.items(): hh = load_log(dd)["head"]; lines.append(f"head {m_} 歩：build={hh.get('build')} stop={hh.get('stop')} CASE={hh.get('CASE')} SGM={hh.get('SGM')} WT={hh.get('WT')}（門にしない）")
-    lines.append("結果には必ず「標本の数だけ基の設定と違う（128 点）」と書く（基の方式の測りに数えるかは未定）")
+    lines.append(f"標本の数：1 区間 {nth} 点（記録の頭の NTH/Nc から）。結果には必ず「1 区間 {nth} 点の設定で」と書く（基の方式の測りに数えるかは、ユーザーの答え待ち＝数えるか未定）")
     return word, lines
 
 
 def sample_read(B, S64, D48, D96, nth, N, d3):
     if gate(S64, N, 48, 64): return "比べられない（64 点の走りが読めない：" + gate(S64, N, 48, 64)[0] + "）"
     x = B.cols(S64, D48, D96); bad = [c for c in COLS if not (x[c] <= d3[c] / 10)]
-    return "標本の数で替わらない" if not bad else "標本の数で替わる（欄：" + ",".join("/".join(c) for c in bad) + "）。時間の語は 128 点の走りで出すが基の設定の値としては読まない"
+    return "標本の数で替わらない" if not bad else "標本の数で替わる（欄：" + ",".join("/".join(c) for c in bad) + "）。時間の語は細かい標本の走りで出すが基の設定の値としては読まない"
 
 
 def same_read(B=None, *_):
     """済み（E 8089672120「合う」）。やり直さない。粘性の跳びの誤差の欄を開く根拠として、この番号を引く（足し書き 11）。"""
-    return "合う（済み：E 8089672120。やり直さない）", ["同じ答えの確かめ n24 と 128 点：済み。台本は再計算しない"]
+    return "128 点の分は済み（E 8089672120「合う」）。256 点の分は E の表の固定と A の走りの後（台本は再計算しない）", ["256 点の同じ答えの確かめ n24：許しは 128 点の時と同じ取り方。この台本は流さない"]
 
 
 def g5_read(B, D24, D36, D48):
+    nth = infer_nth(D48)
     spec = {24: (D24, 24), 36: (D36, 54), 48: (D48, 96)}; lines = []
     for N, (d, M) in spec.items():
-        gg = gate(d, N, M, NTH_PER_INTERVAL, r=1000.)
+        gg = gate(d, N, M, nth, r=1000.)
         if gg: lines.append(f"門 N={N}：" + gg[0])
     if lines: return "読めない", lines
     try: q = {N: B.q(d) for N, (d, _) in spec.items()}
@@ -234,18 +249,23 @@ def g5_read(B, D24, D36, D48):
 
 
 # ---- 道具の行（作り物の記録だけ） ----
-def mklog(d, N, M, nth, r=1000., done=True, stop_at=None, over=None, bad_w_at=None, ratio=(2.5, 2.9), resid=1e-12, wk=.1, nlast=None, grad=.1, grad_y0=.1, eta=1e-12, nogate=False, extra=None):
+def mklog(d, N, M, nth, r=1000., done=True, stop_at=None, over=None, bad_w_at=None, ratio=(2.5, 2.9), resid=1e-12, wk=.1, nlast=None, grad=.1, grad_y0=.1, eta=1e-12, nogate=False, extra=None, no_lines=False, cq=.01, over_it=False):
+    """実の記録の形（tk.py 24・setups/ta_run.py 26-29）：head に stop・build が無く、歩 0 の rec に bad_w・stop が無く、歩 0 の後に lines の行、各歩の stop は線の行と比べる。"""
     os.makedirs(d, exist_ok=True); Nc = 2 * N // 3; w = open(os.path.join(d, "log"), "w")
     if not nogate:
         with open(os.path.join(d, "gate.jsonl"), "w") as gf:
             for k in range(1, M + 1): gf.write(json.dumps(dict(k=k, grad=grad, grad_y0=grad_y0, eta=eta, m=0., qend=0., kappa=[0., 0.], s=0., st=0., area=0., omega=[0., 0.], gap=[0., 0.])) + "\n")
-    w.write(json.dumps(dict(head=dict(N=N, Nc=Nc, M=M, r=r, NTH=nth * Nc, stop="tau_h4", CASE="x", tau=.075 / M, build="dense", SGM=.1, WT="mass"))) + "\n")
+    w.write(json.dumps(dict(head=dict(N=N, Nc=Nc, M=M, r=r, mmu=100., theta=.08, NTH=nth * Nc, CASE="tgs", WT="mass", WL=1e-3, SGM=.1, R=.26, T=.075, tau=.075 / M))) + "\n")
     last = nlast if nlast is not None else M
     for k in range(0, last + 1):
-        rec = dict(k=k, e_L=1., ratio=list(ratio), W_kappa=wk, bad_w=1 if k == bad_w_at else 0, resid=resid, stop={"curve": 1e-14, "theta": 1e-9}, stop_lines={"curve": 1e-13, "theta": 1e-8})
-        if over == k: rec["stop"]["theta"] = 1e-7
-        if extra and k > 0: rec.update(extra)
+        rec = dict(k=k, e_L=1., E=1.)
+        if k > 0:
+            rec.update(ratio=list(ratio), W_kappa=wk, bad_w=1 if k == bad_w_at else 0, resid=resid, stop={"curve": 1e-14, "solve": 1e-12, "theta": 1e-12, "solve_it": 99}, e_GX=1.)
+            if over == k: rec["stop"]["theta"] = 1e-9
+            if over_it == k: rec["stop"]["solve_it"] = 1e9
+            if extra: rec.update(extra)
         w.write(json.dumps(dict(rec=rec)) + "\n")
+        if k == 0 and not no_lines: w.write(json.dumps(dict(lines=dict(curve=2.6e-14, solve=9.4e-11, theta=3.7e-11, map=8.9e-16), CQ=cq)) + "\n")
     if stop_at: w.write(json.dumps(dict(stopped=stop_at, bad_w=1)) + "\n")
     elif done and last == M: w.write(json.dumps(dict(done=True)) + "\n")
     w.close()
@@ -258,7 +278,7 @@ def mkfake(d, fn, bits, q=None):
 def tools():
     T = tempfile.mkdtemp(prefix="k1tool_"); B = FakeBackend(); rows = []; P = lambda *a: os.path.join(T, *a)
     def chk(name, got, want): rows.append((name, got == want, got, want))
-    def setup(p=2., Mfun=None, nth=128, N=48, mods=None, tag="a", scale=None):
+    def setup(p=2., Mfun=None, nth=256, N=48, mods=None, tag="a", scale=None):
         e = lambda M: (1. / M) ** p
         sc = scale or (lambda c: 1.)
         for M in (12, 24, 48, 96):
@@ -278,7 +298,14 @@ def tools():
     r = time_read(B, *setup(2., tag="g4", mods={48: dict(eta=1.)})); chk("T6d R/h^4", r[0], "読めない")
     r = time_read(B, *setup(2., tag="g7", mods={48: dict(grad_y0=1.2)})); chk("T6g grad_y0 ≥ 1", r[0], "読めない")
     r = time_read(B, *setup(2., tag="g8", mods={96: dict(nogate=True)})); chk("T6h gate.jsonl 無し＝未評価", r[0], "読めない")
-    r = time_read(B, *setup(2., tag="g5", nth=64)); chk("T6e NTH が 64 点", r[0], "読めない")
+    ss = setup(2., tag="g5"); mklog(ss[2], 48, 48, 128); chk("T6e 走りの間で NTH が違う（96 歩は 256、48 歩は 128）", time_read(B, *ss)[0], "読めない")
+    chk("T6e2 128 点の組でも頭から読んで通る（128 を台本に書き込んでいない）", time_read(B, *setup(2., tag="n128", nth=128))[0].startswith("時間 2 次と合う"), True)
+    chk("T6e3 256 点の組（作り物）", time_read(B, *setup(2., tag="n256", nth=256))[0].startswith("時間 2 次と合う"), True)
+    chk("T6e4 NTH を頭から読んだと出る", any("1 区間 256 点" in l for l in time_read(B, *setup(2., tag="n256b", nth=256))[1]), True)
+    chk("T6i lines の行が無い", time_read(B, *setup(2., tag="nl", mods={24: dict(no_lines=True)}))[0], "読めない")
+    chk("T6j CQ が .01 でない", time_read(B, *setup(2., tag="cq", mods={24: dict(cq=.1)}))[0], "読めない")
+    chk("T6k stop の _it の鍵は線と比べない", time_read(B, *setup(2., tag="it", mods={48: dict(over_it=3)}))[0].startswith("時間 2 次と合う"), True)
+    chk("T6l 実の形：歩 0 に bad_w・stop が無くても落ちない（progress・gate・DEEP）", progress(P("n256b48"))["ok"], True)
     r = time_read(B, *setup(2., tag="g6", mods={96: dict(wk=2.)})); chk("T6f W·κ", r[0], "読めない")
     r = time_read(B, *setup(2., tag="nn", scale=lambda c: float("nan") if c == ("T", "I") else 1.)); chk("T7 NaN の欄", r[0], "読めない")
     # 床の行
@@ -291,14 +318,14 @@ def tools():
     chk("T11 標本で替わる（欄 2T/3/H）", any("標本の数で替わる（欄：2T/3/H）" in l for l in time_read(B, *s, sd)[1]), True)
     shutil.rmtree(sd); chk("T12 64 点の走りが無い", any("比べられない" in l for l in time_read(B, *s, sd)[1]), True)
     # 同じ答えの確かめ
-    chk("S1 済みを引く（再計算しない）", same_read()[0].startswith("合う（済み：E 8089672120"), True)
+    chk("S1 128 点の分は済みを引く・256 点の分は未定（再計算しない）", same_read()[0].startswith("128 点の分は済み（E 8089672120"), True)
     # G5
     g = {}
-    for N, M in ((24, 24), (36, 54), (48, 96)): g[N] = P(f"g5_{N}"); mklog(g[N], N, M, 128); mkfake(g[N], lambda c: 0, "g", q=dict(Q1L=N ** -2., Q1H=N ** -2., Q2=N ** -2.))
+    for N, M in ((24, 24), (36, 54), (48, 96)): g[N] = P(f"g5_{N}"); mklog(g[N], N, M, 256); mkfake(g[N], lambda c: 0, "g", q=dict(Q1L=N ** -2., Q1H=N ** -2., Q2=N ** -2.))
     chk("G1 傾き 2", g5_read(B, g[24], g[36], g[48])[0], "この問題で、数値で線を超えた")
     mkfake(g[48], lambda c: 0, "g", q=dict(Q1L=48 ** -2., Q1H=48 ** -1.5, Q2=48 ** -2.)); chk("G2 重い相の傾きが 1.8 未満", g5_read(B, g[24], g[36], g[48])[0].startswith("超えない（Q1H 36→48"), True)
     mkfake(g[48], lambda c: 0, "g", q=dict(Q1L=0., Q1H=1., Q2=1.)); chk("G3 0 の誤差は傾きが作れない", g5_read(B, g[24], g[36], g[48])[0], "読めない")
-    mklog(g[36], 36, 54, 128, done=False, nlast=3); chk("G4 36 が止まる", g5_read(B, g[24], g[36], g[48])[0], "読めない")
+    mklog(g[36], 36, 54, 256, done=False, nlast=3); chk("G4 36 が止まる", g5_read(B, g[24], g[36], g[48])[0], "読めない")
     # 進み具合（値を見ずに）
     pr = progress(P("s1212")); chk("P1 歩の数・止まり", (pr["ok"], pr["steps"]), (False, 7))
     pr = progress(P("g248")); chk("P2 外の点の歩を言う", pr["bad_w_steps"], [3])

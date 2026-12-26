@@ -20,6 +20,7 @@ def lib(N):
     sys.path.insert(0, STEP)
     import r3g as G, r2move as RM, r2space as R, t4
     from curve import evalz, area_quad
+    R.Space.PAD = 1; G.points.__defaults__ = (6, 24)      # 走り（r3o2.py 7）と同じ：PAD = 1、切れたセルの点 24
     RM.MU = {"L": MU["L"], "H": MU["H"]}; G.rho = {"L": 1e-3, "H": 1.}; t4.R0 = RAD
     _L.update(N=N, NC=RM.NC, G=G, RM=RM, R=R, t4=t4, evalz=evalz, area_quad=area_quad); return _L
 
@@ -99,10 +100,10 @@ def vel_diff(Sa, ya, Sb, yb, Sref):
     return out
 
 
-def dsnu_field(c, s):
-    """∂_s ν（弧長の微分、複素数）と |z'|。ν = -i t。"""
+def signed_foot(c, z):
+    """点 z の、曲線 c の法線の向きの符号つきの距離（外向きが正。r3o2.signed と同じ）。"""
     from curve import evalz
-    z1, z2 = evalz(c, s, 1), evalz(c, s, 2); L = np.abs(z1); tp = (z2 / L - z1 * (np.conj(z1) * z2).real / L ** 3) / L; return -1j * tp, L
+    s = foot(c, z); p = evalz(c, s, 1); return ((z - evalz(c, s)) * np.conj(-1j * p / np.abs(p))).real
 
 
 def foot(c, z):
@@ -114,11 +115,20 @@ def foot(c, z):
     return s
 
 
-def dsnu_diff(ca, cb):
-    """差の場のノルム √γ (∫ |∂_sν_a(foot) - ∂_sν_b|² ds)^(1/2)。z_b は細かい側の曲線 cb の媒介の等間隔 1024 点、重み |z'|Δs。"""
+def dsnu_diff(ca, cb, m=1024):
+    """表の √γ‖∂_sν‖：ν ＝ 細かい側の曲線 z_b（c_b の媒介の等間隔 m 点）の法線の向きの、曲線 c_a までの符号つきの距離（read_colT.dsnu の定義、E 8098912383）。
+    ∂_s は c_b の弧長の微分（媒介の微分を周期の離散フーリエで取り、|z_b'| で割る）、重み |z_b'|Δσ、√γ こみ。"""
     from curve import evalz
-    n = len(cb); s = np.arange(1024) * n / 1024; zb = evalz(cb, s); fb, Lb = dsnu_field(cb, s); fa, _ = dsnu_field(ca, foot(ca, zb)); ds = n / 1024
-    return float(math.sqrt(GAM) * np.sqrt((np.abs(fa - fb) ** 2 * Lb * ds).sum()))
+    n = len(cb); s = np.arange(m) * n / m; zb = evalz(cb, s); Lb = np.abs(evalz(cb, s, 1)); nu = signed_foot(ca, zb)
+    k = np.fft.fftfreq(m, 1 / m) * 2 * np.pi / n; dnu = np.fft.ifft(1j * k * np.fft.fft(nu)).real / Lb
+    return float(math.sqrt(GAM) * np.sqrt((dnu ** 2 * Lb).sum() * n / m))
+
+
+def wavy_curve(Nc, R, eps, kk, center=(0., 0.)):
+    """R + eps cos(kk θ) の曲線（c_b の係数：節点の値を通す。節点の重み 8/15・2/9・1/90 の循環行列を解く）。"""
+    th = 2 * np.pi * np.arange(Nc) / Nc; z = (R + eps * np.cos(kk * th)) * np.exp(1j * th) + complex(*center)
+    w = np.zeros(Nc); w[0] = 8 / 15; w[1] = w[-1] = 2 / 9; w[2] = w[-2] = 1 / 90
+    return np.fft.ifft(np.fft.fft(z) / np.fft.fft(w))
 
 
 # ---- Q1・Q2 ----
