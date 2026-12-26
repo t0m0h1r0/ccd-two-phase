@@ -5,6 +5,7 @@
   python 892_kazoe.py circle                    道具の行 3〜5（始めの円、N = 24）
   python 892_kazoe.py match  走りの置き場 k     道具の行 6（走りの部品 RM.space と、記録の smin・ym の長さ）
   python 892_kazoe.py run    走りの置き場 出力.jsonl n0 n1   組 (n-1, n)、n = n0..n1-1 を数える
+  python 892_kazoe.py itiretu                   落ちる訳の一番簡単な例（値の後に足した）
   python 892_kazoe.py kaku   走りの置き場 出力.jsonl n0 n1   値の後に足した分け（T の角）
   python 892_kazoe.py worst  走りの置き場 n     場所と窓
   python 892_kazoe.py sum    出力.jsonl ...     表
@@ -306,6 +307,20 @@ def kaku(d, out, n0, n1):
             prev = cur
 
 
+def itiretu():
+    """落ちる訳の一番簡単な例：1 本の線の上で、同じブロック（節点 0〜5）から距離 1・2・3 の外の節点の結びの行（長さ 1）。"""
+    from itertools import combinations
+    rows = {}
+    for t in range(1, 6):
+        v = np.zeros(11)
+        v[:6] = R.lagrange_int(5 + t)
+        v[5 + t] = -1
+        rows[t] = v / np.linalg.norm(v)
+    for k in (2, 3):
+        for q in combinations((1, 2, 3), k):
+            print("一列・同じブロック・距離", q, "最小の特異値 %.4f" % smin(np.array([rows[t] for t in q])))
+
+
 # ---------- 道具の行 ----------
 def load_mod(name):
     spec = importlib.util.spec_from_file_location("m" + name, HERE / name)
@@ -413,6 +428,8 @@ if __name__ == "__main__":
     m, a = sys.argv[1], sys.argv[2:]
     if m == "strip":
         strip()
+    elif m == "itiretu":
+        itiretu()
     elif m == "circle":
         circle()
     elif m == "match":
