@@ -37,6 +37,15 @@ python crest/step/one_step.py A 16 out.npz run24_k2.npz
 #729 の測りに使った M/2 の状態は、`fastA.py` でなく差し替えなしの `r3t.py` で作った（全歩 N = 24 の差は速度 1.0e-13・曲線 3.7e-14）。
 **A0〜A3 と定理 A**：`PLACE=0 source crest/step/env.sh A3 24` の後に `python crest/step/setups/a03.py 出力の名`、`source crest/step/env.sh theoremA 24` の後に `python crest/step/setups/ta.py 出力の場所`。読みの線と範囲は #685。
 
+## 環境変数の門
+台本は環境変数で設定を受ける。置き忘れや余計な値で別の計算になる事を防ぐために、`envgate.py` を頭に付けて起こす（仕様は E の `ENVGATE.md`、#842）。
+```bash
+source crest/step/env.sh theoremA 24 1; S=crest/step/setups/stop_tau_h4; export PYTHONPATH=$PWD/$S:$PYTHONPATH SHIFT=0
+python crest/step/envgate.py $S/ts.py 出力の場所                          # 基の問題（密度比 100・中心・全部の歩）
+RHO=1e3 python crest/step/envgate.py --case RHO=1e3 $S/ts.py 出力の場所    # 替える値は、起動の行で名指す
+```
+基と違う値、要る値の置き忘れ、置いてはならない変数が 1 つでも在れば、台本を起こさずに止まる（符号 3）。通れば、全部の変数の値を `出力の場所.台本の名.env.json` に書いてから、台本をそのまま流す。台本に新しい環境変数を足すと、表に行を足すまで `tests/test_envgate.py` が落ちる。
+
 ## 試験
 `pytest crest/step/tests`（約 2 分）。写しが対応表のとおりか、1 歩が残した曲線と #729 の線（1e-13）の内で合うか。
 
