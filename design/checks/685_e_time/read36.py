@@ -1,7 +1,8 @@
 """E: time-order reading (table dc75c9db, lines of 685_e_time/TABLE3.md; grid 36)."""
 import sys, json, math, numpy as np
-sys.argv = ['ta.py', '--lib']; import os; A = os.environ['A_DIR'] + '/ta';   # A_DIR: A's local work directory (ta.py and the runs are not in the repository)
- src = open(A + '/ta.py').read(); exec(src[:src.index("def check():")])
+sys.argv = ['ta.py', '--lib']; import os; A = os.environ['A_DIR'] + '/ta';
+# A_DIR: A's local work directory (ta.py and the runs are not in the repository)
+src = open(A + '/ta.py').read(); exec(src[:src.index("def check():")])
 from curve import evalz
 sys.path.append(os.path.dirname(os.path.abspath(__file__))); import read_colT as C
 CS = os.environ['A_DIR'] + '/cstop/runs'; RUNS = {9: CS+'/h36_9', 18: CS+'/h36_18', 36: CS+'/h36_36', 72: CS+'/h36_72'}; OLD = A+'/runs/n36'; NEW = CS+'/n36'; h = 1/36; T_ = .075
