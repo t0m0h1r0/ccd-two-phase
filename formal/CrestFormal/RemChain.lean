@@ -17,7 +17,7 @@ import CrestFormal.ConvergenceChain
   整合で打ち消すので、紙の行への分け `split` は仮定）。
 - **`r′`・`Pg` の組**：`2⟨x,r′⟩ + ‖r′‖² + 2⟨P(x+r′),Pg⟩ + ‖Pg‖²`（ノルムの行 `r_row`・`g_row` から、ここで導く）。
 - **`q′`・`d` の組**：`2⟨P(2y_m − y_n) − c_{n+1}, q′ + d⟩ + ‖q′ + d‖²`（`= 2⟨u_{n+1}, q′+d⟩ − ‖q′+d‖²`。
-  `q′` は `Σ‖q′‖` の行から。`d` は歩を 1 つずらして、次の歩の段の行に入れる：`dterm`）。
+  `q′` は 1 歩の行 `q_row`〔(Q) 求積の (iii) の `Cτh𝓔_n` と、和が `CX` の残り〕から。`d` は歩を 1 つずらして、次の歩の段の行に入れる：`dterm`）。
 
 - 1 節：実数の補題（Young、行の形の 1 歩、Korn、`r′` の 1 歩）と和の補題。 2 節：ベクトルの 2 つの式。
 - 3 節：定数。 4 節：行の仮定。 5 節：定理。 6 節：紙の行の名前（187 との対応）。 7 節：空でない事。 -/
@@ -194,7 +194,7 @@ structure RowConsts (ι κ : Type) where
   CK : ℝ
   /-- 段の誤差の定数（187 の 6 節の 4′ 行：`‖e_m‖ ≤ C₄(𝓔_n + X)`） -/
   C4 : ℝ
-  /-- `r′` の行の、`𝓔` の係数（3.3 節） -/
+  /-- `r′` の行の、`max_{k≤n}𝓔_k` の係数（3.3 節） -/
   Cr : ℝ
   /-- `r′` の行の、`‖∇e_m‖` の係数（3.3 節の `h^{1/2}`、Θ の行） -/
   Cg : ℝ
@@ -204,11 +204,13 @@ structure RowConsts (ι κ : Type) where
   Pg : ℝ
   /-- `r′` に足される残差の和 `Σω_n ≤ W X`（5.1 節：`ω_n`・`j_n`・`σ_n`） -/
   W : ℝ
-  /-- 終わりの射影の残差の和 `Σ‖q′_n‖ ≤ Q X` -/
+  /-- 終わりの射影の残り `‖q′_n‖ ≤ C_qτh·max_{k≤n}𝓔_k + ω^q_n` の、誤差に比例する分の係数（(Q) 求積の (iii)） -/
+  Cq : ℝ
+  /-- 同、残り（`(Q)` 求積の (iii) の `Cτh·h⁴` と、5.1 節の残差）の和 `Σω^q_n ≤ Q X` -/
   Q : ℝ
-  /-- 行 `i` の `τκ𝓔‖∇e_m‖` の係数 -/
+  /-- 行 `i` の `τκ·max_{k≤n}𝓔_k·‖∇e_m‖` の係数 -/
   kap : ι → ℝ
-  /-- 行 `i` の Gronwall の項 `λ(τ + b_n)𝓔²` の係数 -/
+  /-- 行 `i` の Gronwall の項 `λ(τ + b_n)·max_{k≤n}𝓔_k²` の係数 -/
   lam : ι → ℝ
   /-- 行 `i` の `Στa_n² ≤ A X²` -/
   A : ι → ℝ
@@ -238,6 +240,7 @@ structure RowConsts.Valid {ι κ : Type} (k : RowConsts ι κ) : Prop where
   Pr : 0 ≤ k.Pr
   Pg : 0 ≤ k.Pg
   W : 0 ≤ k.W
+  Cq : 0 ≤ k.Cq
   Q : 0 ≤ k.Q
 
 namespace RowConsts
@@ -275,8 +278,8 @@ noncomputable def CFv (T : ℝ) : ℝ :=
 noncomputable def CMv (T : ℝ) : ℝ :=
   ∑ i, k.B i + ∑ j, k.SM j + 2 * k.xb * k.Cr * T + 2 * k.xa * k.W + 2 * k.Q
 
-/-- **端の定数**（`C_e` の下限）。 -/
-noncomputable def Cev : ℝ := ∑ j, k.Se j
+/-- **端の定数**（`C_e` の下限）。`2C_qT` は、終わりの射影の残りの `Cτh𝓔_n` を `u_{n+1}` と対にした分（`h ≤ h^θ`、`θ ≤ 1`）。 -/
+noncomputable def Cev (T : ℝ) : ℝ := ∑ j, k.Se j + 2 * k.Cq * T
 
 /-- **Gronwall の定数**（`C_L` の下限）。 -/
 noncomputable def CLv : ℝ :=
@@ -291,7 +294,9 @@ structure Fits {ι κ : Type} [Fintype ι] [Fintype κ] (c : Consts) (k : RowCon
   zeta : ∑ j, k.ζ j ≤ 1 / 4
   CF : k.CFv c.T ≤ c.CF
   CM : k.CMv c.T ≤ c.CM
-  Ce : k.Cev ≤ c.Ce
+  Ce : k.Cev c.T ≤ c.Ce
+  /-- `θ ≤ 1`（端の冪は小さく取る方が弱い：紙の `h^{3/2}max𝓔²` と、射影の残りの `h·max𝓔²` の両方を受ける） -/
+  θ_le : c.θ ≤ 1
   CL : k.CLv ≤ c.CL
 
 /-! ## 4. 行の仮定 -/
@@ -304,18 +309,20 @@ structure RowData (ι κ : Type) where
   t : ι → ℕ → ℕ → ℝ
   /-- 行 `i` の、`τa_n‖∇e_m‖` の係数 -/
   a : ι → ℕ → ℕ → ℝ
-  /-- 行 `i` の、`τβ_n𝓔_n` の係数 -/
+  /-- 行 `i` の、`τβ_n·max_{k≤n}𝓔_k` の係数 -/
   β : ι → ℕ → ℕ → ℝ
   /-- 行 `i` の、足す項 -/
   f : ι → ℕ → ℕ → ℝ
   /-- 和の形の行 `j` の項 -/
   s : κ → ℕ → ℕ → ℝ
-  /-- `r′` の滑らかな分（`‖r′‖ ≤ τ(ρ_n + …)`。紙の `C(h⁴ + τ²)`、時間の 2 乗平均） -/
+  /-- `r′` の滑らかな分（`‖r′‖ ≤ τ(ρ_n + …)`。紙の `C(h⁴ + τ² + S_σ)`、時間の 2 乗平均。`S_σ ≤ CR ≤ CX`） -/
   ρ : ℕ → ℕ → ℝ
   /-- `Pg` の大きさ（`‖P g‖ ≤ τγ_n`。紙の `C(τh^{2+δ} + τ²)`） -/
   γ : ℕ → ℕ → ℝ
   /-- `r′` に足される残差（5.1 節の `C‖ω_n‖`・`C‖j_n‖`・`Ch^{1/2}‖σ_n·n‖_Γ`） -/
   ω : ℕ → ℕ → ℝ
+  /-- 終わりの射影の残りの、和が `CX` の分（(Q) 求積の (iii) の `Cτh·h⁴` と、5.1 節の `‖q′_n‖`） -/
+  ωq : ℕ → ℕ → ℝ
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
@@ -330,9 +337,10 @@ structure RowsAt {ι κ : Type} [Fintype ι] [Fintype κ] (c : Consts) (k : RowC
   `stage_n + dterm_n ≤ Σ_i t_i + Σ_j s_j` -/
   split : ∀ n < M, stage R M n + dterm R M n ≤ ∑ i, A.t i M n + ∑ j, A.s j M n
   /-- **1 歩の形の行**（紙の「1 歩」の欄）：
-  `t_i ≤ τa_n‖∇e_m‖ + τβ_n𝓔_n + τκ𝓔_n‖∇e_m‖ + λ(τ + b_n)𝓔_n² + f_n` -/
-  row : ∀ i, ∀ n < M, A.t i M n ≤ R.τ * A.a i M n * A.gr M n + R.τ * A.β i M n * R.En M n
-    + R.τ * k.kap i * R.En M n * A.gr M n + k.lam i * (R.τ + R.b n) * R.En M n ^ 2 + A.f i M n
+  `t_i ≤ τa_n‖∇e_m‖ + τβ_nĒ_n + τκĒ_n‖∇e_m‖ + λ(τ + b_n)Ē_n² + f_n`、`Ē_n = max_{k≤n}𝓔_k`（`Run.Emx`。
+  紙が `𝓔_n` と書く行は、この形の内。間隔の偏りを読む行〔Θ・(K-c)・応力〕は最大が要る） -/
+  row : ∀ i, ∀ n < M, A.t i M n ≤ R.τ * A.a i M n * A.gr M n + R.τ * A.β i M n * R.Emx M n
+    + R.τ * k.kap i * R.Emx M n * A.gr M n + k.lam i * (R.τ + R.b n) * R.Emx M n ^ 2 + A.f i M n
   /-- `β_n ≥ 0` -/
   row_β : ∀ i, ∀ n < M, 0 ≤ A.β i M n
   /-- 行 `i` の `Στa_n² ≤ A X²`（「散逸 ＋ `CX²`」になる分） -/
@@ -342,16 +350,16 @@ structure RowsAt {ι κ : Type} [Fintype ι] [Fintype κ] (c : Consts) (k : RowC
   /-- 行 `i` の `Σf_n ≤ F X²` -/
   row_f : ∀ i, ∑ n ∈ range M, A.f i M n ≤ k.F i * R.X c.p ^ 2
   /-- **和の形の行**（紙が和でしか言わない行。187 の 5 節の補題「予測の曲線のずれ × 節点のすべり」）：
-  `Σ_n s_j ≤ δ·τΣa(e_m,e_m) + ζ·Σ‖ζ′‖² + S_F X² + S_M X m + S_e h^θ m² + S_L Σ(τ + b_n)𝓔_n²` -/
+  `Σ_n s_j ≤ δ·τΣa(e_m,e_m) + ζ·Σ‖ζ′‖² + S_F X² + S_M X m + S_e h^θ m² + S_L Σ(τ + b_n)·max_{k≤n}𝓔_k²` -/
   sumrow : ∀ j, ∀ m : ℝ, (∀ k' ≤ M, R.En M k' ≤ m) →
     ∑ n ∈ range M, A.s j M n
       ≤ k.δ j * (R.τ * ∑ n ∈ range M, R.Ar M n) + k.ζ j * ∑ n ∈ range M, ‖R.ζ M n‖ ^ 2
         + k.SF j * R.X c.p ^ 2 + k.SM j * R.X c.p * m + k.Se j * R.h ^ c.θ * m ^ 2
-        + k.SL j * ∑ n ∈ range M, (R.τ + R.b n) * R.En M n ^ 2
-  /-- **`r′` の行**（187 の 3.3 節：`‖r′‖ ≤ Cτ(h⁴ + τ² + 𝓔 + h^{1/2}‖∇e_m‖)`。残差は 5.1 節の
-  「3 節の相手で、残差が新しく会う所」）：`‖r′_n‖ ≤ τ(ρ_n + C_r𝓔_n + C_g‖∇e_m‖) + ω_n` -/
+        + k.SL j * ∑ n ∈ range M, (R.τ + R.b n) * R.Emx M n ^ 2
+  /-- **`r′` の行**（187 の 3.3 節：`‖r′‖ ≤ Cτ(h⁴ + τ² + max_{k≤n}𝓔_k + S_σ + h^{1/2}‖∇e_m‖)`。`S_σ` は `ρ_n` に入れる。
+  ほかの残差は 5.1 節の「3 節の相手で、残差が新しく会う所」）：`‖r′_n‖ ≤ τ(ρ_n + C_r·max_{k≤n}𝓔_k + C_g‖∇e_m‖) + ω_n` -/
   r_row : ∀ n < M, ‖R.r' M n‖
-    ≤ R.τ * (A.ρ M n + k.Cr * R.En M n + k.Cg * A.gr M n) + A.ω M n
+    ≤ R.τ * (A.ρ M n + k.Cr * R.Emx M n + k.Cg * A.gr M n) + A.ω M n
   /-- **`Pg` の行**（187 の 3.2 節・3.3 節の表の `Pg`）：`‖P_{n+1}g_n‖ ≤ τγ_n` -/
   g_row : ∀ n < M, ‖(R.Z1 n).starProjection (R.g M n)‖ ≤ R.τ * A.γ M n
   /-- `Στρ_n² ≤ P_r X²`（時間の 2 乗平均） -/
@@ -362,8 +370,11 @@ structure RowsAt {ι κ : Type} [Fintype ι] [Fintype κ] (c : Consts) (k : RowC
   ω_nonneg : ∀ n < M, 0 ≤ A.ω M n
   /-- `Σω_n ≤ W X`（残差の和 `R` の内） -/
   ω_sum : ∑ n ∈ range M, A.ω M n ≤ k.W * R.X c.p
-  /-- **終わりの射影の残差の和**（5.1 節の `R` の内）：`Σ‖q′_n‖ ≤ Q X` -/
-  q_sum : ∑ n ∈ range M, ‖R.q' n‖ ≤ k.Q * R.X c.p
+  /-- **終わりの射影の残りの行**（(Q) 求積の (iii) `‖q′‖ ≤ Cτh(h⁴ + 𝓔)` と、5.1 節の残差 `‖q′_n‖`）：
+  `‖q′_n‖ ≤ C_qτh·max_{k≤n}𝓔_k + ω^q_n`（前の版は `Σ‖q′_n‖ ≤ QX` だけで、(iii) の `𝓔` の分の行き先が無かった） -/
+  q_row : ∀ n < M, ‖R.q' n‖ ≤ k.Cq * (R.τ * R.h * R.Emx M n) + A.ωq M n
+  /-- `Σω^q_n ≤ Q X`（`Cτh·h⁴` の和と、5.1 節の `R` の内） -/
+  ωq_sum : ∑ n ∈ range M, A.ωq M n ≤ k.Q * R.X c.p
   /-- **視野の最後は取り替えない**（187 の 6 節の 6′ 行）：`d_{M−1} = 0` -/
   d_last : ∀ n, n + 1 = M → R.d M n = 0
 
@@ -401,7 +412,7 @@ def RemGoal (c : Consts) (R : Run V) : Prop :=
     ∑ n ∈ range M, (R.S M n + (R.Φ (n + 1) - R.Φ n))
       ≤ 1 / 2 * (R.τ * ∑ n ∈ range M, R.Ar M n) + 1 / 4 * ∑ n ∈ range M, ‖R.ζ M n‖ ^ 2
         + c.CF * R.X c.p ^ 2 + c.CM * R.X c.p * m + c.Ce * R.h ^ c.θ * m ^ 2
-        + c.CL * ∑ n ∈ range M, (R.τ + R.b n) * R.En M n ^ 2
+        + c.CL * ∑ n ∈ range M, (R.τ + R.b n) * R.Emx M n ^ 2
 
 /-- `RemGoal` は `Core.Rem` そのもの（字が同じ事の確かめ）。 -/
 theorem rem_goal_of_core {c : Consts} {R : Run V} (H : Core c R) : RemGoal c R := H.Rem
@@ -418,12 +429,13 @@ set_option maxHeartbeats 4000000 in
 /-- **視野 1 つの鎖**：行の仮定 `RowsAt` から、(Rem) の和の不等式。 -/
 theorem rem_at {ι κ : Type} [Fintype ι] [Fintype κ] {c : Consts} (hc : c.Valid)
     {k : RowConsts ι κ} (hk : k.Valid) (hfit : Fits c k) {R : Run V} (H : CoreNoRem c R)
-    (hτb : R.τ ≤ k.τb) {A : RowData ι κ} {M : ℕ} (hM : M ≤ R.N) (rows : RowsAt c k R A M)
+    (hτb : R.τ ≤ k.τb) (h1 : R.h ≤ 1) {A : RowData ι κ} {M : ℕ} (hM : M ≤ R.N)
+    (rows : RowsAt c k R A M)
     (m : ℝ) (hm : ∀ k' ≤ M, R.En M k' ≤ m) :
     ∑ n ∈ range M, (R.S M n + (R.Φ (n + 1) - R.Φ n))
       ≤ 1 / 2 * (R.τ * ∑ n ∈ range M, R.Ar M n) + 1 / 4 * ∑ n ∈ range M, ‖R.ζ M n‖ ^ 2
         + c.CF * R.X c.p ^ 2 + c.CM * R.X c.p * m + c.Ce * R.h ^ c.θ * m ^ 2
-        + c.CL * ∑ n ∈ range M, (R.τ + R.b n) * R.En M n ^ 2 := by
+        + c.CL * ∑ n ∈ range M, (R.τ + R.b n) * R.Emx M n ^ 2 := by
   have hθ : k.θ = 1 / (4 * k.η) := rfl
   have hη := hk.η
   have θ0 : 0 ≤ k.θ := by rw [hθ]; positivity
@@ -435,14 +447,19 @@ theorem rem_at {ι κ : Type} [Fintype ι] [Fintype κ] {c : Consts} (hc : c.Val
     have := mul_nonneg (Real.sqrt_nonneg R.Nsw) (pow_nonneg H.h_pos.le 5)
     have := sq_nonneg R.τ
     unfold Run.X; linarith
-  have E0 : ∀ n, 0 ≤ R.En M n := fun n => Real.sqrt_nonneg _
-  have m0 : 0 ≤ m := (E0 0).trans (hm 0 (Nat.zero_le _))
+  have E0 : ∀ n, 0 ≤ R.Emx M n := fun n => R.Emx_nonneg M n
+  have hmx : ∀ n ≤ M, R.Emx M n ≤ m := fun n hn =>
+    partialSups_le _ _ _ fun j hj => hm j (hj.trans hn)
+  have m0 : 0 ≤ m := (E0 0).trans (hmx 0 (Nat.zero_le _))
   have uE : ∀ n, ‖R.u M n‖ ≤ R.En M n := fun n => by
     have h1 : ‖R.u M n‖ ^ 2 ≤ R.Esq M n := by
       have := H.Φ_nonneg n
       unfold Run.Esq; linarith
     exact (le_abs_self _).trans (Real.abs_le_sqrt h1)
   have C40 := hk.C4
+  have emx : ∀ n < M, ‖R.em M n‖ ≤ k.C4 * (R.Emx M n + R.X c.p) := fun n hn =>
+    (rows.stage_err n hn).trans (mul_le_mul_of_nonneg_left
+      (add_le_add (R.En_le_Emx le_rfl) le_rfl) C40)
   have xa0 : 0 ≤ k.xa := by unfold RowConsts.xa; linarith
   have xb0 : 0 ≤ k.xb := by unfold RowConsts.xb; linarith
   have k40 : 0 ≤ k.k4 := by have := hk.CK; unfold RowConsts.k4; positivity
@@ -458,7 +475,7 @@ theorem rem_at {ι κ : Type} [Fintype ι] [Fintype κ] {c : Consts} (hc : c.Val
   -- 和の名前
   obtain ⟨SD, hSD⟩ : ∃ SD, SD = R.τ * ∑ n ∈ range M, R.Ar M n := ⟨_, rfl⟩
   obtain ⟨SZ, hSZ⟩ : ∃ SZ, SZ = ∑ n ∈ range M, ‖R.ζ M n‖ ^ 2 := ⟨_, rfl⟩
-  obtain ⟨SW, hSW⟩ : ∃ SW, SW = ∑ n ∈ range M, (R.τ + R.b n) * R.En M n ^ 2 := ⟨_, rfl⟩
+  obtain ⟨SW, hSW⟩ : ∃ SW, SW = ∑ n ∈ range M, (R.τ + R.b n) * R.Emx M n ^ 2 := ⟨_, rfl⟩
   obtain ⟨SG, hSG⟩ : ∃ SG, SG = ∑ n ∈ range M, R.τ * A.gr M n ^ 2 := ⟨_, rfl⟩
   obtain ⟨X, hX⟩ : ∃ X, X = R.X c.p := ⟨_, rfl⟩
   obtain ⟨hh, hhh⟩ : ∃ hh, hh = R.h ^ c.θ := ⟨_, rfl⟩
@@ -474,11 +491,11 @@ theorem rem_at {ι κ : Type} [Fintype ι] [Fintype κ] {c : Consts} (hc : c.Val
   -- (K) 散逸へ：Στ‖∇e_m‖² ≤ C_K·SD + k₄·SW + k₄·T·X²
   have dissG : SG ≤ k.CK * SD + k.k4 * SW + k.k4 * (c.T * X ^ 2) := by
     have per : ∀ n ∈ range M, R.τ * A.gr M n ^ 2
-        ≤ k.CK * (R.τ * R.Ar M n) + k.k4 * ((R.τ + R.b n) * R.En M n ^ 2) + (k.k4 * X ^ 2) * R.τ
+        ≤ k.CK * (R.τ * R.Ar M n) + k.k4 * ((R.τ + R.b n) * R.Emx M n ^ 2) + (k.k4 * X ^ 2) * R.τ
           + 0 * 0 + 0 * 0 + 0 * 0 := fun n hn => by
       have hn' := mem_range.mp hn
       have := diss_step τ0 hk.CK (norm_nonneg _) (H.b_nonneg n) (rows.korn n hn')
-        (rows.stage_err n hn')
+        (emx n hn')
       rw [← hX] at this
       unfold RowConsts.k4
       linarith
@@ -493,13 +510,13 @@ theorem rem_at {ι κ : Type} [Fintype ι] [Fintype κ] {c : Consts} (hc : c.Val
         + (X * m) * k.B i + 0 * 0 + 0 * 0 := fun i => by
     have per : ∀ n ∈ range M, A.t i M n
         ≤ (2 * k.η) * (R.τ * A.gr M n ^ 2)
-          + (k.θ * k.kap i ^ 2 + k.lam i) * ((R.τ + R.b n) * R.En M n ^ 2)
+          + (k.θ * k.kap i ^ 2 + k.lam i) * ((R.τ + R.b n) * R.Emx M n ^ 2)
           + k.θ * (R.τ * A.a i M n ^ 2) + 1 * A.f i M n + m * (R.τ * A.β i M n) + 0 * 0 :=
       fun n hn => by
         have hn' := mem_range.mp hn
         have r := rows.row i n hn'
         have s := row_step (a := A.a i M n) (G := A.gr M n) (κ := k.kap i) (lam := k.lam i)
-          (f := A.f i M n) hη hθ τ0 (rows.row_β i n hn') (hm n hn'.le) (H.b_nonneg n)
+          (f := A.f i M n) hη hθ τ0 (rows.row_β i n hn') (hmx n hn'.le) (H.b_nonneg n)
         linarith
     have s := sum6 per
     rw [← hSW, ← hSG] at s
@@ -556,27 +573,27 @@ theorem rem_at {ι κ : Type} [Fintype ι] [Fintype κ] {c : Consts} (hc : c.Val
           + 2 * ⟪(R.Z1 n).starProjection (R.x M n + R.r' M n),
               (R.Z1 n).starProjection (R.g M n)⟫_ℝ
           + ‖(R.Z1 n).starProjection (R.g M n)‖ ^ 2)
-        ≤ k.gR * (R.τ * A.gr M n ^ 2) + k.lamR * ((R.τ + R.b n) * R.En M n ^ 2)
+        ≤ k.gR * (R.τ * A.gr M n ^ 2) + k.lamR * ((R.τ + R.b n) * R.Emx M n ^ 2)
           + (1 + k.xb + 6 * k.τb) * (R.τ * (A.ρ M n + A.γ M n) ^ 2)
           + ((k.xb + 2 * k.θ * k.xb ^ 2 * k.Cg ^ 2) * X ^ 2 + 2 * k.xb * k.Cr * X * m) * R.τ
           + 2 * A.ω M n ^ 2 + (2 * k.xb * X + 2 * k.xa * m) * A.ω M n := fun n hn => by
       have hn' := mem_range.mp hn
       have mt := mid_term (R.Z1 n) (R.x M n) (R.r' M n) (R.g M n)
-      have em := rows.stage_err n hn'
+      have em := emx n hn'
       rw [← hX] at em
-      have xn : ‖R.x M n‖ ≤ k.xa * R.En M n + k.xb * X := by
+      have xn : ‖R.x M n‖ ≤ k.xa * R.Emx M n + k.xb * X := by
         have t1 : ‖R.x M n‖ ≤ ‖(2:ℝ) • R.em M n‖ + ‖R.u M n‖ := norm_sub_le _ _
         have t2 : ‖(2:ℝ) • R.em M n‖ = 2 * ‖R.em M n‖ := by
           rw [norm_smul]; norm_num
-        have := uE n
+        have := (uE n).trans (R.En_le_Emx le_rfl)
         unfold RowConsts.xa RowConsts.xb
         linarith
       have sn : ‖R.r' M n‖ + ‖(R.Z1 n).starProjection (R.g M n)‖
-          ≤ R.τ * ((A.ρ M n + A.γ M n) + k.Cr * R.En M n + k.Cg * A.gr M n) + A.ω M n := by
+          ≤ R.τ * ((A.ρ M n + A.γ M n) + k.Cr * R.Emx M n + k.Cg * A.gr M n) + A.ω M n := by
         have := rows.r_row n hn'
         have := rows.g_row n hn'
         linarith
-      have := r_step (m := m) (b := R.b n) hη hθ τ0 hτb xa0 xb0 hk.Cr X0 (E0 n) (hm n hn'.le)
+      have := r_step (m := m) (b := R.b n) hη hθ τ0 hτb xa0 xb0 hk.Cr X0 (E0 n) (hmx n hn'.le)
         (rows.ω_nonneg n hn') (H.b_nonneg n) xn
         (add_nonneg (norm_nonneg _) (norm_nonneg _)) sn
       unfold RowConsts.gR RowConsts.lamR
@@ -621,7 +638,24 @@ theorem rem_at {ι κ : Type} [Fintype ι] [Fintype κ] {c : Consts} (hc : c.Val
       rw [sum_add_distrib]
       congr 1 <;> exact sum_comm
     rw [e]; rw [sw] at le; exact le
-  have qs : ∑ n ∈ range M, ‖R.q' n‖ ≤ k.Q * X := by rw [hX]; exact rows.q_sum
+  -- 射影の残り：`Σ‖q′_n‖ ≤ C_qT·h^θ·m + QX`
+  have hθ1 : R.h ≤ hh := by
+    rw [hhh]
+    calc R.h = R.h ^ (1:ℝ) := (rpow_one _).symm
+      _ ≤ _ := rpow_le_rpow_of_exponent_ge H.h_pos h1 hfit.θ_le
+  have qs : ∑ n ∈ range M, ‖R.q' n‖ ≤ k.Cq * (c.T * (hh * m)) + k.Q * X := by
+    have per : ∀ n ∈ range M, ‖R.q' n‖
+        ≤ (k.Cq * (hh * m)) * R.τ + 1 * A.ωq M n + 0 * 0 + 0 * 0 + 0 * 0 + 0 * 0 := fun n hn => by
+      have hn' := mem_range.mp hn
+      have q := rows.q_row n hn'
+      have e1 : R.h * R.Emx M n ≤ hh * m := mul_le_mul hθ1 (hmx n hn'.le) (E0 n) hh0
+      have e2 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left e1 τ0) hk.Cq
+      linarith
+    have s := sum6 per
+    have w := rows.ωq_sum
+    rw [← hX] at w
+    have t := mul_le_mul_of_nonneg_left sτT (mul_nonneg hk.Cq (mul_nonneg hh0 m0))
+    linarith
   have tq := mul_le_mul_of_nonneg_left qs (by positivity : (0:ℝ) ≤ 2 * m)
   -- 定数の合わせ
   have F1 := mul_le_mul_of_nonneg_right hfit.diss SD0
@@ -643,19 +677,19 @@ theorem rem_at {ι κ : Type} [Fintype ι] [Fintype κ] {c : Consts} (hc : c.Val
 定数は `Fits`（`C_F`・`C_M`・`C_e`・`C_L` が行の定数の式以上、散逸の取り分の和が `½` 以下）。 -/
 theorem rem_of_rows {ι κ : Type} [Fintype ι] [Fintype κ] {c : Consts} (hc : c.Valid)
     {k : RowConsts ι κ} (hk : k.Valid) (hfit : Fits c k) {R : Run V} (H : CoreNoRem c R)
-    (hτb : R.τ ≤ k.τb) {A : RowData ι κ} (rows : Rows c k R A) : RemGoal c R :=
-  fun M hM win m hm => rem_at hc hk hfit H hτb hM (rows M hM win) m hm
+    (hτb : R.τ ≤ k.τb) (h1 : R.h ≤ 1) {A : RowData ι κ} (rows : Rows c k R A) : RemGoal c R :=
+  fun M hM win m hm => rem_at hc hk hfit H hτb h1 hM (rows M hM win) m hm
 
 /-- **系**：行の仮定から `Core`（`ConvergenceChain.convergence` の仮定）。 -/
 theorem core_of_rows {ι κ : Type} [Fintype ι] [Fintype κ] {c : Consts} (hc : c.Valid)
     {k : RowConsts ι κ} (hk : k.Valid) (hfit : Fits c k) {R : Run V} (H : CoreNoRem c R)
-    (hτb : R.τ ≤ k.τb) {A : RowData ι κ} (rows : Rows c k R A) : Core c R :=
+    (hτb : R.τ ≤ k.τb) (h1 : R.h ≤ 1) {A : RowData ι κ} (rows : Rows c k R A) : Core c R :=
   { h_pos := H.h_pos, S_lo := H.S_lo, S_hi := H.S_hi, horizon := H.horizon,
     R_nonneg := H.R_nonneg, R_small := H.R_small, Nsw_nonneg := H.Nsw_nonneg,
     Nsw_small := H.Nsw_small, b_nonneg := H.b_nonneg, b_sum := H.b_sum,
     Φ_nonneg := H.Φ_nonneg, a_nonneg := H.a_nonneg, step_eq := H.step_eq,
     stage_eq := H.stage_eq, ym_mem := H.ym_mem, cm_mem := H.cm_mem, init := H.init, T := H.T,
-    Rem := rem_of_rows hc hk hfit H hτb rows }
+    Rem := rem_of_rows hc hk hfit H hτb h1 rows }
 
 /-! ## 6. 紙の行の名前（187 との対応）
 
@@ -672,9 +706,11 @@ inductive Row187
   | theta
   /-- 5 節の表「界面の力と運び」（186 (S1)）：`Φ` の差に畳んだ残り `Cτ𝓔²` -/
   | force
-  /-- 5 節の補題 (K-c)「両端の平均のずれ × 節点のすべり」：`Cτ𝓔(𝓔 + h⁴)`（残差が在る時は `+ S_t`） -/
+  /-- 5 節の補題 (K-c)「両端の平均のずれ × 節点のすべり」：`Cτ𝓔(max_{k≤n}𝓔_k + h⁴ + τ²)`（残差が在る時は `+ S_t`） -/
   | kc
-  /-- 5 節の表「升目から足したほかの行」の 5 行：散逸 ＋ `Cτ𝓔²` -/
+  /-- 5 節の表「升目から足したほかの行」の 5 行と、「段の弱い形で落ちる応力の項」
+  〔`Cτh^{5+δ}‖∇e_m‖ + Cτh^{1/2}‖∂_sξ_θ‖‖∇e_m‖`〕、予測の曲線のずれの「η のほかの分」〔率 `Ch^{1/2}` と `Ch⁴max𝓔`〕：
+  散逸 ＋ `Cτ·max_{k≤n}𝓔_k²` -/
   | grid
   /-- 5 節の表「粘性・曲線の式の整合」（4 節、3.4 節の末の `K*q`）：`Cτh⁴(‖∇e_m‖ + 𝓔)` -/
   | visc
@@ -692,9 +728,10 @@ inductive Row187
   | dXi
   /-- 3.4 節の表の `(τ/h)` の残りと、法線の跳びの 2 次の残り -/
   | dRest
-  /-- **率に入る行**：Θ の隙間の「標本の間」の分 `cτm_s^{−2}‖∂_sξ_n‖`（#842 C 8088806147 の形。187 の字は直しの途中）。
-  残差 `R` の側（`max𝓔` と対にして平方を完成する行）には入れず、1 歩 `Cτ𝓔_n² + Cτ𝓔_n(τ² + S_t)` として
-  Gronwall の率の側で受ける：`rate_row` で `RowsAt.row` の形（`λ = C`、`β_n = C(τ² + S_t)`）になる -/
+  /-- **率に入る行**：Θ の隙間の、曲線の誤差に比例する分（187 の 3.3 節・5 節の表の Θ の行：
+  `CτC_L‖ξ_θ‖_{H¹}`、`‖ξ_θ‖_{H¹} ≤ C(𝓔_n + max_{k<n}𝓔_k + τ² + S_σ + h⁵)`）。
+  残差 `R` の側には入れず、1 歩 `Cτ𝓔_n·max_{k≤n}𝓔_k + Cτ𝓔_n(τ² + S_σ + h⁵)` として
+  Gronwall の率の側で受ける：`rate_row` で `RowsAt.row` の形（`λ = C`、`β_n = C(τ² + S_σ + h⁵)`）になる -/
   | thetaGap
   deriving DecidableEq
 
@@ -712,20 +749,24 @@ inductive Sum187
 
 instance : Fintype Sum187 := ⟨{Sum187.slip}, fun x => by cases x; simp⟩
 
-/-- **率に入る行の形**（`Row187.thetaGap`）：1 歩 `t ≤ Cτ𝓔² + Cτ𝓔σ`（`σ = τ² + S_t`）は、`RowsAt.row` の形で
-`a = 0`・`β = Cσ`・`κ = 0`・`λ = C`・`f = 0`。だから `rem_of_rows` の中で、`C` は Gronwall の定数 `C_L` に、
+/-- **率に入る行の形**（`Row187.thetaGap`）：1 歩 `t ≤ Cτ𝓔Ē + Cτ𝓔σ`（`Ē = max_{k≤n}𝓔_k ≥ 𝓔`、`σ = τ² + S_σ + h⁵`）は、
+`RowsAt.row` の形で `a = 0`・`β = Cσ`・`κ = 0`・`λ = C`・`f = 0`。だから `rem_of_rows` の中で、`C` は Gronwall の定数 `C_L` に、
 `Στβ_n ≤ B X` は `C_M` に入り、足す項 `C_F` と散逸の取り分には入らない。 -/
-theorem rate_row {τ b E G C σ t : ℝ} (hb : 0 ≤ b) (hC : 0 ≤ C)
-    (h : t ≤ C * τ * E ^ 2 + C * τ * E * σ) :
-    t ≤ τ * 0 * G + τ * (C * σ) * E + τ * 0 * E * G + C * (τ + b) * E ^ 2 + 0 := by
-  have : 0 ≤ C * (b * E ^ 2) := by positivity
+theorem rate_row {τ b E Ex G C σ t : ℝ} (hτ : 0 ≤ τ) (hb : 0 ≤ b) (hC : 0 ≤ C) (hσ : 0 ≤ σ)
+    (hE : 0 ≤ E) (hEx : E ≤ Ex) (h : t ≤ C * τ * (E * Ex) + C * τ * E * σ) :
+    t ≤ τ * 0 * G + τ * (C * σ) * Ex + τ * 0 * Ex * G + C * (τ + b) * Ex ^ 2 + 0 := by
+  have h1 : 0 ≤ C * (b * Ex ^ 2) := by positivity
+  have h2 : C * τ * (E * Ex) ≤ C * τ * (Ex * Ex) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hEx (hE.trans hEx)) (mul_nonneg hC hτ)
+  have h3 : C * τ * σ * E ≤ C * τ * σ * Ex :=
+    mul_le_mul_of_nonneg_left hEx (by positivity)
   linarith
 
 /-- **187 の行の名前での定理**（`rem_of_rows` を `Row187`・`Sum187` に当てた物）。 -/
 theorem rem_187 {c : Consts} (hc : c.Valid) {k : RowConsts Row187 Sum187} (hk : k.Valid)
     (hfit : Fits c k) {R : Run V} (H : CoreNoRem c R) (hτb : R.τ ≤ k.τb)
-    {A : RowData Row187 Sum187} (rows : Rows c k R A) : RemGoal c R :=
-  rem_of_rows hc hk hfit H hτb rows
+    (h1 : R.h ≤ 1) {A : RowData Row187 Sum187} (rows : Rows c k R A) : RemGoal c R :=
+  rem_of_rows hc hk hfit H hτb h1 rows
 
 /-! ## 7. 空でない事
 
@@ -736,7 +777,8 @@ Young の割り当て `η = 1/12`（散逸の取り分 `2η + 4η = ½`）で、
 
 /-- 例の行の定数。 -/
 noncomputable def exK : RowConsts Unit Empty :=
-  { η := 1 / 12, τb := 1, CK := 1, C4 := 1, Cr := 0, Cg := 0, Pr := 0, Pg := 0, W := 0, Q := 0,
+  { η := 1 / 12, τb := 1, CK := 1, C4 := 1, Cr := 0, Cg := 0, Pr := 0, Pg := 0, W := 0,
+    Cq := 0, Q := 0,
     kap := fun _ => 0, lam := fun _ => 0, A := fun _ => 16, B := fun _ => 0, F := fun _ => 0,
     δ := fun _ => 0, ζ := fun _ => 0, SF := fun _ => 0, SM := fun _ => 0, Se := fun _ => 0,
     SL := fun _ => 0 }
@@ -749,7 +791,8 @@ noncomputable def exC (p : ℝ) : Consts :=
 noncomputable def exA (h p : ℝ) : RowData Unit Empty :=
   { gr := fun _ n => exYm h p n, t := fun _ _ n => 4 * (h ^ 2 * h ^ p) * exYm h p n,
     a := fun _ _ _ => 4 * h ^ p, β := fun _ _ _ => 0, f := fun _ _ _ => 0,
-    s := fun _ _ _ => 0, ρ := fun _ _ => 0, γ := fun _ _ => 0, ω := fun _ _ => 0 }
+    s := fun _ _ _ => 0, ρ := fun _ _ => 0, γ := fun _ _ => 0, ω := fun _ _ => 0,
+    ωq := fun _ _ => 0 }
 
 theorem exK_valid : exK.Valid := by
   constructor <;> simp only [exK] <;> norm_num
@@ -833,7 +876,8 @@ theorem ex_rows (hh : 0 < h) (h1 : h ≤ 1) (hN : (N:ℝ) * h ^ 2 ≤ 1) :
       γ_sum := by simp [exA, exK]
       ω_nonneg := fun n _ => le_refl _
       ω_sum := by simp [exA, exK]
-      q_sum := by simp [q0, exK]
+      q_row := fun n _ => by rw [q0]; simp [exA, exK]
+      ωq_sum := by simp [exA, exK]
       d_last := fun n _ => ex_d M n }
   · -- Korn
     rw [ex_Ar]
@@ -876,7 +920,7 @@ theorem ex_rows (hh : 0 < h) (h1 : h ≤ 1) (hN : (N:ℝ) * h ^ 2 ≤ 1) :
 theorem ex_core_rows (hp : 7 / 2 ≤ p) (hh : 0 < h) (h1 : h ≤ 1) (hN : (N:ℝ) * h ^ 2 ≤ 1) :
     Core (exC p) (exRun h p N) :=
   core_of_rows (exC_valid hp) exK_valid ex_fits (ex_noRem hh h1 hN)
-    (show h ^ 2 ≤ 1 from pow_le_one₀ hh.le h1) (ex_rows hh h1 hN)
+    (show h ^ 2 ≤ 1 from pow_le_one₀ hh.le h1) h1 (ex_rows hh h1 hN)
 
 end Example
 
