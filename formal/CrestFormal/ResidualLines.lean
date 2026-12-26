@@ -7,7 +7,11 @@ import CrestFormal.BudgetChain
   `S_t = Σ t_n` を含む）と、残差の限り `R ≤ c_R h^{p_b}` から、(Z1) の 2 行
   `Σ_n s_n ≤ K_s h^{p−1/2}`・`Σ_n t_n ≤ K_t h^{p−1/2}`（`K_s = K_t = c_R`、`p − 1/2 ≤ p_b`、`h ≤ 1`）。
 * **16 番**（192 の 7 節）：(R4) の部品 (a)〜(i) の 1 箱の上界（名前つきの仮定。192 の表の行と 1 対 1）から、
-  2 節の (R4) の 1 行 `‖δ^{n,4}‖_全 ≤ C₄τX_n`・`‖δ^{n,4}‖_帯 ≤ C₄τX_n`・`‖δ^{n,4}‖_大 ≤ C₄τ(X_n + h^{7/2})`。
+  2 節の (R4) の 1 行 `‖δ^{n,4}‖_全, ‖δ^{n,4}‖_帯 ≤ C₄τ(X_n + Ξ_n + h^{1/2}A_n)`・
+  `‖δ^{n,4}‖_大 ≤ C₄τ(X_n + h^{7/2} + h^{−1/2}Ξ_n + A_n)`（`Ξ_n` ＝数値の曲線の誤差 `‖∂_s²ν_θ‖ + ‖ξ_θ‖_{H¹}`）。
+  **(R4-b) の 3 欄（`rb_*`）の前の字（`Ξ_n` の項なし。全部・帯 `Cτh⁴`、最大 `Cτh^{7/2}`）には、紙の支えが無かった（Issue #892）。**
+  今の字の支えは 192 の 7 節の補題 ν1。`Ξ_n` の歩の和が `h^{p−1/2}` まで小さい事（(N3) の `q = p − 1/2`）は、
+  証明の無い仮定 (β₂)（192 の 14 節、Issue #892）の下でだけ。今の仮定では `h^{p−1}`。
   最大 → 全部は (G2)、帯は最大以下。(h) は `τ ≥ c₁h²` を使い、`C₄` は `1/c₁` を持つ（D2 #842 8088826447 の 16 番の読み）。
 
 **Lean が確かめるのは鎖だけ。** 部品の 1 箱の上界そのもの（補題 A・G・1・1a・1b、跡・逆不等式・則の厳密さ）、
@@ -41,17 +45,20 @@ structure Residual where
   t : ℕ → ℝ
   /-- 面積の残差 `α_n`（`R` には絶対値で入る） -/
   α : ℕ → ℝ
-  /-- 点の写しの反復の残り `‖ω_n‖` -/
+  /-- 点の写しの反復の残り `‖ω_n‖`（半歩と全歩の両方と、Θ の中の反復を含む） -/
   ω : ℕ → ℝ
+  /-- 像の曲線の標本の反復の残りの、界面の上の値 `‖ω_n^Γ‖_{L²(Γ)}` -/
+  ωΓ : ℕ → ℝ
   /-- Θ の止めた残り `‖j_n^止‖` -/
   j : ℕ → ℝ
 
 /-- 187 の 5.1 節の式：
-`R = (Ση_n²/τ)^{1/2} + Σ(m_n + ‖q′_n‖ + κ_n + τh^{−3/2}κ_n + s_n + ‖σ_n·t‖_{H¹} + |α_n| + ‖ω_n‖ + ‖j_n^止‖)`。 -/
+`R = (Ση_n²/τ)^{1/2} + Σ(m_n + ‖q′_n‖ + κ_n + τh^{−3/2}κ_n + s_n + ‖σ_n·t‖_{H¹} + |α_n| + ‖ω_n‖
+  + ‖ω_n^Γ‖_{L²(Γ)} + ‖j_n^止‖)`。 -/
 noncomputable def Residual.R (r : Residual) : ℝ :=
   √((∑ n ∈ range r.N, r.η n ^ 2) / r.τ)
     + ∑ n ∈ range r.N, (r.m n + r.q n + r.κ n + r.τ * r.h ^ (-(3 / 2) : ℝ) * r.κ n
-        + r.s n + r.t n + |r.α n| + r.ω n + r.j n)
+        + r.s n + r.t n + |r.α n| + r.ω n + r.ωΓ n + r.j n)
 
 /-- 記号の定め：`R` の項はノルム（0 以上）、`τ ≥ 0`、`h ≥ 0`。 -/
 structure Residual.Nonneg (r : Residual) : Prop where
@@ -63,6 +70,7 @@ structure Residual.Nonneg (r : Residual) : Prop where
   s : ∀ n < r.N, 0 ≤ r.s n
   t : ∀ n < r.N, 0 ≤ r.t n
   ω : ∀ n < r.N, 0 ≤ r.ω n
+  ωΓ : ∀ n < r.N, 0 ≤ r.ωΓ n
   j : ∀ n < r.N, 0 ≤ r.j n
 
 /-- **192 の 9 節の (Z1) の行の 1 句「`Σs_n ≤ R`、`S_t = Σt_n ≤ R`」**（和の形：`Σs_n + Σt_n ≤ R`）。 -/
@@ -72,7 +80,7 @@ theorem sum_s_add_sum_t_le_R (r : Residual) (hr : r.Nonneg) :
   have hp : 0 ≤ r.h ^ (-(3 / 2) : ℝ) := rpow_nonneg hr.h _
   have key : ∑ n ∈ range r.N, (r.s n + r.t n)
       ≤ ∑ n ∈ range r.N, (r.m n + r.q n + r.κ n + r.τ * r.h ^ (-(3 / 2) : ℝ) * r.κ n
-        + r.s n + r.t n + |r.α n| + r.ω n + r.j n) := by
+        + r.s n + r.t n + |r.α n| + r.ω n + r.ωΓ n + r.j n) := by
     refine sum_le_sum fun n hn => ?_
     have hn' : n < r.N := by simpa using hn
     have a1 := hr.m n hn'
@@ -82,6 +90,7 @@ theorem sum_s_add_sum_t_le_R (r : Residual) (hr : r.Nonneg) :
     have a5 := abs_nonneg (r.α n)
     have a6 := hr.ω n hn'
     have a7 := hr.j n hn'
+    have a8 := hr.ωΓ n hn'
     linarith
   rw [sum_add_distrib] at key
   unfold Residual.R
@@ -124,7 +133,8 @@ theorem Z1_main (r : Residual) (hr : r.Nonneg) {cR : ℝ} (hh : 0 < r.h) (h1 : r
   exact ⟨k.1, k.2.1⟩
 
 /-- **段 1 の欄の形**：`BudgetChain` の (Z1) の欄 `Σ_n s_n ≤ K_s h^{p−1/2}`（`AllBoxes.Z1`・`Band.Z1`・`MaxBox.Z1`
-の 3 つで同じ式）を、`K_s = c_R` と、収支の走り `Rb` の `s`・`h`・`N` が `r` と同じ事から出す。
+の 3 つで同じ式）を、`K_s = c_R` と、収支の走り `Rb` の `s`・`h`・`N` が `r` と同じ事から出す（`s` を法線の残差だけと読む形。
+192 の今の (R5) `C₅(s_n + t_n)` と一緒に使うのは、下の `Z1_field_sum`）。
 `ConvergenceChain.crest_budget` の形（`p_b = p`）は `hp` が `p − 1/2 ≤ p` で成る。 -/
 theorem Z1_field {ι : Type*} (cb : BudgetChain.Consts) (Rb : BudgetChain.Run ι) (r : Residual)
     (hr : r.Nonneg) {cR pb : ℝ} (hK : cb.Ks = cR) (eh : Rb.h = r.h) (eN : Rb.N = r.N)
@@ -165,6 +175,7 @@ noncomputable def exResidual (h v : ℝ) : Residual where
   t := fun _ => 0
   α := fun _ => 0
   ω := fun _ => 0
+  ωΓ := fun _ => 0
   j := fun _ => 0
 
 /-- **空でない事と、冪の照らし**：`s_0 = c_R h^{p_b}`、ほかが 0 の例は仮定を満たし、`R = Σs_n = c_R h^{p_b}`。
@@ -246,14 +257,24 @@ theorem close {x K K' Y : ℝ} (hK : 0 ≤ K) (hx : |x| ≤ K * τ * Y) (hY : Y 
     _ ≤ K * τ * (K' * X h E U U') := this
     _ = K * K' * τ * X h E U U' := by ring
 
-/-- **(R4-a)** `Cτh⁵ ≤ CτX_n`。 -/
-theorem part_a {x Ca : ℝ} (hC : 0 ≤ Ca) (hx : |x| ≤ Ca * τ * h ^ (5:ℝ)) :
-    |x| ≤ Ca * τ * X h E U U' := by
-  have k := S.close hC hx (K' := 1) (by
-    have := S.pw_le (a := 5) (b := 4) (by norm_num)
-    have := S.EU_nonneg; have := S.E_nonneg; have := S.U_nonneg; have := S.U'_nonneg
-    unfold X; linarith)
-  simpa using k
+/-- (R4-a) の全部・帯の右辺：`h⁵ + hΞ + h^{1/2}(A + E) ≤ X_n + Ξ + h^{1/2}A`。 -/
+theorem ya_all {A Ξ : ℝ} (hΞ : 0 ≤ Ξ) :
+    h ^ (5:ℝ) + h * Ξ + h ^ (1 / 2 : ℝ) * (A + E) ≤ X h E U U' + Ξ + h ^ (1 / 2 : ℝ) * A := by
+  have a1 := S.pw_le (a := 5) (b := 4) (by norm_num)
+  have a2 := mul_le_mul_of_nonneg_right S.h_le_one hΞ
+  have a3 := mul_le_mul_of_nonneg_right (S.pw_le_one (a := 1 / 2) (by norm_num)) S.E_nonneg
+  have := S.EU_nonneg; have := S.E_nonneg; have := S.U_nonneg; have := S.U'_nonneg
+  unfold X; linarith
+
+/-- (R4-a) の最大の右辺：`h⁵ + h^{1/2}Ξ + (A + E) ≤ X_n + h^{7/2} + h^{−1/2}Ξ + A`。 -/
+theorem ya_max {A Ξ : ℝ} (hΞ : 0 ≤ Ξ) :
+    h ^ (5:ℝ) + h ^ (1 / 2 : ℝ) * Ξ + (A + E)
+      ≤ X h E U U' + h ^ (7 / 2 : ℝ) + h ^ (-(1 / 2) : ℝ) * Ξ + A := by
+  have a1 := S.pw_le (a := 5) (b := 4) (by norm_num)
+  have a2 := mul_le_mul_of_nonneg_right (S.pw_le (a := 1 / 2) (b := -(1 / 2)) (by norm_num)) hΞ
+  have a3 := (S.pw_pos (7 / 2)).le
+  have := S.EU_nonneg; have := S.U_nonneg; have := S.U'_nonneg
+  unfold X; linarith
 
 /-- **(R4-c) の表の中の不等式** `Ch²τ³ ≤ Cτh⁶`（定数は `c₂²` 倍）。 -/
 theorem part_c_mid {x Cc : ℝ} (hC : 0 ≤ Cc) (hx : |x| ≤ Cc * h ^ (2:ℝ) * τ ^ 3) :
@@ -278,10 +299,24 @@ theorem part_c {x Cc : ℝ} (hC : 0 ≤ Cc) (hx : |x| ≤ Cc * h ^ (2:ℝ) * τ 
     unfold X; linarith)
   simpa using k
 
-/-- **(R4-d)** `Cτ(h^{1/2}E_n + hτ²) ≤ C(1 + c₂²)τX_n`（`hτ² ≤ c₂²h⁵`）。 -/
-theorem part_d {x Cd : ℝ} (hC : 0 ≤ Cd) (hx : |x| ≤ Cd * τ * (h ^ (1 / 2 : ℝ) * E + h * τ ^ 2)) :
-    |x| ≤ Cd * (1 + c2 ^ 2) * τ * X h E U U' := by
-  refine S.close hC hx ?_
+/-- `hE ≤ E` など：`h ≤ 1` と `y ≥ 0` から `h·y ≤ y`。 -/
+theorem h_mul_le {y : ℝ} (hy : 0 ≤ y) : h * y ≤ y := by
+  have := mul_le_mul_of_nonneg_right S.h_le_one hy
+  linarith
+
+/-- **(R4-d)** `Cτ(h^{1/2}E_n + hτ² + h‖ξ_θ‖_{H¹}) ≤ C(1 + c₂²)τ(X_n + Ξ_n)`（`hτ² ≤ c₂²h⁵`、`‖ξ_θ‖_{H¹} ≤ Ξ_n`）。 -/
+theorem part_d {x Cd Ξ : ℝ} (hC : 0 ≤ Cd) (hΞ : 0 ≤ Ξ)
+    (hx : |x| ≤ Cd * τ * (h ^ (1 / 2 : ℝ) * E + h * τ ^ 2 + h * Ξ)) :
+    |x| ≤ Cd * (1 + c2 ^ 2) * τ * (X h E U U' + Ξ) := by
+  have main : h ^ (1 / 2 : ℝ) * E + h * τ ^ 2 ≤ (1 + c2 ^ 2) * X h E U U' := ?_
+  · have y : h ^ (1 / 2 : ℝ) * E + h * τ ^ 2 + h * Ξ ≤ (1 + c2 ^ 2) * (X h E U U' + Ξ) := by
+      have a := S.h_mul_le hΞ
+      have b := mul_nonneg (sq_nonneg c2) hΞ
+      linarith
+    calc |x| ≤ _ := hx
+      _ ≤ Cd * τ * ((1 + c2 ^ 2) * (X h E U U' + Ξ)) :=
+          mul_le_mul_of_nonneg_left y (mul_nonneg hC S.τ_pos.le)
+      _ = _ := by ring
   have a1 : h ^ (1 / 2 : ℝ) * E ≤ E := by
     have := mul_le_mul_of_nonneg_right (S.pw_le_one (a := 1 / 2) (by norm_num)) S.E_nonneg
     linarith
@@ -297,20 +332,16 @@ theorem part_d {x Cd : ℝ} (hC : 0 ≤ Cd) (hx : |x| ≤ Cd * τ * (h ^ (1 / 2 
   unfold X
   nlinarith
 
-/-- `hE ≤ E` など：`h ≤ 1` と `y ≥ 0` から `h·y ≤ y`。 -/
-theorem h_mul_le {y : ℝ} (hy : 0 ≤ y) : h * y ≤ y := by
-  have := mul_le_mul_of_nonneg_right S.h_le_one hy
-  linarith
-
-/-- **(R4-e)** `Cτ(hE_n + h⁶) ≤ CτX_n`。 -/
-theorem part_e {x Ce : ℝ} (hC : 0 ≤ Ce) (hx : |x| ≤ Ce * τ * (h * E + h ^ (6:ℝ))) :
-    |x| ≤ Ce * τ * X h E U U' := by
-  have k := S.close hC hx (K' := 1) (by
-    have := S.h_mul_le S.E_nonneg
-    have := S.pw_le (a := 6) (b := 4) (by norm_num)
-    have := S.EU_nonneg; have := S.E_nonneg; have := S.U_nonneg; have := S.U'_nonneg
-    unfold X; linarith)
-  simpa using k
+/-- **(R4-e)** `Cτ(hE_n + h⁶ + h^{3/2}‖ξ_θ‖_{H¹}) ≤ Cτ(X_n + Ξ_n)`。 -/
+theorem part_e {x Ce Ξ : ℝ} (hC : 0 ≤ Ce) (hΞ : 0 ≤ Ξ)
+    (hx : |x| ≤ Ce * τ * (h * E + h ^ (6:ℝ) + h ^ (3 / 2 : ℝ) * Ξ)) :
+    |x| ≤ Ce * τ * (X h E U U' + Ξ) := by
+  refine hx.trans (mul_le_mul_of_nonneg_left ?_ (mul_nonneg hC S.τ_pos.le))
+  have := S.h_mul_le S.E_nonneg
+  have := S.pw_le (a := 6) (b := 4) (by norm_num)
+  have := mul_le_mul_of_nonneg_right (S.pw_le_one (a := 3 / 2) (by norm_num)) hΞ
+  have := S.EU_nonneg; have := S.E_nonneg; have := S.U_nonneg; have := S.U'_nonneg
+  unfold X; linarith
 
 /-- **(R4-f)** `Cτ(h⁶ + h(U_{n+1} + E_n)) ≤ CτX_n`。 -/
 theorem part_f {x Cf : ℝ} (hC : 0 ≤ Cf) (hx : |x| ≤ Cf * τ * (h ^ (6:ℝ) + h * (U' + E))) :
@@ -504,17 +535,17 @@ structure PartConsts.Valid (k : PartConsts) : Prop where
   Ci : 0 ≤ k.Ci
   Cε : 0 ≤ k.Cε
 
-/-- (b) のほかの 8 つの部品の、1 箱の最大の定数：
-`C_大 = C_a + C_c c₂² + C_d(1 + c₂²) + C_e + C_f + C_g + (C_h/c₁)(1 + C_ε) + C_i(1 + C_ε)²`。 -/
+/-- (a)(b) のほかの 7 つの部品の、1 箱の最大の定数：
+`C_大 = C_c c₂² + C_d(1 + c₂²) + C_e + C_f + C_g + (C_h/c₁)(1 + C_ε) + C_i(1 + C_ε)²`。 -/
 noncomputable def PartConsts.Cmax (k : PartConsts) : ℝ :=
-  k.Ca + k.Cc * k.c2 ^ 2 + k.Cd * (1 + k.c2 ^ 2) + k.Ce + k.Cf + k.Cg
+  k.Cc * k.c2 ^ 2 + k.Cd * (1 + k.c2 ^ 2) + k.Ce + k.Cf + k.Cg
     + k.Ch / k.c1 * (1 + k.Cε) + k.Ci * (1 + k.Cε) ^ 2
 
-/-- **`C₄ = (1 + c_𝓔^{1/2})·C_大 + C_b`**（3 つの読みで同じ定数。`1/c₁` は `C_大` の (h) の項に在る）。 -/
-noncomputable def PartConsts.C4 (k : PartConsts) : ℝ := (1 + √k.cE) * k.Cmax + k.Cb
+/-- **`C₄ = (1 + c_𝓔^{1/2})·C_大 + C_a + C_b`**（3 つの読みで同じ定数。`1/c₁` は `C_大` の (h) の項に在る）。 -/
+noncomputable def PartConsts.C4 (k : PartConsts) : ℝ := (1 + √k.cE) * k.Cmax + k.Ca + k.Cb
 
 theorem PartConsts.Cmax_nonneg (k : PartConsts) (hk : k.Valid) : 0 ≤ k.Cmax := by
-  have := hk.Ca; have := hk.Ce; have := hk.Cf; have := hk.Cg
+  have := hk.Ce; have := hk.Cf; have := hk.Cg
   have := mul_nonneg hk.Cc (sq_nonneg k.c2)
   have := mul_nonneg hk.Cd (by positivity : (0:ℝ) ≤ 1 + k.c2 ^ 2)
   have := mul_nonneg (div_nonneg hk.Ch hk.c1.le) (by linarith [hk.Cε] : (0:ℝ) ≤ 1 + k.Cε)
@@ -523,9 +554,9 @@ theorem PartConsts.Cmax_nonneg (k : PartConsts) (hk : k.Valid) : 0 ≤ k.Cmax :=
 
 /-- 1 歩の (R4) の分の 9 つの部品（箱ごとの値）。 -/
 structure Pieces (ι : Type*) where
-  /-- (R4-a) 相手のずれの一定の分と 2 次の残り -/
+  /-- (R4-a) `e⁰` の一定の分と 2 次の残り -/
   va : ι → ℝ
-  /-- (R4-b) 相手のずれの、曲線に沿った変わり -/
+  /-- (R4-b) `e⁰` の、曲線に沿った変わり -/
   vb : ι → ℝ
   /-- (R4-c) 隙間の滑らかな分 -/
   vc : ι → ℝ
@@ -542,33 +573,41 @@ structure Pieces (ι : Type*) where
   /-- (R4-i) 切れたセルで中点の写しを合成した分 -/
   vi : ι → ℝ
 
-/-- (b) のほかの 8 つの和。 -/
+/-- (a)(b) のほかの 7 つの和。 -/
 def Pieces.rest {ι : Type*} (P : Pieces ι) (e : ι) : ℝ :=
-  P.va e + P.vc e + P.vd e + P.ve e + P.vf e + P.vg e + P.vh e + P.vi e
+  P.vc e + P.vd e + P.ve e + P.vf e + P.vg e + P.vh e + P.vi e
 
 /-- (R4) の分 `δ^{n,4}` ＝ 9 つの部品の和（「ほか」の行は 0）。 -/
-def Pieces.total {ι : Type*} (P : Pieces ι) (e : ι) : ℝ := P.rest e + P.vb e
+def Pieces.total {ι : Type*} (P : Pieces ι) (e : ι) : ℝ := P.rest e + (P.va e + P.vb e)
 
 /-- **192 の 7 節の表の、部品ごとの 1 歩・1 箱の上界（名前つきの仮定）**。
-`E` ＝ `E_n`、`U'` ＝ `U_{n+1}`、`εm`・`ε'` ＝切れたセルの上の誤差の多項式の最大（段・歩の終わり）。
-(R4-b) だけは 1 箱の最大でなく、3 つの測り方で別々（全部・帯 `Cτh⁴`、最大 `Cτh^{7/2}`）。
-(R4-d) は表の右の形、(R4-c)(R4-h)(R4-i) は表の左の形。 -/
-structure Bounds {ι : Type*} [Fintype ι] (k : PartConsts) (h τ E U' εm ε' : ℝ) (band : Finset ι)
-    (P : Pieces ι) : Prop where
-  /-- (R4-a) `Cτh⁵` -/
-  ra : ∀ e, |P.va e| ≤ k.Ca * τ * h ^ (5:ℝ)
-  /-- (R4-b) 全部 `Cτh⁴` -/
-  rb_all : BudgetChain.nrmAll h P.vb ≤ k.Cb * τ * h ^ (4:ℝ)
-  /-- (R4-b) 帯 `Cτh⁴` -/
-  rb_band : BudgetChain.nrmBand band P.vb ≤ k.Cb * τ * h ^ (4:ℝ)
-  /-- (R4-b) 最大 `Cτh^{7/2}` -/
-  rb_max : ∀ e, |P.vb e| ≤ k.Cb * τ * h ^ (7 / 2 : ℝ)
+`E` ＝ `E_n`、`U'` ＝ `U_{n+1}`、`A` ＝ `A_n`、`Ξ` ＝曲線の誤差 `Ξ_n`（表の `‖ξ_θ‖_{H¹}` も `Ξ_n` 以下なので、この字で受ける）、
+`εm`・`ε'` ＝切れたセルの上の誤差の多項式の最大（段・歩の終わり）。
+(R4-a)(R4-b) だけは 1 箱の最大でなく、3 つの測り方で別々。(R4-d) は表の右の形、(R4-c)(R4-h)(R4-i) は表の左の形。
+**(R4-b) の 3 欄 `rb_*`**：前の字（`Ξ_n` の項なし）は、数値の曲線の誤差の分を数えておらず、**紙の支えが無かった（Issue #892）**。
+今の字の支えは 192 の補題 ν1（曲線の誤差の分）と、相手の分 `h⁴`・`h^{7/2}` の導き。 -/
+structure Bounds {ι : Type*} [Fintype ι] (k : PartConsts) (h τ E U' A Ξ εm ε' : ℝ)
+    (band : Finset ι) (P : Pieces ι) : Prop where
+  /-- (R4-a) 全部 `Cτ(h⁵ + h‖ξ_θ‖ + h^{1/2}(A_n + E_n))` -/
+  ra_all : BudgetChain.nrmAll h P.va
+    ≤ k.Ca * τ * (h ^ (5:ℝ) + h * Ξ + h ^ (1 / 2 : ℝ) * (A + E))
+  /-- (R4-a) 帯、同じ右辺 -/
+  ra_band : BudgetChain.nrmBand band P.va
+    ≤ k.Ca * τ * (h ^ (5:ℝ) + h * Ξ + h ^ (1 / 2 : ℝ) * (A + E))
+  /-- (R4-a) 最大 `Cτ(h⁵ + h^{1/2}‖ξ_θ‖ + (A_n + E_n))` -/
+  ra_max : ∀ e, |P.va e| ≤ k.Ca * τ * (h ^ (5:ℝ) + h ^ (1 / 2 : ℝ) * Ξ + (A + E))
+  /-- (R4-b) 全部 `Cτ(h⁴ + Ξ_n)`（`Ξ_n` の項の無い前の字は紙の支えが無い：Issue #892） -/
+  rb_all : BudgetChain.nrmAll h P.vb ≤ k.Cb * τ * (h ^ (4:ℝ) + Ξ)
+  /-- (R4-b) 帯 `Cτ(h⁴ + Ξ_n)`（同） -/
+  rb_band : BudgetChain.nrmBand band P.vb ≤ k.Cb * τ * (h ^ (4:ℝ) + Ξ)
+  /-- (R4-b) 最大 `Cτ(h^{7/2} + h^{−1/2}Ξ_n)`（同） -/
+  rb_max : ∀ e, |P.vb e| ≤ k.Cb * τ * (h ^ (7 / 2 : ℝ) + h ^ (-(1 / 2) : ℝ) * Ξ)
   /-- (R4-c) `Ch²τ³` -/
   rc : ∀ e, |P.vc e| ≤ k.Cc * h ^ (2:ℝ) * τ ^ 3
-  /-- (R4-d) `Cτ(h^{1/2}E_n + hτ²)` -/
-  rd : ∀ e, |P.vd e| ≤ k.Cd * τ * (h ^ (1 / 2 : ℝ) * E + h * τ ^ 2)
-  /-- (R4-e) `Cτ(hE_n + h⁶)` -/
-  re : ∀ e, |P.ve e| ≤ k.Ce * τ * (h * E + h ^ (6:ℝ))
+  /-- (R4-d) `Cτ(h^{1/2}E_n + hτ² + h‖ξ_θ‖_{H¹})` -/
+  rd : ∀ e, |P.vd e| ≤ k.Cd * τ * (h ^ (1 / 2 : ℝ) * E + h * τ ^ 2 + h * Ξ)
+  /-- (R4-e) `Cτ(hE_n + h⁶ + h^{3/2}‖ξ_θ‖_{H¹})` -/
+  re : ∀ e, |P.ve e| ≤ k.Ce * τ * (h * E + h ^ (6:ℝ) + h ^ (3 / 2 : ℝ) * Ξ)
   /-- (R4-f) `Cτ(h⁶ + h(U_{n+1} + E_n))` -/
   rf : ∀ e, |P.vf e| ≤ k.Cf * τ * (h ^ (6:ℝ) + h * (U' + E))
   /-- (R4-g) 補題 G の最大の形 `Cτ(h⁷ + hE_n)` -/
@@ -577,6 +616,9 @@ structure Bounds {ι : Type*} [Fintype ι] (k : PartConsts) (h τ E U' εm ε' :
   rh : ∀ e, |P.vh e| ≤ k.Ch * (h ^ (11 / 2 : ℝ) * ε' + h ^ (23 / 2 : ℝ))
   /-- (R4-i) `Cτ(h²ε + h^{−1}ε_mε_{n+1} + h⁸)`、`ε = ε_m + ε_{n+1}` -/
   ri : ∀ e, |P.vi e| ≤ k.Ci * τ * (h ^ (2:ℝ) * (εm + ε') + h ^ (-1:ℝ) * εm * ε' + h ^ (8:ℝ))
+  /-- 記号の定め：`A_n ≥ 0`・`Ξ_n ≥ 0`（ノルム） -/
+  A_nonneg : 0 ≤ A
+  Ξ_nonneg : 0 ≤ Ξ
   /-- 記号の定め：`ε_m ≥ 0`（最大の絶対値） -/
   εm_nonneg : 0 ≤ εm
   /-- 7 節の表の下の 1 行めの、段の側：`ε_m ≤ C_εh^{−1}E_n` -/
@@ -586,83 +628,109 @@ structure Bounds {ι : Type*} [Fintype ι] (k : PartConsts) (h τ E U' εm ε' :
 
 section Assemble
 
-variable {ι : Type*} [Fintype ι] {k : PartConsts} {h τ E U U' εm ε' : ℝ} {band : Finset ι}
+variable {ι : Type*} [Fintype ι] {k : PartConsts} {h τ E U U' A Ξ εm ε' : ℝ} {band : Finset ι}
   {P : Pieces ι}
 
-/-- **192 の 7 節の頭の 1 句「(R4-b) のほかは、1 箱の最大が `CτX_n` 以下」**：8 つの和の 1 箱の値 `≤ C_大τX_n`。 -/
-theorem rest_max (hk : k.Valid) (S : Step h τ k.c1 k.c2 E U U') (H : Bounds k h τ E U' εm ε' band P)
-    (e : ι) : |P.rest e| ≤ k.Cmax * τ * X h E U U' := by
-  have ha := abs_le.mp (S.part_a hk.Ca (H.ra e))
-  have hc := abs_le.mp (S.part_c hk.Cc (H.rc e))
-  have hd := abs_le.mp (S.part_d hk.Cd (H.rd e))
-  have he := abs_le.mp (S.part_e hk.Ce (H.re e))
-  have hf := abs_le.mp (S.part_f hk.Cf (H.rf e))
-  have hg := abs_le.mp (S.part_g hk.Cg (H.rg e))
-  have hh := abs_le.mp (S.part_h hk.Ch hk.Cε H.ε'_le (H.rh e))
-  have hi := abs_le.mp (S.part_i hk.Ci hk.Cε H.εm_nonneg H.εm_le H.ε'_le (H.ri e))
-  have ex : k.Cmax * τ * X h E U U'
-      = k.Ca * τ * X h E U U' + k.Cc * k.c2 ^ 2 * τ * X h E U U'
-        + k.Cd * (1 + k.c2 ^ 2) * τ * X h E U U' + k.Ce * τ * X h E U U'
-        + k.Cf * τ * X h E U U' + k.Cg * τ * X h E U U'
-        + k.Ch / k.c1 * (1 + k.Cε) * τ * X h E U U' + k.Ci * (1 + k.Cε) ^ 2 * τ * X h E U U' := by
+/-- **192 の 7 節の頭の 1 句「(R4-a)(R4-b) のほかは、1 箱の最大が `Cτ(X_n + Ξ_n)` 以下」**：7 つの和の 1 箱の値
+`≤ C_大τ(X_n + Ξ_n)`。 -/
+theorem rest_max (hk : k.Valid) (S : Step h τ k.c1 k.c2 E U U')
+    (H : Bounds k h τ E U' A Ξ εm ε' band P) (e : ι) :
+    |P.rest e| ≤ k.Cmax * τ * (X h E U U' + Ξ) := by
+  have up : ∀ {K : ℝ}, 0 ≤ K → K * τ * X h E U U' ≤ K * τ * (X h E U U' + Ξ) := fun hK =>
+    mul_le_mul_of_nonneg_left (by linarith [H.Ξ_nonneg]) (mul_nonneg hK S.τ_pos.le)
+  have hc := abs_le.mp ((S.part_c hk.Cc (H.rc e)).trans (up (mul_nonneg hk.Cc (sq_nonneg _))))
+  have hd := abs_le.mp (S.part_d (U := U) (U' := U') hk.Cd H.Ξ_nonneg (H.rd e))
+  have he := abs_le.mp (S.part_e (U := U) (U' := U') hk.Ce H.Ξ_nonneg (H.re e))
+  have hf := abs_le.mp ((S.part_f hk.Cf (H.rf e)).trans (up hk.Cf))
+  have hg := abs_le.mp ((S.part_g hk.Cg (H.rg e)).trans (up hk.Cg))
+  have hh := abs_le.mp ((S.part_h hk.Ch hk.Cε H.ε'_le (H.rh e)).trans
+    (up (mul_nonneg (div_nonneg hk.Ch hk.c1.le) (by linarith [hk.Cε]))))
+  have hi := abs_le.mp ((S.part_i hk.Ci hk.Cε H.εm_nonneg H.εm_le H.ε'_le (H.ri e)).trans
+    (up (mul_nonneg hk.Ci (sq_nonneg _))))
+  obtain ⟨Y, hY⟩ : ∃ Y, Y = X h E U U' + Ξ := ⟨_, rfl⟩
+  rw [← hY] at hc hd he hf hg hh hi ⊢
+  have ex : k.Cmax * τ * Y
+      = k.Cc * k.c2 ^ 2 * τ * Y
+        + k.Cd * (1 + k.c2 ^ 2) * τ * Y + k.Ce * τ * Y
+        + k.Cf * τ * Y + k.Cg * τ * Y
+        + k.Ch / k.c1 * (1 + k.Cε) * τ * Y + k.Ci * (1 + k.Cε) ^ 2 * τ * Y := by
     unfold PartConsts.Cmax; ring
   rw [ex]
   unfold Pieces.rest
-  exact abs_le.mpr ⟨by linarith [ha.1, hc.1, hd.1, he.1, hf.1, hg.1, hh.1, hi.1],
-    by linarith [ha.2, hc.2, hd.2, he.2, hf.2, hg.2, hh.2, hi.2]⟩
+  exact abs_le.mpr ⟨by linarith [hc.1, hd.1, he.1, hf.1, hg.1, hh.1, hi.1],
+    by linarith [hc.2, hd.2, he.2, hf.2, hg.2, hh.2, hi.2]⟩
 
 /-- **16 番：(R4) の 1 行**（192 の 2 節の (R) の表の (R4) の行の 3 列）。
-全部は (G2) `N_全 ≤ c_𝓔h^{−2}`、帯は最大以下、(R4-b) は別に足す。 -/
+全部は (G2) `N_全 ≤ c_𝓔h^{−2}`、帯は最大以下、(R4-a)(R4-b) は別に足す。 -/
 theorem R4_of_parts (hk : k.Valid) (S : Step h τ k.c1 k.c2 E U U')
-    (G2 : (Fintype.card ι : ℝ) ≤ k.cE * h ^ (-2:ℝ)) (H : Bounds k h τ E U' εm ε' band P) :
-    BudgetChain.nrmAll h P.total ≤ k.C4 * τ * X h E U U'
-    ∧ BudgetChain.nrmBand band P.total ≤ k.C4 * τ * X h E U U'
-    ∧ ∀ e, |P.total e| ≤ k.C4 * τ * (X h E U U' + h ^ (7 / 2 : ℝ)) := by
+    (G2 : (Fintype.card ι : ℝ) ≤ k.cE * h ^ (-2:ℝ)) (H : Bounds k h τ E U' A Ξ εm ε' band P) :
+    BudgetChain.nrmAll h P.total ≤ k.C4 * τ * (X h E U U' + Ξ + h ^ (1 / 2 : ℝ) * A)
+    ∧ BudgetChain.nrmBand band P.total ≤ k.C4 * τ * (X h E U U' + Ξ + h ^ (1 / 2 : ℝ) * A)
+    ∧ ∀ e, |P.total e|
+        ≤ k.C4 * τ * (X h E U U' + h ^ (7 / 2 : ℝ) + h ^ (-(1 / 2) : ℝ) * Ξ + A) := by
   have Cm := k.Cmax_nonneg hk
   have τ0 := S.τ_pos.le
   have X0 := S.X_nonneg
-  have B0 : 0 ≤ k.Cmax * τ * X h E U U' := mul_nonneg (mul_nonneg Cm τ0) X0
+  have A0 := H.A_nonneg
+  have Ξ0 := H.Ξ_nonneg
+  have hA : 0 ≤ h ^ (1 / 2 : ℝ) * A := mul_nonneg (S.pw_pos _).le A0
   have sq0 := Real.sqrt_nonneg k.cE
   have h4X : h ^ (4:ℝ) ≤ X h E U U' := by
     have := S.EU_nonneg; have := S.E_nonneg; have := S.U_nonneg; have := S.U'_nonneg
     unfold X; linarith
-  have bX : k.Cb * τ * h ^ (4:ℝ) ≤ k.Cb * τ * X h E U U' :=
-    mul_le_mul_of_nonneg_left h4X (mul_nonneg hk.Cb τ0)
-  have b0 : 0 ≤ k.Cb * τ * X h E U U' := mul_nonneg (mul_nonneg hk.Cb τ0) X0
-  have tot : P.total = fun e => P.rest e + P.vb e := rfl
+  have ka := mul_nonneg hk.Ca τ0
+  have kb := mul_nonneg hk.Cb τ0
+  have km := mul_nonneg Cm τ0
+  have tot : P.total = fun e => P.rest e + (P.va e + P.vb e) := rfl
+  obtain ⟨Y, hY⟩ : ∃ Y, Y = X h E U U' + Ξ + h ^ (1 / 2 : ℝ) * A := ⟨_, rfl⟩
+  obtain ⟨Z, hZ⟩ : ∃ Z, Z = X h E U U' + h ^ (7 / 2 : ℝ) + h ^ (-(1 / 2) : ℝ) * Ξ + A := ⟨_, rfl⟩
+  have Y0 : 0 ≤ Y := by rw [hY]; linarith
+  have Z0 : 0 ≤ Z := by
+    have := (S.pw_pos (7 / 2)).le
+    have := mul_nonneg (S.pw_pos (-(1 / 2))).le Ξ0
+    rw [hZ]; linarith
+  have restY : ∀ e, |P.rest e| ≤ k.Cmax * τ * Y := fun e =>
+    (rest_max hk S H e).trans (mul_le_mul_of_nonneg_left (by rw [hY]; linarith) km)
+  have ya : k.Ca * τ * (h ^ (5:ℝ) + h * Ξ + h ^ (1 / 2 : ℝ) * (A + E)) ≤ k.Ca * τ * Y :=
+    mul_le_mul_of_nonneg_left (by rw [hY]; exact S.ya_all Ξ0) ka
+  have yb : k.Cb * τ * (h ^ (4:ℝ) + Ξ) ≤ k.Cb * τ * Y :=
+    mul_le_mul_of_nonneg_left (by rw [hY]; linarith) kb
+  have B0 : 0 ≤ k.Cmax * τ * Y := mul_nonneg km Y0
+  have exY : k.C4 * τ * Y
+      = √k.cE * (k.Cmax * τ * Y) + k.Cmax * τ * Y + k.Ca * τ * Y + k.Cb * τ * Y := by
+    unfold PartConsts.C4; ring
+  have sB := mul_nonneg sq0 B0
+  rw [← hY, ← hZ]
   refine ⟨?_, ?_, ?_⟩
-  · have r := nrmAll_le_of_max S.h_pos hk.cE B0 G2 P.rest (rest_max hk S H)
-    have a := BudgetChain.nrmAll_add S.h_pos.le P.rest P.vb
-    rw [tot]
-    have ex : k.C4 * τ * X h E U U'
-        = √k.cE * (k.Cmax * τ * X h E U U') + k.Cmax * τ * X h E U U' + k.Cb * τ * X h E U U' := by
-      unfold PartConsts.C4; ring
-    rw [ex]
-    linarith [H.rb_all]
-  · have r := nrmBand_le_of_max band B0 P.rest (fun e _ => rest_max hk S H e)
-    have a := BudgetChain.nrmBand_add band P.rest P.vb
-    rw [tot]
-    have ex : k.C4 * τ * X h E U U'
-        = √k.cE * (k.Cmax * τ * X h E U U') + k.Cmax * τ * X h E U U' + k.Cb * τ * X h E U U' := by
-      unfold PartConsts.C4; ring
-    rw [ex]
-    have := mul_nonneg sq0 B0
-    linarith [H.rb_band]
+  · have r := nrmAll_le_of_max S.h_pos hk.cE B0 G2 P.rest restY
+    have a := BudgetChain.nrmAll_add S.h_pos.le P.rest (fun e => P.va e + P.vb e)
+    have b := BudgetChain.nrmAll_add S.h_pos.le P.va P.vb
+    rw [tot, exY]
+    linarith [H.ra_all, H.rb_all]
+  · have r := nrmBand_le_of_max band B0 P.rest (fun e _ => restY e)
+    have a := BudgetChain.nrmBand_add band P.rest (fun e => P.va e + P.vb e)
+    have b := BudgetChain.nrmBand_add band P.va P.vb
+    rw [tot, exY]
+    linarith [H.ra_band, H.rb_band]
   · intro e
-    have r := rest_max hk S H e
-    have b := H.rb_max e
-    have a := abs_add_le (P.rest e) (P.vb e)
+    have m1 : Ξ ≤ h ^ (-(1 / 2) : ℝ) * Ξ := by
+      have := mul_le_mul_of_nonneg_right (S.pw_le (a := 0) (b := -(1 / 2)) (by norm_num)) Ξ0
+      rwa [rpow_zero, one_mul] at this
     have p72 := (S.pw_pos (7 / 2)).le
-    have ex : k.C4 * τ * (X h E U U' + h ^ (7 / 2 : ℝ))
-        = √k.cE * (k.Cmax * τ * X h E U U') + k.Cmax * τ * X h E U U' + k.Cb * τ * X h E U U'
-          + √k.cE * (k.Cmax * τ * h ^ (7 / 2 : ℝ)) + k.Cmax * τ * h ^ (7 / 2 : ℝ)
-          + k.Cb * τ * h ^ (7 / 2 : ℝ) := by
+    have r : |P.rest e| ≤ k.Cmax * τ * Z :=
+      (rest_max hk S H e).trans (mul_le_mul_of_nonneg_left (by rw [hZ]; linarith) km)
+    have a : |P.va e| ≤ k.Ca * τ * Z :=
+      (H.ra_max e).trans (mul_le_mul_of_nonneg_left (by rw [hZ]; exact S.ya_max Ξ0) ka)
+    have b : |P.vb e| ≤ k.Cb * τ * Z :=
+      (H.rb_max e).trans (mul_le_mul_of_nonneg_left (by rw [hZ]; linarith) kb)
+    have t1 := abs_add_le (P.rest e) (P.va e + P.vb e)
+    have t2 := abs_add_le (P.va e) (P.vb e)
+    have ex : k.C4 * τ * Z
+        = √k.cE * (k.Cmax * τ * Z) + k.Cmax * τ * Z + k.Ca * τ * Z + k.Cb * τ * Z := by
       unfold PartConsts.C4; ring
     rw [ex]
-    have n1 := mul_nonneg sq0 B0
-    have n2 : 0 ≤ k.Cmax * τ * h ^ (7 / 2 : ℝ) := mul_nonneg (mul_nonneg Cm τ0) p72
-    have n3 := mul_nonneg sq0 n2
-    show |P.rest e + P.vb e| ≤ _
+    have n1 := mul_nonneg sq0 (mul_nonneg km Z0)
+    show |P.rest e + (P.va e + P.vb e)| ≤ _
     linarith
 
 end Assemble
@@ -676,10 +744,14 @@ theorem R4_fields {ι : Type*} [Fintype ι] (k : PartConsts) (hk : k.Valid) (cb 
     (E_nonneg : ∀ n, 0 ≤ Rb.E n) (U_nonneg : ∀ n, 0 ≤ Rb.U n)
     (P : ℕ → Pieces ι) (εm ε' : ℕ → ℝ)
     (split : ∀ n < Rb.N, ∀ e, Rb.d4 e n = (P n).total e)
-    (H : ∀ n < Rb.N, Bounds k Rb.h Rb.τ (Rb.E n) (Rb.U (n + 1)) (εm n) (ε' n) Rb.band (P n)) :
-    (∀ n < Rb.N, BudgetChain.nrmAll Rb.h (fun e => Rb.d4 e n) ≤ cb.C4 * Rb.τ * Rb.X n)
-    ∧ (∀ n < Rb.N, BudgetChain.nrmBand Rb.band (fun e => Rb.d4 e n) ≤ cb.C4 * Rb.τ * Rb.X n)
-    ∧ (∀ n < Rb.N, ∀ e, |Rb.d4 e n| ≤ cb.C4 * Rb.τ * (Rb.X n + Rb.h ^ (7 / 2 : ℝ))) := by
+    (H : ∀ n < Rb.N, Bounds k Rb.h Rb.τ (Rb.E n) (Rb.U (n + 1)) (Rb.A n) (Rb.Ξ n) (εm n) (ε' n)
+      Rb.band (P n)) :
+    (∀ n < Rb.N, BudgetChain.nrmAll Rb.h (fun e => Rb.d4 e n)
+      ≤ cb.C4 * Rb.τ * (Rb.X n + Rb.Ξ n + Rb.h ^ (1 / 2 : ℝ) * Rb.A n))
+    ∧ (∀ n < Rb.N, BudgetChain.nrmBand Rb.band (fun e => Rb.d4 e n)
+      ≤ cb.C4 * Rb.τ * (Rb.X n + Rb.Ξ n + Rb.h ^ (1 / 2 : ℝ) * Rb.A n))
+    ∧ (∀ n < Rb.N, ∀ e, |Rb.d4 e n| ≤ cb.C4 * Rb.τ * (Rb.X n + Rb.h ^ (7 / 2 : ℝ)
+      + Rb.h ^ (-(1 / 2) : ℝ) * Rb.Ξ n + Rb.A n)) := by
   have key : ∀ n < Rb.N, _ := fun n hn =>
     R4_of_parts hk
       (⟨h_pos, h_le_one, hk.c1, G1.1, G1.2, E_nonneg n, U_nonneg n, U_nonneg (n + 1)⟩ :
@@ -700,16 +772,16 @@ noncomputable def exConsts : PartConsts := ⟨1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1
 theorem exConsts_valid : exConsts.Valid := by
   constructor <;> norm_num [exConsts]
 
-/-- 例の部品：箱 2 つ（`Bool`）、(R4-a) の値が 1、ほかは 0。 -/
-def exPieces : Pieces Bool := ⟨fun _ => 1, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0,
+/-- 例の部品：箱 2 つ（`Bool`）、(R4-c) の値が 1、ほかは 0。 -/
+def exPieces : Pieces Bool := ⟨fun _ => 0, fun _ => 0, fun _ => 1, fun _ => 0, fun _ => 0,
   fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0⟩
 
-/-- **空でない事**：`h = τ = 1`、`E = U = U' = 0`、箱 2 つ、(R4-a) が等号（値 1、0 でない）の例は、
+/-- **空でない事**：`h = τ = 1`、`E = U = U' = A = Ξ = 0`、箱 2 つ、(R4-c) が等号（値 1、0 でない）の例は、
 `Step`・(G2)・`Bounds` を全部満たす。 -/
 theorem example_holds :
     Step 1 1 exConsts.c1 exConsts.c2 0 0 0
     ∧ (Fintype.card Bool : ℝ) ≤ exConsts.cE * (1:ℝ) ^ (-2:ℝ)
-    ∧ Bounds exConsts 1 1 0 0 0 0 (univ : Finset Bool) exPieces
+    ∧ Bounds exConsts 1 1 0 0 0 0 0 0 (univ : Finset Bool) exPieces
     ∧ exPieces.total true = 1 := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · constructor <;> norm_num [exConsts]
