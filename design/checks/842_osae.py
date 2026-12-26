@@ -3,7 +3,7 @@ A：円と Taylor-Green の流れで、K*（190 の 5 節の (ア)(イ)(ウ) の
    g(X)-g(X^) と、その d/ds の大きさを、曲線の誤差の荒さごとに測る。
 B：まっすぐな界面と、接線の速さが場所で替わる流れ w=(u(s), -n u'(s))。
    g = -(1-P)[(alpha nu)']、alpha = u - 平均。Theta のずれを 12 点の則で箱に読む（1 次の項だけ、y=1、切れていないセルだけ）。
-使い方：python 842_osae.py [tools|A|B|I|T|T0|T1]（T = T0 と T1）
+使い方：python 842_osae.py [tools|A|B|I|C|P|T|T0|T1]（T = T0 と T1）
 """
 import sys
 import numpy as np
@@ -11,6 +11,7 @@ import numpy as np
 GX, GW = np.polynomial.legendre.leggauss(12)
 GX = (GX + 1) / 2
 GW = GW / 2
+RC = 2.356                                # 節点の間隔 ÷ h（円の半径 .25・N_c = 2N/3 の 3 pi/4）
 
 
 def bs(t, d=0):
@@ -136,7 +137,7 @@ class Line:
         s.t = np.array([p, q]) / s.L
         s.n = np.array([-q, p]) / s.L
         s.off = off
-        s.nc = int(round(2 * N * s.L / 3))
+        s.nc = 2 * int(round(N * s.L / RC / 2))
         s.H = s.L / s.nc
         s.ubar = ubar
         nc = s.nc
@@ -306,6 +307,44 @@ def runI(Ns=(48,)):
             print(f"  向き {pq} {kind}:", *(f"N={N}: {a:.2e}" for N, a in zip(Ns, o)))
 
 
+def runC(rcs=(2.356,), nbox=150):
+    """alpha = 1、節点ごとに交互の nu（|nu'| の 2 乗平均 1）、傾き m のまっすぐな線、内側の箱（chi = 1）。
+    g = -nu'（P(nu') = 0：対称）、E = -nu。箱 e の c_e = h delta_e / (tau |nu'|)"""
+    print("C 箱の係数 c_e：節点の間隔/h, 傾き, 則の比べの分け, 2 乗平均, 最大")
+    for rc in rcs:
+        x = (np.arange(4000) + .5) / 4000 * 2
+        alt = lambda t, d=0: sum((-1.0) ** np.mod(np.floor(t) + j, 2) * phi(t - np.floor(t) - j, d) for j in range(-2, 4))
+        nrm = np.sqrt(np.mean(alt(x, 1) ** 2)) / rc
+        for m in (.37, .5, .7, 0.0, 1.0):
+            t = np.array([1, m]) / np.hypot(1, m)
+            n = np.array([-t[1], t[0]])
+            for sub in (2, 5):
+                xf = ((np.arange(sub)[:, None] + GX) / sub).ravel()
+                r = []
+                off = np.random.default_rng(3).uniform(0, 2 * rc, nbox)
+                for xr, wr in ((GX, GW), (xf, np.tile(GW / sub, sub))):
+                    X = (np.arange(-3, 3)[:, None] + xr).ravel()     # 台 6 セル（h = 1）
+                    w = np.tile(wr, 6)
+                    F0, F1 = phi(X) * w, phi(X, 1) * w
+                    s = X[:, None] * t[0] + X[None, :] * t[1]
+                    r.append([(lambda g: n[0] * F1 @ g @ F0 + n[1] * F0 @ g @ F1)(-alt((s + o) / rc, 1) / rc / nrm)
+                              for o in off])
+                c = np.array(r[0]) - np.array(r[1])
+                print(f"  {rc} {m} {sub}: {np.sqrt(np.mean(c**2)):.2e} {abs(c).max():.2e}")
+
+
+def runP(Ns=(48, 96, 192)):
+    """格子に平行な線で、界面のそばの箱が残るか（W = .2、交互の nu）"""
+    print("P 格子に平行、W = .2、交互：N, |g|, |d_s g|, 全, 帯, 最大, 界面から 6h より先の箱だけの 全")
+    rows = []
+    for N in Ns:
+        q = Line(N, (1, 0), 0.31, W=0.2, kind="交互", sub=2)
+        D = q.boxes(q.c)
+        y = np.arange(N) * q.h - q.o[1]
+        rows.append((N, q.dsg(q.c) + q.norms(D) + (q.h * np.sqrt(np.sum(D[:, y > 6 * q.h] ** 2)),)))
+    show(rows)
+
+
 def runT(Ns=(24, 48), T=0.075, ubars=(0.0, 1.0)):
     """歩の和：nu を式 nu_t = -P[(alpha nu)']（節点と一緒に動く座標）で動かし、delta を時間で積んで T で割る"""
     print("T 歩の和 ÷ T（節点が動かない ubar=0／動く ubar=1）：N, 全, 帯, 最大")
@@ -362,7 +401,7 @@ def tools():
 
 
 if __name__ == "__main__":
-    a = sys.argv[1:] or ["tools", "A", "B", "I", "T"]
+    a = sys.argv[1:] or ["tools", "A", "B", "I", "C", "P", "T"]
     if "tools" in a:
         tools()
     if "A" in a:
@@ -371,6 +410,10 @@ if __name__ == "__main__":
         runB()
     if "I" in a:
         runI()
+    if "C" in a:
+        runC()
+    if "P" in a:
+        runP()
     if "T" in a:
         runT((36, 72), ubars=(0.0,))
         runT((24, 48), ubars=(1.0,))
