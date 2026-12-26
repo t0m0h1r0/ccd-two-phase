@@ -17,7 +17,12 @@ OK   残り R = .1h⁴ は内 : True
 OK   標本 64 点の走りは 128 点の門で外れる : False
 OK   標本 64 点の走りは 64 点の門で通る : True
 OK   密度比が違う走り（100）は外れる : False
-OK   (τ/2)max|∇P| の鍵を名指さない → 未評価で外れる : False
+OK   gate.jsonl が無い → 未評価で外れる（名指す） : (False, True)
+OK   gate.jsonl の項から R/h⁴ を組む（s の和 = R） : True
+OK   head.stop が tau_h4 でない → 外れる : False
+OK   head に stop が無く lines の行も無い → 未評価で外れる : False
+OK   gate_state：鍵が無いだけで落ちた → 未評価 : 未評価
+OK   gate_state：本当に外れた行が在る → False : False
 OK   (τ/2)max|∇P| = 1.1 → 外 : False
 OK   p=2（比 4）・床が小さい差 → 合う : 時間 2 次と合う
 OK   床が 2 本ビット同じ → 読まない（試していない） : True
@@ -28,7 +33,7 @@ OK   p=1.7（比 3.25）→ 読めない（ほか） : True
 OK   p=1.72（比 3.29：3.3 未満）→ 読めない（ほか） : True
 OK   p=log2(3.3)（比がちょうど 3.3）→ 合う（以上） : True
 OK   12 歩の門が外れ p=1 → 合わない（比 1 組） : True
-OK   12 歩の門が外れ p=2 → 読めない（未決 5。語を決めない） : True
+OK   12 歩の門が外れ p=2 → 読めない（「合う」とは言わない） : True
 OK   24 歩の門が外れる → 読めない : True
 OK   差が 0 → 読めない（未決 6） : True
 OK   64 点と 128 点の差 ≤ d3/10 の全部 → 標本の数で替わらない : 標本の数で替わらない
@@ -53,10 +58,7 @@ OK   Q1 = sqrt(Σ τ·grad)（grad 一定 g → sqrt(T g)） : True
 OK   Q2 = 2 乗平均の根 ÷ μ_max : True
 OK   Q2 の鍵が無い → None : None
 OK   --open なし：終了コード 2・値を出さない : (2, False, True)
-OK   --open あり・同じ答えの file なし → 開かない（assert） : (True, True)
-OK   同じ答えの file が『合わない』 → 開かない : (True, True)
-OK   『合う』の file・トイ：語と、読んだ鍵の一覧を出す : (0, True, True, True)
-OK   本物の差は未実装（止まって、そう書く） : (True, True)
+OK   --open あり・トイ：語・同じ答えの確かめの 1 行・読んだ鍵の一覧を出す : (0, True, True, True, True)
 OK   complete：--open なしで動く・誤差の鍵を読まない : (0, False)
 OK   gate：--open なしで動く : (0, True)
-行の数 61、合う 61、外れ 0
+行の数 63、合う 63、外れ 0

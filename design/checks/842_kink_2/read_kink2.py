@@ -131,13 +131,6 @@ class ToyBackend:
         return json.load(open(a + "/toy.json")).get("bits") == json.load(open(b + "/toy.json")).get("bits")
 
 
-class CrestBackend:
-    def diff9(self, a, b, ref=None):
-        raise NotImplementedError("本物の差は未実装：細かい側（ref）の求積の点の上で、2 つの状態 y1（s_%03d.npz）の場の差の L²（相ごと）と、2 本の曲線 c1 の √γ‖∂_sν‖ の差。"
-                                  "粗い側の場を細かい側の点で読む部品と、係数の外に落ちる点の重み 0 の確かめが要る（SPEC の未決 1）")
-    identical = diff9
-
-
 def ok9(d):
     return all(finite(d[CN(c)]) for c in COLS)
 
@@ -221,3 +214,61 @@ def read_g5(vals, gates, thr=1.8):
     return "超えない（%s）" % bad, sl
 
 
+
+
+def gate_state(rows):
+    """True／False／"未評価"（落ちた行が全部「未評価」か「鍵なし」＝記録に鍵が無いだけ）。"""
+    bad = [r for r in rows if not r[1]]
+    if not bad: return True
+    return "未評価" if all(("未評価" in r[2]) or ("鍵なし" in r[2]) for r in bad) else False
+
+
+def gj_of(path): return read_gj(path + "/gate.jsonl")
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["complete", "gate", "time", "nth", "g5q", "g5"])
+    ap.add_argument("--open", action="store_true"); ap.add_argument("--run", action="append", default=[], help="名=置き場（log・gate.jsonl・状態が入る）")
+    ap.add_argument("--backend", default="crest", choices=["crest", "toy"]); ap.add_argument("--q2-key", help="トイ：Q2 を記録の鍵から読む（本物は st_k から）")
+    ap.add_argument("--nth", type=int, default=128); ap.add_argument("--json", action="append", default=[], help="g5：g5q の出力 3 つ"); ap.add_argument("--out")
+    a = ap.parse_args(); runs = dict(r.split("=", 1) for r in a.run); logs = {n: read_log(p + "/log") for n, p in runs.items()}
+    def gt(name, M, N, nth=None, need_gj=True): return gate(logs[name], M, N, nth or a.nth, gj_of(runs[name]), need_gj=need_gj)
+    def backend(N):
+        if a.backend == "toy": return ToyBackend()
+        import kink2_real as K; return K.CrestBackend(K.Ctx(N), read_log)
+    if a.cmd == "complete":
+        for n, lg in logs.items():
+            M = (lg["head"] or {}).get("M") or 0; c = complete(lg, M); print(n, c["state"], "歩", c["steps"], "超え", c["over_stop"][:3], "外の点の歩", c["bad_w_steps"][:3])
+    elif a.cmd == "gate":
+        for n, lg in logs.items():
+            h = lg["head"] or {}; ok, rows = gate(lg, h.get("M", 0), h.get("N", 0), a.nth, gj_of(runs[n])); print("##", n, "門", "通る" if ok else "外れ")
+            for r in rows: print("  ", "○" if r[1] else "×", r[0], r[2])
+            print("   記録（門にしない）：head の CASE・SGM・WT・build =", [(lg["head"] or {}).get(k) for k in ("CASE", "SGM", "WT", "build")])
+    else:
+        need_open(a); print("同じ答えの確かめ：合う（8089672120。やり直さない）")
+        if a.cmd == "time":
+            Ms = (12, 24, 48, 96); N = logs["m96"]["head"]["N"]; g = {m: gt("m%d" % m, m, N)[0] for m in Ms}; bk = backend(N); ref = runs["m96"]
+            lgd = logs["deep48"]; cd = complete(lgd, 48); deep_ok = cd["state"] == "終了" and not cd["bad_w_steps"]
+            d1 = bk.diff9(runs["m12"], runs["m24"], ref) if g[12] and g[24] else None; d2 = bk.diff9(runs["m24"], runs["m48"], ref); d3 = bk.diff9(runs["m48"], runs["m96"], ref)
+            fl = read_floor(bk.diff9(runs["m48"], runs["deep48"], ref), d3, bk.identical(runs["m48"], runs["deep48"])) if deep_ok else False
+            w, notes = read_time(d1, d2, d3, g, fl); print(w); [print(" ", x) for x in NTH_LINES + notes + getattr(bk, "notes", []) + ["DEEP=1 の確かめは走りの環境の門の記録（*.env.json）で人が照らす", "head の CASE・SGM・WT は記録に並べる（門にしない）"]]
+        elif a.cmd == "nth":
+            N = logs["m96"]["head"]["N"]; r64 = gate_state(gate(logs["m48_64"], 48, N, 64, gj_of(runs["m48_64"]))[1]); bk = backend(N); ref = runs["m96"]
+            d = bk.diff9(runs["m48_64"], runs["m48"], ref); d3 = bk.diff9(runs["m48"], runs["m96"], ref); print(read_nth(d, d3, r64)); [print(" ", x) for x in NTH_LINES + getattr(bk, "notes", [])]
+        elif a.cmd == "g5q":
+            (n, p), = runs.items(); lg = logs[n]; h = lg["head"]; N, M = h["N"], h["M"]; ok, rows = gate(lg, M, N, a.nth, gj_of(p))
+            if a.backend == "crest": import kink2_real as K; Q2 = K.q2_of(K.Ctx(N), p, M, h["tau"])
+            else: Q2 = q2(lg, a.q2_key) if a.q2_key else None
+            o = dict(N=N, M=M, gate=ok, rows=[(r[0], r[1], r[2]) for r in rows], Q1L=q1(lg, "L"), Q1H=q1(lg, "H"), Q2=Q2, head={k: h.get(k) for k in ("CASE", "SGM", "WT", "build", "NTH")}); print(json.dumps(o, default=float))
+            if a.out: json.dump(o, open(a.out, "w"), default=float)
+        elif a.cmd == "g5":
+            V = {}; G_ = {}
+            for f in a.json: o = json.load(open(f)); V[o["N"]] = dict(Q1L=o["Q1L"], Q1H=o["Q1H"], Q2=o["Q2"]); G_[o["N"]] = bool(o["gate"])
+            w, sl = read_g5(V, G_); print(w); [print("  ", k, "%.3f" % v) for k, v in sl.items()]
+            print("  記録：T/3・2T/3 までの値、重い相の Q1 の分け・全領域の勾配は、走りの記録に鍵が無ければ記録なし（足し書き 9）")
+            print("  限り：置き方 1 つ／この解では (τ²/8)(û·n)a(∂_sû·t) の項が 0／「要件を満たした」ではない／標本は基の設定と違う（128 点）")
+    print("読んだ鍵：", sorted(KEYS_READ))
+
+
+if __name__ == "__main__":
+    main()

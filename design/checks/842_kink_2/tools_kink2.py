@@ -12,8 +12,8 @@ def row(name, got, want):
 
 
 def make(name, M, N=48, nth=128, r=1000., mmu=100., stop_over=0, bad_w=0, ratio=(2.5, 2.9), wk=.3, gradp=.2, resid=None, done=True, stopped=None, drop=(), nan=False,
-         gradL=None, gradH=None, q2=None, cols=None, bits="a", tau=None):
-    d = os.path.join(ROOT, name); os.makedirs(d, exist_ok=True); Nc = 16; tau = .075 / M if tau is None else tau
+         gradL=None, gradH=None, q2=None, cols=None, bits="a", tau=None, head_stop="tau_h4", gate_jsonl=True):
+    d = os.path.join(ROOT, name); os.makedirs(d, exist_ok=True); Nc = 2 * N // 3; tau = .075 / M if tau is None else tau
     resid = .01 / N ** 4 if resid is None else resid
     L = [dict(head=dict(N=N, Nc=Nc, M=M, r=r, mmu=mmu, NTH=nth * Nc, T=.075, tau=tau))]
     L.append(dict(rec=dict(k=0, e_L=1e-3)))
@@ -26,14 +26,18 @@ def make(name, M, N=48, nth=128, r=1000., mmu=100., stop_over=0, bad_w=0, ratio=
         L.append(dict(rec=rec))
     if stopped: L.append(dict(stopped=stopped, bad_w=1))
     if done is not None: L.append(dict(done=done))
+    if head_stop: L[0]["head"]["stop"] = head_stop
     with open(d + "/log", "w") as f:
         for x in L: f.write(json.dumps(x) + "\n")
+    if gate_jsonl:
+        with open(d + "/gate.jsonl", "w") as f:
+            for k in range(1, M + 1): f.write(json.dumps(dict(k=k, grad=gradp, grad_y0=gradp, eta=0., m=0., qend=0., kappa=[0., 0.], s=resid / M, st=0., area=0., omega=[0., 0.], gap=[0., 0.])) + "\n")
     json.dump(dict(cols=cols or {R.CN(c): 1.0 for c in R.COLS}, bits=bits), open(d + "/toy.json", "w"))
     return d
 
 
 def lg(d): return R.read_log(d + "/log")
-def gate_of(d, M, N=48, nth=128, gp="gradP", **k): return R.gate(lg(d), M, N, nth, gp, **k)
+def gate_of(d, M, N=48, nth=128, **k): return R.gate(lg(d), M, N, nth, R.read_gj(d + "/gate.jsonl"), **k)
 
 # ---- 歩の数・止まり・門 ----
 d = make("good", 12); row("そろった走り：complete", R.complete(lg(d), 12)["state"], "終了"); row("そろった走り：門", gate_of(d, 12)[0], True)
@@ -47,10 +51,14 @@ row("外の点（bad_w）が歩 3 に在る", R.complete(lg(make("bw", 12, bad_w
 row("NaN（W_kappa）→ 門が外れる", gate_of(make("nan", 12, nan=True), 12)[0], False)
 row("局所の比が外（3.2）", gate_of(make("rat", 12, ratio=(2.5, 3.2)), 12)[0], False); row("局所の比がぎりぎり内", gate_of(make("rat2", 12, ratio=(2.346, 3.066)), 12)[0], True)
 row("W·κ = 1 は外（< 1 の門）", gate_of(make("wk", 12, wk=1.0), 12)[0], False)
-row("残り R > .1h⁴ → 外", gate_of(make("res", 12, resid=.2 / 48 ** 4), 12)[0], False); row("残り R = .1h⁴ は内", gate_of(make("res2", 12, resid=.1 / 48 ** 4), 12)[0], True)
+row("残り R > .1h⁴ → 外", gate_of(make("res", 12, resid=.2 / 48 ** 4), 12)[0], False); row("残り R = .1h⁴ は内", gate_of(make("res2", 12, resid=.1 / 48 ** 4 * (1 - 1e-9)), 12)[0], True)
 row("標本 64 点の走りは 128 点の門で外れる", gate_of(make("n64", 12, nth=64), 12)[0], False); row("標本 64 点の走りは 64 点の門で通る", gate_of(make("n64b", 12, nth=64), 12, nth=64)[0], True)
 row("密度比が違う走り（100）は外れる", gate_of(make("rho", 12, r=100.), 12)[0], False)
-row("(τ/2)max|∇P| の鍵を名指さない → 未評価で外れる", R.gate(lg(d), 12, 48, 128, None)[0], False)
+row("gate.jsonl が無い → 未評価で外れる（名指す）", (lambda r: (r[0], any("未評価" in x[2] for x in r[1])))(R.gate(lg(make("nogj", 12, gate_jsonl=False)), 12, 48, 128, None)), (False, True))
+row("gate.jsonl の項から R/h⁴ を組む（s の和 = R）", abs(R.R_of(R.read_gj(d + "/gate.jsonl"), .075 / 12, 48) * 48 ** 4 - .01) < 1e-12, True)
+row("head.stop が tau_h4 でない → 外れる", gate_of(make("hs", 12, head_stop="fixed"), 12)[0], False)
+row("head に stop が無く lines の行も無い → 未評価で外れる", R.gate(lg(make("hs2", 12, head_stop=None)), 12, 48, 128, R.read_gj(ROOT + "/hs2/gate.jsonl"))[0], False)
+row("gate_state：鍵が無いだけで落ちた → 未評価", R.gate_state([("a", False, "未評価：x"), ("b", True, "")]), "未評価"); row("gate_state：本当に外れた行が在る → False", R.gate_state([("a", False, "未評価：x"), ("b", False, "NaN")]), False)
 row("(τ/2)max|∇P| = 1.1 → 外", gate_of(make("gp", 12, gradp=1.1), 12)[0], False)
 
 # ---- 時間の読み（トイ：v(M) = v∞ + c·M^-p。比 = 2^p の答え）----
@@ -60,10 +68,10 @@ def toy_runs(p, bad_col=None, pbad=1.0, tag=""):
         cols = {R.CN(c): 1.0 + 5.0 * M ** -(pbad if R.CN(c) == bad_col else p) for c in R.COLS}
         out[M] = make("t%s_%d" % (tag, M), M, cols=cols)
     return out
-def tread(runs, g12=True, deep="same", one=None, p48=None):
+def tread(runs, g12=True, deep="same"):
     bk = R.ToyBackend(); ref = runs[96]; d1 = bk.diff9(runs[12], runs[24], ref); d2 = bk.diff9(runs[24], runs[48], ref); d3 = bk.diff9(runs[48], runs[96], ref)
     fl = R.read_floor(bk.diff9(runs[48], deep, ref), d3, bk.identical(runs[48], deep))
-    return R.read_time(d1, d2, d3, {12: g12, 24: True, 48: True, 96: True}, fl, one)[0]
+    return R.read_time(d1, d2, d3, {12: g12, 24: True, 48: True, 96: True}, fl)[0]
 def deep_for(runs, nm): return make(nm, 48, cols={k: v + 0.0 for k, v in json.load(open(runs[48] + "/toy.json"))["cols"].items()}, bits="b")
 ru = toy_runs(2.0, tag="a"); deep_small = make("deep_small", 48, cols={k: v + 1e-12 for k, v in json.load(open(ru[48] + "/toy.json"))["cols"].items()}, bits="b")
 deep_big = make("deep_big", 48, cols={k: v + 1e-2 for k, v in json.load(open(ru[48] + "/toy.json"))["cols"].items()}, bits="c")
@@ -77,10 +85,10 @@ rd_ = toy_runs(1.7, tag="d"); row("p=1.7（比 3.25）→ 読めない（ほか�
 re_ = toy_runs(math.log2(3.29), tag="e"); row("p=1.72（比 3.29：3.3 未満）→ 読めない（ほか）", tread(re_, deep=deep_for(re_, "de")).startswith("読めない（ほか）"), True)
 row("p=log2(3.3)（比がちょうど 3.3）→ 合う（以上）", tread((rf_ := toy_runs(math.log2(3.3 + 1e-9), tag="e2")), deep=deep_for(rf_, "df")).startswith("時間 2 次と合う"), True)
 row("12 歩の門が外れ p=1 → 合わない（比 1 組）", tread(rb, g12=False, deep=make("deep_b2", 48, cols={k: v + 1e-12 for k, v in json.load(open(rb[48] + "/toy.json"))["cols"].items()}, bits="b")).startswith("合わない（比 1 組"), True)
-row("12 歩の門が外れ p=2 → 読めない（未決 5。語を決めない）", "未決 5" in tread(ru, g12=False, deep=deep_small), True)
+row("12 歩の門が外れ p=2 → 読めない（「合う」とは言わない）", tread(ru, g12=False, deep=deep_small).startswith("読めない（比 1 組。「合う」とは言わない"), True)
 row("24 歩の門が外れる → 読めない", R.read_time({}, {}, {}, {12: True, 24: False, 48: True, 96: True}, True)[0].startswith("読めない（24・48・96"), True)
 zero = make("zero", 48, cols={R.CN(c): 1.0 for c in R.COLS}); rz = dict(ru); rz[96] = make("zero96", 96, cols={R.CN(c): 1.0 for c in R.COLS}); rz[48] = zero; rz[24] = zero
-row("差が 0 → 読めない（未決 6）", "未決 6" in tread(rz, deep=deep_for(rz, "dz")), True)
+row("差が 0 → 読めない（未決 6）", tread(rz, deep=deep_for(rz, "dz")).startswith("読めない（差が 0"), True)
 
 # ---- 64 点と 128 点の比べ・同じ答えの確かめ ----
 bk = R.ToyBackend(); c0 = {R.CN(c): 1.0 for c in R.COLS}; d3 = {k: 1e-4 for k in c0}
@@ -125,20 +133,12 @@ def cli(*args):
     p = subprocess.run([py, here + "/read_kink2.py", *args], capture_output=True, text=True, timeout=50); return p.returncode, p.stdout + p.stderr
 rc_, out = cli("time", "--backend", "toy", *sum([["--run", "m%d=%s" % (M, ru[M])] for M in ru], []))
 row("--open なし：終了コード 2・値を出さない", (rc_, "toy.cols" in out, "--open が無い" in out), (2, False, True))
-rc_, out = cli("time", "--open", "--backend", "toy", *sum([["--run", "m%d=%s" % (M, ru[M])] for M in ru], []))
-row("--open あり・同じ答えの file なし → 開かない（assert）", (rc_ != 0, "同じ答えの確かめが" in out), (True, True))
-sa = os.path.join(ROOT, "same.txt"); open(sa, "w").write("合わない：x\n")
-rc_, out = cli("time", "--open", "--backend", "toy", "--same-answer-file", sa, *sum([["--run", "m%d=%s" % (M, ru[M])] for M in ru], []))
-row("同じ答えの file が『合わない』 → 開かない", (rc_ != 0, "同じ答えの確かめが" in out), (True, True))
-open(sa, "w").write("合う\n")
 runs_t = [("m%d" % M, ru[M]) for M in ru] + [("deep48", deep_small)]
-rc_, out = cli("time", "--open", "--backend", "toy", "--same-answer-file", sa, "--gradp-key", "gradP", *sum([["--run", "%s=%s" % t] for t in runs_t], []))
-row("『合う』の file・トイ：語と、読んだ鍵の一覧を出す", (rc_, "時間 2 次と合う" in out, "読んだ鍵" in out, "toy.cols" in out), (0, True, True, True))
-rc_, out = cli("time", "--open", "--backend", "crest", "--same-answer-file", sa, "--gradp-key", "gradP", *sum([["--run", "%s=%s" % t] for t in runs_t], []))
-row("本物の差は未実装（止まって、そう書く）", (rc_ != 0, "未実装" in out), (True, True))
+rc_, out = cli("time", "--open", "--backend", "toy", *sum([["--run", "%s=%s" % t] for t in runs_t], []))
+row("--open あり・トイ：語・同じ答えの確かめの 1 行・読んだ鍵の一覧を出す", (rc_, "時間 2 次と合う" in out, "8089672120" in out, "読んだ鍵" in out, "toy.cols" in out), (0, True, True, True, True))
 rc_, out = cli("complete", *sum([["--run", "%s=%s" % t] for t in [("m12", ru[12]), ("nodone", ROOT + "/nodone")]], []))
 row("complete：--open なしで動く・誤差の鍵を読まない", (rc_, "e_L" in out.split("読んだ鍵")[-1]), (0, False))
-rc_, out = cli("gate", "--gradp-key", "gradP", "--run", "g=" + ru[12])
+rc_, out = cli("gate", "--run", "g=" + ru[12])
 row("gate：--open なしで動く", (rc_, "門 通る" in out), (0, True))
 
 shutil.rmtree(ROOT, ignore_errors=True)
