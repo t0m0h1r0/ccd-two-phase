@@ -6,6 +6,8 @@
     python tools/theory/check_deps.py --stamp ID ...  # 名指した項の指紋を、今のノートの塊で書き直す（読み直した後だけ）
     python tools/theory/check_deps.py --impact ID     # ID に（間接も）依る項
     python tools/theory/check_deps.py --lists         # 根に届かない定理と、1 人・未証明の物に依る定理（落とさない一覧）
+    python tools/theory/check_deps.py --public        # 公開用の全体図と表を docs/crest_theorems.md の印の間へ書く
+    python tools/theory/check_deps.py --public --check  # 箱の表の検査と、文書の図が台帳と合うかの検査（落ちれば 1）
 
 台帳は索引で、正本はノート。食い違えばノートが正しい。この道具は**台帳の中の辻褄**と
 「指した塊が替わっていない事」だけを見る。**台帳に書かれていない仮定・例外・撤回は見つけない。**
@@ -370,6 +372,174 @@ def render(registry):
     return "\n".join(out) + "\n"
 
 
+# ---- 公開用の全体図（箱の表 docs/theory/public_map.yaml ＋ 台帳。状態は道具が台帳から決める） ----
+
+PUBLIC_MAP = "docs/theory/public_map.yaml"
+PUBLIC_DOC = "docs/crest_theorems.md"
+PUBLIC_BEGIN, PUBLIC_END = "<!-- public-map:begin -->", "<!-- public-map:end -->"
+MAX_BOXES = 25
+ROWS = {1: "基本方程式と CCD", 2: "1 歩の作り", 3: "支える部品", 4: "収束の定理", 5: "言える事"}
+# 状態の 5 つ。数が小さいほど弱い。箱の状態は、束ねた ID の一番弱い物。
+PUBLIC_STATES = (("working", "直している途中"), ("base", "土台が直している途中"), ("one", "1 人が確認"),
+                 ("two", "2 人が確認"), ("def", "定義・仮定"))
+STATE_WORD = dict(PUBLIC_STATES)
+STATE_RANK = {key: n for n, (key, _) in enumerate(PUBLIC_STATES)}
+
+
+def item_state(items, ident):
+    """項 1 つの公開用の状態。台帳の水準から：open→直している途中／paper1・num→1 人／lean・paper2→2 人／
+    def・assumed→定義・仮定。さらに、uses・needs・meets をたどって水準 open の項に届く項は、
+    自分が良くても『土台が直している途中』（届く先が取り下げの項だと E5 が先に落とす）。"""
+    level = items[ident].get("level")
+    own = {"open": "working", "paper1": "one", "num": "one", "lean": "two", "paper2": "two",
+           "def": "def", "assumed": "def"}[level]
+    if own != "working" and any(items[d].get("level") == "open" for d in closure(items, ident, _refs)):
+        return "base"
+    return own
+
+
+def box_state(items, ids):
+    """箱の状態：束ねた ID の一番弱い状態。"""
+    return min((item_state(items, i) for i in ids), key=STATE_RANK.get)
+
+
+def _fold(items, boxes):
+    """台帳の依りを箱へ畳む：箱 → 依る先の箱の一覧。箱の中の依りは消し、重なりは 1 本、
+    推移の余り（A→B→C が在る時の A→C）は落とす。循環が在る時は落とさず、そのまま返す。"""
+    owner = {i: b["key"] for b in boxes for i in b.get("ids") or [] if i in items}
+    deps = {b["key"]: set() for b in boxes}
+    for i, k in owner.items():
+        for ref in _refs(items[i]):
+            if ref in owner and owner[ref] != k:
+                deps[k].add(owner[ref])
+    plain = {k: sorted(v) for k, v in deps.items()}
+    probe = {k: {"uses": [{"id": x} for x in v]} for k, v in plain.items()}
+    if find_cycle(probe):
+        return plain
+    reach = {k: closure(probe, k, _refs) for k in plain}
+    return {k: sorted(x for x in v if not any(x in reach[y] for y in v if y != x)) for k, v in plain.items()}
+
+
+def check_public(registry, pmap):
+    """箱の表の誤り [(符号, 箱, 文)] と、注意 [文]。PM：形・ID・数・重なり・取り下げ・矢印の循環。
+    注意（落とさない）：どの箱にも入らない定理。公開の図は要約なので、全部の定理を入れる事は求めない。"""
+    items = {r["id"]: r for r in registry.get("items") or []}
+    boxes = (pmap or {}).get("boxes") or []
+    errors, seen, keys = [], {}, set()
+    add = lambda box, msg: errors.append(("PM", str(box), msg))
+    if len(boxes) > MAX_BOXES:
+        add("-", "箱が %d 個（%d 個まで）" % (len(boxes), MAX_BOXES))
+    for b in boxes:
+        key = b.get("key")
+        if not key or key in keys:
+            add(key, "key が無い・重なっている")
+        keys.add(key)
+        if not b.get("name"):
+            add(key, "name が無い")
+        if b.get("row") not in ROWS:
+            add(key, "row は 1〜5 の整数：%r" % b.get("row"))
+        if not isinstance(b.get("side", False), bool):
+            add(key, "side は true か false")
+        if not b.get("ids"):
+            add(key, "ids が空")
+        for i in b.get("ids") or []:
+            if i not in items:
+                add(key, "台帳に無い ID：%s" % i)
+                continue
+            if items[i].get("state") == "withdrawn":
+                add(key, "取り下げた項を束ねている：%s" % i)
+            if i in seen:
+                add(key, "ID %s が 2 つの箱（%s と %s）に在る" % (i, seen[i], key))
+            seen[i] = key
+    notes = []
+    missing = sorted(i for i, r in items.items()
+                     if r.get("kind") == "theorem" and r.get("state") != "withdrawn" and i not in seen)
+    if missing:
+        notes.append("どの箱にも入らない定理 %d：%s" % (len(missing), "、".join(missing)))
+    if not errors:
+        plain = _fold(items, boxes)
+        if find_cycle({k: {"uses": [{"id": x} for x in v]} for k, v in plain.items()}):
+            add("-", "箱の矢印が循環する（束ね方を替える）")
+    return errors, notes
+
+
+def render_public(registry, pmap):
+    """Mermaid の図と、「短い名｜台帳の ID｜状態」の表（台帳と箱の表だけから作る）。"""
+    items = {r["id"]: r for r in registry.get("items") or []}
+    boxes = pmap.get("boxes") or []
+    state = {b["key"]: box_state(items, b["ids"]) for b in boxes}
+    node = lambda key: "b_" + re.sub(r"[^A-Za-z0-9]", "_", key)
+    line = lambda b: '  %s["%s<br/>〔%s〕"]:::%s' % (node(b["key"]), b["name"].replace('"', "'"),
+                                                  STATE_WORD[state[b["key"]]], state[b["key"]])
+    out = ["```mermaid", "flowchart TB"]
+    for row, title in ROWS.items():
+        main = [b for b in boxes if b["row"] == row and not b.get("side")]
+        if main:
+            out += [' subgraph R%d["%s"]' % (row, title), "  direction LR"] + [line(b) for b in main] + [" end"]
+    side = [b for b in boxes if b.get("side")]
+    if side:
+        out += [' subgraph SIDE["横"]', "  direction TB"] + [line(b) for b in side] + [" end"]
+    deps = _fold(items, boxes)
+    for k in sorted(deps):
+        for d in deps[k]:
+            out.append(" %s --> %s" % (node(d), node(k)))     # 矢印は、依られる側から依る側へ
+    out += [" classDef working fill:#f8d0d0,color:#000", " classDef base fill:#fde0c0,color:#000",
+            " classDef one fill:#fff3c4,color:#000", " classDef two fill:#d5f0d5,color:#000",
+            " classDef def fill:#e0e0e0,color:#000", "```", "",
+            "| 短い名 | 台帳の ID | 状態 |", "| --- | --- | --- |"]
+    for row in ROWS:
+        for b in sorted((b for b in boxes if b["row"] == row), key=lambda b: (bool(b.get("side")), b["key"])):
+            out.append("| %s | <sub>%s</sub> | %s |" % (b["name"], "、".join(b["ids"]), STATE_WORD[state[b["key"]]]))
+    return "\n".join(out) + "\n"
+
+
+def public_block(text):
+    """文書の印の間の字（印が無ければ None）。"""
+    if PUBLIC_BEGIN not in text or PUBLIC_END not in text:
+        return None
+    return text.split(PUBLIC_BEGIN, 1)[1].split(PUBLIC_END, 1)[0]
+
+
+def public(root, check_only, map_path=None):
+    """--public／--public --check。戻り値は終了の値。"""
+    root = Path(root)
+    registry = load(root)
+    mp = root / (map_path or PUBLIC_MAP)
+    if not mp.exists():
+        print("PM -: 箱の表が無い：%s" % (map_path or PUBLIC_MAP))
+        return 1
+    pmap = yaml.safe_load(mp.read_text(encoding="utf-8")) or {}
+    errors, notes = check_public(registry, pmap)
+    for code, box, msg in errors:
+        print("%s %s: %s" % (code, box, msg))
+    for note in notes:
+        print("注意（落とさない）%s" % note)
+    if errors:
+        return 1
+    want = "\n" + render_public(registry, pmap)
+    doc = root / PUBLIC_DOC
+    if not doc.exists():
+        if check_only:
+            print("文書 %s が無いので、図の照合は飛ばした" % PUBLIC_DOC)
+        else:
+            print(want)
+        return 0
+    text = doc.read_text(encoding="utf-8")
+    have = public_block(text)
+    if have is None:
+        print("GR -: %s に %s … %s の印が無い" % (PUBLIC_DOC, PUBLIC_BEGIN, PUBLIC_END))
+        return 1
+    if check_only:
+        if have != want:
+            print("GR -: %s の公開の図が台帳と合わない：--public で作り直す" % PUBLIC_DOC)
+            return 1
+        return 0
+    head, rest = text.split(PUBLIC_BEGIN, 1)
+    tail = rest.split(PUBLIC_END, 1)[1]
+    doc.write_text(head + PUBLIC_BEGIN + want + PUBLIC_END + tail, encoding="utf-8")
+    return 0
+
+
 def stamp(root, idents):
     """名指した項の at の sha を書き直す（台帳の字の形は保つ：sha の行だけを替える）。"""
     path = Path(root) / REGISTRY
@@ -400,7 +570,12 @@ def main(argv=None):
     group.add_argument("--stamp", nargs="+", metavar="ID")
     group.add_argument("--impact", metavar="ID")
     group.add_argument("--lists", action="store_true")
+    group.add_argument("--public", action="store_true")
+    ap.add_argument("--check", action="store_true", help="--public と一緒に：書かずに食い違いだけ見る")
+    ap.add_argument("--map", default=None, help="箱の表（既定 %s）" % PUBLIC_MAP)
     args = ap.parse_args(argv)
+    if args.public:
+        return public(args.root, args.check, args.map)
     if args.stamp:
         stamp(args.root, args.stamp)
         return 0
