@@ -50,10 +50,13 @@ def A():
 
 
 def G(N):
-    c, P, y = K.fit_exact(N, K.TEND / 3); S = P["S"]; q1 = {p: math.sqrt(K.gradm(S, y, K.TEND / 3, p)) for p in "LH"}
+    c, P, y = K.fit_exact(N, K.TEND / 3); S = P["S"]; Lb = K.lib(N); q = Lb["G"].Pts(c, [(0, 0)]); verr = {}
+    for ph in "LH":
+        x, z, w = q.p[ph]; u, v, _ = K.vel_at(S, ph, y, x, z); a, b = K.exact_u(ph, x, z, K.TEND / 3); verr[ph] = float(np.sqrt(w @ ((u - a) ** 2 + (v - b) ** 2)))
+    q1 = {p: math.sqrt(K.gradm(S, y, K.TEND / 3, p)) for p in "LH"}
     q2 = K.q2_of_state(N, c, y)
     # 重い相の外側の帯 r ≥ R₂ と内側 r < R₂ の分け（記録）
-    print(json.dumps(dict(N=N, Q1L=q1["L"], Q1H=q1["H"], Q2raw=q2, Q2=q2 / K.MU["H"], ndof=int(S.ndof))))
+    print(json.dumps(dict(N=N, Q1L=q1["L"], Q1H=q1["H"], Q2raw=q2, Q2=q2 / K.MU["H"], verrL=verr["L"], verrH=verr["H"], ndof=int(S.ndof))))
 
 
 def E(D):
@@ -82,7 +85,21 @@ def E(D):
             x, z, w = S.pts[ph]; u, v, _ = K.vel_at(S, ph, y, x, z); want = eps * math.sqrt(w @ (u * u + v * v)); got = d1[(T, ph)]
             ok &= abs(got / want - 1) < 1e-9
     print("ずらした場（y を 1+ε 倍）：速度の欄の差が ε‖u‖ と合う（独立の再計算）：", "合" if ok else "外", "；界面の欄（曲線は同じ）：", max(d1[(T, "I")] for T in RK.TIMES))
-    return 0 if ok and max(abs(v) for v in d0.values()) < 1e-10 else 1
+    # Q1・Q2 の経路（RealBackend.q）：M = 2 の置き場、段の状態 = T/3 の当てはめ、記録の grad_L・grad_H = 厳密解で組んだ gradm
+    c, P, y = fit[1]; S = P["S"]; gl, gh = K.gradm(S, y, K.TEND / 3, "L"), K.gradm(S, y, K.TEND / 3, "H"); dq = os.path.join(D, "q24"); RK.mklog(dq, N, 2, 128, r=1000., extra=dict(grad_L=gl, grad_H=gh))
+    for k in (1, 2): np.savez(os.path.join(dq, "st_%03d.npz" % k), cm=c, ym=y)
+    q = B.q_here(dq); want = dict(Q1L=math.sqrt(K.TEND * gl), Q1H=math.sqrt(K.TEND * gh), Q2=K.q2_of_state(N, c, y) / K.MU["H"])
+    okq = all(abs(q[k] / want[k] - 1) < 1e-12 for k in want); print("Q1・Q2 の経路（記録の grad・段の状態）：", "合" if okq else "外", {k: f"{q[k]:.4e}" for k in q})
+    return 0 if ok and okq and max(abs(v) for v in d0.values()) < 1e-10 else 1
+
+
+def S(files):
+    """格子 24・36・48 の G の出力（JSON 1 行ずつ）から、Q1・Q2 が補間の次数で減る事の行。"""
+    rows = [json.loads(open(f).read().strip().splitlines()[-1]) for f in files]; ok = True
+    for name in ("Q1L", "Q1H", "Q2", "verrL", "verrH"):
+        sl = [math.log(rows[i][name] / rows[i + 1][name]) / math.log(rows[i + 1]["N"] / rows[i]["N"]) for i in range(2)]
+        good = all(x >= 3. for x in sl); ok &= good; print(("合 " if good else "外 ") + f"{name}: 傾き 24→36 {sl[0]:.2f}、36→48 {sl[1]:.2f}（補間の次数で減る：3 以上と置いた。線の 1.8 より厳しい）")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
@@ -90,3 +107,7 @@ if __name__ == "__main__":
     if m == "A": sys.exit(1 if A() else 0)
     if m == "G": G(int(sys.argv[2]))
     if m == "E": sys.exit(E(sys.argv[2]))
+    if m == "Q":
+        import read_kink1 as RK; print(json.dumps(RK.RealBackend().q_here(sys.argv[2])))
+    if m == "S": sys.exit(S(sys.argv[2:]))
+

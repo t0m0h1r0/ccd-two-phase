@@ -142,6 +142,12 @@ class RealBackend:
             v = K.vel_diff(s._S(N, ca), ya, s._S(N, cb), yb, s._S(N, cr)); out[(T, "L")], out[(T, "H")] = v["L"], v["H"]; out[(T, "I")] = K.dsnu_diff(ca, cb)
         return out
     def q(s, d):
+        """格子ごとに別の処理（crest/step は環境の N で大きさを決める）。"""
+        import subprocess
+        o = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools_real.py"), "Q", d], capture_output=True, text=True, timeout=3000)
+        if o.returncode: raise NotImplementedError("Q の計算が落ちた：" + o.stderr[-300:])
+        return json.loads(o.stdout.strip().splitlines()[-1])
+    def q_here(s, d):
         import real_kink1 as K
         L = load_log(d); h = L["head"]; N = h["N"]; M = h["M"]; rows = [L["recs"][k] for k in range(1, M + 1)]; q1 = K.q1_value(rows, h["tau"]); per = []
         for k in range(1, M + 1):
@@ -228,7 +234,7 @@ def g5_read(B, D24, D36, D48):
 
 
 # ---- 道具の行（作り物の記録だけ） ----
-def mklog(d, N, M, nth, r=1000., done=True, stop_at=None, over=None, bad_w_at=None, ratio=(2.5, 2.9), resid=1e-12, wk=.1, nlast=None, grad=.1, grad_y0=.1, eta=1e-12, nogate=False):
+def mklog(d, N, M, nth, r=1000., done=True, stop_at=None, over=None, bad_w_at=None, ratio=(2.5, 2.9), resid=1e-12, wk=.1, nlast=None, grad=.1, grad_y0=.1, eta=1e-12, nogate=False, extra=None):
     os.makedirs(d, exist_ok=True); Nc = 2 * N // 3; w = open(os.path.join(d, "log"), "w")
     if not nogate:
         with open(os.path.join(d, "gate.jsonl"), "w") as gf:
@@ -238,6 +244,7 @@ def mklog(d, N, M, nth, r=1000., done=True, stop_at=None, over=None, bad_w_at=No
     for k in range(0, last + 1):
         rec = dict(k=k, e_L=1., ratio=list(ratio), W_kappa=wk, bad_w=1 if k == bad_w_at else 0, resid=resid, stop={"curve": 1e-14, "theta": 1e-9}, stop_lines={"curve": 1e-13, "theta": 1e-8})
         if over == k: rec["stop"]["theta"] = 1e-7
+        if extra and k > 0: rec.update(extra)
         w.write(json.dumps(dict(rec=rec)) + "\n")
     if stop_at: w.write(json.dumps(dict(stopped=stop_at, bad_w=1)) + "\n")
     elif done and last == M: w.write(json.dumps(dict(done=True)) + "\n")
