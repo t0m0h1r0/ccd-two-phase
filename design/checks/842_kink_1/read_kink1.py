@@ -14,7 +14,7 @@ READ = set()
 TIMES = ("T/3", "2T/3", "T"); NAMES = ("L", "H", "I"); COLS = [(t, n) for t in TIMES for n in NAMES]
 # 表（b5d28772）に書かれた d3（基の問題、密度比 100、格子 24→48 の差）：同じ答えの確かめの許しの元
 D3_N24 = dict(zip(COLS, [1.04e-5, 3.09e-6, 1.27e-6, 1.99e-5, 5.90e-6, 2.50e-6, 2.02e-5, 1.01e-5, 3.63e-6]))
-RATIO_BAND = (2.346, 3.066); R1, R2 = 3.3, 2.83; SLOPE = 1.8; NTH_PER_INTERVAL = 128
+RATIO_BAND = (2.346, 3.066); R1, R2 = 3.3, 2.83; SLOPE = 1.8; NTH_PER_INTERVAL = int(os.environ.get("KINK1_NTH", 128))
 
 
 def g(d, scope, key):
@@ -113,17 +113,40 @@ class FakeBackend:
 
 
 class RealBackend:
-    """states は DIR/s_%03d.npz（c1, y1。ta_run.py 24, 26）。T/3・2T/3・T は歩 M/3・2M/3・M。
-    差は ref（細かい側）の点の上：ref の空間 RM.space(c1)["S"].pts の点で、両方の速度を T3.vel(S, 相, y, x, z) で読み、重み付き L²。
-    界面の量は √γ·‖∂_s ν_a − ∂_s ν_b‖（同じ曲線の媒介 s の上、ref の弧長の重み）。読んだだけ・実の状態で未実行。"""
-    def bits_equal(self, a, b):
+    """実の記録の側（real_kink1.py）。状態は DIR/s_NNN.npz（c1・y1）、段の状態は DIR/st_NNN.npz（cm・ym）。T/3・2T/3・T は歩 M/3・2M/3・M（U3）。
+    速度の欄：組（粗 a・細 b）ごとに、ref（96 歩の走り）の同じ時刻の空間の求積の点で、同じ相の値の差の L²（密度は掛けない）。界面の欄：差の場のノルム dsnu(c_a, z_b)、√γ こみ。"""
+    def __init__(s): s.sp = {}; s.cs = {}
+    def _st(s, d, k):
+        import numpy as np
+        f = os.path.join(d, "s_%03d.npz" % k)
+        if f not in s.cs: z = np.load(f); s.cs[f] = (z["c1"], z["y1"])
+        return s.cs[f]
+    def _S(s, N, c):
+        import real_kink1 as K
+        key = (N, c.tobytes())
+        if key not in s.sp: s.sp[key] = K.space_of(N, c)
+        return s.sp[key]
+    def bits_equal(s, a, b):
         import numpy as np
         fa = sorted(f for f in os.listdir(a) if f.startswith("s_")); fb = sorted(f for f in os.listdir(b) if f.startswith("s_"))
-        return fa == fb and all(all(np.array_equal(x[k], y[k]) for k in x.files) for x, y in ((np.load(os.path.join(a, f)), np.load(os.path.join(b, f))) for f in fa))
-    def cols(self, a, b, ref):
-        raise NotImplementedError("実の差の計算は、種の問題（厳密解・SGM 等）を持つ台本の空間を要る。SPEC の U8")
-    def q(self, d):
-        raise NotImplementedError("Q1・Q2 を作る台本が main に無い（厳密解の相ごとの延長 u_α と J_t が要る）。SPEC の U9")
+        if fa != fb or not fa: return False
+        for f in fa:
+            x, y = np.load(os.path.join(a, f)), np.load(os.path.join(b, f))
+            if not all(np.array_equal(x[k], y[k]) for k in ("c1", "y1")): return False
+        return True
+    def cols(s, a, b, ref):
+        import real_kink1 as K
+        N = load_log(a)["head"]["N"]; out = {}
+        for j, T in enumerate(TIMES, 1):
+            ca, ya = s._st(a, load_log(a)["head"]["M"] * j // 3); cb, yb = s._st(b, load_log(b)["head"]["M"] * j // 3); cr, _ = s._st(ref, load_log(ref)["head"]["M"] * j // 3)
+            v = K.vel_diff(s._S(N, ca), ya, s._S(N, cb), yb, s._S(N, cr)); out[(T, "L")], out[(T, "H")] = v["L"], v["H"]; out[(T, "I")] = K.dsnu_diff(ca, cb)
+        return out
+    def q(s, d):
+        import real_kink1 as K
+        L = load_log(d); h = L["head"]; N = h["N"]; M = h["M"]; rows = [L["recs"][k] for k in range(1, M + 1)]; q1 = K.q1_value(rows, h["tau"]); per = []
+        for k in range(1, M + 1):
+            z = __import__("numpy").load(os.path.join(d, "st_%03d.npz" % k)); per.append(K.q2_of_state(N, z["cm"], z["ym"]))
+        return dict(Q1L=q1["L"], Q1H=q1["H"], Q2=K.q2_value(per))
 
 
 def steps_of(d): return load_log(d)["head"]["M"]
@@ -145,13 +168,13 @@ def time_read(B, D12, D24, D48, D96, DEEP, S64=None, nth=NTH_PER_INTERVAL, N=48)
     for m in gt: lines.append(f"門 {m} 歩：" + ("通った" if not gt[m] else "外れ：" + "；".join(gt[m][:4])))
     pair_only = bool(gt[12]) and not (gt[24] or gt[48] or gt[96])
     if gt[24] or gt[48] or gt[96]: return "読めない", lines + ["24・48・96 歩のどれかの門が外れ（表の「12 歩だけ」の読み替えに当たらない）"]
-    d = {(12, 24): B.cols(D12, D24, D24) if not pair_only else None, (24, 48): B.cols(D24, D48, D48), (48, 96): B.cols(D48, D96, D96)}
+    d = {(12, 24): B.cols(D12, D24, D96) if not pair_only else None, (24, 48): B.cols(D24, D48, D96), (48, 96): B.cols(D48, D96, D96)}
     d3 = d[(48, 96)]
     # 床の行：同じ 48 歩を DEEP=1 でもう 1 本。元の 48 歩との差が全部の欄で d3/10 以下。2 本の状態がビットまで同じなら「試していない」。
     ld = load_log(DEEP); hd = (ld or {}).get("head") or {}
     if ld is None or not ld["done"] or g(hd, "head", "M") != 48 or any(g(x, "rec", "bad_w") for x in ld["recs"].values()): return "読めない", lines + ["床の行：DEEP の走りが 48 歩の全部を終えていない／外の点が在る（U6：ほかの門は記録）"]
     if B.bits_equal(D48, DEEP): return "読めない", lines + ["床の行：2 本の状態がビットまで同じ＝試していない"]
-    fl = B.cols(D48, DEEP, DEEP); bad = [c for c in COLS if not (fl[c] <= d3[c] / 10)]
+    fl = B.cols(D48, DEEP, D96); bad = [c for c in COLS if not (fl[c] <= d3[c] / 10)]
     lines.append("床の行：" + ("全部の欄が d3/10 以下" if not bad else "外れ：" + ",".join("/".join(c) for c in bad)))
     if bad: return "読めない", lines + ["床の行が外れたので読まない"]
     notdec = [c for c in COLS if not d3[c] < d[(24, 48)][c]]
@@ -297,4 +320,5 @@ def main(a):
     print(w); [print(l) for l in L]; print("読んだ鍵：", sorted(READ))
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 if __name__ == "__main__": main(sys.argv[1:])
