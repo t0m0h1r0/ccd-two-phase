@@ -127,5 +127,10 @@
   "changed_lines": [],
   "sha256_copy": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a",
   "sha256_used": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a"
+ },
+ "setups/ta_gate.py": {
+  "changed_lines": [],
+  "sha256_copy": "b8fc6a5074d7f7de36fa3c902faf12ba476bcdc3a01ec2e9a78ebc16062138f3",
+  "sha256_used": "b8fc6a5074d7f7de36fa3c902faf12ba476bcdc3a01ec2e9a78ebc16062138f3"
  }
 }
