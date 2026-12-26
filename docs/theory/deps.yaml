@@ -594,14 +594,56 @@ items:
       - {note: "186", start: "**定理 R**〔Lean〕(32)", sha: "ac6d1a9ce1026b45"}
       - {note: "186", start: "**n 歩の限り**", sha: "dd58309b2db4f582"}
 
+  - id: C.L842G
+    name: 補題 G（(R4-g)：中点が隣のセルに落ちる分は、1 歩・1 箱 Cτ(h⁷ + h‖e_m‖) 以下）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {g1: "速度の有界と τ·Lip(y_m^K) ≤ 1", g2: "タイルの辺の帯の点の重みの和 ≤ C·d×辺の長さ", g3: "箱の台のタイルは有界、Lip(Θ) ≤ 2、‖∇F^K‖ ≤ Cρ C_y/h", g4: "セルの境で p_m が 1 階まで 0"}
+    checked: ["C:8082534520"]
+    at:
+      - {note: "192", start: "> **補題 G**。", sha: "9d0b8fa481520b68"}
+
+  - id: C.L842G4
+    name: 補題 G4（(G4)：帯の箱の一様さ。厳密解が 1 つなら c_m は h に依らない）
+    kind: theorem
+    level: paper2
+    state: active
+    hyps: {h1: "厳密な界面は h に依らない滑らかな閉曲線の族、到達距離 > W", h2: "数値の界面は h² 以内", h3: "τ ≤ c₂h²", h4: "曲線が格子の線の上を走る退化が無い"}
+    checked: ["C:8082787908"]
+    at:
+      - {note: "192", start: "> **補題 G4**。", sha: "70228638119471d3"}
+
+  - id: T.S842
+    name: 全運動量の欠け S（停止の線 τh⁴ の版。主：(E2) の下で S ≤ Ch⁴。系：S ≤ Ch^{3.5}。条件つき）
+    kind: theorem
+    level: paper2
+    state: active
+    scope: {step: h2, time: finite, residual: present}
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
+    hyps: {s1: "192 の 2 節の (P2) と (R4)(R5)(R7)、10 節の和の読み", s2: "入力 (N1)(N2) は 187 の定理 A′・P の結論", s3: "主は (E2)"}
+    exceptions: {x1: "静止から放す表面張力の問題は (E1) の外", x2: "4.5 次には仮定が 3 つ（10 節）"}
+    uses:
+      - {id: T.P, meets: &mLP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "H.Qres", p9: "H.Qres", x1: "(E2) が無い時は p = 3.5 の列を引く（192 の系 2）", x2: "192 の (Z1)（残差の線）"}}
+      - {id: C.L842G, meets: &mLG {g1: "(N2) と逆不等式（192 の 7 節）", g2: "D2 の (K4)（192 の 7 節）", g3: construction, g4: construction, scope.residual: "幾何の補題で、残差の量を含まない"}}
+    checked: ["C:8087545466", "C:8087773166"]
+    at:
+      - {note: "192", start: "> - **停止の線 `τh⁴` の版", sha: "62636ef3d8768f23"}
+
   - id: T.L842
     name: 定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。主：(E2) の下で全部の箱は h^{3.5} 以下、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は今の入力から h^{2.5}（(Z2) の最大の列を仮定すれば h³）。系：(E2) が無くても全部の箱は h³ 以下、帯の箱は界面が動く問題で h³・動かない時 h^{2.5}、最大の箱は今の入力から h²（同じ仮定で h^{2.5}）。条件つき）
     kind: theorem
     level: paper2
     state: active
+    scope: {step: h2, time: finite, residual: present}
+    needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     hyps: {l1: "192 の 2 節の仮定（番号は #842 8079969334・8080029010）", l2: "入力 (N1)(N2) は 187 の定理 A′・P の結論（厳密解が (E1)）", l3: "帯の箱の読みは、(G4)＝補題 G4（厳密解が 1 つで (h1)〜(h4)）。界面が動く問題は系 3（全部の箱の読みから。定数は掃く面積の −1/2 乗）", l4: "主（3.5 次）は (E2)（187 の 5.2 節の定め。#145 8081410168 で主を 3.5 次に）。停止の線 τh⁴ は替えない"}
     exceptions: {x1: "静止から放す表面張力の問題（歪めた滴・毛管波・楕円の並進）は (E1) の外", x2: "1 人のままの行と、仮定のままの行は 192 の 0 節", x3: "全運動量の欠け S は主（(E2) の下）で 4 次・系で 3.5 次（標本の間の ξ の項。4.5 次には仮定が 3 つ）"}
     lean: [BudgetChain.L_all, BudgetChain.L_band, BudgetChain.L_max, BudgetChain.third_order_all, BudgetChain.third_order_band, BudgetChain.order_max, BudgetChain.total_defect, BudgetChain.dissipation_third_order]  # 部品：推論の鎖だけ。(R)(N)(Z) の上界と 187 の定理は仮定のまま（Lean の外）
+    uses:
+      - {id: T.P, meets: *mLP}
+      - {id: C.L842G, meets: *mLG}
+      - {id: C.L842G4, meets: {h1: "192 の系 3 の前提（厳密解 1 つ）", h2: "187 §6 の 1 行め", h3: "(G1)", h4: "192 の 9 節の (h4)", scope.residual: "幾何の補題で、残差の量を含まない"}}
     checked: ["C:8080372278", "C:8081524208", "C:8081556776", "C:8082787908"]
     at:
       - {note: "192", start: "| 読み | 量 |", sha: "b1f0d0063d8e53e0"}
