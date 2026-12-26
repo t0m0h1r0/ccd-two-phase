@@ -37,6 +37,13 @@ identity  (#422 記録 12 の対策 (3)、ユーザーの指示その 57。C 744
             of the output bind it (C 7449814196 minor 3). The gate writes its output in a fixed form (sort_keys, indent).
 words     (ユーザーの指示 #145 8082481233 の 3) a PR that changes words only (no theorem, order, assumption or verdict) needs
             one reviewer: the body's line `字だけ：C` or `字だけ：E` (F writes it). See words_only.
+roles     (ai-research-harness #294 の【11】) the roles' letters, headings (【C …, 【E …, 【V …), labels and branch heads
+          are in ONE table below (ROLES). "C" and "E" elsewhere in this file are the names of the two required slots;
+          which roles' verdicts fill a slot is the one switch SATISFY (today: C fills C, E fills E; V's verdict is read
+          but fills neither). Under "V" a V verdict fills a slot only with its result lines (v_reasons; #294 の決め、
+          ユーザーの答え 2026-12-26): first line `【V 検証】重|中|軽 | 対象 <40 桁> | 成る|要修正|言えない`, then
+          `独立：`・`通し：`・`最終：`・`一人目：` <結果のファイル> <commit>. Each result file says `副：`・`枝：`・
+          `先に見た物：` (the form of ai-research-harness #295's results_ok).
 Usage: python tools/ops/merge_check.py <pr-number>  -> prints JSON with the FULL head sha it checked; exit 0 iff ok.
 """
 
@@ -49,6 +56,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.parse
 
 # The research repository by name (#145 7692740596 item 3, the renaming's stage 0 (c)): the old and the new name of
 # the same repository, chosen by RESEARCH_REPO (default: the new name from stage 2 on). Any third name stops the tool
@@ -65,7 +73,27 @@ def research_repo(env=None):
 
 
 REPO = research_repo()
-REVIEWERS = {"C": "【C", "E": "【E"}
+
+# ---- 役の表（役の字・見出し・札・枝の頭は、ここだけに書く。ai-research-harness #294 の【11】） ----
+# heading: 判定のコメントの 1 行目の頭（【V は【V 検証】も短い形も読む）。label: 札。branches: その役が自分の文を書く枝の頭。
+# 表の字（C・E・V）は、「要る監修：」「字だけ：」の行でもそのまま読む。
+ROLES = {
+    "C": {"heading": "【C", "label": "needs:c", "branches": ("c/", "audit/")},
+    "E": {"heading": "【E", "label": "needs:e", "branches": ("e/", "qa/")},
+    "V": {"heading": "【V", "label": "needs:v", "branches": ("v/",)},
+}
+OTHER_BRANCHES = ("a/", "b/", "d/", "design/", "f/", "g/", "t/", "n/", "k/", "p/")   # 判定の役でない書き手の枝
+SLOTS = ("C", "E")                           # 要る判定の枠の名（PATH_RULES と、拒む理由の行の字）
+EITHER = "|".join(SLOTS)                     # どちらか 1 つの枠で足りる場所（PATH_RULES の "C|E"）
+PROOF_BRANCH, PROOF_SLOT = "c/", "E"         # 証明だけの PR：この枝なら、この枠だけ
+# 切り替えの値：どの役の判定が、各の枠を満たすか。今は "C+E"（今の規則）。役が移る時に "V" にする。
+# "V"：枠ごとに、前の役と V の、新しい方の判定を読む。V の判定は、下の行がそろう時だけ枠を満たす（v_reasons）。
+SATISFY = "C+E"
+FILLS = {
+    "C+E": {"C": ("C",), "E": ("E",)},
+    "V": {"C": ("C", "V"), "E": ("E", "V")},
+}
+
 PEOPLE = {"OWNER", "MEMBER", "COLLABORATOR"}
 JUDGE = re.compile(r"判定[：:][\s*]*(.*)")
 HEX = re.compile(r"(?<![0-9a-fA-F])[0-9a-f]{7,40}(?![0-9a-fA-F])")
@@ -77,11 +105,41 @@ def counted(c):
     return c.get("author_association") in PEOPLE
 
 
+def fillers(slot):
+    """The roles whose verdicts fill the slot under SATISFY (a name that is no slot, "V", reads that role itself)."""
+    return FILLS[SATISFY].get(slot, (slot,))
+
+
+def slots_of(role):
+    """The slots a role's verdict fills: what its label, 要る監修： or 字だけ： asks for."""
+    return tuple(s for s in SLOTS if role in fillers(s))
+
+
+def verdicts_of(comments, slot):
+    """The counted verdict comments headed by a role that fills the slot."""
+    heads = tuple(ROLES[r]["heading"] for r in fillers(slot))
+    return [c for c in comments if c.get("body", "").lstrip().startswith(heads) and counted(c)
+            and verdict(c["body"]) is not None]
+
+
+# V の判定の形。重さと行（「軽」は行なし）。
+V_FIRST = re.compile(r"^【V(?: 検証)?】\s*(重|中|軽)\s*\|\s*対象\s*`?([0-9a-f]{40})`?\s*\|\s*\**(成る|要修正|言えない)\**\s*(?:$|[（(。])")
+V_LINE = re.compile(r"^[ \t]*[-*]?[ \t]*(独立|通し|最終|一人目)[ \t]*[：:](.*)$", re.M)
+V_RESULT = re.compile(r"^\s*`?([^\s`]+)`?\s+`?([0-9a-f]{7,40})`?\s*$")
+# 結果のファイルの欄（基盤 #295 の results_ok と同じ名。値は欄と同じ行に書く）
+V_FIELD = {k: re.compile(r"^\s*(?:[-*#]+\s*)?\**%s\**[ \t]*[：:][ \t]*(\S.*)$" % k, re.M) for k in ("副", "枝", "先に見た物")}
+V_BRANCH = re.compile(r"^[\w.-]+(?:/[\w.-]+)+$")
+V_NEED = {"定理": ("独立", "通し", "最終"), "測り": ("独立", "一人目"), "中": ("独立",), "軽": ()}
+
+
 def verdict(body):
     """'OK' | 'NG' | 'UNREAD' | None (not a verdict comment)."""
     if "判定" not in body and not HEX.search(body):
         return None
     first = body.lstrip().split("\n", 1)[0]
+    if first.startswith(ROLES["V"]["heading"]):
+        v = V_FIRST.match(first.rstrip("\r"))
+        return "UNREAD" if not v else "OK" if v.group(3) == "成る" else "NG"
     m = JUDGE.search(first)
     if not m:
         return "UNREAD"
@@ -152,23 +210,29 @@ def is_proof(path):
 WORDS_PLACES = ("docs/notes/", "docs/theory/", "design/")
 WORDS_TEXTS = (".md", ".yaml")
 WORDS_ANY = re.compile(r"^\s*字だけ\s*[：:].*$", re.M)
-WORDS_LINE = re.compile(r"字だけ[：:]\s*([CE])")
+WORDS_LINE = re.compile(r"字だけ[：:]\s*(%s)" % "|".join(ROLES))
 WORDS_OK = re.compile(r"^\s*[-*]?\s*字だけを確かめた\s*[。.]?\s*$", re.M)
 # Whose words a branch holds (operations.md section 2: C writes on audit/, E on qa/). The reviewer never reviews its own
 # words alone; a name that is not here says nothing about its writer (E #863): the place rules stay.
-WRITERS = {"C": ("c/", "audit/"), "E": ("e/", "qa/"), "": ("a/", "b/", "d/", "design/", "f/", "g/")}
+WRITERS = {**{r: v["branches"] for r, v in ROLES.items()}, "": OTHER_BRANCHES}
 
 
 def words_only(files, body, branch):
-    """"C" / "E": the one reviewer of a words-only PR, or None (= the place rules as before) if there is no such line,
-    lines that differ or cannot be read, a file outside WORDS_PLACES / WORDS_TEXTS, an unknown file list, a branch that
-    is unread (a fork), of an unknown writer, or of that reviewer."""
+    """"C" / "E": the one slot of a words-only PR, or None (= the place rules as before) if there is no such line,
+    lines that differ or cannot be read, a role that fills no slot, a file outside WORDS_PLACES / WORDS_TEXTS, an unknown
+    file list, a branch that is unread (a fork), of an unknown writer, or of a role that fills that slot."""
     said = {x.strip() for x in WORDS_ANY.findall(body or "")}
     m = WORDS_LINE.fullmatch(said.pop()) if len(said) == 1 else None
     writer = next((w for w, heads in WRITERS.items() if (branch or "").startswith(heads)), None)
-    if not m or not files or writer is None or writer == m.group(1):
+    if not m or not files or writer is None:
         return None
-    return m.group(1) if all(f.startswith(WORDS_PLACES) and f.endswith(WORDS_TEXTS) for f in files) else None
+    slot = next((s for s in slots_of(m.group(1)) if writer not in fillers(s)), None)
+    return slot if words_files(files) else None
+
+
+def words_files(files):
+    """Only texts in the places a words-only change may touch (unknown file list: no)."""
+    return bool(files) and all(f.startswith(WORDS_PLACES) and f.endswith(WORDS_TEXTS) for f in files)
 
 
 def words_reasons(who, comments):
@@ -176,11 +240,9 @@ def words_reasons(who, comments):
     r, ok = [], latest_ok(comments, who)
     if ok is not None and not WORDS_OK.search(ok["body"].replace("\r", "")):
         r.append("%s：字だけの PR で、最新の OK に「字だけを確かめた」の行が無い" % who)
-    other = "E" if who == "C" else "C"
-    spoke = any(c.get("body", "").lstrip().startswith(REVIEWERS[other]) and counted(c) and verdict(c["body"]) is not None
-                for c in comments)
-    if spoke and latest_ok(comments, other) is None:
-        r.append("%s：字だけの PR だが、最新の判定が OK でない" % other)
+    for other in (s for s in SLOTS if s != who):
+        if verdicts_of(comments, other) and latest_ok(comments, other) is None:
+            r.append("%s：字だけの PR だが、最新の判定が OK でない" % other)
     return r
 
 
@@ -188,18 +250,18 @@ def required(files=None, extra=(), branch=None, words=None):
     """The slots of the reviews needed ("C", "E", "C|E"). files unknown -> both. words: words_only's answer (the place
     rules give way to that one reviewer). extra (labels, body) only adds."""
     if words:
-        return [x for x in ("C", "E") if x == words or x in extra]
+        return [x for x in SLOTS if x == words or x in extra]
     slots = set()
-    proofs = bool(files) and (branch or "").startswith("c/") and all(is_proof(f) for f in files)
+    proofs = bool(files) and (branch or "").startswith(PROOF_BRANCH) and all(is_proof(f) for f in files)
     if proofs:
-        slots.add("E")
+        slots.add(PROOF_SLOT)
     for f in ([] if proofs else files or [""]):
         need = rule_for(f) if files else "C,E"
         slots |= set(need.split(",")) if "|" not in need else {need}
-    slots |= {x for x in extra if x in REVIEWERS}
-    if "C" in slots and "E" in slots:
-        slots.discard("C|E")
-    return [x for x in ("C", "E", "C|E") if x in slots]
+    slots |= {x for x in extra if x in SLOTS}
+    if all(x in slots for x in SLOTS):
+        slots.discard(EITHER)
+    return [x for x in SLOTS + (EITHER,) if x in slots]
 
 
 FILES_MAX = 3000                       # GitHub lists at most about 3000 files of a PR (C #522 7693150589 3)
@@ -221,24 +283,101 @@ def changed_paths(entries):
 
 
 def extra_from(labels, body):
-    out = [l.split(":", 1)[1].upper() for l in labels if l.startswith("needs:")]
+    who = [r for l in labels for r, v in ROLES.items() if l.lower() == v["label"]]
     for m in BODY_NEED.finditer(body or ""):
-        out += [x for x in ("C", "E") if x in m.group(1)]
-    return tuple(x for x in out if x in REVIEWERS)
+        who += [r for r in ROLES if r in m.group(1)]
+    return tuple(s for r in who for s in slots_of(r))
 
 
-def one(head_sha, comments, who, gate_only=None):
-    """(good, reason): who's latest verdict comment is an OK naming the head (or, with gate_only, an older head
+def v_reasons(body, head, files, branch, full_sha, fetch_at, on_branch, compare):
+    """Reasons (empty = ok) why V's 成る does not fill a slot. full_sha(h) -> 40 桁 or None; fetch_at(sha)(path) ->
+    bytes / None / TOO_BIG; on_branch(name, sha) -> the commit is on that branch; compare(a, b) -> the status of b
+    against a ("diverged": neither contains the other), or None. Two results count only with different 副・枝・commit・
+    file. The fields are the writers' own words: what a result says, and who really wrote it, is not seen."""
+    body = body.lstrip().replace("\r", "")
+    m = V_FIRST.match(body.split("\n", 1)[0])
+    if not m:
+        return ["V の 1 行目の形が違う"]
+    weight, target, _ = m.groups()
+    mine = ROLES["V"]["branches"]
+    r = []
+    if target != head:
+        r.append("V の対象 %s が今の head %s でない" % (target[:7], head[:7]))
+    if branch is None or branch.startswith(mine):
+        r.append("PR の枝が読めないか V の枝（書き手は、自分の書いた物の確かめに数えない）")
+    lines = V_LINE.findall(body)
+    kinds = [k for k, _ in lines]
+    if len(kinds) != len(set(kinds)):
+        r.append("同じ名の行が 2 つ以上")
+    if weight == "重":          # 「一人目：」が在り「通し：」「最終：」が無い時だけ測り。formal/ を変える PR は定理
+        measured = "一人目" in kinds and not {"通し", "最終"} & set(kinds) and not any(is_proof(f) for f in files or [])
+        weight = "測り" if measured else "定理"
+    miss = [k for k in V_NEED[weight] if k not in kinds]
+    if miss:
+        r.append("重さ（%s）に要る行が無い：%s" % (weight, "・".join(miss)))
+    if weight == "軽" and not words_files(files):
+        r.append("軽は、字だけの場所（%s の %s）だけを変える PR に限る" % ("・".join(WORDS_PLACES), "・".join(WORDS_TEXTS)))
+    seen, used = [], {"副": [], "枝": [], "ファイル": []}
+    writer = str(branch).replace("/", "-").lower()                  # 枝 v/885-x と副 V-885-x
+    for kind, rest in lines:
+        g = V_RESULT.match(rest)
+        if not g:
+            r.append("「%s：」の行の形が違う（<結果のファイル> <commit>）" % kind)
+            continue
+        path, h = g.groups()
+        sha = full_sha(h)
+        if sha is None:
+            r.append("「%s：」の commit %s が無い" % (kind, h[:7]))
+            continue
+        if sha == head:
+            r.append("「%s：」の commit が対象そのもの" % kind)
+        if sha in seen:
+            r.append("「%s：」の commit が、ほかの行と同じ" % kind)
+        elif any(compare(a, sha) != "diverged" for a in seen):
+            r.append("「%s：」の commit と、ほかの行の commit が、一方が他方を含む（別の枝でない）か、比べが読めない" % kind)
+        seen.append(sha)
+        raw, why = _read(fetch_at(sha), path, "「%s：」の結果のファイル" % kind)
+        if why:
+            r.append(why)
+            continue
+        text = raw.decode("utf-8", "replace").replace("\r", "")
+        got = {k: rx.search(text) for k, rx in V_FIELD.items()}
+        lack = [k for k, x in got.items() if not x]
+        if lack:
+            r.append("「%s：」の結果のファイルに、%s の欄が無い" % (kind, "・".join(lack)))
+            continue
+        who, at = (got[k].group(1).strip(" `*") for k in ("副", "枝"))
+        if at == branch or who.lower() == writer:
+            r.append("「%s：」は書き手の物（%s・%s）" % (kind, who, at))
+        if not (at.startswith(mine) and V_BRANCH.match(at) and ".." not in at):
+            r.append("「%s：」の枝が、V の枝（%s）でない：%s" % (kind, "・".join(mine), at))
+        elif not on_branch(at, sha):
+            r.append("「%s：」の commit %s が、名指した枝 %s の上に無い" % (kind, sha[:7], at))
+        for k, v in (("副", who.lower()), ("枝", at), ("ファイル", path)):
+            if v in used[k]:
+                r.append("「%s：」と、ほかの行の結果の%sが同じ" % (kind, k))
+            used[k].append(v)
+    return r
+
+
+def one(head_sha, comments, who, gate_only=None, v_check=None):
+    """(good, reason): the slot who's latest verdict comment is an OK naming the head (or, with gate_only, an older head
     when the only change since is the gate's outputs written again: gate_only_reasons, from main)."""
-    prefix = REVIEWERS[who]
-    mine = [c for c in comments if c.get("body", "").lstrip().startswith(prefix) and counted(c)
-            and verdict(c["body"]) is not None]
+    mine = verdicts_of(comments, who)
     if not mine:
         return False, "%s：判定のコメントが無い" % who
     last = max(mine, key=lambda c: c["created_at"])
     v = verdict(last["body"])
     if v != "OK":
         return False, "%s：最新の判定（%s）が OK でない（%s）" % (who, last["created_at"], "読めない" if v == "UNREAD" else "NG")
+    for role in fillers(who):               # 枠を読む役が 2 つの時：今の head を名指す否は、ほかの役の後の OK で消えない
+        own = [c for c in mine if c["body"].lstrip().startswith(ROLES[role]["heading"])]
+        o = max(own, key=lambda c: c["created_at"]) if own else last
+        if verdict(o["body"]) != "OK" and names_head(o["body"], head_sha):
+            return False, "%s：役 %s の今の head への判定（%s）が OK でない" % (who, role, o["created_at"])
+    if who in SLOTS and last["body"].lstrip().startswith(ROLES["V"]["heading"]):
+        why = v_check(last["body"]) if v_check else ["V の行を確かめる手段が無い"]
+        return (False, "%s：%s" % (who, "／".join(why))) if why else (True, "")
     if not names_head(last["body"], head_sha):
         first = last["body"].lstrip().split("\n", 1)[0].lower()
         if gate_only is not None and any(not gate_only(h) for h in HEX.findall(first)):
@@ -348,26 +487,26 @@ def lean_reasons(files, comments):
     """A PR touching the proofs needs the Lean check's success, quoted in E's latest OK (until GitHub runs it)."""
     if not any(is_proof(f) for f in files or []):
         return []
-    e = latest_ok(comments, "E")
+    e = latest_ok(comments, PROOF_SLOT)
     lines = e["body"].split("\n") if e else []
     if any(LEAN_OK.search(x) and "通らない" not in x for x in lines):
         return []
     return ["E：最新の OK の本文に、`formal/check.py` の「通った：定理 N」の行が無い（証明ファイルの PR）"]
 
 
-def decide(head_sha, comments, files=None, extra=(), gate_only=None, branch=None, words=None):
+def decide(head_sha, comments, files=None, extra=(), gate_only=None, branch=None, words=None, v_check=None):
     """The reviews the changed places need (required: harness #144's rules), each by one(); gate_only(older_sha) ->
     reasons: an OK naming an older head counts when the only change since is the gate's outputs written again
-    (gate_only_reasons)."""
+    (gate_only_reasons). v_check(body) -> reasons: v_reasons for a V verdict (none given: it fills no slot)."""
     reasons = lean_reasons(files, comments) + (words_reasons(words, comments) if words else [])
     for slot in required(files, extra, branch, words):
-        if slot == "C|E":
-            res = {w: one(head_sha, comments, w) for w in ("C", "E")}
+        if slot == EITHER:
+            res = {w: one(head_sha, comments, w, v_check=v_check) for w in SLOTS}
             spoke = {w: r for w, r in res.items() if not r[1].endswith("判定のコメントが無い")}
             if not (any(g for g, _ in res.values()) and all(g for g, _ in spoke.values())):
                 reasons.append("C か E（どちらか 1 人）：通さない（" + "／".join(r for _, r in res.values() if r) + "）")
             continue
-        good, why = one(head_sha, comments, slot, gate_only)
+        good, why = one(head_sha, comments, slot, gate_only, v_check)
         if not good:
             reasons.append(why)
     return not reasons, reasons
@@ -595,9 +734,8 @@ def identity_reasons(body, fetch, head="", fetch_main=None, changed=(), e_body="
 
 
 def latest_ok(comments, who):
-    """The latest verdict comment of reviewer who ('C' / 'E') if it is OK, else None."""
-    mine = [c for c in comments if c.get("body", "").lstrip().startswith(REVIEWERS[who]) and counted(c)
-            and verdict(c["body"]) is not None]
+    """The latest verdict comment of the slot who ('C' / 'E'; 'V' reads V's own) if it is OK, else None."""
+    mine = verdicts_of(comments, who)
     if not mine:
         return None
     last = max(mine, key=lambda c: c["created_at"])
@@ -690,6 +828,13 @@ def _full_sha(h):
     return s if p.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", s) else None
 
 
+def _on_branch(branch, sha):
+    """The commit is the branch's head or its ancestor (unreadable: no)."""
+    p = subprocess.run(["gh", "api", "%s/compare/%s...%s" % (REPO, urllib.parse.quote(branch, safe=""), sha),
+                        "--jq", ".status"], capture_output=True, text=True)
+    return p.returncode == 0 and p.stdout.strip() in ("identical", "behind")
+
+
 IMPACT_HEAD = "## 門の変更が効く PR"
 
 
@@ -765,8 +910,12 @@ def main(argv):
         return r
     branch = pr.get("branch")                 # None for a fork: its branch name does not tell the writer
     words = words_only(files, pr.get("body"), branch)
-    ok, reasons = decide(head, comments, files, extra, gate_only, branch, words)
-    c_ok, e_ok = latest_ok(comments, "C"), latest_ok(comments, "E")
+
+    def v_check(body):
+        return v_reasons(body, head, files, branch, _full_sha, _fetch_at, _on_branch,
+                         lambda a, b: (_compare_to(b)(a) or {}).get("status"))
+    ok, reasons = decide(head, comments, files, extra, gate_only, branch, words, v_check)
+    c_ok, e_ok = (latest_ok(comments, s) for s in SLOTS)
     if c_ok is not None:                      # C's OK exists: its identity line is checked against the head
         first = c_ok["body"].lstrip().split("\n", 1)[0].lower()
         old = next((accepted[h] for h in HEX.findall(first) if h in accepted), None)

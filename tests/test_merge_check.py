@@ -1006,3 +1006,117 @@ def test_main_reads_the_words_line(monkeypatch, capsys):
     assert run("字だけ：C", WORDS + ["design/checks/a.py"]) == (1, ["C", "E"])
     assert run("字だけ：C", WORDS, branch="c/x") == (1, ["C", "E"])
     assert run("字だけ：E", WORDS) == (1, ["E"])
+
+
+# ---- 役の表と切り替えの値（ai-research-harness #294 の【11】） ----------------------------------------------------------
+def _v(weight, lines=(), word="成る", t="2026-12-27T02:00:00Z", head=H):
+    return com("\n".join(["【V 検証】%s | 対象 %s | %s" % (weight, head, word)] + ["%s：r/%s.md %s" % (k, c, c * 40)
+                                                                           for k, c in lines]), t)
+
+
+V3 = (("独立", "a"), ("通し", "b"), ("最終", "c"))
+
+
+def _result(c, **over):
+    """A result file of the sub on v/1-<c>（基盤 #295 の欄）; a field given as None is left out."""
+    d = dict({"副": "V-1-" + c, "枝": "v/1-" + c, "先に見た物": "無し"}, **over)
+    return "# 結果\n" + "".join("- %s：%s\n" % (k, v) for k, v in d.items() if v is not None)
+
+
+def _vcheck(files=("basilisk_cupy/a.py",), branch="t/1-x", over={}, on=True, status="diverged"):
+    """v_reasons on fakes: the result commit "aaa…" holds r/a.md, written by the sub V-1-a on v/1-a. over: the fields
+    of one file, by its letter."""
+    def fetch_at(sha):
+        return lambda path: None if path != "r/%s.md" % sha[0] else _result(sha[0], **over.get(sha[0], {})).encode()
+    return lambda body: MC.v_reasons(body, H, list(files), branch, lambda h: None if h[0] == "d" else (h + h[0] * 40)[:40],
+                                     fetch_at, lambda name, sha: on, lambda a, b: status)
+
+
+def test_v_is_read_but_fills_the_slots_only_after_the_switch(monkeypatch):
+    v, ng = _v("中", V3[:1]), _v("中", V3[:1], "要修正", "2026-12-27T03:00:00Z")
+    c_ng = _c("C", "要修正", "2026-12-27T01:00:00Z", head="b" * 40)
+    assert MC.SATISFY == "C+E"
+    assert MC.latest_ok([v], "V") == v and MC.one(H, [v], "V")[0] and MC.latest_ok([v, ng], "V") is None     # form read
+    for files in (None, ["tools/ops/x.py"], ["basilisk_cupy/a.py"], ["README.md"]):
+        assert not MC.decide(H, [v], files, v_check=_vcheck())[0], files                    # V fills neither slot
+    assert MC.extra_from(["needs:v"], "要る監修：V") == () and MC.words_only(WORDS, "字だけ：V", "f/x") is None
+    for b in ("v/x", "t/x", "n/x", "k/x", "p/x"):                                           # the new branch heads are read
+        assert MC.words_only(WORDS, "字だけ：C", b) == "C" and MC.words_only(WORDS, "字だけ：E", b) == "E", b
+    monkeypatch.setattr(MC, "SATISFY", "V")
+    ok = lambda comments, **kw: MC.decide(H, comments, v_check=_vcheck(**kw))[0]           # noqa: E731
+    assert ok([c_ng, v]) and not ok([v, ng]) and not MC.decide(H, [v])[0]                  # no line check: no pass
+    assert not ok([_c("C", "要修正", "2026-12-27T01:00:00Z"), v])         # an old NG on this head stays
+    assert not ok([com("【V 検証】#1 head `2a0d7a1`：**判定：OK**", "2026-12-27T02:00:00Z")])   # the old form
+    assert MC.extra_from(["needs:v"], "") == ("C", "E")
+    assert MC.words_only(WORDS, "字だけ：V", "f/x") == "C" and MC.words_only(WORDS, "字だけ：V", "v/x") is None
+    assert MC.words_only(WORDS, "字だけ：C", "v/x") is None                                    # V's own words: not by V
+
+
+def test_v_result_lines(monkeypatch):
+    monkeypatch.setattr(MC, "SATISFY", "V")
+    measured = (("独立", "a"), ("一人目", "b"))
+    good = [(_v("重", V3), {}), (_v("重", measured), {}), (_v("中", V3[:1]), {}), (_v("軽"), {"files": WORDS})]
+    for body, kw in good:
+        assert _vcheck(**kw)(body["body"]) == [], body["body"]
+    bad = [
+        (_v("重", V3[:2]), {}, "要る行が無い：最終"),
+        (_v("重", (V3[0], V3[2])), {}, "要る行が無い：通し"),
+        (_v("重", V3[:2] + measured[1:]), {}, "要る行が無い：最終"),                 # 一人目 does not replace 最終
+        (_v("重", measured), {"files": ["formal/CrestFormal/a.lean"]}, "要る行が無い"),
+        (_v("中"), {}, "要る行が無い：独立"),
+        (_v("軽"), {}, "軽は"),
+        (_v("重", (V3[0], ("通し", "a"), V3[2])), {}, "ほかの行と同じ"),
+        (_v("重", V3 + (("独立", "e"),)), {}, "2 つ以上"),
+        (_v("中", (("独立", "d"),)), {}, "が無い"),                                  # no such commit
+        (_v("中", V3[:1], head="b" * 40), {}, "今の head"),
+        (_v("中", V3[:1]), {"over": {"a": {"副": None}}}, "副 の欄が無い"),
+        (_v("中", V3[:1]), {"over": {"a": {"枝": None}}}, "枝 の欄が無い"),
+        (_v("中", V3[:1]), {"over": {"a": {"先に見た物": ""}}}, "先に見た物 の欄が無い"),
+        (_v("重", V3), {"over": {"b": {"副": "`v-1-A`"}}}, "副が同じ"),              # one sub on two branches
+        (_v("重", V3), {"over": {"c": {"枝": "v/1-b"}}}, "枝が同じ"),
+        (_v("中", V3[:1]), {"over": {"a": {"枝": "qa/1-a"}}}, "V の枝"),
+        (_v("中", V3[:1]), {"over": {"a": {"枝": "v/x...main"}}}, "V の枝"),
+        (_v("中", V3[:1]), {"over": {"a": {"副": "T-1-x"}}}, "書き手の物"),
+        (_v("中", V3[:1]), {"over": {"a": {"枝": "t/1-x"}}}, "書き手の物"),
+        (_v("中", V3[:1]), {"on": False}, "の上に無い"),
+        (_v("重", V3), {"status": "ahead"}, "一方が他方を含む"),
+        (_v("重", V3), {"status": None}, "一方が他方を含む"),
+        (com("【V 検証】重 | 対象 %s | 成る\n独立：r/a.md %s\n通し：r/a.md %s\n最終：r/c.md %s"
+             % (H, "a" * 40, "a" * 39 + "b", "c" * 40), "t"), {}, "ファイルが同じ"),
+        (_v("中", V3[:1]), {"branch": "v/1-own"}, "書き手"),
+        (_v("中", V3[:1]), {"branch": None}, "書き手"),
+        (com("【V 検証】中 | 対象 %s | 成る\n独立：r/a.md" % H, "t"), {}, "行の形"),
+        (com("【V 検証】中 | 対象 %s | 成る\n独立：r/x.md %s" % (H, "a" * 40), "t"), {}, "が無い"),     # no such file
+    ]
+    for body, kw, frag in bad:
+        r = _vcheck(**kw)(body["body"])
+        assert any(frag in x for x in r), (frag, body["body"], r)
+
+
+def test_main_checks_the_v_lines_without_real_gh(monkeypatch, capsys):
+    """main under "V": the commits, the branch and the result file are asked of (a fake) gh and nothing else."""
+    monkeypatch.setattr(MC, "SATISFY", "V")
+    body = _v("中", V3[:1])["body"] + "\n方式の同一性：該当なし"
+
+    def run(status):
+        def output(cmd, **k):
+            data = ([{"filename": "tools/ops/x.py", "status": "added", "deletions": 0}] if "/files?" in cmd[2] else
+                    [com(body, "2026-12-27T02:00:00Z")] if "/comments?" in cmd[2] else
+                    dict(sha=H, body="", labels=[], branch="k/x"))
+            return json.dumps(data).encode()
+
+        def call(cmd, **k):
+            url = cmd[2]
+            if url.endswith("/commits/" + "a" * 40):
+                return subprocess.CompletedProcess(cmd, 0, "a" * 40 + "\n", "")
+            if url.endswith("/compare/v%2F1-a..." + "a" * 40):
+                return subprocess.CompletedProcess(cmd, 0, status + "\n", "")
+            if url.endswith("/contents/r/a.md?ref=" + "a" * 40):
+                d = {"content": base64.b64encode(_result("a").encode()).decode(), "encoding": "base64", "size": 9}
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(d), "")
+            pytest.fail("偽物に無い呼び出し：%r" % (cmd,))
+        monkeypatch.setattr(MC.subprocess, "check_output", output)
+        monkeypatch.setattr(MC.subprocess, "run", call)
+        return MC.main(["9"]), json.loads(capsys.readouterr().out)["reasons"]
+    assert run("behind") == (0, []) and run("identical") == (0, [])
+    assert run("diverged")[0] == 1
