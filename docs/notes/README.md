@@ -187,6 +187,17 @@
 | [162_v5a_run_table_draft.md](162_v5a_run_table_draft.md) | #319 V-5a の準備：V-5 の本の一覧・線・読みの表の案（A の起草。本は流さない。C・E の確認と F の判断の後に固定） |
 | [163_g1_formal_verification_draft.md](163_g1_formal_verification_draft.md) | #268 G1 の正式の検証の仕様の案（周期と 6/3 型の SBP の壁つき。格子 4 水準・漸近の確かめ・読めるかの見積もり・資源。A の起草、本は流さない） |
 | [164_v5b_run_table_draft.md](164_v5b_run_table_draft.md) | #180 V-5b の本の一覧・線・読みの表の案（P1b と K-A、粘度一様の組と粘度比 55 の組を分ける。A の起草、本は流さない） |
+| [151_mac_v2_main.md](151_mac_v2_main.md) | #319 V-2：二相の固定 MAC 型の試作の本番（W1〜W4m）の結果の記録（旧い設計の試作） |
+| [152_audit_v1_error_split.md](152_audit_v1_error_split.md) | #372：V-1 の箱の誤差を、打ち切り誤差の源ごとに分ける監修の独立の分析 |
+| [153_mac_v2_cost.md](153_mac_v2_cost.md) | #319 V-2：1 ステップの費用を部分に分けた測定の記録（予測なし） |
+| [154_mac_v1b.md](154_mac_v1b.md) | #319 V-1b：壁の閉じ方を励起する製造解での、壁の帯の次数の記録 |
+| [155_r10_dt.md](155_r10_dt.md) | #319：現行の方式の R10 を、時間の誤差を除いて読んだ記録（監査 2） |
+| [156_audit_oblique_viscosity.md](156_audit_oblique_viscosity.md) | #410：斜めの界面の粘性の応力の離散（監修の独立の導出と反例） |
+| [159_audit_time_order_vof.md](159_audit_time_order_vof.md) | 監査 #372：VOF の界面の移動・上流の切り替わりが、時間積分の次数をどこまで落とすか |
+| [160_audit_h2_projection.md](160_audit_h2_projection.md) | 監査 #268・H2：高次の圧力の射影の必要条件と十分条件、端の欠陥の適用の範囲 |
+| [161_audit_transport_lte.md](161_audit_transport_lte.md) | 監査 #180：S1 の中の輸送の時間の形の局所打ち切り誤差 |
+| [171_g3_spatial_order_reading_spec.md](171_g3_spatial_order_reading_spec.md) | G3 の「空間 2 次以上の読み方」の仕様（流す前に固定する版。旧い輸送の試作向け） |
+| [184_crest_name_and_h_writing_preparation.md](184_crest_name_and_h_writing_preparation.md) | 方式の総称 CREST の名と、執筆の役割 H の準備（開始待ちの記録） |
 
 ## 保留中の研究（研究用アーカイブ、2026-11-27 に凍結）
 
