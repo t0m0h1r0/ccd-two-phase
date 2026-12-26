@@ -44,6 +44,8 @@ AXES = {
 }
 GENERAL = "一般の文"                              # 名にこの句が在る定理は、方式や問題に依らない文
 FREE_TARGETS = ("induction", "construction")   # 帰納から／作りから
+REPAIR_WORD = "直している途中"
+REPAIR_WITHOUT_IMPL = ("T.L842",)    # impl の字は替えない約束なので、impl に無いまま repair を持つ項（定理 L：#892）
 ID_RE = re.compile(r"^(?:T|H|C|D|P|X)\d*[A-Za-z]*\.[A-Za-z0-9_.']+$")
 
 
@@ -156,6 +158,15 @@ def check(registry, root=ROOT, hashes=True):
                 add("SH", ident, "scope の札が許す物でない：%s=%s" % (axis, value))
         if not row.get("at") and not row.get("post"):
             add("SH", ident, "原文の場所（at か post）が無い")
+        # 札が直している途中の印（任意の欄 repair：訳と番号）。impl に「直している途中」と在る active な項と 1 対 1
+        if "repair" in row and not (isinstance(row["repair"], str) and row["repair"].strip()):
+            add("SH", ident, "repair は、訳と番号の字（空でない）")
+        if row.get("state") == "active":
+            says = REPAIR_WORD in str(row.get("impl") or "")
+            if says and not row.get("repair"):
+                add("RP", ident, "impl に「%s」と在るのに repair が無い" % REPAIR_WORD)
+            if row.get("repair") and not says and ident not in REPAIR_WITHOUT_IMPL:
+                add("RP", ident, "repair が在るのに impl に「%s」が無い（impl に無い時の例外は REPAIR_WITHOUT_IMPL）" % REPAIR_WORD)
         # E1
         for ref in _refs(row):
             if ref not in items:
@@ -387,20 +398,56 @@ STATE_RANK = {key: n for n, (key, _) in enumerate(PUBLIC_STATES)}
 
 
 def item_state(items, ident):
-    """項 1 つの公開用の状態。台帳の水準から：open→直している途中／paper1・num→1 人／lean・paper2→2 人／
-    def・assumed→定義・仮定。さらに、uses・needs・meets をたどって水準 open の項に届く項は、
+    """項 1 つの公開用の状態。台帳の repair が在る active な項、または水準 open→直している途中／paper1・num→1 人／lean・paper2→2 人／
+    def・assumed→定義・仮定。さらに、uses・needs・meets をたどって『直している途中』の項に届く項は、
     自分が良くても『土台が直している途中』（届く先が取り下げの項だと E5 が先に落とす）。"""
     level = items[ident].get("level")
+    if items[ident].get("repair") and items[ident].get("state") == "active":
+        return "working"
     own = {"open": "working", "paper1": "one", "num": "one", "lean": "two", "paper2": "two",
            "def": "def", "assumed": "def"}[level]
-    if own != "working" and any(items[d].get("level") == "open" for d in closure(items, ident, _refs)):
+    if own != "working" and any(items[d].get("level") == "open" or (items[d].get("repair") and items[d].get("state") == "active")
+                                for d in closure(items, ident, _refs)):
         return "base"
     return own
 
 
 def box_state(items, ids):
-    """箱の状態：束ねた ID の一番弱い状態。"""
-    return min((item_state(items, i) for i in ids), key=STATE_RANK.get)
+    """箱の状態：束ねた ID の一番弱い状態。ただし水準 num（計算機による値）の項の『1 人』は、
+    同じ箱に 2 人以上の項（lean・paper2）が在れば数えない（箱の表の決め）。"""
+    states = {i: item_state(items, i) for i in ids}
+    if any(v == "two" for v in states.values()):
+        states = {i: v for i, v in states.items() if not (v == "one" and items[i].get("level") == "num")}
+    return min(states.values(), key=STATE_RANK.get)
+
+
+def norm_boxes(pmap):
+    """箱の表の読み替え：key／id、row（1〜5）／stage（stages の id。side の段は side=True）を同じ形にする。
+    戻り値：(箱の一覧, 段の名の表 {row: 名})。"""
+    stages = (pmap or {}).get("stages") or []
+    titles, order, side_ids = dict(ROWS), {}, set()
+    if stages:
+        titles, n = {}, 0
+        for st in stages:
+            if st.get("side"):
+                side_ids.add(st["id"])
+            else:
+                n += 1
+                order[st["id"]] = n
+                titles[n] = st["name"]
+    out = []
+    for b in (pmap or {}).get("boxes") or []:
+        b = dict(b)
+        b["key"] = b.get("key") or b.get("id")
+        stage = b.get("stage")
+        if stage is not None and "row" not in b:
+            if stage in side_ids:
+                b["side"] = True
+                b["row"] = max(titles) if titles else 1
+            else:
+                b["row"] = order.get(stage)
+        out.append(b)
+    return out, titles
 
 
 def _fold(items, boxes):
@@ -424,7 +471,7 @@ def check_public(registry, pmap):
     """箱の表の誤り [(符号, 箱, 文)] と、注意 [文]。PM：形・ID・数・重なり・取り下げ・矢印の循環。
     注意（落とさない）：どの箱にも入らない定理。公開の図は要約なので、全部の定理を入れる事は求めない。"""
     items = {r["id"]: r for r in registry.get("items") or []}
-    boxes = (pmap or {}).get("boxes") or []
+    boxes, titles = norm_boxes(pmap)
     errors, seen, keys = [], {}, set()
     add = lambda box, msg: errors.append(("PM", str(box), msg))
     if len(boxes) > MAX_BOXES:
@@ -436,8 +483,8 @@ def check_public(registry, pmap):
         keys.add(key)
         if not b.get("name"):
             add(key, "name が無い")
-        if b.get("row") not in ROWS:
-            add(key, "row は 1〜5 の整数：%r" % b.get("row"))
+        if b.get("row") not in titles:
+            add(key, "row（stage）が段の表に無い：%r" % (b.get("row"),))
         if not isinstance(b.get("side", False), bool):
             add(key, "side は true か false")
         if not b.get("ids"):
@@ -463,16 +510,22 @@ def check_public(registry, pmap):
     return errors, notes
 
 
+def mermaid_text(text):
+    """引用符の中に置く字：二重引用符・山括弧・&・#・改行は別の字に替える（描画が壊れる字）。"""
+    return (str(text).replace('"', "'").replace("<", "＜").replace(">", "＞").replace("&", "＆")
+            .replace("#", "＃").replace("\n", " ").strip())
+
+
 def render_public(registry, pmap):
     """Mermaid の図と、「短い名｜台帳の ID｜状態」の表（台帳と箱の表だけから作る）。"""
     items = {r["id"]: r for r in registry.get("items") or []}
-    boxes = pmap.get("boxes") or []
+    boxes, titles = norm_boxes(pmap)
     state = {b["key"]: box_state(items, b["ids"]) for b in boxes}
     node = lambda key: "b_" + re.sub(r"[^A-Za-z0-9]", "_", key)
-    line = lambda b: '  %s["%s<br/>〔%s〕"]:::%s' % (node(b["key"]), b["name"].replace('"', "'"),
+    line = lambda b: '  %s["%s<br/>〔%s〕"]:::%s' % (node(b["key"]), mermaid_text(b["name"]),
                                                   STATE_WORD[state[b["key"]]], state[b["key"]])
     out = ["```mermaid", "flowchart TB"]
-    for row, title in ROWS.items():
+    for row, title in titles.items():
         main = [b for b in boxes if b["row"] == row and not b.get("side")]
         if main:
             out += [' subgraph R%d["%s"]' % (row, title), "  direction LR"] + [line(b) for b in main] + [" end"]
@@ -487,7 +540,7 @@ def render_public(registry, pmap):
             " classDef one fill:#fff3c4,color:#000", " classDef two fill:#d5f0d5,color:#000",
             " classDef def fill:#e0e0e0,color:#000", "```", "",
             "| 短い名 | 台帳の ID | 状態 |", "| --- | --- | --- |"]
-    for row in ROWS:
+    for row in titles:
         for b in sorted((b for b in boxes if b["row"] == row), key=lambda b: (bool(b.get("side")), b["key"])):
             out.append("| %s | <sub>%s</sub> | %s |" % (b["name"], "、".join(b["ids"]), STATE_WORD[state[b["key"]]]))
     return "\n".join(out) + "\n"

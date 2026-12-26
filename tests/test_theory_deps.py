@@ -477,3 +477,91 @@ def test_public_real_document_matches_real_ledger_when_present():
     if not (doc.exists() and pmap.exists()) or cd.public_block(doc.read_text(encoding="utf-8")) is None:
         pytest.skip("文書か箱の表が無い")
     assert cd.public(ROOT, True) == 0
+
+
+# ---- repair（札が直している途中）と公開の状態 ----
+
+def test_repair_makes_working_and_dependents_base():
+    reg = pub_registry()
+    get(reg, "T.2")["repair"] = "訳と番号"
+    items = {r["id"]: r for r in reg["items"]}
+    assert cd.item_state(items, "T.2") == "working"
+    assert cd.item_state(items, "T.3") == "base"       # uses で届く
+    assert cd.item_state(items, "T.1") == "two"
+    assert cd.item_state(items, "D.A") == "def"
+    get(reg, "T.1")["needs"] = ["H.A"]
+    get(reg, "T.1")["state"] = "narrowed"              # active でない repair は数えない
+    get(reg, "T.1")["repair"] = "x"
+    items = {r["id"]: r for r in reg["items"]}
+    assert cd.item_state(items, "T.1") == "two"
+
+
+def test_repair_reaches_through_needs_and_meets():
+    reg = pub_registry()
+    get(reg, "T.Loose")["repair"] = "x"
+    get(reg, "T.1")["needs"] = ["T.Loose"]
+    get(reg, "T.2")["uses"] = [{"id": "T.1"}]
+    items = {r["id"]: r for r in reg["items"]}
+    assert cd.item_state(items, "T.1") == "base" and cd.item_state(items, "T.2") == "base"
+
+
+def test_impl_says_repairing_iff_repair_field():
+    reg = base()
+    get(reg, "T.Theta")["impl"] = "札は直している途中（理由）。"
+    assert codes(reg) == ["RP"]
+    get(reg, "T.Theta")["repair"] = "札は直している途中"
+    assert codes(reg) == []
+    get(reg, "T.Rorig")["repair"] = "impl に無いのに在る"
+    assert codes(reg) == ["RP"]
+    get(reg, "T.Rorig")["repair"] = ""
+    assert codes(reg) == ["SH"]
+
+
+def test_real_ledger_repair_rules_and_public_states():
+    registry = cd.load(ROOT)
+    assert cd.check(registry, ROOT, hashes=False) == []
+    items = {r["id"]: r for r in registry["items"]}
+    for i in ("T.187A", "T.187Ap", "T.187Ap35", "T.P", "T.L842"):
+        assert cd.item_state(items, i) == "working", i
+    for i in ("T.S842", "P.E", "P.W"):
+        assert cd.item_state(items, i) == "base", i
+    assert cd.item_state(items, "T.D") == "two"
+
+
+def test_num_level_does_not_weaken_a_box_with_a_two_person_item():
+    reg = pub_registry()
+    reg["items"].append(item("C.n", level="num"))
+    items = {r["id"]: r for r in reg["items"]}
+    assert cd.box_state(items, ["C.n"]) == "one"
+    assert cd.box_state(items, ["T.1", "C.n"]) == "two"
+    assert cd.box_state(items, ["T.3", "C.n"]) == "one"
+
+
+def test_public_map_accepts_id_and_stage_form():
+    pmap = {"stages": [{"id": "s1", "name": "上"}, {"id": "s2", "name": "下"}, {"id": "sd", "name": "横", "side": True}],
+            "boxes": [{"id": "a", "stage": "s1", "name": "基", "ids": ["D.A"]},
+                      {"id": "b", "stage": "s2", "name": "部品", "ids": ["T.1"]},
+                      {"id": "c", "stage": "sd", "name": "横の物", "ids": ["T.2"]}]}
+    errors, _ = cd.check_public(pub_registry(), pmap)
+    assert errors == []
+    text = cd.render_public(pub_registry(), pmap)
+    assert 'subgraph R1["上"]' in text and 'subgraph R2["下"]' in text and 'subgraph SIDE' in text
+    pmap["boxes"][0]["stage"] = "nowhere"
+    assert cd.check_public(pub_registry(), pmap)[0]
+
+
+def test_public_mermaid_text_is_safe():
+    pmap = pub_map()
+    pmap["boxes"][0]["name"] = 'a "引用" <b> & #c\n(d)'
+    text = cd.render_public(pub_registry(), pmap)
+    body = text.split("```")[1]
+    for line in body.splitlines():
+        if '["' in line:
+            label = line.split('["', 1)[1].rsplit('"]', 1)[0]
+            assert not any(c in label.replace("<br/>", "") for c in '"<>&#\n'), line
+    assert body.count("[") == body.count("]") and body.count('"') % 2 == 0
+    for line in body.splitlines():
+        if "-->" in line:
+            left, right = line.split("-->")
+            assert left.strip().startswith("b_") and right.strip().startswith("b_")
+    assert body.count(" subgraph ") == body.count(" end\n")
