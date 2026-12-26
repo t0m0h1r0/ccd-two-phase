@@ -8,17 +8,19 @@ ratios. This repository is the code, the notes and the machine-checked (Lean) pa
 
 ## The five basic ideas
 
-Definition: `docs/notes/190_crest_scheme_definition.md`; mathematics: `docs/notes/186_crest_mathematical_system.md`.
+Explained one by one, with the alternatives and the price, in [`docs/crest_overview.md`](docs/crest_overview.md)
+(in Japanese). Definition: `docs/notes/190_crest_scheme_definition.md`; mathematics: `docs/notes/186_crest_mathematical_system.md`.
 1. **CCD builds a smooth approximation space; it is not used to replace derivatives by differences.** Viscous and
    force terms come from integrals over that space (the weak form).
-2. **The velocity is the curl of a stream function, one per fluid.** So the volume is created at no point, and no
-   pressure unknown is needed.
+2. **The velocity is the curl of a stream function, one per fluid.** The flow is therefore
+   divergence-free at every point by construction, and no pressure unknown is needed.
 3. **The interface is one smooth closed curve built from the same basis.** The two fluids are tied weakly on that
    curve. The interface is not fitted to the grid.
 4. **The computational points are carried with the flow and their weights are never changed.** Inside one step,
    the mass and momentum balances then follow from the construction.
 5. **The mid-time equations and the interface motion are solved together; at the end the velocity is projected onto
-   the new interface's space.** The one-step energy inequality follows from this.
+   the new interface's space.** Without external forces, and under stated
+   assumptions, the energy then cannot grow within one step.
 
 ## One step
 
