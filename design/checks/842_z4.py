@@ -170,3 +170,8 @@ print("\n== 5. lemma Z on the slide term (deformed): Sd  vs  0.117 d^1.5 (D2d + 
 for pat in ("saw", "bump"):
     for N in NS:
         r = case(N, 0.1, tg, pat); dl = r["L"]/(64*r["Nc"]); zb = 0.117*dl**1.5*(r["d2d"] + r["d1d"]); print(f"{pat} {N} | Sd {r['Sd']:.3e} | bound {zb:.3e} | ratio {r['Sd']/zb:.2e}")
+print("\n== 6. smooth part (xi = 0) between samples against h^4 and the stop line per unit tau, line/tau = C_Q h^4/(2 sqrt(2 pi a)), C_Q = .01, a = .25 (Taylor-Green of size 1)")
+print("a3 N | sup(id-I_M)g / h^4 | / (line/tau) | L2(Gamma) of (id-I_M)g / h^4 | / (line/tau * sqrt(L))")
+for a3 in (0.0, 0.02, 0.1):
+    for N in NS:
+        r = case(N, a3, tg); h4 = r["h"]**4; ln = 0.01*h4/(2*math.sqrt(K2*0.25)); print(f"{a3} {N} | {r['S0']/h4:.4f} | {r['S0']/ln:.3f} | {r['S0l2']/h4:.4f} | {r['S0l2']/(ln*math.sqrt(r['L'])):.3f}")
