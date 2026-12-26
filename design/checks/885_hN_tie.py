@@ -1,9 +1,13 @@
 """V-885-hN: (N) の結びの分の上界。フーリエの表象 ＋ 標本の不等式（自分の道。導出は 885_hN.md の 3 節）。
 箱（向き・間隔の比・波）ごとに、1 変数の関数の大きさの上限の表を引いて、上界を足す。格子の点の値ではない。"""
+import os
 import sys
 import numpy as np
 pi = np.pi
-AL, BE = 4 / 15, 0.06                      # 準補間 omega^ = 1 + AL*y + BE*y^2, y = 2 - 2cos z
+AL, BE = 4 / 15, 0.06                      # 準補間 omega^ = 1 + AL*y + BE*y^2 (+ GA*y^3), y = 2 - 2cos z
+# 既定は 5 点の核。照らした後に足した切り替え：環境変数 HN_KER=7 で、元の台本（685_interp_arb.py の KER）と同じ 7 点の核
+GA = 44 / 3375 if os.environ.get('HN_KER') == '7' else 0.
+LIPS = (1.5, 1.7, 700, 2600) if GA == 0 else (1.8, 3.0, 950, 3700)
 
 
 def ph(z):
@@ -39,12 +43,12 @@ class Sup:
 
 def om(z):
     y = 2 - 2 * np.cos(z)
-    return 1 + AL * y + BE * y * y
+    return 1 + AL * y + BE * y * y + GA * y ** 3
 
 
 def dom(z):
     y = 2 - 2 * np.cos(z)
-    return (AL + 2 * BE * y) * 2 * np.sin(z)
+    return (AL + 2 * BE * y + 3 * GA * y * y) * 2 * np.sin(z)
 
 
 def s6(z):
@@ -114,13 +118,13 @@ def sample(Q0, Q1, ell):
 
 def main(r0=2.346, r1=3.066, nr=24, nphi=128, nth=48, J=12):
     zmax = 2 * pi
-    SO = Sup(om, 1.5, zmax)
-    SDO = Sup(dom, 1.7, zmax)
-    SA = Sup(lambda z: om(z) * s6(z), 700, zmax)
-    SDA = Sup(lambda z: om(z) * ds6(z) + dom(z) * s6(z), 2600, zmax)
+    SO = Sup(om, LIPS[0], zmax)
+    SDO = Sup(dom, LIPS[1], zmax)
+    SA = Sup(lambda z: om(z) * s6(z), LIPS[2], zmax)
+    SDA = Sup(lambda z: om(z) * ds6(z) + dom(z) * s6(z), LIPS[3], zmax)
     # 使った傾きの上限が足りる事（標本の差分で見る）
     z = np.linspace(0, 2 * pi, 200001)
-    for f, L in ((om, 1.5), (dom, 1.7), (lambda z: om(z) * s6(z), 700), (lambda z: om(z) * ds6(z) + dom(z) * s6(z), 2600)):
+    for f, L in zip((om, dom, lambda z: om(z) * s6(z), lambda z: om(z) * ds6(z) + dom(z) * s6(z)), LIPS):
         assert abs(np.diff(f(z))).max() / (z[1] - z[0]) < .99 * L, (abs(np.diff(f(z))).max() / (z[1] - z[0]), L)
 
     def rng(lo, hi):                        # |z| の区間を周期 2pi で折る
@@ -198,7 +202,7 @@ def main(r0=2.346, r1=3.066, nr=24, nphi=128, nth=48, J=12):
 
 def parallel(nr=36, nth=2000, J=40):
     """格子に平行な線：節点 1 つの汎関数の双対ノルムを、位相を捨てたフーリエの積分で抑える（3 節 (え)）"""
-    SA = Sup(lambda z: om(z) * s6(z), 700, 2 * pi)
+    SA = Sup(lambda z: om(z) * s6(z), LIPS[2], 2 * pi)
     th = np.linspace(0, pi, nth + 1)
     j = np.arange(-J, J + 1)[:, None]
     lo = np.minimum(abs(th[:-1] + 2 * pi * j), abs(th[1:] + 2 * pi * j))
@@ -216,7 +220,7 @@ def parallel(nr=36, nth=2000, J=40):
         T = SA(np.where(full, 0, A), np.where(full, 2 * pi, B))
         I = {}
         for d in (4, 5):
-            g = 2 * 200 * ((64 / 60 * 1.1) / (2 * pi * k - pi) ** (3 if d == 4 else 4)).sum()   # |j| > J の和（|omega s6| <= 200）
+            g = 2 * 260 * ((64 / 60 * 1.1) / (2 * pi * k - pi) ** (3 if d == 4 else 4)).sum()   # |j| > J の和（|omega s6| <= 248）
             den = np.sqrt(np.maximum((ph(np.maximum(th[:-1], 1e-3)) * (np.maximum(th[:-1], 1e-3) if d == 4 else 1)) ** 2, 1e-9))
             den = np.minimum(den[:], np.append(den[1:], den[-1]))
             s = (np.sin(np.minimum(th[1:], pi) / 2)) ** 6

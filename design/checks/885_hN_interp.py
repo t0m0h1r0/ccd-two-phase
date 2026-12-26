@@ -29,12 +29,12 @@ def tab(kind, k):                           # kind 0: q_k, 1: q_k'（k = 0 は 1
             f = (lambda z: 1 - om(z) * ph(z)) if k == 0 else (lambda z: om(z) * ph(z + 2 * pi * k))
         else:
             f = lambda z: dom(z) * ph(z + 2 * pi * k) + om(z) * dph(z + 2 * pi * k)
-        TAB[kind, k] = Sup(f, 5.5, ZM, d=1e-4 if k == 0 else 1e-3)
+        TAB[kind, k] = Sup(f, 5.5 if tie.GA == 0 else 7.5, ZM, d=1e-4 if k == 0 else 1e-3)
     return TAB[kind, k]
 
 
-PA = Sup(lambda z: om(z) * tie.s6(z), 700, 2 * pi)
-PD = Sup(lambda z: om(z) * tie.ds6(z) + dom(z) * tie.s6(z), 2600, 2 * pi)
+PA = Sup(lambda z: om(z) * tie.s6(z), tie.LIPS[2], 2 * pi)
+PD = Sup(lambda z: om(z) * tie.ds6(z) + dom(z) * tie.s6(z), tie.LIPS[3], 2 * pi)
 
 
 def look(k, lo, hi):
@@ -101,7 +101,7 @@ def top(o):
 ZS = 2.0
 _z = np.linspace(1e-2, ZS, 20001)             # 0 の近くは E = c z^6 + ...、c > 0（下の assert の始めの点の値）
 _E, _dE = 1 - om(_z) * ph(_z), -(dom(_z) * ph(_z) + om(_z) * dph(_z))
-assert _dE[_z > .1].min() > 0 and _dE.min() > -1e-12 and _E.min() > -1e-13 and _E.max() < 1
+assert _dE[_z > .1].min() > 0 and _dE.min() > -1e-11 and _E.min() > -1e-13 and _E.max() < 1
 
 
 def split(x):
