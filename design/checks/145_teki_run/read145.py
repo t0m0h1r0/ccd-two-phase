@@ -2,6 +2,7 @@
 read145.py ROOT                 no values: ended or not, steps, gate lines, missing or not finite entries, setting, seconds, GB
 read145.py ROOT --control SHA   runs 1-5 ended: one word, 'the controls can be read' or not (rows 1-4, 9 of S and 1-3 of W on grid 24), once
 read145.py ROOT --open SHA      all nine ended: words, table, ROOT/read145.json, once
+  ... --no-gate NAME [NAME ...] these runs have ended and their gate will never be complete: read as row 1. Without it a gate with lines missing is "not yet" and nothing is opened
 SHA = SHA-256 of 145_teki_LINES.md: it has to be the one below, the one of the file here, and the one in the head of every run. Another setting or a run that has not ended: nothing is opened (exit 3)."""
 import sys, os, json, math, hashlib, numpy as np
 import t4
@@ -30,11 +31,13 @@ def status(root, name):
         elif r["k"] and r["bad_w"]: bad.append(f"step {r['k']}: points outside")
     if state == "done":
         lost = [k for k in range(M + 1) if not os.path.exists(f"{d}/s_{k:03d}.npz")]; lost and bad.append(f"{len(lost)} states missing")
-        try: g = {json.loads(l)["k"]: json.loads(l) for l in open(d + "/gate.jsonl")}
-        except (OSError, ValueError): g = {}
-        n = [k for k in [1, *range(10, M + 1, 10)] if k not in g or not all(math.isfinite(x) for v in g[k].values() for x in (v if isinstance(v, list) else [v]))]; n and bad.append(f"gate: {len(n)} of {M//10 + 1} lines missing or not finite")
+        g = {}
+        for l in open(d + "/gate.jsonl") if os.path.exists(d + "/gate.jsonl") else ():
+            try: q = json.loads(l); g[q["k"]] = q
+            except ValueError: pass
+        late = [k for k in [1, *range(10, M + 1, 10)] if k not in g]; n = [k for k in g if not all(math.isfinite(x) for v in g[k].values() for x in (v if isinstance(v, list) else [v]))]; late and bad.append(f"gate: {len(late)} of {M//10 + 1} lines missing"); n and bad.append(f"gate: {len(n)} lines not finite")
     if state == "died": bad.append(f"stopped by itself at step {end['died']}: {end.get('why', '')[:60]}")
-    return state, bad, rec, dict(head=head, end=end)
+    return state, bad, rec, dict(head=head, end=end, late=len(late) if state == "done" else 0)
 def curve(root, name, k, key="c1", pre="s"): c = np.load(f"{root}/{name}/{pre}_{k:03d}.npz")[key]; assert np.isfinite(c).all(); return np.asarray(c)
 # ---------- quantities ----------
 TAB = {}
@@ -96,11 +99,11 @@ def judge_W(bad, v, control=False):
     if o["slope"]["24-48"] >= SLOPE: return (6, "2 次以上と合い、答えに届いた", o) if size else (7, f"2 次以上と合うが、格子 48 では届いていない{out}", o)
     return (8, f"2 次以上と合わない{one}。答えには届いた", o) if size else (9, f"2 次以上と合わず{one}、格子 48 では届いていない{out}", o)
 # ---------- entries ----------
-def guard(sha, st):
+def guard(sha, st, nogate=()):
     have = hashlib.sha256(open(LINES, "rb").read()).hexdigest()
     if not sha == have == FIX: return "the table of lines is not the fixed one"
-    w = [k for k, q in st.items() if q[0] == "setting"]; r = [k for k, q in st.items() if q[0] in ("running", "absent")]; h = {json.dumps(q[3]["head"]["sha256"], sort_keys=True) for q in st.values() if q[3]}
-    return f"another setting: {w}" if w else f"not ended: {r}" if r else "the runs were made by different scripts" if len(h) > 1 else ""
+    w = [k for k, q in st.items() if q[0] == "setting"]; r = [k for k, q in st.items() if q[0] in ("running", "absent")]; h = {json.dumps(q[3]["head"]["sha256"], sort_keys=True) for q in st.values() if q[3]}; late = [k for k, q in st.items() if q[3].get("late") and k not in nogate]; odd = [k for k in nogate if not st.get(k, ("",) * 4)[3] or not st[k][3].get("late")]
+    return f"another setting: {w}" if w else f"not ended: {r}" if r else "the runs were made by different scripts" if len(h) > 1 else f"named without need after --no-gate: {odd}" if odd else f"the gate is not there yet: {late}" if late else ""
 def values(root, st, f):
     """f of every run without problems; a file that cannot be read counts as missing"""
     bad, v = {k: list(q[1]) for k, q in st.items()}, {}
@@ -110,12 +113,12 @@ def values(root, st, f):
             except (OSError, ValueError, KeyError, AssertionError, EOFError) as e: bad[k].append("a state cannot be read")
     return bad, v
 def main(a):
-    root = a[0]; how = a[1] if len(a) > 1 else ""; sha = a[2] if len(a) > 2 else ""; st = {k: status(root, k) for k in (FIRST if how == "--control" else RUNS)}
+    root = a[0]; how = a[1] if len(a) > 1 else ""; sha = a[2] if len(a) > 2 else ""; nogate = a[a.index("--no-gate") + 1:] if "--no-gate" in a else []; st = {k: status(root, k) for k in (FIRST if how == "--control" else RUNS)}
     if not how:
         for k, (s, b, rec, x) in st.items(): e = x.get("end", {}); n = len(rec) - 1 if rec else 0; print(f"{k:6s} {s:8s} steps {n}/{RUNS[k][2]}" + (f"  {rec[-1].get('secs', 0)/max(n, 1):.1f} s/step" if n else "") + (f"  {e['peak_GB']:.2f} GB" if "peak_GB" in e else "") + ("  problems: " + "; ".join(b[:4]) + (f" ... ({len(b)})" if len(b) > 4 else "") if b else "  no problem found" if s == "done" else ""))
         print("ended and complete:", sum(s == "done" and not b for s, b, *_ in st.values()), "of", len(st)); return 0
     if how not in ("--control", "--open"): print(__doc__); return 2
-    no = guard(sha, st); f = f"{root}/{'control145' if how == '--control' else 'read145'}.json"
+    no = guard(sha, st, nogate); f = f"{root}/{'control145' if how == '--control' else 'read145'}.json"
     if no or os.path.exists(f): print("NOT OPENED:", no or "it was opened before"); return 3
     S = {k: q for k, q in st.items() if k[0] == "S"}; W = {k: q for k, q in st.items() if k[0] == "W"}; ctl = how == "--control"
     bs, vs = values(root, S, lambda k, q: still(root, k, q[2], ctl)); bw, vw = values(root, W, lambda k, q: wave(root, k)); rw = judge_W(bw, vw, ctl)

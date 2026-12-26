@@ -45,11 +45,13 @@ def main(out, steps=None):
         P, y = first(); m = D.meas(P, y, 0., z); w(dict(head=head)); w(dict(lines={q: stop.line(q) for q in ("curve", "solve", "theta", "map")}, CQ=stop.CQ)); save(out + "/s_000.npz", c1=c0, y1=y); w(dict(rec=dict(k=0, **m, **more(P, y, m)))); last = 0
     else:
         h = json.loads(keep[0])["head"]; assert {k: v for k, v in h.items()} == json.loads(json.dumps(head)), "the kept part was made by another setting or script"; q = np.load(f"{out}/s_{last:03d}.npz"); P, y = RM.space(q["c1"]), q["y1"]; w(dict(resumed=last))
+    k = last - 1
     try:
         for k in range(last, M if steps is None else min(M, last + steps)):
             stop.LOG.clear(); D.RESID.clear(); D.STAGE.update(t=(k + .5)*TAU, z=z, save=f"{out}/st_{k + 1:03d}.npz"); P, y, inf = T3.step(P, y, A0, k*TAU); inf["resid"] = max(D.RESID); m = D.meas(P, y, (k + 1)*TAU, z); mo = more(P, y, m); s = np.arange(0, NC, 1/64); a, b = evalz(P["c"], s, 1), evalz(P["c"], s, 2); save(f"{out}/s_{k + 1:03d}.npz", c1=P["c"], y1=y)
             w(dict(rec=dict(k=k + 1, stop={q: (v if q.endswith("_it") else max(v)) for q, v in stop.LOG.items()}, **m, **mo, **inf, smin_all=[float(p["k"]["smin_rel"]) for p in T.SP.values()], W_kappa=float(T3.THETA*np.abs((np.conj(a)*b).imag/np.abs(a)**3).max()), secs=time.time() - t0)))
             if inf["bad_w"] or not abs(m["mass_L"]/m["area"] - 1) <= 1e-9 or not np.isfinite([m["E"], m["area"], *mo.values()]).all(): w(dict(died=k + 1, why="points outside, phase area, or a number that is not finite")); print("STOPPED", name, "step", k + 1); return 2
-    except (RuntimeError, AssertionError, np.linalg.LinAlgError) as e: w(dict(died=k + 1, why=type(e).__name__ + ": " + str(e)[:200])); print("STOPPED", name, "step", k + 1, type(e).__name__); return 2
+    except (MemoryError, OSError): raise      # the machine, not the scheme: no mark, the same command goes on from the last step
+    except Exception as e: w(dict(died=k + 1, why=type(e).__name__ + ": " + str(e)[:200])); print("STOPPED", name, "step", k + 1, type(e).__name__); return 2
     import resource; u = resource.getrusage(resource.RUSAGE_SELF); end = dict(secs=time.time() - t0, cpu=u.ru_utime + u.ru_stime, peak_GB=u.ru_maxrss/2**20); fin = k + 1 == M if last < M else True; w(dict(done=True, **end) if fin else dict(paused=k + 1, **end)); print("finished" if fin else "paused", name, "step", k + 1, "s %.0f GB %.2f" % (end["secs"], end["peak_GB"])); return 0
 if __name__ == "__main__": a = sys.argv[1:]; sys.exit(main(a[0], int(a[a.index("--steps") + 1]) if "--steps" in a else None))
