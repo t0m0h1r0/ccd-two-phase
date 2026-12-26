@@ -76,21 +76,21 @@ items:
     state: active
     needs: [D.P1, D.P2, D.P3, D.P4, C.RegA]
     at:
-      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "213b3a28af17e638"}
+      - {note: "187", start: "| (E1) | `[0, T]` で厳密解が相ごとに滑らか", sha: "5fe0cf64fb3e4417"}
   - id: H.V
     name: (V) 密度も粘性も同じ、または (E2)
     kind: hypothesis
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| **(V)** |", sha: "b9d8759d1d35ce4e"}
+      - {note: "187", start: "| **(V)** |", sha: "59cc1aa4bb4abcb4"}
   - id: H.E1p
     name: (E1′) 4 方向の接点で接触は 3 次まで
     kind: hypothesis
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| (E1′) | `[0, T]` のどの時刻でも", sha: "11593046beca0ebe"}
+      - {note: "187", start: "| (E1′) | `[0, T]` のどの時刻でも", sha: "14c5db05db00f75d"}
   - id: H.E2
     name: (E2) 厳密な界面が格子の角を通る回数の条件
     kind: hypothesis
@@ -111,7 +111,7 @@ items:
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| (N) | **厳密な界面の周の条件**", sha: "2cadd05f9bc8cc8d"}
+      - {note: "187", start: "| (N) | **厳密な界面の周の条件**", sha: "e3066de721c8327f"}
   - id: H.S
     name: (S) τ≍h²・始めの節点は等間隔・始めの誤差 h⁴
     kind: hypothesis
@@ -126,7 +126,7 @@ items:
     state: active
     impl: "点の数：#685 7997721131 の表（訂正 7999890443。粘性は 8020312193、Θ の標本は 8020187993）"
     at:
-      - {note: "187", start: "| (Q) 求積 | 1 歩の求積の残り", sha: "b486eecf0fb00c29"}
+      - {note: "187", start: "| (Q) 求積 | 1 歩の求積の残り", sha: "41615dbd22446895"}
   - id: H.Qres
     name: (Q) 反復と丸めの残差 R≤Ch⁴（R は曲線の式の残差の接線の分の和を含む）
     kind: hypothesis
@@ -134,7 +134,7 @@ items:
     state: active
     impl: "#685 8021010075 の 2 節の表。今の固定の線は h→0 で満たさない（187 §8）"
     at:
-      - {note: "187", start: "| (Q) 残差 | 反復の打ち切り", sha: "db5c82e4abfb3ce8"}
+      - {note: "187", start: "| (Q) 残差 | 反復の打ち切り", sha: "c072ceececa63f57"}
   - id: H.betaK
     name: (β_K) 5 つの配置で K* の積率も写す下限の仮定（使わなくなった）
     kind: hypothesis
@@ -264,7 +264,7 @@ items:
       - {note: "186", start: "**(S2) 空間の替わり**", sha: "bb31d2473c092a94"}
       - {note: "186", start: "**(S3) 比べる相手の直し", sha: "0a306f88767ab6f2"}
       - {note: "186", start: "**(S5) 整合の 3 つ**", sha: "814109265728f35f"}
-      - {note: "186", start: "**(S6) Θ の分**", sha: "31a206aaa08c985c"}
+      - {note: "186", start: "**(S6) Θ の分**", sha: "dc1f7c605b84ef2e"}
   - id: C.W1
     name: (W1) 重みつきの超近似（結びと M_C・M_T を保つ局所の準補間）
     kind: theorem
@@ -332,6 +332,61 @@ items:
     at:
       - {note: "187", start: "**補題 (K-c)（すべりの項の離散の部分積分）**", sha: "4fb8085957e49ff7"}
 
+  - id: C.Kstab
+    name: 補題 K（K* の L² の安定と、曲線の空間の逆の不等式。h → 0 の文）
+    kind: theorem
+    level: paper2
+    state: active
+    impl: "(a)(f)(g) の定数の行は 1 人（C は引き直していない）。境は今の格子（節点 16〜96）に掛からない。証明の行は枝 design/842-local-balance の 4.6d.3"
+    scope: {residual: present}
+    needs: [D.iiM]
+    hyps: {k1: "(c1) 数値の曲線で |X′|>0", k2: "(c2) 行 (ア)(イ)(ウ) の左辺は厳密な積分", k3: "(c3) γ₁〜γ₅<1（h が小さい時）"}
+    checked: ["C:8088103317"]
+    post: 8088092290
+    at:
+      - {note: "187", start: "> **補題 K**。(c1)(c2) の下で", sha: "eab784221cf8e442"}
+  - id: C.KstarD
+    name: 補題 K の右辺に足し物が在る形（設計の枝の補題 A の d の行。C.lemmaA とは別の物）
+    kind: theorem
+    level: paper2
+    state: active
+    impl: "引くのは比べる相手と d の行だけ（同じ節の仮定 (a3) は成らない）"
+    scope: {residual: present}
+    hyps: {a1: "(a1) 補題 K の条件", a2: "(a2) v は曲線の近くで滑らかな場"}
+    uses:
+      - {id: C.Kstab, meets: {k1: induction, k2: construction, k3: induction}}
+    checked: ["C:8088263669"]
+    post: 8088242429
+    at:
+      - {note: "187", start: "> **d の行**。(a1)(a2) の下で", sha: "d7ae16e288b319e6"}
+  - id: C.LipG
+    name: 補題 L・系 L′（1 歩の隙間の主の項は曲線に H¹ で Lipschitz。h → 0 の文）
+    kind: theorem
+    level: paper2
+    state: active
+    impl: "今の格子での定数は模型の数だけ。系 L′ の逆不等式の定数は数えていない。証明の行は枝 design/842-local-balance の 9.3・9.4 節"
+    scope: {residual: present}
+    hyps: {l1: "(L1) 相手の流れが帯で 2 階まで有界", l2: "(L2) 相手の曲線の間隔・番号当たりの替わり・接線の 2 階", l3: "(L3) ‖∂_sξ‖≤h^{2+δ}、H≍h", l4: "(L4) 補題 K の条件"}
+    uses:
+      - {id: C.Kstab, meets: {k1: induction, k2: construction, k3: induction}}
+      - {id: C.KstarD, meets: {a1: induction, a2: "187 の補題 L の (L1)(L2)（比べる相手の 2 階）"}}
+    checked: ["C:8089510238"]
+    post: 8089491856
+    at:
+      - {note: "187", start: "> **補題 L**。(L1)〜(L4) の下で", sha: "97bf771ee0e3b7c0"}
+  - id: C.Jinf
+    name: 補題 J∞（Θ の隙間の最大の和。Σh^{-1}‖j_n‖∞≤C は定理 P のほかの仮定から出る）
+    kind: theorem
+    level: paper2
+    state: active
+    impl: "187 の 5.1 節。192 の (Z2) の最大の列は、これでは出ない（仮定のまま）"
+    scope: {residual: present}
+    hyps: {j1: "標本の点で |j_n|≤ρ_n（停止の線）", j2: "‖∂_sj_n‖≤C₁τ（帰納の h^{-3/2}𝓔≤C の下）"}
+    checked: ["C:8089029079"]
+    post: 8089010712
+    at:
+      - {note: "187", start: "**補題 J∞**。", sha: "9d4aae1038be7db3"}
+
   - id: C.GridRows
     name: 187 の 5 節の「升目から足したほかの行」（5 行）
     kind: theorem
@@ -382,7 +437,8 @@ items:
       - {id: C.Kc, meets: &mKc {k1: "H.E1", k2: "187 §6 の 3・4 行（(E1)・(N) と帰納）", k3: induction, k4: "H.N", k5: construction, xF: "裁定の句で、数学の条件ではない"}}
       - {id: C.GridRows, meets: &mGR {xF: "裁定の句で、数学の条件ではない"}}
       - {id: T.K, meets: &mK {k1: "induction", k2: "construction", k3: "H.Qquad"}}
-      - {id: T.Theta, meets: &mTh {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "187 §5.1 の j_n（止めた残りは R）", x2: "186 §15 の (S6)"}}
+      - {id: C.LipG, meets: &mLipG {l1: "H.E1", l2: "187 の補題 L の (L2)（(E1)・(N)）", l3: induction, l4: induction}}
+      - {id: T.Theta, meets: &mTh {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", x1: "187 §5.1 の j_n（止めた残りは R。標本の間の分は式で受ける：187 の補題 L）", x2: "186 §15 の (S6)"}}
       - {id: T.T3, meets: &mT3 {h1: "construction", h2: "H.S", h3: "induction", h4: "induction", x1: "construction"}}
     exceptions: {x1: "歩の端の値の勾配は h³ まで", x2: "勾配は相ごとの延長との差", x3: "圧力・界面の応力・(M3) は言わない"}
     lean: [CommonTarget.identity, CommonTarget.dissipated, CommonTarget.stage_term, L1.OneStepG.identity, L2.Recurrence.energy_bound, L2.Bootstrap.induction_closes]  # 部品：1 歩の恒等式（g つきは L1）と、足し合わせ・帰納の代数。1 歩の各行の大きさは仮定
@@ -390,7 +446,7 @@ items:
     checked: ["C:8017712342", "D:8017731758"]
     at:
       - {note: "187", start: "**結論**：h ≤ h₀ なら段は解け", sha: "0d19fb26c1778380"}
-      - {note: "187", start: "> **定理 A（密度も粘性も同じ）**", sha: "44d2675cad57d685"}
+      - {note: "187", start: "> **定理 A（密度も粘性も同じ）**", sha: "7b9c3f94ac79666d"}
       - {note: "187", start: "> **`𝓔_N² + cΣτ‖∇e_m‖² ≤ C[𝓔₀²", sha: "5b2f595f99973a96"}
   - id: T.187Ap
     name: 定理 A′（密度か粘性が違う。(E2) で、各時刻の速度の L²・界面の H¹ と、段の勾配の時間の 2 乗平均が 4 次）
@@ -408,6 +464,7 @@ items:
       - {id: C.Kc, meets: *mKc}
       - {id: C.GridRows, meets: *mGR}
       - {id: T.K, meets: *mK}
+      - {id: C.LipG, meets: *mLipG}
       - {id: T.Theta, meets: *mTh}
       - {id: T.T3, meets: *mT3}
       - {id: T.Rapprox, meets: *mRa}
@@ -436,6 +493,7 @@ items:
       - {id: C.Kc, meets: *mKc}
       - {id: C.GridRows, meets: *mGR}
       - {id: T.K, meets: *mK}
+      - {id: C.LipG, meets: *mLipG}
       - {id: T.Theta, meets: *mTh}
       - {id: T.T3, meets: *mT3}
       - {id: T.Rapprox, meets: *mRa}
@@ -465,6 +523,7 @@ items:
       - {id: C.Kc, meets: *mKc}
       - {id: C.GridRows, meets: *mGR}
       - {id: T.K, meets: *mK}
+      - {id: C.LipG, meets: *mLipG}
       - {id: T.Theta, meets: *mTh}
       - {id: T.T3, meets: *mT3}
       - {id: P.WXi, meets: {w1: "H.E1", w2: "H.E1", w3: "H.E1", w4: "H.E1", w5: "H.E1", x1: "H.V", x2: "187 §5.4 の窓の読み", scope.residual: "厳密解の汎関数を源にした (W, Ξ) の問題の解の階の文で、反復・丸めの残差の量を含まない（札は付けていない）"}}
@@ -475,6 +534,7 @@ items:
       - {note: "187", start: "*証明*：**帰納は定理 A の物を使う**", sha: "ed2122096645a503"}
       - {note: "187", start: "**時間の残りは `Ch^{4.5}`**", sha: "f77cf08bdfbb7403"}
       - {note: "187", start: "| r′ の中の W：", sha: "5df03cee9df2aaa2"}
+      - {note: "187", start: "**定理 B の札の足し（2026-12-26）**", sha: "134d21bccd74d7c7"}
   - id: T.P
     name: 定理 P（反復・丸めの残差つき。各時刻の最大の 𝓔 と段の勾配の時間の 2 乗平均）
     kind: theorem
@@ -483,7 +543,7 @@ items:
     impl: "各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節）"
     scope: {step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, C.RegB]
-    hyps: {p1: "(E1)", p2: "(V)", p3: "(E1′)", p4: "(N)", p5: "(S)", p6: "(Q) 求積", p7: "R≤c₀h^{5/2+δ}（R は曲線の式の残差の接線の分の和を含む。前の版の別の仮定 p8 は消した）", p9: "Σh⁻¹‖j_n‖∞≤C"}
+    hyps: {p1: "(E1)", p2: "(V)", p3: "(E1′)", p4: "(N)", p5: "(S)", p6: "(Q) 求積", p7: "R≤c₀h^{5/2+δ}（R は曲線の式の残差の接線の分の和を含む。前の版の別の仮定 p8 は消した）"}
     exceptions: {x1: "密度か粘性が違い (E2) が無ければ C(h^{3.5}+τ²+R) まで", x2: "密度か粘性が違い R が Ch⁴ より大きければ C(h^{3.5}+τ²+R) まで"}
     uses:
       - {id: C.Rspace, meets: {r1: "H.S", r2: "H.E1p", r3: "187 §8 の小ささの条件（近くの角は 1 本の線に乗る）", r4: "H.N", r5: "C.R45", r6: "187 §3 の (R) の筋③", r7: "H.E1", r8: "187 §3 の相手の表（入力は相ごとに発散 0。#770 の直し）", x1: "187 §3 の (R) の筋②（2 本の組）", x2: "187 §3 の (R) の筋③④", x3: "H.E1p"}}
@@ -493,16 +553,18 @@ items:
       - {id: C.Kc, meets: {k1: "H.E1", k2: "187 §6 の 3・4 行（(E1)・(N) と帰納。残差の分は番号 1 つ当たりの替わりに ＋Ch^{-1/2}S_t で、R≤c₀h^{5/2+δ} の内）", k3: "帰納（残差つき：‖∂_sξ‖≤C(𝓔+τ²+S_t)、S_t≤R≤c₀h^{5/2+δ}。187 の 5.1 節の④と「接線の残差」の表の行 5）", k4: "H.N", k5: construction, xF: "裁定の句で、数学の条件ではない"}}
       - {id: C.GridRows, meets: *mGR}
       - {id: T.K, meets: {k1: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）", k2: "作り。外れの場 d は 5.1 節の⑤（κ_n）", k3: "H.Qquad"}}
-      - {id: T.Theta, meets: {h1: "186 §5 の Θ の表の (H1) の行（作りと帰納）。残差つきは 187 §6 の 2 行め：‖∂_s³ξ‖_∞ ≤ Ch^{-5/2}(𝓔+τ²+S_t) ≤ Ch^δ", h2: "H.Qquad", h3: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）", h4: "作り。外れは 5.1 節の α_n・j_n", x1: "187 §5.1 の j_n（止めた残りは R）", x2: "186 §15 の (S6)"}}
+      - {id: C.LipG, meets: {l1: "H.E1", l2: "187 の補題 L の (L2)（(E1)・(N)）", l3: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）", l4: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）"}}
+      - {id: C.Jinf, meets: {j1: "H.Qquad", j2: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）"}}
+      - {id: T.Theta, meets: {h1: "186 §5 の Θ の表の (H1) の行（作りと帰納）。残差つきは 187 §6 の 2 行め：‖∂_s³ξ‖_∞ ≤ Ch^{-5/2}(𝓔+τ²+S_t) ≤ Ch^δ", h2: "H.Qquad", h3: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）", h4: "作り。外れは 5.1 節の α_n・j_n", x1: "187 §5.1 の j_n（止めた残りは R。標本の間の分は式で受ける：187 の補題 L）", x2: "186 §15 の (S6)"}}
       - {id: T.T3, meets: {h1: "construction", h2: "H.S", h3: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）", h4: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）", x1: "construction"}}
       - {id: T.Rapprox, meets: {h1: "H.N", h2: "186 §6 の「成立の条件は数 1 つ」", h3: "186 §6 の統合の近似定理の「作り」（直交射影）", h4: "construction", x1: "187 §2 の結論（h≤h₀ の文）"}}
       - {id: C.Nnum, meets: *mNn}
       - {id: C.lemmaA, meets: {l1: "H.E1", l2: "H.E1p", l3: "H.N", l4: "construction", l5: "construction", l6: "帰納（残差つき：187 の 5.1 節の④と #685 8029398765 の 0 節）"}}
-    const: 'C₁₈₇ と同じ（ρ の重みのノルムで密度比は入らない（C の文で、粘性比を固定し、厳密解の相ごとの微分が密度比に依らず有界な時。h₀ には密度比が入る）・1/ν_min・e^{CT}：187 §6）。重みなしの L² では軽い相に √r。R の各項の前の物は #685 8020994839 の結論 2（κ_n に 1+(ν_max τ/h²)^{1/2}、j_n に帯の幅の W^{1/2}+\|Γ\|W^{-1/2}：D6 1 人）。条件 R≤c₀h^{5/2+δ} の c₀ は h₀ の側で、密度比に依る'
+    const: 'C₁₈₇ と同じ（ρ の重みのノルムで密度比は入らない（C の文で、粘性比を固定し、厳密解の相ごとの微分が密度比に依らず有界な時。h₀ には密度比が入る）・1/ν_min・e^{CT}：187 §6）。重みなしの L² では軽い相に √r。R の各項の前の物は #685 8020994839 の結論 2（κ_n に 1+(ν_max τ/h²)^{1/2}、j_n^止 の前と標本の間の分の率に帯の幅の W^{1/2}+\|Γ\|W^{-1/2}：D6 1 人）。条件 R≤c₀h^{5/2+δ} の c₀ は h₀ の側で、密度比に依る'
     checked: ["C:8013348976", "C:8015712940", "C:8015754128", "C:8024640768", "C:8025058591", "D4:8028680609", "D2:8028804840", "D6:8028829844"]
     at:
-      - {note: "187", start: "**定理 P**：2 節の仮定", sha: "b779e02f221a48ed"}
-      - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "10ff7f7dc78cf7fb"}
+      - {note: "187", start: "**定理 P**：2 節の仮定", sha: "b7699a43218b8267"}
+      - {note: "187", start: "*証明*：①`ρ_n(e_m)`", sha: "9abc0b2381d73d51"}
   - id: P.E
     name: 命題 E（射影の数値散逸の時間の和は τ³ で消える）
     kind: theorem
@@ -510,16 +572,16 @@ items:
     state: active
     scope: {step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad]
-    hyps: {e1: "(E1)", e2: "(V)", e3: "(E1′)", e4: "(N)", e5: "(S)", e6: "(Q) 求積", e7: "R≤c₀h^{5/2+δ}（R は接線の残差の和を含む）", e9: "Θ の隙間の和の条件"}
+    hyps: {e1: "(E1)", e2: "(V)", e3: "(E1′)", e4: "(N)", e5: "(S)", e6: "(Q) 求積", e7: "R≤c₀h^{5/2+δ}（R は接線の残差の和を含む）", e9: "Θ の隙間の和の条件（ほかの仮定から出る：C.Jinf）"}
     exceptions: {x1: "ΣD_num は τ³（τ≍h² で h⁶。勾配の分が 0 でない流れ）", x2: "密度か粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側", x3: "密度か粘性が違い (E2) が無ければ Σ‖ζ′‖² の側の和は h⁷（ΣD_num の h⁶ は同じ）"}
     uses:
-      - {id: T.P, meets: {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「密度か粘性が違う時」（同じ例外が残る）"}}
+      - {id: T.P, meets: {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「密度か粘性が違う時」（同じ例外が残る）"}}
     lean: [CommonTarget.identity, L1.OneStepG.dissipated, L2.DnumSum.root_bounds, L2.DnumSum.ratio]  # 部品：1 歩の恒等式、射影が落とす量の式、ΣD_num の上下の界の代数。各項の大きさは仮定
     const: '½・¼ は h・τ・切れ方・密度比・粘性に依らない。右辺の C は P と同じ依り方で、2 乗なので e^{2CT}（186 §16.4、D6 8020994839）。ΣD_num の先頭は 2τ³∫‖ρ^{-1/2}∇π̂‖²dt で、指数は付かず、厳密解だけで決まる（密度の重みは ρ^{-1/2}）'
     checked: ["C:8013229419", "E:8013275643", "C:8025058591"]
     at:
       - {note: "186", start: "### 16.4 命題 E", sha: "41a823e9ecf41f3e"}
-      - {note: "186", start: "*証明*：187 の 3.2 節の式を ½ 倍すると", sha: "473c5ad177b951f7"}
+      - {note: "186", start: "*証明*：187 の 3.2 節の式を ½ 倍すると", sha: "837af40ad72d5af2"}
   - id: P.W
     name: 命題 W（時間で積んだ弱形式の残りと ‖∇·u_h‖_{H^{−1}} が消える）
     kind: theorem
@@ -527,10 +589,10 @@ items:
     state: active
     scope: {step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad]
-    hyps: {w1: "(E1)", w2: "(V)", w3: "(E1′)", w4: "(N)", w5: "(S)", w6: "(Q) 求積", w7: "R≤c₀h^{5/2+δ}（R は接線の残差の和を含む）", w9: "Θ の隙間の和の条件", w10: "試験関数は C³・発散 0・終わりの時刻の近くで 0"}
+    hyps: {w1: "(E1)", w2: "(V)", w3: "(E1′)", w4: "(N)", w5: "(S)", w6: "(Q) 求積", w7: "R≤c₀h^{5/2+δ}（R は接線の残差の和を含む）", w9: "Θ の隙間の和の条件（ほかの仮定から出る：C.Jinf）", w10: "試験関数は C³・発散 0・終わりの時刻の近くで 0"}
     exceptions: {x1: "密度か粘性が違い (E2) が無ければ h^{3.5}", x2: "密度か粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
     uses:
-      - {id: T.P, meets: {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定。この項の w7）", p9: "187 §2.1 の表（P と同じ仮定）", x1: "H.V", x2: "187 §2.1 の注「密度か粘性が違う時」（この項の x2 に同じ例外が残る）"}}
+      - {id: T.P, meets: {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定。この項の w7）", x1: "H.V", x2: "187 §2.1 の注「密度か粘性が違う時」（この項の x2 に同じ例外が残る）"}}
     const: '運動量の行は P の C のままで、密度比は入らない（C の文で、粘性比を固定し、厳密解の相ごとの微分が密度比に依らず有界な時。h₀ には密度比が入る）。ほかに √γ\|Γ\|^{1/2}・1/√γ・(μ_max T)^{1/2}・厳密解の微分。重みなしで読む ‖∇·u_h‖_{H^{-1}} と相の輸送には √r が付く（186 §16.3、D6 8020994839 の 1 人）'
     checked: ["C:8013348390"]
     at:
@@ -624,7 +686,7 @@ items:
     hyps: {s1: "192 の 2 節の (P2) と (R4)(R5)(R7)、10 節の和の読み", s2: "入力 (N1)(N2) は 187 の定理 A′・P の結論", s3: "主は (E2)"}
     exceptions: {x1: "静止から放す表面張力の問題は (E1) の外", x2: "4.5 次には仮定が 3 つ（10 節）", x3: "192 の行は 2 相の粘性が同じ時の物（違う時の足す分は 192 の 2 節に見込みの注）"}
     uses:
-      - {id: T.P, meets: &mLP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "H.Qres", p9: "H.Qres", x1: "(E2) が無い時は p = 3.5 の列を引く（192 の系 2）", x2: "192 の (Z1)（残差の線）"}}
+      - {id: T.P, meets: &mLP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "H.Qres", x1: "(E2) が無い時は p = 3.5 の列を引く（192 の系 2）", x2: "192 の (Z1)（残差の線）"}}
       - {id: C.L842G, meets: &mLG {g1: "(N2) と逆不等式（192 の 7 節）", g2: "D2 の (K4)（192 の 7 節）", g3: construction, g4: construction, scope.residual: "幾何の補題で、残差の量を含まない"}}
     checked: ["C:8087545466", "C:8087773166"]
     at:

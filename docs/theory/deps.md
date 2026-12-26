@@ -6,6 +6,9 @@
 
 ```mermaid
 flowchart LR
+ n_C_Kstab["C.Kstab<br/>補題 K（K* の L² の安定と、曲線の空間の逆の不等式。h → 0 の文）"]
+ n_C_KstarD["C.KstarD<br/>補題 K の右辺に足し物が在る形（設計の枝の補題 A の d の行。C.lemmaA とは別の物）"]
+ n_C_LipG["C.LipG<br/>補題 L・系 L′（1 歩の隙間の主の項は曲線に H¹ で Lipschitz。h → 0 の文）"]
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
  n_C_Sparts["C.Sparts<br/>186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）"]
  n_C_lemmaA["C.lemmaA<br/>補題 A（射影の重みつきの安定）"]
@@ -82,6 +85,10 @@ flowchart LR
  n_T_T7["T.T7<br/>T7 収束（元の方程式へ）"]
  n_T_Theta["T.Theta<br/>Θ の存在（面積を保って像の曲線を重ねる写像）"]
  n_T_VirialID["T.VirialID<br/>½‖y_n‖²+Στa+ΣD_num＝½‖y₀‖²+2A(P(c₀)−P(c_n))（今の方式）"]
+ n_D_iiM --> n_C_Kstab
+ n_C_Kstab --> n_C_KstarD
+ n_C_Kstab --> n_C_LipG
+ n_C_KstarD --> n_C_LipG
  n_H_E1 --> n_C_Rspace
  n_D_iiM --> n_C_Sparts
  n_H_E1 --> n_C_lemmaA
@@ -104,12 +111,14 @@ flowchart LR
  n_C_Rspace --> n_T_187A
  n_C_Sparts --> n_T_187A
  n_T_K --> n_T_187A
+ n_C_LipG --> n_T_187A
  n_T_Theta --> n_T_187A
  n_T_T3 --> n_T_187A
  n_H_E1 --> n_T_187A
  n_C_Rspace --> n_T_187Ap
  n_C_Sparts --> n_T_187Ap
  n_T_K --> n_T_187Ap
+ n_C_LipG --> n_T_187Ap
  n_T_Theta --> n_T_187Ap
  n_T_T3 --> n_T_187Ap
  n_C_lemmaA --> n_T_187Ap
@@ -117,6 +126,7 @@ flowchart LR
  n_C_Rspace --> n_T_187Ap35
  n_C_Sparts --> n_T_187Ap35
  n_T_K --> n_T_187Ap35
+ n_C_LipG --> n_T_187Ap35
  n_T_Theta --> n_T_187Ap35
  n_T_T3 --> n_T_187Ap35
  n_C_lemmaA --> n_T_187Ap35
@@ -124,6 +134,7 @@ flowchart LR
  n_C_Rspace --> n_T_187B
  n_C_Sparts --> n_T_187B
  n_T_K --> n_T_187B
+ n_C_LipG --> n_T_187B
  n_T_Theta --> n_T_187B
  n_T_T3 --> n_T_187B
  n_P_WXi --> n_T_187B
@@ -152,6 +163,7 @@ flowchart LR
  n_C_Rspace --> n_T_P
  n_C_Sparts --> n_T_P
  n_T_K --> n_T_P
+ n_C_LipG --> n_T_P
  n_T_Theta --> n_T_P
  n_T_T3 --> n_T_P
  n_C_lemmaA --> n_T_P
@@ -281,6 +293,9 @@ flowchart LR
 ```mermaid
 flowchart LR
  n_C_A4b["C.A4b<br/>(A4b) 界面から離れた所の移流と粘性の残り"]
+ n_C_Kstab["C.Kstab<br/>補題 K（K* の L² の安定と、曲線の空間の逆の不等式。h → 0 の文）"]
+ n_C_KstarD["C.KstarD<br/>補題 K の右辺に足し物が在る形（設計の枝の補題 A の d の行。C.lemmaA とは別の物）"]
+ n_C_LipG["C.LipG<br/>補題 L・系 L′（1 歩の隙間の主の項は曲線に H¹ で Lipschitz。h → 0 の文）"]
  n_C_Rspace["C.Rspace<br/>(R) 続く 4 つの配置に共通の空間"]
  n_C_Sparts["C.Sparts<br/>186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）"]
  n_D_P5["D.P5<br/>CCD の内部の 2 行"]
@@ -351,6 +366,10 @@ flowchart LR
  n_T_Theta["T.Theta<br/>Θ の存在（面積を保って像の曲線を重ねる写像）"]
  n_T_VirialID["T.VirialID<br/>½‖y_n‖²+Στa+ΣD_num＝½‖y₀‖²+2A(P(c₀)−P(c_n))（今の方式）"]
  n_D_P5 --> n_C_A4b
+ n_D_iiM --> n_C_Kstab
+ n_C_Kstab --> n_C_KstarD
+ n_C_Kstab --> n_C_LipG
+ n_C_KstarD --> n_C_LipG
  n_T_Rapprox --> n_C_Rspace
  n_D_P5 --> n_C_Rspace
  n_D_iiM --> n_C_Sparts
@@ -363,12 +382,14 @@ flowchart LR
  n_C_A4b --> n_T_187A
  n_C_Sparts --> n_T_187A
  n_T_K --> n_T_187A
+ n_C_LipG --> n_T_187A
  n_T_Theta --> n_T_187A
  n_T_T3 --> n_T_187A
  n_C_Rspace --> n_T_187Ap
  n_C_A4b --> n_T_187Ap
  n_C_Sparts --> n_T_187Ap
  n_T_K --> n_T_187Ap
+ n_C_LipG --> n_T_187Ap
  n_T_Theta --> n_T_187Ap
  n_T_T3 --> n_T_187Ap
  n_T_Rapprox --> n_T_187Ap
@@ -376,6 +397,7 @@ flowchart LR
  n_C_A4b --> n_T_187Ap35
  n_C_Sparts --> n_T_187Ap35
  n_T_K --> n_T_187Ap35
+ n_C_LipG --> n_T_187Ap35
  n_T_Theta --> n_T_187Ap35
  n_T_T3 --> n_T_187Ap35
  n_T_Rapprox --> n_T_187Ap35
@@ -383,6 +405,7 @@ flowchart LR
  n_C_A4b --> n_T_187B
  n_C_Sparts --> n_T_187B
  n_T_K --> n_T_187B
+ n_C_LipG --> n_T_187B
  n_T_Theta --> n_T_187B
  n_T_T3 --> n_T_187B
  n_D_iiM --> n_T_D
@@ -406,6 +429,7 @@ flowchart LR
  n_C_A4b --> n_T_P
  n_C_Sparts --> n_T_P
  n_T_K --> n_T_P
+ n_C_LipG --> n_T_P
  n_T_Theta --> n_T_P
  n_T_T3 --> n_T_P
  n_T_Rapprox --> n_T_P
@@ -528,7 +552,11 @@ flowchart LR
 flowchart LR
  n_C_A4b["C.A4b<br/>(A4b) 界面から離れた所の移流と粘性の残り"]
  n_C_GridRows["C.GridRows<br/>187 の 5 節の「升目から足したほかの行」（5 行）"]
+ n_C_Jinf["C.Jinf<br/>補題 J∞（Θ の隙間の最大の和。Σh^{-1}‖j_n‖∞≤C は定理 P のほかの仮定から出る）"]
  n_C_Kc["C.Kc<br/>187 の 5 節の補題 (K-c)（すべりの項の離散の部分積分）"]
+ n_C_Kstab["C.Kstab<br/>補題 K（K* の L² の安定と、曲線の空間の逆の不等式。h → 0 の文）"]
+ n_C_KstarD["C.KstarD<br/>補題 K の右辺に足し物が在る形（設計の枝の補題 A の d の行。C.lemmaA とは別の物）"]
+ n_C_LipG["C.LipG<br/>補題 L・系 L′（1 歩の隙間の主の項は曲線に H¹ で Lipschitz。h → 0 の文）"]
  n_C_Nnum["C.Nnum<br/>(N) の帯で q<1 になる数"]
  n_C_R45["C.R45<br/>45° の線の跡の行の下限（保証つきの計算）"]
  n_C_RegA["C.RegA<br/>(E1) の階が 5.5 強で足りるという数え（定理 A の分。(Q) は除く）"]
@@ -567,6 +595,10 @@ flowchart LR
  n_T_T3["T.T3<br/>T3 段の解の存在・一意と写像"]
  n_T_Theta["T.Theta<br/>Θ の存在（面積を保って像の曲線を重ねる写像）"]
  n_D_P5 --> n_C_A4b
+ n_D_iiM --> n_C_Kstab
+ n_C_Kstab --> n_C_KstarD
+ n_C_Kstab --> n_C_LipG
+ n_C_KstarD --> n_C_LipG
  n_T_Rapprox --> n_C_Rspace
  n_C_Nnum --> n_C_Rspace
  n_C_R45 --> n_C_Rspace
@@ -612,6 +644,7 @@ flowchart LR
  n_C_Kc --> n_T_187A
  n_C_GridRows --> n_T_187A
  n_T_K --> n_T_187A
+ n_C_LipG --> n_T_187A
  n_T_Theta --> n_T_187A
  n_T_T3 --> n_T_187A
  n_H_E1 --> n_T_187A
@@ -629,6 +662,7 @@ flowchart LR
  n_C_Kc --> n_T_187Ap
  n_C_GridRows --> n_T_187Ap
  n_T_K --> n_T_187Ap
+ n_C_LipG --> n_T_187Ap
  n_T_Theta --> n_T_187Ap
  n_T_T3 --> n_T_187Ap
  n_T_Rapprox --> n_T_187Ap
@@ -650,6 +684,7 @@ flowchart LR
  n_C_Kc --> n_T_187B
  n_C_GridRows --> n_T_187B
  n_T_K --> n_T_187B
+ n_C_LipG --> n_T_187B
  n_T_Theta --> n_T_187B
  n_T_T3 --> n_T_187B
  n_P_WXi --> n_T_187B
@@ -672,6 +707,8 @@ flowchart LR
  n_C_Kc --> n_T_P
  n_C_GridRows --> n_T_P
  n_T_K --> n_T_P
+ n_C_LipG --> n_T_P
+ n_C_Jinf --> n_T_P
  n_T_Theta --> n_T_P
  n_T_T3 --> n_T_P
  n_T_Rapprox --> n_T_P
@@ -731,9 +768,13 @@ flowchart LR
 | --- | --- | --- | --- | --- | --- |
 | C.A4b | (A4b) 界面から離れた所の移流と粘性の残り | paper2 | — | 未登録 | 未登録 |
 | C.GridRows | 187 の 5 節の「升目から足したほかの行」（5 行） | paper2 | — | 未登録 | 未登録 |
+| C.Jinf | 補題 J∞（Θ の隙間の最大の和。Σh^{-1}‖j_n‖∞≤C は定理 P のほかの仮定から出る） | paper2 | — | 未登録 | 187 の 5.1 節。192 の (Z2) の最大の列は、これでは出ない（仮定のまま） |
 | C.Kc | 187 の 5 節の補題 (K-c)（すべりの項の離散の部分積分） | paper2 | — | 未登録 | 未登録 |
+| C.Kstab | 補題 K（K* の L² の安定と、曲線の空間の逆の不等式。h → 0 の文） | paper2 | — | 未登録 | (a)(f)(g) の定数の行は 1 人（C は引き直していない）。境は今の格子（節点 16〜96）に掛からない。証明の行は枝 design/842-local-balance の 4.6d.3 |
+| C.KstarD | 補題 K の右辺に足し物が在る形（設計の枝の補題 A の d の行。C.lemmaA とは別の物） | paper2 | — | 未登録 | 引くのは比べる相手と d の行だけ（同じ節の仮定 (a3) は成らない） |
 | C.L842G | 補題 G（(R4-g)：中点が隣のセルに落ちる分は、1 歩・1 箱 Cτ(h⁷ + h‖e_m‖) 以下） | paper2 | — | 未登録 | 未登録 |
 | C.L842G4 | 補題 G4（(G4)：帯の箱の一様さ。厳密解が 1 つなら c_m は h に依らない） | paper2 | — | 未登録 | 未登録 |
+| C.LipG | 補題 L・系 L′（1 歩の隙間の主の項は曲線に H¹ で Lipschitz。h → 0 の文） | paper2 | — | 未登録 | 今の格子での定数は模型の数だけ。系 L′ の逆不等式の定数は数えていない。証明の行は枝 design/842-local-balance の 9.3・9.4 節 |
 | C.Nnum | (N) の帯で q<1 になる数 | num | — | 未登録 | 未登録 |
 | C.R45 | 45° の線の跡の行の下限（保証つきの計算） | num | — | 未登録 | 未登録 |
 | C.RegA | (E1) の階が 5.5 強で足りるという数え（定理 A の分。(Q) は除く） | paper2 | — | 未登録 | 未登録 |
@@ -779,7 +820,7 @@ flowchart LR
 | T.NoPersistYn | 界面が止まった（並進でない）時間で繰り返す解は y_n も 0（表が替わらない時。今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.NoRecoverWide | 命題 7（τ=c₁h では回復しない。固定の空間・熱型の下界）（D8-7） | paper2 | — | 未登録 | 未登録 |
 | T.NoSteady | 界面が止まった 2 相の定常の流れは接線の力だけが保てる（一般の文） | paper2 | — | 未登録 | 未登録 |
-| T.P | 定理 P（反復・丸めの残差つき。各時刻の最大の 𝓔 と段の勾配の時間の 2 乗平均） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | C₁₈₇ と同じ（ρ の重みのノルムで密度比は入らない（C の文で、粘性比を固定し、厳密解の相ごとの微分が密度比に依らず有界な時。h₀ には密度比が入る）・1/ν_min・e^{CT}：187 §6）。重みなしの L² では軽い相に √r。R の各項の前の物は #685 8020994839 の結論 2（κ_n に 1+(ν_max τ/h²)^{1/2}、j_n に帯の幅の W^{1/2}+\|Γ\|W^{-1/2}：D6 1 人）。条件 R≤c₀h^{5/2+δ} の c₀ は h₀ の側で、密度比に依る | 各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節） |
+| T.P | 定理 P（反復・丸めの残差つき。各時刻の最大の 𝓔 と段の勾配の時間の 2 乗平均） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.S、H.V | C₁₈₇ と同じ（ρ の重みのノルムで密度比は入らない（C の文で、粘性比を固定し、厳密解の相ごとの微分が密度比に依らず有界な時。h₀ には密度比が入る）・1/ν_min・e^{CT}：187 §6）。重みなしの L² では軽い相に √r。R の各項の前の物は #685 8020994839 の結論 2（κ_n に 1+(ν_max τ/h²)^{1/2}、j_n^止 の前と標本の間の分の率に帯の幅の W^{1/2}+\|Γ\|W^{-1/2}：D6 1 人）。条件 R≤c₀h^{5/2+δ} の c₀ は h₀ の側で、密度比に依る | 各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節） |
 | T.Parasitic | 不等間隔の円の標本から始めた寄生流は C√γh⁶（今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.PhysRatio | 線形の 2 相 Stokes の応答の物性比への依り方（一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
 | T.PhysRatioTension | 同じ依り方の γ>0 の上界 ‖u(t)‖≤C(1+κ_*^{1/4})‖u₀‖（定理 2″。一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
