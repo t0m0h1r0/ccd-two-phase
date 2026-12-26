@@ -4,6 +4,7 @@ import CrestFormal.BudgetNow
 
 /-! 研究 #842（成果物 3）：**段 2（収束の鎖）とつないだ、最大の箱と、界面が動かない時の帯の箱の読み**（192 の系 4）。
 全部の箱の仮定（`LocalAll`）に、(R4) の自分の列（最大・帯）を足し、分ごとに読む（`BudgetChain.L_max_direct`・`L_band_direct`）。
+最大の列の今の字（`h^{−1/2}(E_n + U_n)` つき）の形は `crest_budget_direct_EU`。
 ほかの最大の箱・帯の箱の列の仮定（`LocalMax`、(Z2)(Z3) の最大・帯の列）は使わない。
 
 次数は、曲線の誤差の入力 (N3) の `q` に依らず（`p_b − 1 ≤ q` だけ使う）、今の仮定で最大の箱 2.5 次・2 次、動かない帯 3 次・2.5 次。
@@ -48,6 +49,28 @@ theorem crest_budget_direct (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwCo
   · have t := BudgetChain.L_band_direct _ hv Rb all hcB G3 R4
     rw [← hC, Li.p] at t
     exact t.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (pw _))
+
+/-- **同・最大の箱・(R4) の最大の列の今の字**（`h^{−1/2}(E_n + U_n)` つき。192 の 2 節の表）：`|Q_e| ≤ C h^{p_b − 3/2}`。
+主（κ = 2、`p_b = 4`）で 2.5 次、系（κ = 3、`p_b = 3.5`）で 2 次。 -/
+theorem crest_budget_direct_EU (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts)
+    (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts)
+    (hl : l.Valid) (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (κ pb : ℝ)
+    (hκ : 2 ≤ κ) (hpb : pb = 5 - κ / 2) :
+    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Fintype ι]
+      (R : Run V) (Rb : BudgetChain.Run ι),
+      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-κ) → R.R ≤ l.cR * R.h ^ pb →
+      Link c l pb R Rb → R.h ≤ h0 → LocalAll cb Rb →
+        (∀ n < Rb.N, ∀ e, |Rb.d4 e n| ≤ cb.C4 * Rb.τ * (Rb.X n + Rb.h ^ (7 / 2 : ℝ)
+          + Rb.h ^ (-(1 / 2) : ℝ) * (Rb.Ξ n + (Rb.E n + Rb.U n)) + Rb.A n)) →
+        ∀ e, |Rb.Q e| ≤ C * R.h ^ (pb - 3 / 2) := by
+  obtain ⟨sx, h0, sx0, hv, h0p, key⟩ :=
+    crest_X c hc hp s hs hJF hJM l hl cb hcb Cc hCc κ pb hκ hpb
+  refine ⟨2 * (bridge c sx l cb).withEU.C, h0, h0p,
+    fun V ι _ _ _ R Rb H S hN hR Li hh Lo R4 e => ?_⟩
+  obtain ⟨J, hh0, Xle⟩ := key V R H S hN hR hh
+  have all := allBoxes_of_local c hc l hl cb hcb sx0 R Rb H J Lo Li hh0 Xle
+  have t := BudgetChain.L_max_direct_EU _ hv Rb all R4 e
+  rwa [Li.p, Li.h] at t
 
 /-- **系 1（主）：`N_替 ≤ C_c h^{−2}`（(E2) の帰結）⇒ 最大の箱 `|Q_e| ≤ C h^{2.5}`、動かない界面の帯の箱 `F^帯 ≤ C h³`**。 -/
 theorem crest_budget_direct_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)

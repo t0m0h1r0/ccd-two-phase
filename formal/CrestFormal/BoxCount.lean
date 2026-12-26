@@ -11,7 +11,8 @@ import CrestFormal.BudgetChain
 紙の札のまま。今の CREST がこの仮定を満たす事は、どの行も Lean の外。帯・最大の列は扱わない。
 
 **(R4) の 2 つの部品 (R4-a)(R4-b) は、ここでは数えず、全部の箱の上界そのものを仮定に置く**（欄 `R4ab`）。前の版の字 `Cτh⁴` は、
-数値の曲線の誤差の分を数えておらず、紙の支えが無かった（Issue #892）。今の字 `Cτ(h⁴ + Ξ_n)` の紙の支えは 192 の 7 節の補題 ν1。
+数値の曲線の誤差の分を数えておらず、紙の支えが無かった（Issue #892）。今の字 `Cτ(h⁴ + Ξ_n + E_n + U_n)` の紙の支えは 192 の 7 節の
+補題 ν1 と、同じ節の「(R4-b) に入る、ほかの分」（`E_n + U_n` の無い前の欄は、紙が支える物より強かった）。
 
 - 1 節：数え（重なりの上界）と、`nrmAll` の形（1 項・2 項・最大 → 全部）。
 - 2 節：台・局所の量・定数・1 箱の仮定。
@@ -317,10 +318,10 @@ structure OneBox {ι κ σ : Type*} [Fintype ι] [DecidableEq κ] [DecidableEq �
   /-- **(R4) の、(R4-a)(R4-b) のほかの 1 箱**（7 節の頭）：最大が `k₄τ(X_n + Ξ_n)` 以下 -/
   R4max : ∀ n < R.N, ∀ e, |R.d4 e n - X.d4b e n| ≤ l.k4 * R.τ * (R.X n + R.Ξ n)
   /-- **(R4-a)(R4-b) の全部の箱**（7 節の表。ここでは数えない：**全部の箱の上界そのものを仮定に置く**）：
-  `≤ k₄ᵇτ(h⁴ + Ξ_n + h^{1/2}(A_n + E_n))`。曲線の誤差 `Ξ_n` の項の無い前の字は、紙の支えが無かった（Issue #892）。
-  今の字の支えは 192 の補題 ν1（(R4-b)）と、(R4-a) の行 -/
+  `≤ k₄ᵇτ(h⁴ + Ξ_n + (E_n + U_n) + h^{1/2}A_n)`。曲線の誤差 `Ξ_n` の項の無い前の字は、紙の支えが無かった（Issue #892）。
+  今の字の支えは 192 の補題 ν1 と「ほかの分」（(R4-b)）、(R4-a) の行（`h^{1/2}E_n` は `E_n` の内） -/
   R4ab : ∀ n < R.N, nrmAll R.h (fun e => X.d4b e n)
-    ≤ l.k4b * R.τ * (R.h ^ (4:ℝ) + R.Ξ n + R.h ^ (1 / 2 : ℝ) * (R.A n + R.E n))
+    ≤ l.k4b * R.τ * (R.h ^ (4:ℝ) + R.Ξ n + (R.E n + R.U n) + R.h ^ (1 / 2 : ℝ) * R.A n)
   /-- **(R5) の 1 箱**（8 節。`e^σ` の分。法線の残差 `σ_n·n` と、接線の残差の 2 次の項 `g₂`）：局所の分
   `k₅[h^{−1/2}‖∂_se^σ‖_{L²(Γ_e)} + h·sup_{Γ_e}|e^σ|]` に、局所でない分（接線のずれ `Eχ′` と帯の端）`k₅′h·s_n` を足す。
   `s` は 192 の `s_n + t_n` と読む -/
@@ -444,14 +445,11 @@ theorem row4 (hc : c.Valid) (hl : l.Fits c) (B : Base c R) (H : OneBox l R X) (n
   have E0 := B.E_nonneg n
   have Ξ0 := H.Ξ_nonneg n
   have ph := (rpow_pos_of_pos hh (1 / 2 : ℝ)).le
-  have ph1 : R.h ^ (1 / 2 : ℝ) ≤ 1 := rpow_le_one hh.le B.h_le_one (by norm_num)
   have A0 : 0 ≤ R.h ^ (1 / 2 : ℝ) * R.A n := mul_nonneg ph (H.A_nonneg n)
-  have X4 : R.h ^ (4:ℝ) + R.h ^ (1 / 2 : ℝ) * R.E n ≤ R.X n := by
+  have X4 : R.h ^ (4:ℝ) + (R.E n + R.U n) ≤ R.X n := by
     have h3 := (rpow_pos_of_pos hh (-3:ℝ)).le
     have := mul_nonneg (mul_nonneg h3 E0) (B.U_nonneg (n + 1))
-    have := B.U_nonneg n
     have := B.U_nonneg (n + 1)
-    have := mul_le_mul_of_nonneg_right ph1 E0
     unfold Run.X
     linarith
   have X0 : 0 ≤ R.X n := (rpow_pos_of_pos hh _).le.trans (X_ge B n)
@@ -797,7 +795,7 @@ theorem ex_oneBox (hh : 0 < h) (hh1 : h ≤ 1) : OneBox exLocal (exRun h p) (exD
     simp
   · intro n _
     show nrmAll h (fun _ : Bool => (0:ℝ)) 
-      ≤ 0 * h ^ 2 * (h ^ (4:ℝ) + 0 + h ^ (1 / 2 : ℝ) * (0 + 0))
+      ≤ 0 * h ^ 2 * (h ^ (4:ℝ) + 0 + (0 + h ^ p) + h ^ (1 / 2 : ℝ) * 0)
     rw [z]; simp
   · intro n _ e
     show |(0:ℝ)| ≤ 0 * (h ^ (-(1 / 2) : ℝ) * √(∑ s ∈ (∅ : Finset Unit), (0:ℝ) ^ 2)

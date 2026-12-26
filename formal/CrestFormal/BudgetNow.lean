@@ -13,7 +13,8 @@ import CrestFormal.BudgetChain
   `F^帯 ≤ C h^{p−1}`（主で 3 次、系で 2.5 次）。
 
 **`BudgetChain.L_max`・`order_max`（`h^{q−1/2}`）は、紙の定理 L の (L-大) そのままで、(Z2) の最大の列を仮定した文**
-（今の入力からは、その列は出ない）。ここの `L_max_now`・`order_max_now` が、その列を仮定しない形の文。
+（今の入力からは、その列は出ない）。**このファイルの次数（最大の箱 2.5 次・2 次、動かない帯 3 次・2.5 次）は、丸めの項 `Σ_nΩ_n` を
+欄 (Z3) で仮定した時の数**（紙では、丸めの項を除いた数。残差の条件 `R ≤ Ch^p` だけなら、最大の箱 2 次・1.5 次、動かない帯 2.5 次・2 次：192 の 0 節）。ここの `L_max_now`・`order_max_now` が、その列を仮定しない形の文。
 `BudgetChain.L_band`・`order_band` も、帯の列の (Z2)(Z3) を仮定した文で、界面が動かない時に
 今の入力から出る形は `L_band_static`。
 **曲線の誤差 `Ξ_n`（192 の (R4)・(N3)。2026-12-26 の直し）**：最大の箱 `h^{p−3/2}`・動かない帯 `h^{p−1}` の次数は、
@@ -26,7 +27,8 @@ import CrestFormal.BudgetChain
 - 1b 節：**分ごとに直に読む形**（`max_le_all`・`band_le_all`・`L_max_direct`・`L_band_direct`・`order_direct`。192 の系 4：
   最大の箱と、動かない界面の帯の箱の次数は、全部の箱の仮定と、(R4) の自分の列だけで出る）。
   2〜4 節は、同じ次数を、読みごとの列（(R) の最大・帯の列と (Z) の出どころ）から出す別の道。
-- 2 節：最大の箱・今の入力の形（`MaxRows`・`L_max_now`・`order_max_now`）。
+- 1c 節：(R4) の最大の列に `h^{−1/2}(E_n + U_n)` が在る形（192 の今の字。`L_max_direct_EU`・`order_direct_EU`）。
+- 2 節：最大の箱・今の入力の形（`MaxRows`・`L_max_now`・`order_max_now`、今の字の `MaxRowsEU`・`L_max_EU`・`L_max_now_EU`）。
 - 3 節：(Z2) の出どころ（最大の列の 4 つの分、全部の列の 3′ の式＋`ξ_n` の項）。
 - 4 節：帯の箱・界面が動かない時（`BandRowsStatic`・`L_band_static`・`order_band_static`）。
 - 5 節：空でない事（(R6) と (Z2) が等号、滑りの項が 0 でない例）。 -/
@@ -269,6 +271,99 @@ theorem order_direct (c : Consts) (hc : c.Valid) {cB : ℝ} (hcB : 0 < cB) :
     rw [hp, show ((7:ℝ) / 2 - 1) = 5 / 2 by norm_num] at t
     exact t.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (rpow_pos_of_pos (H α).h_pos _).le)
 
+/-! ## 1c. (R4) の最大の列に `h^{−1/2}(E_n + U_n)` が在る形（192 の 2 節の表の今の字）
+
+(R4-b) の中の、速度の誤差に比例する分（像の曲線と予測の曲線の差・相手の局所の直し q）は、全部・帯では `X_n` の内だが、最大では
+曲線の L² の `h^{−1/2}` 倍で読むので、内に入らない。`Ξ_n` を `Ξ_n + E_n + U_n` と読み替えると、上の 1b 節と `BudgetChain.L_max` の
+文がそのまま使える：(N3) は `K_Ξ + T(K_E + K_U)` で成る（`q ≤ p`）。**冪は 1 つも替わらず、定数だけが替わる。**
+`E_n + U_n` の無い前の文（`L_max`・`L_max_direct`・`order_direct`・`L_max_now`・`order_max_now` ほか）は、仮定が強い特別な場合として残す。 -/
+
+/-- 曲線の誤差の列を `Ξ_n + (E_n + U_n)` と読み替えた走り（ほかの量は同じ）。 -/
+@[reducible] def Run.withEU (R : Run ι) : Run ι :=
+  { R with Ξ := fun n => R.Ξ n + (R.E n + R.U n) }
+
+/-- 同、定数：`K_Ξ + T(K_E + K_U)`。 -/
+@[reducible] noncomputable def Consts.withEU (c : Consts) : Consts :=
+  { c with KΞ := c.KΞ + c.T * (c.KE + c.KU) }
+
+theorem Consts.withEU_valid {c : Consts} (hc : c.Valid) : c.withEU.Valid :=
+  { c1 := hc.c1, T := hc.T, C1 := hc.C1, C2 := hc.C2, C3 := hc.C3, C4 := hc.C4, C5 := hc.C5,
+    C6 := hc.C6, C7 := hc.C7, KA := hc.KA, KE := hc.KE, KU := hc.KU, Ks := hc.Ks, KJ := hc.KJ,
+    KΩ := hc.KΩ,
+    KΞ := add_nonneg hc.KΞ (mul_nonneg hc.T (add_nonneg hc.KE hc.KU)) }
+
+/-- 共通の仮定は、`Ξ_n` を読まないので、そのまま移る。 -/
+theorem Base.withEU {c : Consts} {R : Run ι} (H : Base c R) : Base c.withEU R.withEU :=
+  { h_pos := H.h_pos, h_le_one := H.h_le_one, p_range := H.p_range, G1 := H.G1,
+    horizon := H.horizon, E_nonneg := H.E_nonneg, U_nonneg := H.U_nonneg, P1 := H.P1,
+    N1 := H.N1, N2E := H.N2E, N2U := H.N2U }
+
+/-- (N3) の読み替え：`Σ_nτ(Ξ_n + E_n + U_n) ≤ (K_Ξ + T(K_E + K_U))h^q`（`q ≤ p`）。 -/
+theorem N3_withEU {c : Consts} (hc : c.Valid) {R : Run ι} (H : Base c R) (hq : R.q ≤ R.p)
+    (N3 : ∑ n ∈ range R.N, R.τ * R.Ξ n ≤ c.KΞ * R.h ^ R.q) :
+    ∑ n ∈ range R.N, R.τ * (R.Ξ n + (R.E n + R.U n))
+      ≤ (c.KΞ + c.T * (c.KE + c.KU)) * R.h ^ R.q := by
+  have hh := H.h_pos
+  have τ0 : 0 < R.τ := lt_of_lt_of_le (mul_pos hc.c1 (by positivity)) H.G1.1
+  have K0 : 0 ≤ c.KE + c.KU := add_nonneg hc.KE hc.KU
+  have hp : R.h ^ R.p ≤ R.h ^ R.q := rpow_le_rpow_of_exponent_ge hh H.h_le_one hq
+  have s : ∑ n ∈ range R.N, R.τ * (R.E n + R.U n) ≤ c.T * (c.KE + c.KU) * R.h ^ R.q := by
+    calc ∑ n ∈ range R.N, R.τ * (R.E n + R.U n)
+        ≤ ∑ _n ∈ range R.N, R.τ * ((c.KE + c.KU) * R.h ^ R.p) :=
+          sum_le_sum fun n hn => mul_le_mul_of_nonneg_left (by
+            have a := H.N2E n (mem_range.mp hn)
+            have b := H.N2U n (mem_range.mp hn).le
+            rw [add_mul]; exact add_le_add a b) τ0.le
+      _ = (R.N * R.τ) * ((c.KE + c.KU) * R.h ^ R.p) := by
+          rw [sum_const, card_range, nsmul_eq_mul]; ring
+      _ ≤ c.T * ((c.KE + c.KU) * R.h ^ R.p) :=
+          mul_le_mul_of_nonneg_right H.horizon (mul_nonneg K0 (rpow_pos_of_pos hh _).le)
+      _ ≤ c.T * ((c.KE + c.KU) * R.h ^ R.q) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hp K0) hc.T
+      _ = _ := by ring
+  calc ∑ n ∈ range R.N, R.τ * (R.Ξ n + (R.E n + R.U n))
+      = ∑ n ∈ range R.N, R.τ * R.Ξ n + ∑ n ∈ range R.N, R.τ * (R.E n + R.U n) := by
+        rw [← sum_add_distrib]; exact sum_congr rfl fun n _ => by ring
+    _ ≤ c.KΞ * R.h ^ R.q + c.T * (c.KE + c.KU) * R.h ^ R.q := add_le_add N3 s
+    _ = _ := by ring
+
+/-- 全部の箱の仮定の読み替え（(R4) の全部の列は、右辺が大きくなるだけ）。 -/
+theorem AllBoxes.withEU [Fintype ι] {c : Consts} (hc : c.Valid) {R : Run ι} (H : AllBoxes c R) :
+    AllBoxes c.withEU R.withEU := by
+  have τ0 : 0 ≤ R.τ := le_trans (mul_nonneg hc.c1.le (sq_nonneg _)) H.G1.1
+  exact
+    { toBase := H.toBase.withEU
+      q_range := H.q_range
+      N3 := N3_withEU hc H.toBase (by linarith [H.q_range.2]) H.N3
+      R1 := H.R1, R2 := H.R2, R3 := H.R3
+      R4 := fun n hn => (H.R4 n hn).trans (mul_le_mul_of_nonneg_left (by
+        show R.X n + R.Ξ n + R.h ^ (1 / 2 : ℝ) * R.A n
+          ≤ R.X n + (R.Ξ n + (R.E n + R.U n)) + R.h ^ (1 / 2 : ℝ) * R.A n
+        linarith [H.E_nonneg n, H.U_nonneg n]) (mul_nonneg hc.C4 τ0))
+      R5 := H.R5, R6 := H.R6, R7 := H.R7, Z1 := H.Z1, Z2 := H.Z2, Z3 := H.Z3 }
+
+/-- **最大の箱・分ごとに直に読む（192 の系 4。(R4) の最大の列の今の字）**：`AllBoxes` と
+`|δ_e^{n,4}| ≤ C₄τ(X_n + h^{7/2} + h^{−1/2}(Ξ_n + E_n + U_n) + A_n)` ⇒ どの箱でも `|Q_e| ≤ 2C′·h^{p−3/2}`
+（`C′` ＝ `K_Ξ` を `K_Ξ + T(K_E + K_U)` に替えた定理 L の定数）。 -/
+theorem L_max_direct_EU [Fintype ι] (c : Consts) (hc : c.Valid) (R : Run ι) (H : AllBoxes c R)
+    (R4 : ∀ n < R.N, ∀ e, |R.d4 e n| ≤ c.C4 * R.τ * (R.X n + R.h ^ (7 / 2 : ℝ)
+      + R.h ^ (-(1 / 2) : ℝ) * (R.Ξ n + (R.E n + R.U n)) + R.A n))
+    (e : ι) : |R.Q e| ≤ 2 * c.withEU.C * R.h ^ (R.p - 3 / 2) :=
+  L_max_direct c.withEU (Consts.withEU_valid hc) R.withEU (H.withEU hc) R4 e
+
+/-- **同、次数**：主（`p = 4`）で 2.5 次、系（`p = 3.5`）で 2 次。 -/
+theorem order_direct_EU (c : Consts) (hc : c.Valid) :
+    ∃ C : ℝ, ∀ (P ι : Type) [Fintype ι] (R : P → Run ι), (∀ α, AllBoxes c (R α)) → ∀ α,
+      (∀ n < (R α).N, ∀ e, |(R α).d4 e n| ≤ c.C4 * (R α).τ * ((R α).X n + (R α).h ^ (7 / 2 : ℝ)
+        + (R α).h ^ (-(1 / 2) : ℝ) * ((R α).Ξ n + ((R α).E n + (R α).U n)) + (R α).A n)) →
+      ((R α).p = 4 → ∀ e, |(R α).Q e| ≤ C * (R α).h ^ (5 / 2 : ℝ))
+      ∧ ((R α).p = 7 / 2 → ∀ e, |(R α).Q e| ≤ C * (R α).h ^ (2:ℝ)) := by
+  refine ⟨2 * c.withEU.C, fun P ι _ R H α R4 => ⟨fun hp e => ?_, fun hp e => ?_⟩⟩
+  · have t := L_max_direct_EU c hc (R α) (H α) R4 e
+    rwa [hp, show ((4:ℝ) - 3 / 2) = 5 / 2 by norm_num] at t
+  · have t := L_max_direct_EU c hc (R α) (H α) R4 e
+    rwa [hp, show ((7:ℝ) / 2 - 3 / 2) = 2 by norm_num] at t
+
 /-- **仮定つき（(Z2) の最大の列 `Σ_n J_n^∞ ≤ K_J h^p` を仮定した読み）**：`BudgetChain.L_max` の別名。
 最大の箱 `h^{q−1/2}`（今の仮定 `q = p − 1` では、列を仮定しない形と同じ主 2.5 次・系 2 次。(β₂) の下で主 3 次・系 2.5 次）。
 この列は、今の入力からは出ない（192 の 9 節）。 -/
@@ -340,6 +435,67 @@ theorem L_max_now (c : Consts) (hc : c.Valid) (R : Run ι) (H : Base c R) (M : M
     (fun n hn => M.R7 n hn e) H.N1 H.N2E H.N2U M.N3 M.Z1 Z2now M.Z3
   rw [Q_eq H]
   exact key
+
+/-- **最大の箱の読みの行・(R4) の最大の列の今の字**：`MaxRows` の (R4) に `h^{−1/2}(E_n + U_n)` を足した物（ほかの欄は同じ）。 -/
+structure MaxRowsEU (c : Consts) (R : Run ι) : Prop where
+  /-- `p − 1 ≤ q ≤ p − 1/2` -/
+  q_range : R.p - 1 ≤ R.q ∧ R.q ≤ R.p - 1 / 2
+  /-- **(N3)** `Σ_n τΞ_n ≤ K_Ξh^q` -/
+  N3 : ∑ n ∈ range R.N, R.τ * R.Ξ n ≤ c.KΞ * R.h ^ R.q
+  /-- **(R1)** `‖δ^{n,1}‖_大 ≤ C₁h⁷` -/
+  R1 : ∀ n < R.N, ∀ e, |R.d1 e n| ≤ c.C1 * R.h ^ (7:ℝ)
+  /-- **(R2)** `‖δ^{n,2}‖_大 ≤ C₂h²U_{n+1}` -/
+  R2 : ∀ n < R.N, ∀ e, |R.d2 e n| ≤ c.C2 * R.h ^ (2:ℝ) * R.U (n + 1)
+  /-- **(R3)** `‖δ^{n,3}‖_大 ≤ C₃τh^{−1}(A_n + E_n)` -/
+  R3 : ∀ n < R.N, ∀ e, |R.d3 e n| ≤ c.C3 * R.τ * R.h ^ (-1:ℝ) * (R.A n + R.E n)
+  /-- **(R4)** `‖δ^{n,4}‖_大 ≤ C₄τ(X_n + h^{7/2} + h^{−1/2}(Ξ_n + E_n + U_n) + A_n)` -/
+  R4 : ∀ n < R.N, ∀ e, |R.d4 e n| ≤ c.C4 * R.τ * (R.X n + R.h ^ (7 / 2 : ℝ)
+    + R.h ^ (-(1 / 2) : ℝ) * (R.Ξ n + (R.E n + R.U n)) + R.A n)
+  /-- **(R5)** `‖δ^{n,5}‖_大 ≤ C₅h^{−1/2}s_n` -/
+  R5 : ∀ n < R.N, ∀ e, |R.d5 e n| ≤ c.C5 * R.h ^ (-(1 / 2) : ℝ) * R.s n
+  /-- **(R6)** `‖δ^{n,6}‖_大 ≤ C₆h^{−1}J_n^∞` -/
+  R6 : ∀ n < R.N, ∀ e, |R.d6 e n| ≤ c.C6 * R.h ^ (-1:ℝ) * R.Jinf n
+  /-- **(R7)** `‖δ^{n,7}‖_大 ≤ C₇h^{−1}Ω_n^∞` -/
+  R7 : ∀ n < R.N, ∀ e, |R.d7 e n| ≤ c.C7 * R.h ^ (-1:ℝ) * R.Ωinf n
+  /-- **(Z1)** `Σ_n s_n ≤ K_s h^{p−1/2}` -/
+  Z1 : ∑ n ∈ range R.N, R.s n ≤ c.Ks * R.h ^ (R.p - 1 / 2)
+  /-- **(Z3)** 最大の箱：`Σ_n Ω_n^∞ ≤ K_Ω h^p` -/
+  Z3 : ∑ n ∈ range R.N, R.Ωinf n ≤ c.KΩ * R.h ^ R.p
+
+/-- 前の字の行（`E_n + U_n` の項なし）は、今の字の行の特別な場合。 -/
+theorem MaxRows.toEU {c : Consts} (hc : c.Valid) {R : Run ι} (H : Base c R) (M : MaxRows c R) :
+    MaxRowsEU c R := by
+  have τ0 : 0 ≤ R.τ := le_trans (mul_nonneg hc.c1.le (sq_nonneg _)) H.G1.1
+  exact ⟨M.q_range, M.N3, M.R1, M.R2, M.R3, fun n hn e =>
+    (M.R4 n hn e).trans (mul_le_mul_of_nonneg_left (by
+      have := mul_le_mul_of_nonneg_left
+        (show R.Ξ n ≤ R.Ξ n + (R.E n + R.U n) by linarith [H.E_nonneg n, H.U_nonneg n])
+        (rpow_pos_of_pos H.h_pos (-(1 / 2) : ℝ)).le
+      linarith) (mul_nonneg hc.C4 τ0)), M.R5, M.R6, M.R7, M.Z1, M.Z3⟩
+
+/-- 今の字の行は、`Ξ_n` を読み替えた走りでは前の字の行。 -/
+theorem MaxRowsEU.rows {c : Consts} (hc : c.Valid) {R : Run ι} (H : Base c R)
+    (M : MaxRowsEU c R) : MaxRows c.withEU R.withEU :=
+  { q_range := M.q_range, N3 := N3_withEU hc H (by linarith [M.q_range.2]) M.N3,
+    R1 := M.R1, R2 := M.R2, R3 := M.R3, R4 := M.R4, R5 := M.R5, R6 := M.R6, R7 := M.R7,
+    Z1 := M.Z1, Z3 := M.Z3 }
+
+/-- **定理 L（最大の箱）・(R4) の最大の列の今の字**：(Z2) の最大の列を仮定して、どの箱でも `|Q_e| ≤ C′·h^{q−1/2}`
+（192 の (L-大)。`C′` の `C₄` の括弧には `T(K_E + K_U)` が足されている）。 -/
+theorem L_max_EU (c : Consts) (hc : c.Valid) (R : Run ι) (H : Base c R) (M : MaxRowsEU c R)
+    (Z2 : ∑ n ∈ range R.N, R.Jinf n ≤ c.KJ * R.h ^ R.p) (e : ι) :
+    |R.Q e| ≤ c.withEU.C * R.h ^ (R.q - 1 / 2) := by
+  have m := M.rows hc H
+  exact L_max c.withEU (Consts.withEU_valid hc) R.withEU
+    { toBase := H.withEU, q_range := m.q_range, N3 := m.N3, R1 := m.R1, R2 := m.R2, R3 := m.R3,
+      R4 := m.R4, R5 := m.R5, R6 := m.R6, R7 := m.R7, Z1 := m.Z1, Z2 := Z2, Z3 := m.Z3 } e
+
+/-- **最大の箱・今の入力の形・(R4) の最大の列の今の字**：(Z2) の最大の列が半次下（`h^{p−1/2}`）なら
+`|Q_e| ≤ C′·h^{p−3/2}`（`p = 4` で 2.5 次、`p = 3.5` で 2 次）。 -/
+theorem L_max_now_EU (c : Consts) (hc : c.Valid) (R : Run ι) (H : Base c R) (M : MaxRowsEU c R)
+    (Z2now : ∑ n ∈ range R.N, R.Jinf n ≤ c.KJ * R.h ^ (R.p - 1 / 2)) (e : ι) :
+    |R.Q e| ≤ c.withEU.C * R.h ^ (R.p - 3 / 2) :=
+  L_max_now c.withEU (Consts.withEU_valid hc) R.withEU H.withEU (M.rows hc H) Z2now e
 
 /-- 前の仮定 `MaxBox`（(Z2) の最大の列が `h^p`）は今の形より強い：その下では今の形の結論も成る。 -/
 theorem MaxBox.now {c : Consts} (hc : c.Valid) {R : Run ι} (H : MaxBox c R) (e : ι) :

@@ -21,6 +21,7 @@ import CrestFormal.L2.Bootstrap
 7. 段 1（`BudgetChain`）の入力 (N1)(N2) へのつなぎ（`crest_budget`）：全部の箱 `F ≤ C h^q`、最大の箱 `|Q_e| ≤ C h^{q−1/2}`。
    `q` ＝曲線の誤差の入力 (N3) の次数。**今の仮定で言えるのは `q = p_b − 1`（(E2) ⇒ 全部の箱 3 次、条件なし ⇒ 2.5 次）**で、
    その (N3) は段 2 の結論から出す（`crest_N3_now`）。`q = p_b − 1/2`（3.5 次・3 次）は、証明の無い仮定 (β₂)（192 の 14 節、Issue #892）の下。
+   どちらも、丸めの項 `Σ_nΩ_n` を欄 (Z3) `≤ K_Ωh^{p_b+1/2}` で仮定する（紙では仮定から外れ、右辺に残る。3 次・2.5 次には `Σ_nΩ_n ≤ Ch^{p_b}` で足りる）。
    帯の箱は入れない。**`LocalMax` の最大の箱の読みは仮定つき**（(Z2) の最大の列 `Σ_n J_n^∞ ≤ K_J h^{p_b}` を仮定。今の入力からは
    出ない：192 の 9 節）。その列を使わない読み（最大 2.5 次・2 次、動かない界面の帯 3 次・2.5 次）は `BudgetNowLink.lean` の `crest_budget_direct`。
 
@@ -278,7 +279,7 @@ structure Run (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] where
   L : ℕ → V →ₗ[ℝ] ℝ
   /-- 𝓔² の界面の分 `Φ_n`（`γ‖∂_sν‖²` など） -/
   Φ : ℕ → ℝ
-  /-- Grönwall の重みの足し `b_n`（Θ の継ぎ目。5.2 節の 4） -/
+  /-- Grönwall の重みの足し `b_n`（Θ の継ぎ目。5.2 節の 4。残差が在る時は、点の写像の残りの継ぎ目の比 `Ch^{−2}‖ω_n‖` もここ） -/
   b : ℕ → ℝ
   /-- 視野 `M` の和が時刻 `n` で使う相手 `c_n`（歩 `n−1` の終わりの取り替えの後） -/
   c : ℕ → ℕ → V
@@ -1517,7 +1518,7 @@ theorem crest_budget (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (
     rwa [Li.h] at t
 
 /-- **系 1（主）：`N_替 ≤ C_c h^{−2}`（(E2) の帰結）⇒ 入力 4 次**。`q = 3`（今の仮定）で全部の箱 `F ≤ C h³`、最大の箱 `|Q_e| ≤ C h^{2.5}`。
-`q = 3.5`（**証明の無い仮定 (β₂) の下**。192 の 14 節、Issue #892）で全部の箱 `F ≤ C h^{3.5}`、最大の箱 `|Q_e| ≤ C h³`。
+`q = 3.5`（**証明の無い仮定 (β₂) と、欄 (Z3)〔丸めの項の大きさ〕の下**。192 の 9・14 節、Issue #892）で全部の箱 `F ≤ C h^{3.5}`、最大の箱 `|Q_e| ≤ C h³`。
 最大の箱は**仮定つきの読み**（`LocalMax` の (Z2) の最大の列）。`N_替 ≤ C_c h^{−2}` が (E2) そのものから出る所は紙。 -/
 theorem crest_budget_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
@@ -1545,7 +1546,7 @@ theorem crest_budget_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts
     rwa [hq, show (7 / 2 : ℝ) - 1 / 2 = 3 by norm_num] at t
 
 /-- **系 2：条件なし（`N_替 ≤ C h^{−3}`）⇒ 入力 3.5 次**。`q = 2.5`（今の仮定）で全部の箱 `F ≤ C h^{2.5}`、最大の箱 `|Q_e| ≤ C h²`。
-`q = 3`（**(β₂) の下**）で全部の箱 `F ≤ C h³`、最大の箱 `|Q_e| ≤ C h^{2.5}`。最大の箱は仮定つきの読み。 -/
+`q = 3`（**(β₂) と、欄 (Z3) の下**）で全部の箱 `F ≤ C h³`、最大の箱 `|Q_e| ≤ C h^{2.5}`。最大の箱は仮定つきの読み。 -/
 theorem crest_budget_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) :
