@@ -1,0 +1,13 @@
+次元（D：Q=N+20=52・u,v=N+22=54）：Q=52 u=54 v=54
+q 無し(+) u 6 H
+q 無し(-) u 11 H
+q 無し(+) u 22 L
+q 無し(-) u 27 L
+q 無し(-) v 6 H
+q 無し(+) v 11 H
+q 無し(-) v 22 L
+q 無し(+) v 27 L
+(法線のずれ,接線のずれ)=(0,0)：道具の行（一様な場の跳び）=0・rank B=52（dimQ=52）・rank C=8・rank(CZ)=rank([B;C])−rank B=5・dim ker S：(rank C−rank(CZ))=3・(dimQ+rank C−rank[B;C])=3・(dimQ−rank(B ker C))=3
+(法線のずれ,接線のずれ)=(1/2,0)：道具の行（一様な場の跳び）=0・rank B=52（dimQ=52）・rank C=8・rank(CZ)=rank([B;C])−rank B=7・dim ker S：(rank C−rank(CZ))=1・(dimQ+rank C−rank[B;C])=1・(dimQ−rank(B ker C))=1
+done
+FIN

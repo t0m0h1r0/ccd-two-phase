@@ -1,0 +1,18 @@
+次元（D：Q=N+20=52・u,v=N+22=54）：Q=52 u=54 v=54
+q 無し(+) u 6 H
+q 無し(-) u 11 H
+q 無し(+) u 22 L
+q 無し(-) u 27 L
+q 無し(-) v 6 H
+q 無し(+) v 11 H
+q 無し(-) v 22 L
+q 無し(+) v 27 L
+θ=1/2・rank B=52・dimQ=52
+p=0：行数 4・rank C=4・rank[B;C]=53・dim ker S=(dimQ+rank C−rank[B;C])=3・(dimQ−rank(B ker C))=3
+p=1：行数 8・rank C=8・rank[B;C]=57・dim ker S=(dimQ+rank C−rank[B;C])=3・(dimQ−rank(B ker C))=3
+p=2：行数 12・rank C=12・rank[B;C]=57・dim ker S=(dimQ+rank C−rank[B;C])=7・(dimQ−rank(B ker C))=7
+p=3：行数 16・rank C=16・rank[B;C]=61・dim ker S=(dimQ+rank C−rank[B;C])=7・(dimQ−rank(B ker C))=7
+p=4：行数 20・rank C=20・rank[B;C]=61・dim ker S=(dimQ+rank C−rank[B;C])=11・(dimQ−rank(B ker C))=11
+p=5：行数 24・rank C=24・rank[B;C]=65・dim ker S=(dimQ+rank C−rank[B;C])=11・(dimQ−rank(B ker C))=11
+done
+FIN

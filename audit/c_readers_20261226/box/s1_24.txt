@@ -1,0 +1,4 @@
+N 24 t=1/3 S 1.9676e-11 x -1.964e-11 y 1.112e-12 f_order 5.67e-17 f_uniform 1.18e-16 S/f 166736.1
+N 24 t=2/3 S 3.4319e-10 x -3.432e-10 y 4.895e-12 f_order 9.89e-17 f_uniform 2.68e-16 S/f 1278917.3
+N 24 t=3/3 S 9.1082e-10 x -9.108e-10 y 5.859e-12 f_order 1.07e-16 f_uniform 1.73e-16 S/f 5276289.4
+peak_GB 0.66

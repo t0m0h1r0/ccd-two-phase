@@ -1,0 +1,2 @@
+box_k.py: NO (memory would reach 25 > 24 GB)
+box_k.py: not started

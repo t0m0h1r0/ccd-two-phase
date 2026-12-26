@@ -1,0 +1,3 @@
+N 24 L t=1/3 F 7.886e-11 F(10pt) 7.882e-11 change 4.8e-13
+N 24 H t=1/3 F 2.320e-10 F(10pt) 2.319e-10 change 1.6e-12
+peak_GB 0.65

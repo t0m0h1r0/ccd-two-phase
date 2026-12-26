@@ -1,0 +1,20 @@
+道具の行（円 a=b=1：s250c の射影の行と一致するか：ρ N=16/32/64 の κ̃−1＝1.3e-1/8.1e-3/2.2e-5・弧長は丸めに近い）
+  円 N=16：ρ cond=126 err=1.34e-01／弧長 cond=125 err=2.74e-13
+  円 N=32：ρ cond=158 err=8.12e-03／弧長 cond=151 err=9.22e-13
+  円 N=64：ρ cond=178 err=2.22e-05／弧長 cond=159 err=1.96e-12
+楕円 a=1.25 b=0.8 α=0.0 N=16：ρ cond=129 err=1.34e-01／弧長 cond=124 err=1.77e-02／比 ρ/弧長=7.6
+楕円 a=1.25 b=0.8 α=0.0 N=32：ρ cond=165 err=5.32e-02／弧長 cond=151 err=3.13e-04／比 ρ/弧長=169.8
+楕円 a=1.25 b=0.8 α=0.0 N=64：ρ cond=185 err=5.41e-03／弧長 cond=159 err=2.97e-06／比 ρ/弧長=1824.9
+楕円 a=1.25 b=0.8 α=0.0 N=128：ρ cond=198 err=3.52e-05／弧長 cond=161 err=1.41e-08／比 ρ/弧長=2488.9
+楕円 a=1.25 b=0.8 α=0.3 N=16：ρ cond=128 err=9.51e-02／弧長 cond=124 err=1.77e-02／比 ρ/弧長=5.4
+楕円 a=1.25 b=0.8 α=0.3 N=32：ρ cond=164 err=2.84e-02／弧長 cond=151 err=3.13e-04／比 ρ/弧長=90.6
+楕円 a=1.25 b=0.8 α=0.3 N=64：ρ cond=185 err=3.30e-03／弧長 cond=159 err=2.97e-06／比 ρ/弧長=1112.0
+楕円 a=1.25 b=0.8 α=0.3 N=128：ρ cond=201 err=1.21e-05／弧長 cond=161 err=1.41e-08／比 ρ/弧長=857.4
+Traceback (most recent call last):
+  File "$C_DIR/basilisk-cupy/audit/c170/s253_ellipse.py", line 42, in <module>
+    r1=run(N,1.25,0.8,0.3,'rho',(GX9,GW9)); r2=run(N,1.25,0.8,0.3,'arc',(GX9,GW9))
+  File "$C_DIR/basilisk-cupy/audit/c170/s253_ellipse.py", line 22, in run
+    sig=np.concatenate([(k+0.5)+0.5*GX for k in range(NG)]); wt=np.concatenate([0.5*GW for k in range(NG)])
+                                                                                ~~~^~~
+TypeError: can't multiply sequence by non-int of type 'float'
+DONE

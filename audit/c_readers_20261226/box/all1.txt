@@ -1,0 +1,2 @@
+box_r.py: yes, day at most 72 of 95.5, memory at most 23.6 GB
+{"day": "2026-12-26", "limit": 96.0, "line": 95.5, "used": 70.427, "cpu": 70.427, "other": {}, "GB": 15.08, "peak_GB": 20.57, "paused": null, "reserved": {"r1000_60": [8.0, 7.513, 4.6], "d2_757": [1.25, 0.744, 1.7], "d2_757b": [1.25, 0.577, 1.7]}}

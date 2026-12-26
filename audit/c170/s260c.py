@@ -1,0 +1,5 @@
+src=open('s260_acc.py').read().split("for N in (16,32):")[0]; exec(src)
+h,Th,out=run(16,24,200)
+print("N=16 刻み h/200V n=1..24："+" ".join("%d:%.3e"%(i+1,en) for i,(en,pr) in enumerate(out)),flush=True)
+h,Th,out=run(16,24,400)
+print("N=16 刻み h/400V n=1..24："+" ".join("%d:%.3e"%(i+1,en) for i,(en,pr) in enumerate(out)),flush=True)
