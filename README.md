@@ -19,11 +19,11 @@ Anything that changes is written only in [`docs/now.md`](docs/now.md); the one-p
 
 **What can be said.** Setting for all items: two dimensions, periodic box, one circular drop, a smooth flow with a
 known answer, equal viscosity in both fluids, short final time.
-- Density ratio 100, grids 36, 48 and 60, three drop positions: the velocity error shrinks faster than the
-  preset line as the grid is refined (measured slopes 4.0 to 11 against a line of 3.8). Density ratio 1000: the
-  same, for one drop position. This means "above the line on these grids", not a proven order.
-- Time step halved on a fixed grid of 48, density ratios 100 and 1000: errors drop by a factor of 3.9 to 4.3,
-  consistent with second order in time.
+- Density ratio 100, grids 36, 48 and 60, three drop positions: as the grid is refined, the velocity error shrinks
+  faster than the lines fixed beforehand, both away from the interface (line 3.8) and near it (line 1.8).
+  Density ratio 1000: the same, for one drop position. This means "above the line on these grids", not a proven order.
+- Time step halved on a fixed grid of 48, density ratios 100 and 1000: consistent with second order in time. On
+  coarser grids (density ratio 100) it is not: grid 24 does not agree, and grid 36 could not be decided.
 - Within one time step, fluid-wise mass, total momentum (up to the external force) and energy have proofs under
   stated assumptions; parts of them are machine-checked in Lean (see `formal/README.md`).
 
@@ -31,9 +31,9 @@ known answer, equal viscosity in both fluids, short final time.
 - The convergence theorem is still being repaired. No error order is claimed as proven.
 - Local momentum conservation does not meet the agreed acceptance criteria in the current version.
 - No requirement is claimed as satisfied.
-- Different viscosities in the two fluids, gravity, three dimensions, walls, several drops, merging or
-  breakup, and GPU are not part of the method yet.
-- Measurements of a drop at rest, of waves and of energy over long times are planned and have not been run.
+- Gravity, three dimensions, walls, several drops, merging or breakup, and GPU are not part of the method yet.
+- Measurements with different viscosities in the two fluids, of a drop at rest, of surface waves and of the energy
+  balance are planned; there are no results yet.
 
 ## How to run
 
@@ -51,9 +51,10 @@ This takes about 15 seconds with a network connection. A GPU needs `requirements
 ```bash
 source crest/step/env.sh seriesT 24 1
 python crest/step/one_step.py sparse 0 out.npz
+python -c "import numpy as np; q = np.load('out.npz'); print(q['mass2'], q['ndof'], q['its'])"
 ```
-It is right if it prints a line like `sparse N 24 k0 0: step 7 s, peak 0.4 GB` (time varies) and writes
-`out.npz`, with `q` near 1e-16 and `its` equal to `[2, 7, 7, 2, 2]`. Other grids and versions, and more steps:
+It is right if the last line prints `[0.09986619 0.39767266] 948 [2 7 7 2 2]`: the integral of the squared velocity
+in each fluid, the number of unknowns, and the iteration counts. The run takes about 10 seconds and 0.4 GB. Other grids and versions, and more steps:
 `crest/step/README.md` (in Japanese). Larger grids need much more memory (grid 48 with the default version: about 3 GB).
 
 **3. Lean proofs** (`formal/`): needs the Lean toolchain (v4.36.0, installed by `elan`) and a prepared Mathlib
