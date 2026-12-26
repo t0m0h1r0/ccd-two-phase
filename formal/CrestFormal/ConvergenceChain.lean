@@ -20,6 +20,9 @@ import CrestFormal.L2.Bootstrap
    紙の 5.2 節の 4 の「(E2) なし」の道（`−2⟨ζ′,G⟩ − ‖ζ′‖² ≤ −½‖ζ′‖² + 2‖G‖²`）は `convergence_noE2`。
 7. 段 1（`BudgetChain`）の入力 (N1)(N2) へのつなぎ（`crest_budget`）：全部の箱 `F ≤ C h^{p_b−1/2}`、最大の箱 `|Q_e| ≤ C h^{p_b−1}`。
    系：(E2) ⇒ 3.5 次・3 次、条件なし ⇒ 3 次・2.5 次。帯の箱は入れない。
+   **最大の箱の 3 次・2.5 次は仮定つきの読み**（`LocalMax` の (Z2) の最大の列 `Σ_n J_n^∞ ≤ K_J h^{p_b}` を仮定。今の入力からは出ない：
+   192 の 9 節、2026-12-26 の直し 2）。今の入力から出る読み（最大 2.5 次・2 次、動かない界面の帯 3 次・2.5 次）は
+   `BudgetNowLink.lean` の `crest_budget_direct`。
 
 項ごとの上界（準補間・射影の有界・則の誤差・逆不等式・補題 A・補題 G・Korn・(E2) の数え）は、どれも仮定で、
 今の CREST がそれを満たす事は Lean の外。**結論に当たる上界は、どの仮定の欄にも入っていない**（仮定の右辺の `m`・`𝓔_n` は、
@@ -1176,7 +1179,8 @@ structure LocalAll {ι : Type*} [Fintype ι] (cb : BudgetChain.Consts) (Rb : Bud
   Z3 : ∑ n ∈ range Rb.N, Rb.Ω n ≤ cb.KΩ * Rb.h ^ (Rb.p + 1 / 2)
 
 /-- **段 1 の最大の読みの仮定のうち、収束の入力 (N1)(N2) のほか**（`BudgetChain.MaxBox` から `N1`・`N2E`・`N2U` を
-除いた欄。欄の名と文は段 1 のまま。(R4) は訂正 #842 8080029010 の形）。 -/
+除いた欄。欄の名と文は段 1 のまま。(R4) は訂正 #842 8080029010 の形）。
+**(Z2) の最大の列を仮定した形**（`BudgetChain.MaxBox.Z2` の注：今の入力からは半次下までしか出ない）。 -/
 structure LocalMax {ι : Type*} (cb : BudgetChain.Consts) (Rb : BudgetChain.Run ι) : Prop where
   h_pos : 0 < Rb.h
   h_le_one : Rb.h ≤ 1
@@ -1320,7 +1324,7 @@ theorem budget_all_run {ι : Type*} [Fintype ι] (c : Consts) (hc : c.Valid) (l 
   have key := BudgetChain.L_all (bridge c sx l cb) hv Rb all
   rwa [Li.h, Li.p] at key
 
-/-- **つなぎ（最大の箱）**：`|Q_e| ≤ C h^{p_b − 1}`。 -/
+/-- **つなぎ（最大の箱）**：`|Q_e| ≤ C h^{p_b − 1}`。**仮定つきの読み**（`LocalMax` の (Z2) の最大の列を仮定）。 -/
 theorem budget_max_run {ι : Type*} (c : Consts) (hc : c.Valid) (l : LinkConsts)
     (hl : l.Valid) (cb : BudgetChain.Consts) (hcb : cb.Valid) {pb sx : ℝ} (s0 : 0 ≤ sx)
     (R : Run V) (Rb : BudgetChain.Run ι) (H : Core c R) (J : JRow c R) (Lm : LocalMax cb Rb)
@@ -1338,6 +1342,8 @@ theorem budget_max_run {ι : Type*} (c : Consts) (hc : c.Valid) (l : LinkConsts)
 /-- **段 1 と段 2 をつないだ 1 本の定理（`N_替` の形）**：収束の仮定（`Core`・`SwRow`）＋数え `N_替 ≤ C_c h^{−κ}`（κ ≥ 2）＋
 残差 `R ≤ c_R h^{p_b}` ＋つなぎ（`Link`）⇒ 局所の収支の仮定の下で、全部の箱 `F ≤ C h^{p_b − 1/2}`、最大の箱 `|Q_e| ≤ C h^{p_b − 1}`、
 `p_b = 5 − κ/2`。`C`・`h₀` は定数だけで決まり、走りの全称の前に在る。(N1)(N2) は段 2 の結論から出す。
+**最大の箱の結論は仮定つきの読み**（`LocalMax` の (Z2) の最大の列を仮定）。全部の箱の仮定だけから出る最大の箱の読みは
+`h^{p_b − 3/2}`（`BudgetNowLink.crest_budget_direct`）。
 帯の箱は入れない（停止の線 `τh^{4.5}` が要り、`p = 4` でも 3 次のまま：段 1 の `L_band`）。 -/
 theorem crest_budget (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
@@ -1380,7 +1386,8 @@ theorem crest_budget (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (
   exact ⟨fun Lo => budget_all_run c hc l hl cb hcb sx0 R Rb H J Lo Li hh Xle,
     fun Lm e => budget_max_run c hc l hl cb hcb sx0 R Rb H J Lm Li hh Xle e⟩
 
-/-- **系 1：`N_替 ≤ C_c h^{−2}` ⇒ 入力 4 次**：全部の箱 `F ≤ C h^{3.5}`、最大の箱 `|Q_e| ≤ C h³`。
+/-- **系 1：`N_替 ≤ C_c h^{−2}` ⇒ 入力 4 次**：全部の箱 `F ≤ C h^{3.5}`、最大の箱 `|Q_e| ≤ C h³`
+（最大の箱は**仮定つきの読み**。今の入力からは 2.5 次：`crest_budget_direct_E2`）。
 仮定 `N_替 ≤ C_c h^{−2}` は (E2) の帰結（187 の 5.2 節）。(E2) そのものから出る所は紙。 -/
 theorem crest_budget_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
@@ -1393,7 +1400,8 @@ theorem crest_budget_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts
         ∧ (LocalMax cb Rb → ∀ e, |Rb.Q e| ≤ C * R.h ^ ((4:ℝ) - 1)) :=
   crest_budget c hc hp s hs hJF hJM l hl cb hcb Cc hCc 2 4 (le_refl _) (by norm_num)
 
-/-- **系 2：条件なし（`N_替 ≤ C h^{−3}`）⇒ 入力 3.5 次**：全部の箱 `F ≤ C h³`、最大の箱 `|Q_e| ≤ C h^{2.5}`。 -/
+/-- **系 2：条件なし（`N_替 ≤ C h^{−3}`）⇒ 入力 3.5 次**：全部の箱 `F ≤ C h³`、最大の箱 `|Q_e| ≤ C h^{2.5}`
+（最大の箱は**仮定つきの読み**。今の入力からは 2 次：`crest_budget_direct_noE2`）。 -/
 theorem crest_budget_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) :

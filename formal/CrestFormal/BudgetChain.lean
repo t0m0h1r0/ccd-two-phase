@@ -459,6 +459,9 @@ structure AllBoxes {ι : Type*} [Fintype ι] (c : Consts) (R : Run ι) : Prop
   Z3 : ∑ n ∈ range R.N, R.Ω n ≤ c.KΩ * R.h ^ (R.p + 1 / 2)
 
 /-- **帯の箱の読みの仮定**（同じ表の「帯」の列。`N_帯` ＝帯の箱の数）。
+**帯の列の (Z2)(Z3) を仮定した形**：界面が動かない時、この列は今の入力からは半次下でしか出ない
+（192 の 3・9 節、2026-12-26 の直し 2）。帯の列を使わない形は `BudgetNow.lean` の `L_band_direct`（動かない時）と、
+`BudgetTotal.lean` の `L_band_moving`（動く時。系 3）。
 (G3)(G4) は鎖に出ない（紙で (R2)(R3)(R5) の帯の列を導く時に使う）ので、欄に無い。 -/
 structure Band {ι : Type*} (c : Consts) (R : Run ι) : Prop
     extends Base c R where
@@ -486,7 +489,8 @@ structure Band {ι : Type*} (c : Consts) (R : Run ι) : Prop
   /-- **(Z3)** 帯の箱：`Σ_n Ω_n^帯 ≤ K_Ω N_帯^{1/2} h^{p+3/2}` -/
   Z3 : ∑ n ∈ range R.N, R.Ωband n ≤ c.KΩ * (√(R.band.card : ℝ) * R.h ^ (R.p + 3 / 2))
 
-/-- **最大の箱の読みの仮定**（同じ表の「最大」の列。`‖v‖_大 ≤ b` を「どの箱でも `|v_e| ≤ b`」と書く）。 -/
+/-- **最大の箱の読みの仮定**（同じ表の「最大」の列。`‖v‖_大 ≤ b` を「どの箱でも `|v_e| ≤ b`」と書く）。
+**(Z2) の最大の列を仮定した形**（欄 `Z2` の注）。 -/
 structure MaxBox {ι : Type*} (c : Consts) (R : Run ι) : Prop
     extends Base c R where
   /-- **(R1)** `‖δ^{n,1}‖_大 ≤ C₁h⁸` -/
@@ -505,7 +509,8 @@ structure MaxBox {ι : Type*} (c : Consts) (R : Run ι) : Prop
   R7 : ∀ n < R.N, ∀ e, |R.d7 e n| ≤ c.C7 * R.h ^ (-1:ℝ) * R.Ωinf n
   /-- **(Z1)** `Σ_n s_n ≤ K_s h^{p−1/2}` -/
   Z1 : ∑ n ∈ range R.N, R.s n ≤ c.Ks * R.h ^ (R.p - 1 / 2)
-  /-- **(Z2)** 最大の箱：`Σ_n J_n^∞ ≤ K_J h^p` -/
+  /-- **(Z2)** 最大の箱：`Σ_n J_n^∞ ≤ K_J h^p`。**仮定のまま**の列：今の入力から出るのは `C h^{p−1/2}` まで
+  （192 の 9 節、2026-12-26 の直し 2。今の入力から出る形は `BudgetNow.lean`） -/
   Z2 : ∑ n ∈ range R.N, R.Jinf n ≤ c.KJ * R.h ^ R.p
   /-- **(Z3)** 最大の箱：`Σ_n Ω_n^∞ ≤ K_Ω h^p` -/
   Z3 : ∑ n ∈ range R.N, R.Ωinf n ≤ c.KΩ * R.h ^ R.p
@@ -756,7 +761,7 @@ theorem L_all [Fintype ι] (c : Consts) (hc : c.Valid) (R : Run ι) (H : AllBoxe
   rw [e, Q_eq H.toBase]
   exact key
 
-/-- **定理 L（帯の箱）**：`F^帯 ≤ C·h^{p−1/2}`。 -/
+/-- **定理 L（帯の箱）**：`F^帯 ≤ C·h^{p−1/2}`。**仮定つきの読み**（帯の列の (Z2)(Z3) を仮定。`Band` の注）。 -/
 theorem L_band (c : Consts) (hc : c.Valid) (R : Run ι) (H : Band c R) :
     R.FBand ≤ c.C * R.h ^ (R.p - 1 / 2) := by
   have hh := H.h_pos
@@ -787,7 +792,9 @@ theorem L_band (c : Consts) (hc : c.Valid) (R : Run ι) (H : Band c R) :
   rw [e, Q_eq H.toBase]
   exact key
 
-/-- **定理 L（最大の箱）**：どの箱でも `|Q_e| ≤ C·h^{p−1}`（`F^大 ≤ C·h^{p−1}`）。 -/
+/-- **定理 L（最大の箱）**：どの箱でも `|Q_e| ≤ C·h^{p−1}`（`F^大 ≤ C·h^{p−1}`）。
+**仮定つきの読み**：(Z2) の最大の列 `Σ_n J_n^∞ ≤ K_J h^p` を仮定した文（192 の定理 L の (L-大) そのまま）。
+今の入力から出るのは `h^{p−3/2}`（`BudgetNow.lean` の `L_max_direct`・`L_max_now`）。 -/
 theorem L_max (c : Consts) (hc : c.Valid) (R : Run ι) (H : MaxBox c R) (e : ι) :
     |R.Q e| ≤ c.C * R.h ^ (R.p - 1) := by
   have hh := H.h_pos
@@ -818,7 +825,9 @@ theorem third_order_all (c : Consts) (hc : c.Valid) :
   have e : ((7:ℝ) / 2 - 1 / 2) = 3 := by norm_num
   rwa [(H α).2, e] at t
 
-/-- **帯の箱の読みの 3 次の形（`p = 3.5`、残差の線は帯の列）。どの相でも `F^帯_α ≤ C h³`**。 -/
+/-- **帯の箱の読みの 3 次の形（`p = 3.5`、残差の線は帯の列）。どの相でも `F^帯_α ≤ C h³`**。
+**仮定つきの読み**：界面が動かない時、帯の列の (Z2) の `p = 3.5` は今の入力から出ず、紙の読みは 2.5 次
+（`BudgetNow.order_direct`）。界面が動く時の 3 次は、帯の列を使わない系 3（`BudgetTotal.order_band_moving`）で出る。 -/
 theorem third_order_band (c : Consts) (hc : c.Valid) :
     ∃ C : ℝ, ∀ (P ι : Type) (R : P → Run ι),
       (∀ α, Band c (R α) ∧ (R α).p = 7 / 2) → ∀ α, (R α).FBand ≤ C * (R α).h ^ (3:ℝ) := by
@@ -827,7 +836,8 @@ theorem third_order_band (c : Consts) (hc : c.Valid) :
   have e : ((7:ℝ) / 2 - 1 / 2) = 3 := by norm_num
   rwa [(H α).2, e] at t
 
-/-- **最大の箱：`p = 3.5` で 2.5 次、`p = 4`（(E2) あり）で 3 次**。 -/
+/-- **最大の箱：`p = 3.5` で 2.5 次、`p = 4`（(E2) あり）で 3 次**。
+**仮定つきの読み**（(Z2) の最大の列を仮定）。今の入力からは、主 2.5 次・系 2 次（`BudgetNow.order_direct`）。 -/
 theorem order_max (c : Consts) (hc : c.Valid) :
     ∃ C : ℝ, ∀ (P ι : Type) (R : P → Run ι), (∀ α, MaxBox c (R α)) → ∀ α e,
       ((R α).p = 7 / 2 → |(R α).Q e| ≤ C * (R α).h ^ (5 / 2 : ℝ))
