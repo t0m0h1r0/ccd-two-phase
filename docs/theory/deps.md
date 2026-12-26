@@ -31,6 +31,7 @@ flowchart LR
  n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）"]
  n_T_InfSupMixed["T.InfSupMixed<br/>結びの空間の混合の問題（圧力 2 つ＋M_C・M_T）の下界 β は h・切れ方・密度比・粘性比に依らず在り、余りは (1,1,−1,0) の 1 次元。積率 0 の試しに限っても圧力の側は同じ（今の方式、条件つき）"]
  n_T_K["T.K<br/>定理 K（今の空間の離散 Korn）"]
+ n_T_L842["T.L842<br/>定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。主：(E2) の下で全部の箱は h^{3.5} 以下、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は今の入力から h^{2.5}（(Z2) の最大の列を仮定すれば h³）。系：(E2) が無くても全部の箱は h³ 以下、帯の箱は界面が動く問題で h³・動かない時 h^{2.5}、最大の箱は今の入力から h²（同じ仮定で h^{2.5}）。条件つき）"]
  n_T_MixedEq["T.MixedEq<br/>今の方式の段は、相ごとの圧力と界面の応力を乗数に持つ混合の問題と解を替えずに同値で、乗数は在り余りは圧力の定数の 1 次元（今の方式、条件つき。終わりの射影が同じ形である事は D11 1 人：x5）"]
  n_T_MultConv["T.MultConv<br/>密度か粘性が違う時、段と終わりの乗数の和は厳密の圧力と界面の応力へ、圧力の L²・応力の H^{-1/2} の時間の 2 乗平均で h^{3−δ}。段の乗数だけでは決まったずれ 2τπ̂（h²）が残る（今の方式、条件つき。M_C・M_T の近似の次数と面積の直しの行は見ていない）"]
  n_T_NoPersist["T.NoPersist<br/>CREST で時間で繰り返す解は段の速度 y_m が一様（今の方式）"]
@@ -68,6 +69,7 @@ flowchart LR
  n_T_RestA["T.RestA<br/>静止・一様な並進は全部の歩で厳密な解（今の方式、条件つき）"]
  n_T_RestB["T.RestB<br/>その静止の歩は面積の式の小さい根で一意（今の方式、条件つき）"]
  n_T_RestPressure["T.RestPressure<br/>厳密な静止でも後処理の圧力の誤差は定数 1 つを除いて H^{4.5}・点の跳びは H⁴（今の方式、条件つき）"]
+ n_T_S842["T.S842<br/>全運動量の欠け S（停止の線 τh⁴ の版。主：(E2) の下で S ≤ Ch⁴。系：S ≤ Ch^{3.5}。条件つき）"]
  n_T_SeamCounter["T.SeamCounter<br/>LT-9 今の継ぎ目では h^{-2} の先に一様な 4 次が無い反例 σ=c²h⁶K（条件付き）"]
  n_T_SeamIdentity["T.SeamIdentity<br/>LT-1 継ぎ目の全運動量の欠けの等式と「速度か形」の下からの評価（今の方式）"]
  n_T_SeamUpper["T.SeamUpper<br/>LT-10 今の継ぎ目の欠けの上界 σ≤Ch⁶（大きさ。条件付き）"]
@@ -138,6 +140,8 @@ flowchart LR
  n_D_iiM --> n_T_InfSupMixed
  n_H_E1 --> n_T_InfSupMixed
  n_D_iiM --> n_T_K
+ n_T_P --> n_T_L842
+ n_H_E1 --> n_T_L842
  n_D_iiM --> n_T_MixedEq
  n_H_E1 --> n_T_MixedEq
  n_T_InfSupMixed --> n_T_MultConv
@@ -234,6 +238,8 @@ flowchart LR
  n_D_iiM --> n_T_RestB
  n_T_RestA --> n_T_RestPressure
  n_D_iiM --> n_T_RestPressure
+ n_T_P --> n_T_S842
+ n_H_E1 --> n_T_S842
  n_T_SeamIdentity --> n_T_SeamCounter
  n_T_T4 --> n_T_SeamIdentity
  n_T_SeamIdentity --> n_T_SeamUpper
@@ -292,6 +298,7 @@ flowchart LR
  n_T_ForceDual["T.ForceDual<br/>CREST の力の誤差は離散の発散 0 の双対で h^{3.5}（今の方式、条件つき）"]
  n_T_InfSupMixed["T.InfSupMixed<br/>結びの空間の混合の問題（圧力 2 つ＋M_C・M_T）の下界 β は h・切れ方・密度比・粘性比に依らず在り、余りは (1,1,−1,0) の 1 次元。積率 0 の試しに限っても圧力の側は同じ（今の方式、条件つき）"]
  n_T_K["T.K<br/>定理 K（今の空間の離散 Korn）"]
+ n_T_L842["T.L842<br/>定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。主：(E2) の下で全部の箱は h^{3.5} 以下、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は今の入力から h^{2.5}（(Z2) の最大の列を仮定すれば h³）。系：(E2) が無くても全部の箱は h³ 以下、帯の箱は界面が動く問題で h³・動かない時 h^{2.5}、最大の箱は今の入力から h²（同じ仮定で h^{2.5}）。条件つき）"]
  n_T_MixedEq["T.MixedEq<br/>今の方式の段は、相ごとの圧力と界面の応力を乗数に持つ混合の問題と解を替えずに同値で、乗数は在り余りは圧力の定数の 1 次元（今の方式、条件つき。終わりの射影が同じ形である事は D11 1 人：x5）"]
  n_T_MultConv["T.MultConv<br/>密度か粘性が違う時、段と終わりの乗数の和は厳密の圧力と界面の応力へ、圧力の L²・応力の H^{-1/2} の時間の 2 乗平均で h^{3−δ}。段の乗数だけでは決まったずれ 2τπ̂（h²）が残る（今の方式、条件つき。M_C・M_T の近似の次数と面積の直しの行は見ていない）"]
  n_T_NoPersist["T.NoPersist<br/>CREST で時間で繰り返す解は段の速度 y_m が一様（今の方式）"]
@@ -330,6 +337,7 @@ flowchart LR
  n_T_RestA["T.RestA<br/>静止・一様な並進は全部の歩で厳密な解（今の方式、条件つき）"]
  n_T_RestB["T.RestB<br/>その静止の歩は面積の式の小さい根で一意（今の方式、条件つき）"]
  n_T_RestPressure["T.RestPressure<br/>厳密な静止でも後処理の圧力の誤差は定数 1 つを除いて H^{4.5}・点の跳びは H⁴（今の方式、条件つき）"]
+ n_T_S842["T.S842<br/>全運動量の欠け S（停止の線 τh⁴ の版。主：(E2) の下で S ≤ Ch⁴。系：S ≤ Ch^{3.5}。条件つき）"]
  n_T_SeamCounter["T.SeamCounter<br/>LT-9 今の継ぎ目では h^{-2} の先に一様な 4 次が無い反例 σ=c²h⁶K（条件付き）"]
  n_T_SeamIdentity["T.SeamIdentity<br/>LT-1 継ぎ目の全運動量の欠けの等式と「速度か形」の下からの評価（今の方式）"]
  n_T_SeamUpper["T.SeamUpper<br/>LT-10 今の継ぎ目の欠けの上界 σ≤Ch⁶（大きさ。条件付き）"]
@@ -386,6 +394,7 @@ flowchart LR
  n_T_Rapprox --> n_T_InfSupMixed
  n_D_iiM --> n_T_InfSupMixed
  n_D_iiM --> n_T_K
+ n_T_P --> n_T_L842
  n_T_Rapprox --> n_T_MixedEq
  n_D_iiM --> n_T_MixedEq
  n_T_InfSupMixed --> n_T_MultConv
@@ -480,6 +489,7 @@ flowchart LR
  n_D_iiM --> n_T_RestB
  n_T_RestA --> n_T_RestPressure
  n_D_iiM --> n_T_RestPressure
+ n_T_P --> n_T_S842
  n_T_SeamIdentity --> n_T_SeamCounter
  n_T_T4 --> n_T_SeamIdentity
  n_T_SeamIdentity --> n_T_SeamUpper
@@ -722,6 +732,8 @@ flowchart LR
 | C.A4b | (A4b) 界面から離れた所の移流と粘性の残り | paper2 | — | 未登録 | 未登録 |
 | C.GridRows | 187 の 5 節の「升目から足したほかの行」（5 行） | paper2 | — | 未登録 | 未登録 |
 | C.Kc | 187 の 5 節の補題 (K-c)（すべりの項の離散の部分積分） | paper2 | — | 未登録 | 未登録 |
+| C.L842G | 補題 G（(R4-g)：中点が隣のセルに落ちる分は、1 歩・1 箱 Cτ(h⁷ + h‖e_m‖) 以下） | paper2 | — | 未登録 | 未登録 |
+| C.L842G4 | 補題 G4（(G4)：帯の箱の一様さ。厳密解が 1 つなら c_m は h に依らない） | paper2 | — | 未登録 | 未登録 |
 | C.Nnum | (N) の帯で q<1 になる数 | num | — | 未登録 | 未登録 |
 | C.R45 | 45° の線の跡の行の下限（保証つきの計算） | num | — | 未登録 | 未登録 |
 | C.RegA | (E1) の階が 5.5 強で足りるという数え（定理 A の分。(Q) は除く） | paper2 | — | 未登録 | 未登録 |
@@ -753,7 +765,7 @@ flowchart LR
 | T.K5Flux | K5 段と終わりの応力の流束の和は厳密の応力へ h^{q−2−δ}（和の荷重の等式。後処理の読み） | paper2 | — | 未登録 | 未登録 |
 | T.KornSharp | 粘性の重みつき Korn の後ろの項の最良の係数（一般の文） | paper2 | — | 未登録 | 未登録 |
 | T.KornUnweighted | 補題 K′（重みの無い Korn。定数の表の L7 を外す） | paper2 | — | 未登録 | 未登録 |
-| T.L842 | 定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。主：(E2) の下で全部の箱は h^{3.5} 以下、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は今の入力から h^{2.5}（(Z2) の最大の列を仮定すれば h³）。系：(E2) が無くても全部の箱は h³ 以下、帯の箱は界面が動く問題で h³・動かない時 h^{2.5}、最大の箱は今の入力から h²（同じ仮定で h^{2.5}）。条件つき） | paper2 | — | 未登録 | 未登録 |
+| T.L842 | 定理 L（局所の収支の整合。付け替えを除いた欠けの T までの和の 2 乗平均。主：(E2) の下で全部の箱は h^{3.5} 以下、帯の箱は界面が動く問題で h^{3.5}・動かない時 h³、最大の箱は今の入力から h^{2.5}（(Z2) の最大の列を仮定すれば h³）。系：(E2) が無くても全部の箱は h³ 以下、帯の箱は界面が動く問題で h³・動かない時 h^{2.5}、最大の箱は今の入力から h²（同じ仮定で h^{2.5}）。条件つき） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.LaplaceSplit | 円では平均の圧力差は力の一定の分だけ・寄生流は残りだけを読む（一般の文） | paper2 | — | 未登録 | 未登録 |
 | T.M3Minimal | 継ぎ目の条件の定理 1 の (b)(d)（U と E から P、場を替える最小の量の式。一般の文。CREST の文ではない） | paper2 | — | 未登録 | 未登録 |
 | T.M3MinimalPairs | 同じ定理 1 の (a)(c)（流束と全運動量の同値、両立しない極小の 2 つ組） | paper1 | — | 未登録 | 未登録 |
@@ -813,6 +825,7 @@ flowchart LR
 | T.RestPressure | 厳密な静止でも後処理の圧力の誤差は定数 1 つを除いて H^{4.5}・点の跳びは H⁴（今の方式、条件つき） | paper2 | — | 未登録 | 未登録 |
 | T.RoughRecover | 定理 5（決まった動きの界面・熱型）荒い始めの値でも正の時刻で 4 次（D8-6。一般の文） | paper2 | — | 未登録 | 未登録 |
 | T.Rresid | 定理 R（反復の残差は増幅されない。13 節） | lean | — | 未登録 | 未登録 |
+| T.S842 | 全運動量の欠け S（停止の線 τh⁴ の版。主：(E2) の下で S ≤ Ch⁴。系：S ≤ Ch^{3.5}。条件つき） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.SeamCounter | LT-9 今の継ぎ目では h^{-2} の先に一様な 4 次が無い反例 σ=c²h⁶K（条件付き） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.SeamIdentity | LT-1 継ぎ目の全運動量の欠けの等式と「速度か形」の下からの評価（今の方式） | paper2 | H.E1、H.E1p、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.SeamUpper | LT-10 今の継ぎ目の欠けの上界 σ≤Ch⁶（大きさ。条件付き） | paper2 | H.E1、H.E1p、H.E2、H.N、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
