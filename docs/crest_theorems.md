@@ -39,7 +39,7 @@ flowchart TB
   b_korn["粘性が速度の傾きを抑える<br/>〔2 人が確認〕"]:::two
   b_curve["曲線を動かす写しの安定<br/>〔2 人が確認〕"]:::two
   b_steperror["1 歩の誤差の見積もり<br/>〔2 人が確認〕"]:::two
-  b_weighted["物性が違う時の射影の安定<br/>〔2 人が確認〕"]:::two
+  b_weighted["物性が違う時の射影の安定<br/>〔直している途中〕"]:::working
   b_boxparts["場所ごとに数えるための部品<br/>〔2 人が確認〕"]:::two
  end
  subgraph R5["収束の定理"]
@@ -127,7 +127,7 @@ flowchart TB
 | 面積を保つ重ね直しが在る | <sub>T.Theta</sub> | 2 人が確認 |
 | 1 歩の連立が解ける | <sub>T.T3</sub> | 2 人が確認 |
 | 1 歩の誤差の見積もり | <sub>C.Sparts、C.SlipRow、C.Kc、C.GridRows</sub> | 2 人が確認 |
-| 物性が違う時の射影の安定 | <sub>C.lemmaA、C.W1、C.W2、C.RegB</sub> | 2 人が確認 |
+| 物性が違う時の射影の安定 | <sub>C.lemmaA、C.W1、C.W2、C.RegB</sub> | 直している途中 |
 | 収束：物性が違う時 | <sub>T.187Ap、T.187Ap35</sub> | 直している途中 |
 | 収束：反復と丸めの残差つき | <sub>T.P</sub> | 直している途中 |
 | 収束：密度も粘性も同じ時 | <sub>T.187A</sub> | 直している途中 |
