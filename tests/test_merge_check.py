@@ -937,3 +937,69 @@ def test_main_reads_a_cut_list_as_both(tmp_path):
     out = json.loads(r.stdout)
     assert r.returncode == 1 and out["required"] == ["C", "E"], r.stdout + r.stderr
     assert out["ok"] is False and any(x.startswith("C：") for x in out["reasons"])
+
+
+WORDS = ["docs/notes/190_x.md", "docs/theory/deps.yaml", "design/842_x.md"]
+
+
+def test_words_only_takes_one_reviewer_only_for_texts():
+    """User's instruction #145 8082481233 item 3: F's line in the PR's body names the one reviewer of a words-only PR."""
+    w = MC.words_only
+    for who, other in ("CE", "EC"):
+        body = "本文\r\n字だけ：%s\r\n終わり" % who
+        assert w(WORDS, body, "f/x") == who and w(WORDS, "字だけ: " + who, "d/x") == who
+        assert MC.required(WORDS, words=who) == [who]
+        assert MC.required(WORDS, (other,), "f/x", who) == ["C", "E"]                       # a label can still add the other
+        for bad in ("tools/ops/merge_check.py", "docs/operations.md", "formal/README.md", "design/checks/x.py", "design/x.json",
+                    "basilisk_cupy/a.py", "README.md", "docs/figures/a.png", "docs/notes.md", "CLAUDE.md", "docs/notes/x.md.py"):
+            assert w(WORDS + [bad], body, "f/x") is None, bad
+    assert w(MC.rule_files([{"filename": "docs/notes/a.md", "previous_filename": "tests/test_a.py"}]), "字だけ：C", "f/x") is None
+    for body in (None, "", "字だけ：C・E", "字だけ：D", "字だけ：C\n字だけ：E", "字だけ：C\n字だけ：", "> 字だけ：C", "- 字だけ：C", "この PR は字だけ：C",
+                 "字だけ：C（E は要らない）", "字だけ：c"):
+        assert w(WORDS, body, "f/x") is None, body
+    for files in (None, []):
+        assert w(files, "字だけ：C", "f/x") is None
+    for body, branch in (("字だけ：C", "c/x"), ("字だけ：E", "qa/x"), ("字だけ：E", "e/x"), ("字だけ：C", None), ("字だけ：C", "")):
+        assert w(WORDS, body, branch) is None, branch                                       # no review of one's own words
+    assert w(WORDS, "字だけ：E", "c/x") == "E" and w(WORDS, "字だけ：C", "qa/x") == "C"
+
+
+def test_words_only_merges_with_that_reviewers_words():
+    said = "\n- 字だけを確かめた。\n"
+    ok = {**_c("C", "OK", "2026-12-02T14:00:00Z")}
+    good = {**ok, "body": ok["body"] + said}
+    kw = dict(files=WORDS, branch="f/x", words="C")
+    assert MC.decide(H, [good], **kw) == (True, [])
+    assert not MC.decide(H, [ok], **kw)[0]                                                  # an OK given before the line was written
+    assert not MC.decide(H, [{**ok, "body": ok["body"] + "\n字だけを確かめたとは言えない"}], **kw)[0]
+    assert not MC.decide(H, [], **kw)[0] and not MC.decide("b" * 40, [good], **kw)[0]
+    e_ok, e_ng = _e(said, "OK", "2026-12-02T15:00:00Z"), _e(said, "要修正", "2026-12-02T15:00:00Z")
+    assert not MC.decide(H, [e_ok], **kw)[0]                                                # the other one alone is not enough
+    assert MC.decide(H, [good, e_ok], **kw)[0] and not MC.decide(H, [good, e_ng], **kw)[0]     # but its refusal stops the merge
+    assert MC.decide(H, [e_ng, good, _e("", "OK", "2026-12-02T16:00:00Z")], **kw)[0]
+    assert not MC.decide(H, [good], files=WORDS, branch="f/x")[0]                              # without the line: C and E as before
+
+
+def test_main_reads_the_words_line(monkeypatch, capsys):
+    """The whole tool on a faked gh: the line works from the body, and a push or an old OK is refused."""
+    ok = _c("C", "OK", "2026-12-02T14:00:00Z")
+    good = {**ok, "body": ok["body"] + "\n方式の同一性：該当なし\n字だけを確かめた\n"}
+
+    def run(body, files, comments=(good,), branch="f/x"):
+        def fake(cmd, **k):
+            path = cmd[2]
+            if "/files?" in path:
+                return json.dumps([{"filename": f, "status": "modified", "deletions": 0} for f in files]).encode()
+            if "/comments?" in path:
+                return json.dumps(list(comments)).encode()
+            assert "/pulls/9" in path, cmd
+            return json.dumps(dict(sha=H, body=body, labels=[], branch=branch)).encode()
+        monkeypatch.setattr(MC.subprocess, "check_output", fake)
+        monkeypatch.setattr(MC.subprocess, "run", lambda *a, **k: pytest.fail("本物の命令を呼んだ"))
+        code = MC.main(["9"])
+        return code, json.loads(capsys.readouterr().out)["required"]
+    assert run("字だけ：C", WORDS) == (0, ["C"])
+    assert run("", WORDS) == (1, ["C", "E"])
+    assert run("字だけ：C", WORDS + ["design/checks/a.py"]) == (1, ["C", "E"])
+    assert run("字だけ：C", WORDS, branch="c/x") == (1, ["C", "E"])
+    assert run("字だけ：E", WORDS) == (1, ["E"])
