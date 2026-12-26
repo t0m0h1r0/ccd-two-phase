@@ -18,8 +18,9 @@ Explained one by one, with the alternatives and the price, in [`docs/crest_overv
 3. **The interface is one smooth closed curve built from the same basis.** The two fluids are tied weakly on that
    curve. The interface is not fitted to the grid.
 4. **The computational points are carried with the flow, and within a step their weights do not change.** Together with
-   area-preserving maps, a final orthogonal projection, and interface forces that sum to zero, this gives the mass and
-   total momentum balances inside one step (not across steps).
+   area-preserving maps, a final orthogonal projection, and interface forces that sum to zero, and under stated
+   assumptions, this gives the mass balance and the total momentum balance (up to the external force) inside one step,
+   not across steps.
 5. **The mid-time equations and the interface motion are solved together, and the velocity is then projected onto the
    new interface's space.** The surface force and the interface motion use the same map. Without external forces, and
    under stated assumptions, the sum of kinetic and surface energy then cannot grow within one step.
@@ -135,7 +136,7 @@ These three files take about one minute on one core (30 tests). The step scripts
    (which statements are proved, under which assumptions), `186_crest_mathematical_system.md`,
    `187_crest_convergence_theorem.md` and `192_local_balance_theorem.md`.
 4. `crest/step/README.md` to run the method, `formal/README.md` for the Lean side, and
-   [`docs/basilisk_port.md`](docs/basilisk_port.md) for the operator library and its validation against Basilisk.
+   [`docs/basilisk_port.md`](docs/basilisk_port.md) for the operator library and its validation.
 
 ## License
 
