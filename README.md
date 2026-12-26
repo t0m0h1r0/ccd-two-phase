@@ -132,8 +132,8 @@ These three files take about one minute on one core (30 tests). The step scripts
 1. This file, then `docs/crest_overview.md` (the ideas, step by step, for a newcomer; Japanese), then
    `docs/handover_overview.md` (the method in one page, results, open problems; Japanese).
 2. `docs/now.md` and `docs/decisions.md`: where things stand and what was decided.
-3. `docs/notes/190_crest_scheme_definition.md` (the definition of the method), then `191_crest_theorem_table.md`
-   (which statements are proved, under which assumptions), `186_crest_mathematical_system.md`,
+3. `docs/notes/190_crest_scheme_definition.md` (the definition of the method), [`docs/crest_theorems.md`](docs/crest_theorems.md)
+   (a map of the theorems, their status and what depends on what; Japanese), then `191_crest_theorem_table.md`, `186_crest_mathematical_system.md`,
    `187_crest_convergence_theorem.md` and `192_local_balance_theorem.md`.
 4. `crest/step/README.md` to run the method, `formal/README.md` for the Lean side, and
    [`docs/basilisk_port.md`](docs/basilisk_port.md) for the operator library and its validation.
