@@ -2,15 +2,7 @@
 # 書くのは「どの ID を 1 つの箱に束ねるか・箱の短い名・置く段と順」だけ。
 # 矢印と状態は台帳 docs/theory/deps.yaml から道具が作る。ここに矢印は書かない。
 #
-# 矢印：箱 X の中の ID が、箱 Y の中の ID を uses か needs で引く時、Y → X を 1 本（同じ箱の中は消す。重なりは 1 本に）。
-#   ほかの箱を通る道で届く矢印は、図では省いてよい（推移の省き。省いた事を図の下に 1 行書く）。
-# 状態の字（1 箱に 1 つ。上の物が勝つ。色だけに頼らず、箱の中に字で出す）：
-#   1. 直している途中       … 箱の ID が repair に在る
-#   2. 土台が直している途中 … 箱の ID の uses を（間接も）たどると repair の ID に当たる
-#   3. 1 人が確認           … level が paper1
-#   4. 台帳では 2 人以上     … level が paper2 で、台帳に checked の欄が無い（誰が確かめたかの番号が正本に無い。今は T.D だけ）
-#   5. 2 人が確認           … level が paper2 で checked が在る。num（保証つきの計算）は、箱に paper2 が在ればそちらで決める
-#   6. 定義・仮定           … level が def か assumed だけの箱
+# 矢印と状態の決めは tools/theory/check_deps.py（--public）に在る。直している途中の印は、台帳の repair の欄。
 # 名は #873 の対応表の下書き（日本語の短い名）から。ID は表の端に小さく残す。
 version: 1
 
@@ -57,16 +49,6 @@ boxes:
   - {id: conservation, stage: side, name: 1 歩の保存とエネルギー, ids: [T.D]}
   - {id: pressure, stage: side, name: 圧力と界面の応力, ids: [T.MixedEq, T.InfSupMixed, T.MultConv]}
   - {id: rest, stage: side, name: 静止した滴, ids: [T.RestA, T.RestB]}
-
-# 直している途中の ID。台帳に印の欄が無いので、ここに出どころと並べて書く。直しが main に入って 2 人の確かめが済んだら消す。
-repair:
-  - {id: T.187A, at: "台帳の impl の「直している途中」、ノート 187 の 0 節、PR #885"}
-  - {id: T.187Ap, at: 同じ}
-  - {id: T.187Ap35, at: 同じ}
-  - {id: T.P, at: 同じ}
-  - {id: C.lemmaA, at: "証明の中の、周期の箱を横切る一様な流れの扱いを差し替え中（枝 t/885-naoshi5。PR #885）"}
-  - {id: C.Jinf, at: "ノート 187 の 0 節の「補題 J∞ の使い方」。仮定の字も枝で直した（PR #885）"}
-  - {id: T.L842, at: "ノート 192 の頭の「直している途中」、Issue #892"}
 
 # 図に出さない主な ID と、その訳（漏れでない事の印。道具は読まなくてよい）。
 omit:
