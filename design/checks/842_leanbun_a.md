@@ -6,7 +6,7 @@
 
 **結論**
 1. 5 ファイルの定理 103 本のどれにも、その定理の結論の字は仮定に無い。ただし結論と**同じ強さ**の仮定が 2 か所に在る：`HorizonPartner.Partner`（(T) と定数 2 倍までで同値）と、`BoxCount.OneBox.R4b`（(R4-b) の全部の箱の上界そのもの。紙の証明は今は欠けている：Issue #892）。仮定どうしの矛盾は無い（例が在る）。
-2. **直しの枝の紙と食い違う仮定が、main に既に在る `ConvergenceChain` に 2 つ在る**（引くのは `EnergyChain`・`HorizonPartner` が両方、`EqualFluids` が 1 つめ）：`Core.Rem` の Gronwall の和が `𝓔_n²` のまま（紙は `max_{k≤n}𝓔_k²` になった。どの README・投稿の「合わせる物」にも無い）、`SwRow.lemmaG` の `h⁹`（紙は `h⁸`）。どちらも 4 次・3.5 次は替わらない（2 節の終わりに手で引いた）。
+2. **直しの枝の紙と食い違う仮定が、main に既に在る `ConvergenceChain` に 2 つ在る**（引くのは `EnergyChain`・`HorizonPartner` が両方、`EqualFluids` が 1 つめ）：`Core.Rem` の Gronwall の和が `𝓔_n²` のまま（紙は `max_{k≤n}𝓔_k²` になった。`formal/README.md` と 8090871916 の「合わせる物」には無い。ほかの投稿は探していない）、`SwRow.lemmaG` の `h⁹`（紙は `h⁸`）。どちらも 4 次・3.5 次は替わらない（2 節の終わりに手で引いた）。
 3. 判定：`EnergyChain` は入れてよい。`BoxCount`・`EqualFluids`・`GapSup`・`HorizonPartner` は字を直せば入れてよい（5 節）。入れない物は無い。
 
 **自分で確かめた所**：全部の定理と構造体の文を紙の行と照らした（冪・ノルム・範囲）。(T) と (P) の同値、Gronwall の和の反例と直した形の締め、(R5) の欠けの 1 項、`GapSup` の新しい冪は、手で引いた。空でない例 2 つを紙で作り、倍精度で 4 つの h に照らした。
