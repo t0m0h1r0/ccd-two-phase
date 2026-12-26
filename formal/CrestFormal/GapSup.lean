@@ -11,11 +11,13 @@ import Mathlib
 - 2 節（紙の「証明」の 2 文め：歩の和と Cauchy）：`Σ_n h⁻¹J_n^∞ ≤ h⁻¹Σ_nρ_n + h⁻¹(2C₁T·Σ_nJ_n)^{1/2}`（`sum_sup_le`）。
   ここでは 1 点の不等式を**名前つきの仮定** `hpt`（歩ごとの数の不等式 `(J_n^∞)² ≤ ρ_n² + 2J_n D_n`）に置く：
   絶対連続な `j_n` でも、この行さえ成れば鎖は通る。`C¹` の時は 1 節の `sup_sq_le` がこの行を与える。
-  前提 `D_n = ‖∂_s j_n‖ ≤ C₁τ`（`hD`）は紙の「前提」の行で、**仮定のまま**（跡・逆不等式・`K*` の安定は Lean の外）。
+  前提 `D_n = ‖∂_s j_n‖ ≤ C₁τ`（`hD`。紙の定数の名は `C_J`）は紙の「前提」の行で、**仮定のまま**（跡・逆不等式・`K*` の安定は Lean の外）。
 - 3 節（紙の「受け方」「定理 P の一般の形」の冪の数え）：`Σρ_n ≤ C_ρ h⁴`、`ΣJ_n ≤ K h^q` なら
   `C_ρ h³ + (2C₁TK)^{1/2} h^{q/2−1}`（`rate`）。`q = 4` で `h`（主）、`q = 7/2` で `h^{3/4}`（系）、`q ≥ 2`・`h ≤ 1` で有界。
   定理 P の形：`ρ_n = 0`、`ΣJ_n ≤ K(h⁴ + R)`、`R ≤ c₀h^{5/2+δ}`、`h ≤ 1` なら `h^{e/2−1}`、`e = min(4, 5/2+δ)`（`thmP_form`）。
-  `δ ≤ 3/2` の時が紙の `h^{1/4+δ/2}`（`thmP_form_delta`）。**`δ > 3/2` では紙の冪 `h^{1/4+δ/2}` は出ず、`h` まで**（`h⁴` の項が勝つ）。
+  `δ ≤ 3/2` の時が `h^{1/4+δ/2}`（`thmP_form_delta`）。**この 2 つは 187 の前の版の形**（仮定が今の紙より `h^{1/2}` だけ強い）。
+  **今の 187 の形は `thmP_now`**：`ΣJ_n ≤ K h^{−1/2}(h⁴ + R)`、`R ≤ c₀h^{5/2+δ}` なら `h^{min(3/4, δ/2)}`。
+  今の版で相手にするのは、止めた残りと標本の反復の残りを先に引いた `j_n − j_n^止 − j_n^ω`（標本の上で 0）。
 - 4 節：仮定が空でない事（`sin`・周期 `2π`・標本 `0`、歩 1 つの数の例）。
 
 **Lean の外**：`ΣJ_n ≤ K h^q`・`Σρ_n ≤ C_ρh⁴`・`‖∂_sj_n‖ ≤ C₁τ` を今の CREST が満たす事、(j0) の逆不等式の分
@@ -269,7 +271,7 @@ theorem rate_bounded {N : ℕ} (Jinf ρ J D : Fin N → ℝ) {C₁ τ T h Cρ K 
     linarith
   linarith
 
-/-- **定理 P の形**（紙の「定理 P の一般の形」の、標本の上で 0 の分 (j1)〜(j3)）：`ρ_n = 0`、
+/-- **定理 P の、前の版の形**（仮定 `ΣJ_n ≤ K(h⁴ + R)` は、今の紙が出す `K h^{−1/2}(h⁴ + R)` より強い。今の形は `thmP_now`）：`ρ_n = 0`、
 `ΣJ_n ≤ K(h⁴ + R)`、`R ≤ c₀h^{5/2+δ}`、`h ≤ 1`、`e ≤ 4`・`e ≤ 5/2+δ` なら
 `Σh⁻¹J_n^∞ ≤ (2C₁TK(1+c₀))^{1/2}h^{e/2−1}`。 -/
 theorem thmP_form {N : ℕ} (Jinf ρ J D : Fin N → ℝ) {C₁ τ T h K R c₀ δ e : ℝ} (hh : 0 < h)
@@ -292,7 +294,7 @@ theorem thmP_form {N : ℕ} (Jinf ρ J D : Fin N → ℝ) {C₁ τ T h K R c₀ 
   rw [mul_zero, zero_add] at h0
   exact h0
 
-/-- **定理 P の形、`δ ≤ 3/2`**：紙の冪 `h^{1/4+δ/2}`。 -/
+/-- **定理 P の、前の版の形、`δ ≤ 3/2`**：前の版の紙の冪 `h^{1/4+δ/2}`（今の紙は `h^{min(3/4, δ/2)}`：`thmP_now`）。 -/
 theorem thmP_form_delta {N : ℕ} (Jinf ρ J D : Fin N → ℝ) {C₁ τ T h K R c₀ δ : ℝ} (hh : 0 < h)
     (hh1 : h ≤ 1) (hC : 0 ≤ C₁) (hτ : 0 ≤ τ) (hT : N * τ ≤ T) (hK : 0 ≤ K) (hc₀ : 0 ≤ c₀)
     (hδ : δ ≤ 3 / 2) (hρ0 : ∀ n, ρ n = 0) (hJ : ∀ n, 0 ≤ J n)
@@ -303,6 +305,39 @@ theorem thmP_form_delta {N : ℕ} (Jinf ρ J D : Fin N → ℝ) {C₁ τ T h K R
     (e := 5 / 2 + δ) (by linarith) le_rfl
   have e : (5 / 2 + δ) / 2 - 1 = 1 / 4 + δ / 2 := by ring
   rw [e] at h0
+  exact h0
+
+/-- **定理 P の一般の形（187 の今の版の (j1)〜(j3)。標本の上で 0 の分）**：`ρ_n = 0`、`ΣJ_n ≤ K h^{−1/2}(h⁴ + R)`、
+`R ≤ c₀h^{5/2+δ}`、`h ≤ 1` なら `Σh⁻¹J_n^∞ ≤ (2C₁TK(1+c₀))^{1/2}h^{min(3/4, δ/2)}`（紙の `K` は `CT(1 + K)`）。 -/
+theorem thmP_now {N : ℕ} (Jinf ρ J D : Fin N → ℝ) {C₁ τ T h K R c₀ δ : ℝ} (hh : 0 < h)
+    (hh1 : h ≤ 1) (hC : 0 ≤ C₁) (hτ : 0 ≤ τ) (hT : N * τ ≤ T) (hK : 0 ≤ K) (hc₀ : 0 ≤ c₀)
+    (hρ0 : ∀ n, ρ n = 0) (hJ : ∀ n, 0 ≤ J n)
+    (hpt : ∀ n, Jinf n ^ 2 ≤ ρ n ^ 2 + 2 * (J n * D n)) (hD : ∀ n, D n ≤ C₁ * τ)
+    (hJsum : ∑ n, J n ≤ K * (h ^ (-(1 / 2) : ℝ) * (h ^ (4:ℝ) + R)))
+    (hR : R ≤ c₀ * h ^ (5 / 2 + δ)) :
+    ∑ n, h⁻¹ * Jinf n ≤ √(2 * C₁ * T * (K * (1 + c₀))) * h ^ (min (3 / 4) (δ / 2)) := by
+  obtain ⟨e, he⟩ : ∃ e, e = min (3 / 4) (δ / 2) := ⟨_, rfl⟩
+  have e1 : e ≤ 3 / 4 := by rw [he]; exact min_le_left _ _
+  have e2 : e ≤ δ / 2 := by rw [he]; exact min_le_right _ _
+  have b1 : h ^ (4:ℝ) ≤ h ^ (2 * e + 5 / 2) := Real.rpow_le_rpow_of_exponent_ge hh hh1 (by linarith)
+  have b2 : h ^ (5 / 2 + δ) ≤ h ^ (2 * e + 5 / 2) :=
+    Real.rpow_le_rpow_of_exponent_ge hh hh1 (by linarith)
+  have b3 : h ^ (4:ℝ) + R ≤ (1 + c₀) * h ^ (2 * e + 5 / 2) := by
+    have := mul_le_mul_of_nonneg_left b2 hc₀
+    linarith
+  have hm := (Real.rpow_pos_of_pos hh (-(1 / 2) : ℝ)).le
+  have b4 : h ^ (-(1 / 2) : ℝ) * h ^ (2 * e + 5 / 2) = h ^ (2 * e + 2) := by
+    rw [← Real.rpow_add hh]; congr 1; ring
+  have hJsum' : ∑ n, J n ≤ K * (1 + c₀) * h ^ (2 * e + 2) := by
+    calc ∑ n, J n ≤ K * (h ^ (-(1 / 2) : ℝ) * (h ^ (4:ℝ) + R)) := hJsum
+      _ ≤ K * (h ^ (-(1 / 2) : ℝ) * ((1 + c₀) * h ^ (2 * e + 5 / 2))) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left b3 hm) hK
+      _ = K * (1 + c₀) * (h ^ (-(1 / 2) : ℝ) * h ^ (2 * e + 5 / 2)) := by ring
+      _ = _ := by rw [b4]
+  have hρsum : ∑ n, ρ n ≤ 0 := by simp [hρ0]
+  have h0 := rate Jinf ρ J D hh hC hτ hT (fun n => (hρ0 n).ge) hJ hpt hD hρsum hJsum'
+  rw [mul_zero, zero_add, show (2 * e + 2) / 2 - 1 = e by ring] at h0
+  rw [← he]
   exact h0
 
 /-! ## 4. 仮定が空でない事 -/
