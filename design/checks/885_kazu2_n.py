@@ -105,9 +105,9 @@ class Table:
 
 
 def tables(H):
-    """q^・sin の分は周期 2 pi（表は 4 pi まで）、phi^ は 22 まで、q^phi^-1 は 4.3 まで"""
-    Z = dict(q0=12.7, q1=12.7, s6=12.7, s5=12.7, p0=22, p1=22, h0=4.3, h1=4.3)
-    n = int(22 * H); T = {k: np.zeros(int(v * H)) for k, v in Z.items()}
+    """q^・sin の分は周期 2 pi（表は 4 pi まで）、phi^ は 24 まで、q^phi^-1 は 4.3 まで"""
+    Z = dict(q0=12.7, q1=12.7, s6=12.7, s5=12.7, p0=24, p1=24, h0=4.3, h1=4.3)
+    n = int(24 * H); T = {k: np.zeros(int(v * H)) for k, v in Z.items()}
     w = iv.mpf(1) / (2 * H)
     for i in range(n):
         cell = iv.mpf([i, i + 1]) / H; c = fun(cell); m = fun(iv.mpf(2 * i + 1) / (2 * H))
@@ -275,7 +275,7 @@ def interp(T, sp, th, R, K, M=10, Mm=5):
         ms = (-s[1], -s[0]); Z = [mul(xi, ms), mul(xi, c)]
         wa, wb = sp.w['a'][:, sel][None], sp.w['b'][:, sel][None]
         rng = M if grp == 'main' else Mm
-        acc = np.zeros((len(R[0]), len(sp.k[0]), 25, 25)) if grp == 'minor' else None
+        acc = np.zeros((len(R[0]), len(sp.k[0]), 37, 37)) if grp == 'minor' else None
         g = []; far_ = 0
         for z in Z:
             az = absrange(*z); q0, q1 = T['q0'](*az), T['q1'](*az)
@@ -284,6 +284,7 @@ def interp(T, sp, th, R, K, M=10, Mm=5):
             else:
                 cen = -np.round((z[0] + z[1]).mean(axis=(0, 1)) / (4 * pi)).astype(int)
             far_ = max(far_, abs(z[0] + 2 * pi * cen).max(), abs(z[1] + 2 * pi * cen).max())
+            assert abs(cen).max() + rng <= 18
             d = []
             for m in range(-rng, rng + 1):
                 mm = cen + m; lo, hi = z[0] + 2 * pi * mm - EPS, z[1] + 2 * pi * mm + EPS
@@ -305,7 +306,7 @@ def interp(T, sp, th, R, K, M=10, Mm=5):
                     tot = tot + np.sqrt(f.sum(2).max(1))
                 else:                                      # 同じ m どうしは、違う l でも直交：2 乗で足す
                     for q in range(len(ell)):
-                        acc[:, :, m1[q] + 12, m2[q] + 12] += f[:, :, q]
+                        acc[:, :, m1[q] + 18, m2[q] + 18] += f[:, :, q]
         if grp == 'minor':
             tot = tot + np.sqrt(acc.max(1)).sum((1, 2)) \
                 + sqrt((sp.w['a'][:, sel] ** 2 + sp.w['b'][:, sel] ** 2).sum(1).max())      # 引く恒等の分
