@@ -34,15 +34,19 @@ def dg(x):
 
 
 def pieces(N):
-    """3 次の Hermite の補間（C¹）。セル i の係数 a0..a3（局所の座標 s ∈ [0,1]）。"""
+    """2 次の B スプライン（C¹、係数は g の節点の値）。セル i の係数 a0..a3（局所の s ∈ [0,1]）。
+
+    3 次の Hermite の補間は使わない：2 階の跳びが h³g⁽⁵⁾/12 と小さく、3 階の跳び（h·g⁗）の
+    次の項 −K·D⁴/24 が主項の 8 % になって、主項との比が読めなかった（道具の行 T4 が拾った）。
+    2 次のスプラインは 3 階が 0 で、右 − 左 がちょうど (J/2)(x − x_i)²。
+    """
     h = 1.0 / N
-    x = np.arange(N) * h
-    f0, f1 = g(x), g(x + h)
-    d0, d1 = dg(x) * h, dg(x + h) * h
-    a0 = f0
-    a1 = d0
-    a2 = 3 * (f1 - f0) - 2 * d0 - d1
-    a3 = -2 * (f1 - f0) + d0 + d1
+    c = g(np.arange(N) * h)
+    cm, cp = np.roll(c, 1), np.roll(c, -1)
+    a0 = 0.5 * (cm + c)
+    a1 = c - cm
+    a2 = 0.5 * (cm - 2 * c + cp)
+    a3 = np.zeros(N)
     return h, np.stack([a0, a1, a2, a3])
 
 
