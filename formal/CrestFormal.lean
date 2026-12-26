@@ -66,3 +66,5 @@ import CrestFormal.EqualFluids
 import CrestFormal.ResidualLines
 import CrestFormal.BoxCount
 import CrestFormal.StageLink
+import CrestFormal.BudgetTotal
+import CrestFormal.BudgetTotalLink
