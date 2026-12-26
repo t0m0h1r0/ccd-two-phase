@@ -21,8 +21,8 @@ def geom(z):
     cr = (np.conj(z1)*z2).imag; kap = cr/sp**3
     dkap = ((np.conj(z1)*z3).imag/sp**3 - 3*cr*(np.conj(z1)*z2).real/sp**5)/sp          # d kappa / d s
     return L, A, kap, dkap, z1
-def run(vel, n, steps, z0=None, T=T):
-    th = 2*math.pi*np.arange(n)/n; z = CTR + R0*np.exp(1j*th) if z0 is None else z0(th); dt = T/steps
+def run(vel, n, steps, z0=None, T=T, ctr=None):
+    th = 2*math.pi*np.arange(n)/n; z = (CTR if ctr is None else ctr) + R0*np.exp(1j*th) if z0 is None else z0(th); dt = T/steps
     L0, A0, kap, dk, z1 = geom(z); out = dict(L0=L0, A0=A0, Lmax=L0, kmin=float(kap.min()), kmax=float(kap.max()), dA=0.0, tmax=0.0, e1=float("inf"))
     for i in range(steps):
         t = i*dt
@@ -57,6 +57,17 @@ if TOOLS:
     print(f"T5 points x2 / steps x2: rel. change of Lmax and kappa_min = {e:.2e}, area drift {a['dA']:.2e}", "OK" if p else "NG"); ok &= p
     print("tools:", "all OK" if ok else "NG"); sys.exit(0 if ok else 1)
 
+if "--shifts" in sys.argv:
+    # centre shifts 0 .. 1/24 in both directions, 9 x 9 (the scan of C #842 8088415245; its numbers 0.099 / 9.04 / 1.057 were read before this run).
+    # Fixed before the run: min kappa = 0.099 +- 0.001 (> 0), max kappa = 9.04 +- 0.01, max stretch 1.057 +- 0.001, if the shifts are (i, j)/192 added to the centre.
+    res = [(i, j, run(tg, 1024, 1500, ctr=CTR + (i + 1j*j)/192.0)) for i in range(9) for j in range(9)]
+    kmin = min(res, key=lambda q: q[2]["kmin"]); kmax = max(res, key=lambda q: q[2]["kmax"]); st = max(res, key=lambda q: q[2]["Lmax"]); e1 = min(res, key=lambda q: q[2]["e1"])
+    circ = 2*math.sqrt(math.pi*res[0][2]["A0"]); ok = True
+    p = abs(kmin[2]["kmin"] - 0.099) <= 0.001 and kmin[2]["kmin"] > 0; ok &= p; print(f"S1 min kappa over 81 centres = {kmin[2]['kmin']:.4f} at shift ({kmin[0]}, {kmin[1]})/192  (pass 0.099 +- 0.001, > 0)", "OK" if p else "NG")
+    p = abs(kmax[2]["kmax"] - 9.04) <= 0.01; ok &= p; print(f"S2 max kappa over 81 centres = {kmax[2]['kmax']:.4f} at shift ({kmax[0]}, {kmax[1]})/192  (pass 9.04 +- 0.01)", "OK" if p else "NG")
+    p = abs(st[2]["Lmax"]/circ - 1.057) <= 0.001; ok &= p; print(f"S3 max stretch over 81 centres = {st[2]['Lmax']/circ:.6f} at shift ({st[0]}, {st[1]})/192  (pass 1.057 +- 0.001)", "OK" if p else "NG")
+    print(f"   (E1') measure, min over 81 centres = {e1[2]['e1']:.4f} at shift ({e1[0]}, {e1[1]})/192;  shift (0, 0): min kappa {res[0][2]['kmin']:.4f}, max kappa {res[0][2]['kmax']:.4f}")
+    print("shift rows:", "OK" if ok else "NG"); sys.exit(0 if ok else 1)
 r = run(tg, 1024, 1500); allok = True
 A = r["A0"]; circ = 2*math.sqrt(math.pi*A); rc = circ/(2.0/3.0); st = r["Lmax"]/circ
 print(f"area A = {A:.10f} (pi R0^2 = {math.pi*R0*R0:.10f}), drift {r['dA']:.2e};  2 sqrt(pi A) = {circ:.8f}")
