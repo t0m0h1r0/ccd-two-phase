@@ -126,6 +126,34 @@ def steps(c, fc, ng=t4.NG, seed=0, quiet=False):
         print(f"   scalar steps on the real solution (24 random data): lhs/rhs max = (a) {worst[0]:.4f}, (e) {worst[1]:.4f}, (bbar) {worst[2]:.4f}; rows solved to {res:.1e}; rank B = {out['rank']} of {2*Nc}; gamma_1..5 < 1: {'yes' if applies else 'no'}", "OK" if good else "NG")
     return out
 
+# ---------- Lemma A (section 4.6e): the comparison function of K* v on a smooth curve.
+#   Cdot = a n + beta t,  a = n.v(X),  w (beta' + theta' a) = rho~ (constant: row (u)),  int w beta = int w t.v (row (i))
+tg = lambda z: np.sin(K2*z.real)*np.cos(K2*z.imag) - 1j*np.cos(K2*z.real)*np.sin(K2*z.imag)   # Taylor-Green, size 1
+rot = lambda z: 1j*(z - CTR)                                                                     # rigid rotation
+def kstar(op, vfun):
+    v = vfun(op.X[:, 0] + 1j*op.X[:, 1]); vv = np.c_[v.real, v.imag]; vn = (vv*op.Nv).sum(1); vt = (vv*op.Xp).sum(1)
+    rhs = np.r_[(op.W[:, None]*op.P*vn[:, None]).sum(0), (op.W*vt).sum(), np.zeros(op.Nc)]; cd, *_ = np.linalg.lstsq(op.B, rhs, rcond=None)
+    return cd[0::2] + 1j*cd[1::2]
+NCH = 24
+def chebint(n):
+    """ascending Chebyshev points s_j in [0, 1] and the matrix Q with (Q f)_j = int_0^{s_j} f."""
+    x = np.cos(np.pi*np.arange(n + 1)/n); cc = np.r_[2, np.ones(n - 1), 2]*(-1)**np.arange(n + 1)
+    X = np.tile(x, (n + 1, 1)).T; dX = X - X.T; D = np.outer(cc, 1/cc)/(dX + np.eye(n + 1)); D = D - np.diag(D.sum(1))
+    Ds = -2*D; Q = np.zeros((n + 1, n + 1)); Q[1:, 1:] = np.linalg.inv(Ds[1:, 1:])   # u(0) = 0, u' = f at the other points
+    return (1 - x)/2, Q
+SC, QC = chebint(NCH)
+def slide(c, vfun, mutate=False):
+    Nc = len(c); sig = (np.arange(Nc)[:, None] + SC[None, :]); sh = sig.shape; z = evalz(c, sig.ravel()); X1 = evalz(c, sig.ravel(), 1); X2 = evalz(c, sig.ravel(), 2)
+    w = np.abs(X1); t = X1/w; n = -1j*t; thp = (np.conj(X1)*X2).imag/w**2; V = vfun(z); a = (np.conj(n)*V).real; tv = (np.conj(t)*V).real
+    cum = lambda f: f.reshape(sh) @ QC.T                                                 # per node interval, from its left end
+    def glob(f):                                                                         # cumulative from sigma = 0, and the total
+        u = cum(f); tot = np.r_[0, np.cumsum(u[:, -1])]; return (u + tot[:-1, None]).ravel(), float(tot[-1])
+    C1, T1 = glob(1/w); C2, T2 = glob(thp*a); rho = 0.0 if mutate else T2/T1
+    b0 = rho*C1 - C2; beta = b0 + (glob(w*tv)[1] - glob(w*b0)[1])/glob(w)[1]
+    cd = kstar(t4.Op(c), vfun); cdv = evalz(cd, sig.ravel())
+    return dict(Et=float(np.abs((np.conj(t)*cdv).real - beta).max()), En=float(np.abs((np.conj(n)*cdv).real - a).max()), amax=float(np.abs(tv - beta).max()),
+                rho=rho, per=abs(rho*T1 - T2), bv=float(np.abs(beta - tv).max()))
+
 if TOOLS:
     ok = True; print("== tool rows (known answers)")
     xs = np.linspace(0, 1, 501)[:-1]; e1 = np.abs(sum(t4.phi(xs - k) for k in range(-4, 6)) - 1).max(); e2 = np.abs(sum(k*t4.phi(xs - k) for k in range(-4, 6)) - xs).max()
@@ -147,6 +175,11 @@ if TOOLS:
     print(f"T7 other discretisation (Gauss 17 per half interval): max rel. change of the blocks {e:.1e}  (must be < 1e-8)", "OK" if e < 1e-8 else "NG"); ok &= e < 1e-8
     r = steps(curve(48, 0.0), fc, quiet=True); e = abs(r["xa"] - 1)
     print(f"T8 circle, Nc = 48: |a| / (|F|/(w- gmin)) max = {r['xa']:.6f}  (flat limit: 1), speed ratio r - 1 = {r['r'] - 1:.1e}, sup|w'|/w- = {r['om2']:.1e}", "OK" if e < 0.05 else "NG"); ok &= e < 0.05
+    Q1 = QC @ np.cos(3*SC); e = np.abs(Q1 - np.sin(3*SC)/3).max(); print(f"T9 cumulative integral of cos(3s) on [0, 1]: max error {e:.1e}  (known: sin(3s)/3)", "OK" if e < 1e-13 else "NG"); ok &= e < 1e-13
+    r = slide(curve(32, 0.1), rot); e = max(r["Et"], r["En"], r["bv"], abs(r["rho"]))
+    print(f"T10 rigid rotation: sup|t.cdot - beta| = {r['Et']:.1e}, sup|n.cdot - a| = {r['En']:.1e}, sup|beta - t.v| = {r['bv']:.1e}, rho~ = {r['rho']:.1e}  (known: 0, no slide)", "OK" if e < 1e-10 else "NG"); ok &= e < 1e-10
+    r1 = slide(curve(32, 0.1), tg); r2 = slide(curve(32, 0.1), tg, mutate=True)
+    print(f"T11 Taylor-Green: with rho~ sup|t.cdot - beta| = {r1['Et']:.2e};  wrong comparison (rho~ = 0): {r2['Et']:.2e}  (must be seen: > 100 times larger)", "OK" if r2["Et"] > 100*r1["Et"] else "NG"); ok &= r2["Et"] > 100*r1["Et"]
     print("tools:", "all OK" if ok else "NG"); sys.exit(0 if ok else 1)
 
 fc = flat(t4.phi)
@@ -181,4 +214,11 @@ while gam(Nc) is None: Nc += 1
 print(f"   smallest Nc with gamma_1..5 < 1: {Nc}")
 for q in (Nc, 2*Nc, 4*Nc, 16*Nc):
     d = gam(q); print(f"   Nc = {q:7d}: g4 = {d['g4']:.4f}, g5 = {d['g5']:.4f};  |a| <= {d['Ca']:.3f} Ft + {d['Cac']:.3e} ct;  |b| <= {d['k4k3']:.3f} ct + {d['Cb']:.2f} |a|;  C_K: {d['CKn']:.1f} (normal data), {d['CKt']:.2f} (tangential mean)")
+print("\n== 5. Lemma A: K* v against the comparison function a n + beta t (Taylor-Green).  sup over 25 Chebyshev points per node interval")
+sl = lambda a, b, ha, hb: math.log(a/b)/math.log(ha/hb)
+for a3 in (0.0, 0.1, 0.3):
+    prev = None; print(f" a3 = {a3}:   N    Nc   sup|t.cdot - beta|  slope   sup|n.cdot - a|  slope   sup|slide alpha|   rho~")
+    for N in (24, 36, 48, 60, 96, 144):
+        r = slide(curve(2*N//3, a3), tg); s1 = f"{sl(prev[1], r['Et'], N, prev[0]):+.2f}" if prev else "  -  "; s2 = f"{sl(prev[2], r['En'], N, prev[0]):+.2f}" if prev else "  -  "
+        print(f"          {N:4d} {2*N//3:4d}   {r['Et']:.4e}       {s1}   {r['En']:.4e}    {s2}   {r['amax']:.4f}          {r['rho']:+.6f}"); prev = (N, r["Et"], r["En"])
 print("\nall steps:", "OK" if allok else "NG"); sys.exit(0 if allok else 1)
