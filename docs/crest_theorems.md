@@ -61,12 +61,6 @@ flowchart TB
   b_pressure["圧力と界面の応力<br/>〔土台が直している途中〕"]:::base
   b_rest["静止した滴<br/>〔2 人が確認〕"]:::two
  end
- b_equations --> b_a_problem
- b_a_problem --> b_approx
- b_a_setting --> b_approx
- b_ccd --> b_approx
- b_onestep --> b_conservation
- b_a_corner --> b_conv_diff
  b_approx --> b_conv_diff
  b_curve --> b_conv_diff
  b_korn --> b_conv_diff
@@ -87,9 +81,7 @@ flowchart TB
  b_remap --> b_conv_same
  b_solvable --> b_conv_same
  b_steperror --> b_conv_same
- b_onestep --> b_curve
  b_conv_residual --> b_dissipation
- b_onestep --> b_korn
  b_boxparts --> b_local
  b_conv_residual --> b_local
  b_boxparts --> b_momentum
@@ -97,13 +89,7 @@ flowchart TB
  b_ccd --> b_onestep
  b_weakform --> b_onestep
  b_conv_diff --> b_pressure
- b_onestep --> b_remap
- b_onestep --> b_rest
- b_onestep --> b_solvable
- b_onestep --> b_steperror
- b_equations --> b_weakform
  b_conv_residual --> b_weakresidual
- b_a_problem --> b_weighted
  classDef working fill:#f8d0d0,color:#000
  classDef base fill:#fde0c0,color:#000
  classDef one fill:#fff3c4,color:#000
@@ -111,33 +97,35 @@ flowchart TB
  classDef def fill:#e0e0e0,color:#000
 ```
 
-| 短い名 | 台帳の ID | 状態 |
-| --- | --- | --- |
-| CCD の 2 行の式 | <sub>D.P5</sub> | 定義・仮定 |
-| 2 つの流体の基本方程式 | <sub>D.P1、D.P2、D.P3、D.P4</sub> | 定義・仮定 |
-| 積分で書いた運動の式（弱形式） | <sub>D.W</sub> | 定義・仮定 |
-| 方式の 1 歩（5 つの段） | <sub>D.iiM</sub> | 定義・仮定 |
-| 界面が格子の角を通る回数の限り | <sub>H.E2</sub> | 定義・仮定 |
-| 解く問題の側の仮定 | <sub>H.E1、H.E1p、H.N、H.V</sub> | 定義・仮定 |
-| 計算の設定の側の仮定 | <sub>H.S、H.Qquad、H.Qres</sub> | 定義・仮定 |
-| 界面が在っても良い近似が在る | <sub>T.Rapprox、C.Nnum、C.R45、C.Rspace、C.A4b</sub> | 2 人が確認 |
-| 場所ごとに数えるための部品 | <sub>C.L842G、C.L842G4</sub> | 2 人が確認 |
-| 曲線を動かす写しの安定 | <sub>C.Kstab、C.KstarD、C.LipG、C.Jinf</sub> | 2 人が確認 |
-| 粘性が速度の傾きを抑える | <sub>T.K</sub> | 2 人が確認 |
-| 面積を保つ重ね直しが在る | <sub>T.Theta</sub> | 2 人が確認 |
-| 1 歩の連立が解ける | <sub>T.T3</sub> | 2 人が確認 |
-| 1 歩の誤差の見積もり | <sub>C.Sparts、C.SlipRow、C.Kc、C.GridRows</sub> | 2 人が確認 |
-| 物性が違う時の射影の安定 | <sub>C.lemmaA、C.W1、C.W2、C.RegB</sub> | 直している途中 |
-| 収束：物性が違う時 | <sub>T.187Ap、T.187Ap35</sub> | 直している途中 |
-| 収束：反復と丸めの残差つき | <sub>T.P</sub> | 直している途中 |
-| 収束：密度も粘性も同じ時 | <sub>T.187A</sub> | 直している途中 |
-| 数値散逸の合計が消える | <sub>P.E</sub> | 土台が直している途中 |
-| 場所ごとの運動量の収支 | <sub>T.L842</sub> | 直している途中 |
-| 全体の運動量のずれが消える | <sub>T.S842</sub> | 土台が直している途中 |
-| 元の運動の式に近づく | <sub>P.W</sub> | 土台が直している途中 |
-| 1 歩の保存とエネルギー | <sub>T.D</sub> | 2 人が確認 |
-| 圧力と界面の応力 | <sub>T.MixedEq、T.InfSupMixed、T.MultConv</sub> | 土台が直している途中 |
-| 静止した滴 | <sub>T.RestA、T.RestB</sub> | 2 人が確認 |
+| 短い名 | 台帳の ID | 状態 | 依る仮定 |
+| --- | --- | --- | --- |
+| CCD の 2 行の式 | <sub>D.P5</sub> | 定義・仮定 | — |
+| 2 つの流体の基本方程式 | <sub>D.P1、D.P2、D.P3、D.P4</sub> | 定義・仮定 | — |
+| 積分で書いた運動の式（弱形式） | <sub>D.W</sub> | 定義・仮定 | 2 つの流体の基本方程式 |
+| 方式の 1 歩（5 つの段） | <sub>D.iiM</sub> | 定義・仮定 | — |
+| 界面が格子の角を通る回数の限り | <sub>H.E2</sub> | 定義・仮定 | — |
+| 解く問題の側の仮定 | <sub>H.E1、H.E1p、H.N、H.V</sub> | 定義・仮定 | 2 つの流体の基本方程式 |
+| 計算の設定の側の仮定 | <sub>H.S、H.Qquad、H.Qres</sub> | 定義・仮定 | — |
+| 界面が在っても良い近似が在る | <sub>T.Rapprox、C.Nnum、C.R45、C.Rspace、C.A4b</sub> | 2 人が確認 | 解く問題の側の仮定、計算の設定の側の仮定、CCD の 2 行の式 |
+| 場所ごとに数えるための部品 | <sub>C.L842G、C.L842G4</sub> | 2 人が確認 | — |
+| 曲線を動かす写しの安定 | <sub>C.Kstab、C.KstarD、C.LipG、C.Jinf</sub> | 2 人が確認 | 方式の 1 歩（5 つの段） |
+| 粘性が速度の傾きを抑える | <sub>T.K</sub> | 2 人が確認 | 方式の 1 歩（5 つの段） |
+| 面積を保つ重ね直しが在る | <sub>T.Theta</sub> | 2 人が確認 | 方式の 1 歩（5 つの段） |
+| 1 歩の連立が解ける | <sub>T.T3</sub> | 2 人が確認 | 方式の 1 歩（5 つの段） |
+| 1 歩の誤差の見積もり | <sub>C.Sparts、C.SlipRow、C.Kc、C.GridRows</sub> | 2 人が確認 | 方式の 1 歩（5 つの段） |
+| 物性が違う時の射影の安定 | <sub>C.lemmaA、C.W1、C.W2、C.RegB</sub> | 直している途中 | 解く問題の側の仮定 |
+| 収束：物性が違う時 | <sub>T.187Ap、T.187Ap35</sub> | 直している途中 | 界面が格子の角を通る回数の限り |
+| 収束：反復と丸めの残差つき | <sub>T.P</sub> | 直している途中 | — |
+| 収束：密度も粘性も同じ時 | <sub>T.187A</sub> | 直している途中 | — |
+| 数値散逸の合計が消える | <sub>P.E</sub> | 土台が直している途中 | — |
+| 場所ごとの運動量の収支 | <sub>T.L842</sub> | 直している途中 | — |
+| 全体の運動量のずれが消える | <sub>T.S842</sub> | 土台が直している途中 | — |
+| 元の運動の式に近づく | <sub>P.W</sub> | 土台が直している途中 | — |
+| 1 歩の保存とエネルギー | <sub>T.D</sub> | 2 人が確認 | 方式の 1 歩（5 つの段） |
+| 圧力と界面の応力 | <sub>T.MixedEq、T.InfSupMixed、T.MultConv</sub> | 土台が直している途中 | — |
+| 静止した滴 | <sub>T.RestA、T.RestB</sub> | 2 人が確認 | 方式の 1 歩（5 つの段） |
+
+図では、「定義・仮定」の箱から出る矢印のうち、基本方程式と CCD から 1 歩の作りへの物だけを残した。残りは表の「依る仮定」の列に書いた（箱の短い名。台帳の依りを箱へ畳んだ物）。
 <!-- public-map:end -->
 
 矢印は「使う」の向きです（下の物が上の物を使う）。ほかの箱を通って届く矢印は、省いています。図と表は、台帳（[deps.yaml](theory/deps.yaml)）と[箱の表](theory/public_map.yaml)から道具が作ります。細かい図は [deps.md](theory/deps.md) です。

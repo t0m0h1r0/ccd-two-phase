@@ -423,7 +423,9 @@ def test_public_arrows_fold_drop_inner_and_transitive_ones():
     assert deps["c"] == ["b"]
     assert deps["d"] == ["c"]                 # d→b は d→c→b の余りなので落ちる
     text = cd.render_public(pub_registry(), pub_map())
-    assert text.count(" --> ") == 3 and "b_b --> b_d" not in text
+    assert text.count(" --> ") == 2 and "b_b --> b_d" not in text
+    assert "b_a --> b_b" not in text and "| 部品 | <sub>T.1、T.2</sub> | 2 人が確認 | 基 |" in text   # 定義・仮定の箱からの矢印は表の列へ
+    assert "表の「依る仮定」の列" in text
 
 
 def test_public_box_cycle_fails():
@@ -436,7 +438,7 @@ def test_public_box_cycle_fails():
 def test_public_render_shows_color_class_and_word_and_ids():
     text = cd.render_public(pub_registry(), pub_map())
     assert ":::one" in text and "〔1 人が確認〕" in text and ":::base" in text and "〔土台が直している途中〕" in text
-    assert "| 部品 | <sub>T.1、T.2</sub> | 2 人が確認 |" in text
+    assert "| 部品 | <sub>T.1、T.2</sub> | 2 人が確認 | 基 |" in text
     assert text.startswith("```mermaid\nflowchart TB")
 
 
@@ -565,3 +567,17 @@ def test_public_mermaid_text_is_safe():
             left, right = line.split("-->")
             assert left.strip().startswith("b_") and right.strip().startswith("b_")
     assert body.count(" subgraph ") == body.count(" end\n")
+
+
+def test_public_definition_arrows_stay_only_between_first_two_stages():
+    pmap = {"stages": [{"id": "s1", "name": "上"}, {"id": "s2", "name": "中"}, {"id": "s3", "name": "下"}],
+            "boxes": [{"id": "a", "stage": "s1", "name": "基", "ids": ["D.A"]},
+                      {"id": "m", "stage": "s2", "name": "中の物", "ids": ["T.1"]},
+                      {"id": "z", "stage": "s3", "name": "下の物", "ids": ["T.2"]}]}
+    reg = pub_registry()
+    get(reg, "T.2")["needs"] = ["D.A"]
+    get(reg, "T.2")["uses"] = []
+    text = cd.render_public(reg, pmap)
+    assert "b_a --> b_m" in text and "b_a --> b_z" not in text
+    assert "| 下の物 | <sub>T.2</sub> | 2 人が確認 | 基 |" in text
+    assert "| 中の物 | <sub>T.1</sub> | 2 人が確認 | — |" in text
