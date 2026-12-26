@@ -4,11 +4,16 @@
 
 読んだ版：直しの前 d7ccf4f30be22aad62d4fad6cb0cd05cb143438e、直しの後 9c1a56671c26eaef8abd84d1ba6b1b930ca57554
 
-済んだ所：1 節（自分の導き。直した証明を開く前に固定）。次の所：2 節（直した証明との照らし）。
+済んだ所：全部（1 節は直した証明を開く前に固定：720a10a5ecdbd9bf5f1f8820f1bef09d1a0a494a）。次の所：無し。
 
 # 885：定理 B の半次の不足 2 か所（G1・G2）の直しの確かめ
 
-結論：まだ無い。
+結論：
+1. **G1 成る・G2 成る・(N⁺3) 成る。** 直しの冪は、開く前に固定した自分の答えと全部同じ（`h^{5.5}max𝓔`／`h⁹ + h⁵max𝓔`／`h^{7/2}`）。足す仮定は無い。
+2. **この 2 か所は、定理 B の 4.5 次をもう妨げない。** ほかの行（2 人・1 人の札の行）は引き直していないので、「定理 B の証明が全部成る」とは言わない。
+3. 誰も言っていない事が 3（どれも `h^{4.5}` 以下で、次数は落ちない）。字の足しだけ：3 節。
+
+自分で確かめた所：1 節の全部、2 節の表の「引いた」の行、4 節の数。読んだだけの所：補題 K・N の (n0)〜(n2) の定数、補題 (K-c) の証明、θ̂ の式、命題 WΞ、5.4 節の②の ℓ のほかの行と通しの表のほかの行。
 
 ## 1. 自分の導き（直した証明を開く前。読んだのは直しの前の版 d7ccf4f3 の 3.2〜3.5・5・5.4 節と、G1・G2 の指摘）
 
@@ -40,3 +45,137 @@
 だから粗い `h⁴‖∇v‖` で読むなら (E2) の列が要り、余りは無い。折れの行の `h^{4.5}` で読めば余り半次。
 
 **固定した答え**：G1 閉じる（冪 `h^{5.5}max𝓔`、足す仮定無し）。G2 閉じる（粗い読みで `h⁹` ちょうど、(E2) を使う。細かい読みで `h^{9.5}`）。
+
+## 2. 直した証明との照らし（9c1a5667 の 187）
+
+| # | 行 | 直した証明の字 | 自分の答え | 判定 |
+| --- | --- | --- | --- | --- |
+| 1 | (N⁺3) の文 | 各時刻に `‖∂_s(K*_X̂v − Ċ[X̂])‖ ≤ Ch^{7/2}`、相手の曲線 2 種 | 同じ冪・同じ道具 | 成る（引いた） |
+| 2 | (N⁺3) の証明の前半 `W − Ċ` | ③の j = 1 で `Ch^{3.5}` | 同じ | 成る（引いた） |
+| 3 | 同、後半 `d` | `‖e‖ + ϑ‖b_d‖ + 2‖a_d‖ ≤ Ch⁴`、`H^{−1/2}` を掛けて `Ch^{3.5}` | 同じ（`N_c` は e を足し戻す所だけに付き、差の列には付かない） | 成る（引いた。(n0)(n1) の定数は読んだだけ） |
+| 4 | ②に足した `X̂^p` の `(τ/2)d` | 接線の平均で L² の `Ch^{3.5}`、`τh^{3.5} ≤ Ch^{4.5}` | 値 `τh^{3.5}`、微分 1 つで `τh^{2.5} ≤ h^{3.5}`、2 つで `τh^{1.5} ≤ h^{2.5}`（どれも `τ ≤ h` で足りる） | 成る（引いた） |
+| 5 | (N⁺3) の仮定 | (E1) の 6 階強、(N)、補題 K の条件、`τ ≤ ch^{7/4}` | 同じ。(E2)・`H⁶`・τ の下の限りは要らない | 成る |
+| 6 | (2.5e) の `τh^{7/2}` | 1 歩 `Cτ²(τ + h^{3.5})` の和 | 同じ | 成る（引いた） |
+| 7 | `τh^{7/2} ≤ ½(τ² + h⁷)`、(2.5) に出ない | 相加相乗。`h⁷` は `H⁵` の内 | — | 成る（引いた） |
+| 8 | (2.5e) の説明「滑らかでない分が、2 つの `K*v − Ċ` だけ」 | `Ċ[X̂]` 自身の、厳密な曲線の `Ċ_ex` からの外れを言わない | 外れは N⁺ の②で `‖∂_s(Ċ − Ċ_ex)‖ ≤ Ch^{3.5}`：同じ冪 | **誰も言っていない**（冪は同じ） |
+| 9 | ①の一覧に足した行 | 間隔に `Cτh^{7/2}`、(K-c) の行で `Ch^{5.5}max𝓔` | 同じ。余り 1 次 | 成る（引いた） |
+| 10 | ①の「右辺は `Cτ𝓔²` だけになる」 | (2.5e) の `τh^{−1}‖ξ_θ‖_{H¹}` に、相手の曲線の `τ²Ξ` の分が入る事を言わない | `h·τ² = h⁵`。`τh^{−3/2}` の列は `h^{1/2}·τ² = h^{4.5}`（ちょうど） | **誰も言っていない**（`h^{4.5}` の内） |
+| 11 | ②の ℓ の行（書き手が余り無しとした行） | `τ⁴h^{−1}(h⁴ + 𝓔)‖F‖`、和 `C(h⁹ + h⁵max𝓔)`、折れの行で読めば `h^{9.5}` | 同じ | 成る（引いた）。**ちょうどなのは粗い読みだけ**：定理 B の C³ 級の仮定の下では、ℓ の全部の行が `h^{9.5}` 以上 |
+| 12 | 通しの表の ℓ と `d_n` の対 | (E2) の列で `C(h⁹ + h⁵max𝓔)`。u の分と W の分 | 同じ（`Στ‖·‖` の和：u は `τΣN_n ≤ C`、W は `Σ‖d‖ ≤ Ch⁴`） | 成る（引いた）。(E2) は定理 B の仮定の内。細かい読みなら `N_n ≤ C/h` だけでも `h⁹` |
+| 13 | 3.4 節の足し「(E2) の列なら `C(h⁹ + h⁵max𝓔)`」 | — | 12 と同じ | 成る（引いた） |
+| 14 | `h^{−1}` の届き先がほかに無いか | 5.4 節と、5.4 節が引く 3〜5 節で ℓ（整合）を使う所を字で探した | ②の表と通しの表の 2 行だけ。5.2 節の (iii) は定理 B の範囲の外。5 節の補題の 𝒮 は ℓ を通らない | 成る（探した所は左のとおり） |
+| 15 | 段で落ちる応力の項 `∮(1−Π){t}^w·[v]` の、法線の誤差の分（5 節の表） | `Cτ‖∂_sξ_θ‖h^{1/2}‖∇e_m‖`、和は率だけを書く | 定理 B では `∂_sξ_θ` に `τ²∂_sΞ` が在り、`h^{1/2}·τ²·M = h^{4.5}M`（ちょうど。余り無し）。5.4 節の通しの表に行が無い | **誰も言っていない**（`h^{4.5}` の内。頼みの 2 か所の外で気づいた） |
+
+**定理 B の 4.5 次**：G1・G2 で落ちていた分（それぞれ `h⁴max𝓔`、`h^{8.5}`）は、どちらも 4.5 次の内に入る。今の証明の字の上では 4.5 次と言ってよい。半次の余りは、この 2 か所には在る（G1 は 1 次、G2 は細かい読みで半次）。札を戻すかは、頭からの通しの側の判断。
+
+## 3. 直しの要る字（どれも次数に効かない）
+- 5 節 (2.5e) の説明：「`ċ − ċ_p` の滑らかでない分が、2 つの `K*v − Ċ` だけ」→「…が、2 つの `K*v − Ċ` と、2 つの `Ċ[X̂] − Ċ_ex`（N⁺ の証明の②の j = 1。同じ `Ch^{7/2}`）」。
+- 5.4 節①の一覧：「（(2.5e) の `τh^{−1}‖ξ_θ‖_{H¹}` の、`τ²Ξ` の分）`h·τ² = Ch⁵`」を足す。
+- 5.4 節の通しの表：「段で落ちる応力の項の法線の分：`τ²∂_sΞ` から `Ch^{4.5}M`（ちょうど）」の行を足す。「ちょうどの行」の一覧にも。
+
+## 4. 照らし（手元。1 コア、合わせて 1 分の内）
+**道具**：閉じた曲線、`K*` ＝行 (ア)(イ)(ウ) を解いた物（厚みの無い界面、両側の平均は 1 つの場）、`Ċ[X̂]` ＝点ごとの式。基底の節点の値 8/15・2/9・1/90 を始めに確かめた。階を `H^{4.5}` のすぐ外（振幅 `k^{−5}`、k = 2〜699、乱数の位相 3 組の 2 乗平均）に落として、上界の冪そのものが見えるようにした。量は `‖∂_s(K*v − Ċ[X̂])‖_{L²(Γ)}`、見込み 3.5。
+
+| 模型 | N = 16 | 32 | 64 | 128 | 192 | 傾き |
+| --- | --- | --- | --- | --- | --- | --- |
+| 円、流れの跡だけ粗い | 2.38e-3 | 6.27e-5 | 4.13e-6 | 3.71e-7 | 8.60e-8 | 5.25・3.93・3.47・3.61 |
+| 曲線（接線の角が粗い）、流れは滑らか | 3.19e-3 | 2.58e-5 | 1.21e-6 | 9.70e-8 | 2.66e-8 | 6.95・4.41・3.64・3.19 |
+| 両方粗い | 3.28e-3 | 6.75e-5 | 3.96e-6 | 3.89e-7 | 8.80e-8 | 5.60・4.09・3.35・3.67 |
+| 円、全部滑らか（N = 16〜128） | 2.11e-3 | 1.69e-5 | 2.90e-7 | 7.30e-9 | — | 6.96・5.86・5.31 |
+
+- **読み**：傾きは 3.5 のまわりに寄る。(N⁺3) の冪は、階が `H^{4.5}` だけの時にはこれより上げられない（上界が鋭い側の例）。滑らかなら 5 次台。
+- *始めに外れた列*：波を 2 の冪だけ（`2^{−4.5j}`）にし、位相 1 組で測ると、最後の傾きが 2.6 と出た。格子の一番細かい波と揃うので位相に強く依る：8 組で 1.39〜3.98 に散り、2 乗平均では 3.54・3.41。道具の側の散りで、上の表はこれを避けた形。
+- *まっすぐな界面*（紙）：法線の行だけが残り、`K*v·n = P(v·n)`（P ＝曲線の空間への L² の射影）、接線は数 1 つ。`‖∂_s(1 − P)f‖ ≤ Ch^{3.5}‖f‖_{H^{4.5}}` で、同じ冪。
+- **ℓ の行**（1 次元、周期、同じ基底の空間。`sup_v ℓ(v)/‖v‖`、`ℓ(v) = h^m∫r v′`、`|r| = 1`、N = 32〜256）：m = 4 で傾き 3.04・2.97・2.97（和 `τ³·sup = h⁹`）、m = 4.5 で 3.54・3.47・3.47（`h^{9.5}`）、m = 4 で r が 4 区間の帯だけなら 3.50（`h^{9.5}`）。`h^{−1}` は本当に掛かり、`h⁹` はちょうど。r は悪く選んだ例で、実の方式の ℓ が `h⁹` に達するとは言わない。
+
+## 5. 言えない事
+- 定理 B の、頼みの 2 か所の外の行。とくに 1 人の行（5.1 節の足した 2 行、段で落ちる応力の項）と、余りの無い行の全部。
+- (N⁺3) の模型は、予測の曲線 `X̂^p` と、歩の中の 2 時刻の差を測っていない（紙だけ）。定理 B の和（時間で足した `h^{5.5}`）も測っていない。
+- 今の格子で補題 K の条件が成るか（`h → 0` の文）。
+
+<details><summary>照らしの台本（(N⁺3)。4 節の表の上 3 行）</summary>
+
+```python
+# (N+3)：d_all := K*v - Cdot[Xhat] の |d/ds|_{L2} の冪。階を H^{5.5}（曲線）・H^{4.5}（流れの跡）ちょうどに落とした飛び飛びの波で見る
+import numpy as np
+from math import comb,factorial
+def B6(x,d=0):
+    x=np.asarray(x,float); return sum((-1)**k*comb(6,k)*np.where(x+3-k>0,x+3-k,0.)**(5-d) for k in range(7))/factorial(5-d)*(abs(x)<3)
+phi=lambda x,d=0:B6(x,d)+B6(x,d+2)/60
+assert np.allclose([phi(0.),phi(1.),phi(2.)],[8/15,2/9,1/90])          # 節点の値
+g,gw=np.polynomial.legendre.leggauss(8)
+M=2**12; KK=np.arange(2,700)                                             # 全部の波、振幅 k^-5（H^{4.5} のすぐ外）
+def trig(c,s,x): return sum(c[j]*np.cos(2**j*x)+s[j]*np.sin(2**j*x) for j in c)
+ph=None
+def W(i,x,d=0):
+    a=KK**(-5.+d); f=np.exp(1j*ph[i])*a*(1j if d else 1); y=np.exp(1j*x); r=np.zeros_like(y)
+    for c in f[::-1]: r=(r+c)*y
+    return (r*y).real   # sum a_k cos(k x+p), k=2.. ; d=1 は微分
+def geom(eps):
+    # 弧長で等間隔の閉曲線：接線の角 = x + eps*sum 2^{-4.5j}cos(2^j x+p) + (閉じる直し)。長さ 2pi
+    x=np.arange(M)*2*np.pi/M
+    GG=W(0,x)
+    p=np.zeros(2)
+    f=lambda p:np.mean(np.exp(1j*(x+eps*GG+p[0]*np.cos(x)+p[1]*np.sin(x))))
+    for _ in range(30):
+        r=f(p); D=np.array([(f(p+1e-6*e)-r)/1e-6 for e in np.eye(2)])
+        p=p-np.linalg.solve(np.array([D.real,D.imag]),[r.real,r.imag])
+    return np.fft.fft(np.exp(1j*(x+eps*GG+p[0]*np.cos(x)+p[1]*np.sin(x))))/M
+def ev(c,x):
+    k=np.fft.fftfreq(M,1/M); cc=np.zeros_like(c); nz=k!=0; cc[nz]=c[nz]/(1j*k[nz]); use=np.abs(cc)>1e-17
+    return np.exp(1j*np.outer(x,k[use])) @ cc[use]
+def flow(rough,z):                                                       # 場 v(x,y) = 滑らか + 角の向きの粗い波（跡が H^{4.5}）。複素で返す。勾配は番号の微分で要る分だけ
+    pass
+def run(n,eps,rough):
+    c=geom(eps); H=2*np.pi/n; sub=max(2,2*(1024//n//2))                  # 1 区間を sub に割って 8 点
+    q=np.concatenate([(k+(g+1)/2)/sub for k in range(n*sub)]); w=np.tile(gw/2/sub,n*sub)
+    per=lambda a:(q[:,None]-np.arange(n)-a+n/2)%n-n/2
+    P0,P1,P2,Mu=phi(per(0.)),phi(per(0.),1),phi(per(0.),2),phi(per(.5))
+    d=(np.arange(n)[:,None]-np.arange(n)+n/2)%n-n/2
+    X=np.linalg.solve(phi(d),ev(c,np.arange(n)*H))
+    x,x1,x2=P0 @ X,P1 @ X,P2 @ X
+    sp=abs(x1); t=x1/sp; nn=-1j*t; th=(np.conj(x1)*x2).imag/sp**2
+    dot=lambda a,b:(np.conj(a)*b).real
+    # 流れ：平面の場。滑らかな分と、角 a = arg(x) の粗い波（一般の向き）
+    ang=np.angle(x); da=(np.conj(x)*x1).imag/abs(x)**2
+    F=lambda i:W(i,ang); dF=lambda i:W(i,ang,1)*da
+    X_,Y_=x.real,x.imag; dX,dY=x1.real,x1.imag
+    v=np.sin(Y_)+.3*X_*Y_+1j*(np.cos(X_+.4)-.2*Y_)+rough*(F(1)+1j*F(2)); dv=np.cos(Y_)*dY+.3*(dX*Y_+X_*dY)+1j*(-np.sin(X_+.4)*dX-.2*dY)+rough*(dF(1)+1j*dF(2))
+    N=sp*nn; I=lambda f:(w*f).sum()
+    A=np.zeros((2*n+1,2*n)); b=np.zeros(2*n+1)
+    for jj,(Nc,Xc) in enumerate(((N.real,x1.real),(N.imag,x1.imag))):
+        S=slice(jj*n,jj*n+n); A[:n,S]=P0.T @ (P0*(w*Nc)[:,None]); A[n,S]=(w*Xc) @ P0; R=Mu.T @ (P1*(w*Xc)[:,None]); A[n+1:,S]=R-np.roll(R,-1,0)
+    b[:n]=P0.T @ (w*dot(N,v)); b[n]=I(dot(x1,v))
+    sol,_,rk,_=np.linalg.lstsq(A,b,rcond=None); assert rk==2*n
+    z1=P1 @ (sol[:n]+1j*sol[n:])
+    a=dot(nn,v); ap=th*dot(t,v)+dot(nn,dv); rho=I(th*a)/I(1/sp); bp=rho/sp-th*a
+    e=bp.reshape(-1,8)                                                    # beta = 積分
+    V=np.polynomial.legendre.legvander(g,7); Vi=np.linalg.inv(V); AA=np.array([np.polynomial.legendre.legval(g,np.polynomial.legendre.legint(Vi[:,k],lbnd=-1)) for k in range(8)]).T/2/sub
+    s=(e*gw/2/sub).sum(1); be=((np.cumsum(s)-s)[:,None]+e @ AA.T).ravel(); be+=(I(sp*dot(t,v))-I(sp*be))/I(sp)
+    Cp=(ap-be*th)*nn+rho/sp*t
+    return np.sqrt(I(abs(z1-Cp)**2/sp))
+ns=(16,32,64,128,192)
+for name,eps,r in (("circle,rough flow",0,1.),("rough curve,smooth flow",1.,0),("rough curve,rough flow",1.,1.)):
+    E=[]
+    for sd in range(3):
+        ph=np.random.default_rng(sd).uniform(0,2*np.pi,(3,len(KK))); E.append([run(n,eps,r) for n in ns])
+    e=np.sqrt(np.mean(np.square(E),0))
+    print(name,*("%.2e"%a for a in e),"slopes",*("%.2f"%(np.log(e[i]/e[i+1])/np.log(ns[i+1]/ns[i])) for i in range(len(ns)-1)),flush=True)
+```
+</details>
+
+<details><summary>照らしの台本（ℓ の行。上の台本の `B6`・`phi`・`g`・`gw` を使う）</summary>
+
+```python
+# l の行：sup_v l(v)/|v|、l(v)=h^m * int r v'（r は大きさ 1）。周期の 1 次元、phi~ の空間
+import numpy as np
+def sup(n,band):
+    h=1/n; q=np.concatenate([k+(g+1)/2 for k in range(n)]); w=np.tile(gw/2,n)*h
+    per=(q[:,None]-np.arange(n)+n/2)%n-n/2; P0,P1=phi(per),phi(per,1)/h
+    r=np.sign(np.random.default_rng(0).standard_normal(n)); r[band if band else n:]=0
+    b=P1.T @ (w*np.repeat(r,8)); return np.sqrt(b @ np.linalg.solve(P0.T @ (P0*w[:,None]),b))
+for nm,m,band in (("全体, h^4|v'|",4,0),("帯(4 区間), h^4|v'|",4,4),("全体, h^4.5|v'|",4.5,0)):
+    ns=np.array([32,64,128,256]); s=np.array([sup(n,band) for n in ns])*ns**-float(m)
+    sl=-np.diff(np.log2(s)); print(nm,"sup の傾き",sl.round(2),"-> 和 tau^3*sup の冪",(6+sl[-1]).round(2))
+```
+</details>
