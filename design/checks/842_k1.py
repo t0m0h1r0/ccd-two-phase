@@ -140,8 +140,9 @@ def chebint(n):
     x = np.cos(np.pi*np.arange(n + 1)/n); cc = np.r_[2, np.ones(n - 1), 2]*(-1)**np.arange(n + 1)
     X = np.tile(x, (n + 1, 1)).T; dX = X - X.T; D = np.outer(cc, 1/cc)/(dX + np.eye(n + 1)); D = D - np.diag(D.sum(1))
     Ds = -2*D; Q = np.zeros((n + 1, n + 1)); Q[1:, 1:] = np.linalg.inv(Ds[1:, 1:])   # u(0) = 0, u' = f at the other points
-    return (1 - x)/2, Q
-SC, QC = chebint(NCH)
+    return (1 - x)/2, Q, Ds
+SC, QC, DSC = chebint(NCH)
+B3 = lambda x: x**3 - 1.5*x**2 + 0.5*x                                                  # Bernoulli-type cubic: odd about 0 (periodic) and about 1/2; B3'' jumps by -6 at the nodes
 def slide(c, vfun, mutate=False):
     Nc = len(c); sig = (np.arange(Nc)[:, None] + SC[None, :]); sh = sig.shape; z = evalz(c, sig.ravel()); X1 = evalz(c, sig.ravel(), 1); X2 = evalz(c, sig.ravel(), 2)
     w = np.abs(X1); t = X1/w; n = -1j*t; thp = (np.conj(X1)*X2).imag/w**2; V = vfun(z); a = (np.conj(n)*V).real; tv = (np.conj(t)*V).real
@@ -151,8 +152,22 @@ def slide(c, vfun, mutate=False):
     C1, T1 = glob(1/w); C2, T2 = glob(thp*a); rho = 0.0 if mutate else T2/T1
     b0 = rho*C1 - C2; beta = b0 + (glob(w*tv)[1] - glob(w*b0)[1])/glob(w)[1]
     cd = kstar(t4.Op(c), vfun); cdv = evalz(cd, sig.ravel())
+    # ---- the broken part (section 4.6e.8): Cdot'' jumps by alpha [theta''] n at the nodes.  Z = -(B3({sigma})/6) alpha j n,  S = Cdot - Z
+    kk = np.arange(Nc).astype(float); X1k = evalz(c, kk, 1); jk = (np.conj(X1k)*(evalz(c, kk + 1e-9, 3) - evalz(c, (kk - 1e-9) % Nc, 3))).imag/np.abs(X1k)**2   # jump of theta'' at node k
+    sloc = np.tile(SC, Nc); jl = (jk[:, None]*(1 - SC[None, :]) + np.roll(jk, -1)[:, None]*SC[None, :]).ravel(); alpha = tv - beta
+    nZ = -(B3(sloc)/6)*alpha*jl; Cd = a*n + beta*t; S = Cd - nZ*n; D2 = DSC @ DSC; qw = np.tile(QC[-1], Nc)
+    C2 = Cd.reshape(sh) @ D2.T; jn = C2[:, 0] - np.roll(C2[:, -1], 1); pred = (alpha*n).reshape(sh)[:, 0]*jk                # numerical jump of Cdot'' at node k against alpha j n
+    Pm = np.stack([t4.pphi(sig.ravel() - m, Nc) for m in range(Nc)], 1); Mu = np.stack([t4.pphi(sig.ravel() - m - 0.5, Nc) for m in range(Nc)], 1)
+    FZ = Pm.T @ (qw*w*nZ); FZa = np.abs(Pm).T @ (qw*w*np.abs(nZ)); tZ = -(B3(sloc)/6)*alpha*jl*thp; qZ = Mu.T @ (qw*w*tZ); qZa = np.abs(Mu).T @ (qw*w*np.abs(tZ))
+    def apx(Fv):                                                                         # sup of F - (nodal interpolant of F) and of its second derivative
+        Wc = coeffs(Fv.reshape(sh)[:, 0]); return float(np.abs(Fv - evalz(Wc, sig.ravel())).max()), float(np.abs((Fv.reshape(sh) @ D2.T).ravel() - evalz(Wc, sig.ravel(), 2)).max()), Wc
+    e0S, e2S, WS = apx(S); e0C, e2C, _ = apx(Cd); dv = cdv - evalz(WS, sig.ravel())
+    br = dict(jmax=float(np.abs(jk).max()), jdiff=float(np.abs(np.roll(jk, -1) - jk).max()), jchk=float(np.abs(jn - pred).max()/max(np.abs(pred).max(), 1e-300)), jsz=float(np.abs(pred).max()),
+              FZ=float(np.abs(FZ).max()), FZr=float(np.abs(FZ).max()/max(FZa.max(), 1e-300)), qZ=float(np.abs(qZ).max()), qZr=float(np.abs(qZ).max()/max(qZa.max(), 1e-300)),
+              e0S=e0S, e2S=e2S, e0C=e0C, e2C=e2C, dn=float(np.abs((np.conj(n)*dv).real).max()), dt=float(np.abs((np.conj(t)*dv).real).max()), Hc=float(w.mean()),
+              gZ=float(np.abs(a - (np.conj(n)*cdv).real - nZ).max()), nZ=float(np.abs(nZ).max()), jk=jk, X1k=X1k, c=c)
     return dict(Et=float(np.abs((np.conj(t)*cdv).real - beta).max()), En=float(np.abs((np.conj(n)*cdv).real - a).max()), amax=float(np.abs(tv - beta).max()),
-                rho=rho, per=abs(rho*T1 - T2), bv=float(np.abs(beta - tv).max()), vth=float(np.abs(thp).max()))
+                rho=rho, per=abs(rho*T1 - T2), bv=float(np.abs(beta - tv).max()), vth=float(np.abs(thp).max()), **br)
 
 if TOOLS:
     ok = True; print("== tool rows (known answers)")
@@ -180,6 +195,13 @@ if TOOLS:
     print(f"T10 rigid rotation: sup|t.cdot - beta| = {r['Et']:.1e}, sup|n.cdot - a| = {r['En']:.1e}, sup|beta - t.v| = {r['bv']:.1e}, rho~ = {r['rho']:.1e}  (known: 0, no slide)", "OK" if e < 1e-10 else "NG"); ok &= e < 1e-10
     r1 = slide(curve(32, 0.1), tg); r2 = slide(curve(32, 0.1), tg, mutate=True)
     print(f"T11 Taylor-Green: with rho~ sup|t.cdot - beta| = {r1['Et']:.2e};  wrong comparison (rho~ = 0): {r2['Et']:.2e}  (must be seen: > 100 times larger)", "OK" if r2["Et"] > 100*r1["Et"] else "NG"); ok &= r2["Et"] > 100*r1["Et"]
+    jj = np.array([float(t4.phi(np.array([k + 1e-9]), 3)[0] - t4.phi(np.array([k - 1e-9]), 3)[0]) for k in range(-3, 4)]); ex = -np.array([1, -6, 15, -20, 15, -6, 1])/60.0; e = np.abs(jj - ex).max()
+    print(f"T12 jumps of the third derivative of phi~ at its knots -3..3: {np.round(jj, 6).tolist()}  (known: -(1, -6, 15, -20, 15, -6, 1)/60; max diff {e:.1e})", "OK" if e < 1e-6 else "NG"); ok &= e < 1e-6
+    r = slide(curve(48, 0.0), tg); cc = r["c"]; Rp = np.abs(cc - cc.mean()).mean(); dth = K2/48; ex = -Rp*(2*math.sin(dth/2))**6/60/np.abs(r["X1k"]).mean(); e = np.abs(r["jk"]/ex - 1).max()
+    print(f"T13 circle, Nc = 48: jump of theta'' at the nodes = {r['jk'].mean():.6e}, known -R'(2 sin(dth/2))^6/(60 w) = {ex:.6e}  (max rel. diff {e:.1e}; dth^5/60 = {dth**5/60:.6e})", "OK" if e < 1e-4 else "NG"); ok &= e < 1e-4
+    e = np.abs(DSC @ DSC @ np.sin(3*SC) + 9*np.sin(3*SC)).max(); print(f"T14 second derivative of sin(3s) on the points: max error {e:.1e}  (known: -9 sin(3s))", "OK" if e < 1e-8 else "NG"); ok &= e < 1e-8
+    r = slide(curve(32, 0.1), rot); e = max(r["e0S"], r["nZ"]); print(f"T15 rigid rotation: sup|n.Z| = {r['nZ']:.1e}, sup|S - W| = {r['e0S']:.1e}  (known: 0: no slide, no broken part, Cdot in the curve space)", "OK" if e < 1e-10 else "NG"); ok &= e < 1e-10
+    r = slide(curve(32, 0.1), tg); print(f"T16 Taylor-Green, a3 = 0.1, Nc = 32: jump of Cdot'' at the nodes against alpha j n: max diff / max = {r['jchk']:.1e}  (must be < 1e-3; size of the jump {r['jsz']:.2e})", "OK" if r["jchk"] < 1e-3 else "NG"); ok &= r["jchk"] < 1e-3
     print("tools:", "all OK" if ok else "NG"); sys.exit(0 if ok else 1)
 
 fc = flat(t4.phi)
@@ -221,4 +243,11 @@ for a3 in (0.0, 0.1, 0.3):
     for N in (24, 36, 48, 60, 96, 144) + ((192, 288, 384) if a3 == 0.3 else ()):                 # a3 = 0.3: finer grids, to see whether the low slopes are pre-asymptotic
         r = slide(curve(2*N//3, a3), tg); s1 = f"{sl(prev[1], r['Et'], N, prev[0]):+.2f}" if prev else "  -  "; s2 = f"{sl(prev[2], r['En'], N, prev[0]):+.2f}" if prev else "  -  "
         print(f"          {N:4d} {2*N//3:4d}   {r['Et']:.4e}       {s1}   {r['En']:.4e}    {s2}   {r['amax']:.4f}          {r['rho']:+.6f}   {r['vth']:.4f}"); prev = (N, r["Et"], r["En"])
+print("\n== 6. the broken part of the comparison function (section 4.6e.8).  j = jump of theta'' at the nodes; Z = -(B3/6) alpha j n; S = Cdot - Z; W = nodal interpolant of S")
+for a3, NN in ((0.0, (24, 36, 48, 60, 96)), (0.1, (36, 48, 60, 96, 144)), (0.3, (96, 144, 192, 288, 384))):
+    prev = None; keys = ("jmax", "jdiff", "FZ", "qZ", "e0S", "e2S", "e2C", "dn", "dt")
+    print(f" a3 = {a3}:  N   Nc   " + "   ".join(f"{k:>9s} slope" for k in keys) + "    jchk     FZ/abs   qZ/abs   sup|n.Z|/sup|g|  sup|g - n.Z|")
+    for N in NN:
+        r = slide(curve(2*N//3, a3), tg); row = "   ".join(f"{r[k]:.3e} " + (f"{sl(prev[k], r[k], N, prev['N']):+5.2f}" if prev else "  -  ") for k in keys)
+        print(f"         {N:4d} {2*N//3:4d}   {row}    {r['jchk']:.1e}  {r['FZr']:.4f}   {r['qZr']:.4f}   {r['nZ']/r['En']:.4f}           {r['gZ']:.4e}"); prev = dict(r, N=N)
 print("\nall steps:", "OK" if allok else "NG"); sys.exit(0 if allok else 1)
