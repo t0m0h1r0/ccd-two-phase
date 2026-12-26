@@ -14,7 +14,7 @@ import CrestFormal.L2.Bootstrap
    `h^θ·max𝓔²` を吸う所だけで使う）。`K = Consts.K`・`h₀ = Consts.h0` は定数だけの式で、走りの全称の前に在る。
 5. 結論 `max_n 𝓔_n ≤ K·X`、`τΣa(e_m,e_m) + ¼Σ‖ζ′‖² ≤ K_D·X²`、`X = h^p + τ² + R + N_替^{1/2}h⁵`（`p` は変数、
    `N_替` ＝結びの表が替わる〔場所・歩〕の総数）。
-6. (E2) は名前つきの仮定 `N_替 ≤ C h^{−2}`。`N_替` で書いた紙の行（`SwRow`：端の層・補題 G の和・対の項の和）から、
+6. 名前つきの仮定 `N_替 ≤ C h^{−2}`（**(E2) の帰結**：187 の 5.2 節。(E2) そのものから出る所は紙）。`N_替` で書いた紙の行（`SwRow`：端の層・補題 G の和・対の項の和）から、
    5.2 節の 3 の等式（`Run.pair_identity`・`Run.J_sum_identity`）で (J) の行を導く。**1 本の定理 `convergence_count`**
    （数え `N_替 ≤ C h^{−κ}` ⇒ `h^{5−κ/2}`）の 2 つの系が、(E2)（κ = 2）の 4 次と、条件なし（κ = 3）の 3.5 次。
    紙の 5.2 節の 4 の「(E2) なし」の道（`−2⟨ζ′,G⟩ − ‖ζ′‖² ≤ −½‖ζ′‖² + 2‖G‖²`）は `convergence_noE2`。
@@ -253,7 +253,8 @@ structure Run (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] where
   N : ℕ
   /-- 反復の打ち切りと丸めの残差の和（5.1 節の `R`） -/
   R : ℝ
-  /-- 結びの表が替わる（場所・歩）の総数 `N_替`（187 の 5.2 節。(E2) ＝ `N_替 ≤ C h^{−2}`） -/
+  /-- 結びの表が替わる（場所・歩）の総数 `N_替`（187 の 5.2 節）。`N_替 ≤ C h^{−2}` は **(E2) の帰結**（187 の 5.2 節）で、
+  (E2) そのもの（悪い〔角・歩〕の総数 `≤ C_* h^{−2}`：厳密な界面と格子だけの条件）から出る所は紙。 -/
   Nsw : ℝ
   /-- 歩 `n` の段の空間 `Z_m` -/
   Zm : ℕ → Submodule ℝ V
@@ -576,7 +577,8 @@ structure SwConsts.Valid (s : SwConsts) : Prop where
   PM : 0 ≤ s.PM
 
 /-- **結びの表が替わる数 `N_替` で書いた、(J) の行の部品**（5.2 節の 3 の紙の行。窓(M) の下）。
-(E2) は別の、名前つきの仮定 `N_替 ≤ C h^{−2}`（系の側）。ここの行は `N_替` のどの値にも同じ形。 -/
+系の側の名前つきの仮定 `N_替 ≤ C h^{−2}` は **(E2) の帰結**（187 の 5.2 節）。(E2) そのもの（悪い〔角・歩〕の総数
+`≤ C_* h^{−2}`）から出る所は紙。ここの行は `N_替` のどの値にも同じ形。 -/
 structure SwRow (c : Consts) (s : SwConsts) (R : Run V) : Prop where
   /-- **端の層**（補題 A、5.2 節の 2）：`‖G_M‖² ≤ K_A h⁹` -/
   layer_end : ∀ M ≤ R.N, R.Win c.ε c.q M → ‖R.Γ M M‖ ^ 2 ≤ s.KA * R.h ^ 9
@@ -1082,7 +1084,8 @@ theorem convergence_count (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwCons
           mul_le_mul_of_nonneg_left (pow_le_pow_left₀ X0 Xle 2) (Consts.KD_nonneg hc)
       _ = _ := by ring
 
-/-- **系 1：(E2)（`N_替 ≤ C_* h^{−2}`）⇒ 4 次**。`max_n 𝓔_n ≤ K(h⁴ + τ² + R)`。 -/
+/-- **系 1：`N_替 ≤ C_c h^{−2}` ⇒ 4 次**。`max_n 𝓔_n ≤ K(h⁴ + τ² + R)`。
+仮定 `N_替 ≤ C_c h^{−2}` は (E2) の帰結（187 の 5.2 節）。(E2) そのものから出る所は紙。 -/
 theorem convergence_count_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (Cc : ℝ) (hCc : 0 ≤ Cc) :
     ∃ K KD h0 : ℝ, 0 < h0 ∧ ∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] (R : Run V),
@@ -1374,7 +1377,8 @@ theorem crest_budget (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (
   exact ⟨fun Lo => budget_all_run c hc l hl cb hcb sx0 R Rb H J Lo Li hh Xle,
     fun Lm e => budget_max_run c hc l hl cb hcb sx0 R Rb H J Lm Li hh Xle e⟩
 
-/-- **系 1：(E2)（`N_替 ≤ C_* h^{−2}`）⇒ 入力 4 次**：全部の箱 `F ≤ C h^{3.5}`、最大の箱 `|Q_e| ≤ C h³`。 -/
+/-- **系 1：`N_替 ≤ C_c h^{−2}` ⇒ 入力 4 次**：全部の箱 `F ≤ C h^{3.5}`、最大の箱 `|Q_e| ≤ C h³`。
+仮定 `N_替 ≤ C_c h^{−2}` は (E2) の帰結（187 の 5.2 節）。(E2) そのものから出る所は紙。 -/
 theorem crest_budget_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) :
