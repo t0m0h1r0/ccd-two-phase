@@ -27,8 +27,10 @@ a = [int(v) for v in steps.split(":")]; f = open(out, "a")
 for k in range(a[0], a[1], a[2] if len(a) > 2 else 1):
     if k in had: continue
     if clock() > lim: print("CPU limit before step", k); break
+    if os.path.exists(os.path.dirname(out) + "/OUT"): print("stopped before step", k, "(a step outside the lines)"); break
     t = clock()
     try: d = one(k)
     except Q.NotSettled as e: d = dict(k=k, N=N, r=D.r, not_settled=str(e))
     d.update(cpu=clock() - t, peak_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/2**20); print(json.dumps(d), file=f, flush=True)
+    if "not_settled" in d or max(abs(d[c]["rel"]) for c in ("cond_stage", "cond_end")) > 1e-6 or max(map(abs, d["seam"]["diff_record"] + d["seam"].get("diff_dense", []))) > 1e-9: print("OUT of the lines at step", k); open(os.path.dirname(out) + "/OUT", "w").write(f"{out} {k}"); break      # added 12-26 for the last 128 steps (B): stop at the first one outside
 print("cpu %.0f s" % clock())
