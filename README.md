@@ -25,8 +25,10 @@ known answer, equal viscosity in both fluids, short final time.
   Density ratio 1000: the same, for one drop position. This means "above the threshold on these grids", not a proven order.
 - Time step halved on a fixed grid of 48, density ratios 100 and 1000: consistent with second order in time. On
   coarser grids (density ratio 100) it is not: grid 24 does not agree, and grid 36 could not be decided.
-- Within one time step, fluid-wise mass, total momentum (up to the external force) and energy have proofs under
-  stated assumptions; parts of them are machine-checked in Lean (see `formal/README.md`).
+
+**Written proofs** (listed apart, because the number of independent checks is not recorded). Within one time step,
+fluid-wise mass, total momentum (up to the external force) and energy have proofs under stated assumptions; parts of
+them are machine-checked in Lean (see `formal/README.md`).
 
 **What cannot be said yet.**
 - The convergence theorem is still being repaired. No error order is claimed as proven.

@@ -28,5 +28,5 @@
 # 4. 直した字
 - crest/README.md・crest/step/README.md：「採用ではない…丸ごと消してよい」→「今の方式の台本が在る。消さない」。採用の話の中身は、docs/decisions.md の 2026-12-24 の行（Numba は正式な依存に加えない・Rust へ全面移行しない）と #757（既定の版の切り替え・正式な経路への置換は、報告の後にユーザーが決める）で確かめた。
 - NOTICE.md 46 行：`README.md` → `docs/basilisk_port.md`（前の README）。ほかの字は替えない。
-- basilisk_cupy/time/imex_rk.py の 3 行目の docstring：README の「Time step」→ docs/basilisk_port.md。コードは替えない。
+- basilisk_cupy/time/imex_rk.py の 3 行目の docstring は**替えていない**（README の「Time step」を指したまま。次にこのファイルを触る時に `docs/basilisk_port.md` へ直す）。
 - README が引く docs/handover_overview.md は、別の枝から同じ PR に入る（この枝には無い）。
