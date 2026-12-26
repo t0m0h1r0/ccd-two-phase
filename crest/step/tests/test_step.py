@@ -33,7 +33,7 @@ def test_stop_lines(tmp_path):
     a, d, f = x["sparse", "tau_h4"], x["dense", "tau_h4"], x["sparse", "fixed"]; line = .01*.1/32/24**4
     assert np.abs(a["c"] - d["c"]).max()/.25 <= 1e-13 and np.allclose(a["mass2"], d["mass2"], rtol=1e-11, atol=0) and (a["its"] == d["its"]).all() and max(a["q"]) <= line
     assert np.abs(a["c"] - f["c"]).max()/.25 <= 1e-13 and np.allclose(a["mass2"], f["mass2"], rtol=100*line, atol=0)
-    (tmp_path/"far.py").write_text(f"import runpy, sys, version; version.load('sparse'); import stop; stop.CQ = 1e-9; sys.argv = ['one_step.py', 'sparse', '0', 'x.npz']; runpy.run_path({ROOT!r} + '/one_step.py', run_name='__main__')")
+    (tmp_path/"far.py").write_text(f"import runpy, sys, version; version.load('sparse'); import stop_lines; stop_lines.CQ = 1e-9; sys.argv = ['one_step.py', 'sparse', '0', 'x.npz']; runpy.run_path({ROOT!r} + '/one_step.py', run_name='__main__')")
     p = run(f'exec "{sys.executable}" "{tmp_path}/far.py"', tmp_path); assert p.returncode != 0 and "stop line not reached" in p.stderr
 
 def numbers(d, p=""):
@@ -61,4 +61,6 @@ def test_default_build_and_its_needs(tmp_path):
     env = {k: v for k, v in os.environ.items() if k not in ("CREST_STEP", "DIAG")}
     p = subprocess.run(["bash", "-c", f'source "{ROOT}/env.sh" seriesT 24 1 && exec "{sys.executable}" -c "$CODE"'], cwd=tmp_path, env={**env, "CODE": code}, capture_output=True, text=True); assert p.returncode == 0, p.stderr[-2000:]
     assert p.stdout.split("\n")[:2] == ["stopped", "one build"]
-    p = run(f'"{sys.executable}" -c "import version; version.load()"', tmp_path, DIAG="light"); assert p.returncode != 0 and "every diagnostic" in p.stderr
+    call = lambda code, **e: run(f'exec "{sys.executable}" -c "$CODE"', tmp_path, CODE=code, **e)
+    p = call("import version; version.load('sparse')", DIAG="light"); assert p.returncode != 0 and "every diagnostic" in p.stderr
+    p = call("import version, sys; version.load(); assert version.used == 'dense' and 'a4' not in sys.modules"); assert p.returncode == 0, p.stderr[-2000:]

@@ -22,7 +22,7 @@ def install():
     src = ast.get_source_segment(text, next(f for f in ast.parse(text).body if isinstance(f, ast.FunctionDef) and f.name == "step"))
     for a, b in (("if dc <= 1e-13: break", "if dc*a <= STOP.line('curve'): break"), ("dc = float(np.abs(cvec(c1) - v).max())/a", "dc = float(np.abs(cvec(c1) - v).max())/a; STOP.note('curve', dc*a)")):
         assert src.count(a) == 1, a; src = src.replace(a, b)
-    outer = T3.step; T3.STOP = sys.modules[__name__]; exec(compile(src, "r3r_d.step with the lines of stop.py", "exec"), T3.__dict__); T._step = T3.step
+    outer = T3.step; T3.STOP = sys.modules[__name__]; exec(compile(src, "r3r_d.step with the lines of stop_lines.py", "exec"), T3.__dict__); T._step = T3.step
     def step(*a): LOG.clear(); P1, y1, inf = outer(*a); inf.update(stop={k: max(v) for k, v in LOG.items()}, stop_lines={k: line(k) for k in LOG}); return P1, y1, inf
     T3.step = step
     def solve(Gm, Z, res, y, n=4):

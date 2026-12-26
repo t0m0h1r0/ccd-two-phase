@@ -3,7 +3,7 @@
   blocks  points in blocks, dense linear algebra (fastB)
   dense   the improved Python of #729 (fastA): the build of the runs   -- the default
   old     the research scripts as they are
-CREST_STEP chooses; load(name) overrides. CREST_STOP = tau_h4 (the default: stop lines proportional to tau h^4, stop.py) | fixed (the lines of the runs up to 2026-12-24). One build per process. `python version.py` runs series T from the start (environment: env.sh)."""
+CREST_STEP chooses; load(name) overrides. CREST_STOP = tau_h4 (the default: stop lines proportional to tau h^4, stop_lines.py) | fixed (the lines of the runs up to 2026-12-24). One build per process. `python version.py` runs series T from the start (environment: env.sh)."""
 import os, sys, types
 BUILDS = ("sparse", "blocks", "dense", "old"); DEFAULT = "dense"; STOPS = ("tau_h4", "fixed"); used = None
 def _keep_resid():
@@ -29,6 +29,6 @@ def load(name=None, stop=None):
     elif name == "blocks": import fastB, r3t
     elif name == "dense": import fastA, r3t
     else: import r3t
-    if stop == "tau_h4": import stop as lines; lines.install()
+    if stop == "tau_h4": import stop_lines; stop_lines.install()
     return sys.modules["r3t"]
 if __name__ == "__main__": import version; version.load().D.main()
