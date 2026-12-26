@@ -1,0 +1,10 @@
+"""table of the records of real.py against E's lines (0da941fa): read.py FILE.jsonl ..."""
+import sys, json
+for f in sys.argv[1:]:
+    r = sorted((json.loads(l) for l in open(f)), key=lambda d: d["k"]); bad = [d for d in r if "not_settled" in d]; g = [d for d in r if "seam" in d]; M = {24: 24, 36: 54, 48: 96}[r[0]["N"]]; mx = lambda v: max(v, default=float("nan"))
+    c = [d[a] for d in g for a in ("cond_stage", "cond_end")]; s = [d["seam"] for d in g]
+    print(json.dumps(dict(file=f.split("/")[-1], N=r[0]["N"], r=r[0]["r"], steps=f"{len(g)}/{M}", missing=[k for k in range(1, M + 1) if k not in {d["k"] for d in r}], not_settled=[(d["k"], d["not_settled"]) for d in bad],
+        condMz_rel=mx(abs(v["rel"]) for v in c), condMz_out=sum(abs(v["rel"]) > 1e-6 for v in c), condMz_range=[min(v["dense"] for v in c), mx(v["dense"] for v in c)], condMz_width=mx(v["width"] for v in c), condMz_its=[mx(v["its"][i] for v in c) for i in (0, 1)],
+        seam_record=mx(abs(x) for v in s for x in v["diff_record"]), seam_dense=mx(abs(x) for v in s for x in v.get("diff_dense", [])), seam_dense_steps=sum("dense" in v for v in s), dense_vs_record=mx(abs(v["dense"][i] - v["record"][i]) for v in s if "dense" in v for i in (0, 1)), seam_out=sum(abs(x) > 1e-9 for v in s for x in v["diff_record"] + v.get("diff_dense", [])),
+        seam_range=[min(v["record"][0] for v in s), mx(v["record"][1] for v in s)], seam_width=mx(x for v in s for x in v["width"]), seam_its=[min(min(v["its"]) for v in s), mx(max(v["its"]) for v in s)], second_starts=sum(t > 1 for v in s for t in v["tries"]) + sum(t > 1 for v in c for t in v["tries"]), rho_used=sum(x > 0 for v in s + c for x in v["rho"]),
+        other_drop=sum(v["other_drop"] for v in c), other_drop_rel=mx(abs(v["new_other_drop"]/v["dense"] - 1) for v in c if v["other_drop"]), s_new=[sum(v["s_new"] for v in c)/len(c), sum(v["s_new"] for v in s)/len(s)], s_dense=[sum(v["s_dense_with_rows"] for v in c)/len(c), sum(v.get("s_dense", 0) for v in s)/max(1, sum("s_dense" in v for v in s))], cpu=sum(d["cpu"] for d in r), peak_GB=mx(d["peak_GB"] for d in r)), indent=0).replace("\n", " "))

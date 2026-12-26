@@ -1,0 +1,25 @@
+ok  0 counts of the hand example [0, 1, 2]
+ok  0 condMz of the hand example (4, not 9) 4.0
+ok  general: ties, dropped columns, rows across seam -1.974574511712e-04 7.560547693657e-04 | new-ref 1.9e-15 -1.9e-15 | new-dense 1.9e-15 -1.9e-15 | width 2e-10 8e-10 | its [53] | condMz 1320.968668 rel -2.6e-13 width 2e-08 its [17, 21] tries 1 1 1 1
+ok  E1 G1 = (1 + 1e-4) G0 seam 9.999999999998e-05 9.999999999998e-05 | new-ref -2.0e-17 -2.0e-17 | new-dense 3.8e-14 -3.0e-14 | width 1e-10 1e-10 | its [1] | condMz 1320.968668 rel -2.6e-13 width 2e-08 its [17, 21] tries 1 1 1 1
+ok  G1 = G0 seam 0.000000000000e+00 0.000000000000e+00 | new-ref 0.0e+00 0.0e+00 | new-dense 1.6e-14 -1.5e-14 | width 1e-13 1e-13 | its [1] | condMz 1320.968668 rel -2.6e-13 width 2e-08 its [17, 21] tries 1 1 1 1
+ok  both ends positive seam 6.092460407418e-06 1.062502450578e-03 | new-ref 1.4e-16 2.2e-16 | new-dense 1.4e-16 2.2e-16 | width 6e-12 1e-09 | its [155] | condMz 1320.968668 rel -2.6e-13 width 2e-08 its [17, 21] tries 1 1 1 1
+ok  E2 double ends seam -3.000000000000e-04 4.999999999999e-04 | new-ref 1.1e-17 -9.8e-17 | new-dense 2.0e-16 1.8e-16 | width 3e-10 5e-10 | its [14] | condMz 1 rel -6.7e-16 width 2e-08 its [1, 1] tries 1 1 1 1
+ok  E2 ends 1e-10 apart seam -2.999999999999e-04 4.999999999999e-04 | new-ref 9.6e-17 -5.6e-17 | new-dense -4.9e-17 2.2e-16 | width 3e-10 5e-10 | its [24] | condMz 1 rel -6.7e-16 width 2e-08 its [1, 1] tries 1 1 1 1
+ok  E4 heavy inside, one alone seam -1.000000465571e-05 6.999999999998e-04 | new-ref 5.3e-12 -1.6e-16 | new-dense 5.3e-12 -8.3e-17 | width 1e-11 7e-10 | its [2] | condMz 1 rel -6.7e-16 width 2e-08 its [1, 1] tries 1 1 1 1
+ok  E4 one alone just outside seam -9.808180953496e-05 1.000099999999e-04 | new-ref -2.7e-17 -1.1e-16 | new-dense 1.1e-17 -4.1e-17 | width 1e-10 1e-10 | its [110] | condMz 1 rel -6.7e-16 width 2e-08 its [1, 1] tries 1 1 1 1
+ok  dense near both ends seam -9.984427224279e-05 9.890257681690e-05 | new-ref 1.2e-16 -1.4e-16 | new-dense 1.7e-16 -9.1e-17 | width 1e-10 1e-10 | its [91] | condMz 1 rel -6.7e-16 width 2e-08 its [1, 1] tries 1 1 1 1
+ok  E3 condMz 8.16e+03 rel -6.4e-13 width 2e-08 its [30, 32] counts [(1.0601215411207735e-11, 0)]
+ok  E3 condMz 8.08e+05 rel 1.0e-11 width 2e-08 its [30, 22] counts [(1.5469294547247494e-13, 0)]
+ok  E3 condMz 7e+07 rel -9.1e-10 width 1e-07 its [22, 19] counts [(2.394053748737224e-15, None), (2.3940537487372238e-14, 0)]
+ok  E3 condMz = 9999 by hand new/hand-1 1.2e-14 dense/hand-1 0.0e+00 width 2e-08
+ok  E3 condMz = 999999 by hand new/hand-1 -2.3e-11 dense/hand-1 -2.8e-11 width 2e-08
+ok  E3 condMz = 99999999 by hand new/hand-1 -1.3e-09 dense/hand-1 2.8e-09 width 1e-07
+ok  count on both sides of the end, condition 1e+06 [0, 1] distance/true 1.000 1.000 rho 1e+00
+ok  count on both sides of the end, condition 1e+08 [0, 1] distance/true 1.002 0.998 rho 1e+00
+ok  start vector blind to the end: found on the second start 9.910588019206537e-05 0.0006999999999998914 [(9.910588019206539e-11, 1), (9.91058801920654e-10, 1), (1e-09, 1), (6.999999999998913e-10, 0)]
+ok  dependent rows: stops the rows are not independent (3.0e-17)
+ok  G0 indefinite on W: stops G0 is not positive definite on W
+ok  too few iterations: stops residual [1.6779055283838495e-05, 2.2375613809644695e-06] after 4 iterations
+ok  numbers off W (0.5) are not read [1.5307994899344883e-125, 1.1579841623130804e-55]
+24 of 24 rows ok
