@@ -1,0 +1,4 @@
+N = 36, density ratio 100, step 27, end space, one thread, other jobs running (cost.py)
+dense: n 1592 condMz part 2.05 s, seam part 2.02 s, memory above the inputs 161 MB
+new: n 1592 condMz part 0.55 s, seam part 0.51 s, memory above the inputs 54 MB
+new: n 1592 condMz part 0.49 s, seam part 0.56 s, memory above the inputs 54 MB
