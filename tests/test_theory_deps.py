@@ -474,10 +474,10 @@ def test_public_without_doc_checks_the_map_only(tmp_path):
     assert cd.main(["--root", str(root), "--public", "--check"]) == 1
 
 
-def test_public_real_document_matches_real_ledger_when_present():
+def test_public_real_document_matches_real_ledger():
     doc, pmap = ROOT / cd.PUBLIC_DOC, ROOT / cd.PUBLIC_MAP
-    if not (doc.exists() and pmap.exists()) or cd.public_block(doc.read_text(encoding="utf-8")) is None:
-        pytest.skip("文書か箱の表が無い")
+    assert doc.exists() and pmap.exists(), "文書か箱の表が無い"
+    assert cd.public_block(doc.read_text(encoding="utf-8")) is not None, "文書に図の印が無い"
     assert cd.public(ROOT, True) == 0
 
 
@@ -530,12 +530,12 @@ def test_real_ledger_repair_rules_and_public_states():
     assert cd.item_state(items, "T.D") == "two"
 
 
-def test_num_level_does_not_weaken_a_box_with_a_two_person_item():
+def test_num_level_weakens_a_box_to_one_person():
     reg = pub_registry()
     reg["items"].append(item("C.n", level="num"))
     items = {r["id"]: r for r in reg["items"]}
     assert cd.box_state(items, ["C.n"]) == "one"
-    assert cd.box_state(items, ["T.1", "C.n"]) == "two"
+    assert cd.box_state(items, ["T.1", "C.n"]) == "one"
     assert cd.box_state(items, ["T.3", "C.n"]) == "one"
 
 

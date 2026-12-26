@@ -413,12 +413,8 @@ def item_state(items, ident):
 
 
 def box_state(items, ids):
-    """箱の状態：束ねた ID の一番弱い状態。ただし水準 num（計算機による値）の項の『1 人』は、
-    同じ箱に 2 人以上の項（lean・paper2）が在れば数えない（箱の表の決め）。"""
-    states = {i: item_state(items, i) for i in ids}
-    if any(v == "two" for v in states.values()):
-        states = {i: v for i, v in states.items() if not (v == "one" and items[i].get("level") == "num")}
-    return min(states.values(), key=STATE_RANK.get)
+    """箱の状態：束ねた ID の一番弱い状態（例外は無い。計算機による値 num も 1 人として数える）。"""
+    return min((item_state(items, i) for i in ids), key=STATE_RANK.get)
 
 
 def norm_boxes(pmap):
