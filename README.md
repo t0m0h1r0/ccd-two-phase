@@ -2,16 +2,16 @@
 
 **CREST** is a research method for two-phase incompressible flow (for example a light drop in a heavy liquid)
 built on **CCD**, the combined compact difference method: the first derivative f′ and the second derivative f″
-are unknowns of one coupled implicit system (CCD is not "compact difference" in general). The aim is high spatial
-and temporal accuracy near the interface, with mass, momentum and energy balances that hold, at large density
-ratios. This repository is the code, the notes and the machine-checked (Lean) parts of the proofs.
+are unknowns of one coupled implicit system (CCD is not "compact difference" in general). The aim, not
+yet reached, is high spatial and temporal accuracy near the interface together with correct mass, momentum and energy
+balances at large density ratios. This repository is the code, the notes and the machine-checked (Lean) parts of the proofs.
 
 ## The five basic ideas
 
 Explained one by one, with the alternatives and the price, in [`docs/crest_overview.md`](docs/crest_overview.md)
 (in Japanese). Definition: `docs/notes/190_crest_scheme_definition.md`; mathematics: `docs/notes/186_crest_mathematical_system.md`.
-1. **CCD builds a smooth approximation space; it is not used to replace derivatives by differences.** Viscous and
-   force terms come from integrals over that space (the weak form).
+1. **CCD builds a smooth approximation space; it is not used to replace derivatives by differences.** The viscous
+   terms come from integrals over that space (the weak form), and surface tension from the change of the curve's length.
 2. **The velocity is the curl of a stream function, one per fluid.** Inside each fluid the flow is
    therefore divergence-free at every point by construction, and no pressure unknown is needed.
 3. **The interface is one smooth closed curve built from the same basis.** The two fluids are tied weakly on that
@@ -37,8 +37,8 @@ flowchart TD
 
 ## What is conserved and what is approximate
 
-Inside one step, fluid-wise mass, total momentum (up to the external force) and energy have proofs under stated
-assumptions (the number of independent checks is not recorded); parts are machine-checked in Lean. The price:
+Inside one step, fluid-wise mass, total momentum (up to the external force) and energy have written
+proofs under the assumptions listed in note 186, section 5 (how many people checked them is not recorded); parts are machine-checked in Lean. The price:
 - Momentum is slightly off at the seam between steps, where the points are rebuilt.
 - The balance is not exact place by place (local momentum conservation, see below).
 - The time step is tied to the square of the grid width (`tau` of order `h^2`).
