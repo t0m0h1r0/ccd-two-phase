@@ -35,6 +35,8 @@ identity  (#422 記録 12 の対策 (3)、ユーザーの指示その 57。C 744
             CCD is the gate's symbol check (periodic, uniform) and C's reading (walls, interfaces: E's M11). 要る類 is
             C's word, not yet read from the plan row (next step). The command in 門の再生成 is C's word: only the 16 hex
             of the output bind it (C 7449814196 minor 3). The gate writes its output in a fixed form (sort_keys, indent).
+words     (ユーザーの指示 #145 8082481233 の 3) a PR that changes words only (no theorem, order, assumption or verdict) needs
+            one reviewer: the body's line `字だけ：C` or `字だけ：E` (F writes it). See words_only.
 Usage: python tools/ops/merge_check.py <pr-number>  -> prints JSON with the FULL head sha it checked; exit 0 iff ok.
 """
 
@@ -144,8 +146,49 @@ def is_proof(path):
     return any(_hit(path, p) for p in PROOFS)
 
 
-def required(files=None, extra=(), branch=None):
-    """The slots of the reviews needed ("C", "E", "C|E"). files unknown -> both. extra (labels, body) only adds."""
+# Words only (user's instruction #145 8082481233 item 3, scope B #842 8082481635): F chooses the one reviewer in the PR's
+# body. Only texts in these places; never code, the rules' files or formal/. All roles write as one GitHub user, so the
+# tool cannot tell that F wrote the line, and a body can be edited after an OK: the reviewer's OK must carry WORDS_OK.
+WORDS_PLACES = ("docs/notes/", "docs/theory/", "design/")
+WORDS_TEXTS = (".md", ".yaml")
+WORDS_ANY = re.compile(r"^\s*字だけ\s*[：:].*$", re.M)
+WORDS_LINE = re.compile(r"字だけ[：:]\s*([CE])")
+WORDS_OK = re.compile(r"^\s*[-*]?\s*字だけを確かめた\s*[。.]?\s*$", re.M)
+# Whose words a branch holds (operations.md section 2: C writes on audit/, E on qa/). The reviewer never reviews its own
+# words alone; a name that is not here says nothing about its writer (E #863): the place rules stay.
+WRITERS = {"C": ("c/", "audit/"), "E": ("e/", "qa/"), "": ("a/", "b/", "d/", "design/", "f/", "g/")}
+
+
+def words_only(files, body, branch):
+    """"C" / "E": the one reviewer of a words-only PR, or None (= the place rules as before) if there is no such line,
+    lines that differ or cannot be read, a file outside WORDS_PLACES / WORDS_TEXTS, an unknown file list, a branch that
+    is unread (a fork), of an unknown writer, or of that reviewer."""
+    said = {x.strip() for x in WORDS_ANY.findall(body or "")}
+    m = WORDS_LINE.fullmatch(said.pop()) if len(said) == 1 else None
+    writer = next((w for w, heads in WRITERS.items() if (branch or "").startswith(heads)), None)
+    if not m or not files or writer is None or writer == m.group(1):
+        return None
+    return m.group(1) if all(f.startswith(WORDS_PLACES) and f.endswith(WORDS_TEXTS) for f in files) else None
+
+
+def words_reasons(who, comments):
+    """The one reviewer's latest OK says that only words change; the other one, if it wrote a verdict, does not refuse."""
+    r, ok = [], latest_ok(comments, who)
+    if ok is not None and not WORDS_OK.search(ok["body"].replace("\r", "")):
+        r.append("%s：字だけの PR で、最新の OK に「字だけを確かめた」の行が無い" % who)
+    other = "E" if who == "C" else "C"
+    spoke = any(c.get("body", "").lstrip().startswith(REVIEWERS[other]) and counted(c) and verdict(c["body"]) is not None
+                for c in comments)
+    if spoke and latest_ok(comments, other) is None:
+        r.append("%s：字だけの PR だが、最新の判定が OK でない" % other)
+    return r
+
+
+def required(files=None, extra=(), branch=None, words=None):
+    """The slots of the reviews needed ("C", "E", "C|E"). files unknown -> both. words: words_only's answer (the place
+    rules give way to that one reviewer). extra (labels, body) only adds."""
+    if words:
+        return [x for x in ("C", "E") if x == words or x in extra]
     slots = set()
     proofs = bool(files) and (branch or "").startswith("c/") and all(is_proof(f) for f in files)
     if proofs:
@@ -312,12 +355,12 @@ def lean_reasons(files, comments):
     return ["E：最新の OK の本文に、`formal/check.py` の「通った：定理 N」の行が無い（証明ファイルの PR）"]
 
 
-def decide(head_sha, comments, files=None, extra=(), gate_only=None, branch=None):
+def decide(head_sha, comments, files=None, extra=(), gate_only=None, branch=None, words=None):
     """The reviews the changed places need (required: harness #144's rules), each by one(); gate_only(older_sha) ->
     reasons: an OK naming an older head counts when the only change since is the gate's outputs written again
     (gate_only_reasons)."""
-    reasons = lean_reasons(files, comments)
-    for slot in required(files, extra, branch):
+    reasons = lean_reasons(files, comments) + (words_reasons(words, comments) if words else [])
+    for slot in required(files, extra, branch, words):
         if slot == "C|E":
             res = {w: one(head_sha, comments, w) for w in ("C", "E")}
             spoke = {w: r for w, r in res.items() if not r[1].endswith("判定のコメントが無い")}
@@ -721,7 +764,8 @@ def main(argv):
             accepted[h] = full
         return r
     branch = pr.get("branch")                 # None for a fork: its branch name does not tell the writer
-    ok, reasons = decide(head, comments, files, extra, gate_only, branch)
+    words = words_only(files, pr.get("body"), branch)
+    ok, reasons = decide(head, comments, files, extra, gate_only, branch, words)
     c_ok, e_ok = latest_ok(comments, "C"), latest_ok(comments, "E")
     if c_ok is not None:                      # C's OK exists: its identity line is checked against the head
         first = c_ok["body"].lstrip().split("\n", 1)[0].lower()
@@ -732,7 +776,7 @@ def main(argv):
     reasons += deletions_listed(entries, pr["body"])
     reasons += impact_listed(entries, pr["body"], n)
     ok = not reasons
-    print(json.dumps({"pr": n, "head": head, "ok": ok, "required": required(files, extra, branch), "reasons": reasons},
+    print(json.dumps({"pr": n, "head": head, "ok": ok, "required": required(files, extra, branch, words), "reasons": reasons},
                      ensure_ascii=False))
     return 0 if ok else 1
 

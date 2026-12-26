@@ -37,15 +37,15 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 知られている限り：Lean 自身の健全性の報告（leanprover/lean4 の 17202・17305）は、この版では直っていない。どちらも環境の操作か標準でない土台が要る物で、(1) と (4) で防ぐ。
 
 ## 証明の体系（ノート 186 の 7 節・187）との対応
-**Lean が確かめたのは部品の代数だけ**。T7（4 次の収束）の全体も、CREST の全体も、Lean では証明していない。「今の CREST が仮定を満たす」事は、どの行も Lean の外。
+**Lean が確かめたのは部品の代数と、仮定の下の推論の鎖だけ**。T7（4 次の収束）の全体も、CREST の全体も、Lean では証明していない。「今の CREST が仮定を満たす」事は、どの行も Lean の外。
 | 定理 | Lean に在る部品 | Lean に無い所（紙・数） |
 | --- | --- | --- |
 | T2 近似 | `CcdSpace.*`、`CcdConv.ccd_first_sixth`・`ccd_second_sixth`、`CcdField.ccd_field`、`CcdTensor.tensor_error`（周期・単相）、`Finite.weights_reproduce`（結びの重みの再現）、`RightInverse.right_inverse`・`correct_bound`（拘束の右逆。一般の命題） | 切れたセル・結びを入れた後・拘束の後の次数 |
 | 拘束つきの近似と数 (N) | `BlockNeumann.solve2`・`exists_unique_solution`、`OverlapSchur.node_schur`、`Rotation.*` | ε の値（`design/checks/685_*` の区間演算）・曲線への移し |
 | T3 段の解 | `StepExist.step_exists`、`StepExist.segGrad_secant` | 面積の条件つきの形 |
 | T4・T5 保存とエネルギー（定理 D） | `StepTheorem.step_theorem`・`seam_growth`、`StepResidual.step_points`、`Area.midpoint_map`、`Steps.midpoint_area` | 相の質量、Θ、(H1)〜(H7) を実装が満たすか、重力 |
-| T7 収束（187） | `CommonTarget.identity`・`dissipated`・`stage_term`（3.2 の、共通の相手の 1 歩の式。確定の文 #685 8017990820）、`ThreeSpaces.identity`（前の 3 節の恒等式の、比べる相手を 1 歩の間**止めた**形） | 今の相手（4 つの配置に共通の空間）の側：相手の取り替え `d_n`、対の規則、段の式の残差、曲線の整合、帰納・定数の全部。前の相手の側：動く相手 `w_m` への移し（E 8005935931）、(R)・1 次の項の吸収・補題 W |
-| 定理 K・M・P、命題 E・W | E の、`ΣD_num` の上下の界の代数だけ（`L2.DnumSum.*`。E の土台の恒等式は T7 の行） | 残りの全部〔紙〕 |
+| T7 収束（187） | `CommonTarget.identity`・`dissipated`・`stage_term`（3.2 の、共通の相手の 1 歩の式。確定の文 #685 8017990820）、`ThreeSpaces.identity`（前の 3 節の恒等式の、比べる相手を 1 歩の間**止めた**形） | 今の相手（4 つの配置に共通の空間）の側：項ごとの上界の全部（下の「収束の鎖」の節の `Core.Rem`・`SwRow`・`JRow`・`GRow`：相手の取り替え `d_n`、対の規則、段の式の残差、曲線の整合）と、視野の間の相手の差 (T)（187 に字が無い）。歩の和・Grönwall・帰納の**推論の鎖**だけは `ConvergenceChain.convergence`・`convergence_count`（仮定の下）。前の相手の側：動く相手 `w_m` への移し（E 8005935931）、(R)・1 次の項の吸収・補題 W |
+| 定理 K・M・P、命題 E・W | E の、`ΣD_num` の上下の界の代数だけ（`L2.DnumSum.*`。E の土台の恒等式は T7 の行）。定理 P の右辺 `C(h^p + τ² + R)` の形と、`C`・`h₀` が走りの全称の前に在る事（`ConvergenceChain.convergence`。仮定の下の鎖だけ） | 残りの全部〔紙〕 |
 | M3 セルごとの運動量 | 成立の証明は無い。在るのは条件・障害の側の `Projection.balance_determined_iff`、`SwitchProjection.budget_forces_mem` ほか | **未判定** |
 
 - `ThreeSpaces.two_reflections`・`drift` は反対の側：空間が任意なら 1 次の項は消せない、という 2 次元の例の回転の部分。
@@ -307,3 +307,32 @@ GitHub での自動の確かめは**まだ動いていない**。`ci/formal.yml`
 | (65) | `L2.DnumSum.root_bounds`・`ratio`・`lower_h6` | `w = ζ′ + 2G + (g − Pg)` なら `\|(Σ‖w‖²)^{1/2} − (Σ‖g‖²)^{1/2}\| ≤ (Σ‖ζ′+2G‖²)^{1/2} + (Σ‖Pg‖²)^{1/2}`。主の項の根が `≥ Ah³`・残りの根が `≤ Bh^{3.5}` なら `Σ‖w‖² ≥ (A²/4)h⁶` | w の等式・`g`・`ζ′`・`G`・`Pg` の大きさは仮定。`ΣD_num = ½Σ‖w‖²` |
 | (66) | `L2.Bootstrap.induction_closes` | 番号 n までの和の不等式が「前の歩の `𝓔_k ≤ Kb·r`」の下でだけ成る時も、`C₁ = 3/(1−θ)·exp(Λ/(1−θ))·c ≤ Kb` なら全部の `n ≤ M` で `𝓔_n ≤ C₁r`（187 の 6 節の帰納の閉じ方） | 1 歩の不等式と、`c`・`θ`・`Λ` が `Kb` に依らない事は仮定。依る時は閉じない例 `circular_fails` |
 | (67) | `L2.Bootstrap.window_contraction` | 窓ごとに `H_{j+1} ≤ ρH_j + s`（`ρ < 1`、`H_j ≤ R` の間だけでよい）なら `H_j ≤ ρ^jH_0 + s/(1−ρ)`（窓の数に依らない） | 縮みそのもの・窓の中の歩への戻しは含まない。縮みが無いと積もる例 `no_contraction_grows` |
+
+### 再写像を挟んだ 1 歩のエネルギー（台帳 `T.R4EnergyParts`）
+紙の候補（道 4′）の恒等式だけ。採った方式ではない。原文 #685 8029255951 の 1 節、仮定の表 8039155770、照らし C 8039173862。
+| # | Lean の名（`A.EnergyParts.*`） | 証明した事 | 限り |
+| --- | --- | --- | --- |
+| (68) | `split`・`stage_norm`・**`energy_parts`** | `y_{n+1} = P⁺RP₀(2y_m − y_n)` で `𝒟 := E_n − τa(y_m,y_m) − E_{n+1}` なら `2𝒟 = ‖(1−P₀)z‖²_n + (‖P₀z‖²_n − ‖RP₀z‖²_{n+1}) + ‖(1−P⁺)RP₀z‖²_{n+1}`。`R` は任意の写し | 線 (c)・R の縮小・線形は使わない。段の式・割線の勾配・力と運びが同じ `K` は仮定。「同じ点の内積」は型で書いてあり、実装が守るかは含まない |
+| (69) | `A.EnergyParts.dissipation_lower`・`dissipation_nonneg` | 仮定なしで `𝒟 ≥ ½(‖P₀z‖² − ‖RP₀z‖²)`。この場で `‖RP₀z‖ ≤ ‖P₀z‖` なら `𝒟 ≥ 0`、つまり `E_{n+1} ≤ E_n − τa` | R がノルムを増やさない事（原文では (c) の下の定理）は仮定 |
+
+## 局所の収支の整合の鎖（研究 #842、成果物 3 の段 1。紙：D1 #842 8079969334 と訂正 8080029010、2 人目 C 8079994119・8080039525）
+**Lean が確かめたのは推論の鎖だけで、解析の補題は仮定。** 1 歩の上界 (R1)〜(R7)・入力 (N1)(N2)・残差の線 (Z1)〜(Z3) は、構造体の欄に名前つきで並べた仮定で、紙の札のまま（逆不等式・射影の有界・則の誤差・187 の定理は Lean に無い）。今の CREST がこの仮定を満たす事は Lean の外。欄の名は紙の番号と 1 対 1（`G1`・`P1`・`R1`〜`R7`・`N1`・`N2E`／`N2U`・`Z1`〜`Z3`）。(G2)(G3)(G4) は鎖に出ないので欄に無い。
+| # | Lean の名（`BudgetChain.*`） | 証明した事 | 限り |
+| --- | --- | --- | --- |
+| (70) | `Sliver.split`・`S_eq`・`M_atom`・`sum_M`・`sum_sub_M`・`sum_r`、`total_defect` | 片の上の有限和で `D = M + r + q`（箱ごと）。1 の分割 `Σ_eB_e = 1` から `Σ_eM_e = 0`（(P2)。点ごと）、`Σ_e(D_e − M_e) = Σ_eD_e` | `q := D − (片の上の積分)` は残りの定義。「則が多項式の片を厳密に積めば `q = 0`」（(K1)(K2)(K3)(K5)）は含まない。1 の分割は仮定 |
+| (71) | `mink_add`・`mink_sum`・`time_cs`・`grad_row`・`dissipation_third_order` | 歩の和の Minkowski、`Στ ≤ T` の Cauchy–Schwarz、(R3) の行 `≤ C h^{−1/2}(T·Σ_nτA_n²)^{1/2}`、散逸 `≤ K²h⁷` ⇒ `C·T^{1/2}·K·h³`（余り 0） | 1 歩の上界は仮定 |
+| (72) | `noE2_pair`・`noE2_sum`・`dissipation_of_steps` | `−2⟨ζ′,G⟩ − ‖ζ′‖² ≤ −½‖ζ′‖² + 2‖G‖²`、`‖G_n‖² ≤ Kh⁹`・`Nτ ≤ T`・`τ ≥ c₁h²` で和 `≤ −½Σ‖ζ′‖² + (2KT/c₁)h⁷`。1 歩のエネルギーの不等式を畳んで `Σd_n ≤ (K₀ + 2KT/c₁ + K_s)h⁷` | 1 歩の不等式・`‖G_n‖` の大きさ・ほかの項の和 `Σs_n ≤ K_sh⁷`（Gronwall・帰納。段 2）は仮定 |
+| (73) | **`L_all`**・**`L_band`**・**`L_max`**（共通の鎖 `core`） | 定理 L：`F ≤ C h^{p−1/2}`、`F^帯 ≤ C h^{p−1/2}`、どの箱でも `\|Q_e\| ≤ C h^{p−1}`（`3 ≤ p ≤ 4.5`）。`C` は紙の 3 節の陽の式 `Consts.C`（(R4) の項は訂正 8080029010 の `+ 2`） | 仮定は読みごとの構造体 `AllBoxes`・`Band`・`MaxBox`（共通の分は `Base`）。(R4) の最大の列は訂正 8080029010 の `C₄τ(X_n + h^{7/2})`（全部・帯は `C₄τX_n`）。`Nτ ≤ T`・定数は 0 以上（`c₁ > 0`）で足りる形 |
+| (74) | `third_order_all`・`third_order_band`・`order_max` | `p = 3.5` で、どの相でも `F_α ≤ C h³`・`F^帯_α ≤ C h³`、最大の箱は 2.5 次（`p = 4` で 3 次）。`∃ C` が、相・箱の型・走りの全称の前 | 同上 |
+| (75) | `nonvacuous`（`ex_all`・`ex_band`・`ex_max`・`ex_all_F`・`ex_N1_eq`・`exSliver_facts`） | 仮定の構造体は空でない：`h = 1/(k+1)`（どの k でも）で、(R3) と (N1) が等号、付け替えが `(1, −1)`、読みが `h^{p−1/2}`（最大は `h^{p−1}`）ちょうどの例 | 例の (R1)(R2)(R4)〜(R7)・(N2)・(Z) は入力 0 で満たす（その欄は自明）。CREST の走りではない |
+
+## 収束の鎖（研究 #842、成果物 3 の段 2。紙：187 の 3.2・5・5.1・5.2 の 3〜4・6 節、D1 #842 8077653377 の 1 節。仮定の一覧は #842 8080884480）
+**Lean が確かめたのは推論の鎖だけで、収束そのものは証明していない。** 項ごとの上界（準補間・射影の有界・則の誤差・逆不等式・補題 A・補題 G・Korn・(E2) の数え）は、構造体の欄に名前つきで並べた仮定で、紙の札のまま。今の CREST がこの仮定を満たす事は Lean の外。結論に当たる上界（`max𝓔 ≤ Ch^p`・`Στ‖∇e‖² ≤ Ch^{2p}`）は、どの欄にも入っていない。`X = h^p + τ² + R + N_替^{1/2}h⁵`（`N_替` ＝結びの表が替わる〔場所・歩〕の総数）。
+| # | Lean の名（`ConvergenceChain.*`） | 証明した事 | 限り |
+| --- | --- | --- | --- |
+| (76) | `identity_g`、`Run.step_identity`・`Run.energy_sum` | 3.2 節の 1 歩の式（勾配の分 g つき）を `CommonTarget.identity` から。段の式（`CommonTarget.stage_term`）・終わりの残差 `q′`・取り替え `d_n` を入れて `‖u_{n+1}‖² = ‖u_n‖² − 2τa(e_m,e_m) + J_n + S_n`（等式）。歩の和（等式） | 場は 1 つの内積の空間の元（運びは等長と読む）。`S_n` は「残りの全部」の定義で、大きさは仮定 |
+| (77) | `window_of_bound`・`horizon_step` | `h ≤ h₀` なら `K·X ≤ ε·h^q`：帰納の仮定「前の歩で `𝓔_k ≤ K·X`」から窓が出る。窓の下で、視野 M の和の不等式（`L2.Gronwall` の形） | 窓の下の上界 `Core.Rem`（5 節・5.1 節・3.3・3.4 節の行をまとめた 1 つ）・`JRow`・`Core.T` は仮定 |
+| (78) | **`convergence`**（`convergence_run`）、`convergence_E2`（`p = 4`、(J) の行は仮定）・`convergence_noE2`（`p = 3.5`、`JRow_of_GRow`） | `∃ K K_D h₀`（定数だけの式 `Consts.K`・`KD`・`h0`。空間・走り・歩の数の全称の前）：`max_n 𝓔_n ≤ K·X`、`τΣa(e_m,e_m) + ¼Σ‖ζ′‖² ≤ K_D·X²`。帰納は `L2.Bootstrap.induction_closes` で閉じる（K は窓の定数に依らない）。(E2) なしの (J) の行は `‖G‖² ≤ K_Gh⁹` から段 1 の `noE2_sum` で導く（紙の 5.2 節の 4 の道） | 187 の定理 A′・P の**鎖の形**。散逸は `a(e_m,e_m)`（Korn の前）。**(T)（視野ごとに相手を取り直す時の差）は 187 に字が無い仮定**（C の先置き #842 8082267728 では紙で証明できる：1 人、確かめ前）。`convergence_E2`・`convergence_noE2` は `N_替` の上界を仮定しないので、次数を引く時は (79) の `convergence_count_E2`・`_noE2` を引く。窓の線 `√N_替·h⁵ ≤ c_Nh^{q+μ}`（`Core.Nsw_small`）も仮定 |
+| (79) | `Run.pair_identity`・`Run.J_sum_identity`・`JRow_of_SwRow`、**`convergence_count`**、系 **`convergence_count_E2`**・**`convergence_count_noE2`**（`sw_term_le`・`X_le_count`・`Nsw_small_of_count`） | 5.2 節の 3 の等式 `−2⟨ζ′,G_{n+1}⟩ = −2⟨2e_m − e_n + r′,G_{n+1}⟩ + ‖G_{n+1}‖² − ‖G_n‖² + ‖G_{n+1} − G_n‖²` と、その歩の和（2 乗の差は端だけ）。`N_替` で書いた 3 つの行（`SwRow`：端の層・補題 G の和 `C(h⁹ + N_替h^{10})`・対の項の和）から (J) の行。**1 本の定理**：数え `N_替 ≤ C_ch^{−κ}`（κ ≥ 2）⇒ `max_n 𝓔_n ≤ K(h^{5−κ/2} + τ² + R)`。系：**`N_替 ≤ Ch^{−2}`（κ = 2。(E2) の帰結）⇒ 4 次、条件なし（κ = 3）⇒ 3.5 次** | `SwRow` の 3 つの行と数えは仮定（補題 A・G、(ii)(iii) の表）。`N_替 ≤ Ch^{−2}` は (E2) の帰結（187 の 5.2 節）で、(E2) そのもの（悪い〔角・歩〕の総数 `≤ C_*h^{−2}`）から出る所と数えの定理は紙。`e_n := u_n + G_n` は定義（紙の `e_n = P_nu_n` と同じ物である事は使わない）。「`G_n` は運んで読む・取り替えは G を替えない」は層の列の定めとして読む |
+| (80) | **`crest_budget`**、系 **`crest_budget_E2`**・**`crest_budget_noE2`**（`link_inputs`・`budget_all_run`・`budget_max_run`・`bridge`） | (79) の結論から段 1 の (N1)(N2) を出し（仮定に置かない）、段 1 の残りの欄（`LocalAll`・`LocalMax`）と合わせる。1 本の定理：全部の箱 `F ≤ C h^{p_b−1/2}`、最大の箱 `\|Q_e\| ≤ C h^{p_b−1}`、`p_b = 5 − κ/2`。系：**(E2) ⇒ 3.5 次・3 次、条件なし ⇒ 3 次・2.5 次** | つなぎ `Link`（Korn＋4′ 行、`E_n`・`U_n` の読み替え）と `R ≤ c_Rh^{p_b}` は仮定。帯の箱は入れていない（停止の線 `τh^{4.5}` が要り、`p = 4` でも 3 次：段 1 の `L_band`） |
+| (81) | `nonvacuous`（`ex_core`・`ex_JRow`・`ex_SwRow`・`ex_GRow`・`ex_Dis_pos`） | 仮定は空でない：`V = ℝ`、整合の残り `τh^p` を持つ中点の歩。`𝓔_n > 0`・散逸の和 > 0、`h ≤ h₀`、(E2) あり・なしの両方の型 | `G = 0`・`ζ′ = 0`（空間が全部）・`N_替 = 0` なので (J)・`SwRow`・(G)・(T) の欄は自明。`Link`・`LocalAll`・`LocalMax` の例は無い。CREST の走りではない |

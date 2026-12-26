@@ -1,5 +1,5 @@
 """R3-m (D 7959275130, E 7959332067): passive deforming drop in the Taylor-Green flow with inertia, density ratio r = rho_H/rho_L (RHO) and viscosity ratio mmu = mu_H/mu_L (RV)
-moved separately. rho_H = A = L = 1, mu_H = 0.01, nu0 = 0.01, R = 0.25, centre (0.60, 0.55), T = 0.1, tau = T/M, sigma = 0. f_L on the light phase, load l_G(v) = -int_G J.v_L ds.
+moved separately. rho_H = A = L = 1, mu_H = 0.01, nu0 = 0.01, R = 0.25, centre (0.60, 0.55), T = 0.1, tau = T/M, sigma = 0. f_L on the light phase, load l_G(v) = -int_G J.v_L ds. [Note 2026-12-26 (K16): written for the R3-m runs. The base scheme run today (theoremA setups) has surface tension (not 0); its settings are in docs/notes/190_crest_scheme_definition.md.]
 Transport: r3r.step (point-wise midpoint maps) + Theta (band W = 0.08). Env: N NC M RHO RV TH(1/0) FQ(1 or 1.5) LS(load sign) CASE(tg|unif)."""
 import os, sys, json, time, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
