@@ -138,3 +138,112 @@ theorem nonvacuous_total (k : ℕ) : ∃ (h : ℝ) (R : Bool → Run Bool) (t : 
 
 end CrestFormal.BudgetChain
 ```
+
+段 2 とつないだ形（`BudgetTotalLink.lean`。証明を通す前に置いた文）：
+
+```lean
+namespace CrestFormal.ConvergenceChain
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+
+/-- **段 1 の共通の仮定のうち、収束の入力 (N1)(N2) のほか**（`BudgetChain.Base` から `N1`・`N2E`・`N2U` を除いた欄）。
+**1 箱・全部の箱の列 (R1)〜(R7) は入っていない**（`LocalAll` は (R4) の全部の箱の列を含むので、ここでは使わない）。 -/
+structure LocalBase {ι : Type*} (cb : BudgetChain.Consts) (Rb : BudgetChain.Run ι) : Prop where
+  h_pos : 0 < Rb.h
+  h_le_one : Rb.h ≤ 1
+  p_range : 3 ≤ Rb.p ∧ Rb.p ≤ 9 / 2
+  G1 : cb.c1 * Rb.h ^ 2 ≤ Rb.τ ∧ Rb.τ ≤ cb.c2 * Rb.h ^ 2
+  horizon : Rb.N * Rb.τ ≤ cb.T
+  E_nonneg : ∀ n, 0 ≤ Rb.E n
+  U_nonneg : ∀ n, 0 ≤ Rb.U n
+  P1 : ∀ e, ∀ n < Rb.N,
+    Rb.defect e n = Rb.d1 e n + Rb.d2 e n + Rb.d3 e n + Rb.d4 e n + Rb.d5 e n + Rb.d6 e n + Rb.d7 e n
+
+/-- **1 つの相の、全運動量の仮定の全部**（(N1)(N2) と曲線の誤差の大きさは入っていない）。 -/
+structure TotalLink {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (cb : BudgetChain.Consts)
+    (Kt Cx CΞ : ℝ) (g : BudgetChain.GapConsts) (am pb : ℝ) (R : Run V) (Rb : BudgetChain.Run ι)
+    (t : ℕ → ℝ) (G : BudgetChain.GapRun) (a : ℝ) : Prop where
+  /-- 段 1 と段 2 の量のつなぎ -/
+  link : Link c l pb R Rb
+  /-- 段 1 の共通の仮定（(N1)(N2) のほか） -/
+  base : LocalBase cb Rb
+  /-- 10 節の表の 7 行（(R4) は紙に足りない字を足した形） -/
+  rows : BudgetChain.TotalRows cb Cx Rb t G.Ξ
+  /-- (P2) -/
+  P2 : ∀ n < Rb.N, ∑ e, Rb.M e n = 0
+  /-- `ρ_α > 0` -/
+  ρ_pos : 0 < Rb.ρ
+  /-- 相の面積 `|Ω_α| ≥ a_min` -/
+  area : am ≤ a
+  /-- **(Z1)** 法線 -/
+  Z1 : ∑ n ∈ range Rb.N, Rb.s n ≤ cb.Ks * Rb.h ^ (Rb.p - 1 / 2)
+  /-- **(Z1)** 接線 -/
+  Z1t : ∑ n ∈ range Rb.N, t n ≤ Kt * Rb.h ^ (Rb.p - 1 / 2)
+  /-- **(Z3)** 全部の箱 -/
+  Z3 : ∑ n ∈ range Rb.N, Rb.Ω n ≤ cb.KΩ * Rb.h ^ (Rb.p + 1 / 2)
+  /-- **(Z2)** 全部の列の 1 歩の分け（`BudgetChain.Z2AllParts.parts`）：止めた残り・3′ の式・`ξ` の項 -/
+  gap : ∀ n < Rb.N, Rb.J n ≤ g.Cρ * G.ρ n
+      + g.C3p * Rb.τ * Rb.h ^ (1 / 2 : ℝ) * (Rb.h ^ (9 / 2 : ℝ) + Rb.A n) + g.cξ * Rb.τ * G.Ξ n
+  /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴` -/
+  stop : ∑ n ∈ range Rb.N, G.ρ n ≤ g.Kρ * Rb.h ^ (4:ℝ)
+  /-- 曲線の誤差：`‖ξ_{θ,n}‖_{H¹} ≤ C_Ξ(𝓔_n + X)`（187 の `𝓔_n` の界面の分と、間隔の偏り） -/
+  curve : ∀ n < R.N, G.Ξ n ≤ CΞ * (R.Ed n + R.X c.p)
+
+/-- **段 2 の結論から段 1 の入力を出す**（`crest_budget` と同じ仮定）：収束の仮定（`Core`・`SwRow`）＋数え
+`N_替 ≤ C_c h^{−κ}`（κ ≥ 2）＋残差 `R ≤ c_R h^{p_b}` ＋つなぎ（`Link`）⇒ `BudgetChain.Base`（(N1)(N2) つき）と、
+`𝓔_n + X ≤ (K+1)·sx·h^{p_b}`（曲線の誤差 `‖ξ_{θ,n}‖_{H¹}` を受ける形）。`sx`・`h₀` は走りの全称の前。 -/
+theorem crest_inputs (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
+    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (κ pb : ℝ) (hκ : 2 ≤ κ)
+    (hpb : pb = 5 - κ / 2) :
+    ∃ sx h0 : ℝ, 0 ≤ sx ∧ 0 < h0 ∧ ∀ (V ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+      (R : Run V) (Rb : BudgetChain.Run ι),
+      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-κ) → R.R ≤ l.cR * R.h ^ pb →
+      Link c l pb R Rb → R.h ≤ h0 → LocalBase cb Rb →
+        (bridge c sx l cb).Valid ∧ BudgetChain.Base (bridge c sx l cb) Rb
+        ∧ ∀ n ≤ R.N, R.Ed n + R.X c.p ≤ (c.K + 1) * sx * R.h ^ pb 
+
+/-- **全運動量の欠けを段 2 とつないだ形**：`S(T) ≤ C h^{p_b}`（`p_b = 5 − κ/2`）。 -/
+theorem crest_total (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
+    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (κ pb : ℝ) (hκ : 2 ≤ κ)
+    (hpb : pb = 5 - κ / 2) {Kt : ℝ} (hKt : 0 ≤ Kt)
+    {Cx CΞ : ℝ} (hCx : 0 ≤ Cx) (hCΞ : 0 ≤ CΞ) {g : BudgetChain.GapConsts} (hg : g.Valid)
+    {am : ℝ} (ham : 0 < am) :
+    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V P ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+      [Fintype P] [Nonempty P] [Fintype ι] (R : Run V) (Rb : P → BudgetChain.Run ι)
+      (t : P → ℕ → ℝ) (G : P → BudgetChain.GapRun) (a : P → ℝ),
+      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-κ) → R.R ≤ l.cR * R.h ^ pb →
+      R.h ≤ h0 → (∀ α, TotalLink c l cb Kt Cx CΞ g am pb R (Rb α) (t α) (G α) (a α)) →
+        BudgetChain.totalDefect Rb a ≤ C * R.h ^ pb 
+
+/-- **主：`N_替 ≤ C_ch^{−2}`（(E2) の帰結）⇒ `S(T) ≤ Ch⁴`**。 -/
+theorem crest_total_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
+    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc)
+    {Kt : ℝ} (hKt : 0 ≤ Kt)
+    {Cx CΞ : ℝ} (hCx : 0 ≤ Cx) (hCΞ : 0 ≤ CΞ) {g : BudgetChain.GapConsts} (hg : g.Valid)
+    {am : ℝ} (ham : 0 < am) :
+    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V P ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+      [Fintype P] [Nonempty P] [Fintype ι] (R : Run V) (Rb : P → BudgetChain.Run ι)
+      (t : P → ℕ → ℝ) (G : P → BudgetChain.GapRun) (a : P → ℝ),
+      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-(2:ℝ)) → R.R ≤ l.cR * R.h ^ (4:ℝ) →
+      R.h ≤ h0 → (∀ α, TotalLink c l cb Kt Cx CΞ g am 4 R (Rb α) (t α) (G α) (a α)) →
+        BudgetChain.totalDefect Rb a ≤ C * R.h ^ (4:ℝ) 
+
+/-- **系：条件なし（`N_替 ≤ Ch^{−3}`）⇒ `S(T) ≤ Ch^{3.5}`**。 -/
+theorem crest_total_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
+    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc)
+    {Kt : ℝ} (hKt : 0 ≤ Kt)
+    {Cx CΞ : ℝ} (hCx : 0 ≤ Cx) (hCΞ : 0 ≤ CΞ) {g : BudgetChain.GapConsts} (hg : g.Valid)
+    {am : ℝ} (ham : 0 < am) :
+    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V P ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+      [Fintype P] [Nonempty P] [Fintype ι] (R : Run V) (Rb : P → BudgetChain.Run ι)
+      (t : P → ℕ → ℝ) (G : P → BudgetChain.GapRun) (a : P → ℝ),
+      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-(3:ℝ)) → R.R ≤ l.cR * R.h ^ (7 / 2 : ℝ) →
+      R.h ≤ h0 → (∀ α, TotalLink c l cb Kt Cx CΞ g am (7 / 2) R (Rb α) (t α) (G α) (a α)) →
+        BudgetChain.totalDefect Rb a ≤ C * R.h ^ (7 / 2 : ℝ) 
+
+end CrestFormal.ConvergenceChain
+```
