@@ -5,7 +5,7 @@ Every variable that crest/step reads is looked up before a script is loaded; one
 import json, os, re, runpy, sys
 REQ = dict(NGQ=12, NGCT=24, CASE="tgs", WT="mass", PAD=1, XCROSS=1, R2DROPN=1, FINALPROJ="ne", R2ETA=0, RV=1, RHO=100, SHIFT=0)      # must be set to this value; SHIFT may be missing (its default is the centre)
 STEPS = {24: 24, 36: 54, 48: 96, 60: 150}                                                                                        # M of the base problem, by N; NC = 2N/3, NTH = 64 NC
-UNSET = "CQ DEEP TH SGM NG NONORMAL FQ FV LS SG MUL OFF UDIR R2SEED STIFFREC EXT FCURVE SWAP Q0 QF NST TAG CASE3 PLACE UPRIME CTRL".split()
+UNSET = "CQ DEEP TH SGM NG NONORMAL FQ FV LS SG MUL OFF UDIR R2SEED STIFFREC EXT FCURVE SWAP Q0 QF NST TAG CASE3 PLACE UPRIME CTRL CREST_STEP CREST_STOP DIAG BLK".split()
 NOTE = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")
 KNOWN = {*REQ, *UNSET, *NOTE, "N", "NC", "M", "NTH"}
 def same(a, b):
