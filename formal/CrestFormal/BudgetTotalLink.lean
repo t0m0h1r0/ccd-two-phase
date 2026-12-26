@@ -39,7 +39,7 @@ structure TotalLink {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (cb 
   link : Link c l pb R Rb
   /-- 段 1 の共通の仮定（(N1)(N2) のほか） -/
   base : LocalBase cb Rb
-  /-- 10 節の表の 7 行（(R4) は紙に足りない字を足した形） -/
+  /-- 10 節の表の 7 行（(R4) は曲線の誤差の項を `‖ξ_θ‖_{H¹}` で読む形） -/
   rows : BudgetChain.TotalRows cb Cx Rb t G.Ξ
   /-- (P2) -/
   P2 : ∀ n < Rb.N, ∑ e, Rb.M e n = 0
@@ -53,9 +53,11 @@ structure TotalLink {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (cb 
   Z1t : ∑ n ∈ range Rb.N, t n ≤ Kt * Rb.h ^ (Rb.p - 1 / 2)
   /-- **(Z3)** 全部の箱 -/
   Z3 : ∑ n ∈ range Rb.N, Rb.Ω n ≤ cb.KΩ * Rb.h ^ (Rb.p + 1 / 2)
-  /-- **(Z2)** 全部の列の 1 歩の分け（`BudgetChain.Z2AllParts.parts`）：止めた残り・3′ の式・`ξ` の項 -/
+  /-- **(Z2)** 全部の列の 1 歩の分け（`BudgetChain.Z2AllParts.parts`）：止めた残り・3′ の式・`ξ` の項・標本の反復の残り -/
   gap : ∀ n < Rb.N, Rb.J n ≤ g.Cρ * G.ρ n
-      + g.C3p * Rb.τ * Rb.h ^ (1 / 2 : ℝ) * (Rb.h ^ (9 / 2 : ℝ) + Rb.A n) + g.cξ * Rb.τ * G.Ξ n
+      + g.C3p * Rb.τ * Rb.h ^ (1 / 2 : ℝ) * (Rb.h ^ (9 / 2 : ℝ) + Rb.A n) + g.cξ * Rb.τ * G.Ξ n + G.ω n
+  /-- 像の曲線の標本の反復の残りの和（`Σ_nC‖ω_n^Γ‖ ≤ CR`、`R ≤ c_Rh^{p_b}` の内） -/
+  ω_sum : ∑ n ∈ range Rb.N, G.ω n ≤ g.Kω * Rb.h ^ Rb.p
   /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴` -/
   stop : ∑ n ∈ range Rb.N, G.ρ n ≤ g.Kρ * Rb.h ^ (4:ℝ)
   /-- 曲線の誤差：`‖ξ_{θ,n}‖_{H¹} ≤ C_Ξ(max_{k≤n}𝓔_k + X)`（187 の 5 節の (2.5)：
@@ -139,7 +141,7 @@ theorem crest_total (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (h
     ⟨_, rfl⟩
   have gv : g'.Valid := by
     rw [hg']
-    exact ⟨hg.Ce, hg.Cξ, hg.Cs, hg.Cρ, hg.C3p, hg.cξ, hg.Kρ, KΞ0, hg.LΛ⟩
+    exact ⟨hg.Ce, hg.Cξ, hg.Cs, hg.Cρ, hg.C3p, hg.cξ, hg.Kρ, KΞ0, hg.LΛ, hg.Kω⟩
   refine ⟨(bridge c sx l cb).CS Kt (g'.KJall (bridge c sx l cb)) Cx g'.KΞ / am, h0, h0p,
     fun V P ι _ _ _ _ _ R Rb t G a H S hN hR hh W => ?_⟩
   have per : ∀ α, (Rb α).Stot
@@ -155,8 +157,9 @@ theorem crest_total (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (h
         _ ≤ CΞ * ((c.K + 1) * sx * R.h ^ pb) := mul_le_mul_of_nonneg_left (big n hn.le) hCΞ
         _ = _ := by ring
     have parts : BudgetChain.Z2AllParts g' (Rb α) (G α) := by
-      refine ⟨?_, ?_, slope, ?_⟩
+      refine ⟨?_, ?_, ?_, slope, ?_⟩
       · rw [hg']; exact w.gap
+      · rw [hg']; exact w.ω_sum
       · rw [hg']; exact w.stop
       · rw [w.link.p, hpb]; linarith
     have r := BudgetChain.total_order hv hKt hCx gv.KΞ B
