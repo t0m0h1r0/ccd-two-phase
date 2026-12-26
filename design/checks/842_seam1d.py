@@ -93,6 +93,28 @@ def strip_exact(N, co, h, D, power=3):
     return tot
 
 
+def per_node(N, co, h, D, power=3):
+    """節点 i ごとの（ずらしたセルの則 − そのセルの厳密な積分）と、主項 [∂²(F³)]·D³/6。
+
+    和 Σ3F²·J は符号が入れ替わって打ち消すので、全体の和の比では主項を読めない
+    （道具の行 T4 が拾った）。だから節点ごとに比べる。
+    """
+    J, F0 = jumps(N, co, h)
+    e = np.zeros(N)
+    ex = np.zeros(N)
+    for i in range(N):
+        s = XG - D / h
+        v = np.where(s < 0, ev(co, (i - 1) % N, s + 1.0), ev(co, i, s))
+        rule = h * np.sum(WG * v ** power)
+        sl = -D / h * (1.0 - XG)                       # [x_i − D, x_i]：左のセルの式
+        sr = (1.0 - D / h) * XG                        # [x_i, x_{i+1} − D]：自分の式
+        exact = D * np.sum(WG * ev(co, (i - 1) % N, sl + 1.0) ** power) \
+            + (h - D) * np.sum(WG * ev(co, i, sr) ** power)
+        e[i] = rule - exact
+        ex[i] = exact
+    return e, 3 * F0**2 * J * D**3 / 6, J, ex
+
+
 def lead(N, co, h, D):
     J, F0 = jumps(N, co, h)
     return np.sum(3 * F0**2 * J) * D**3 / 6
@@ -133,12 +155,19 @@ def tools():
     b = sum(h * np.sum(w8 * ev(co, i, x8) ** 3) for i in range(16))
     print(f"T3 Q₊（12 点）と 8 点の則の差 {abs(a-b):.2e}", "OK" if abs(a - b) < 1e-13 else "NG")
     ok &= abs(a - b) < 1e-13
-    # T4：道具の感度。跳びを 2 倍に数え違えた式（D³/3）は、本体の比を 0.5 にする
+    # T4：道具の感度。節点ごとの比が 1 の近く：わざと 2 倍にした式（D³/3）なら 0.5 になる
     D = 0.005 * h
-    r = (q_minus(16, co, h, D) - q_plus(16, co, h)) / (2 * lead(16, co, h, D))
-    print(f"T4 わざと 2 倍にした式との比 {r:.4f}（0.5 の近くのはず）",
-          "OK" if abs(r - 0.5) < 0.02 else "NG")
-    ok &= abs(r - 0.5) < 0.02
+    e, ld, J, ex = per_node(16, co, h, D)
+    big = np.abs(J) >= 0.1 * np.max(np.abs(J))
+    r1 = np.max(np.abs(e[big] / ld[big] - 1))
+    r2 = np.max(np.abs(e[big] / (2 * ld[big]) - 0.5))
+    print(f"T4 節点ごとの比 − 1 の最大 {r1:.4f}（{big.sum()} 個の節点）。2 倍の式なら比は 0.5±{r2:.4f}",
+          "OK" if r1 < 0.021 and r2 < 0.011 else "NG")
+    ok &= (r1 < 0.021 and r2 < 0.011)
+    # T5：ずらしたセルの厳密な積分の和 ＝ Q₊（同じ ∫F³）
+    t5 = abs(np.sum(ex) - q_plus(16, co, h))
+    print(f"T5 厳密な積分の和と Q₊ の差 {t5:.2e}", "OK" if t5 < 1e-12 else "NG")
+    ok &= t5 < 1e-12
     print("tools:", "all OK" if ok else "NG")
     return ok
 
@@ -146,7 +175,7 @@ def tools():
 def main():
     ok = True
     print(f"一番端の Gauss 点 X1 = {X1:.6f}（セルの幅の比）")
-    print("N   D/h     Q₋−Q₊        帯の厳密     主項 Σ3F²JD³/6   (Q₋−Q₊)/帯   (Q₋−Q₊)/主項")
+    print("N   D/h     Q₋−Q₊        Σ(節点の差)   帯の厳密     節点ごとの比の範囲（跳びの大きい節点）")
     for N in (8, 16, 32):
         h, co = pieces(N)
         qp = q_plus(N, co, h)
@@ -155,24 +184,28 @@ def main():
             D = r * h
             diff = q_minus(N, co, h, D) - qp
             se = strip_exact(N, co, h, D)
-            ld = lead(N, co, h, D)
-            print(f"{N:<3d} {r:<7.3f} {diff:+.5e} {se:+.5e} {ld:+.5e} {diff/se:10.6f} {diff/ld:10.4f}")
+            e, ld, J, ex = per_node(N, co, h, D)
+            big = np.abs(J) >= 0.1 * np.max(np.abs(J))
+            rat = e[big] / ld[big]
+            print(f"{N:<3d} {r:<7.3f} {diff:+.5e} {e.sum():+.5e} {se:+.5e}  {rat.min():.4f}〜{rat.max():.4f}（{big.sum()} 個）")
+            tot = np.sum(np.abs(e))
             if r < X1:
-                # S-1：端の点の手前では、差は帯の積分と同じ（丸めまで）、主項とは D/h の程度で合う
-                c1 = abs(diff / se - 1) < 1e-3
-                c2 = abs(diff / ld - 1) < 4 * r + 1e-3
-                ok &= c1 and c2
+                # S-1：端の点の手前では、差は帯の積分と同じ（丸めまで）。節点ごとに主項と D/h の程度で合う
+                c1 = abs(diff - se) <= 1e-3 * np.sum(np.abs(e))
+                c2 = np.max(np.abs(rat - 1)) < 4 * r + 1e-3
+                ok &= bool(c1 and c2)
+                print("      S-1 帯と同じ", "OK" if c1 else "NG", "／節点ごとの比 1±(4D/h+1e-3)", "OK" if c2 else "NG")
                 if prev is not None:
-                    sl = np.log(abs(diff / prev[1])) / np.log(r / prev[0])
+                    sl = np.log(tot / prev[1]) / np.log(r / prev[0])
                     c3 = abs(sl - 3) < 0.05
-                    ok &= c3
-                    print(f"      D の傾き {sl:.3f}", "OK" if c3 else "NG")
-                prev = (r, diff)
+                    ok &= bool(c3)
+                    print(f"      S-2 D の傾き {sl:.3f}", "OK" if c3 else "NG")
+                prev = (r, tot)
             else:
                 # S-3：端の点を越えた時：大きさは主項の 3 倍の内
-                c4 = abs(diff / ld) <= 3
-                ok &= c4
-                print("      端の点を越えた行：絶対値の比 ≤ 3", "OK" if c4 else "NG")
+                c4 = np.max(np.abs(rat)) <= 3
+                ok &= bool(c4)
+                print(f"      S-3 端の点を越えた行：絶対値の比の最大 {np.max(np.abs(rat)):.4f} ≤ 3", "OK" if c4 else "NG")
     print("all rows:", "OK" if ok else "NG")
     return ok
 
