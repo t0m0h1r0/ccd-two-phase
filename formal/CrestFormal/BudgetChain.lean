@@ -2,7 +2,8 @@ import Mathlib
 import CrestFormal.L2.SwitchJ
 
 /-! 研究 #842（成果物 3 の段 1）：**局所の収支の整合の「推論の鎖」**。
-紙の文は D1 の「仮定の番号と文の固定」（#842 8079969334、2 人目 C 8079994119）の定理 L。
+紙の文は D1 の「仮定の番号と文の固定」（#842 8079969334、2 人目 C 8079994119）の定理 L と、
+その訂正 #842 8080029010（(R4) の最大の列に `h^{7/2}` の項、定数の (R4) の項が `+ 2`。2 人目 8080039525）。
 欄の名は、その番号 (G)(P)(R)(N)(Z) と 1 対 1。
 
 **Lean が確かめるのは鎖だけ**：(P1) の分けと、1 歩の上界 (R1)〜(R7)・入力 (N1)(N2)・残差の線 (Z1)〜(Z3) から、
@@ -326,10 +327,11 @@ structure Consts.Valid (c : Consts) : Prop where
   KΩ : 0 ≤ c.KΩ
 
 /-- 定理 L の定数（3 つの読みで同じ形。D1 #842 8079969334 の 3 節の陽の式）：
-`C = (T/c₁)(C₁ + C₂K_U) + C₃(T^{1/2}K_A + TK_E) + C₄T(K_E + 2K_U + K_EK_U + 1) + C₅K_s + C₆K_J + C₇K_Ω`。 -/
+`C = (T/c₁)(C₁ + C₂K_U) + C₃(T^{1/2}K_A + TK_E) + C₄T(K_E + 2K_U + K_EK_U + 2) + C₅K_s + C₆K_J + C₇K_Ω`
+（(R4) の項の `+ 2` は訂正 #842 8080029010：最大の読みの `h^{7/2}` の項のため。3 つの読みで同じ式を使う）。 -/
 noncomputable def Consts.C (c : Consts) : ℝ :=
   c.T / c.c1 * (c.C1 + c.C2 * c.KU) + c.C3 * (√c.T * c.KA + c.T * c.KE)
-    + c.C4 * c.T * (c.KE + 2 * c.KU + c.KE * c.KU + 1) + c.C5 * c.Ks + c.C6 * c.KJ + c.C7 * c.KΩ
+    + c.C4 * c.T * (c.KE + 2 * c.KU + c.KE * c.KU + 2) + c.C5 * c.Ks + c.C6 * c.KJ + c.C7 * c.KΩ
 
 /-- 1 つの相・1 つの速度の成分の走りの量（D1 の 1 節）。箱の全部 𝓔 は型 `ι` の全部。 -/
 structure Run (ι : Type*) where
@@ -493,8 +495,8 @@ structure MaxBox {ι : Type*} (c : Consts) (R : Run ι) : Prop
   R2 : ∀ n < R.N, ∀ e, |R.d2 e n| ≤ c.C2 * R.h ^ (2:ℝ) * R.U (n + 1)
   /-- **(R3)** `‖δ^{n,3}‖_大 ≤ C₃τh^{−1}(A_n + E_n)` -/
   R3 : ∀ n < R.N, ∀ e, |R.d3 e n| ≤ c.C3 * R.τ * R.h ^ (-1:ℝ) * (R.A n + R.E n)
-  /-- **(R4)** `‖δ^{n,4}‖_大 ≤ C₄τX_n` -/
-  R4 : ∀ n < R.N, ∀ e, |R.d4 e n| ≤ c.C4 * R.τ * R.X n
+  /-- **(R4)** `‖δ^{n,4}‖_大 ≤ C₄τ(X_n + h^{7/2})`（訂正 #842 8080029010：最大の列だけ `h^{7/2}` の項が付く） -/
+  R4 : ∀ n < R.N, ∀ e, |R.d4 e n| ≤ c.C4 * R.τ * (R.X n + R.h ^ (7 / 2 : ℝ))
   /-- **(R5)** `‖δ^{n,5}‖_大 ≤ C₅h^{−1/2}s_n` -/
   R5 : ∀ n < R.N, ∀ e, |R.d5 e n| ≤ c.C5 * R.h ^ (-(1 / 2) : ℝ) * R.s n
   /-- **(R6)** `‖δ^{n,6}‖_大 ≤ C₆h^{−1}J_n^∞` -/
@@ -511,7 +513,8 @@ structure MaxBox {ι : Type*} (c : Consts) (R : Run ι) : Prop
 /-! ## 5. 定理 L -/
 
 /-- 3 つの読みに共通の鎖（D1 #842 8079969334 の 3 節の鎖 1〜6）。`nrm` は 1 歩の測り方（三角不等式だけを使う）。
-読みごとに違う冪は `a2`・`a3`・`a5`・`θ` と `k6`・`l6`・`k7`・`l7`。 -/
+読みごとに違う冪は `a2`・`a3`・`a5`・`θ` と `k6`・`l6`・`k7`・`l7`。
+`x4` は (R4) の右辺に足される項（全部・帯は 0、最大は `h^{7/2}`：訂正 #842 8080029010）で、`x4 ≤ h^θ` を使う。 -/
 theorem core {ι : Type*} (nrm : (ι → ℝ) → ℝ)
     (add : ∀ u v : ι → ℝ, nrm (fun e => u e + v e) ≤ nrm u + nrm v)
     (sub : ∀ (N : ℕ) (v : ℕ → ι → ℝ),
@@ -520,14 +523,15 @@ theorem core {ι : Type*} (nrm : (ι → ℝ) → ℝ)
     (lo : c.c1 * h ^ 2 ≤ τ) (hN : N * τ ≤ c.T) (p3 : 3 ≤ p)
     (d1 d2 d3 d4 d5 d6 d7 : ι → ℕ → ℝ) (A E U s Jr Ωr : ℕ → ℝ)
     (E0 : ∀ n, 0 ≤ E n) (U0 : ∀ n, 0 ≤ U n)
-    {a2 a3 a5 θ k6 l6 k7 l7 : ℝ}
+    {a2 a3 a5 θ k6 l6 k7 l7 x4 : ℝ}
     (hk6 : 0 ≤ k6) (hk7 : 0 ≤ k7) (h6 : k6 * l6 ≤ h ^ θ) (h7 : k7 * l7 ≤ h ^ θ)
     (t2 : θ ≤ p + a2 - 2) (t3 : θ ≤ p - a3) (t5 : θ ≤ p - 1 / 2 - a5) (t4 : θ ≤ 4) (tp : θ ≤ p)
+    (hx4 : x4 ≤ h ^ θ)
     (R1 : ∀ n < N, nrm (fun e => d1 e n) ≤ c.C1 * h ^ (8:ℝ))
     (R2 : ∀ n < N, nrm (fun e => d2 e n) ≤ c.C2 * h ^ a2 * U (n + 1))
     (R3 : ∀ n < N, nrm (fun e => d3 e n) ≤ c.C3 * τ * h ^ (-a3) * (A n + E n))
     (R4 : ∀ n < N, nrm (fun e => d4 e n)
-      ≤ c.C4 * τ * (E n + U n + U (n + 1) + h ^ (-3:ℝ) * E n * U (n + 1) + h ^ (4:ℝ)))
+      ≤ c.C4 * τ * (E n + U n + U (n + 1) + h ^ (-3:ℝ) * E n * U (n + 1) + h ^ (4:ℝ) + x4))
     (R5 : ∀ n < N, nrm (fun e => d5 e n) ≤ c.C5 * h ^ (-a5) * s n)
     (R6 : ∀ n < N, nrm (fun e => d6 e n) ≤ c.C6 * k6 * Jr n)
     (R7 : ∀ n < N, nrm (fun e => d7 e n) ≤ c.C7 * k7 * Ωr n)
@@ -567,7 +571,7 @@ theorem core {ι : Type*} (nrm : (ι → ℝ) → ℝ)
   have stepn : ∀ n < N,
       nrm (fun e => d1 e n + d2 e n + d3 e n + d4 e n + d5 e n + d6 e n + d7 e n)
       ≤ c.C1 * h ^ (8:ℝ) + c.C2 * h ^ a2 * U (n + 1) + c.C3 * τ * h ^ (-a3) * (A n + E n)
-        + c.C4 * τ * (E n + U n + U (n + 1) + h ^ (-3:ℝ) * E n * U (n + 1) + h ^ (4:ℝ))
+        + c.C4 * τ * (E n + U n + U (n + 1) + h ^ (-3:ℝ) * E n * U (n + 1) + h ^ (4:ℝ) + x4)
         + c.C5 * h ^ (-a5) * s n + c.C6 * k6 * Jr n + c.C7 * k7 * Ωr n := by
     intro n hn
     have m7 : nrm (fun e => d1 e n + d2 e n + d3 e n + d4 e n + d5 e n + d6 e n + d7 e n)
@@ -651,13 +655,13 @@ theorem core {ι : Type*} (nrm : (ι → ℝ) → ℝ)
       _ ≤ _ := by gcongr
   -- 鎖 4：(R4)
   have S4 : ∑ n ∈ range N,
-      c.C4 * τ * (E n + U n + U (n + 1) + h ^ (-3:ℝ) * E n * U (n + 1) + h ^ (4:ℝ))
-      ≤ c.C4 * c.T * (c.KE + 2 * c.KU + c.KE * c.KU + 1) * h ^ θ := by
+      c.C4 * τ * (E n + U n + U (n + 1) + h ^ (-3:ℝ) * E n * U (n + 1) + h ^ (4:ℝ) + x4)
+      ≤ c.C4 * c.T * (c.KE + 2 * c.KU + c.KE * c.KU + 2) * h ^ θ := by
     have mp := mono tp
     have m4 := mono t4
     have m2p := mono (show θ ≤ -3 + (p + p) by linarith)
-    have X : ∀ n < N, E n + U n + U (n + 1) + h ^ (-3:ℝ) * E n * U (n + 1) + h ^ (4:ℝ)
-        ≤ (c.KE + 2 * c.KU + c.KE * c.KU + 1) * h ^ θ := by
+    have X : ∀ n < N, E n + U n + U (n + 1) + h ^ (-3:ℝ) * E n * U (n + 1) + h ^ (4:ℝ) + x4
+        ≤ (c.KE + 2 * c.KU + c.KE * c.KU + 2) * h ^ θ := by
       intro n hn
       have e1 := N2E n hn
       have u1 := N2U n (by omega)
@@ -677,17 +681,17 @@ theorem core {ι : Type*} (nrm : (ι → ℝ) → ℝ)
       have a1 : c.KE * h ^ p ≤ c.KE * h ^ θ := by gcongr
       have a2' : c.KU * h ^ p ≤ c.KU * h ^ θ := by gcongr
       linarith
-    have k : 0 ≤ c.KE + 2 * c.KU + c.KE * c.KU + 1 := by positivity
-    have k2 : 0 ≤ (c.KE + 2 * c.KU + c.KE * c.KU + 1) * h ^ θ := mul_nonneg k hθ
+    have k : 0 ≤ c.KE + 2 * c.KU + c.KE * c.KU + 2 := by positivity
+    have k2 : 0 ≤ (c.KE + 2 * c.KU + c.KE * c.KU + 2) * h ^ θ := mul_nonneg k hθ
     calc ∑ n ∈ range N,
-          c.C4 * τ * (E n + U n + U (n + 1) + h ^ (-3:ℝ) * E n * U (n + 1) + h ^ (4:ℝ))
-        ≤ ∑ _n ∈ range N, c.C4 * τ * ((c.KE + 2 * c.KU + c.KE * c.KU + 1) * h ^ θ) :=
+          c.C4 * τ * (E n + U n + U (n + 1) + h ^ (-3:ℝ) * E n * U (n + 1) + h ^ (4:ℝ) + x4)
+        ≤ ∑ _n ∈ range N, c.C4 * τ * ((c.KE + 2 * c.KU + c.KE * c.KU + 2) * h ^ θ) :=
           sum_le_sum fun n hn => by
             have := X n (mem_range.mp hn)
             gcongr
-      _ = c.C4 * (N * τ) * ((c.KE + 2 * c.KU + c.KE * c.KU + 1) * h ^ θ) := by
+      _ = c.C4 * (N * τ) * ((c.KE + 2 * c.KU + c.KE * c.KU + 2) * h ^ θ) := by
           rw [sum_const, card_range, nsmul_eq_mul]; ring
-      _ ≤ c.C4 * c.T * ((c.KE + 2 * c.KU + c.KE * c.KU + 1) * h ^ θ) := by gcongr
+      _ ≤ c.C4 * c.T * ((c.KE + 2 * c.KU + c.KE * c.KU + 2) * h ^ θ) := by gcongr
       _ = _ := by ring
   -- 鎖 5：(R5)〜(R7) に (Z1)〜(Z3)
   have S5 : ∑ n ∈ range N, c.C5 * h ^ (-a5) * s n ≤ c.C5 * c.Ks * h ^ θ := by
@@ -718,7 +722,7 @@ theorem core {ι : Type*} (nrm : (ι → ℝ) → ℝ)
   simp only [sum_add_distrib]
   have e : c.C * h ^ θ = c.T / c.c1 * c.C1 * h ^ θ + c.T / c.c1 * (c.C2 * c.KU) * h ^ θ
       + c.C3 * (√c.T * c.KA + c.T * c.KE) * h ^ θ
-      + c.C4 * c.T * (c.KE + 2 * c.KU + c.KE * c.KU + 1) * h ^ θ
+      + c.C4 * c.T * (c.KE + 2 * c.KU + c.KE * c.KU + 2) * h ^ θ
       + c.C5 * c.Ks * h ^ θ + c.C6 * c.KJ * h ^ θ + c.C7 * c.KΩ * h ^ θ := by
     unfold Consts.C; ring
   rw [e]
@@ -744,7 +748,9 @@ theorem L_all [Fintype ι] (c : Consts) (hc : c.Valid) (R : Run ι) (H : AllBoxe
     (by rw [← rpow_add hh]; apply le_of_eq; congr 1; ring)
     (by rw [← rpow_add hh]; apply le_of_eq; congr 1; ring)
     (by linarith) (by linarith) (by linarith) (by linarith [H.p_range.2]) (by linarith)
-    H.R1 H.R2 H.R3 H.R4 (fun n hn => by simpa using H.R5 n hn) H.R6 H.R7
+    (x4 := 0) (rpow_pos_of_pos hh _).le
+    H.R1 H.R2 H.R3 (fun n hn => by rw [add_zero]; exact H.R4 n hn)
+    (fun n hn => by simpa using H.R5 n hn) H.R6 H.R7
     H.N1 H.N2E H.N2U H.Z1 H.Z2 H.Z3
   have e : R.F = nrmAll R.h R.Q := rfl
   rw [e, Q_eq H.toBase]
@@ -773,7 +779,9 @@ theorem L_band (c : Consts) (hc : c.Valid) (R : Run ι) (H : Band c R) :
     ((cancel _ _).trans (le_of_eq (by congr 1; ring)))
     ((cancel _ _).trans (le_of_eq (by congr 1; ring)))
     (by linarith) (by linarith) (by linarith) (by linarith [H.p_range.2]) (by linarith)
-    H.R1 H.R2 H.R3 H.R4 (fun n hn => by simpa using H.R5 n hn) H.R6 H.R7
+    (x4 := 0) (rpow_pos_of_pos hh _).le
+    H.R1 H.R2 H.R3 (fun n hn => by rw [add_zero]; exact H.R4 n hn)
+    (fun n hn => by simpa using H.R5 n hn) H.R6 H.R7
     H.N1 H.N2E H.N2U H.Z1 H.Z2 H.Z3
   have e : R.FBand = nrmBand R.band R.Q := rfl
   rw [e, Q_eq H.toBase]
@@ -792,6 +800,8 @@ theorem L_max (c : Consts) (hc : c.Valid) (R : Run ι) (H : MaxBox c R) (e : ι)
     (by rw [← rpow_add hh]; apply le_of_eq; congr 1; ring)
     (by rw [← rpow_add hh]; apply le_of_eq; congr 1; ring)
     (by linarith) (by linarith) (by linarith) (by linarith [H.p_range.2]) (by linarith)
+    (x4 := R.h ^ (7 / 2 : ℝ))
+    (rpow_le_rpow_of_exponent_ge hh H.h_le_one (by linarith [H.p_range.2]))
     (fun n hn => H.R1 n hn e) (fun n hn => H.R2 n hn e) (fun n hn => H.R3 n hn e)
     (fun n hn => H.R4 n hn e) (fun n hn => H.R5 n hn e) (fun n hn => H.R6 n hn e)
     (fun n hn => H.R7 n hn e) H.N1 H.N2E H.N2U H.Z1 H.Z2 H.Z3
@@ -836,7 +846,8 @@ theorem order_max (c : Consts) (hc : c.Valid) :
 入力は `A_n = h^p`（(N1) が等号）、欠けは箱 `true` の (R3) の分だけ（その読みの (R3) が等号）、
 ほかの入力と分は 0、定数は全部 1。付け替え `M` は片から作った物で `(1, −1)`（0 でなく、和は 0）。
 結論の読みは `h^{p−1/2}`（最大の箱は `h^{p−1}`）ちょうどで、冪は落とせない。
-**全部 0 の例ではないが、(R1)(R2)(R4)〜(R7)・(N2)・(Z) の欄は、入力 0 で満たしている**（その欄は自明に成る）。 -/
+**全部 0 の例ではないが、(R1)(R2)(R4)〜(R7)・(N2)・(Z) の欄は、入力 0 で満たしている**（その欄は自明に成る）。
+最大の読みの (R4) の欄は、訂正 #842 8080029010 の形 `C₄τ(X_n + h^{7/2})`（例では左辺 0）。 -/
 
 /-- 例の片：点 1 つ、箱 2 つ。`K` の片では箱 `true` の基底が 1、`K′` の片では箱 `false` の基底が 1。 -/
 noncomputable def exSliver : Sliver Bool Unit where
@@ -1090,9 +1101,10 @@ theorem ex_max (hh : 0 < h) (hh1 : h ≤ 1) (hN : (N:ℝ) * h ^ 2 = 1) (hp : 3 �
     · show |h ^ 2 * h ^ (p - 1)| ≤ h ^ 2 * h ^ (p - 1)
       rw [abs_of_nonneg x0]
   · intro n _ e
-    show |(0:ℝ)| ≤ 1 * h ^ 2 * (exRun h N p (p - 1)).X n
+    show |(0:ℝ)| ≤ 1 * h ^ 2 * ((exRun h N p (p - 1)).X n + h ^ (7 / 2 : ℝ))
     rw [abs_zero]
     have := ex_X_nonneg (N := N) (p := p) hh (p - 1) n
+    have := (rpow_pos_of_pos hh (7 / 2 : ℝ)).le
     positivity
   · intro n _ e
     show |(0:ℝ)| ≤ 1 * h ^ (-(1 / 2) : ℝ) * 0
