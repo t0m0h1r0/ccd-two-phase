@@ -1,7 +1,7 @@
 """read_kink2.py の道具の行。作り物の記録だけ（実の走りは読まない）。答えの分かる例：成る例・外れる例・欠けた走り・NaN・止まった走り。
 作り物の記録は ta_run.py の書く行（24・27・28・29）の鍵の名で手で書く（書く側の実物は流していない＝SPEC の「確かめていない所」）。
 流し方：PYSH=<副の入口スクリプト> K2TMP=<作業の置き場> <入口> tools_kink2.py   （値を開く CLI の行は、--open の有無も見る）"""
-import os, sys, json, math, shutil, subprocess, tempfile
+import os, re, sys, json, math, shutil, subprocess, tempfile
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
 import read_kink2 as R
 
@@ -11,7 +11,7 @@ def row(name, got, want):
     ok = got == want; RES.append(ok); print(("OK   " if ok else "NG   ") + name + " : " + (str(got) if ok else "得た=%r 答え=%r" % (got, want)))
 
 
-def make(name, M, N=48, nth=128, r=1000., mmu=100., stop_over=0, bad_w=0, ratio=(2.5, 2.9), wk=.3, gradp=.2, resid=None, done=True, stopped=None, drop=(), nan=False,
+def make(name, M, N=48, nth=256, r=1000., mmu=100., stop_over=0, bad_w=0, ratio=(2.5, 2.9), wk=.3, gradp=.2, resid=None, done=True, stopped=None, drop=(), nan=False,
          gradL=None, gradH=None, q2=None, cols=None, bits="a", tau=None, head_stop="tau_h4", gate_jsonl=True):
     d = os.path.join(ROOT, name); os.makedirs(d, exist_ok=True); Nc = 2 * N // 3; tau = .075 / M if tau is None else tau
     resid = .01 / N ** 4 if resid is None else resid
@@ -37,7 +37,7 @@ def make(name, M, N=48, nth=128, r=1000., mmu=100., stop_over=0, bad_w=0, ratio=
 
 
 def lg(d): return R.read_log(d + "/log")
-def gate_of(d, M, N=48, nth=128, **k): return R.gate(lg(d), M, N, nth, R.read_gj(d + "/gate.jsonl"), **k)
+def gate_of(d, M, N=48, nth=256, **k): return R.gate(lg(d), M, N, nth, R.read_gj(d + "/gate.jsonl"), **k)
 
 # ---- 歩の数・止まり・門 ----
 d = make("good", 12); row("そろった走り：complete", R.complete(lg(d), 12)["state"], "終了"); row("そろった走り：門", gate_of(d, 12)[0], True)
@@ -52,12 +52,12 @@ row("NaN（W_kappa）→ 門が外れる", gate_of(make("nan", 12, nan=True), 12
 row("局所の比が外（3.2）", gate_of(make("rat", 12, ratio=(2.5, 3.2)), 12)[0], False); row("局所の比がぎりぎり内", gate_of(make("rat2", 12, ratio=(2.346, 3.066)), 12)[0], True)
 row("W·κ = 1 は外（< 1 の門）", gate_of(make("wk", 12, wk=1.0), 12)[0], False)
 row("残り R > .1h⁴ → 外", gate_of(make("res", 12, resid=.2 / 48 ** 4), 12)[0], False); row("残り R = .1h⁴ は内", gate_of(make("res2", 12, resid=.1 / 48 ** 4 * (1 - 1e-9)), 12)[0], True)
-row("標本 64 点の走りは 128 点の門で外れる", gate_of(make("n64", 12, nth=64), 12)[0], False); row("標本 64 点の走りは 64 点の門で通る", gate_of(make("n64b", 12, nth=64), 12, nth=64)[0], True)
+row("標本 64 点の走りは 256 点の門で外れる", gate_of(make("n64", 12, nth=64), 12)[0], False); row("標本 64 点の走りは 64 点の門で通る", gate_of(make("n64b", 12, nth=64), 12, nth=64)[0], True)
 row("密度比が違う走り（100）は外れる", gate_of(make("rho", 12, r=100.), 12)[0], False)
 row("gate.jsonl が無い → 未評価で外れる（名指す）", (lambda r: (r[0], any("未評価" in x[2] for x in r[1])))(R.gate(lg(make("nogj", 12, gate_jsonl=False)), 12, 48, 128, None)), (False, True))
 row("gate.jsonl の項から R/h⁴ を組む（s の和 = R）", abs(R.R_of(R.read_gj(d + "/gate.jsonl"), .075 / 12, 48) * 48 ** 4 - .01) < 1e-12, True)
 row("head.stop が tau_h4 でない → 外れる", gate_of(make("hs", 12, head_stop="fixed"), 12)[0], False)
-row("head に stop が無く lines の行も無い → 未評価で外れる", R.gate(lg(make("hs2", 12, head_stop=None)), 12, 48, 128, R.read_gj(ROOT + "/hs2/gate.jsonl"))[0], False)
+row("head に stop が無く lines の行も無い → 未評価で外れる", R.gate(lg(make("hs2", 12, head_stop=None)), 12, 48, 256, R.read_gj(ROOT + "/hs2/gate.jsonl"))[0], False)
 row("gate_state：鍵が無いだけで落ちた → 未評価", R.gate_state([("a", False, "未評価：x"), ("b", True, "")]), "未評価"); row("gate_state：本当に外れた行が在る → False", R.gate_state([("a", False, "未評価：x"), ("b", False, "NaN")]), False)
 row("(τ/2)max|∇P| = 1.1 → 外", gate_of(make("gp", 12, gradp=1.1), 12)[0], False)
 
@@ -134,20 +134,44 @@ def cli(*args):
 rc_, out = cli("time", "--backend", "toy", *sum([["--run", "m%d=%s" % (M, ru[M])] for M in ru], []))
 row("--open なし：終了コード 2・値を出さない", (rc_, "toy.cols" in out, "--open が無い" in out), (2, False, True))
 runs_t = [("m%d" % M, ru[M]) for M in ru] + [("deep48", deep_small)]
-rc_, out = cli("time", "--open", "--backend", "toy", *sum([["--run", "%s=%s" % t] for t in runs_t], []))
-row("--open あり・トイ：語・同じ答えの確かめの 1 行・読んだ鍵の一覧を出す", (rc_, "時間 2 次と合う" in out, "8089672120" in out, "読んだ鍵" in out, "toy.cols" in out), (0, True, True, True, True))
+rc_, out = cli("time", "--open", "--backend", "toy", "--same-answer-256", "8099999999", *sum([["--run", "%s=%s" % t] for t in runs_t], []))
+row("--open あり・トイ：語・同じ答えの確かめの 1 行・読んだ鍵の一覧を出す", (rc_, "時間 2 次と合う" in out, "8099999999" in out and "1 区間 256 点の設定で" in out and "A 8098919783" in out, "読んだ鍵" in out, "toy.cols" in out), (0, True, True, True, True))
 rc_, out = cli("complete", *sum([["--run", "%s=%s" % t] for t in [("m12", ru[12]), ("nodone", ROOT + "/nodone")]], []))
 row("complete：--open なしで動く・誤差の鍵を読まない", (rc_, "e_L" in out.split("読んだ鍵")[-1]), (0, False))
 rc_, out = cli("gate", "--run", "g=" + ru[12])
 row("gate：--open なしで動く", (rc_, "門 通る" in out), (0, True))
 
 # ---- 標本の点数は記録の頭から読む（台本に 128 を書き込まない）----
-d256 = make("n256", 12, nth=256); d100 = make("n100", 12, nth=100)
+d256 = make("n256", 12); d100 = make("n100", 12, nth=100)
 row("256 点の作り物：点数を指定せず、記録の頭から読んで門が通る", R.gate(lg(d256), 12, 48, None, R.read_gj(d256 + "/gate.jsonl"))[0], True)
 row("256 点の作り物を 128 点と指定すると外れる（頭と照らす）", R.gate(lg(d256), 12, 48, 128, R.read_gj(d256 + "/gate.jsonl"))[0], False)
 row("頭の点数が 64・128・256 以外（100）は外れる", R.gate(lg(d100), 12, 48, None, R.read_gj(d100 + "/gate.jsonl"))[0], False)
 row("門の行に、読んだ 1 区間の点数が出る", any("1 区間 256 点" in x[2] for x in R.gate(lg(d256), 12, 48, None, R.read_gj(d256 + "/gate.jsonl"))[1]), True)
-row("台本の字に標本の点数の固定が残っていない（128 は 64/128/256 の許す一覧と、同じ答えの確かめの字だけ）", [l for l in open(os.path.join(here, "read_kink2.py")) if "128" in l and "(64, 128, 256)" not in l and "SAME" not in l and "same" not in l.lower() and "d64_128" not in l and "d3_128" not in l and "gate128" not in l and "n24_128" not in l and "NTH_LINES" not in l and "def read_same" not in l and "128 点の走りが終わらない" not in l], [])
+row("台本に標本の点数 128 の固定が残っていない（== 128・=128・* 128 の形が無い）", [l for l in open(os.path.join(here, "read_kink2.py")) if re.search(r"(==|=|\*)\s*128\b", l)], [])
+
+# ---- 256 点の固定（足し書き 3・4）：差を取る前に終わる（値の欄を 1 つも計算しない＝「toy.cols」を読まない）----
+def tcli(cmd, runs_, num="8099999999", extra=()):
+    a_ = ["--open", "--backend", "toy"] + (["--same-answer-256", num] if num else []) + list(extra) + sum([["--run", "%s=%s" % t] for t in runs_], [])
+    return cli(cmd, *a_)
+ok_ = lambda out: "toy.cols" not in out
+runs128 = [("m%d" % M, make("p128_%d" % M, M, nth=128)) for M in (12, 24, 48, 96)] + [("deep48", make("p128_d", 48, nth=128))]
+rc_, out = tcli("time", runs128); row("time：128 点の組 → 読めない（差を取る前）", (rc_, "読めない（頭の NTH" in out, ok_(out), "時間 2 次" in out), (0, True, True, False))
+runs_f = [("m%d" % M, ru[M]) for M in ru] + [("deep48", make("p128_f", 48, nth=128))]
+rc_, out = tcli("time", runs_f); row("time：床だけ 128 点 → 読めない（差を取る前。名指す）", (rc_, "deep48: NTH" in out, ok_(out)), (0, True, True))
+rc_, out = tcli("time", runs_t, num=None); row("time：256 点の確かめの番号なし → 開かない（値を計算しない）", (rc_, "開かない" in out, ok_(out), "読んだ鍵" in out), (0, True, True, False))
+rc_, out = tcli("time", runs_t, num="8089672120"); row("time：128 点の確かめの番号（8089672120）は根拠にしない → 開かない", (rc_, "開かない" in out, ok_(out)), (0, True, True))
+rc_, out = tcli("time", runs_t, num="abc"); row("time：番号が数字でない → 開かない", (rc_, "開かない" in out), (0, True))
+rc_, out = tcli("nth", [("m48_64", make("p64", 48, nth=64)), ("m48", make("p128_n48", 48, nth=128)), ("m96", make("p128_n96", 96, nth=128))]); row("nth：256 点でない 48・96 歩 → 読めない（差を取る前）", (rc_, "読めない（頭の NTH" in out, ok_(out)), (0, True, True))
+rc_, out = tcli("nth", [("m48_64", make("p64b", 48, nth=128)), ("m48", ru[48]), ("m96", ru[96])]); row("nth：64 点の相手が 128 点 → 読めない", (rc_, "m48_64" in out and "64 点でない" in out, ok_(out)), (0, True, True))
+rc_, out = tcli("g5q", [("g24", make("g24_128", 24, N=24, nth=128))]); row("g5q：128 点の走り → 読めない（Q2 を計算する前）", (rc_, "読めない（頭の NTH" in out, ok_(out)), (0, True, True))
+js = []
+for n_, nth_ in ((24, 256), (36, 256), (48, 128)):
+    fn = os.path.join(ROOT, "g5_%d.json" % n_); json.dump(dict(N=n_, M=24, gate=True, Q1L=1., Q1H=1., Q2=1., head=dict(NTH=nth_ * (2 * n_ // 3))), open(fn, "w")); js.append(fn)
+rc_, out = cli("g5", "--open", "--same-answer-256", "8099999999", *sum([["--json", f] for f in js], [])); row("g5：3 本の NTH が揃わない（48 だけ 128）→ 読めない", (rc_, "読めない（3 本の頭の NTH" in out, "傾き" in out or "超え" in out), (0, True, False))
+for n_ in (24, 36, 48): json.dump(dict(N=n_, M=24, gate=True, Q1L=1e-2 * n_ ** -2., Q1H=1e-2 * n_ ** -2., Q2=1e-2 * n_ ** -2., head=dict(NTH=256 * (2 * n_ // 3))), open(os.path.join(ROOT, "g5_%d.json" % n_), "w"))
+rc_, out = cli("g5", "--open", "--same-answer-256", "8099999999", *sum([["--json", os.path.join(ROOT, "g5_%d.json" % n_)] for n_ in (24, 36, 48)], [])); row("g5：3 本とも 256 点 → 語と「1 区間 256 点の設定で」・A 8098919783 の記録", (rc_, "線を超えた" in out, "1 区間 256 点の設定で" in out, "A 8098919783" in out), (0, True, True, True))
+rc_, out = cli("g5", "--open", *sum([["--json", os.path.join(ROOT, "g5_%d.json" % n_)] for n_ in (24, 36, 48)], [])); row("g5：番号なし → 開かない", (rc_, "開かない" in out, "線を超えた" in out), (0, True, False))
+row("256 は 1 か所（TABLE_NTH = 256 の 1 行。ほかは（64, 128, 256）の許す一覧だけ）", [l.strip()[:40] for l in open(os.path.join(here, "read_kink2.py")) if re.search(r"(==|=|\*)\s*256\b|\b256\s*\*", l)], ["TABLE_NTH = 256          # 表の足し書き 3（fe9e"])
 
 shutil.rmtree(ROOT, ignore_errors=True)
 print("行の数 %d、合う %d、外れ %d" % (len(RES), sum(RES), len(RES) - sum(RES)))

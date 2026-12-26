@@ -153,7 +153,7 @@ def read_time(d1, d2, d3, gates, floor):
         if bad: return "合わない（比 1 組。欄 %s）" % bad, notes
         return "読めない（比 1 組。「合う」とは言わない：TABLE.md 順 1）", notes + ["記録：r2 = %s" % {q: round(r2[q], 3) for q in cols}]
     r1 = {q: d1[q] / d2[q] for q in cols}
-    if all(r1[q] >= GOOD and r2[q] >= GOOD for q in cols): return "時間 2 次と合う（この問題・格子 48・標本は記録の頭の点数）", notes
+    if all(r1[q] >= GOOD and r2[q] >= GOOD for q in cols): return "時間 2 次と合う（この問題・格子 48・標本 256 点）", notes
     bad = [q for q in cols if r1[q] <= BAD and r2[q] <= BAD]
     if bad: return "合わない（欄 %s）" % bad, notes
     return "読めない（ほか）", notes
@@ -164,7 +164,10 @@ def read_floor(dfloor, d3, same_bits):
     return all(dfloor[CN(c)] <= d3[CN(c)] / 10 for c in COLS) if ok9(dfloor) and ok9(d3) else False
 
 
-NTH_LINES = ["Θ の標本は基の設定と違う（記録の頭の点数。基は 64 点）。基の方式の測りとして要件の表に数えるかは未定（値の前にユーザーに伺う）",
+TABLE_NTH = 256          # 表の足し書き 3（fe9e0600）：この組は NTH = 256 Nc。ここ 1 か所だけ。64 は 64 点との比べの相手の走りだけ
+OLD_SAME = "8089672120"   # 128 点の物。256 点の組の根拠にしない
+NTH_LINES = ["1 区間 256 点の設定で（足し書き 4）。Θ の標本は基の設定と違う（256 点）。基の方式の測りとして数えるかは未定（答えの前は値を開かない）",
+             "記録：128 点では、格子 24（4 歩目）と格子 36（1 歩目）が停止の線に届かずに止まった（A 8098919783）",
              "記録：基の設定（64 点）では、この問題は格子 48 の 96 歩（16 歩目）と 24 歩（6 歩目）で、Θ の隙間が停止の線に届かずに止まった（A 8089138810）"]
 
 
@@ -173,7 +176,7 @@ def read_nth(d64_128, d3_128, gate64_ok):
     if not gate64_ok: return "比べられない（64 点の走りが門の外）"
     if not (ok9(d64_128) and ok9(d3_128)): return "読めない（差が有限でない）"
     bad = [CN(c) for c in COLS if d64_128[CN(c)] > d3_128[CN(c)] / 10]
-    return "標本の数で替わらない" if not bad else "標本の数で替わる（欄 %s）。時間の語は 64 点でない側の走りで出すが、基の設定の値としては読まない" % bad
+    return "標本の数で替わらない" if not bad else "標本の数で替わる（欄 %s）。時間の語は 256 点の走りで出すが、基の設定の値としては読まない" % bad
 
 
 SAME_D3 = {"L_T/3": 1.04e-5, "L_T2/3": 1.99e-5, "L_T": 2.02e-5, "H_T/3": 3.09e-6, "H_T2/3": 5.90e-6, "H_T": 1.01e-5,
@@ -225,6 +228,22 @@ def gate_state(rows):
     return "未評価" if all(("未評価" in r[2]) or ("鍵なし" in r[2]) for r in bad) else False
 
 
+def nth_stop(logs, names, expect_by_name=None):
+    """差を取る前の確かめ：各走りの頭が NTH = (期待の点数) Nc でなければ、読めない（理由つき）を返す。無ければ None。"""
+    bad = []
+    for n in names:
+        h = logs[n]["head"] or {}; want = (expect_by_name or {}).get(n, TABLE_NTH); ok = h.get("NTH") is not None and h.get("Nc") and h["NTH"] == want * h["Nc"]
+        if not ok: bad.append("%s: NTH=%s Nc=%s（%d 点でない）" % (n, h.get("NTH"), h.get("Nc"), want))
+    return None if not bad else "読めない（頭の NTH が表の字 NTH = %d Nc と違う走りが在る。差を取る前に終わり。128 点は語に混ぜない）：%s" % (TABLE_NTH, "; ".join(bad))
+
+
+def confirm_stop(num):
+    """256 点の同じ答えの確かめの番号（足し書き 3）。無い・128 点の物なら開かない。"""
+    if not num: return "開かない：256 点の同じ答えの確かめの番号（--same-answer-256）が無い。256 点の確かめが「合う」になるまで、256 点の走りの誤差の欄を開かない"
+    if num.strip() == OLD_SAME or not num.strip().isdigit(): return "開かない：番号が 128 点の確かめ（%s）か、数字でない。256 点の組の根拠にしない" % OLD_SAME
+    return None
+
+
 def gj_of(path): return read_gj(path + "/gate.jsonl")
 
 
@@ -232,7 +251,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["complete", "gate", "time", "nth", "g5q", "g5"])
     ap.add_argument("--open", action="store_true"); ap.add_argument("--run", action="append", default=[], help="名=置き場（log・gate.jsonl・状態が入る）")
     ap.add_argument("--backend", default="crest", choices=["crest", "toy"]); ap.add_argument("--q2-key", help="トイ：Q2 を記録の鍵から読む（本物は st_k から）")
-    ap.add_argument("--nth", type=int, default=None, help="省くと記録の頭の NTH/Nc から読む。指定すれば、頭と同じでなければ外れ"); ap.add_argument("--json", action="append", default=[], help="g5：g5q の出力 3 つ"); ap.add_argument("--out")
+    ap.add_argument("--nth", type=int, default=None, help="省くと記録の頭の NTH/Nc から読む。指定すれば、頭と同じでなければ外れ"); ap.add_argument("--json", action="append", default=[], help="g5：g5q の出力 3 つ"); ap.add_argument("--out"); ap.add_argument("--same-answer-256", help="256 点の同じ答えの確かめ（「合う」）の投稿の番号。無ければ開かない")
     a = ap.parse_args(); runs = dict(r.split("=", 1) for r in a.run); logs = {n: read_log(p + "/log") for n, p in runs.items()}
     def gt(name, M, N, nth=None, need_gj=True): return gate(logs[name], M, N, nth or a.nth, gj_of(runs[name]), need_gj=need_gj)
     def backend(N):
@@ -247,30 +266,39 @@ def main():
             for r in rows: print("  ", "○" if r[1] else "×", r[0], r[2])
             print("   記録（門にしない）：head の CASE・SGM・WT・build =", [(lg["head"] or {}).get(k) for k in ("CASE", "SGM", "WT", "build")])
     else:
-        need_open(a); print("同じ答えの確かめ：合う（8089672120。やり直さない）")
+        need_open(a); cs = confirm_stop(a.same_answer_256)
+        if cs: print(cs); sys.exit(0)
+        print("同じ答えの確かめ（256 点）：合う（%s）" % a.same_answer_256); print(NTH_LINES[0])
         if a.cmd == "time":
-            Ms = (12, 24, 48, 96); N = logs["m96"]["head"]["N"]; g = {m: gt("m%d" % m, m, N)[0] for m in Ms}; nths = {n: (logs[n]["head"] or {}).get("NTH") for n in ("m12", "m24", "m48", "m96", "deep48")}
-            if len(set(nths.values())) != 1: print("読めない（5 本の NTH が同じでない）", nths); sys.exit(0)
+            ns = nth_stop(logs, ("m12", "m24", "m48", "m96", "deep48"))
+            if ns: print(ns); sys.exit(0)
+            Ms = (12, 24, 48, 96); N = logs["m96"]["head"]["N"]; g = {m: gt("m%d" % m, m, N, TABLE_NTH)[0] for m in Ms}
             bk = backend(N); ref = runs["m96"]
             lgd = logs["deep48"]; cd = complete(lgd, 48); deep_ok = cd["state"] == "終了" and not cd["bad_w_steps"]
             d1 = bk.diff9(runs["m12"], runs["m24"], ref) if g[12] and g[24] else None; d2 = bk.diff9(runs["m24"], runs["m48"], ref); d3 = bk.diff9(runs["m48"], runs["m96"], ref)
             fl = read_floor(bk.diff9(runs["m48"], runs["deep48"], ref), d3, bk.identical(runs["m48"], runs["deep48"])) if deep_ok else False
             w, notes = read_time(d1, d2, d3, g, fl); print(w); [print(" ", x) for x in NTH_LINES + notes + getattr(bk, "notes", []) + ["DEEP=1 の確かめは走りの環境の門の記録（*.env.json）で人が照らす", "head の CASE・SGM・WT は記録に並べる（門にしない）"]]
         elif a.cmd == "nth":
+            ns = nth_stop(logs, ("m48_64", "m48", "m96"), {"m48_64": 64})
+            if ns: print(ns); sys.exit(0)
             N = logs["m96"]["head"]["N"]; r64 = gate_state(gate(logs["m48_64"], 48, N, 64, gj_of(runs["m48_64"]))[1]); bk = backend(N); ref = runs["m96"]
             d = bk.diff9(runs["m48_64"], runs["m48"], ref); d3 = bk.diff9(runs["m48"], runs["m96"], ref); print(read_nth(d, d3, r64)); [print(" ", x) for x in NTH_LINES + getattr(bk, "notes", [])]
         elif a.cmd == "g5q":
-            (n, p), = runs.items(); lg = logs[n]; h = lg["head"]; N, M = h["N"], h["M"]; ok, rows = gate(lg, M, N, a.nth, gj_of(p))
+            (n, p), = runs.items(); ns = nth_stop(logs, (n,))
+            if ns: print(ns); sys.exit(0)
+            lg = logs[n]; h = lg["head"]; N, M = h["N"], h["M"]; ok, rows = gate(lg, M, N, TABLE_NTH, gj_of(p))
             if a.backend == "crest": import kink2_real as K; Q2 = K.q2_of(K.Ctx(N), p, M, h["tau"])
             else: Q2 = q2(lg, a.q2_key) if a.q2_key else None
             o = dict(N=N, M=M, gate=ok, rows=[(r[0], r[1], r[2]) for r in rows], Q1L=q1(lg, "L"), Q1H=q1(lg, "H"), Q2=Q2, head={k: h.get(k) for k in ("CASE", "SGM", "WT", "build", "NTH")}); print(json.dumps(o, default=float))
             if a.out: json.dump(o, open(a.out, "w"), default=float)
         elif a.cmd == "g5":
-            V = {}; G_ = {}
-            for f in a.json: o = json.load(open(f)); V[o["N"]] = dict(Q1L=o["Q1L"], Q1H=o["Q1H"], Q2=o["Q2"]); G_[o["N"]] = bool(o["gate"])
+            V = {}; G_ = {}; os_ = [json.load(open(f)) for f in a.json]
+            bad = [(o["N"], o["head"].get("NTH"), 2 * o["N"] // 3) for o in os_ if o["head"].get("NTH") != TABLE_NTH * (2 * o["N"] // 3)]
+            if bad or sorted(o["N"] for o in os_) != [24, 36, 48]: print("読めない（3 本の頭の NTH が表の字 NTH = %d Nc と違う、または格子が 24・36・48 でない。差を取る前に終わり。128 点は語に混ぜない）：" % TABLE_NTH, bad, sorted(o["N"] for o in os_)); sys.exit(0)
+            for o in os_: V[o["N"]] = dict(Q1L=o["Q1L"], Q1H=o["Q1H"], Q2=o["Q2"]); G_[o["N"]] = bool(o["gate"])
             w, sl = read_g5(V, G_); print(w); [print("  ", k, "%.3f" % v) for k, v in sl.items()]
             print("  記録：T/3・2T/3 までの値、重い相の Q1 の分け・全領域の勾配は、走りの記録に鍵が無ければ記録なし（足し書き 9）")
-            print("  限り：置き方 1 つ／この解では (τ²/8)(û·n)a(∂_sû·t) の項が 0／「要件を満たした」ではない／標本は基の設定と違う（記録の頭の点数）")
+            print("  限り：置き方 1 つ／この解では (τ²/8)(û·n)a(∂_sû·t) の項が 0／「要件を満たした」ではない／標本は基の設定と違う（256 点）"); [print(" ", x) for x in NTH_LINES]
     print("読んだ鍵：", sorted(KEYS_READ))
 
 

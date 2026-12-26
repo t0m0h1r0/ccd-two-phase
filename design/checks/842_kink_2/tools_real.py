@@ -109,10 +109,10 @@ def main():
     for pw, want in ((2., "時間 2 次と合う"), (1., "合わない（欄")):
         p = subprocess.run([py, os.path.abspath(__file__), "e2e", str(pw)], capture_output=True, text=True, timeout=300); assert p.returncode == 0, p.stderr[-500:]; runs = json.loads(p.stdout.strip().splitlines()[-1]); base = os.path.dirname(runs["m12"])
         cl = lambda *a: subprocess.run([py, os.path.join(HERE, "read_kink2.py"), *a], capture_output=True, text=True, timeout=300)
-        c = cl("time", "--open", "--backend", "crest", *sum([["--run", "%s=%s" % kv] for kv in runs.items()], []))
+        c = cl("time", "--open", "--backend", "crest", "--same-answer-256", "8099999999", *sum([["--run", "%s=%s" % kv] for kv in runs.items()], []))
         row("読む命令（本物の差・門・読み）p=%g の作り物の置き場 → %s" % (pw, want), want in c.stdout, c.stdout.splitlines()[1] if len(c.stdout.splitlines()) > 1 else c.stderr[-300:])
         if pw == 2.:
-            c = cl("g5q", "--open", "--backend", "crest", "--run", "g24=" + runs["m24"]); o = json.loads(c.stdout.strip().splitlines()[-2]) if c.returncode == 0 else {}
+            c = cl("g5q", "--open", "--backend", "crest", "--same-answer-256", "8099999999", "--run", "g24=" + runs["m24"]); o = json.loads(c.stdout.strip().splitlines()[-2]) if c.returncode == 0 else {}
             row("g5q（本物）：Q1 = sqrt(T·grad)、門が通る、Q2 が有限", bool(o) and o["gate"] is True and abs(o["Q1L"] - math.sqrt(.075 * 1e-6)) < 1e-12 and abs(o["Q1H"] - math.sqrt(.075 * 2e-6)) < 1e-12 and math.isfinite(o["Q2"]), c.stderr[-300:] if not o else (o["gate"], o["Q1L"], o["Q2"]))
         shutil.rmtree(base, ignore_errors=True)
     sp_ = os.environ.get("K2_S000")        # 例：N = 24 の実の走りの s_000.npz
