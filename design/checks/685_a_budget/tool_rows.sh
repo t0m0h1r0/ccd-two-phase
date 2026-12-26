@@ -27,4 +27,10 @@ $B run b2 1 1 -- bash -c "touch $T/w/started; exit 7" > /dev/null; echo "row27 r
 $B run b3 1 1 touch $T/w/started2; echo "row28 without -- -> usage: exit $?, started: $(ls $T/w | grep -c started2), reserved: $($B show | grep -c b3)"
 export BUDGET_RAISE="96 0 9999999999"; $B ask a8 10 1; echo "row23 inside again -> exit $?"; $B done a8 > /dev/null; $B close > /dev/null; $B ask a9 10 1; echo "row24 closed early -> refuse: exit $?"
 (cd $T/w/own && exec $P -c 'while True: pass') & A=$!; (cd $T/w/other && exec $P -c 'while True: pass') & C=$!; S=$M; sleep 7; $B other seed 5; sleep 3; echo "row25 at the line own is paused, another role's is not: $(ps -o stat= -p $A) $(ps -o stat= -p $C)"
-kill -KILL $A $C $M; wait 2>/dev/null; rm -r "$T"
+kill -KILL $A $C $M; wait 2>/dev/null
+echo "--- two places"; export BUDGET_LIMIT=.02 BUDGET_RAISE="0 0 0"; rm -r $T/s; mkdir $T/s $T/one $T/two $T/three $T/two/sub $T/twox; export BUDGET_ROOT=$T/one:$T/two:$T/three/ BUDGET_PAUSE=$T/one:$T/two
+$B meter & M=$!; sleep 2; J=(); for w in one two/sub three twox; do (cd $T/$w && exec $P -c 'while True: pass') & J+=($!); done; sleep 6
+echo "row29 counted: one, two/sub, three; not twox: used $($B show | grep -o '"used": [0-9.]*' | cut -d' ' -f2) h, the three by the kernel $(python3 -c "print(round(sum(map(int, '$(ps -o cputimes= -p ${J[0]},${J[1]},${J[2]} | tr '\n' ' ')'.split()))/3600, 3))") h"
+sleep 20; echo "row30 at the line one and two/sub are paused, three and twox go on: $(for j in ${J[@]}; do ps -o stat= -p $j | cut -c1; done | tr '\n' ' ')"
+kill -KILL ${J[@]} $M; wait 2>/dev/null; rm -r $T/s; mkdir $T/s; export BUDGET_ROOT=$T/one; $B meter & M=$!; (cd $T/two && exec $P -c 'while True: pass') & A=$!; sleep 6; kill $M; wait $M 2>/dev/null; export BUDGET_ROOT=$T/one:$T/two; $B meter & M=$!; sleep 3; echo "row31 a place added while a job runs there: only what comes after counts: $($B show | grep -o '"used": [0-9.]*' | cut -d' ' -f2) h, the job in all $(python3 -c "print(round($(ps -o cputimes= -p $A)/3600, 4))") h"
+export BUDGET_LIMIT=24; kill -KILL $A $M; wait 2>/dev/null; rm -r "$T"

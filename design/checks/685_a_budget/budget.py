@@ -1,5 +1,5 @@
 """Daily core-hour ledger (limits decided by the user: 24 core-hours per UTC day, 24 GB at once; 96 core-hours from 2026-12-26 00:00 to 2026-12-28 00:00 UTC, all roles together, #145 8077068024: after that, or after "close", the tool is back at 24 by itself). CPU time is read from the kernel, so threads and gates count by themselves.
-  budget.py meter              sample every 20 s: CPU of every python process working under BUDGET_ROOT (all roles) -> state.json; pauses, of those under BUDGET_PAUSE (own jobs only), those above 60 s of CPU (SIGSTOP; short tools go on) when the day reaches STOP
+  budget.py meter              sample every 20 s: CPU of every python process working under BUDGET_ROOT (all roles; one place, or several with ":" between them) -> state.json; pauses, of those under BUDGET_PAUSE (the places whose jobs may be stopped, same form), those above 60 s of CPU (SIGSTOP; short tools go on) when the day reaches STOP
   budget.py ask NAME H GB      admission before a start or a resume: H = estimate of run + gate still to be used (core-hours), GB = peak memory; NAME must be the last part of an argument of the process (runs/NAME). Exit 0 and a reservation, or exit 1 = do not start
   budget.py run NAME H GB -- COMMAND ...   the one way to start: asks, and only after a "yes" starts COMMAND; releases the reservation at its end; exit code of COMMAND (1 and nothing started after a "NO")
   budget.py done NAME          release the reservation, print the day
@@ -7,7 +7,7 @@
   budget.py close              the three computations of the approval are finished: back to 24 now
   budget.py show"""
 import sys, os, json, time, signal, fcntl, glob
-ROOT = os.environ["BUDGET_ROOT"] + "/"; HERE = os.environ.get("BUDGET_DIR", os.path.dirname(os.path.abspath(__file__))); BASE = float(os.environ.get("BUDGET_LIMIT", 24)); UP, T0, T1 = [float(v) for v in os.environ.get("BUDGET_RAISE", "96 1798243200 1798416000").split()]; PAUSE = os.environ.get("BUDGET_PAUSE", os.environ["BUDGET_ROOT"]) + "/"; GB = 24.; DT = float(os.environ.get("BUDGET_DT", 20)); HZ = os.sysconf("SC_CLK_TCK"); MIN = float(os.environ.get("BUDGET_MIN", 60)); PG = os.sysconf("SC_PAGE_SIZE")
+places = lambda v: tuple(p.rstrip("/") + "/" for p in v.split(":") if p); ROOTS = places(os.environ["BUDGET_ROOT"]); ROOT = ":".join(ROOTS); HERE = os.environ.get("BUDGET_DIR", os.path.dirname(os.path.abspath(__file__))); BASE = float(os.environ.get("BUDGET_LIMIT", 24)); UP, T0, T1 = [float(v) for v in os.environ.get("BUDGET_RAISE", "96 1798243200 1798416000").split()]; PAUSE = places(os.environ.get("BUDGET_PAUSE", os.environ["BUDGET_ROOT"])); GB = 24.; DT = float(os.environ.get("BUDGET_DT", 20)); HZ = os.sysconf("SC_CLK_TCK"); MIN = float(os.environ.get("BUDGET_MIN", 60)); PG = os.sysconf("SC_PAGE_SIZE")
 day = lambda: time.strftime("%Y-%m-%d", time.gmtime())
 def limits(d):   # (limit of the day, line at which starts are refused and own jobs are paused)
     l = UP if T0 <= time.time() < T1 and not d.get("closed") else BASE; return l, l - min(.5, .5*l/24)
@@ -16,7 +16,7 @@ def procs():
     for d in glob.glob("/proc/[0-9]*"):
         try:
             p = int(d[6:]); cwd = os.readlink(d + "/cwd") + "/"; s = open(d + "/stat").read(); name = s[s.index("(") + 1:s.rindex(")")]; f = s[s.rindex(")") + 2:].split()
-            if cwd.startswith(ROOT) and name.startswith("python") and p != os.getpid() and b"budget.py" not in (cl := open(d + "/cmdline", "rb").read()): o[f"{p}:{f[19]}"] = ((int(f[11]) + int(f[12]))/HZ/3600, int(f[21])*PG/2**30, [os.path.basename(x) for x in cl.decode(errors="replace").split("\0")], cwd.startswith(PAUSE))
+            if cwd.startswith(ROOTS) and name.startswith("python") and p != os.getpid() and b"budget.py" not in (cl := open(d + "/cmdline", "rb").read()): o[f"{p}:{f[19]}"] = ((int(f[11]) + int(f[12]))/HZ/3600, int(f[21])*PG/2**30, [os.path.basename(x) for x in cl.decode(errors="replace").split("\0")], cwd.startswith(PAUSE))
         except (OSError, ValueError): pass
     return o
 class State:
