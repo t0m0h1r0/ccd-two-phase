@@ -425,7 +425,7 @@ def test_public_arrows_fold_drop_inner_and_transitive_ones():
     text = cd.render_public(pub_registry(), pub_map())
     assert text.count(" --> ") == 2 and "b_b --> b_d" not in text
     assert "b_a --> b_b" not in text and "| 部品 | <sub>T.1、T.2</sub> | 2 人が確認 | 基 |" in text   # 定義・仮定の箱からの矢印は表の列へ
-    assert "表の「依る仮定」の列" in text
+    assert "表の「依る定義・仮定」の列" in text
 
 
 def test_public_box_cycle_fails():
@@ -580,4 +580,38 @@ def test_public_definition_arrows_stay_only_between_first_two_stages():
     text = cd.render_public(reg, pmap)
     assert "b_a --> b_m" in text and "b_a --> b_z" not in text
     assert "| 下の物 | <sub>T.2</sub> | 2 人が確認 | 基 |" in text
-    assert "| 中の物 | <sub>T.1</sub> | 2 人が確認 | — |" in text
+    assert "| 中の物 | <sub>T.1</sub> | 2 人が確認 | 基 |" in text
+
+
+def test_public_definition_column_reaches_through_parts():
+    pmap = {"stages": [{"id": "s1", "name": "上"}, {"id": "s2", "name": "中"}, {"id": "s3", "name": "下"}],
+            "boxes": [{"id": "a", "stage": "s1", "name": "基", "ids": ["D.A"]},
+                      {"id": "h", "stage": "s1", "name": "仮定", "ids": ["H.A"]},
+                      {"id": "m", "stage": "s2", "name": "部品", "ids": ["T.1"]},
+                      {"id": "z", "stage": "s3", "name": "収束", "ids": ["T.2"]}]}
+    reg = pub_registry()
+    get(reg, "T.1")["needs"] = ["D.A", "H.A"]
+    get(reg, "T.2")["uses"] = [{"id": "T.1"}]            # 収束は、部品を通してだけ基・仮定に依る
+    text = cd.render_public(reg, pmap)
+    assert "| 収束 | <sub>T.2</sub> | 2 人が確認 | 基、仮定 |" in text
+    assert "| 部品 | <sub>T.1</sub> | 2 人が確認 | 基、仮定 |" in text
+
+
+def test_real_document_convergence_boxes_list_definitions_and_ledger_edge_removal_fails(tmp_path):
+    registry = cd.load(ROOT)
+    pmap = yaml.safe_load((ROOT / cd.PUBLIC_MAP).read_text(encoding="utf-8"))
+    text = cd.render_public(registry, pmap)
+    rows = [l for l in text.splitlines() if l.startswith("| 収束")]
+    assert len(rows) == 3 and all(not l.endswith("| — |") for l in rows), rows
+    # 台帳の矢印を 1 本消すと、文書の図が合わなくなって check が落ちる
+    (tmp_path / "docs" / "theory").mkdir(parents=True)
+    (tmp_path / cd.PUBLIC_MAP).write_text(yaml.safe_dump(pmap, allow_unicode=True), encoding="utf-8")
+    (tmp_path / cd.PUBLIC_DOC).write_text("%s\n%s%s\n" % (cd.PUBLIC_BEGIN, text, cd.PUBLIC_END), encoding="utf-8")
+    (tmp_path / cd.REGISTRY).write_text(yaml.safe_dump(registry, allow_unicode=True), encoding="utf-8")
+    assert cd.public(tmp_path, True) == 0
+    cut = copy.deepcopy(registry)
+    row = next(r for r in cut["items"] if r["id"] == "T.187Ap")
+    row["needs"] = [h for h in row["needs"] if h != "H.E2"]     # 収束（物性が違う）だけが引く仮定の矢印
+    (tmp_path / cd.REGISTRY).write_text(yaml.safe_dump(cut, allow_unicode=True), encoding="utf-8")
+    assert cd.render_public(cut, pmap) != text
+    assert cd.public(tmp_path, True) == 1

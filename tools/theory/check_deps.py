@@ -550,14 +550,22 @@ def render_public(registry, pmap):
     out += [" classDef working fill:#f8d0d0,color:#000", " classDef base fill:#fde0c0,color:#000",
             " classDef one fill:#fff3c4,color:#000", " classDef two fill:#d5f0d5,color:#000",
             " classDef def fill:#e0e0e0,color:#000", "```", "",
-            "| 短い名 | 台帳の ID | 状態 | 依る仮定 |", "| --- | --- | --- | --- |"]
+            "| 短い名 | 台帳の ID | 状態 | 依る定義・仮定 |", "| --- | --- | --- | --- |"]
+    owner = {i: b["key"] for b in boxes for i in b["ids"] if i in items}
+    reached = {}
+    for b in boxes:
+        got = set()
+        for i in b["ids"]:
+            if i in items:
+                got |= {owner[r] for r in set(_refs(items[i])) | closure(items, i, _refs) if r in owner}
+        reached[b["key"]] = [d for d in (x["key"] for x in boxes) if d in got and d != b["key"] and state[d] == "def"]
     for row in titles:
         for b in sorted((b for b in boxes if b["row"] == row), key=lambda b: (bool(b.get("side")), b["key"])):
             out.append("| %s | <sub>%s</sub> | %s | %s |" % (
                 b["name"], "、".join(b["ids"]), STATE_WORD[state[b["key"]]],
-                "、".join(name_of[d] for d in dropped.get(b["key"], [])) or "—"))
+                "、".join(name_of[d] for d in reached[b["key"]]) or "—"))
     out += ["", "図では、「定義・仮定」の箱から出る矢印のうち、基本方程式と CCD から 1 歩の作りへの物だけを残した。"
-            "残りは表の「依る仮定」の列に書いた（箱の短い名。台帳の依りを箱へ畳んだ物）。"]
+            "依る「定義・仮定」の箱は、表の「依る定義・仮定」の列に全部書いた（部品を通して届く物も、台帳の依りをたどって出した）。"]
     return "\n".join(out) + "\n"
 
 
