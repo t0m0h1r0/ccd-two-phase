@@ -12,15 +12,17 @@ Explained one by one, with the alternatives and the price, in [`docs/crest_overv
 (in Japanese). Definition: `docs/notes/190_crest_scheme_definition.md`; mathematics: `docs/notes/186_crest_mathematical_system.md`.
 1. **CCD builds a smooth approximation space; it is not used to replace derivatives by differences.** The viscous
    terms come from integrals over that space (the weak form), and surface tension from the change of the curve's length.
-2. **The velocity is the curl of a stream function, one per fluid.** Inside each fluid the flow is
-   therefore divergence-free at every point by construction, and no pressure unknown is needed.
+2. **The velocity is the curl of a stream function, one per fluid** (plus a uniform flow in the outer fluid). Inside
+   each fluid it is divergence-free at every point by construction. The test velocities are too, so the pressure drops
+   out of the equations, up to a small remainder at the interface, and is not an unknown.
 3. **The interface is one smooth closed curve built from the same basis.** The two fluids are tied weakly on that
    curve. The interface is not fitted to the grid.
-4. **The computational points are carried with the flow and their weights are never changed.** Together with an
-   area-preserving fit onto the new curve, this gives the mass and momentum balances inside one step (not across steps).
-5. **The mid-time equations and the interface motion are solved together; at the end the velocity is projected onto
-   the new interface's space.** Without external forces, and under stated
-   assumptions, the energy then cannot grow within one step.
+4. **The computational points are carried with the flow, and within a step their weights do not change.** Together with
+   area-preserving maps, a final orthogonal projection, and interface forces that sum to zero, this gives the mass and
+   total momentum balances inside one step (not across steps).
+5. **The mid-time equations and the interface motion are solved together, and the velocity is then projected onto the
+   new interface's space.** The surface force and the interface motion use the same map. Without external forces, and
+   under stated assumptions, the sum of kinetic and surface energy then cannot grow within one step.
 
 ## One step
 
@@ -37,9 +39,11 @@ flowchart TD
 
 ## What is conserved and what is approximate
 
-Inside one step, fluid-wise mass, total momentum (up to the external force) and energy have written
-proofs under the assumptions listed in note 186, section 5 (how many people checked them is not recorded); parts are machine-checked in Lean. The price:
-- Momentum is slightly off at the seam between steps, where the points are rebuilt.
+Inside one step there are written proofs, under the assumptions listed in note 186 (section 5), of: the mass of each
+fluid, the total momentum (up to the external force), and an inequality for the sum of kinetic and surface energy (no
+external force, no gravity). The project's ledger marks them as checked by two people, but does not record by whom;
+parts are machine-checked in Lean. The price:
+- Momentum and kinetic energy are slightly off at the seam between steps, where the points are rebuilt.
 - The balance is not exact place by place (local momentum conservation, see below).
 - The time step is tied to the square of the grid width (`tau` of order `h^2`).
 - There is a rounding floor.
@@ -47,16 +51,16 @@ proofs under the assumptions listed in note 186, section 5 (how many people chec
 ## Status
 
 This is research in progress. What follows is what two people have checked, with the range it was measured in.
-Anything that changes is written only in [`docs/now.md`](docs/now.md); the one-page hand-over for newcomers is
+The current state is kept in [`docs/now.md`](docs/now.md) (the list below is a short copy, 2026-12-27); the one-page hand-over for newcomers is
 [`docs/handover_overview.md`](docs/handover_overview.md) (in Japanese).
 "order n" means that halving the grid width divides the error by 2^n.
 
 **What can be said.** Setting for all items: two dimensions, periodic box, one circular drop, a smooth flow with a
 known answer, equal viscosity in both fluids, short final time.
-- Density ratio 100, grids 36, 48 and 60, three drop positions: as the grid is refined, the velocity error shrinks
-  faster than the thresholds fixed beforehand: a slope (error exponent in the grid size) of 3.8 away from the
-  interface and 1.8 near it.
-  Density ratio 1000: the same, for one drop position. This means "above the threshold on these grids", not a proven order.
+- Density ratio 100, grids 36, 48 and 60, three drop positions: all measured slopes of the velocity error (the exponent
+  in the grid size) are above the thresholds fixed beforehand, which are 3.8 inside the fluids and 1.8 near the
+  interface and overall. Density ratio 1000: the same, for one drop position. This means "above the threshold on these
+  grids", not a proven order.
 - Time step halved on a fixed grid of 48, density ratios 100 and 1000: consistent with second order in time. On
   coarser grids (density ratio 100) it is not: grid 24 does not agree, and grid 36 could not be decided.
 
