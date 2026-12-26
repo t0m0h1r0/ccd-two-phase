@@ -523,7 +523,8 @@ structure Core (c : Consts) (R : Run V) : Prop where
   init : R.Ed 0 ≤ c.C0 * R.X c.p
   /-- **(T) 相手の取り直し**：窓(M) の下で、視野 M の和が時刻 `n < M` で使う相手と、視野 n の和の終わりの相手の差は
   `‖c^{(M)}_n − c^{(n)}_n‖ ≤ C_T(X + 𝓔_n)`。
-  **187 に、この行の字は無い**（6 節の 6′ 行は「和を始めから取り直す」とだけ書く）。大きさの見込みは 3 節の
+  **187 に、この行の字は無い**（6 節の 6′ 行は「和を始めから取り直す」とだけ書く）。
+  C の先置き #842 8082267728 では紙で証明できる（1 人、確かめ前）。187 に行はまだ無い。大きさの見込みは 3 節の
   `‖q‖ ≤ C(N_n^{1/2}h⁶ + h^{3/2}‖ξ‖_{H¹})` の型。 -/
   T : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M, ‖R.c M n - R.c n n‖ ≤ c.CT * (R.X c.p + R.Ed n)
   /-- **(Rem) 残りの項の和**（まとめた行）：窓(M) の下で、視野 M の和の中の `𝓔_k`（k ≤ M）の上界 `m` のどれにも
@@ -824,7 +825,7 @@ theorem horizon_step {c : Consts} (hc : c.Valid) {R : Run V} (H : Core c R) (J :
 /-! ## 6. 定理（帰納）と系 -/
 
 /-- **収束の鎖（走り 1 本）**：仮定 `Core`・`JRow` と `h ≤ h₀` から
-`max_{n≤N} 𝓔_n ≤ K·(h^p + τ² + R)`、`τΣa(e_m,e_m) + ¼Σ‖ζ′_n‖² ≤ K_D·(h^p + τ² + R)²`。
+`max_{n≤N} 𝓔_n ≤ K·X`、`τΣa(e_m,e_m) + ¼Σ‖ζ′_n‖² ≤ K_D·X²`、`X = h^p + τ² + R + N_替^{1/2}h⁵`。
 帰納の仮定「`𝓔_k ≤ K·X`（k < n）」は、窓を出す所（`window_of_bound`）でだけ使われ、
 `L2.Bootstrap.induction_closes` が閉じる（`K` は Grönwall の定数だけの式で、窓の定数に依らない）。 -/
 theorem convergence_run (c : Consts) (hc : c.Valid) (R : Run V) (H : Core c R) (J : JRow c R)
@@ -917,7 +918,8 @@ theorem convergence (c : Consts) (hc : c.Valid) :
   ⟨c.K, c.KD, c.h0, Consts.h0_pos hc, fun _ _ _ R H J hh => convergence_run c hc R H J hh⟩
 
 /-- **系 1：(E2) あり（`p = 4`）**。(J) の行（5.2 節の 3・4 の「余分な項の和」）は仮定。
-`max_n 𝓔_n ≤ K(h⁴ + τ² + R)`（定理 A′ の (E2) の下の列、定理 P）。 -/
+`max_n 𝓔_n ≤ K(h⁴ + τ² + R + N_替^{1/2}h⁵)`（＝ `K·X`）。**この系は `N_替` の上界を仮定しない**ので、そのままでは 4 次を言わない。
+次数を引く時は `convergence_count_E2` を引く（数え `N_替 ≤ C h^{−2}` を仮定に持つ）。 -/
 theorem convergence_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) :
     ∃ K KD h0 : ℝ, 0 < h0 ∧ ∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] (R : Run V),
       Core c R → JRow c R → R.h ≤ h0 →
@@ -961,7 +963,8 @@ theorem JRow_of_GRow {c : Consts} (hc : c.Valid) {KG : ℝ} (hKG : 0 ≤ KG) (hp
   linarith
 
 /-- **系 2：(E2) なし（`p = 3.5`）**。仮定は `‖G‖² ≤ K_G h⁹`（補題 A）で、(J) の行は Lean が導く。
-`max_n 𝓔_n ≤ K(h^{3.5} + τ² + R)`（定理 A′ の (E2) なしの列）。 -/
+`max_n 𝓔_n ≤ K(h^{3.5} + τ² + R + N_替^{1/2}h⁵)`（＝ `K·X`）。**この系は `N_替` の上界を仮定しない**ので、そのままでは 3.5 次を言わない。
+次数を引く時は `convergence_count_noE2` を引く（数え `N_替 ≤ C h^{−3}` を仮定に持つ）。 -/
 theorem convergence_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 7 / 2) (KG : ℝ) (hKG : 0 ≤ KG)
     (hJF : 2 * KG * c.T / c.c1 ≤ c.JF) :
     ∃ K KD h0 : ℝ, 0 < h0 ∧ ∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] (R : Run V),
