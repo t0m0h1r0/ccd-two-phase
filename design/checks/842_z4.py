@@ -121,6 +121,29 @@ def case(N, a3, vfun, pat=None, spn=64, xis=1e-3, ng=None, K=8):
     k0 = (Nc//8) + 0.5; out["a_at"] = float(al(np.array([k0]))[0]); out["res1"] = res1
     return out
 
+# ---------- signed integral  I(W, g) = int W (g - I_M g) dsigma  (what the total momentum row (R6) sums: rho * int y_j j_n ds).
+# int W g: Gauss 20 on NSUB panels per node interval.  int W I_M g = Nc * sum_k G_k What(-k): exact Fourier coefficients of W for |k| <= M/2.
+GS, GW = np.polynomial.legendre.leggauss(20); NSUB = 16
+def signed(Wfun, gfun, Nc, spn=64, nyq=True):
+    M = spn*Nc; xi = (GS + 1)/2/NSUB; sig = (np.arange(Nc*NSUB)[:, None]/NSUB + xi[None, :]).ravel(); wq = np.tile(GW/2/NSUB, Nc*NSUB)
+    Wv = Wfun(sig)*wq; A = float((Wv*gfun(sig)).sum())
+    G = np.fft.fft(gfun(np.arange(M)*Nc/M))/M; k = np.fft.fftfreq(M, 1/M); th = K2*sig/Nc; Wh = np.zeros(M, complex)
+    for a in range(0, M, 64): Wh[a:a + 64] = (np.exp(1j*np.outer(k[a:a + 64], th)) @ Wv)/Nc            # What(-k), in blocks (memory)
+    h = M//2; B = (G*Wh).sum() - G[h]*Wh[h] + (G[h]*Wh[h].real if nyq else 0.0)
+    return A - Nc*float(B.real)
+def signed_case(N, a3, pat, xis, comp, spn=64):
+    """difference made by xi of the signed integral with W = v_comp |X'| ; and the norm bound ||v_comp||_{L2(Gamma)} * ||(id - I_M)(g_xi - g_0)||_{L2(Gamma)}."""
+    Nc = 2*N//3; P, nrm, L = target(Nc, a3); c0 = coeffs(P); cd0, _ = kstar(mkop(c0), tg)
+    d = patterns(Nc)[pat]*nrm; n0 = lambda s: -1j*evalz(c0, s, 1)/np.abs(evalz(c0, s, 1))
+    amp = xis/arcnorms(lambda s: (np.conj(n0(s))*evalz(d.astype(complex), s)).real, c0, Nc)[2]; c1 = c0 + amp*d; cd1, _ = kstar(mkop(c1), tg)
+    pick = (lambda z: tg(z).real) if comp == "x" else (lambda z: tg(z).imag)
+    W = lambda c: (lambda s: pick(evalz(c, s))*np.abs(evalz(c, s, 1)))
+    g0 = lambda s: gap(c0, cd0, tg, s)[0]; g1 = lambda s: gap(c1, cd1, tg, s)[0]
+    I0 = signed(W(c0), g0, Nc, spn); I1 = signed(W(c1), g1, Nc, spn)
+    sig, wq = (np.arange(Nc*NSUB)[:, None]/NSUB + ((GS + 1)/2/NSUB)[None, :]).ravel(), np.tile(GW/2/NSUB, Nc*NSUB)
+    wn = math.sqrt(float((wq*pick(evalz(c0, sig))**2*np.abs(evalz(c0, sig, 1))).sum()))
+    return I1 - I0, I0, wn*between(lambda s: g1(s) - g0(s), c0, Nc, spn)[1], wn*between(g0, c0, Nc, spn)[1]
+
 if TOOLS:
     ok = True; print("== tool rows (known answers).  a3 = 0.1, N = 48 unless said")
     r = case(48, 0.1, tra); e = r["sup0"]; print(f"T1 translation: sup|g| = {e:.2e}  (known: 0, round-off)", "OK" if e < 1e-12 else "NG"); ok &= e < 1e-12
@@ -137,6 +160,13 @@ if TOOLS:
     r3 = case(48, 0.1, tg, "saw", xis=1e-3, ng=17, K=16); e1 = abs(r3["d2d"]/r1["d2d"] - 1); e2 = abs(r3["Sd"]/r1["Sd"] - 1)
     print(f"T8 other discretisation (Gauss 17 per half interval, fine grid x16): D2d rel. change {e1:.1e}, Sd rel. change {e2:.1e}  (must be < 2e-2)", "OK" if max(e1, e2) < 2e-2 else "NG"); ok &= max(e1, e2) < 2e-2
     print(f"T9 rows of K* (a)(i)(u) for Taylor-Green: max residual / max rhs = {r1['res']:.1e} (plain), {r1['res1']:.1e} (sawtooth)  (the system is solved exactly if ~1e-13)", "OK" if max(r1["res"], r1["res1"]) < 1e-9 else "NG"); ok &= max(r1["res"], r1["res1"]) < 1e-9
+    Nc = 24; M = 64*Nc; th = lambda s: K2*s/Nc
+    e = abs(signed(lambda s: 1 + 0.3*np.cos(th(s)) + np.abs(np.sin(th(s)/2)), lambda s: np.cos(3*th(s)) + np.sin(5*th(s)), Nc)); print(f"T10 signed integral, band-limited g, W with a kink: {e:.2e}  (known: 0)", "OK" if e < 1e-12 else "NG"); ok &= e < 1e-12
+    v = signed(lambda s: np.cos((M//2 - 3)*th(s)), lambda s: np.cos((M//2 + 3)*th(s)), Nc); e = abs(v + Nc/2); print(f"T11 signed integral, alias pair: {v:.10f}  (known: -Nc/2 = {-Nc/2})", "OK" if e < 1e-9 else "NG"); ok &= e < 1e-9
+    v = signed(lambda s: np.cos((M//2)*th(s)), lambda s: np.cos((M//2)*th(s)), Nc); v2 = signed(lambda s: np.cos((M//2)*th(s)), lambda s: np.cos((M//2)*th(s)), Nc, nyq=False)
+    print(f"T12 Nyquist mode: {v:.2e} (known: 0);  without the Nyquist term: {v2:.6f} (must be seen: Nc/2 = {Nc/2})", "OK" if abs(v) < 1e-9 and abs(v2 - Nc/2) < 1e-9 else "NG"); ok &= abs(v) < 1e-9 and abs(v2 - Nc/2) < 1e-9
+    q = lambda s: (s - np.floor(s))**2*(1 - (s - np.floor(s)))**2; v = signed(lambda s: np.ones_like(s), q, Nc); ex = Nc*(1/64)**4/30
+    print(f"T13 Euler-Maclaurin, g = x^2(1-x)^2 on each node interval (third derivative jumps -24 at nodes), W = 1: {v:.6e}  (known: Nc d^4/30 = {ex:.6e})", "OK" if abs(v/ex - 1) < 1e-4 else "NG"); ok &= abs(v/ex - 1) < 1e-4
     print("tools:", "all OK" if ok else "NG"); sys.exit(0 if ok else 1)
 
 NS = [24, 36, 48, 60, 96, 144]
@@ -175,3 +205,13 @@ print("a3 N | sup(id-I_M)g / h^4 | / (line/tau) | L2(Gamma) of (id-I_M)g / h^4 |
 for a3 in (0.0, 0.02, 0.1):
     for N in NS:
         r = case(N, a3, tg); h4 = r["h"]**4; ln = 0.01*h4/(2*math.sqrt(K2*0.25)); print(f"{a3} {N} | {r['S0']/h4:.4f} | {r['S0']/ln:.3f} | {r['S0l2']/h4:.4f} | {r['S0l2']/(ln*math.sqrt(r['L'])):.3f}")
+
+print("\n== 7. signed integral  int v_j (id - I_M) g ds  (row (R6) of the total momentum), difference made by xi.  a3 = 0.1.  Id = I(xi) - I(0)")
+print("pattern comp N | Id at ||xi_s|| = 3e-3 | / norm bound | Id at 3e-2 | / norm bound | ratio of Id (x10 amplitude) | Id/xis^2 at 3e-2 | slope | I(0) | / norm bound")
+for pat in ("saw", "bump", "rand", "per3", "long"):
+    for comp in ("x", "y"):
+        prev = None
+        for N in (24, 36, 48, 60, 96):
+            a, i0, nb, nb0 = signed_case(N, 0.1, pat, 3e-3, comp); b, _, nb2, _ = signed_case(N, 0.1, pat, 3e-2, comp); q = b/9e-4
+            s = "" if prev is None else f"{math.log(abs(q)/abs(prev[0]))/math.log((1/N)/(1/prev[1])):.2f}"
+            print(f"{pat} {comp} {N} | {a:.3e} | {abs(a)/nb:.2e} | {b:.3e} | {abs(b)/nb2:.2e} | {b/a:.1f} | {q:.3e} | {s} | {i0:.3e} | {abs(i0)/nb0:.2e}"); prev = (q, N)
