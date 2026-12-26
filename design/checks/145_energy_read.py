@@ -5,7 +5,7 @@
                                                                   run of the set is missing, unfinished or has another setting. --died names a run that broke off (row 1 of the table)."""
 import contextlib, copy, hashlib, io, json, math, os, shutil, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); STEP = os.path.join(HERE, "..", "..", "crest", "step"); TABLE = os.path.join(HERE, "145_energy_LINES.md"); DRIVER = os.path.join(HERE, "145_energy_run.py")
-TABLE_SHA = "bfc07c5d64b6fffe862f604b73141101033abfa8a236beee843ad0acd7b94c11"
+TABLE_SHA = "bd657dca920261ae8feb61cc404c92f470ef5c66f831c8b162a155b8024835cf"      # version 2
 BODY = {1: {**{f"n{N}": (100, N, M, 0.) for N, M in ((24, 24), (36, 54), (48, 96))}, "n60_run": (100, 60, 150, 0.), **{f"r{r}_{N}": (r, N, M, 0.) for r in (1, 1000) for N, M in ((24, 24), (36, 54), (48, 96))},
             **{f"s{N}{c}": (100, N, M, s) for N, M in ((36, 54), (48, 96), (60, 150)) for c, s in (("p", .3), ("m", -.3))}},
         2: {f"f{r}_{N}": (r, N, M, 0.) for r in (100, 1000) for N, M in ((24, 24), (36, 54))}}      # run: density ratio, N, steps, shift (cells)
@@ -40,6 +40,15 @@ def load(dirs, name):
         except ValueError: L.append(dict(broken=True))
     return L
 recs = lambda L: [q["rec"] for q in L if "rec" in q]; steps = lambda r: [q for q in r if q.get("k") != 0]
+def gate(dirs, name, spec):
+    """record of the environment gate beside the folder of a run of set 2 (envgate.py, looked at again with its own rule); names only"""
+    p = next((os.path.join(d, name + ".145_energy_run.env.json") for d in dirs if os.path.isfile(os.path.join(d, name, "log"))), "")
+    if not os.path.isfile(p): return ["環境の門の記録が無い"]
+    sys.path.insert(0, STEP); import envgate; sys.path.pop(0)
+    try: q = json.load(open(p)); v = {k: x for k, x in q["values"].items() if x != "unset"}; _, bad = envgate.look(v, {"RHO": str(spec[0])}); bad = [b.split(":")[0] for b in bad] + [k for k in ("NGQ", "NGCT", "N", "M") if k not in v]
+    except (ValueError, KeyError, AttributeError): return ["環境の門の記録が読めない"]
+    if v.get("N") != str(spec[1]) or v.get("M") != str(spec[2]): bad.append("N・M")
+    return ["環境の門：" + "・".join(bad)] * bool(bad) + ["環境の門の台本の名"] * (q.get("script") != "145_energy_run.py")
 def full(p, M):
     """what is missing in the rows of the steps: names only"""
     o = []; k = [q.get("k") for q in p]
@@ -51,13 +60,13 @@ def table(p):
     o = {}
     for q in p: b, a, v = (q["E_step"][e] for e in ES); w, s = q["work"], q["dsurf"]; x = b + w - v - s; o[q["k"]] = dict(b=b, a=a, v=v, w=w, s=s, x=x, d=x - a, tol=2*q["q_mid"]*math.sqrt(2*q["st_E"]) + q["q_end"]*math.sqrt(2*max(x, 0.)) + 1e-13*(b + a + v + abs(w) + abs(s)))
     return o, {k: o[k + 1]["b"] - o[k]["a"] for k in o if k + 1 in o}
-def judge(r, M, done, kind, idle=False):
-    """(row of the table, word). idle: set 1 read again by the rows of set 2 (row 7)"""
+def judge(r, M, done, kind):
+    """(row of the table, word)"""
     try:
         p = steps(r); m = full(p, M)
         if not done: m.append("T まで終わらない")
         if not m and any(q["bad_w"] for q in p): m.append("落ちた点")
-        if not m and kind == 2 and not idle and any(q["work"] for q in p): m.append("外力が消えていない")
+        if not m and kind == 2 and any(q["work"] for q in p): m.append("外力が消えていない")
         if m: return 1, f"{UNREAD}（{'、'.join(m)}）"
         o, j = table(p); S = lambda f: math.fsum(f(q) for q in o.values()); V, K, W, D = S(lambda q: q["v"]), S(lambda q: q["tol"]), S(lambda q: abs(q["w"])), S(lambda q: q["d"]); J = math.fsum(max(v, 0.) for v in j.values())
         out = [k for k in o if not o[k]["d"] >= -o[k]["tol"]]
@@ -68,21 +77,21 @@ def judge(r, M, done, kind, idle=False):
             if out: k = max(out, key=out.get); return 4, f"増える（{len(out)} 歩、始めは歩 {min(out)}、一番大きいのは歩 {k}：{out[k]:.2e}）"
         if kind == 1 and not D <= V/100 + K: return 5, f"射影で失いすぎる（散逸の {D/V if V else math.inf:.2e} 倍）"
         if not V > 1e4*K: return 6, f"{UNREAD}（測りが効いていない）"
-        if kind == 1 and not W > 1e4*K: n, t = judge(r, M, done, 2, True); return n, "外力が無いのと同じ：" + t
+        if kind == 1 and not W > 1e4*K: return 7, f"{UNREAD}（荷重が働いていない：①の問題になっていない）"
         return 8, GOOD[kind]
     except Exception as e: return 9, f"{UNREAD}（表の穴：{type(e).__name__}）"
 def controls(r, M, done, kind):
     """changed copies of the record itself; names of the ones that do not give their row"""
     n, _ = judge(r, M, done, kind); k = min(7, M//2); bad = []
     if n in (1, 9): return bad
-    at = lambda c, k: next(q for q in c if q.get("k") == k); o, _ = table(steps(r)); V, K = (math.fsum(q[x] for q in o.values()) for x in ("v", "tol"))
+    at = lambda c, k: next(q for q in c if q.get("k") == k); o, j = table(steps(r)); V, K = (math.fsum(q[x] for q in o.values()) for x in ("v", "tol"))
     if n != 2:
         c = copy.deepcopy(r); at(c, k)["E_step"]["after"] += o[k]["d"] + 2*o[k]["tol"]; bad += ["歩の中"] if judge(c, M, done, kind)[0] != 2 else []
-        c = copy.deepcopy(r); at(c, k + 1)["E_step"]["before"] += 5*V/1000 + 2*K; bad += ["継ぎ目"] if judge(c, M, done, kind)[0] != 3 else []
+        c = copy.deepcopy(r); at(c, k + 1)["E_step"]["before"] += 5*V/1000 + 2*K + max(-j[k], 0.); bad += ["継ぎ目"] if judge(c, M, done, kind)[0] != 3 else []
     c = copy.deepcopy(r); del at(c, k)["work"]; return bad + (["欠け"] if judge(c, M, done, kind)[0] != 1 else [])
 def group(w, kind):
     """word of the set from {run: (row, word)} of its body"""
-    low = [n for n, _ in w.values() if 2 <= n <= 5]; un = [x for x in w if w[x][0] in (0, 1, 6, 9)]
+    low = [n for n, _ in w.values() if 2 <= n <= 5]; un = [x for x in w if w[x][0] in (0, 1, 6, 7, 9)]
     if low: m = min(low); t = {2: "歩の中で増える", 3: "継ぎ目で増える", 4: "増える", 5: "射影で失いすぎる"}; return t[m] + "：" + "／".join(f"{t[q]} {'・'.join(x for x in w if w[x][0] == q)}" for q in sorted(set(low))) + (f"／{UNREAD} {'・'.join(un)}" if un else "")
     if un: return "一部は読めない：" + "・".join(un)
     return {1: "この組では、仕事と散逸で説明できない増えは無い", 2: "この組では増えない"}[kind] if all(n == 8 for n, _ in w.values()) else "一部は読めない（表の穴）"
@@ -104,7 +113,7 @@ def closed(dirs):
             for x, sp in runs.items():
                 L = load(dirs, x)
                 if L is None: print(f"組{kind} {part} {x}: 無い"); continue
-                s, r = setting(x, sp, kind, L, man), recs(L); m = full(steps(r), sp[2]); z = [k for k in SIDE if sum(number(q.get(k)) for q in r) != sp[2] + 1]; d, st = ended(L); b = sum(bool(q.get("bad_w")) for q in steps(r)); w = kind == 2 and any(q.get("work") for q in steps(r))
+                s, r = setting(x, sp, kind, L, man) + (gate(dirs, x, sp) if kind == 2 else []), recs(L); m = full(steps(r), sp[2]); z = [k for k in SIDE if sum(number(q.get(k)) for q in r) != sp[2] + 1]; d, st = ended(L); b = sum(bool(q.get("bad_w")) for q in steps(r)); w = kind == 2 and any(q.get("work") for q in steps(r))
                 good = not (s or m or z or not d or st or b or w or any("broken" in q for q in L)); n[kind] += good
                 print(f"組{kind} {part} {x}: 設定 {'合う' if not s else '違う：' + ', '.join(s)}｜行 {len(steps(r))}/{sp[2]}｜欄 {'全部' if not m else '、'.join(m)}｜記録だけの欄 {'全部' if not z else '欠け ' + ', '.join(z)}｜終わり {'T まで' if d else 'まだ・途中'}｜落ちた点 {'無し' if not b else '在り'}" + ("｜外力が消えていない" if w else "") + f" → {'そろっている' if good else 'そろっていない'}")
     print("そろっている：" + "、".join(f"組{k} {n[k]}/{len(BODY[k]) + len(MORE[k])}" for k in n)); return n
@@ -114,7 +123,7 @@ def open_(given, kind, dirs, died=(), table_file=TABLE, tools_ok=None):
     man = manifests(); runs = {**BODY[kind], **MORE[kind]}; D = {x: load(dirs, x) for x in runs}; why = [f"--died の {x} は組に無い" for x in died if x not in runs]
     for x, L in D.items():
         if L is None: why.append(f"{x} が無い"); continue
-        s = setting(x, runs[x], kind, L, man); d, st = ended(L); why += [f"{x} の設定が違う（{', '.join(s)}）"] if s else []
+        s = setting(x, runs[x], kind, L, man) + (gate(dirs, x, runs[x]) if kind == 2 else []); d, st = ended(L); why += [f"{x} の設定が違う（{', '.join(s)}）"] if s else []
         if x in died and d: why.append(f"{x} は T まで終わっている（--died でない）")
         if not d and not st and x not in died: why.append(f"{x} が終わっていない")
     if why: return refuse("／".join(why))
@@ -153,6 +162,7 @@ def write(d, x, kind, r=None, done=True, tail=(), **head):
     base, stop = manifests(); de, N, M, s = {**BODY[kind], **MORE[kind]}[x]; S = {f: base[f]["sha256_used"] for f in ("fastA.py", "fastpy.py", "r3t.py", "r3o2.py", "r3r_d.py", "r2space.py", "theta.py")}; script = "ts.py" if kind == 2 else next((f for f in ("tac.py", "ts.py", "tt.py", "tg.py") if x in stop[f]["runs"]), None); S.update({"ta.py": stop[script]["sha256_used"], "stop.py": stop["stop.py"]["sha256_used"]} if script else {"ta.py": "x"})
     h = dict(N=N, Nc=2*N//3, M=M, r=float(de), mmu=1., theta=.08, NTH=64*(2*N//3), CASE="tgs", WT="mass", WL=(1/de)/(1 + 1/de), SGM=.1, R=.26, center=[.5473 + s/N, .5119 + s/N], shift=s, T=.075, tau=.075/M, u0_L=.777, sha256=S, **(dict(force="none", driver=sha(DRIVER)) if kind == 2 else {})); h.update(head); h = {k: v for k, v in h.items() if v is not None}
     r = r or made(M, work=.1 if kind == 1 else 0., q=.01*.075/M/N**4); os.makedirs(f"{d}/{x}", exist_ok=True); L = [dict(head=h), dict(rec=r[0]), *([] if x == "n60_run" else [dict(lines={}, CQ=.01)]), *[dict(rec=q) for q in r[1:]], *tail, *([dict(done=done, secs=1.)] if done is not None else [])]; open(f"{d}/{x}/log", "w").write("".join(json.dumps(q) + "\n" for q in L))
+    if kind == 2: sys.path.insert(0, STEP); import envgate; sys.path.pop(0); v = {k: str(z) for k, z in envgate.REQ.items()}; v.update(N=str(N), NC=str(2*N//3), NTH=str(64*(2*N//3)), M=str(M), RHO=f"1e{len(str(de)) - 1}"); json.dump(dict(script="145_energy_run.py", **envgate.look(v, {"RHO": v["RHO"]})[0]), open(f"{d}/{x}.145_energy_run.env.json", "w"))
 def tools(show=True):
     out = []
     def row(name, got, want): out.append(got == want); show and print(f"{'ok ' if out[-1] else 'NO '} {len(out):2d} {name}：{got if out[-1] else f'{got}（出るべき：{want}）'}")
@@ -163,14 +173,15 @@ def tools(show=True):
     row("模型の重みを継ぎ目で 1e-6 乱す、組②", J(model(eps=1e-6, force=0.), 2), 8); row("模型の仕事の符号を逆に書く", J(model(mis=True)), 2); row("模型の一様な場（粘性も力も無い）", J(model(const=True, q=1e-16), 2), 6)
     row("正しい列、組①", J(made()), 8); row("継ぎ目 .9/1000（始めに集める）", J(made(seam=.0009, front=True)), 8); row("継ぎ目 1.1/1000", J(made(seam=.0011)), 3); row("失いすぎ .9/100", J(made(loss=.009)), 8); row("失いすぎ 1.1/100", J(made(loss=.011)), 5); row("同、組②（線を当てない）", J(made(loss=.011, work=0.), 2), 8)
     row("間違った荷重が散逸の 3 倍を入れる、組①（見つけられない事の例）", J(made(work=3.)), 8); row("同、組②", J(made(work=3.), 2), 1); row("粘性を 1/10 に間違える（見つけられない事の例）", J(made(visc=.1)), 8); row("P-S の大きさ（E 107、散逸 1.5e-6）", J(made(M=320, E0=107., D=1.5e-6, q=3e-13, seam=.005, work=0.), 2), 6)
-    k = lambda q: 24*(3*q*math.sqrt(.47)); row("散逸が許しの約 1.5 万倍", J(made(q=.0279/1.5e4/k(1.), work=2.)), 8); row("同 約 7 千倍", J(made(q=.0279/7e3/k(1.), work=2.)), 6); row("仕事が無い列を組①で（行 7 → 当て直して 8）", judge(made(work=0.), 24, True, 1), (8, "外力が無いのと同じ：" + GOOD[2])); row("同で、1 歩の散逸より大きい継ぎ目（線の内）", J(made(M=2400, seam=.0009, work=0., front=True)), 4)
+    w = made(q=.0279/1.5e4/(24*3*math.sqrt(.47)), work=.6); row("許しが散逸の 1/1.5 万で、荷重が散逸の .6 倍を入れる、組①（点検の A の例）", judge(w, 24, True, 1), (7, f"{UNREAD}（荷重が働いていない：①の問題になっていない）")); row("同じ荷重で許しが小さい（格子 24 の残り）", J(made(work=.6)), 8)
+    k = lambda q: 24*(3*q*math.sqrt(.47)); row("散逸が許しの約 1.5 万倍", J(made(q=.0279/1.5e4/k(1.), work=2.)), 8); row("同 約 7 千倍", J(made(q=.0279/7e3/k(1.), work=2.)), 6); row("仕事が無い列を組①で", J(made(work=0.)), 7); row("①の走りに②の語は付かない（作り物 60 通りの語）", any(GOOD[2] in judge(made(q=q, work=w_, seam=g_), 24, True, 1)[1] for q in (9.4e-11, 5e-8, 1e-6) for w_ in (0., 1e-4, .1, .6, 3.) for g_ in (0., 5e-4, .01, -.01)), False)
     z = table([dict(k=1, E_step=dict(before=1., after=.4, visc=.3), work=.1, dsurf=.3, q_mid=1e-3, q_end=2e-3, st_E=2.)])[0][1]; row("手で数えた許し：2·1e-3·√4 ＋ 2e-3·√(2·.5) ＋ 1e-13·2.1 と、失う分 .1", (abs(z["tol"] - 6e-3 - 2.1e-13) < 1e-17, abs(z["d"] - .1) < 1e-15), (True, True))
     row("組②：言葉どおりの線の手前（1 歩の散逸の .95 倍の継ぎ目）／超えた所（1.05 倍）", [J(made(M=2400, seam=f/2400, work=0., front=True), 2) for f in (.95, 1.05)], [8, 4])
     row("組②：言葉どおりの線だけを外れる", J(made(M=2400, seam=.0009, work=0., front=True), 2), 4); row("格子 60 の大きさ（150 歩）で正しい", J(made(M=150, q=3.9e-13)), 8); row("同、継ぎ目 1.1/1000", J(made(M=150, q=3.9e-13, seam=.0011)), 3)
     for n, f in (("NaN", lambda b: b[5]["E_step"].update(after=math.nan)), ("無限大", lambda b: b[5].update(q_mid=math.inf)), ("鍵の欠け", lambda b: b[5].pop("dsurf")), ("E_step の欠け", lambda b: b[5].pop("E_step")), ("歩の抜け", lambda b: b.pop(5)), ("同じ歩が 2 度", lambda b: b.append(C(b[-1]))), ("落ちた点", lambda b: b[3].update(bad_w=1e-9))): b = made(); f(b); row(n, J(b, M=24), 1)
     row("途中で止まる", J(made(), done=False), 1); b = made(); b[3]["st_E"] = -1.; row("式が計算できない（それ以外）", J(b), 9)
-    row("記録の写しの対照：正しい判定で外れ無し", controls(made(), 24, True, 1) + controls(made(M=6), 6, True, 1), []); g = globals(); keep = g["judge"]; g["judge"] = lambda *a, **k: (8, "x"); row("同、いつも「通る」判定に替えた時", controls(made(), 24, True, 1), ["歩の中", "継ぎ目", "欠け"]); g["judge"] = keep
-    G = lambda kind, **w: group({**{x: (8, "") for x in BODY[kind]}, **{x: (n, "") for x, n in w.items()}}, kind); row("組の語：全部 8 ①", G(1), "この組では、仕事と散逸で説明できない増えは無い"); row("全部 8 ②", G(2), "この組では増えない"); row("読めない 1 本", G(2, f100_24=6), "一部は読めない：f100_24"); row("増える・失いすぎ・読めないが混ざる", G(1, n24=5, n36=3, s60p=1), "継ぎ目で増える：継ぎ目で増える n36／射影で失いすぎる n24／読めない s60p"); row("対照の外れ（行 0）だけ", G(1, n24=0), "一部は読めない：n24")
+    row("記録の写しの対照：正しい判定で外れ無し", controls(made(), 24, True, 1) + controls(made(M=6), 6, True, 1), []); b = made(); [q["E_step"].update({e: q["E_step"][e] - .006*.0279 for e in ("before", "after")}) for q in b[8:]]; row("歩 7 の後の継ぎ目が散逸の −.6 % の列（点検の B の例）：語と対照", (J(b), controls(b, 24, True, 1)), (8, [])); g = globals(); keep = g["judge"]; g["judge"] = lambda *a, **k: (8, "x"); row("同、いつも「通る」判定に替えた時", controls(made(), 24, True, 1), ["歩の中", "継ぎ目", "欠け"]); g["judge"] = keep
+    G = lambda kind, **w: group({**{x: (8, "") for x in BODY[kind]}, **{x: (n, "") for x, n in w.items()}}, kind); row("組の語：全部 8 ①", G(1), "この組では、仕事と散逸で説明できない増えは無い"); row("全部 8 ②", G(2), "この組では増えない"); row("読めない 1 本", G(2, f100_24=6), "一部は読めない：f100_24"); row("増える・失いすぎ・読めないが混ざる", G(1, n24=5, n36=3, s60p=1), "継ぎ目で増える：継ぎ目で増える n36／射影で失いすぎる n24／読めない s60p"); row("荷重が働いていない 1 本（行 7）", G(1, r1_24=7), "一部は読めない：r1_24"); row("対照の外れ（行 0）だけ", G(1, n24=0), "一部は読めない：n24")
     t = tempfile.mkdtemp()
     try:
         def fresh():
@@ -189,6 +200,10 @@ def tools(show=True):
         shutil.copy(t + "/r1000_24/log", t + "/n24/log"); no("密度比 1000 の記録を n24 の所に置く", "n24 の設定が違う（r, WL"); fresh(); shutil.copy(t + "/f100_24/log", t + "/n24/log"); no("外力なしの記録を組①に置く", "force"); fresh(); shutil.copy(t + "/n24/log", t + "/f100_24/log"); no("外力ありの記録を組②に置く", "force", 2); fresh()
         for n, x, h in (("標本の数が違う（NTH）", "n24", dict(NTH=2048)), ("歩の数が違う", "h36_9", dict(M=18)), ("ずらしが逆", "s36p", dict(shift=-.3)), ("中心が違う", "n24", dict(center=[.5, .5])), ("粘性の比が違う", "r1_24", dict(mmu=100.)), ("表面張力が違う", "r1_36", dict(SGM=.2)), ("設定の欄が無い", "n36", dict(T=None))): write(t, x, 1, **h); no(n, f"{x} の設定が違う"); fresh()
         write(t, "f100_24", 2, driver="0"*64); no("別の口で流した外力なしの走り", "driver", 2); fresh(); L = load([t], "n48"); L[0]["head"]["sha256"]["r3r_d.py"] = "0"*64; open(t + "/n48/log", "w").write("".join(json.dumps(q) + "\n" for q in L)); no("別の版の台本で流した走り", "sha256 r3r_d.py"); fresh(); L = [q for q in load([t], "n48") if "lines" not in q]; open(t + "/n48/log", "w").write("".join(json.dumps(q) + "\n" for q in L)); no("停止の線の行が無い走り", "stop lines"); fresh()
+        e = t + "/f100_36.145_energy_run.env.json"; os.remove(e); no("環境の門の記録が無い", "f100_36 の設定が違う（環境の門の記録が無い", 2); c, s = say(lambda: closed([t])); row("値を出さない口：同", (c[2], "環境の門の記録が無い" in s), (3, True)); fresh()
+        for n, k, v in (("環境の門：切れたセルの点の数", "NGCT", "16"), ("環境の門：置いてはいけない変数", "SG", "0"), ("環境の門：密度比", "RHO", "1e3"), ("環境の門：格子", "N", "24")): q = json.load(open(e)); q["values"][k] = v; json.dump(q, open(e, "w")); no(n, "環境の門", 2); fresh()
+        q = json.load(open(e)); q["script"] = "ts.py"; json.dump(q, open(e, "w")); no("環境の門：別の台本の記録", "環境の門の台本の名", 2); fresh()
+        u = t + "/old"; write(u, "n24", 1); L = [q for q in load([u], "n24") if "lines" not in q]; open(u + "/n24/log", "w").write("".join(json.dumps(q) + "\n" for q in L)); row("別の置き場に同じ名の前の版が在る：始めの置き場の物を使う", last(say(lambda: open_(TABLE_SHA, 1, [t, u], tools_ok=True))[1]), "この組では、仕事と散逸で説明できない増えは無い"); c, s = say(lambda: open_(TABLE_SHA, 1, [u, t], tools_ok=True)); row("同、置き場の順が逆なら開かない", (c, "n24 の設定が違う" in s, "|" in s), (3, True, False)); fresh()
         shutil.rmtree(t + "/s60m"); no("1 本が無い", "s60m が無い"); fresh(); write(t, "f1000_36", 2, done=None); no("走りの途中", "f1000_36 が終わっていない", 2); write(t, "f1000_36", 2, done=False); no("試し（done = false）", "f1000_36 が終わっていない", 2); row("途中で落ちた走りを名指せば開き、「一部は読めない」", last(op(2, died=["f1000_36"])[1]), "一部は読めない：f1000_36")
         write(t, "f1000_36", 2, made(20, work=0.), done=False, tail=[dict(stopped=20)]); row("止まった走り（stopped の行）は名指さなくても行 1", last(op(2)[1]), "一部は読めない：f1000_36"); fresh(); no("終わった走りを --died で名指す", "終わっている", 2, died=["f100_24"]); no("組に無い名を --died で名指す", "組に無い", 2, died=["n24"])
         write(t, "f100_24", 2, made(24, work=.1)); c, s = say(lambda: closed([t])); row("値を出さない口：外力が消えていない走り", (c[2], "外力が消えていない" in s), (3, True)); b = made(); b[5]["E_step"]["visc"] = math.nan; write(t, "n24", 1, b); c, s = say(lambda: closed([t])); row("値を出さない口：NaN の数", (c[1], "E_step.visc NaN・無限大 1" in s), (25, True))
