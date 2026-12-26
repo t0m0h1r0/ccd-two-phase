@@ -1,9 +1,11 @@
 """継ぎ目の折れの汎関数の 1 次元の照らし（186 の 832 行の 2 人目の、別の道）。
 
-問い：格子ごとに多項式で C¹（2 階の微分が節点で跳ぶ）の場 F について、|F|² を
+問い：格子ごとに多項式で C¹（2 階の微分が節点で跳ぶ）の場 F について、F³ を
+（|F|² では、3 次の Hermite の補間の跳びが h³g⁽⁵⁾/12 の型で、主項 Σ2F·J が周期の対称
+  ∫g·g⁽⁵⁾ = 0 で消える：道具の行 T4 が拾った。だから被積分は F³。主項は Σ3F²·J）
   Q₊ ＝格子に合った Gauss 12 点の則（新しい点）
   Q₋ ＝同じ則を D だけずらした物（運んだ旧い点。折れがセルの中に入る）
-で積んだ差が、Σ_節点 [∂²(F²)]·D³/6 になるか（D が一番端の Gauss 点の手前の時）。
+で積んだ差が、Σ_節点 [∂²(F³)]·D³/6 になるか（D が一番端の Gauss 点の手前の時）。
 
 流体・曲線・方式の実装は使わない（1 次元の模型。数は模型の数）。
 使い方：  python 842_seam1d.py --tools   道具の行だけ
@@ -53,14 +55,14 @@ def jumps(N, co, h):
     return J, co[0]
 
 
-def q_plus(N, co, h, power=2):
+def q_plus(N, co, h, power=3):
     tot = 0.0
     for i in range(N):
         tot += h * np.sum(WG * ev(co, i, XG) ** power)
     return tot
 
 
-def q_minus(N, co, h, D, power=2):
+def q_minus(N, co, h, D, power=3):
     """ずらしたセル [x_i − D, x_{i+1} − D] の上の則。場は本当の（区分の）F。"""
     tot = 0.0
     for i in range(N):
@@ -71,7 +73,7 @@ def q_minus(N, co, h, D, power=2):
     return tot
 
 
-def strip_exact(N, co, h, D, power=2):
+def strip_exact(N, co, h, D, power=3):
     """則が見ない帯 [x_i − D, x_i] の上の、(右の延長)^p − (左)^p の厳密な積分。"""
     tot = 0.0
     for i in range(N):
@@ -84,7 +86,7 @@ def strip_exact(N, co, h, D, power=2):
 
 def lead(N, co, h, D):
     J, F0 = jumps(N, co, h)
-    return np.sum(2 * F0 * J) * D**3 / 6
+    return np.sum(3 * F0**2 * J) * D**3 / 6
 
 
 def tools():
@@ -113,14 +115,14 @@ def tools():
     print(f"T2 (d−x)₊²：則 {val:.3e}、厳密 {ex:.6e}、d/h = {d/hh:.5f} 対 端の点 {X1:.5f}",
           "OK" if val == 0.0 and d / hh < X1 else "NG")
     ok &= (val == 0.0 and d / hh < X1)
-    # T3：Q₊ は多項式に厳密（6 次まで）：2N のセルに割った則と同じ
+    # T3：Q₊ は多項式に厳密（F³ は 9 次）：8 点の Gauss（15 次まで厳密）と同じ
     h, co = pieces(16)
     a = q_plus(16, co, h)
-    b = 0.0
-    for i in range(16):
-        for half in (0.0, 0.5):
-            b += 0.5 * h * np.sum(WG * ev(co, i, half + 0.5 * XG) ** 2)
-    print(f"T3 Q₊ とセルを半分に割った則の差 {abs(a-b):.2e}", "OK" if abs(a - b) < 1e-13 else "NG")
+    x8, w8 = np.polynomial.legendre.leggauss(8)
+    x8 = 0.5 * (x8 + 1.0)
+    w8 = 0.5 * w8
+    b = sum(h * np.sum(w8 * ev(co, i, x8) ** 3) for i in range(16))
+    print(f"T3 Q₊（12 点）と 8 点の則の差 {abs(a-b):.2e}", "OK" if abs(a - b) < 1e-13 else "NG")
     ok &= abs(a - b) < 1e-13
     # T4：道具の感度。跳びを 2 倍に数え違えた式（D³/3）は、本体の比を 0.5 にする
     D = 0.005 * h
@@ -135,7 +137,7 @@ def tools():
 def main():
     ok = True
     print(f"一番端の Gauss 点 X1 = {X1:.6f}（セルの幅の比）")
-    print("N   D/h     Q₋−Q₊        帯の厳密     主項 ΣJD³/6   (Q₋−Q₊)/帯   (Q₋−Q₊)/主項")
+    print("N   D/h     Q₋−Q₊        帯の厳密     主項 Σ3F²JD³/6   (Q₋−Q₊)/帯   (Q₋−Q₊)/主項")
     for N in (8, 16, 32):
         h, co = pieces(N)
         qp = q_plus(N, co, h)
