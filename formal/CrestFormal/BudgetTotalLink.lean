@@ -58,12 +58,13 @@ structure TotalLink {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (cb 
       + g.C3p * Rb.τ * Rb.h ^ (1 / 2 : ℝ) * (Rb.h ^ (9 / 2 : ℝ) + Rb.A n) + g.cξ * Rb.τ * G.Ξ n
   /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴` -/
   stop : ∑ n ∈ range Rb.N, G.ρ n ≤ g.Kρ * Rb.h ^ (4:ℝ)
-  /-- 曲線の誤差：`‖ξ_{θ,n}‖_{H¹} ≤ C_Ξ(𝓔_n + X)`（187 の `𝓔_n` の界面の分と、間隔の偏り） -/
-  curve : ∀ n < R.N, G.Ξ n ≤ CΞ * (R.Ed n + R.X c.p)
+  /-- 曲線の誤差：`‖ξ_{θ,n}‖_{H¹} ≤ C_Ξ(max_{k≤n}𝓔_k + X)`（187 の 5 節の (2.5)：
+  `C_ξ(γ^{−1/2}𝓔_n + max_{k<n}𝓔_k + τ² + S_σ + h⁵ + max θ_k²)`。`S_σ ≤ CR` は X の内） -/
+  curve : ∀ n < R.N, G.Ξ n ≤ CΞ * (R.Edm n + R.X c.p)
 
 /-- **段 2 の結論から段 1 の入力を出す**（`crest_budget` と同じ仮定）：収束の仮定（`Core`・`SwRow`）＋数え
 `N_替 ≤ C_c h^{−κ}`（κ ≥ 2）＋残差 `R ≤ c_R h^{p_b}` ＋つなぎ（`Link`）⇒ `BudgetChain.Base`（(N1)(N2) つき）と、
-`𝓔_n + X ≤ (K+1)·sx·h^{p_b}`（曲線の誤差 `‖ξ_{θ,n}‖_{H¹}` を受ける形）。`sx`・`h₀` は走りの全称の前。 -/
+`max_{k≤n}𝓔_k + X ≤ (K+1)·sx·h^{p_b}`（曲線の誤差 `‖ξ_{θ,n}‖_{H¹}` を受ける形）。`sx`・`h₀` は走りの全称の前。 -/
 theorem crest_inputs (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (κ pb : ℝ) (hκ : 2 ≤ κ)
@@ -73,7 +74,7 @@ theorem crest_inputs (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (
       Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-κ) → R.R ≤ l.cR * R.h ^ pb →
       Link c l pb R Rb → R.h ≤ h0 → LocalBase cb Rb →
         (bridge c sx l cb).Valid ∧ BudgetChain.Base (bridge c sx l cb) Rb
-        ∧ ∀ n ≤ R.N, R.Ed n + R.X c.p ≤ (c.K + 1) * sx * R.h ^ pb := by
+        ∧ ∀ n ≤ R.N, R.Edm n + R.X c.p ≤ (c.K + 1) * sx * R.h ^ pb := by
   refine ⟨(1 + √Cc) * (1 + c.c2 ^ 2 + l.cR), c.h0, ?_, Consts.h0_pos hc,
     fun V ι _ _ R Rb H S hN hR Li hh Lo => ?_⟩
   · have := hl.cR
@@ -109,8 +110,9 @@ theorem crest_inputs (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (
       horizon := Lo.horizon, E_nonneg := Lo.E_nonneg, U_nonneg := Lo.U_nonneg, P1 := Lo.P1,
       N1 := N1, N2E := N2E, N2U := N2U }, fun n hn => ?_⟩
   have K0 := Consts.K_nonneg hc
-  have b := (convergence_run c hc R H J hh).1 n hn
-  calc R.Ed n + R.X c.p ≤ (c.K + 1) * R.X c.p := by linarith
+  have b : R.Edm n ≤ c.K * R.X c.p := partialSups_le _ _ _ fun k hk =>
+    (convergence_run c hc R H J hh).1 k (hk.trans hn)
+  calc R.Edm n + R.X c.p ≤ (c.K + 1) * R.X c.p := by linarith
     _ ≤ (c.K + 1) * ((1 + √Cc) * (1 + c.c2 ^ 2 + l.cR) * R.h ^ pb) :=
         mul_le_mul_of_nonneg_left Xle (by linarith)
     _ = _ := by ring
@@ -149,7 +151,7 @@ theorem crest_total (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (h
       intro n hn
       rw [w.link.N] at hn
       rw [w.link.h, w.link.p, hg']
-      calc (G α).Ξ n ≤ CΞ * (R.Ed n + R.X c.p) := w.curve n hn
+      calc (G α).Ξ n ≤ CΞ * (R.Edm n + R.X c.p) := w.curve n hn
         _ ≤ CΞ * ((c.K + 1) * sx * R.h ^ pb) := mul_le_mul_of_nonneg_left (big n hn.le) hCΞ
         _ = _ := by ring
     have parts : BudgetChain.Z2AllParts g' (Rb α) (G α) := by

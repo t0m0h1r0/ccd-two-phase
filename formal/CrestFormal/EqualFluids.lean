@@ -178,16 +178,16 @@ theorem fourth_order (c : Consts) (hc : c.Valid) (hp : c.p = 4) (cR : ℝ) (hcR 
 
 /-- **定理 A の文に近い形：視野 M の 1 本の不等式**（Grönwall の前。187 の 3.5 節の定理 A の式）。窓(M) の下で
 
-`𝓔_M² + τΣa(e_m,e_m) + ¼Σ‖ζ′_n‖² ≤ α X_A² + Σ_{k<M} 2C_L(1+C_T)²(τ + b_k)𝓔_k² + ½ max_{k≤M}𝓔_k² + βX_A √(max𝓔² + 散逸)`。
+`𝓔_M² + τΣa(e_m,e_m) + ¼Σ‖ζ′_n‖² ≤ α X_A² + Σ_{k<M} 2C_L(1+C_T)²(τ + b_k)·(max_{j≤k}𝓔_j)² + ½ max_{k≤M}𝓔_k² + βX_A √(max𝓔² + 散逸)`。
 
-`α`・`β` は `J_F = J_M = 0` の `Consts.α`・`β`。紙の右辺 `C[𝓔₀² + T(h⁴ + τ²)² + h⁸ + Στ𝓔_n²]` と違うのは、
-「`Ch⁴M ≤ ηM² + C_ηh⁸` を左に吸う」前の形（`½max𝓔²` と `βX_A√…` が右に残る）である所。 -/
+`α`・`β` は `J_F = J_M = 0` の `Consts.α`・`β`。紙の右辺 `C[𝓔₀² + T(h⁴ + τ²)² + h⁸ + Στ·max_{k≤n}𝓔_k²]` と違うのは、
+「`Ch⁴M ≤ ηM² + C_ηh⁸` を左に吸う」前の形（`½max𝓔²` と `βX_A√…` が右に残る）である所。和の列は同じ（`Run.Edm`）。 -/
 theorem theorem_A_sum (c : Consts) (hc : c.Valid) (hp : c.p = 4) (R : Run V)
     (H : Core c (noCount R)) (hG : NoSlip R) (hh0 : R.h ≤ (noJ c).h0) {M : ℕ} (hM : M ≤ R.N)
     (win : R.Win c.ε c.q M) :
     R.Ed M ^ 2 + (R.τ * ∑ n ∈ range M, R.Ar M n + 1 / 4 * ∑ n ∈ range M, ‖R.ζ M n‖ ^ 2)
       ≤ (noJ c).α * XA R ^ 2
-        + ∑ k ∈ range M, (2 * c.CL * (1 + c.CT) ^ 2 * (R.τ + R.b k)) * R.Ed k ^ 2
+        + ∑ k ∈ range M, (2 * c.CL * (1 + c.CT) ^ 2 * (R.τ + R.b k)) * R.Edm k ^ 2
         + 1 / 2 * partialSups (fun k => R.Ed k ^ 2) M
         + (noJ c).β * XA R * √(partialSups (fun k => R.Ed k ^ 2) M
             + (R.τ * ∑ n ∈ range M, R.Ar M n + 1 / 4 * ∑ n ∈ range M, ‖R.ζ M n‖ ^ 2)) := by

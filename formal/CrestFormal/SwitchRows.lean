@@ -9,16 +9,18 @@ import CrestFormal.ConvergenceChain
 
 **Lean が導く物**（解析は使わない。実数の不等式と和だけ）：
 1. `layer_end_of_tab`：補題 A（どの時刻でも `‖G_n‖² ≤ K_A h⁹`）⇒ 端の層。
-2. `lemmaG_sum8`：補題 G の 1 歩の式を足して `Σ‖G_{n+1} − G_n‖² ≤ C_G(h⁸ + N_替 h^{10})`。
-   **紙の字 `C(h⁹ + N_替 h^{10})` は、滑りの和 `Ch⁸`（紙の字）からは出ない**。滑りの和が `C h⁹` の時だけ `lemmaG_sum9`
-   （＝`SwRow.lemmaG` の形）。(J) の行は `h⁸` の形で足りる（`JRow_of_tab`）。
-3. `pairs_of_tab`：(ii) と (iii) の 1 歩の行を足して `SwRow.pairs` の形。散逸は (iii) の 4 行（`2e_m`・`r′`・`z^−`・`r′^−`）に
+2. `lemmaG_sum8`：補題 G の 1 歩の式を足して `Σ‖G_{n+1} − G_n‖² ≤ C_G(h⁸ + N_替 h^{10})`（＝`SwRow.lemmaG` の形。滑りの和 `Ch⁸`）。
+3. `pairs_of_tab`：(ii) と (iii) の 1 歩の行を足して `SwRow.pairs` の形（足す項は `X²`）。散逸は (iii) の 4 行（`2e_m`・`r′`・`z^−`・`r′^−`）に
    `⅛` ずつ。替わる場所の行（7 行め）は `Σ_n N_n^{1/2}𝓔 ≤ M^{1/2}N_替^{1/2}max𝓔`、歩の数 `M ≤ T/(c₁h²)`（(S) の下の側）。
 4. `swRow_of_tab`・`JRow_of_tab`：`SwRow`、(J) の行。
 
 **仮定に置いた物**（Lean は中を見ない）：補題 A・補題 G の大きさ、(i) の分け（`split`）、表の 1 歩の上界、
-`‖∇e_m‖` と散逸の関係（`D_coer`）、`‖Pg‖ ≤ Cτh⁴`（3.3 節）、`n = 0` の `e_0` の行（`r0`。**187 に字が無い**）。
-記号：`h^{4.5}` は `h⁴·√h`、`τ/h` はそのまま。-/
+`‖∇e_m‖` と散逸の関係（`D_coer`）、`‖Pg‖ ≤ Cτh⁴`（3.3 節）、`n = 0` の `e_0` の行（`r0`。187 の 5.2 節の 3 の「始めの歩」）、
+残差の分の和（`res_sum`。187 の 5.2 節の 4 の末）。
+記号：`h^{4.5}` は `h⁴·√h`、`τ/h` はそのまま、行の 𝓔 は `max_{k≤n}𝓔_k`（`Run.Emx`。紙が `𝓔` と書く行も、この弱い側の形で置く）。
+`ρ_n` ＝紙の `h⁴ + τ² + S_σ`（各歩の上界でなく、時間の 2 乗平均 `Στρ_n² ≤ CX²`：`D_t³û` は各時刻では有界と限らない）。
+**継ぎ目**：紙の「歩の終わりの G と次の歩の始めの G は、点の内積が違う（和で `Ch⁹`）」は、ここの列 `Γ` が 1 本なので、
+差を 0 と読む（大きさは端の層 `K_Ah⁹` の内）。 -/
 
 namespace CrestFormal.SwitchRows
 
@@ -114,7 +116,7 @@ noncomputable def pair (R : Run V) (M n : ℕ) : ℝ :=
 
 /-- 表の行の定数（h・τ・歩に依らない）。 -/
 structure TabConsts where
-  /-- 粘性の下の限り `ν`（`ν‖∇e_m‖² ≤ a(e_m,e_m)`） -/
+  /-- 粘性の下の限り `ν`（`ν‖∇e_m‖² ≤ a(e_m,e_m)`。186 の定理 K の、後ろの項なしの形。粘性比に依る） -/
   ν : ℝ
   /-- 補題 A：`‖G_n‖² ≤ K_A h⁹` -/
   KA : ℝ
@@ -130,8 +132,12 @@ structure TabConsts where
   CP : ℝ
   /-- (ii) の 1 歩の式の定数（`η = 1` に取った `C/η` と `C`） -/
   Cii : ℝ
-  /-- `n = 0` の `e_0` の行（187 に字が無い） -/
+  /-- `n = 0` の `e_0` の行（187 の 5.2 節の 3 の「始めの歩」） -/
   CI : ℝ
+  /-- `ρ_n = h⁴ + τ² + S_σ` の時間の 2 乗平均 `Στρ_n² ≤ C_ρX²` -/
+  Cρ : ℝ
+  /-- 残差の分の和 `≤ C_R h^{4.5}R` -/
+  CR : ℝ
   /-- (iii) の表の 1 行め `2e_m` -/
   C1 : ℝ
   /-- 2 行め `r′_n` -/
@@ -162,6 +168,8 @@ structure TabConsts.Valid (t : TabConsts) : Prop where
   CP : 0 ≤ t.CP
   Cii : 0 ≤ t.Cii
   CI : 0 ≤ t.CI
+  Cρ : 0 ≤ t.Cρ
+  CR : 0 ≤ t.CR
   C1 : 0 ≤ t.C1
   C2 : 0 ≤ t.C2
   C4 : 0 ≤ t.C4
@@ -179,35 +187,48 @@ variable (t : TabConsts) (c : Consts)
 /-- 補題 G の和の定数 `C_G = C_{Gl}(c₂K_AT + C_S + C_Ac₂⁴)`。 -/
 noncomputable def CG : ℝ := t.CGl * (c.c2 * t.KA * c.T + t.CS + t.CA * c.c2 ^ 4)
 
-/-- 対の項の和の、足す項の定数。 -/
-noncomputable def PF : ℝ :=
-  t.CI + 2 * t.C1 ^ 2 * c.T * t.ν⁻¹ + (2 * t.C2 ^ 2 * c.T * t.ν⁻¹ + t.C2 * c.T)
-    + (2 * t.C4 ^ 2 * c.T * t.ν⁻¹ + t.C4 * c.T) + t.C8 * c.T
-    + (2 * t.C9 ^ 2 * c.c2 ^ 2 * c.T * t.ν⁻¹ + t.C9 * c.c2 * c.T)
+/-- 対の項の和の、足す項の定数のうち、`h⁸ + N_替h^{10}` に掛かる分。 -/
+noncomputable def PF0 : ℝ :=
+  t.CI + 2 * t.C1 ^ 2 * c.T * t.ν⁻¹ + 2 * t.C2 ^ 2 * c.T * t.ν⁻¹
+    + 2 * t.C4 ^ 2 * c.T * t.ν⁻¹ + t.C8 * c.T
+    + 2 * t.C9 ^ 2 * c.c2 ^ 2 * c.T * t.ν⁻¹
     + t.C10 * c.c2 * √(c.T / c.c1) * (1 / 2)
     + t.Cii * (t.CA + t.Cg) * c.c2 ^ 4 + t.Cii * t.CP ^ 2 * c.c2 * c.T
 
+/-- 同、`X²` に掛かる分（`ρ_n` と残差）。 -/
+noncomputable def PF1 : ℝ :=
+  (t.C2 + t.C4 + t.C9 * c.c2) * (1 / 2 * (t.Cρ + c.T)) + t.CR
+
+/-- 対の項の和の、足す項の定数。 -/
+noncomputable def PF : ℝ := t.PF0 c + t.PF1 c
+
 /-- 対の項の和の、`max𝓔` の項の定数。 -/
 noncomputable def PM : ℝ :=
-  t.CI + t.C2 * c.T + t.C5 * c.T + t.C6 * c.c2 * c.T + t.C7 * √(c.T / c.c1) + t.C9 * c.c2 * c.T
+  t.CI + t.C2 * c.T + t.C4 * c.T + t.C5 * c.T + t.C6 * c.c2 * c.T + t.C7 * √(c.T / c.c1) + t.C9 * c.c2 * c.T
     + t.C10 * c.T
 
 variable {t c}
 
 theorem CG_nonneg (hc : c.Valid) (ht : t.Valid) : 0 ≤ t.CG c := by
-  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
+  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
   have T0 := hc.T
   have c20 := hc.c2
   unfold CG; positivity
 
-theorem PF_nonneg (hc : c.Valid) (ht : t.Valid) : 0 ≤ t.PF c := by
-  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
+theorem PF0_nonneg (hc : c.Valid) (ht : t.Valid) : 0 ≤ t.PF0 c := by
+  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
   have T0 := hc.T
   have c20 := hc.c2
-  unfold PF; positivity
+  unfold PF0; positivity
+
+theorem PF_nonneg (hc : c.Valid) (ht : t.Valid) : 0 ≤ t.PF c := by
+  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
+  have T0 := hc.T
+  have c20 := hc.c2
+  unfold PF PF0 PF1; positivity
 
 theorem PM_nonneg (hc : c.Valid) (ht : t.Valid) : 0 ≤ t.PM c := by
-  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
+  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
   have T0 := hc.T
   have c20 := hc.c2
   unfold PM; positivity
@@ -221,7 +242,11 @@ end TabConsts
 structure Aux where
   /-- `‖∇e_m‖`（歩 `n` の段） -/
   D : ℕ → ℕ → ℝ
-  /-- 歩 `n` で結びの表が替わる場所の数 `N_n` -/
+  /-- `ρ_n`（紙の `h⁴ + τ² + S_σ`。時間の 2 乗平均で小さい） -/
+  ρ : ℕ → ℕ → ℝ
+  /-- 残差が `G_{n+1}` と対になる分（段・射影・点の写像の残差） -/
+  res : ℕ → ℕ → ℝ
+  /-- 歩 `n` で結びの表が替わる場所の数 `N_n`（段 → n で替わる場所も数える） -/
   cnt : ℕ → ℝ
   /-- 滑りの差 `h‖s_{n+1} − s_n‖²_Γ` -/
   sl : ℕ → ℕ → ℝ
@@ -259,7 +284,13 @@ structure Tab (c : Consts) (t : TabConsts) (a : Aux) (R : Run V) : Prop where
   cnt_nonneg : ∀ n, 0 ≤ a.cnt n
   /-- `Σ_n N_n ≤ N_替`（`N_替` ＝替わる〔場所・歩〕の総数） -/
   cnt_sum : ∀ M ≤ R.N, ∑ n ∈ range M, a.cnt n ≤ R.Nsw
-  /-- 粘性の散逸：`ν‖∇e_m‖² ≤ a(e_m, e_m)` -/
+  /-- `Στρ_n² ≤ C_ρX²`（`h⁴ + τ²` は時間の 2 乗平均、`S_σ ≤ CR ≤ CX`） -/
+  ρ_sum : ∀ M ≤ R.N, R.Win c.ε c.q M → ∑ n ∈ range M, R.τ * a.ρ M n ^ 2 ≤ t.Cρ * R.X c.p ^ 2
+  /-- 残差の分の和（187 の 5.2 節の 4 の末：1 歩 `Ch^{4.5}η_n + Ch^{5.5}(m_n + ‖q′_n‖) + Ch^{4.5}(‖ω_n‖ + ‖ω_n^Γ‖)`）：
+  `≤ C_R h^{4.5}·R` -/
+  res_sum : ∀ M ≤ R.N, R.Win c.ε c.q M →
+    ∑ n ∈ range M, a.res M n ≤ t.CR * (R.h ^ 4 * √R.h) * R.R
+  /-- 粘性の散逸：`ν‖∇e_m‖² ≤ a(e_m, e_m)`（186 の定理 K の、後ろの項なしの形） -/
   D_coer : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M, t.ν * a.D M n ^ 2 ≤ R.Ar M n
   /-- `‖∇e_m‖ ≥ 0` -/
   D_nonneg : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M, 0 ≤ a.D M n
@@ -278,12 +309,12 @@ structure Tab (c : Consts) (t : TabConsts) (a : Aux) (R : Run V) : Prop where
   /-- 3.3 節：`‖Pg_n‖ ≤ C τh⁴`（紙は `C(τ²h^{2+δ} + τ³)`） -/
   Pg : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M,
     ‖(R.Z1 n).starProjection (R.g M n)‖ ≤ t.CP * R.τ * R.h ^ 4
-  /-- (i) の分け（`n = 0`）：対の項 `≤` 替わる場所の分 ＋ `2e_m` ＋ `r′` ＋ `e_0` の分 -/
+  /-- (i) の分け（`n = 0`）：対の項 `≤` 替わる場所の分 ＋ `2e_m` ＋ `r′` ＋残差の分 ＋ `e_0` の分 -/
   split0 : ∀ M ≤ R.N, R.Win c.ε c.q M → 0 < M →
-    pair R M 0 ≤ a.sw M 0 + a.p1 M 0 + a.p2 M 0 + a.pe0 M
+    pair R M 0 ≤ a.sw M 0 + a.p1 M 0 + a.p2 M 0 + a.res M 0 + a.pe0 M
   /-- (i) の分け（`n = k + 1`）：`e_n` は 1 歩戻して、表の 4〜10 行め（前の歩 `k` の量） -/
   split : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ k, k + 1 < M →
-    pair R M (k + 1) ≤ a.sw M (k + 1) + a.p1 M (k + 1) + a.p2 M (k + 1)
+    pair R M (k + 1) ≤ a.sw M (k + 1) + a.p1 M (k + 1) + a.p2 M (k + 1) + a.res M (k + 1)
       + a.p4 M k + a.p5 M k + a.p6 M k + a.p7 M k + a.p8 M k + a.p9 M k + a.p10 M k
   /-- **(ii)**（`η = 1`）：`|替わる場所の分| ≤ ½‖ζ′_n‖² + CΣ_j(‖G_{n+1}‖² + ‖G_n‖² + ‖g_n‖²)_{j の近く} + C‖Pg_n‖²` -/
   r_sw : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M,
@@ -292,33 +323,34 @@ structure Tab (c : Consts) (t : TabConsts) (a : Aux) (R : Run V) : Prop where
   /-- (iii) 1 行め：`Cτ‖∇e_m‖h^{4.5}` -/
   r1 : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M,
     a.p1 M n ≤ t.C1 * R.τ * a.D M n * (R.h ^ 4 * √R.h)
-  /-- 2 行め：`Cτ(h⁴ + 𝓔 + h^{1/2}‖∇e_m‖)h^{4.5}` -/
+  /-- 2 行め：`Cτ(h⁴ + 𝓔 + h^{1/2}‖∇e_m‖)h^{4.5}`（`h⁴` と `S_σ` は `ρ_n`、𝓔 は `max_{k≤n}𝓔_k`） -/
   r2 : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M,
-    a.p2 M n ≤ t.C2 * R.τ * (R.h ^ 4 + R.En M n + √R.h * a.D M n) * (R.h ^ 4 * √R.h)
-  /-- `n = 0`：`e_0` と `G_1` の対 `≤ C(𝓔_0 + h^{4.5})h^{4.5}`（**187 に字が無い行**） -/
+    a.p2 M n ≤ t.C2 * R.τ * (a.ρ M n + R.Emx M n + √R.h * a.D M n) * (R.h ^ 4 * √R.h)
+  /-- `n = 0`：`e_0` と `G_1` の対 `≤ C(𝓔_0 + h^{4.5})h^{4.5}`（187 の 5.2 節の 3 の「始めの歩」は `Ch^{9.5}`。欄は緩い側） -/
   r0 : ∀ M ≤ R.N, R.Win c.ε c.q M → 0 < M →
     a.pe0 M ≤ t.CI * (R.En M 0 + R.h ^ 4 * √R.h) * (R.h ^ 4 * √R.h)
-  /-- 4 行め：`Cτ(‖∇e_m^−‖ + h⁴)h^{4.5}` -/
+  /-- 4 行め：`Cτ(‖∇e_m^−‖ + h⁴ + 𝓔)h^{4.5}`（𝓔 は粘性が違う時の r(ξ) の分。`h⁴` は `ρ_k`） -/
   r4 : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ k, k + 1 < M →
-    a.p4 M k ≤ t.C4 * R.τ * (a.D M k + R.h ^ 4) * (R.h ^ 4 * √R.h)
+    a.p4 M k ≤ t.C4 * R.τ * (a.D M k + a.ρ M k + R.Emx M k) * (R.h ^ 4 * √R.h)
   /-- 5 行め：`Cτh^{−1/2}𝓔·h^{4.5} = Cτh⁴𝓔` -/
   r5 : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ k, k + 1 < M →
-    a.p5 M k ≤ t.C5 * R.τ * R.h ^ 4 * R.En M k
+    a.p5 M k ≤ t.C5 * R.τ * R.h ^ 4 * R.Emx M k
   /-- 6 行め：`C(τ/h)²𝓔·h^{4.5}` -/
   r6 : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ k, k + 1 < M →
-    a.p6 M k ≤ t.C6 * (R.τ / R.h) ^ 2 * R.En M k * (R.h ^ 4 * √R.h)
-  /-- 7 行め：`Ch⁶Σ_j‖ρ_j‖`、`Σ_j‖ρ_j‖ ≤ N_k^{1/2}(Σ_j‖ρ_j‖²)^{1/2} ≤ C N_k^{1/2}𝓔` -/
+    a.p6 M k ≤ t.C6 * (R.τ / R.h) ^ 2 * R.Emx M k * (R.h ^ 4 * √R.h)
+  /-- 7 行めと 8 行め（段 → n で表が替わる場所：`Ch⁶‖ρ_j(z^−)‖`。同じ形なので、`N_k` に両方の場所を数える）：`Ch⁶Σ_j‖ρ_j‖`、`Σ_j‖ρ_j‖ ≤ N_k^{1/2}(Σ_j‖ρ_j‖²)^{1/2} ≤ C N_k^{1/2}𝓔` -/
   r7 : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ k, k + 1 < M →
-    a.p7 M k ≤ t.C7 * R.h ^ 6 * (√(a.cnt k) * R.En M k)
-  /-- 8 行め：`C(τ/h)h^{4.5}·h^{4.5}` -/
+    a.p7 M k ≤ t.C7 * R.h ^ 6 * (√(a.cnt k) * R.Emx M k)
+  /-- `(1−P_m^−)G_{n−1}` の行：`C(τ/h)h^{4.5}·h^{4.5}` -/
   r8 : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ k, k + 1 < M →
     a.p8 M k ≤ t.C8 * (R.τ / R.h) * (R.h ^ 4 * √R.h) * (R.h ^ 4 * √R.h)
-  /-- 9 行め：`C(τ/h)τ(h⁴ + 𝓔 + h^{1/2}‖∇e_m^−‖)h^{4.5}` -/
+  /-- `r′^−`・`P_ng^−` の行：`C(τ/h)τ(h⁴ + 𝓔 + h^{1/2}‖∇e_m^−‖)h^{4.5}` -/
   r9 : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ k, k + 1 < M →
-    a.p9 M k ≤ t.C9 * (R.τ / R.h) * R.τ * (R.h ^ 4 + R.En M k + √R.h * a.D M k) * (R.h ^ 4 * √R.h)
-  /-- 10 行め：`C(τ/h)(N_k^{1/2}h⁶ + h^{3/2}𝓔)h^{4.5}` -/
+    a.p9 M k ≤ t.C9 * (R.τ / R.h) * R.τ * (a.ρ M k + R.Emx M k + √R.h * a.D M k)
+      * (R.h ^ 4 * √R.h)
+  /-- `d_{n−1}` の行：`C(τ/h)(N_k^{1/2}h⁶ + h^{3/2}𝓔)h^{4.5}` -/
   r10 : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ k, k + 1 < M →
-    a.p10 M k ≤ t.C10 * (R.τ / R.h) * (√(a.cnt k) * R.h ^ 6 + R.h * √R.h * R.En M k)
+    a.p10 M k ≤ t.C10 * (R.τ / R.h) * (√(a.cnt k) * R.h ^ 6 + R.h * √R.h * R.Emx M k)
       * (R.h ^ 4 * √R.h)
 
 /-! ## 3. 共通の小さい事 -/
@@ -377,12 +409,12 @@ theorem lemmaG_gen {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) {a
   have := mul_le_mul_of_nonneg_left (add_le_add (add_le_add b1 hsl) b3) ht.CGl
   linarith
 
-/-- **補題 G の和（紙の行から出る形）**：`Σ‖G_{n+1} − G_n‖² ≤ C_G(h⁸ + N_替 h^{10})`。 -/
+/-- **補題 G の和**（`SwRow.lemmaG` の形）：`Σ‖G_{n+1} − G_n‖² ≤ C_G(h⁸ + N_替 h^{10})`。 -/
 theorem lemmaG_sum8 {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) {a : Aux}
     {R : Run V} (H : Core c R) (h1 : R.h ≤ 1) (Tb : Tab c t a R) {M : ℕ} (hM : M ≤ R.N)
     (win : R.Win c.ε c.q M) :
     ∑ n ∈ range M, ‖R.Γ M (n + 1) - R.Γ M n‖ ^ 2 ≤ t.CG c * (R.h ^ 8 + R.Nsw * R.h ^ 10) := by
-  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := id ht
+  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := id ht
   have hh := H.h_pos
   have T0 := hc.T
   have c20 := hc.c2
@@ -395,35 +427,19 @@ theorem lemmaG_sum8 {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) {
   unfold TabConsts.CG
   linarith
 
-/-- **補題 G の和（`SwRow.lemmaG` の形）**：滑りの和が `C_S h⁹` の時だけ、`Σ‖G_{n+1} − G_n‖² ≤ C_G(h⁹ + N_替 h^{10})`。 -/
-theorem lemmaG_sum9 {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) {a : Aux}
-    {R : Run V} (H : Core c R) (Tb : Tab c t a R) {M : ℕ} (hM : M ≤ R.N)
-    (win : R.Win c.ε c.q M) (slip9 : ∑ n ∈ range M, a.sl M n ≤ t.CS * R.h ^ 9) :
-    ∑ n ∈ range M, ‖R.Γ M (n + 1) - R.Γ M n‖ ^ 2 ≤ t.CG c * (R.h ^ 9 + R.Nsw * R.h ^ 10) := by
-  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := id ht
-  have hh := H.h_pos
-  have T0 := hc.T
-  have c20 := hc.c2
-  have N0 := H.Nsw_nonneg
-  have g := lemmaG_gen hc ht H Tb hM win slip9
-  have f2 : 0 ≤ t.CGl * (c.c2 * t.KA * c.T + t.CS) * (R.Nsw * R.h ^ 10) := by positivity
-  have f3 : 0 ≤ t.CGl * (t.CA * c.c2 ^ 4) * R.h ^ 9 := by positivity
-  unfold TabConsts.CG
-  linarith
-
 /-! ## 5. 対の項の和（(ii) と (iii) の表） -/
 
 set_option maxHeartbeats 1600000 in
 /-- **対の項の和**（`SwRow.pairs` の形）：(ii) と (iii) の 1 歩の行から。 -/
-theorem pairs_of_tab {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) {a : Aux}
+theorem pairs_of_tab {c : Consts} (hc : c.Valid) (hp4 : c.p = 4) {t : TabConsts} (ht : t.Valid) {a : Aux}
     {R : Run V} (H : Core c R) (h1 : R.h ≤ 1) (Tb : Tab c t a R) {M : ℕ} (hM : M ≤ R.N)
     (win : R.Win c.ε c.q M) {m : ℝ} (Em : ∀ k ≤ M, R.En M k ≤ m) :
     ∑ n ∈ range M, pair R M n
       ≤ 1 / 2 * ∑ n ∈ range M, ‖R.ζ M n‖ ^ 2 + 1 / 2 * (R.τ * ∑ n ∈ range M, R.Ar M n)
-        + t.PF c * (R.h ^ 8 + R.Nsw * R.h ^ 10) + t.PM c * (R.h ^ 4 + √R.Nsw * R.h ^ 5) * m := by
+        + t.PF c * R.X c.p ^ 2 + t.PM c * (R.h ^ 4 + √R.Nsw * R.h ^ 5) * m := by
   have PF0 := TabConsts.PF_nonneg hc ht
   have PM0 := TabConsts.PM_nonneg hc ht
-  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := id ht
+  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := id ht
   have hh := H.h_pos
   have h0 := hh.le
   have τ0 := τ_nonneg hc H
@@ -438,16 +454,18 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) 
   have iν := (inv_pos.mpr νp).le
   have hp : ∀ i j : ℕ, i ≤ j → R.h ^ j ≤ R.h ^ i := fun i j ij => pow_le_pow_of_le_one h0 h1 ij
   rcases M with _ | K
-  · have := mul_nonneg PF0 (show 0 ≤ R.h ^ 8 + R.Nsw * R.h ^ 10 by positivity)
+  · have := mul_nonneg PF0 (sq_nonneg (R.X c.p))
     have := mul_nonneg (mul_nonneg PM0 (show 0 ≤ R.h ^ 4 + √R.Nsw * R.h ^ 5 by positivity)) m0
     simp only [range_zero, sum_empty]
     linarith
   have MT := steps hc H hM
   have KT : (K:ℝ) * R.τ ≤ c.T :=
     (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.le_succ K)) τ0).trans MT
-  have E0 : ∀ k, 0 ≤ R.En (K + 1) k := fun k => Real.sqrt_nonneg _
-  have EK : ∀ k < K, R.En (K + 1) k ≤ m := fun k hk => Em k (by omega)
-  have EM : ∀ k < K + 1, R.En (K + 1) k ≤ m := fun k hk => Em k (by omega)
+  have E0 : ∀ k, 0 ≤ R.Emx (K + 1) k := fun k => R.Emx_nonneg _ k
+  have EK : ∀ k < K, R.Emx (K + 1) k ≤ m := fun k hk =>
+    partialSups_le _ _ _ fun j hj => Em j (by omega)
+  have EM : ∀ k < K + 1, R.Emx (K + 1) k ≤ m := fun k hk =>
+    partialSups_le _ _ _ fun j hj => Em j (by omega)
   obtain ⟨S, hS⟩ : ∃ S, S = ∑ n ∈ range (K + 1), R.Ar (K + 1) n := ⟨_, rfl⟩
   have SD : t.ν * ∑ n ∈ range (K + 1), a.D (K + 1) n ^ 2 ≤ S := by
     rw [hS, mul_sum]
@@ -468,6 +486,61 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) 
     rw [hQd, hA]
     exact sqrt_count Tb.cnt_nonneg (Tb.cnt_sum K (Nat.le_of_succ_le hM)) KH
   have sN0 : 0 ≤ √R.Nsw := Real.sqrt_nonneg _
+  -- `X²` に入る 3 つ
+  have hX0 : 0 ≤ R.X c.p := X_nonneg H
+  have x4 : R.h ^ 4 + √R.Nsw * R.h ^ 5 + R.R ≤ R.X c.p := by
+    have e4 : R.h ^ (4:ℝ) = R.h ^ 4 := by rw [← rpow_natCast R.h 4]; norm_num
+    have := sq_nonneg R.τ
+    rw [hp4]; unfold Run.X; rw [e4]; linarith
+  have y50 : 0 ≤ √R.Nsw * R.h ^ 5 := by positivity
+  have h40 : 0 ≤ R.h ^ 4 := by positivity
+  have R0 := H.R_nonneg
+  have xN : R.h ^ 8 + R.Nsw * R.h ^ 10 ≤ R.X c.p ^ 2 := by
+    have q := pow_le_pow_left₀ (add_nonneg h40 y50) (by linarith : R.h ^ 4 + √R.Nsw * R.h ^ 5 ≤ R.X c.p) 2
+    have e : (√R.Nsw * R.h ^ 5) ^ 2 = R.Nsw * R.h ^ 10 := by
+      rw [mul_pow, Real.sq_sqrt N0]; ring
+    nlinarith [mul_nonneg h40 y50]
+  have x8 : R.h ^ 8 ≤ R.X c.p ^ 2 := by
+    have : 0 ≤ R.Nsw * R.h ^ 10 := by positivity
+    linarith
+  -- `ρ_n` の分：`h^{4.5}Στρ_n ≤ ½(C_ρ + T)X²`
+  have Bρ : ∀ K' ≤ K + 1, ∑ n ∈ range K', R.h ^ 4 * √R.h * (R.τ * a.ρ (K + 1) n)
+      ≤ 1 / 2 * (t.Cρ + c.T) * R.X c.p ^ 2 := by
+    intro K' hK'
+    have per : ∀ n ∈ range K', R.h ^ 4 * √R.h * (R.τ * a.ρ (K + 1) n)
+        ≤ 1 / 2 * (R.τ * a.ρ (K + 1) n ^ 2) + 1 / 2 * R.h ^ 8 * R.τ := fun n _ => by
+      have y := mul_nonneg τ0 (sq_nonneg (R.h ^ 4 * √R.h - a.ρ (K + 1) n))
+      have e : (R.h ^ 4 * √R.h) ^ 2 = R.h ^ 9 := by
+        have : (R.h ^ 4 * √R.h) ^ 2 = R.h ^ 8 * √R.h ^ 2 := by ring
+        rw [this, ss]; ring
+      have e2 : (R.h ^ 4 * √R.h - a.ρ (K + 1) n) ^ 2
+          = R.h ^ 9 - 2 * (R.h ^ 4 * √R.h) * a.ρ (K + 1) n + a.ρ (K + 1) n ^ 2 := by
+        rw [← e]; ring
+      rw [e2] at y
+      have := mul_le_mul_of_nonneg_left (hp 8 9 (by norm_num)) τ0
+      linarith
+    have s : ∑ n ∈ range K', R.h ^ 4 * √R.h * (R.τ * a.ρ (K + 1) n)
+        ≤ 1 / 2 * ∑ n ∈ range K', R.τ * a.ρ (K + 1) n ^ 2
+          + 1 / 2 * R.h ^ 8 * ∑ _n ∈ range K', R.τ := by
+      rw [mul_sum, mul_sum, ← sum_add_distrib]; exact sum_le_sum per
+    have a1 : ∑ n ∈ range K', R.τ * a.ρ (K + 1) n ^ 2 ≤ t.Cρ * R.X c.p ^ 2 :=
+      (sum_le_sum_of_subset_of_nonneg (range_mono hK') fun n _ _ =>
+        mul_nonneg τ0 (sq_nonneg _)).trans (Tb.ρ_sum _ hM win)
+    have a2 : ∑ _n ∈ range K', R.τ ≤ c.T := by
+      rw [sum_const, card_range, nsmul_eq_mul]
+      exact (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hK') τ0).trans MT
+    have a3 := mul_le_mul_of_nonneg_left a2 (show 0 ≤ 1 / 2 * R.h ^ 8 by positivity)
+    have a4 := mul_le_mul_of_nonneg_left x8 (show 0 ≤ 1 / 2 * c.T by positivity)
+    linarith
+  -- 残差の分
+  have Bres : ∑ n ∈ range (K + 1), a.res (K + 1) n ≤ t.CR * R.X c.p ^ 2 := by
+    have s := Tb.res_sum _ hM win
+    have y1 : R.h ^ 4 * √R.h ≤ R.X c.p := by
+      have := mul_le_mul_of_nonneg_left s1 h40
+      linarith
+    have y2 := mul_le_mul y1 (by linarith : R.R ≤ R.X c.p) R0 hX0
+    have := mul_le_mul_of_nonneg_left y2 CR0
+    linarith
   -- (ii)
   have Bsw : ∑ n ∈ range (K + 1), a.sw (K + 1) n
       ≤ 1 / 2 * ∑ n ∈ range (K + 1), ‖R.ζ (K + 1) n‖ ^ 2
@@ -498,7 +571,7 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) 
   have B1 : ∑ n ∈ range (K + 1), a.p1 (K + 1) n
       ≤ 1 / 8 * R.τ * S + 2 * t.C1 ^ 2 * c.T * t.ν⁻¹ * R.h ^ 8 := by
     have r := dis_row (a := t.C1 * (R.h ^ 4 * √R.h)) (b := 0) (f := 0) (m := m)
-      (e := R.En (K + 1)) (d := a.D (K + 1)) (p := a.p1 (K + 1)) τ0 νp le_rfl le_rfl m0 MT SD EM
+      (e := R.Emx (K + 1)) (d := a.D (K + 1)) (p := a.p1 (K + 1)) τ0 νp le_rfl le_rfl m0 MT SD EM
       (fun n hn => by have := Tb.r1 _ hM win n hn; linarith)
     have e : (t.C1 * (R.h ^ 4 * √R.h)) ^ 2 = t.C1 ^ 2 * R.h ^ 9 := by
       have : (t.C1 * (R.h ^ 4 * √R.h)) ^ 2 = t.C1 ^ 2 * R.h ^ 8 * √R.h ^ 2 := by ring
@@ -509,25 +582,31 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) 
     linarith
   -- 2 行め
   have B2 : ∑ n ∈ range (K + 1), a.p2 (K + 1) n
-      ≤ 1 / 8 * R.τ * S + (2 * t.C2 ^ 2 * c.T * t.ν⁻¹ + t.C2 * c.T) * R.h ^ 8
-        + t.C2 * c.T * (R.h ^ 4 * m) := by
-    have r := dis_row (a := t.C2 * R.h ^ 5) (b := t.C2 * (R.h ^ 4 * √R.h))
-      (f := t.C2 * (R.h ^ 8 * √R.h)) (m := m) (e := R.En (K + 1)) (d := a.D (K + 1))
-      (p := a.p2 (K + 1)) τ0 νp (by positivity) (by positivity) m0 MT SD EM
+      ≤ 1 / 8 * R.τ * S + 2 * t.C2 ^ 2 * c.T * t.ν⁻¹ * R.h ^ 8
+        + t.C2 * (1 / 2 * (t.Cρ + c.T)) * R.X c.p ^ 2 + t.C2 * c.T * (R.h ^ 4 * m) := by
+    have r := dis_row (a := t.C2 * R.h ^ 5) (b := t.C2 * (R.h ^ 4 * √R.h)) (f := 0) (m := m)
+      (e := R.Emx (K + 1)) (d := a.D (K + 1))
+      (p := fun n => a.p2 (K + 1) n - t.C2 * (R.h ^ 4 * √R.h * (R.τ * a.ρ (K + 1) n)))
+      τ0 νp (by positivity) le_rfl m0 MT SD EM
       (fun n hn => by
+        show a.p2 (K + 1) n - t.C2 * (R.h ^ 4 * √R.h * (R.τ * a.ρ (K + 1) n)) ≤ _
         have := Tb.r2 _ hM win n hn
-        have e : t.C2 * R.τ * (R.h ^ 4 + R.En (K + 1) n + √R.h * a.D (K + 1) n) * (R.h ^ 4 * √R.h)
-            = R.τ * (t.C2 * R.h ^ 5 * a.D (K + 1) n + t.C2 * (R.h ^ 4 * √R.h) * R.En (K + 1) n
-              + t.C2 * (R.h ^ 8 * √R.h)) := by
-          have : t.C2 * R.τ * (R.h ^ 4 + R.En (K + 1) n + √R.h * a.D (K + 1) n) * (R.h ^ 4 * √R.h)
+        have e : t.C2 * R.τ * (a.ρ (K + 1) n + R.Emx (K + 1) n + √R.h * a.D (K + 1) n)
+              * (R.h ^ 4 * √R.h)
+            = R.τ * (t.C2 * R.h ^ 5 * a.D (K + 1) n + t.C2 * (R.h ^ 4 * √R.h) * R.Emx (K + 1) n)
+              + t.C2 * (R.h ^ 4 * √R.h * (R.τ * a.ρ (K + 1) n)) := by
+          have : t.C2 * R.τ * (a.ρ (K + 1) n + R.Emx (K + 1) n + √R.h * a.D (K + 1) n)
+                * (R.h ^ 4 * √R.h)
               = R.τ * (t.C2 * (R.h ^ 4 * √R.h ^ 2) * a.D (K + 1) n
-                + t.C2 * (R.h ^ 4 * √R.h) * R.En (K + 1) n + t.C2 * (R.h ^ 8 * √R.h)) := by ring
+                + t.C2 * (R.h ^ 4 * √R.h) * R.Emx (K + 1) n)
+                + t.C2 * (R.h ^ 4 * √R.h * (R.τ * a.ρ (K + 1) n)) := by ring
           rw [this, ss]; ring
         linarith)
+    rw [sum_sub_distrib, ← mul_sum] at r
+    have w := mul_le_mul_of_nonneg_left (Bρ (K + 1) le_rfl) C20
     have f1 := mul_le_mul_of_nonneg_left (hp 8 10 (by norm_num))
       (show 0 ≤ 2 * t.C2 ^ 2 * c.T * t.ν⁻¹ by positivity)
     have f2 := mul_le_mul_of_nonneg_left s1 (show 0 ≤ t.C2 * c.T * (R.h ^ 4 * m) by positivity)
-    have f3 := mul_le_mul_of_nonneg_left s1 (show 0 ≤ t.C2 * c.T * R.h ^ 8 by positivity)
     linarith
   -- n = 0 の e_0
   have B0 : a.pe0 (K + 1) ≤ t.CI * R.h ^ 8 + t.CI * (R.h ^ 4 * m) := by
@@ -543,18 +622,24 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) 
     linarith
   -- 4 行め
   have B4 : ∑ k ∈ range K, a.p4 (K + 1) k
-      ≤ 1 / 8 * R.τ * S + (2 * t.C4 ^ 2 * c.T * t.ν⁻¹ + t.C4 * c.T) * R.h ^ 8 := by
-    have r := dis_row (a := t.C4 * (R.h ^ 4 * √R.h)) (b := 0) (f := t.C4 * (R.h ^ 8 * √R.h))
-      (m := m) (e := R.En (K + 1)) (d := a.D (K + 1)) (p := a.p4 (K + 1)) τ0 νp le_rfl
-      (by positivity) m0 KT SDK EK
-      (fun k hk => by have := Tb.r4 _ hM win k (Nat.succ_lt_succ hk); linarith)
+      ≤ 1 / 8 * R.τ * S + 2 * t.C4 ^ 2 * c.T * t.ν⁻¹ * R.h ^ 8
+        + t.C4 * (1 / 2 * (t.Cρ + c.T)) * R.X c.p ^ 2 + t.C4 * c.T * (R.h ^ 4 * m) := by
+    have r := dis_row (a := t.C4 * (R.h ^ 4 * √R.h)) (b := t.C4 * (R.h ^ 4 * √R.h)) (f := 0)
+      (m := m) (e := R.Emx (K + 1)) (d := a.D (K + 1))
+      (p := fun k => a.p4 (K + 1) k - t.C4 * (R.h ^ 4 * √R.h * (R.τ * a.ρ (K + 1) k)))
+      τ0 νp (by positivity) le_rfl m0 KT SDK EK
+      (fun k hk => by
+        show a.p4 (K + 1) k - t.C4 * (R.h ^ 4 * √R.h * (R.τ * a.ρ (K + 1) k)) ≤ _
+        have := Tb.r4 _ hM win k (Nat.succ_lt_succ hk); linarith)
+    rw [sum_sub_distrib, ← mul_sum] at r
+    have w := mul_le_mul_of_nonneg_left (Bρ K (Nat.le_succ K)) C40
     have e : (t.C4 * (R.h ^ 4 * √R.h)) ^ 2 = t.C4 ^ 2 * R.h ^ 9 := by
       have : (t.C4 * (R.h ^ 4 * √R.h)) ^ 2 = t.C4 ^ 2 * R.h ^ 8 * √R.h ^ 2 := by ring
       rw [this, ss]; ring
     rw [e] at r
     have f1 := mul_le_mul_of_nonneg_left (hp 8 9 (by norm_num))
       (show 0 ≤ 2 * t.C4 ^ 2 * c.T * t.ν⁻¹ by positivity)
-    have f3 := mul_le_mul_of_nonneg_left s1 (show 0 ≤ t.C4 * c.T * R.h ^ 8 by positivity)
+    have f2 := mul_le_mul_of_nonneg_left s1 (show 0 ≤ t.C4 * c.T * (R.h ^ 4 * m) by positivity)
     linarith
   -- 5 行め
   have B5 : ∑ k ∈ range K, a.p5 (K + 1) k ≤ t.C5 * c.T * (R.h ^ 4 * m) := by
@@ -571,7 +656,7 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) 
         have := Tb.r6 _ hM win k (Nat.succ_lt_succ hk)
         have Ek := E0 k
         have y1 := mul_le_mul_of_nonneg_left q2
-          (show 0 ≤ t.C6 * R.En (K + 1) k * (R.h ^ 4 * √R.h) by positivity)
+          (show 0 ≤ t.C6 * R.Emx (K + 1) k * (R.h ^ 4 * √R.h) by positivity)
         have y2 := mul_le_mul_of_nonneg_left (mul_le_mul (EK k hk) s1 s0 m0)
           (show 0 ≤ t.C6 * c.c2 * R.τ * R.h ^ 4 by positivity)
         linarith
@@ -600,40 +685,46 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) 
           rw [this, qh, ss]
         linarith
     linarith
-  -- 9 行め
+  -- 9 行め（`ρ_k ≥ 0` は仮定しない：`τ/h ≤ c₂h` は、`ρ_k` を外した残りと、`|ρ_k|` の分に別々に使う）
   have B9 : ∑ k ∈ range K, a.p9 (K + 1) k
-      ≤ 1 / 8 * R.τ * S + (2 * t.C9 ^ 2 * c.c2 ^ 2 * c.T * t.ν⁻¹ + t.C9 * c.c2 * c.T) * R.h ^ 8
+      ≤ 1 / 8 * R.τ * S + 2 * t.C9 ^ 2 * c.c2 ^ 2 * c.T * t.ν⁻¹ * R.h ^ 8
+        + t.C9 * c.c2 * (1 / 2 * (t.Cρ + c.T)) * R.X c.p ^ 2
         + t.C9 * c.c2 * c.T * (R.h ^ 4 * m) := by
     have r := dis_row (a := t.C9 * c.c2 * R.h ^ 6) (b := t.C9 * c.c2 * (R.h ^ 5 * √R.h))
-      (f := t.C9 * c.c2 * (R.h ^ 9 * √R.h)) (m := m) (e := R.En (K + 1)) (d := a.D (K + 1))
-      (p := a.p9 (K + 1)) τ0 νp (by positivity) (by positivity) m0 KT SDK EK
+      (f := 0) (m := m) (e := R.Emx (K + 1)) (d := a.D (K + 1))
+      (p := fun k => a.p9 (K + 1) k
+        - t.C9 * (R.τ / R.h) * (R.h ^ 4 * √R.h * (R.τ * a.ρ (K + 1) k)))
+      τ0 νp (by positivity) le_rfl m0 KT SDK EK
       (fun k hk => by
+        show a.p9 (K + 1) k - t.C9 * (R.τ / R.h) * (R.h ^ 4 * √R.h * (R.τ * a.ρ (K + 1) k)) ≤ _
         have := Tb.r9 _ hM win k (Nat.succ_lt_succ hk)
         have Ek := E0 k
         have Dk := Tb.D_nonneg _ hM win k (by omega)
         have y := mul_le_mul_of_nonneg_left ql
-          (show 0 ≤ t.C9 * R.τ * (R.h ^ 4 + R.En (K + 1) k + √R.h * a.D (K + 1) k)
+          (show 0 ≤ t.C9 * R.τ * (R.Emx (K + 1) k + √R.h * a.D (K + 1) k)
             * (R.h ^ 4 * √R.h) by positivity)
-        have e : t.C9 * R.τ * (R.h ^ 4 + R.En (K + 1) k + √R.h * a.D (K + 1) k)
+        have e : t.C9 * R.τ * (R.Emx (K + 1) k + √R.h * a.D (K + 1) k)
               * (R.h ^ 4 * √R.h) * (c.c2 * R.h)
             = R.τ * (t.C9 * c.c2 * R.h ^ 6 * a.D (K + 1) k
-              + t.C9 * c.c2 * (R.h ^ 5 * √R.h) * R.En (K + 1) k
-              + t.C9 * c.c2 * (R.h ^ 9 * √R.h)) := by
-          have : t.C9 * R.τ * (R.h ^ 4 + R.En (K + 1) k + √R.h * a.D (K + 1) k)
+              + t.C9 * c.c2 * (R.h ^ 5 * √R.h) * R.Emx (K + 1) k) := by
+          have : t.C9 * R.τ * (R.Emx (K + 1) k + √R.h * a.D (K + 1) k)
                 * (R.h ^ 4 * √R.h) * (c.c2 * R.h)
               = R.τ * (t.C9 * c.c2 * (R.h ^ 5 * √R.h ^ 2) * a.D (K + 1) k
-                + t.C9 * c.c2 * (R.h ^ 5 * √R.h) * R.En (K + 1) k
-                + t.C9 * c.c2 * (R.h ^ 9 * √R.h)) := by ring
+                + t.C9 * c.c2 * (R.h ^ 5 * √R.h) * R.Emx (K + 1) k) := by ring
           rw [this, ss]; ring
         linarith)
+    rw [sum_sub_distrib, ← mul_sum] at r
+    have qc : R.τ / R.h ≤ c.c2 := ql.trans (by
+      have := mul_le_mul_of_nonneg_left h1 c20
+      linarith)
+    have w1 := mul_le_mul_of_nonneg_left (Bρ K (Nat.le_succ K)) (mul_nonneg C90 q0)
+    have w2 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left qc C90)
+      (show 0 ≤ 1 / 2 * (t.Cρ + c.T) * R.X c.p ^ 2 by positivity)
     have f1 := mul_le_mul_of_nonneg_left (hp 8 12 (by norm_num))
       (show 0 ≤ 2 * t.C9 ^ 2 * c.c2 ^ 2 * c.T * t.ν⁻¹ by positivity)
     have f2 := mul_le_mul_of_nonneg_left
       (mul_le_mul (hp 4 5 (by norm_num)) s1 s0 (pow_nonneg h0 4))
       (show 0 ≤ t.C9 * c.c2 * c.T * m by positivity)
-    have f3 := mul_le_mul_of_nonneg_left
-      (mul_le_mul (hp 8 9 (by norm_num)) s1 s0 (pow_nonneg h0 8))
-      (show 0 ≤ t.C9 * c.c2 * c.T by positivity)
     linarith
   -- 10 行め
   have B10 : ∑ k ∈ range K, a.p10 (K + 1) k
@@ -644,13 +735,13 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) 
         show a.p10 (K + 1) k - t.C10 * R.τ * R.h ^ 9 * √R.h * √(a.cnt k)
           ≤ R.τ * (t.C10 * R.h ^ 5 * m)
         have := Tb.r10 _ hM win k (Nat.succ_lt_succ hk)
-        have e : t.C10 * (R.τ / R.h) * (√(a.cnt k) * R.h ^ 6 + R.h * √R.h * R.En (K + 1) k)
+        have e : t.C10 * (R.τ / R.h) * (√(a.cnt k) * R.h ^ 6 + R.h * √R.h * R.Emx (K + 1) k)
               * (R.h ^ 4 * √R.h)
-            = t.C10 * R.τ * R.h ^ 9 * √R.h * √(a.cnt k) + t.C10 * R.τ * R.h ^ 4 * R.h * R.En (K + 1) k := by
-          have : t.C10 * (R.τ / R.h) * (√(a.cnt k) * R.h ^ 6 + R.h * √R.h * R.En (K + 1) k)
+            = t.C10 * R.τ * R.h ^ 9 * √R.h * √(a.cnt k) + t.C10 * R.τ * R.h ^ 4 * R.h * R.Emx (K + 1) k := by
+          have : t.C10 * (R.τ / R.h) * (√(a.cnt k) * R.h ^ 6 + R.h * √R.h * R.Emx (K + 1) k)
                 * (R.h ^ 4 * √R.h)
               = t.C10 * (R.τ / R.h * R.h) * R.h ^ 9 * √R.h * √(a.cnt k)
-                + t.C10 * (R.τ / R.h * R.h) * R.h ^ 4 * √R.h ^ 2 * R.En (K + 1) k := by ring
+                + t.C10 * (R.τ / R.h * R.h) * R.h ^ 4 * √R.h ^ 2 * R.Emx (K + 1) k := by ring
           rw [this, qh, ss]
         have := mul_le_mul_of_nonneg_left (EK k hk) (show 0 ≤ t.C10 * R.τ * R.h ^ 5 by positivity)
         linarith
@@ -668,13 +759,14 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) 
     linarith
   -- 分けて足す
   have hs : ∑ n ∈ range (K + 1), pair R (K + 1) n
-      ≤ ∑ n ∈ range (K + 1), (a.sw (K + 1) n + a.p1 (K + 1) n + a.p2 (K + 1) n) + a.pe0 (K + 1)
+      ≤ ∑ n ∈ range (K + 1), (a.sw (K + 1) n + a.p1 (K + 1) n + a.p2 (K + 1) n + a.res (K + 1) n)
+          + a.pe0 (K + 1)
         + ∑ k ∈ range K, (a.p4 (K + 1) k + a.p5 (K + 1) k + a.p6 (K + 1) k + a.p7 (K + 1) k
           + a.p8 (K + 1) k + a.p9 (K + 1) k + a.p10 (K + 1) k) := by
     rw [sum_range_succ' (fun n => pair R (K + 1) n),
-      sum_range_succ' (fun n => a.sw (K + 1) n + a.p1 (K + 1) n + a.p2 (K + 1) n)]
+      sum_range_succ' (fun n => a.sw (K + 1) n + a.p1 (K + 1) n + a.p2 (K + 1) n + a.res (K + 1) n)]
     have per : ∀ k ∈ range K, pair R (K + 1) (k + 1)
-        ≤ (a.sw (K + 1) (k + 1) + a.p1 (K + 1) (k + 1) + a.p2 (K + 1) (k + 1))
+        ≤ (a.sw (K + 1) (k + 1) + a.p1 (K + 1) (k + 1) + a.p2 (K + 1) (k + 1) + a.res (K + 1) (k + 1))
           + (a.p4 (K + 1) k + a.p5 (K + 1) k + a.p6 (K + 1) k + a.p7 (K + 1) k
             + a.p8 (K + 1) k + a.p9 (K + 1) k + a.p10 (K + 1) k) := fun k hk => by
       have := Tb.split _ hM win k (Nat.succ_lt_succ (mem_range.mp hk)); linarith
@@ -683,83 +775,45 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) 
     have := Tb.split0 _ hM win (Nat.succ_pos K)
     linarith
   simp only [sum_add_distrib] at hs
-  have n1 : 0 ≤ (t.CI + 2 * t.C1 ^ 2 * c.T * t.ν⁻¹ + (2 * t.C2 ^ 2 * c.T * t.ν⁻¹ + t.C2 * c.T)
-      + (2 * t.C4 ^ 2 * c.T * t.ν⁻¹ + t.C4 * c.T) + t.C8 * c.T
-      + (2 * t.C9 ^ 2 * c.c2 ^ 2 * c.T * t.ν⁻¹ + t.C9 * c.c2 * c.T)
+  have n1 : 0 ≤ (t.CI + 2 * t.C1 ^ 2 * c.T * t.ν⁻¹ + 2 * t.C2 ^ 2 * c.T * t.ν⁻¹
+      + 2 * t.C4 ^ 2 * c.T * t.ν⁻¹ + t.C8 * c.T
+      + 2 * t.C9 ^ 2 * c.c2 ^ 2 * c.T * t.ν⁻¹
       + t.Cii * t.CP ^ 2 * c.c2 * c.T) * (R.Nsw * R.h ^ 10) := by positivity
   have n2 : 0 ≤ t.Cii * (t.CA + t.Cg) * c.c2 ^ 4 * R.h ^ 8 := by positivity
-  have n3 : 0 ≤ (t.CI + t.C2 * c.T + t.C5 * c.T + t.C6 * c.c2 * c.T + t.C9 * c.c2 * c.T
-      + t.C10 * c.T) * (√R.Nsw * R.h ^ 5 * m) := by positivity
+  have n3 : 0 ≤ (t.CI + t.C2 * c.T + t.C4 * c.T + t.C5 * c.T + t.C6 * c.c2 * c.T
+      + t.C9 * c.c2 * c.T + t.C10 * c.T) * (√R.Nsw * R.h ^ 5 * m) := by positivity
   have n4 : 0 ≤ t.C7 * A * (R.h ^ 4 * m) := by positivity
-  rw [← hS]
-  unfold TabConsts.PF TabConsts.PM
-  rw [← hA]
+  have n5 := mul_le_mul_of_nonneg_left xN (TabConsts.PF0_nonneg hc ht)
+  have e5 : t.PF c * R.X c.p ^ 2 = t.PF0 c * R.X c.p ^ 2 + t.PF1 c * R.X c.p ^ 2 := by
+    unfold TabConsts.PF; ring
+  rw [← hS, e5]
+  unfold TabConsts.PF0 at n5 ⊢
+  unfold TabConsts.PF1 TabConsts.PM
+  rw [← hA] at n5 ⊢
   linarith
 
 /-! ## 6. `SwRow` と (J) の行 -/
 
-/-- **表の行 → `SwRow`**（3 つの形）。`lemmaG` の `h⁹` の形には、滑りの和が `C_S h⁹` である事が要る
-（紙の字 `C h⁸` からは `lemmaG_sum8` の形までで、(J) の行は `JRow_of_tab` がそれで閉じる）。 -/
-theorem swRow_of_tab {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) {a : Aux}
-    {R : Run V} (H : Core c R) (h1 : R.h ≤ 1) (Tb : Tab c t a R)
-    (slip9 : ∀ M ≤ R.N, R.Win c.ε c.q M → ∑ n ∈ range M, a.sl M n ≤ t.CS * R.h ^ 9) :
+/-- **表の行 → `SwRow`**（3 つの形）。`p = 4`（足す項の `h⁸ + N_替h^{10}` を `X²` で読む所だけで使う）。 -/
+theorem swRow_of_tab {c : Consts} (hc : c.Valid) (hp : c.p = 4) {t : TabConsts} (ht : t.Valid)
+    {a : Aux} {R : Run V} (H : Core c R) (h1 : R.h ≤ 1) (Tb : Tab c t a R) :
     SwRow c ⟨t.KA, t.CG c, t.PF c, t.PM c⟩ R :=
-  ⟨layer_end_of_tab Tb,
-    fun M hM win => lemmaG_sum9 hc ht H Tb hM win (slip9 M hM win),
-    fun _ hM win _ Em => pairs_of_tab hc ht H h1 Tb hM win Em⟩
+  ⟨layer_end_of_tab Tb, fun _ hM win => lemmaG_sum8 hc ht H h1 Tb hM win,
+    fun _ hM win _ Em => pairs_of_tab hc hp ht H h1 Tb hM win Em⟩
 
-/-- **表の行 → (J) の行**（紙の字のまま：滑りの和 `C h⁸`）。等式 `Run.J_sum_identity` に、端の層・補題 G の和
-（`h⁸` の形）・対の項の和を入れる。`p = 4`、`h ≤ 1`、`K_A + C_G + P_F ≤ J_F`、`P_M ≤ J_M`。 -/
+/-- **表の行 → (J) の行**（`swRow_of_tab` と `ConvergenceChain.JRow_of_SwRow`）。
+`p = 4`、`h ≤ 1`、`K_A + C_G + P_F ≤ J_F`、`P_M ≤ J_M`。 -/
 theorem JRow_of_tab {c : Consts} (hc : c.Valid) (hp : c.p = 4) {t : TabConsts} (ht : t.Valid)
     (hJF : t.KA + t.CG c + t.PF c ≤ c.JF) (hJM : t.PM c ≤ c.JM) {a : Aux} {R : Run V}
-    (H : Core c R) (h1 : R.h ≤ 1) (Tb : Tab c t a R) : JRow c R := by
-  intro M hM win m Em
-  have hh := H.h_pos
-  have m0 : 0 ≤ m := (Real.sqrt_nonneg _).trans (Em 0 (Nat.zero_le M))
-  have N0 := H.Nsw_nonneg
-  have CG0 := TabConsts.CG_nonneg hc ht
-  have PF0 := TabConsts.PF_nonneg hc ht
-  have id := R.J_sum_identity M
-  have le := Tb.layerA M hM win M le_rfl
-  have lg := lemmaG_sum8 hc ht H h1 Tb hM win
-  have pr := pairs_of_tab hc ht H h1 Tb hM win Em
-  simp only [pair] at pr
-  have g0 : 0 ≤ ‖R.Γ M 0‖ ^ 2 := sq_nonneg _
-  obtain ⟨x, hx⟩ : ∃ x, x = R.h ^ 4 := ⟨_, rfl⟩
-  obtain ⟨y, hy⟩ : ∃ y, y = √R.Nsw * R.h ^ 5 := ⟨_, rfl⟩
-  have x0 : 0 ≤ x := by rw [hx]; exact pow_nonneg hh.le 4
-  have y0 : 0 ≤ y := by rw [hy]; exact mul_nonneg (Real.sqrt_nonneg _) (pow_nonneg hh.le 5)
-  have e8 : R.h ^ 8 = x ^ 2 := by rw [hx]; ring
-  have e10 : R.Nsw * R.h ^ 10 = y ^ 2 := by rw [hy, mul_pow, Real.sq_sqrt N0]; ring
-  have h98 : R.h ^ 9 ≤ x ^ 2 := by
-    rw [← e8]; exact pow_le_pow_of_le_one hh.le h1 (by norm_num)
-  have xyX : x + y ≤ R.X c.p := by
-    have e4 : R.h ^ (4:ℝ) = R.h ^ 4 := by rw [← rpow_natCast R.h 4]; norm_num
-    have := H.R_nonneg
-    have := sq_nonneg R.τ
-    rw [hx, hy, hp]; unfold Run.X; rw [e4]; linarith
-  have X2 : x ^ 2 + y ^ 2 ≤ R.X c.p ^ 2 := by
-    have := pow_le_pow_left₀ (add_nonneg x0 y0) xyX 2
-    nlinarith [mul_nonneg x0 y0]
-  rw [e8, e10] at lg pr
-  rw [← hx, ← hy] at pr
-  have y2 := sq_nonneg y
-  have c1 : t.KA * R.h ^ 9 ≤ t.KA * R.X c.p ^ 2 :=
-    mul_le_mul_of_nonneg_left (by linarith) ht.KA
-  have c2 : t.CG c * (x ^ 2 + y ^ 2) ≤ t.CG c * R.X c.p ^ 2 := mul_le_mul_of_nonneg_left X2 CG0
-  have c3 : t.PF c * (x ^ 2 + y ^ 2) ≤ t.PF c * R.X c.p ^ 2 := mul_le_mul_of_nonneg_left X2 PF0
-  have c4 : t.PM c * (x + y) * m ≤ c.JM * R.X c.p * m :=
-    mul_le_mul_of_nonneg_right (mul_le_mul hJM xyX (add_nonneg x0 y0) hc.JM) m0
-  have c5 : (t.KA + t.CG c + t.PF c) * R.X c.p ^ 2 ≤ c.JF * R.X c.p ^ 2 :=
-    mul_le_mul_of_nonneg_right hJF (sq_nonneg _)
-  rw [id]
-  linarith
+    (H : Core c R) (h1 : R.h ≤ 1) (Tb : Tab c t a R) : JRow c R :=
+  JRow_of_SwRow hc hp (TabConsts.swValid hc ht) hJF hJM H h1 (swRow_of_tab hc hp ht H h1 Tb)
 
 /-! ## 7. 仮定が空でない事の例 -/
 
 /-- 例の表の定数（`ν = 1`、ほかは 0）。 -/
 noncomputable def exTab : TabConsts :=
-  { ν := 1, KA := 0, CGl := 0, CS := 0, CA := 0, Cg := 0, CP := 0, Cii := 0, CI := 0, C1 := 0,
+  { ν := 1, KA := 0, CGl := 0, CS := 0, CA := 0, Cg := 0, CP := 0, Cii := 0, CI := 0, Cρ := 0,
+    CR := 0, C1 := 0,
     C2 := 0, C4 := 0, C5 := 0, C6 := 0, C7 := 0, C8 := 0, C9 := 0, C10 := 0 }
 
 theorem exTab_valid : exTab.Valid := by
@@ -767,7 +821,7 @@ theorem exTab_valid : exTab.Valid := by
 
 /-- 例の歩ごとの量（`ConvergenceChain.exRun` の上。`G = 0` なので、表の量は全部 0）。 -/
 def exAux : Aux :=
-  { D := fun _ _ => 0, cnt := fun _ => 0, sl := fun _ _ => 0, locG := fun _ _ => 0,
+  { D := fun _ _ => 0, ρ := fun _ _ => 0, res := fun _ _ => 0, cnt := fun _ => 0, sl := fun _ _ => 0, locG := fun _ _ => 0,
     locg := fun _ _ => 0, sw := fun _ _ => 0, p1 := fun _ _ => 0, p2 := fun _ _ => 0,
     pe0 := fun _ => 0, p4 := fun _ _ => 0, p5 := fun _ _ => 0, p6 := fun _ _ => 0,
     p7 := fun _ _ => 0, p8 := fun _ _ => 0, p9 := fun _ _ => 0, p10 := fun _ _ => 0 }
@@ -784,6 +838,8 @@ theorem ex_tab : Tab (exConsts p) exTab (exAux) (exRun h p N) := by
   refine
     { cnt_nonneg := fun _ => le_rfl
       cnt_sum := fun M _ => ?_
+      ρ_sum := fun M _ _ => by simp [exAux, exTab]
+      res_sum := fun M _ _ => by simp [exAux, exTab]
       D_coer := fun M _ _ n _ => ?_
       D_nonneg := fun _ _ _ _ _ => le_rfl
       layerA := fun M _ _ n _ => ?_
@@ -829,14 +885,12 @@ theorem ex_tab : Tab (exConsts p) exTab (exAux) (exRun h p N) := by
 
 end Example
 
-/-- **空でない事**：`JRow_of_tab`・`swRow_of_tab` の仮定（表の行・`Core`・`h ≤ 1`・定数の条件・滑りの `h⁹` の形）を全部満たし、
+/-- **空でない事**：`JRow_of_tab`・`swRow_of_tab` の仮定（表の行・`Core`・`h ≤ 1`・定数の条件）を全部満たし、
 歩の数が 1 以上、誤差 `𝓔_n` がどの時刻でも正、散逸の和が正の走りが在る（`G = 0`・`N_替 = 0` の例。表の量は 0）。 -/
 theorem nonvacuous : ∃ (h : ℝ) (N : ℕ) (a : Aux) (R : Run ℝ), 0 < h ∧ 0 < N ∧ R.N = N ∧ R.h = h
     ∧ exTab.Valid ∧ exTab.KA + exTab.CG (exConsts 4) + exTab.PF (exConsts 4) ≤ (exConsts 4).JF
     ∧ exTab.PM (exConsts 4) ≤ (exConsts 4).JM
     ∧ Core (exConsts 4) R ∧ Tab (exConsts 4) exTab a R
-    ∧ (∀ M ≤ R.N, R.Win (exConsts 4).ε (exConsts 4).q M →
-        ∑ n ∈ range M, a.sl M n ≤ exTab.CS * R.h ^ 9)
     ∧ R.h ≤ (exConsts 4).h0 ∧ (∀ n, 0 < R.Ed n) ∧ 0 < R.Dis N := by
   have va := exConsts_valid (p := 4) (by norm_num)
   obtain ⟨h, hh⟩ : ∃ h, h = (exConsts 4).h0 := ⟨_, rfl⟩
@@ -851,10 +905,9 @@ theorem nonvacuous : ∃ (h : ℝ) (N : ℕ) (a : Aux) (R : Run ℝ), 0 < h ∧ 
   have h21 : h ^ 2 ≤ 1 := pow_le_one₀ hpos.le h1
   have Np : 0 < ⌊1 / h ^ 2⌋₊ := Nat.floor_pos.mpr (by rw [le_div_iff₀ h2]; linarith)
   refine ⟨h, ⌊1 / h ^ 2⌋₊, exAux, exRun h 4 _, hpos, Np, rfl, rfl, exTab_valid, ?_, ?_,
-    ex_core hpos h1 hN, ex_tab, fun M _ _ => ?_, hh.le, fun n => ?_, ex_Dis_pos hpos h1 Np⟩
-  · simp [exTab, TabConsts.CG, TabConsts.PF, exConsts]
+    ex_core hpos h1 hN, ex_tab, hh.le, fun n => ?_, ex_Dis_pos hpos h1 Np⟩
+  · simp [exTab, TabConsts.CG, TabConsts.PF, TabConsts.PF0, TabConsts.PF1, exConsts]
   · simp [exTab, TabConsts.PM, exConsts]
-  · simp [exAux, exTab]
   · rw [ex_Ed hpos h1]; exact ex_Y_pos hpos h1 n
 
 end CrestFormal.SwitchRows

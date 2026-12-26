@@ -4,8 +4,8 @@ import CrestFormal.ConvergenceChain
 /-! 研究 #842：**(T) 相手の取り直しを、仮定の欄から定理にする**（ノート 187 の 6 節の 6′ 行の「(T) 相手の取り直し」。
 紙：D1 #842 8082516731、確かめ C 8082534520、先置き C 8082267728、外し方 D1 8083163620 の (T) の行）。
 
-`ConvergenceChain.Core.T`（窓(M) の下で `‖c^{(M)}_n − c^{(n)}_n‖ ≤ C_T(X + 𝓔_n)`）を仮定に置かず、もっと弱い名前つきの仮定
-から導く。`ConvergenceChain.lean` は替えない。ここで足すのは：
+`ConvergenceChain.Core.T`（窓(M) の下で `‖c^{(M)}_n − c^{(n)}_n‖ ≤ C_T(X + 𝓔_n)`）を仮定に置かず、紙の近似の文の形（場 1 つと準補間 1 つの差）
+に書いた仮定から導く。**強さは (T) と同じ**（`w_n := c^{(n)}_n` と置けば、(T) から (P) が同じ定数で出る）。ここで足すのは：
 
 - `CoreRest`：`Core` の、(T) のほかの欄の全部（同じ字）。`C_T` を読まない。
 - `Partner`（**(P) 近似**）：共通に読む場 `w_n` が在り、窓(M) の下で `n < M` に、`w_n` と 2 つの相手
@@ -20,9 +20,11 @@ import CrestFormal.ConvergenceChain
 | `… ≤ C_T(h⁴ + τ² + 𝓔_n)`、「窓 `h^{−1/2}𝓔_n ≤ 1` を使う」 | `fine_le`・`Partner.of_fine`・`T_of_partner` | 定理（`h ≤ 1`・`τ ≤ c₂h²`・窓 `𝓔_n ≤ εh^q`・`q ≥ 1/2`・`p ≤ 4`） |
 | 「`C_T` は K に依らない」 | `convergence_count_E2_partner` ほかの文の順：`∃ C_T, C_T = 2C_a ∧ ∃ K K_D h₀, … ∀ 走り` | 文の全称・存在の順 |
 | 「和の中の `𝓔_n` は `(1 + C_T)(h⁴ + τ² + 𝓔_n)` 以下で、1〜5 行は K を CK に替えて成る」 | `ConvergenceChain.horizon_step`（在る物。`Consts.a1 = 1 + C_T`） | 在る定理を、`Core.of_rest` で組み直した `Core` に当てる |
+| 「6 行めの Gronwall は、自分の視野の列 `M_n := max_{k≤n}𝓔^{(k)}_k` について取る」 | `ConvergenceChain.Run.Edm`・`convergence_run`（`Core.Rem` の和が `max_{k≤n}𝓔_k²`） | 在る定理 |
 
 **定数の順**：`C_a`（と、(F) の道では `c₂`・`ε`）→ `C_T := 2C_a`（(F) の道は `2C_a(2 + c₂² + ε)`）→ `K`・`K_D`・`h₀`（`C_T` の式）→ 走り。
-逆向きの依存は無い（`C_T` の存在の後ろに `K`・`h₀` の存在が在る）。(F) の道の `C_T` は窓の大きさ `ε` に依る
+逆向きの依存は無い（`∃ C_T` の句は後ろの文に `C_T` が出ないので、文としては空。先後を言うのは、`T_of_partner` の定数が `2C_a` で
+ある事と、`K`・`h₀` の存在が走りの全称の前に在る事）。(F) の道の `C_T` は窓の大きさ `ε` に依る
 （`ε ≤ 1` なら `2C_a(3 + c₂²)` 以下）。紙（D1 8082516731 の筋 3）の定数 `2C_a·max(4, 1 + 3c₂², …)` とは別の算数で、同じ型。
 
 **Lean の外**：(P)・(F) そのもの（準補間の近似 (R) が、結びの表を止める配置の組が 1〜3 つでも同じ定数で成る事）。
@@ -83,7 +85,7 @@ structure CoreRest (c : Consts) (R : Run V) : Prop where
     ∑ n ∈ range M, (R.S M n + (R.Φ (n + 1) - R.Φ n))
       ≤ 1 / 2 * (R.τ * ∑ n ∈ range M, R.Ar M n) + 1 / 4 * ∑ n ∈ range M, ‖R.ζ M n‖ ^ 2
         + c.CF * R.X c.p ^ 2 + c.CM * R.X c.p * m + c.Ce * R.h ^ c.θ * m ^ 2
-        + c.CL * ∑ n ∈ range M, (R.τ + R.b n) * R.En M n ^ 2
+        + c.CL * ∑ n ∈ range M, (R.τ + R.b n) * R.Emx M n ^ 2
 
 /-- **(T) の行の文**（`Core.T` と同じ字。定数 `CT` を引数に出した）。 -/
 def TRow (c : Consts) (CT : ℝ) (R : Run V) : Prop :=
@@ -119,7 +121,7 @@ theorem swRow_setT {c : Consts} {s : SwConsts} {R : Run V} (CT : ℝ) (S : SwRow
 
 /-- **(P) 近似**（名前つきの仮定。6′ 行の「同じ `w_n` を読んだ物」「どちらも (R) の近似を満たす」を、窓の下でまとめた形）：
 窓(M) の下で `n < M` に、共通に読む場 `w_n` と、視野 M の和の相手 `c^{(M)}_n`・視野 n の終わりの相手 `c^{(n)}_n` の差が
-どちらも `C_a(X + 𝓔_n)` 以下。2 つの相手の差そのもの（結論）は入っていない。 -/
+どちらも `C_a(X + 𝓔_n)` 以下。2 つの相手の差そのものの字は入っていないが、w が自由なので、強さは結論と定数 2 倍まで同じ。 -/
 def Partner (c : Consts) (Ca : ℝ) (R : Run V) (w : ℕ → V) : Prop :=
   ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M,
     ‖R.c M n - w n‖ ≤ Ca * (R.X c.p + R.Ed n) ∧ ‖R.c n n - w n‖ ≤ Ca * (R.X c.p + R.Ed n)
