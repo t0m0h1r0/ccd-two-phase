@@ -154,16 +154,19 @@ WORDS_TEXTS = (".md", ".yaml")
 WORDS_ANY = re.compile(r"^\s*字だけ\s*[：:].*$", re.M)
 WORDS_LINE = re.compile(r"字だけ[：:]\s*([CE])")
 WORDS_OK = re.compile(r"^\s*[-*]?\s*字だけを確かめた\s*[。.]?\s*$", re.M)
-WRITERS = {"C": ("c/",), "E": ("e/", "qa/")}             # the reviewer's own branches: not the reviewer of its own words
+# Whose words a branch holds (operations.md section 2: C writes on audit/, E on qa/). The reviewer never reviews its own
+# words alone; a name that is not here says nothing about its writer (E #863): the place rules stay.
+WRITERS = {"C": ("c/", "audit/"), "E": ("e/", "qa/"), "": ("a/", "b/", "d/", "design/", "f/", "g/")}
 
 
 def words_only(files, body, branch):
     """"C" / "E": the one reviewer of a words-only PR, or None (= the place rules as before) if there is no such line,
     lines that differ or cannot be read, a file outside WORDS_PLACES / WORDS_TEXTS, an unknown file list, a branch that
-    is unread (a fork), or a branch of that reviewer."""
+    is unread (a fork), of an unknown writer, or of that reviewer."""
     said = {x.strip() for x in WORDS_ANY.findall(body or "")}
     m = WORDS_LINE.fullmatch(said.pop()) if len(said) == 1 else None
-    if not m or not files or not branch or branch.startswith(WRITERS[m.group(1)]):
+    writer = next((w for w, heads in WRITERS.items() if (branch or "").startswith(heads)), None)
+    if not m or not files or writer is None or writer == m.group(1):
         return None
     return m.group(1) if all(f.startswith(WORDS_PLACES) and f.endswith(WORDS_TEXTS) for f in files) else None
 

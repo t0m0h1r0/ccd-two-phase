@@ -959,9 +959,12 @@ def test_words_only_takes_one_reviewer_only_for_texts():
         assert w(WORDS, body, "f/x") is None, body
     for files in (None, []):
         assert w(files, "字だけ：C", "f/x") is None
-    for body, branch in (("字だけ：C", "c/x"), ("字だけ：E", "qa/x"), ("字だけ：E", "e/x"), ("字だけ：C", None), ("字だけ：C", "")):
+    for body, branch in (("字だけ：C", "c/x"), ("字だけ：E", "qa/x"), ("字だけ：E", "e/x"), ("字だけ：C", None), ("字だけ：C", ""),
+                         ("字だけ：C", "audit/x"), ("字だけ：C", "formal/x"), ("字だけ：E", "t2-floor"), ("字だけ：E", "x/f/y")):
         assert w(WORDS, body, branch) is None, branch                                       # no review of one's own words
-    assert w(WORDS, "字だけ：E", "c/x") == "E" and w(WORDS, "字だけ：C", "qa/x") == "C"
+    assert w(WORDS, "字だけ：E", "c/x") == w(WORDS, "字だけ：E", "audit/x") == "E" and w(WORDS, "字だけ：C", "qa/x") == "C"
+    for b in ("a/x", "b/x", "d/x", "design/x", "f/x", "g/ops/work"):
+        assert w(WORDS, "字だけ：C", b) == "C" and w(WORDS, "字だけ：E", b) == "E", b
 
 
 def test_words_only_merges_with_that_reviewers_words():
