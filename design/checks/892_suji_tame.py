@@ -4,7 +4,7 @@
 量：eps_out ＝ 写し（準補間 ＋ E_外）の誤りの本当のノルム、eps_tot ＝ g を 0 に直した後の同じ物、
     m ＝ 角 1 つの直しの大きさ、S ＝ 行の和の上界（道あの eps_g）、
     beta0・beta1 ＝ 2 相の跡の写しの最小の特異値（T 無し・T 有り。w ∝ ρ、w1 ＝ 式の在る相の重み）。
-使い方: python 892_suji_tame.py tools | sat | run
+使い方: python 892_suji_tame.py tools | sat | run | run12
 """
 import sys, math, time
 import numpy as np
@@ -125,14 +125,23 @@ class Line:
             o["g" + nm] = np.linalg.norm(s.Tr[1] @ (F @ (s.T @ q)), 2)
         return o
 
-    def schur(s, nm, win):
+    def schur(s, nm, win, lsq=False, dl=1e-10):
         """角ごとの直し（窓 |t − t_N| <= win の節点だけ）と、台の限られた双対のノルムで、行の和の上界"""
         a, b, q = s.a, s.b, s.q; tt = np.array([(b*j[0] - a*j[1])/q for j in s.free]); c0 = s.cor[0]; tn = (b*c0[0] - a*c0[1])/q
-        near = lambda t: np.abs((t - tn + s.L/2) % s.L - s.L/2); I = np.where(near(tt) <= win)[0]; Q = np.where(np.abs(s.T[:, I]).sum(1) > 0)[0]
-        H = s.Tr[1][:, I]; H = H.T @ H + 1e-10*np.eye(len(I)); X = np.linalg.solve(H, s.T[np.ix_(Q, I)].T); K = s.T[np.ix_(Q, I)] @ X
+        near = lambda t: np.abs((t - tn + s.L/2) % s.L - s.L/2)
+        if win == "priv":                                           # (1,2) の時：ほかの角の行が読まない、列の底の節点だけ（流した後に足した。線は動かしていない）
+            I = np.array(sorted({s.ix[s.red((c0[0] + k*b + i, c0[1] - k*a - e))] for k in (-1, 0) for i in (1, 2) for e in (5, 6, 7)}))
+        else: I = np.where(near(tt) <= win)[0]
+        Q = np.where(np.abs(s.T[:, I]).sum(1) > 0)[0]
+        H = s.Tr[1][:, I]; H = H.T @ H + dl*np.eye(len(I)); X = np.linalg.solve(H, s.T[np.ix_(Q, I)].T); K = s.T[np.ix_(Q, I)] @ X
         ev = np.linalg.eigvalsh(K); own = [list(Q).index(i) for i in range(s.k)]
-        if ev[0] < 1e-9*ev[-1]: return None
-        u = s.Tr[1][:, I] @ (X @ np.linalg.inv(K)[:, own]); n = len(s.t); act = (u[:n]**2 + u[n:]**2).sum(1) > 1e-30; ext_u = 2*near(s.t[act]).max(); m = 0.
+        if ev[0] < 1e-9*ev[-1]:                                     # 窓の端で行が一次従属：階数の分だけ課す（流した後に足した。run の (1,2) は、ここで「値なし」＝ 9 になった）
+            u_, sv, vt = np.linalg.svd(s.T[np.ix_(Q, I)], full_matrices=False); kp = sv > 1e-9*sv[0]; e = np.eye(len(Q))[:, own]
+            if np.abs(e - u_[:, kp] @ (u_[:, kp].T @ e)).max() > 1e-9 or not lsq: return None
+            X = np.linalg.solve(H, vt[kp].T); c = X @ np.linalg.solve(vt[kp] @ X, (u_[:, kp].T @ e)/sv[kp][:, None]); assert np.abs(s.T[np.ix_(Q, I)] @ c - e).max() < 1e-6
+            u = s.Tr[1][:, I] @ c
+        else: u = s.Tr[1][:, I] @ (X @ np.linalg.inv(K)[:, own])
+        n = len(s.t); act = (u[:n]**2 + u[n:]**2).sum(1) > 1e-30; ext_u = 2*near(s.t[act]).max(); m = 0.
         for i in range(s.P):
             nz = np.where(np.abs(s.T[i*s.k:(i + 1)*s.k]).sum(0) > 0)[0]; q_ = s.lift(nm, [s.free[k] for k in nz]); G = s.T[i*s.k:(i + 1)*s.k][:, nz] @ q_
             ci = (b*s.cor[i][0] - a*s.cor[i][1])/q; rel = (tt[nz] - ci + s.L/2) % s.L - s.L/2; lo, hi = rel.min() - 3*(a + b)/q, rel.max() + 3*(a + b)/q
@@ -218,4 +227,15 @@ def run():
     print("CPU %.0f s" % (time.process_time() - t0))
 
 
-if __name__ == "__main__": {"tools": tools, "sat": sat, "run": run}[sys.argv[1]]()
+def run12():
+    """流した後に足した行：(1,2) の S（run では値なし）と、直しの大きさを抑えた時の eps_g"""
+    for a, b, P, N in ((1, 2, 17, 16), (2, 3, 11, 17), (1, 3, 13, 17)):
+        L = Line(a, b, P, N); L.setup(); v = np.linalg.svd(L.T, compute_uv=False); print("%d %d %.3f | T の特異値 %.1f 〜 %.0f |" % (a, b, L.r, v[-1], v[0]), end=" ")
+        for dl in (1e-10, 1e-6, 1e-4, 1e-2): o = L.measure(dl); print("緩め %.0e: eps_g %.5f |c| %.2g;" % (dl, max(o["gJ"], o["gM"]), o["csize"]), end=" ")
+        print()
+    for r, P in ((2.35, 20), (2.41, 27), (3.06, 26)):
+        L = Line(1, 2, P, round(P*math.sqrt(5)/r)); L.setup(); print("1 2 %.3f | 窓: (m, S, 数A, 数B)" % L.r)
+        for w, dl in [("priv", 1e-10)] + [(w, 1e-10) for w in (4., 6., 8., 12.)]: print("   ", w, dl, *(nm + " " + ("値なし" if x is None else "%.4f %.4f %d %d" % x) for nm in "JM" for x in (L.schur(nm, w, True, dl),)), flush=True)
+
+
+if __name__ == "__main__": {"tools": tools, "sat": sat, "run": run, "run12": run12}[sys.argv[1]]()
