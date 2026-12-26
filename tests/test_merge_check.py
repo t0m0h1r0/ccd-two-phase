@@ -6,10 +6,14 @@ import copy
 import importlib.util
 import json
 import os
-import shutil
+import pathlib
 import subprocess
+import sys
 
 import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_ops_copy import copied  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OPS = os.path.join(ROOT, "tools", "ops")
@@ -153,12 +157,9 @@ esac
 """
 
 
-def _run_merge_pr(tmp_path, script_text):
-    tmp_path.mkdir()
-    ops = tmp_path / "ops"
-    ops.mkdir()
-    for f in ("merge_check.py", "resolve_index_conflicts.py"):
-        shutil.copy(os.path.join(OPS, f), ops / f)
+def _run_merge_pr(tmp_path, script_text, stops=()):
+    tmp_path.mkdir(exist_ok=True)
+    ops = pathlib.Path(copied(tmp_path, stops)).parent
     (ops / "merge_pr.sh").write_text(script_text)
     b = tmp_path / "bin"
     b.mkdir()
@@ -245,7 +246,7 @@ esac
 """ % H)
     (b / "gh").chmod(0o755)
     env = dict(os.environ, PATH="%s:%s" % (b, os.environ["PATH"]))
-    run = lambda: subprocess.run(["python3", os.path.join(OPS, "merge_check.py"), "498"], env=env,      # noqa: E731
+    run = lambda: subprocess.run(["python3", copied(tmp_path), "498"], env=env,      # noqa: E731
                                  capture_output=True, text=True)
     (b / "body").write_text(json.dumps("本文だけ"))
     r = run()
@@ -352,7 +353,7 @@ esac
 """ % H)
     (b / "gh").chmod(0o755)
     env = dict(os.environ, PATH="%s:%s" % (b, os.environ["PATH"]))
-    r = subprocess.run(["python3", os.path.join(OPS, "merge_check.py"), "498"], env=env, capture_output=True, text=True)
+    r = subprocess.run(["python3", copied(tmp_path), "498"], env=env, capture_output=True, text=True)
     out = json.loads(r.stdout)
     assert r.returncode == 1 and out["required"] == ["C", "E"], r.stdout + r.stderr          # tools/ops/ on page 2
     assert out["reasons"] == ["E：判定のコメントが無い"]                                       # C's OK on page 2 found
@@ -648,7 +649,7 @@ def test_main_identity_with_a_real_git_tree(tmp_path):
         (b / "files.json").write_text(json.dumps([{"filename": f, "status": "added", "deletions": 0} for f in files]))
         (b / "comments.json").write_text(json.dumps([com(c_body, "2026-12-02T14:00:00Z"),
                                                      com(e_body, "2026-12-02T14:01:00Z")]), encoding="utf-8")
-        return subprocess.run(["python3", os.path.join(OPS, "merge_check.py"), "498"], env=env,
+        return subprocess.run(["python3", copied(tmp_path), "498"], env=env,
                               capture_output=True, text=True)
     sha16_ = hashlib.sha256(raw).hexdigest()[:16]
     ok = ident(regen="`python prototypes/opclass.py x` head `%s` 出力 `%s`" % (G_[:7], sha16_)).replace(
@@ -933,7 +934,7 @@ def test_main_reads_a_cut_list_as_both(tmp_path):
     (b / "comments.json").write_text(json.dumps([com("【E 品質保証】#7 head `2a0d7a1`：**判定：OK**", "2026-12-14T10:00:00Z")]),
                                      encoding="utf-8")
     env = dict(os.environ, PATH="%s:%s" % (b, os.environ["PATH"]))
-    r = subprocess.run(["python3", os.path.join(OPS, "merge_check.py"), "7"], env=env, capture_output=True, text=True)
+    r = subprocess.run(["python3", copied(tmp_path), "7"], env=env, capture_output=True, text=True)
     out = json.loads(r.stdout)
     assert r.returncode == 1 and out["required"] == ["C", "E"], r.stdout + r.stderr
     assert out["ok"] is False and any(x.startswith("C：") for x in out["reasons"])
@@ -998,6 +999,7 @@ def test_main_reads_the_words_line(monkeypatch, capsys):
             assert "/pulls/9" in path, cmd
             return json.dumps(dict(sha=H, body=body, labels=[], branch=branch)).encode()
         monkeypatch.setattr(MC.subprocess, "check_output", fake)
+        monkeypatch.setattr(MC, "problem_reasons", lambda *a: [])
         monkeypatch.setattr(MC.subprocess, "run", lambda *a, **k: pytest.fail("本物の命令を呼んだ"))
         code = MC.main(["9"])
         return code, json.loads(capsys.readouterr().out)["required"]
@@ -1006,3 +1008,32 @@ def test_main_reads_the_words_line(monkeypatch, capsys):
     assert run("字だけ：C", WORDS + ["design/checks/a.py"]) == (1, ["C", "E"])
     assert run("字だけ：C", WORDS, branch="c/x") == (1, ["C", "E"])
     assert run("字だけ：E", WORDS) == (1, ["E"])
+
+
+# ---- open problem tickets (ai-research-harness #304): the rules are the harness's; here only that they are asked ----
+def test_problem_tickets_are_asked_and_refuse(tmp_path, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(MC, "REPO", "repos/t0m0h1r0/basilisk-cupy")                              # the old name: the tickets know the new one
+
+    class Stub:
+        bosses = staticmethod(lambda: "P")
+
+        @staticmethod
+        def stops(repo, number, body, branch, files, get, heads):
+            seen.update(repo=repo, number=number, body=body, branch=branch, files=files, heads=heads)
+            return ["問題の票 x の止める範囲に当たる"]
+    got = MC.problem_reasons("9", "対策：#7", "t/9-x", ["a.md"], lambda: Stub)
+    assert got == ["問題の票 x の止める範囲に当たる"]
+    assert seen == dict(repo="ccd-two-phase", number=9, body="対策：#7", branch="t/9-x", files=["a.md"], heads="P")
+    assert "照らせない" in MC.problem_reasons("9", "", None, None, lambda: object())[0]          # any failure refuses
+    assert MC.load_problems((str(tmp_path / "none"),)) is None
+    assert "照らす道具" in MC.problem_reasons("9", "", None, None, lambda: None)[0]
+
+
+def test_a_problem_ticket_refuses_the_whole_check(tmp_path):
+    """main as a program: both OKs and nothing else wrong; the ticket alone makes it exit 1."""
+    def run(stops):
+        text = open(os.path.join(OPS, "merge_pr.sh")).read()
+        return _run_merge_pr(tmp_path / ("s%d" % len(stops)), text, stops)
+    assert "--match-head-commit" in run([])
+    assert run(["止まる"]) == ""
