@@ -6,6 +6,11 @@
   "sha256_copy": "f5d9de857ba2ef584f60188940f8dde49dab5e06f2dfeb0f1b42e03403367ea1",
   "sha256_used": "d27794a78741001edc950a8ddb30b12bc60afdfeacf24d4ee715490c726f42e5"
  },
+ "a4.py": {
+  "changed_lines": [],
+  "sha256_copy": "7f39082f9ba534599f60fdcfcba429db9196f74ed31e528013df3ee9c01f4076",
+  "sha256_used": "7f39082f9ba534599f60fdcfcba429db9196f74ed31e528013df3ee9c01f4076"
+ },
  "ba.py": {
   "changed_lines": [],
   "sha256_copy": "043eaac0565883e18a56978b389f2ad7e51eab60f3bd65769c11d298849bfc8d",
@@ -37,6 +42,11 @@
   "sha256_copy": "8e289adfbe029fda83afcd91b718ea607c26331c325ba295b90f77bfea94e380",
   "sha256_used": "af0f38bd29440793de20b95acfec9893658bef34114784891654268cc0c20063"
  },
+ "fastB.py": {
+  "changed_lines": [],
+  "sha256_copy": "f4a5121c2bdfca135dd0023943c11beea9271789b8f0d55759afd980067fce5b",
+  "sha256_used": "f4a5121c2bdfca135dd0023943c11beea9271789b8f0d55759afd980067fce5b"
+ },
  "fastpy.py": {
   "changed_lines": [
    3,
@@ -44,6 +54,11 @@
   ],
   "sha256_copy": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6",
   "sha256_used": "51b0b8878f22e01fd12a512dc16eff5ebdffa16f6236149a4754c633f08a6ae3"
+ },
+ "patch_sparse.py": {
+  "changed_lines": [],
+  "sha256_copy": "e3bfa9255fcd81340492ad018c4f0d997b5443338800f6716513aed5ae33c715",
+  "sha256_used": "e3bfa9255fcd81340492ad018c4f0d997b5443338800f6716513aed5ae33c715"
  },
  "r2move.py": {
   "changed_lines": [
@@ -77,13 +92,17 @@
   "sha256_used": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536"
  },
  "r3o2.py": {
-  "changed_lines": [],
-  "sha256_copy": "2f13d22fb408649f2defa6045ee435333269f3e244185778908f12761a11a965",
+  "changed_lines": [
+   2
+  ],
+  "sha256_copy": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",
   "sha256_used": "2f13d22fb408649f2defa6045ee435333269f3e244185778908f12761a11a965"
  },
  "r3r_d.py": {
-  "changed_lines": [],
-  "sha256_copy": "e3e3cd33456a9a2c72a661bff4f74c31b8174d4b485318f78904f4bb87187b3e",
+  "changed_lines": [
+   5
+  ],
+  "sha256_copy": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",
   "sha256_used": "e3e3cd33456a9a2c72a661bff4f74c31b8174d4b485318f78904f4bb87187b3e"
  },
  "r3t.py": {
@@ -95,6 +114,11 @@
   "changed_lines": [],
   "sha256_copy": "5128688d22be9c464be50ac401d96464cd593c86411ffbf50a24bc24b5b970f6",
   "sha256_used": "5128688d22be9c464be50ac401d96464cd593c86411ffbf50a24bc24b5b970f6"
+ },
+ "saddle_lu.py": {
+  "changed_lines": [],
+  "sha256_copy": "3a7c706af4153716a12fb9d3f7f759446618917db8c4ab026235c1eaefb56c55",
+  "sha256_used": "3a7c706af4153716a12fb9d3f7f759446618917db8c4ab026235c1eaefb56c55"
  },
  "setups/a03.py": {
   "changed_lines": [],
