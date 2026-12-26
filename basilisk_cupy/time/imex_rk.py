@@ -1,6 +1,6 @@
 """IMEX Runge--Kutta Navier--Stokes stepper: explicit convection, implicit viscosity, a projection per stage.
 
-Motivation (measured, see README "Time step"): the EXT2 convection of
+Motivation (measured, see docs/basilisk_port.md "Time step"): the EXT2 convection of
 :class:`~basilisk_cupy.time.imex_bdf2.IMEXBDF2NS` has no stable interval on the
 imaginary axis, so the non-dissipative FCCD/CCD convection is held stable only
 by viscosity (inviscid Taylor--Green: CFL <= 0.3 with FCCD), and the UCCD6
