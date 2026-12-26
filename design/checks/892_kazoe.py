@@ -5,6 +5,7 @@
   python 892_kazoe.py circle                    道具の行 3〜5（始めの円、N = 24）
   python 892_kazoe.py match  走りの置き場 k     道具の行 6（走りの部品 RM.space と、記録の smin・ym の長さ）
   python 892_kazoe.py run    走りの置き場 出力.jsonl n0 n1   組 (n-1, n)、n = n0..n1-1 を数える
+  python 892_kazoe.py kaku   走りの置き場 出力.jsonl n0 n1   値の後に足した分け（T の角）
   python 892_kazoe.py worst  走りの置き場 n     場所と窓
   python 892_kazoe.py sum    出力.jsonl ...     表
 環境は crest/step/env.sh theoremA N 1（strip・circle は 24）。
@@ -246,7 +247,7 @@ def place(T, B, D, C, u, N):
     for o in (0, .5, 0):
         z = evalz(C.c, np.arange(C.Nc) + o) * N
         pos += [np.array([a.real, a.imag]) for a in z]
-    names = [f"結び {ph}{j}" for ph, j, _ in T] + [f"{nm} m={m}" for nm in ("値", "平均", "微分") for m in range(C.Nc)]
+    names = [f"結び {ph}({int(j[0])}, {int(j[1])})" for ph, j, _ in T] + [f"{nm} m={m}" for nm in ("値", "平均", "微分") for m in range(C.Nc)]
     i = int(np.abs(u).argmax())
     z0 = evalz(C.c, np.arange(0, C.Nc, 1 / 16)).mean() * N
     p = pos[i]
@@ -282,6 +283,27 @@ def worst(d, n):
             PR = (Dm @ q) @ q.T
             out[f"R{R0}"] = [int((far <= R0).sum()), smin(Dm - PR), float(np.linalg.norm(P1 - PR, 2))]
     print(json.dumps(out, ensure_ascii=False))
+
+
+def kaku(d, out, n0, n1):
+    """値の後に足した分け：beta が落ちる歩の訳。sT = T の最小の特異値、sin = 2 つの表の行の空間の 0 でない一番小さい角の正弦（行の選び方・
+    尺度に依らない）、bQ = T を正規直交の基に替えた G の最小の特異値。甲だけ。"""
+    h = head(d)
+    N = h["N"]
+    prev = conf(load(d, n0 - 1), N)
+    with open(out, "a") as f:
+        for n in range(n0, min(n1, h["M"] + 1)):
+            cur = conf(load(d, n), N)
+            o, kp, col = pair(prev, cur, full=True, one=False, bt=False)
+            e = dict(N=N, n=n, b=o["b"], sT=[smin(k[0]) for k in kp], sT1=[smin(k[0][:k[2]]) for k in kp])
+            Q = [np.linalg.qr(k[0][:k[2]].T)[0] for k in kp]
+            cut = Q[0].shape[1] + Q[1].shape[1] - len(kp[0][0])          # 共通の部分の次元（整数の計算の階数から）
+            c = np.linalg.svd(Q[0].T @ Q[1], compute_uv=False)
+            e["one"] = float(1 - c[cut - 1])
+            e["sin"] = float(np.sqrt(max(0., 1 - c[cut] ** 2))) if cut < len(c) else 1.
+            e["bQ"] = [smin(np.vstack([np.linalg.qr(k[0].T)[0].T, k[1]])) for k in kp]
+            print(json.dumps(e), file=f, flush=True)
+            prev = cur
 
 
 # ---------- 道具の行 ----------
@@ -397,6 +419,8 @@ if __name__ == "__main__":
         match(a[0], int(a[1]))
     elif m == "run":
         run(a[0], a[1], int(a[2]), int(a[3]))
+    elif m == "kaku":
+        kaku(a[0], a[1], int(a[2]), int(a[3]))
     elif m == "worst":
         worst(a[0], int(a[1]))
     elif m == "sum":
