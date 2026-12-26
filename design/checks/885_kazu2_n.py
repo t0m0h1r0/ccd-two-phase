@@ -361,8 +361,9 @@ def main(fine=1, out=None, rr=None, nk=64, LM=60, H=128):
     if rr:
         r = np.array(rr)
     R = (r[:-1] - 1e-12, r[1:] + 1e-12); rows = []; done = {}
+    sig = [len(r), float(r[0]), float(r[-1]), nk, LM, H]       # 途中から続ける時、同じ分けの行だけを使う
     if out and os.path.exists(out):
-        done = {tuple(d['th']): d for d in map(json.loads, open(out))}
+        done = {tuple(d['th']): d for d in map(json.loads, open(out)) if d['sig'] == sig}
     f = open(out, 'a') if out else None
     for a, b in zip(th[:-1], th[1:]):
         key = (float(a), float(b))
@@ -370,7 +371,7 @@ def main(fine=1, out=None, rr=None, nk=64, LM=60, H=128):
             rows.append(done[key]); continue
         tl = tail_tie(T, sp, R[0][0], R[1][-1]); res, N0 = tie(T, B, sp, key, R, tl)
         ti = sum(res.values())
-        d = dict(th=key, tie=ti.tolist(), typ={k: float(v.max()) for k, v in res.items()}, tail=list(tl))
+        d = dict(sig=sig, th=key, tie=ti.tolist(), typ={k: float(v.max()) for k, v in res.items()}, tail=list(tl))
         if N0 is not None:
             d['axis3'] = N0.tolist()
         d['int'] = interp(T, sq, key, R, K).tolist(); rows.append(d)
@@ -390,5 +391,6 @@ def main(fine=1, out=None, rr=None, nk=64, LM=60, H=128):
 if __name__ == '__main__':
     a = sys.argv
     g = lambda k, d, t: t(a[a.index(k) + 1]) if k in a else d
-    main(fine=g('--fine', 1, int), out=g('--out', None, str), nk=g('--nk', 64, int),
-         rr=[float(x) for x in g('--r', '', str).split(',')] if '--r' in a else None)
+    ok = main(fine=g('--fine', 1, int), out=g('--out', None, str), nk=g('--nk', 64, int),
+         rr=[float(x) for x in g('--r', '', str).split(',')] if '--r' in a else None)[0]
+    sys.exit(0 if ok else 1)
