@@ -55,3 +55,12 @@ import CrestFormal.L2.Bootstrap
 import CrestFormal.A.EnergyParts
 import CrestFormal.BudgetChain
 import CrestFormal.ConvergenceChain
+import CrestFormal.EnergyChain
+import CrestFormal.SwitchRows
+import CrestFormal.RemChain
+import CrestFormal.HorizonPartner
+import CrestFormal.GapSup
+import CrestFormal.EqualFluids
+import CrestFormal.ResidualLines
+import CrestFormal.BoxCount
+import CrestFormal.StageLink
