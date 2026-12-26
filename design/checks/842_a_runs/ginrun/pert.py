@@ -1,0 +1,5 @@
+"""control 5 of E's lines: one step with the end curve moved by 1e-9 (coefficients; a normal wave without mean, so that the area is kept: with random numbers the area changes and Theta cannot reach its line, the step stops) inside the step, in-run gate on: pert.py OUT 0|1e-9"""
+import os, sys, numpy as np, version; T = version.load("sparse", "fixed"); import patch_sparse as PS, stop_lines; out, eps = sys.argv[1], float(sys.argv[2]); a = "P1 = RM.space(c1); S1, Z1"; assert PS.src.count(a) == 1
+PS.src = PS.src.replace(a, "c1 = c1 + DELTA; " + a); th = 2*np.pi*np.arange(T.D.NC)/T.D.NC; T.D.T3.DELTA = eps*np.exp(1j*th)*(np.cos(3*th) + .5*np.sin(5*th)); stop_lines.install(); import gate_run
+f = os.path.join(os.path.dirname(version.__file__), "setups", "ta_run.py"); s = open(f).read(); b, c, d = "D.setup(); TAU = D.TAU;", "\nfor k in range(M):", "T = version.load()"; assert s.count(b) == s.count(c) == s.count(d) == 1
+sys.argv = [f, out]; exec(compile(s.replace(b, "D.setup(); import gate_run; gate_run.install(); TAU = D.TAU;").replace(c, "\nfor k in range(1):").replace(d, "import r3t as T"), f, "exec"), dict(__name__="__main__", __file__=f))

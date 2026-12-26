@@ -1,0 +1,6 @@
+import json, sys, numpy as np; new, ref = sys.argv[1:3]
+f = lambda x: [w for y in (x.values() if isinstance(x, dict) else x if isinstance(x, list) else [x]) for w in (f(y) if isinstance(y, (dict, list)) else [y])]
+G = [q["rec"]["gate"] for q in map(json.loads, open(new + "/log")) if "rec" in q and q["rec"]["k"]]; R = {q["k"]: q for q in map(json.loads, open(ref + "/gate.jsonl"))}; same = [all(np.load(f"{new}/{n}.npz")[k].tobytes() == np.load(f"{ref}/{n}.npz")[k].tobytes() for k in np.load(f"{ref}/{n}.npz")) for i in range(1, len(G) + 1) for n in (f"s_{i:03d}", f"st_{i:03d}")]
+print("states: same bits", sum(same), "of", len(same))
+for k in R[1]: v = [(u, w) for g in G for u, w in zip(f(g[k]), f(R[g["k"]][k]))]; print(f"{k:8s} gate {max(w for u, w in v):.2e}  in run {max(u for u, w in v):.2e}  largest |difference| {max(abs(u - w) for u, w in v):.1e}  relative {max(abs(u - w)/max(abs(w), 1e-300) for u, w in v):.1e}")
+s = [q["rec"].get("secs") for q in map(json.loads, open(new + "/log")) if "rec" in q]; t = [q["rec"].get("secs") for q in map(json.loads, open(ref + "/log")) if "rec" in q]; print("seconds a step, in run with gate / run alone (other day part):", round((s[-1] - s[1])/(len(s) - 2), 1), round((t[-1] - t[1])/(len(t) - 2), 1))
