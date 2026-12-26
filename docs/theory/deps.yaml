@@ -321,7 +321,7 @@ items:
     level: paper2
     state: active
     scope: {residual: present}
-    hyps: {l1: "(E1)", l2: "(E1′)", l3: "(N)", l4: "K₁ が十分大きい", l5: "α は 1/2 と 1 の間", l6: "曲率・その弧長の微分・管の半径が一様"}
+    hyps: {l1: "(E1)", l2: "(E1′)", l3: "(N)", l4: "K₁ が十分大きい", l5: "α は 1/2 と 1 の間", l6: "曲率・その弧長の微分・管の半径・箱を回る帯の幅が一様"}
     uses:
       - {id: C.W1, meets: {k1: "H.N", k2: construction, k3: "H.E1", k4: construction, scope.residual: "仮定の行き先は (N)・(E1)・作りだけで、帰納を使わない（札は付けていない）", xF: "裁定の句で、数学の条件ではない"}}
       - {id: C.W2, meets: {g1: construction, g2: construction, g3: induction, g4: construction, x1: "H.E1", xF: "裁定の句で、数学の条件ではない"}}
