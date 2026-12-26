@@ -396,7 +396,8 @@ theorem link_setT {ι : Type*} {c : Consts} {l : LinkConsts} {pb : ℝ} {R : Run
   ⟨L.h, L.τ, L.N, L.p, L.Korn, L.stageL2, L.endL2⟩
 
 /-- **段 1 と段 2 をつないだ 1 本の定理**（`crest_budget` の、`Core.T` を仮定に置かない形）：`Core.T` の代わりに (P) 近似。
-全部の箱 `F ≤ C h^{p_b − 1/2}`、最大の箱 `|Q_e| ≤ C h^{p_b − 1}`、`p_b = 5 − κ/2`。帯の箱は入れない（`crest_budget` と同じ）。 -/
+全部の箱 `F ≤ C h^q`、最大の箱 `|Q_e| ≤ C h^{q−1/2}`、`p_b = 5 − κ/2`、`q` ＝曲線の誤差の入力 (N3) の次数（`crest_budget` の注）。
+帯の箱は入れない。最大の箱は (Z2) の最大の列を仮定した読み。 -/
 theorem crest_budget_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4) (s : SwConsts)
     (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts)
     (hl : l.Valid) (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (κ pb : ℝ)
@@ -406,15 +407,16 @@ theorem crest_budget_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
         (R : Run V) (Rb : BudgetChain.Run ι) (w : ℕ → V),
       CoreRest c R → Partner c Ca R w → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-κ) →
       R.R ≤ l.cR * R.h ^ pb → Link c l pb R Rb → R.h ≤ h0 →
-        (LocalAll cb Rb → Rb.F ≤ C * R.h ^ (pb - 1 / 2))
-        ∧ (LocalMax cb Rb → ∀ e, |Rb.Q e| ≤ C * R.h ^ (pb - 1)) := by
+        (LocalAll cb Rb → Rb.F ≤ C * R.h ^ Rb.q)
+        ∧ (LocalMax cb Rb → ∀ e, |Rb.Q e| ≤ C * R.h ^ (Rb.q - 1 / 2)) := by
   refine ⟨2 * Ca, rfl, ?_⟩
   obtain ⟨C, h0, h0p, all⟩ := crest_budget (setT c (2 * Ca)) (setT_valid hc (by positivity)) hp s hs
     hJF hJM l hl cb hcb Cc hCc κ pb hκ hpb
   exact ⟨C, h0, h0p, fun V ι _ _ _ R Rb w H P S hN hR L hh =>
     all V ι R Rb (Core.of_partner H P) (swRow_setT _ S) hN hR (link_setT _ L) hh⟩
 
-/-- 系：`N_替 ≤ C_c h^{−2}` ⇒ 全部の箱 `F ≤ C h^{3.5}`、最大の箱 `|Q_e| ≤ C h³`（`crest_budget_E2` の形）。 -/
+/-- 系：`N_替 ≤ C_c h^{−2}` ⇒ 全部の箱 `F ≤ C h³`（`q = 3`：今の仮定）・`F ≤ C h^{3.5}`（`q = 3.5`：証明の無い仮定 (β₂) の下、Issue #892）。
+最大の箱は (Z2) の最大の列を仮定した読み（`crest_budget_E2` の形）。 -/
 theorem crest_budget_E2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4) (s : SwConsts)
     (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts)
     (hl : l.Valid) (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (Ca : ℝ)
@@ -424,11 +426,18 @@ theorem crest_budget_E2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p =
         (R : Run V) (Rb : BudgetChain.Run ι) (w : ℕ → V),
       CoreRest c R → Partner c Ca R w → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-(2:ℝ)) →
       R.R ≤ l.cR * R.h ^ (4:ℝ) → Link c l 4 R Rb → R.h ≤ h0 →
-        (LocalAll cb Rb → Rb.F ≤ C * R.h ^ ((4:ℝ) - 1 / 2))
-        ∧ (LocalMax cb Rb → ∀ e, |Rb.Q e| ≤ C * R.h ^ ((4:ℝ) - 1)) :=
-  crest_budget_partner c hc hp s hs hJF hJM l hl cb hcb Cc hCc 2 4 (le_refl _) (by norm_num) Ca hCa
+        (LocalAll cb Rb → (Rb.q = 3 → Rb.F ≤ C * R.h ^ (3:ℝ))
+          ∧ (Rb.q = 7 / 2 → Rb.F ≤ C * R.h ^ (7 / 2 : ℝ)))
+        ∧ (LocalMax cb Rb → ∀ e, (Rb.q = 3 → |Rb.Q e| ≤ C * R.h ^ (5 / 2 : ℝ))
+          ∧ (Rb.q = 7 / 2 → |Rb.Q e| ≤ C * R.h ^ (3:ℝ))) := by
+  refine ⟨2 * Ca, rfl, ?_⟩
+  obtain ⟨C, h0, h0p, all⟩ := crest_budget_E2 (setT c (2 * Ca)) (setT_valid hc (by positivity)) hp s
+    hs hJF hJM l hl cb hcb Cc hCc
+  exact ⟨C, h0, h0p, fun V ι _ _ _ R Rb w H P S hN hR L hh =>
+    all V ι R Rb (Core.of_partner H P) (swRow_setT _ S) hN hR (link_setT _ L) hh⟩
 
-/-- 系：条件なし（`N_替 ≤ C h^{−3}`）⇒ 全部の箱 `F ≤ C h³`、最大の箱 `|Q_e| ≤ C h^{2.5}`（`crest_budget_noE2` の形）。 -/
+/-- 系：条件なし（`N_替 ≤ C h^{−3}`）⇒ 全部の箱 `F ≤ C h^{2.5}`（`q = 2.5`：今の仮定）・`F ≤ C h³`（`q = 3`：(β₂) の下）。
+最大の箱は (Z2) の最大の列を仮定した読み（`crest_budget_noE2` の形）。 -/
 theorem crest_budget_noE2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
     (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM)
     (l : LinkConsts) (hl : l.Valid) (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ)
@@ -438,10 +447,15 @@ theorem crest_budget_noE2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p
         (R : Run V) (Rb : BudgetChain.Run ι) (w : ℕ → V),
       CoreRest c R → Partner c Ca R w → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-(3:ℝ)) →
       R.R ≤ l.cR * R.h ^ (7 / 2 : ℝ) → Link c l (7 / 2) R Rb → R.h ≤ h0 →
-        (LocalAll cb Rb → Rb.F ≤ C * R.h ^ ((7 / 2 : ℝ) - 1 / 2))
-        ∧ (LocalMax cb Rb → ∀ e, |Rb.Q e| ≤ C * R.h ^ ((7 / 2 : ℝ) - 1)) :=
-  crest_budget_partner c hc hp s hs hJF hJM l hl cb hcb Cc hCc 3 (7 / 2) (by norm_num) (by norm_num)
-    Ca hCa
+        (LocalAll cb Rb → (Rb.q = 5 / 2 → Rb.F ≤ C * R.h ^ (5 / 2 : ℝ))
+          ∧ (Rb.q = 3 → Rb.F ≤ C * R.h ^ (3:ℝ)))
+        ∧ (LocalMax cb Rb → ∀ e, (Rb.q = 5 / 2 → |Rb.Q e| ≤ C * R.h ^ (2:ℝ))
+          ∧ (Rb.q = 3 → |Rb.Q e| ≤ C * R.h ^ (5 / 2 : ℝ))) := by
+  refine ⟨2 * Ca, rfl, ?_⟩
+  obtain ⟨C, h0, h0p, all⟩ := crest_budget_noE2 (setT c (2 * Ca)) (setT_valid hc (by positivity)) hp
+    s hs hJF hJM l hl cb hcb Cc hCc
+  exact ⟨C, h0, h0p, fun V ι _ _ _ R Rb w H P S hN hR L hh =>
+    all V ι R Rb (Core.of_partner H P) (swRow_setT _ S) hN hR (link_setT _ L) hh⟩
 
 /-! ## 6. 空でない事
 
