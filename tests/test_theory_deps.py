@@ -334,3 +334,234 @@ def test_lists_on_a_cycle_says_so_instead_of_guessing():
 def test_lists_run_on_the_real_registry_and_exit_zero(capsys):
     assert cd.main(["--lists"]) == 0
     assert "## 2. 1 人・未証明の項に依る定理" in capsys.readouterr().out
+
+
+# ---- 公開用の全体図（--public） ----
+
+def pub_registry():
+    return {"notes": {}, "items": [
+        item("D.A", "definition", "def"),
+        item("H.A", "hypothesis", "assumed"),
+        item("T.1", needs=["D.A"]),
+        item("T.2", uses=[{"id": "T.1"}]),
+        item("T.3", level="paper1", uses=[{"id": "T.2"}]),
+        item("T.4", uses=[{"id": "T.3"}, {"id": "T.1"}]),     # T.1 への依りは推移の余り
+        item("T.Open", level="open"),
+        item("T.OnOpen", uses=[{"id": "T.Open"}]),
+        item("T.Loose"),                                       # どの箱にも入れない定理
+    ]}
+
+
+def pub_map():
+    return {"boxes": [
+        {"key": "a", "name": "基", "ids": ["D.A", "H.A"], "row": 1},
+        {"key": "b", "name": "部品", "ids": ["T.1", "T.2"], "row": 3},
+        {"key": "c", "name": "1 人の物", "ids": ["T.3"], "row": 4},
+        {"key": "d", "name": "言える事", "ids": ["T.4"], "row": 5},
+        {"key": "s", "name": "横の物", "ids": ["T.OnOpen"], "row": 2, "side": True},
+    ]}
+
+
+def pub_errors(registry=None, pmap=None):
+    return cd.check_public(registry or pub_registry(), pmap or pub_map())
+
+
+def test_public_state_is_the_weakest_of_the_bundle():
+    items = {r["id"]: r for r in pub_registry()["items"]}
+    assert cd.item_state(items, "D.A") == "def"
+    assert cd.item_state(items, "T.1") == "two"
+    assert cd.item_state(items, "T.3") == "one"
+    assert cd.item_state(items, "T.Open") == "working"
+    assert cd.item_state(items, "T.OnOpen") == "base"
+    assert cd.box_state(items, ["D.A", "T.1"]) == "two"
+    assert cd.box_state(items, ["T.1", "T.3"]) == "one"
+    assert cd.box_state(items, ["T.1", "T.OnOpen"]) == "base"
+    assert cd.box_state(items, ["T.OnOpen", "T.Open"]) == "working"
+    assert cd.box_state(items, ["D.A", "H.A"]) == "def"
+
+
+def test_public_clean_and_theorem_outside_boxes_is_only_a_note():
+    errors, notes = pub_errors()
+    assert errors == []
+    assert len(notes) == 1 and "T.Loose" in notes[0] and "T.Open" in notes[0]
+
+
+def test_public_26_boxes_fail():
+    pmap = pub_map()
+    reg = pub_registry()
+    for n in range(26 - len(pmap["boxes"])):
+        reg["items"].append(item("T.x%d" % n))
+        pmap["boxes"].append({"key": "x%d" % n, "name": "x", "ids": ["T.x%d" % n], "row": 3})
+    assert len(pmap["boxes"]) == 26
+    errors, _ = pub_errors(reg, pmap)
+    assert any("26 個" in msg for _, _, msg in errors)
+    pmap["boxes"].pop()
+    assert pub_errors(reg, pmap)[0] == []
+
+
+def test_public_unknown_id_duplicate_id_withdrawn_and_bad_row_fail():
+    pmap = pub_map()
+    pmap["boxes"][0]["ids"].append("T.Nowhere")
+    assert any("台帳に無い" in m for _, _, m in pub_errors(pmap=pmap)[0])
+    pmap = pub_map()
+    pmap["boxes"][1]["ids"].append("D.A")
+    assert any("2 つの箱" in m for _, _, m in pub_errors(pmap=pmap)[0])
+    reg = pub_registry()
+    get(reg, "T.Loose")["state"] = "withdrawn"
+    pmap = pub_map()
+    pmap["boxes"][1]["ids"].append("T.Loose")
+    assert any("取り下げ" in m for _, _, m in pub_errors(reg, pmap)[0])
+    pmap = pub_map()
+    pmap["boxes"][0]["row"] = 6
+    assert any("row" in m for _, _, m in pub_errors(pmap=pmap)[0])
+
+
+def test_public_arrows_fold_drop_inner_and_transitive_ones():
+    items = {r["id"]: r for r in pub_registry()["items"]}
+    deps = cd._fold(items, pub_map()["boxes"])
+    assert deps["b"] == ["a"]                 # 箱の中の T.2→T.1 は消える
+    assert deps["c"] == ["b"]
+    assert deps["d"] == ["c"]                 # d→b は d→c→b の余りなので落ちる
+    text = cd.render_public(pub_registry(), pub_map())
+    assert text.count(" --> ") == 3 and "b_b --> b_d" not in text
+
+
+def test_public_box_cycle_fails():
+    reg = pub_registry()
+    get(reg, "T.1")["uses"] = [{"id": "T.3"}]       # b→c と c→b（T.3 は T.2 に依る）
+    errors, _ = pub_errors(reg)
+    assert any("循環" in m for _, _, m in errors)
+
+
+def test_public_render_shows_color_class_and_word_and_ids():
+    text = cd.render_public(pub_registry(), pub_map())
+    assert ":::one" in text and "〔1 人が確認〕" in text and ":::base" in text and "〔土台が直している途中〕" in text
+    assert "| 部品 | <sub>T.1、T.2</sub> | 2 人が確認 |" in text
+    assert text.startswith("```mermaid\nflowchart TB")
+
+
+def pub_root(tmp_path, with_doc=True):
+    (tmp_path / "docs" / "theory").mkdir(parents=True)
+    (tmp_path / cd.REGISTRY).write_text(yaml.safe_dump(pub_registry(), allow_unicode=True), encoding="utf-8")
+    (tmp_path / cd.PUBLIC_MAP).write_text(yaml.safe_dump(pub_map(), allow_unicode=True), encoding="utf-8")
+    if with_doc:
+        (tmp_path / cd.PUBLIC_DOC).write_text("前\n%s\n%s\n後\n" % (cd.PUBLIC_BEGIN, cd.PUBLIC_END), encoding="utf-8")
+    return tmp_path
+
+
+def test_public_write_then_check_then_ledger_change_fails(tmp_path, capsys):
+    root = pub_root(tmp_path)
+    assert cd.main(["--root", str(root), "--public", "--check"]) == 1      # 空の印の間は合わない
+    assert cd.main(["--root", str(root), "--public"]) == 0
+    doc = (root / cd.PUBLIC_DOC).read_text(encoding="utf-8")
+    assert doc.startswith("前\n") and doc.endswith("後\n") and "flowchart TB" in doc
+    assert cd.main(["--root", str(root), "--public", "--check"]) == 0
+    reg = pub_registry()
+    get(reg, "T.3")["level"] = "paper2"                                     # 台帳の状態を 1 つ替える
+    (root / cd.REGISTRY).write_text(yaml.safe_dump(reg, allow_unicode=True), encoding="utf-8")
+    assert cd.main(["--root", str(root), "--public", "--check"]) == 1
+    assert "合わない" in capsys.readouterr().out
+
+
+def test_public_without_doc_checks_the_map_only(tmp_path):
+    root = pub_root(tmp_path, with_doc=False)
+    assert cd.main(["--root", str(root), "--public", "--check"]) == 0
+    pmap = pub_map()
+    pmap["boxes"][0]["ids"].append("T.Nowhere")
+    (root / cd.PUBLIC_MAP).write_text(yaml.safe_dump(pmap, allow_unicode=True), encoding="utf-8")
+    assert cd.main(["--root", str(root), "--public", "--check"]) == 1
+
+
+def test_public_real_document_matches_real_ledger_when_present():
+    doc, pmap = ROOT / cd.PUBLIC_DOC, ROOT / cd.PUBLIC_MAP
+    if not (doc.exists() and pmap.exists()) or cd.public_block(doc.read_text(encoding="utf-8")) is None:
+        pytest.skip("文書か箱の表が無い")
+    assert cd.public(ROOT, True) == 0
+
+
+# ---- repair（札が直している途中）と公開の状態 ----
+
+def test_repair_makes_working_and_dependents_base():
+    reg = pub_registry()
+    get(reg, "T.2")["repair"] = "訳と番号"
+    items = {r["id"]: r for r in reg["items"]}
+    assert cd.item_state(items, "T.2") == "working"
+    assert cd.item_state(items, "T.3") == "base"       # uses で届く
+    assert cd.item_state(items, "T.1") == "two"
+    assert cd.item_state(items, "D.A") == "def"
+    get(reg, "T.1")["needs"] = ["H.A"]
+    get(reg, "T.1")["state"] = "narrowed"              # active でない repair は数えない
+    get(reg, "T.1")["repair"] = "x"
+    items = {r["id"]: r for r in reg["items"]}
+    assert cd.item_state(items, "T.1") == "two"
+
+
+def test_repair_reaches_through_needs_and_meets():
+    reg = pub_registry()
+    get(reg, "T.Loose")["repair"] = "x"
+    get(reg, "T.1")["needs"] = ["T.Loose"]
+    get(reg, "T.2")["uses"] = [{"id": "T.1"}]
+    items = {r["id"]: r for r in reg["items"]}
+    assert cd.item_state(items, "T.1") == "base" and cd.item_state(items, "T.2") == "base"
+
+
+def test_impl_says_repairing_iff_repair_field():
+    reg = base()
+    get(reg, "T.Theta")["impl"] = "札は直している途中（理由）。"
+    assert codes(reg) == ["RP"]
+    get(reg, "T.Theta")["repair"] = "札は直している途中"
+    assert codes(reg) == []
+    get(reg, "T.Rorig")["repair"] = "impl に無いのに在る"
+    assert codes(reg) == ["RP"]
+    get(reg, "T.Rorig")["repair"] = ""
+    assert codes(reg) == ["SH"]
+
+
+def test_real_ledger_repair_rules_and_public_states():
+    registry = cd.load(ROOT)
+    assert cd.check(registry, ROOT, hashes=False) == []
+    items = {r["id"]: r for r in registry["items"]}
+    for i in ("T.187A", "T.187Ap", "T.187Ap35", "T.P", "T.L842"):
+        assert cd.item_state(items, i) == "working", i
+    for i in ("T.S842", "P.E", "P.W"):
+        assert cd.item_state(items, i) == "base", i
+    assert cd.item_state(items, "T.D") == "two"
+
+
+def test_num_level_does_not_weaken_a_box_with_a_two_person_item():
+    reg = pub_registry()
+    reg["items"].append(item("C.n", level="num"))
+    items = {r["id"]: r for r in reg["items"]}
+    assert cd.box_state(items, ["C.n"]) == "one"
+    assert cd.box_state(items, ["T.1", "C.n"]) == "two"
+    assert cd.box_state(items, ["T.3", "C.n"]) == "one"
+
+
+def test_public_map_accepts_id_and_stage_form():
+    pmap = {"stages": [{"id": "s1", "name": "上"}, {"id": "s2", "name": "下"}, {"id": "sd", "name": "横", "side": True}],
+            "boxes": [{"id": "a", "stage": "s1", "name": "基", "ids": ["D.A"]},
+                      {"id": "b", "stage": "s2", "name": "部品", "ids": ["T.1"]},
+                      {"id": "c", "stage": "sd", "name": "横の物", "ids": ["T.2"]}]}
+    errors, _ = cd.check_public(pub_registry(), pmap)
+    assert errors == []
+    text = cd.render_public(pub_registry(), pmap)
+    assert 'subgraph R1["上"]' in text and 'subgraph R2["下"]' in text and 'subgraph SIDE' in text
+    pmap["boxes"][0]["stage"] = "nowhere"
+    assert cd.check_public(pub_registry(), pmap)[0]
+
+
+def test_public_mermaid_text_is_safe():
+    pmap = pub_map()
+    pmap["boxes"][0]["name"] = 'a "引用" <b> & #c\n(d)'
+    text = cd.render_public(pub_registry(), pmap)
+    body = text.split("```")[1]
+    for line in body.splitlines():
+        if '["' in line:
+            label = line.split('["', 1)[1].rsplit('"]', 1)[0]
+            assert not any(c in label.replace("<br/>", "") for c in '"<>&#\n'), line
+    assert body.count("[") == body.count("]") and body.count('"') % 2 == 0
+    for line in body.splitlines():
+        if "-->" in line:
+            left, right = line.split("-->")
+            assert left.strip().startswith("b_") and right.strip().startswith("b_")
+    assert body.count(" subgraph ") == body.count(" end\n")

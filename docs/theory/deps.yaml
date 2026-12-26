@@ -426,6 +426,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    repair: "札は直している途中（Θ の標本の間の行。#842 8090206928）"
     impl: "札は直している途中（Θ の標本の間の行。#842 8090206928）。残差の線は τh⁴（ノルムは 187 §5.1）：#685 8021010075 の 2・5・7 節。今の固定の線は h→0 で満たさない"
     scope: {viscosity: equal, step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
@@ -453,6 +454,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    repair: "札は直している途中（Θ の標本の間の行。#842 8090206928）"
     impl: "札は直している途中（Θ の標本の間の行。#842 8090206928）。残差の線は τh⁴：#685 8021010075 の 2 節。粘性比 100 の換算は、行列の重みだけ替えた数"
     scope: {viscosity: differ, step: h2, time: finite, residual: present}
     needs: [H.E1, H.E2, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB]
@@ -482,6 +484,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    repair: "札は直している途中（Θ の標本の間の行。#842 8090206928）"
     impl: "札は直している途中（Θ の標本の間の行。#842 8090206928）。定理 A′ と同じ証明で、G の行だけを ‖G‖² で受ける（187 §5.2 の 4 の「(E2) なし」の行）"
     scope: {viscosity: differ, step: h2, time: finite, residual: present}
     needs: [H.E1, H.E1p, H.N, H.S, H.Qquad, H.Qres, C.RegB]
@@ -540,6 +543,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    repair: "札は直している途中（Θ の標本の間の行。#842 8090206928）"
     impl: "札は直している途中（Θ の標本の間の行。#842 8090206928）。各残差 → 台本の止め方・換算：#685 8021010075 の 2 節の表の全部の行（κ と、前に付く物は 8021042700 の 1・2 節）"
     scope: {step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, C.RegB]
@@ -697,6 +701,7 @@ items:
     kind: theorem
     level: paper2
     state: active
+    repair: "今の証明で言えるのは主 3・系 2.5 次まで。3.5・3 次には示していない条件が要る（#892）"
     scope: {step: h2, time: finite, residual: present}
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qres]
     hyps: {l1: "192 の 2 節の仮定（番号は #842 8079969334・8080029010）", l2: "入力 (N1)(N2) は 187 の定理 A′・P の結論（厳密解が (E1)）", l3: "帯の箱の読みは、(G4)＝補題 G4（厳密解が 1 つで (h1)〜(h4)）。界面が動く問題は系 3（全部の箱の読みから。定数は掃く面積の −1/2 乗）", l4: "主（3.5 次）は (E2)（187 の 5.2 節の定め。#145 8081410168 で主を 3.5 次に）。停止の線 τh⁴ は替えない"}
