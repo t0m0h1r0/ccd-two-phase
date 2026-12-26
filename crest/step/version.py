@@ -1,11 +1,11 @@
 """Which build of the one step is used. All of them solve the same discrete equations with the same diagnostics at every step; the scheme scripts are not edited, functions are replaced after loading.
-  sparse  points in blocks, node matrices and solves sparse (SciPy only)   -- the default
+  sparse  points in blocks, node matrices and solves sparse (SciPy only): to be chosen by name
   blocks  points in blocks, dense linear algebra (fastB)
-  dense   the improved Python of #729 (fastA): the build of the runs up to 2026-12-24
+  dense   the improved Python of #729 (fastA): the build of the runs   -- the default
   old     the research scripts as they are
 CREST_STEP chooses; load(name) overrides. CREST_STOP = tau_h4 (the default: stop lines proportional to tau h^4, stop.py) | fixed (the lines of the runs up to 2026-12-24). One build per process. `python version.py` runs series T from the start (environment: env.sh)."""
 import os, sys, types
-BUILDS = ("sparse", "blocks", "dense", "old"); DEFAULT = "sparse"; STOPS = ("tau_h4", "fixed"); used = None
+BUILDS = ("sparse", "blocks", "dense", "old"); DEFAULT = "dense"; STOPS = ("tau_h4", "fixed"); used = None
 def _keep_resid():
     """the sparse solve leaves the column `resid` empty (nan); readers use it as a gate at every step. Same definition as r3o2.solve_rec: |d Z^T res(y)|_inf / |d Z^T res(0)|_inf with the dense kernel basis Z (made at every step for the diagnostics anyway) and d = diag(Z^T G Z)^(-1/2)."""
     import numpy as np, r3g as G, r3o2 as D

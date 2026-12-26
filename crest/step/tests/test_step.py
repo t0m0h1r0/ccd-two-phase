@@ -33,7 +33,7 @@ def test_stop_lines(tmp_path):
     a, d, f = x["sparse", "tau_h4"], x["dense", "tau_h4"], x["sparse", "fixed"]; line = .01*.1/32/24**4
     assert np.abs(a["c"] - d["c"]).max()/.25 <= 1e-13 and np.allclose(a["mass2"], d["mass2"], rtol=1e-11, atol=0) and (a["its"] == d["its"]).all() and max(a["q"]) <= line
     assert np.abs(a["c"] - f["c"]).max()/.25 <= 1e-13 and np.allclose(a["mass2"], f["mass2"], rtol=100*line, atol=0)
-    (tmp_path/"far.py").write_text(f"import runpy, sys, version; version.load(); import stop; stop.CQ = 1e-9; sys.argv = ['one_step.py', 'sparse', '0', 'x.npz']; runpy.run_path({ROOT!r} + '/one_step.py', run_name='__main__')")
+    (tmp_path/"far.py").write_text(f"import runpy, sys, version; version.load('sparse'); import stop; stop.CQ = 1e-9; sys.argv = ['one_step.py', 'sparse', '0', 'x.npz']; runpy.run_path({ROOT!r} + '/one_step.py', run_name='__main__')")
     p = run(f'exec "{sys.executable}" "{tmp_path}/far.py"', tmp_path); assert p.returncode != 0 and "stop line not reached" in p.stderr
 
 def numbers(d, p=""):
@@ -54,7 +54,7 @@ def test_every_column_is_kept(tmp_path):
     assert rec["sparse"]["resid"] < 1e-12
 
 def test_default_build_and_its_needs(tmp_path):
-    code = ("import sys\nfor m in ('numba', 'cvxopt'): sys.modules[m] = None\nimport version; version.load(); assert version.used == 'sparse' and 'saddle_lu' in sys.modules\n"
+    code = ("import sys\nfor m in ('numba', 'cvxopt'): sys.modules[m] = None\nimport version; assert version.DEFAULT == 'dense'; version.load('sparse'); assert version.used == 'sparse' and 'saddle_lu' in sys.modules\n"
             "import saddle_lu, numpy as np\nr = np.random.default_rng(0); A = r.standard_normal((40, 40)); G = A @ A.T + 40*np.eye(40); C = r.standard_normal((5, 40)); saddle_lu.Saddle(G, np.eye(40), C)\nC[3] = C[2]*(1 + 1e-9)\n"
             "try: saddle_lu.Saddle(G, np.eye(40), C)\nexcept (saddle_lu.Singular, np.linalg.LinAlgError): print('stopped')\n"
             "try: version.load('dense')\nexcept RuntimeError: print('one build')\n")
