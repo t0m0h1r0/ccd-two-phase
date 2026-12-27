@@ -1040,7 +1040,7 @@ flowchart LR
 | T.StuckRecover | 同じ歩の列で P_m y は中点法で進み y_m は正の時刻に回復する（D8-3 の回復の分） | paper1 | — | 未登録 | 未登録 |
 | T.T1 | T1 物理的整合性 | paper2 | H.E1、H.E1p、H.N、H.Qmass、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.T2 | T2 CCD の近似 | paper2 | H.E1、H.E1p、H.N、H.S | 未登録 | 未登録 |
-| T.T3 | T3 段の解の存在・一意と写像 | paper2 | — | 未登録 | 札は直している途中（写像の全単射と反復の書き直しは 1 人。#923）。186 の 5.2 節。h5〜h7 は、元の投稿の一覧に無いが証明が使う物も含む（仮定に足すかはユーザーの決め） |
+| T.T3 | T3 段の解の存在・一意と写像 | paper2 | — | 未登録 | 札は直している途中（写像の全単射と反復の書き直しは 1 人。#923）。186 の 5.2 節。h1 の (使7) と h5〜h9 は、元の投稿の一覧に無いが証明が使う物も含む（仮定に足すかはユーザーの決め） |
 | T.T4 | T4 保存（相の質量・全運動量・非圧縮） | paper2 | H.E1、H.E1p、H.N、H.Qmass、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.T5 | T5 エネルギー | paper2 | H.E1、H.E1p、H.N、H.Qmass、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
 | T.T6 | T6 安定・頑健（長い時間の一部は 1 人） | paper1 | H.E1、H.E1p、H.N、H.Qmass、H.Qquad、H.Qres、H.S、H.V | 未登録 | 未登録 |
