@@ -1,7 +1,7 @@
 """② 45° の (R)：min_x ‖A*λ + T*x‖ の下限（角度つき）、s₀（跡の行だけ）、ρ₁（余弦）。
 式は 885_kaku.md の 4 節。倍精度で、箱の中の替わりを Lipschitz の定数で外へ取る（許しは 1e-9）。
 線 x + y = c（c ∈ [0, 1]）、相 x + y > c、角の列 x + y = 0 は全部外。節点 i は角 q = i + (2,2) で呼び、類 ν = q₁ + q₂。
-使い方：885_kaku_2.py 出力.json
+使い方：885_kaku_2.py 出力.json [c の箱の数 ω の箱の幅 r の箱の数 κ の箱の数]
 """
 import json
 import sys
@@ -227,7 +227,7 @@ def hyo(NC=200, dw=.005, Wm=4.1):
     return dict(dw=dw, n=n, v=v/2**.25*(1+ALW), lo={m: x/Q2-ALW for m, x in lo.items()}, dPi=float(dPi.max()), p1=float(p1.max()))
 
 
-MODES = ['R', 's', .40, .45, .50, .55, .60, .65, .70, .74, .78, .82, .86, .90]
+MODES = ['R', 's', .20, .25, .30, .35, .40, .50, .60]
 JW = 20
 
 
@@ -338,6 +338,10 @@ def kakunin():
 if __name__ == '__main__':
     kakunin()
     NC, dw = (int(sys.argv[2]), float(sys.argv[3])) if len(sys.argv) > 3 else (100, .01)
+    if len(sys.argv) > 5:                      # κ の箱の数
+        K.NK = int(sys.argv[5])
+        K.KE = np.linspace(-PI, PI, K.NK+1)
+        K.KE[0], K.KE[-1] = np.nextafter(-PI, -9), np.nextafter(PI, 9)
     h = hyo(NC, dw)
     print('射影の替わり（箱の半分）', h['dPi'], ' 微分', h['p1'], ' ‖V‖ の最大', h['v'].max())
     mid = np.arange(-h['n'], h['n'])*dw

@@ -394,10 +394,19 @@ if __name__ == '__main__':
     te[-1] = np.nextafter(PI/4, 1)
     rec = [dict(th=[0., 0.], x1=z['T'], y1=0., y2=0., x2=0., T=z['T'], I=sum(hokan(I(0., 0.), w, om0, W, om0s, Ws))+env)]
     sel = range(NT) if len(sys.argv) < 4 else range(0, NT, int(sys.argv[3]))
+    NH = max(1, NT//9)                   # 補間は θ を NH 等分した広い箱で 1 度ずつ（結びの箱に掛かる物の最大を使う）
+    he = np.linspace(0, PI/4, NH+1)
+    he[-1] = te[-1]
+    memo = {}
     for q in sel:
         th = I(te[q], te[q+1])
         r = musubi(th, w, om0, W, WM)
-        a, b = hokan(th, w, om0, W, om0s, Ws)
+        k0 = max(int(np.searchsorted(he, te[q], 'right'))-1, 0)
+        k1 = min(max(int(np.searchsorted(he, te[q+1], 'left')), k0+1), NH)
+        for k in range(k0, k1):
+            if k not in memo:
+                memo[k] = hokan(I(he[k], he[k+1]), w, om0, W, om0s, Ws)
+        a, b = max((memo[k] for k in range(k0, k1)), key=sum)
         r = {k: float(v) for k, v in r.items()}
         r.update(I=float(a+b+env), Inaka=float(a), Ifar=float(b), th=[float(te[q]), float(te[q+1])])
         rec.append(r)
@@ -408,4 +417,5 @@ if __name__ == '__main__':
         print(np.round(np.degrees(r['th']), 3), ' '.join(f'{k}={r.get(k, 0):.4f}' for k in ('x1', "y1'", 'x2', 'y2', 'y1', 'T', 'Inaka', 'Ifar', 'I', 'wa')))
     m = max(rec, key=lambda r: r['wa'])
     print('最大の和', m['wa'], 'θ の箱（度）', np.degrees(m['th']), ' 線 .70710678 との余り', 2**-.5-m['wa'], '可' if m['wa'] < 2**-.5 else '否')
-    json.dump(dict(NT=NT, sel=len(sel), theta0=z, env=env, max=m, rec=rec), open(sys.argv[1], 'w'))
+    assert all(a['th'][1] == b['th'][0] for a, b in zip(rec[1:], rec[2:])) or len(sel) < NT
+    json.dump(dict(NT=NT, sel=len(sel), theta0=z, env=env, max=m, rec=[{k: round(v, 6) if isinstance(v, float) else v for k, v in r.items() if k[0] != 'G'} for r in rec]), open(sys.argv[1], 'w'))
