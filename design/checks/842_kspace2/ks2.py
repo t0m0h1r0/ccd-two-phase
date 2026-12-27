@@ -91,6 +91,11 @@ def measure(ns, S, y, t, tree, field=None):
     return o
 
 
+def peak_gb():
+    import resource
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/2**20
+
+
 def one(N, M, d, ks, out, fit=False):
     """格子 N の走り d の、歩 ks の状態を読んで誤差を測る。自由度の一致（K2）を確かめる。"""
     CALLS.append(('one', N))
@@ -100,6 +105,7 @@ def one(N, M, d, ks, out, fit=False):
         if len(z['y1']) != S.ndof: raise RuntimeError('自由度が合わない %d %d' % (len(z['y1']), S.ndof))
         res[str(k)] = measure(ns, S, z['y1'], t, interface(ns, t)); res[str(k)]['ndof'] = int(S.ndof); res[str(k)]['pad'] = int(ns['T3'].R.Space.PAD)
         res[str(k)]['cut_points'] = int(ns['G'].points.__defaults__[1])
+    res['_peak_gb'] = peak_gb()
     json.dump(res, open(out, 'w'))
     return res
 
@@ -110,7 +116,60 @@ def measure_grid(N, d, tmp):
     r = subprocess.run([sys.executable, '-I', os.path.abspath(__file__), '--one', str(N), d, out], env=dict(os.environ), capture_output=True, text=True)
     if r.returncode: raise RuntimeError('格子 %d の読みが落ちた：%s' % (N, r.stderr[-400:]))
     res = json.load(open(out)); ks = steps(N)
-    return {str(j): res[str(k)] for j, k in zip((1, 2, 3), ks)}
+    o = {str(j): res[str(k)] for j, k in zip((1, 2, 3), ks)}; o['_peak_gb'] = res.get('_peak_gb'); return o
+
+
+# ---------------------------------------------------------------- 対照（記録。合否にしない）：厳密解を当てはめた場
+CTL_GRIDS = (RECORD,) + GRIDS
+STOP_ON_CONTROL_FAIL = True
+
+
+def ctl_one(N, out):
+    """格子 N・時刻 T/3・2T/3・T の、厳密な円（中心 x₀ + U t）の上の曲線に、時刻 t の厳密解を当てはめた場の誤差（走りを使わない）。"""
+    M = MSTEP[N]; ns = lib(N, M); T, D, RM, G, T3, kink = ns['T'], ns['D'], ns['RM'], ns['G'], ns['T3'], ns['kink']
+    import t4
+    D.a = D.a_ = T3.a = t4.R0 = R_; D.CTR = np.array(X0); D.T = TE; D.TAU = TE/M; D.setup()
+    NC = 2*N//3; res = {}
+    for j, k in zip((1, 2, 3), steps(N)):
+        t = k*TE/M; ctr = np.array(X0) + t*np.asarray(kink.UV)
+        c0 = np.asarray(RM.make_c(NC, (ctr - .5)*N, N)); P = RM.space(c0); S, Z = P['S'], P['Z']
+        q = G.Pts(c0, [(0, 0)]); B = q.B(S, (0, 0)); tg = {p: np.concatenate(D.uref(q.p[p][0], q.p[p][1], t)) for p in q.p}
+        y, _ = G.solve(Z.T @ q.gram(B).toarray() @ Z, Z, lambda y: q.load(B, {p: tg[p] - B[p] @ y for p in B}), np.zeros(S.ndof), 5)
+        if len(y) != S.ndof: raise RuntimeError('自由度が合わない')
+        res[str(j)] = measure(ns, S, y, t, interface(ns, t)); del q, B, P, S, Z, y
+    res['_peak_gb'] = peak_gb()
+    json.dump(res, open(out, 'w'))
+    return res
+
+
+def control_grid(N, tmp):
+    out = os.path.join(tmp, 'c%d.json' % N)
+    r = subprocess.run([sys.executable, '-I', os.path.abspath(__file__), '--ctl', str(N), out], env=dict(os.environ), capture_output=True, text=True)
+    if r.returncode or not os.path.exists(out): raise RuntimeError('格子 %d の対照が落ちた（メモリか計算）：%s' % (N, r.stderr[-300:]))
+    return json.load(open(out))
+
+
+def control_lines(C):
+    """48 欄（(M1) 12 + (M2) 36）× 2 ノルムでなく、欄 × 3 時刻の全部を、格子 24・36・48・60 の値と 3 つの傾きで並べる。"""
+    out = ['対照（記録・合否にしない）：厳密解を当てはめた場（同じ格子・同じ時刻・厳密な円の上の曲線）。値 24・36・48・60｜p(24→36) p(36→48) p(48→60)｜*は読みの線に届かない傾き']
+    n = 0; short = {'M1': [], 'M2': []}; allsl = {'M1': [[], []], 'M2': [[], []]}
+    for name in ('M1', 'M2'):
+        for p, reg in FIELDS[name]:
+            for nm in NORMS:
+                for j in ('1', '2', '3'):
+                    e = [C[N][j][p][reg][nm] for N in CTL_GRIDS]; n += 1
+                    try:
+                        sl = [slope(e[i], e[i + 1], CTL_GRIDS[i], CTL_GRIDS[i + 1]) for i in range(3)]
+                        mk = ['*' if (i > 0 and not sl[i] >= LINE[name]) else '' for i in range(3)]
+                        for i in (1, 2): allsl[name][i - 1].append((sl[i], '%s/%s/%s T×%s/3' % (p, reg, nm, j)))
+                        if mk[1] or mk[2]: short[name].append('%s/%s/%s T×%s/3' % (p, reg, nm, j))
+                        out.append('対照 %s %s/%s/%s T×%s/3：%s｜%.3f%s %.3f%s %.3f%s' % (name, p, reg, nm, j, ' '.join(fmt(x) for x in e), sl[0], '', sl[1], mk[1], sl[2], mk[2]))
+                    except (TypeError, ValueError, ZeroDivisionError): out.append('対照 %s %s/%s/%s T×%s/3：作れない' % (name, p, reg, nm, j)); short[name].append('作れない %s/%s/%s T×%s/3' % (p, reg, nm, j))
+    out.append('対照の行数：%d（(M1) 12・(M2) 36 の全部。時刻 T/3・2T/3・T を行ごとに含む）' % n)
+    for name in ('M1', 'M2'):
+        for i, lab in ((0, 'p(36→48)'), (1, 'p(48→60)')):
+            v = sorted(allsl[name][i]); out.append('対照 %s %s 低い方から 3 つ：%s｜線 %.1f に届かない欄 %d 個' % (name, lab, '；'.join('%s %.3f' % (b, a) for a, b in v[:3]), LINE[name], sum(1 for a, b in v if not a >= LINE[name])))
+    return out
 
 
 # ---------------------------------------------------------------- 表（sp.py の table）
@@ -161,8 +220,8 @@ def read_V(V):
         lows = '；'.join('%s %s 傾き%d %.3f' % (x[1], x[2], x[3] + 1, x[0]) for x in r['all'][:3])
         if r['ok']: lines.append('(%s) %s（%d 欄 × 2 傾きの全部 ≥ %.1f）。低い方から 3 つ：%s' % (name, ok_word, r['n'], line, lows)); res.append('超える')
         else:
-            nm = '；'.join('%s %s 傾き%d %.3f' % (x[1], x[2], x[3] + 1, x[0]) for x in r['bad'][:12])
-            lines.append('(%s) 超えない（線 %.1f 未満の傾き %d 個。名指し：%s）。低い方から 3 つ：%s' % (name, line, len(r['bad']), nm + (' ほか' if len(r['bad']) > 12 else ''), lows)); res.append('超えない')
+            nm = '；'.join('%s %s 傾き%d %.3f' % (x[1], x[2], x[3] + 1, x[0]) for x in r['bad'])
+            lines.append('(%s) 超えない（線 %.1f 未満の傾き %d 個。名指し：%s）。低い方から 3 つ：%s' % (name, line, len(r['bad']), nm, lows)); res.append('超えない')
     return lines, tuple(res)
 
 
@@ -276,6 +335,7 @@ def mode_default(dirs, d24=None):
         why24, info24 = check_run(d24, RECORD)
         lines.append('格子 24（記録だけ。合否・語に入れない）：%s' % ('門 全部通る' if not why24 else '行 0 に当たる：' + '；'.join(why24[:4]) + '。その訳を書いて並べない（語は替えない）'))
     else: lines.append('格子 24（記録だけ）：走りの指定が無い。記録は並べない')
+    lines.append('256 点でも届かない走りが出たら、512 点へは替えない（読めないで終わる）。') if not ok else None
     lines.append('門：%s。値は開いていない（既定の口）。' % ('36・48・60 の 3 本とも全部通る。--open 8107668736 で開ける（許しの行も要る）' if ok else '外れが在る。読めない（行 0）。--open は開かない'))
     return ok, lines + header()
 
@@ -286,7 +346,7 @@ def open_gate_default():
     return require_open(TABLE_VERSION, OPEN_GROUP)
 
 
-def mode_open(idarg, dirs, save=None, d24=None, gatefn=None):
+def mode_open(idarg, dirs, save=None, d24=None, gatefn=None, controlfn=None):
     ok, lines = mode_default(dirs, d24)
     if str(idarg) != SAME_ID: return ['開かない：同じ答えの確かめの番号が %s と違う。' % SAME_ID] + lines
     if not ok: return ['開かない：門が外れている。'] + lines
@@ -294,9 +354,16 @@ def mode_open(idarg, dirs, save=None, d24=None, gatefn=None):
     except SystemExit as ex: return ['%s' % (ex.code if isinstance(ex.code, str) else '開かない：許しの行が確かめられない')] + lines
     tmp = tempfile.mkdtemp(prefix='ks2_')
     try:
+        C = {}; peaks = []
+        try:                                          # 値を読む前に対照を済ませる。落ちたら対照が無いまま進まない
+            for N in CTL_GRIDS: C[N] = (controlfn or control_grid)(N, tmp); peaks.append(('対照 格子 %d' % N, (C[N] or {}).get('_peak_gb')))
+            if not all(C.values()): C = {}
+        except Exception as ex:
+            if STOP_ON_CONTROL_FAIL: shutil.rmtree(tmp, ignore_errors=True); return ['開かない：対照が済まない（値は読まない）：%s' % str(ex)[:200]] + lines
+            C = {}
         V = {}
         for N, d in zip(GRIDS, dirs):
-            V[N] = measure_grid(N, d, tmp)
+            V[N] = measure_grid(N, d, tmp); peaks.append(('読み 格子 %d' % N, V[N].get('_peak_gb')))
         V24 = None; note24 = []
         if d24:
             if check_run(d24, RECORD)[0]: note24 = ['格子 24：行 0 に当たるので並べない（語は替えない）']
@@ -306,7 +373,7 @@ def mode_open(idarg, dirs, save=None, d24=None, gatefn=None):
         if save: json.dump({str(N): V[N] for N in GRIDS}, open(save, 'w'))
     finally: shutil.rmtree(tmp, ignore_errors=True)
     out, res = read_V(V)
-    return ['開いた：番号 %s・門 全部通る・許しの行が在る。' % idarg] + [l for l in lines if l.startswith('格子 24')] + out + ['(M1) %s／(M2) %s' % res] + note24 + split_lines(V) + table_lines(V, V24) + header()
+    return ['開いた：番号 %s・門 全部通る・許しの行が在る。' % idarg] + [l for l in lines if l.startswith('格子 24')] + out + ['(M1) %s／(M2) %s' % res] + note24 + (control_lines(C) if C else ['対照：無し']) + ['各 process の最大メモリ（GB）：' + '、'.join('%s %s' % (a, ('%.2f' % b) if isinstance(b, (int, float)) else '?') for a, b in peaks)] + split_lines(V) + table_lines(V, V24) + header()
 
 
 def fmt(x): return '無し' if x is None else '%.4e' % x
@@ -330,7 +397,7 @@ def table_lines(V, V24=None):
 
 
 def split_lines(V):
-    out = ['記録（合否にしない・K17）：重い相を r < R₂ = .32（lo）と r ≥ R₂（hi）に分ける']
+    out = ['記録（合否にしない・K17）：重い相を r < R₂ = .32（lo）と r ≥ R₂（hi）に分ける。幅 .13 の帯は格子 24 で約 3 セルなので、超えない時も、この表では訳を分けない（線は替えない）']
     for reg in ('inner', 'whole'):
         for part in ('lo', 'hi'):
             for nm in NORMS:
@@ -393,7 +460,7 @@ def tool_synthetic():
 
 
 def tool_gates(e2e=False):
-    global measure_grid
+    global measure_grid, STOP_ON_CONTROL_FAIL
     runs = os.environ['KS2_RUNS']; rows = []
     def row(name, ok, msg): rows.append((name, bool(ok), msg)); print('%s %s %s' % ('OK  ' if ok else '外れ', name, msg))
     g1 = [dict(eta=.15, m=.01, qend=.02, kappa=[.1, .2], s=.03, st=.04, area=-.05, omega=[.06, .07], gap=[1., 2.])]
@@ -475,7 +542,9 @@ def tool_gates(e2e=False):
         measure_grid = stub
         yes = lambda: 'permit'
         try:
-            def run(dirs, idarg, d24=None, gatefn=yes): cnt.clear(); out = mode_open(idarg, dirs, d24=d24, gatefn=gatefn); return len(cnt), out
+            cc = []
+            def ctl_stub(N, tmp): cc.append(N); return syn(4.0, grids=(24,) + GRIDS)[N]
+            def run(dirs, idarg, d24=None, gatefn=yes, controlfn=ctl_stub): cnt.clear(); cc.clear(); out = mode_open(idarg, dirs, d24=d24, gatefn=gatefn, controlfn=controlfn); return len(cnt), out
             n, out = run(okd, SAME_ID); row('T7 開く：全部通る・合う番号・許し有り', n == 3 and any('開いた' in l for l in out) and any(l.startswith('(M1) 超える／(M2) 超える') for l in out) and any('走りの指定が無い' in l for l in out), '呼び出し %d 回（格子ごと）' % n)
             n, out = run(okd, SAME_ID, d24); row('T7 開く：格子 24 を足す（記録）。36・48・60 の 3 回＋格子 24 の 1 回、記録の p(24→36) が並ぶ', n == 4 and any('記録 p(24→36)' in l for l in out), '呼び出し %d 回' % n)
             n, out = run(okd, SAME_ID, d24b); row('T7 格子 24 が行 0 に当たる：並べず語は同じ', n == 3 and any('行 0 に当たる' in l for l in out) and any(l.startswith('(M1) 超える／(M2) 超える') for l in out) and not any('記録 p(24→36)' in l for l in out), '呼び出し %d 回' % n)
@@ -488,9 +557,19 @@ def tool_gates(e2e=False):
             def mnd(N, rows_, g): return rows_[:-1], g
             dnd = build(base + '/ond', mnd); n, out = run(dnd, SAME_ID); row('T7 開かない：終わっていない組', n == 0 and any('(a)' in l for l in out), '呼び出し %d 回' % n)
             cnt.clear(); mode_default(okd); row('T7 既定の口は誤差を計算しない', len(cnt) == 0, '呼び出し %d 回' % len(cnt))
+            # T12 対照（厳密解を当てはめた場）：48 行を、同じ格子・時刻で並べる。落ちたら対照が無いまま進まない
+            def nctl(out): return sum(1 for l in out if l.startswith('対照 M') and 'T×' in l and '｜' in l and 'p(' not in l)
+            n, out = run(okd, SAME_ID); row('T12 対照が 48 行（(M1) 12・(M2) 36）並び、格子 24・36・48・60 の 4 回計算する', nctl(out) == 48 and cc == [24, 36, 48, 60] and any('各 process の最大メモリ' in l for l in out), '対照の行 %d・計算 %s' % (nctl(out), cc))
+            n, out = run(okd, SAME_ID, controlfn=lambda N, tmp: None); row('T12 直しを外すと落ちる：対照を並べない形は 48 行にならない', nctl(out) != 48, '対照の行 %d' % nctl(out))
+            def bad_ctl(N, tmp): raise RuntimeError('メモリ不足（例）')
+            n, out = run(okd, SAME_ID, controlfn=bad_ctl); row('T12 対照が落ちたら止まる：誤差の関数 0 回・「対照が済まない」', n == 0 and out[0].startswith('開かない：対照が済まない'), '呼び出し %d 回' % n)
+            STOP_ON_CONTROL_FAIL = False
+            try: n2, _ = run(okd, SAME_ID, controlfn=bad_ctl)
+            finally: STOP_ON_CONTROL_FAIL = True
+            row('T12 直しを外すと落ちる：止まらない形では、対照が落ちても誤差を計算する（上の行の n == 0 を満たさない）', n2 == 3, '呼び出し %d 回' % n2)
             # T11 open_gate（#902）：許しの行が無ければ開かない事を例で
             def refuse(): raise SystemExit('開かない：許しの行が無い（例）')
-            n, out = run(okd, SAME_ID, gatefn=refuse); row('T11 許しが無い（拒否する門）：誤差の関数 0 回、理由の行が出て、7 つの字が付く', n == 0 and out[0].startswith('開かない：許しの行が無い') and all(w in '\n'.join(out) for w in WORDS), '呼び出し %d 回' % n)
+            n, out = run(okd, SAME_ID, gatefn=refuse); row('T11 許しが無い（拒否する門）：誤差の関数 0 回・対照も 0 回、理由の行が出て、7 つの字が付く', n == 0 and cc == [] and out[0].startswith('開かない：許しの行が無い') and all(w in '\n'.join(out) for w in WORDS), '呼び出し %d 回' % n)
             # 直しを外した形（門を呼ばない）なら、同じ拒否の例で誤差の関数が呼ばれる＝上の行が落ちる
             n, out = run(okd, SAME_ID, gatefn=lambda: None); row('T11 直しを外すと落ちる：門を呼ばない形では、許しが無い例でも誤差を計算する（上の行の条件 n == 0 を満たさない）', n == 3, '呼び出し %d 回' % n)
             # 実の open_gate：本物の main には許しの行が無い → 開かない
@@ -523,7 +602,8 @@ def tool_gates(e2e=False):
             row('T11 例：「未開封の値」の節の外の行 → 拒否', refused, '')
         finally: measure_grid = real
         if e2e:
-            out = mode_open(SAME_ID, okd, d24=d24, gatefn=yes); good = any(l.startswith('(M1) ') and '／(M2) ' in l for l in out) and any('開いた' in l for l in out) and any(l.startswith('記録（合否にしない') for l in out) and any('記録 p(24→36)' in l for l in out)
+            cl = os.environ.get('KS2_CTL_LOAD'); cf = (lambda N, tmp, J=(json.load(open(cl)) if cl else None): J[str(N)]) if cl else None
+            out = mode_open(SAME_ID, okd, d24=d24, gatefn=yes, controlfn=cf); good = any(l.startswith('(M1) ') and '／(M2) ' in l for l in out) and any('開いた' in l for l in out) and any(l.startswith('記録（合否にしない') for l in out) and any('記録 p(24→36)' in l for l in out) and sum(1 for l in out if l.startswith('対照 M') and 'T×' in l and '｜' in l and 'p(' not in l) == 48
             row('T7 端から端：本物の読み（作り物の組：状態は当てはめた s_000 の写しで、値に意味は無い。許しの門だけ差し替え）', good, '出力 %d 行' % len(out))
     finally: shutil.rmtree(base, ignore_errors=True)
     return rows
@@ -551,6 +631,34 @@ def fit_save(N, outdir):
     q = G.Pts(c0, [(0, 0)]); B = q.B(S, (0, 0)); tg = {p: np.concatenate(D.uref(q.p[p][0], q.p[p][1], 0.)) for p in q.p}
     y, _ = G.solve(Z.T @ q.gram(B).toarray() @ Z, Z, lambda y: q.load(B, {p: tg[p] - B[p] @ y for p in B}), np.zeros(S.ndof), 5)
     os.makedirs(outdir, exist_ok=True); np.savez(outdir + '/s_000.npz', c1=c0, y1=y)
+
+
+def tool_ctl():
+    """対照（時刻ごと・4 格子）。既知の答え：表の固定の時点の 4 欄（p(24→36)）。結果は KS2_CTL_SAVE に保存。"""
+    tmp = tempfile.mkdtemp(prefix='ks2_ctl_'); C = {}; rows = []
+    def row(name, ok, msg): rows.append(bool(ok)); print('%s %s %s' % ('OK  ' if ok else '外れ', name, msg))
+    try:
+        for N in CTL_GRIDS: C[N] = control_grid(N, tmp)
+        print('各格子の最大メモリ（GB）：' + '、'.join('%d：%.2f' % (N, C[N]['_peak_gb']) for N in CTL_GRIDS))
+        if os.environ.get('KS2_CTL_SAVE'): json.dump({str(N): C[N] for N in CTL_GRIDS}, open(os.environ['KS2_CTL_SAVE'], 'w'))
+        known = {('H/inner/max', '1'): 3.750, ('H/inner/max', '2'): 3.669, ('H/inner/max', '3'): 3.462, ('L/inner/max', '3'): 3.758}
+        got = {}; below = set()
+        for name in ('M1', 'M2'):
+            for p, reg in FIELDS[name]:
+                for nm in NORMS:
+                    for j in ('1', '2', '3'):
+                        sl = slope(C[24][j][p][reg][nm], C[36][j][p][reg][nm], 24, 36)
+                        if not sl >= LINE[name]: below.add((name, '%s/%s/%s' % (p, reg, nm), j))
+                        got[('%s/%s/%s' % (p, reg, nm), j)] = sl
+        ok = all(abs(got[k] - v) <= 6e-4 for k, v in known.items())
+        row('T12 既知の答え：表の固定の時点の 4 欄の p(24→36)（3.750・3.669・3.462・3.758）に 6e-4 以内で合う', ok, '；'.join('%s T×%s/3 %.4f（表 %.3f）' % (k[0], k[1], got[k], v) for k, v in known.items()))
+        want = {('M1',) + k for k in known}
+        row('T12 p(24→36) が線に届かない欄は、その 4 欄だけ（(M2) は全部 1.8 以上）', below == want, str(sorted(below)))
+        lines = control_lines(C); row('T12 対照の行 48', sum(1 for l in lines if l.startswith('対照 M') and '｜' in l and 'p(' not in l) == 48, '')
+        for l in lines:
+            if l.startswith('対照 M') and 'p(' in l: print('    ' + l)
+    finally: shutil.rmtree(tmp, ignore_errors=True)
+    return rows
 
 
 def tool_fit_all(save60=None):
@@ -601,6 +709,7 @@ def tool_fit_all(save60=None):
 
 def main(argv):
     if argv and argv[0] == '--one': one(int(argv[1]), MSTEP[int(argv[1])], argv[2], steps(int(argv[1])), argv[3]); return 0
+    if argv and argv[0] == '--ctl': ctl_one(int(argv[1]), argv[2]); return 0
     if argv and argv[0] == '--fit':
         N = int(argv[1]); M = MSTEP[N]; fit_save(N, argv[2]); one(N, M, argv[2], [0], argv[3]); return 0
     if argv and argv[0] == '--tools':
@@ -609,6 +718,7 @@ def main(argv):
         if part in ('gates', 'all', 'e2e'): rows += [r[1] for r in tool_gates(e2e=(part == 'e2e'))]
         if part in ('dist', 'all'): rows += tool_dist()
         if part in ('fit', 'all'): rows += tool_fit_all()
+        if part == 'ctl': rows += tool_ctl()
         print('道具の行：%d 行中 %d 行 通る' % (len(rows), sum(rows))); return 0 if all(rows) else 1
     d24 = None
     if '--g24' in argv: i = argv.index('--g24'); d24 = argv[i + 1]; argv = argv[:i] + argv[i + 2:]
