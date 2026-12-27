@@ -16,7 +16,7 @@ sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest(); number = lambd
 def manifests(): return json.load(open(os.path.join(STEP, "MANIFEST.json"))), json.load(open(os.path.join(STEP, "setups", "stop_tau_h4", "MANIFEST.json")))
 def setting(name, spec, kind, L, man):
     """differences of the head from the table (names of the settings only)"""
-    h = L[0].get("head") if L and isinstance(L[0], dict) else None
+    h = next((q["head"] for q in L if "head" in q), None)
     if not isinstance(h, dict): return ["no head"]
     r, N, M, s = spec; old = name == "n60_run"; want = dict(N=N, Nc=2*N//3, M=M, r=r, mmu=1, theta=.08, NTH=64*(2*N//3), CASE="tgs", WT="mass", WL=(1/r)/(1 + 1/r), SGM=.1, R=.26, shift=s, T=.075, tau=.075/M)
     ok = lambda a, b: a == b if isinstance(b, str) else number(a) and abs(a - b) <= 1e-12*max(1, abs(b)); bad = [k for k, v in want.items() if not ok(h.get(k), v)]; c = h.get("center")
@@ -36,17 +36,39 @@ def load(dirs, name):
     if p is None: return None
     L = []
     for l in open(p):
-        try: L.append(json.loads(l))
-        except ValueError: L.append(dict(broken=True))
+        try: q = json.loads(l)
+        except ValueError: q = None
+        L.append(q if isinstance(q, dict) and isinstance(q.get("rec", {}), dict) else dict(broken=True))      # half-written line, null, a line or a row that is not a set of columns
     return L
+LINE = lambda N, M: (lambda u: dict(curve=min(2.6e-14, u), solve=u, theta=u/(2*math.sqrt(2*math.pi*.26)), map=min(8.9e-16, u)))(.01*.075/M/N**4)      # stop lines of setups/stop_tau_h4/stop.py
+def bad_columns(v):
+    """True if a number that is not finite, or something that is not a number, is anywhere in a column"""
+    return any(map(bad_columns, v.values() if isinstance(v, dict) else v)) if isinstance(v, (dict, list)) else not number(v)
+def damage(name, spec, kind, L, man, dirs):
+    """broken places of a record beside the columns of the lines (row 1 of the table; #842 8104762642, 2); names only, the same for the two mouths"""
+    N, M = spec[1:3]; o = []; r = recs(L); h = [q["head"] for q in L if "head" in q]; old = name == "n60_run"; n = sum("broken" in q for q in L); at = [q for q in r if q.get("k") == 0]
+    if n: o.append(f"読めない行 {n}")
+    if len(h) > 1: o.append(f"頭が {len(h)} つ")
+    if kind == 1 and any(isinstance(q, dict) and "driver" in q for q in h): o.append("組①の頭に driver")
+    if old and h and (h[0].get("sha256") or {}).get("ta.py") not in (man[0]["setups/ta.py"]["sha256_used"], man[0]["setups/ta.py"]["sha256_copy"]): o.append("sha256 ta.py")
+    if len(at) != 1 or r[0] is not at[0]: o.append("歩 0 の行")
+    o += [f"記録だけの欄 {k}" for k in SIDE if len(r) != M + 1 or not all(number(q.get(k)) for q in r)]; x = sorted({str(k) for q in L if "broken" not in q for k, v in (q["rec"] if "rec" in q else q).items() if k not in ("head", "done", "stopped") and bad_columns(v)}); o += [f"数でない物：{'・'.join(x)}"] if x else []
+    if not old:
+        w = LINE(N, M); g = [q["lines"] for q in L if "lines" in q]; f = lambda v, k: v.get(k) if isinstance(v, dict) else None
+        if not all(isinstance(q, dict) and set(q) == set(w) and all(number(q[k]) and abs(q[k]/w[k] - 1) <= 1e-9 for k in w) for q in g): o.append("停止の線の値（lines）")
+        a, b = (sorted({k for q in steps(r) for k in w if t(f(q.get("stop"), k), w[k])}) for t in (lambda v, w_: not number(v) or v < 0, lambda v, w_: number(v) and v > w_*(1 + 1e-12))); o += [f"停止の欄の欠け：{'・'.join(a)}"] if a else []; o += [f"停止の線を超える：{'・'.join(b)}"] if b else []
+    if kind == 2: q = json.load(open(gate_file(dirs, name))); v = sorted((set(q) - {"script", "values", "case"}) | (set(q["values"]) - KNOWN()) | (set(q.get("case") or {}) - {"RHO", "N", "M", "SHIFT"})) if not gate(dirs, name, spec) else []; o += [f"環境の門に余分な鍵：{'・'.join(v)}"] if v else []
+    return o
 recs = lambda L: [q["rec"] for q in L if "rec" in q]; steps = lambda r: [q for q in r if q.get("k") != 0]
+gate_file = lambda dirs, name: next((os.path.join(d, name + ".145_energy_run.env.json") for d in dirs if os.path.isfile(os.path.join(d, name, "log"))), "")
+def KNOWN(): sys.path.insert(0, STEP); import envgate; sys.path.pop(0); return envgate.KNOWN
 def gate(dirs, name, spec):
     """record of the environment gate beside the folder of a run of set 2 (envgate.py, looked at again with its own rule); names only"""
-    p = next((os.path.join(d, name + ".145_energy_run.env.json") for d in dirs if os.path.isfile(os.path.join(d, name, "log"))), "")
+    p = gate_file(dirs, name)
     if not os.path.isfile(p): return ["環境の門の記録が無い"]
     sys.path.insert(0, STEP); import envgate; sys.path.pop(0)
-    try: q = json.load(open(p)); v = {k: x for k, x in q["values"].items() if x != "unset"}; _, bad = envgate.look(v, {"RHO": str(spec[0])}); bad = [b.split(":")[0] for b in bad] + [k for k in ("NGQ", "NGCT", "N", "M") if k not in v]
-    except (ValueError, KeyError, AttributeError): return ["環境の門の記録が読めない"]
+    try: q = json.load(open(p)); v = {k: x for k, x in q["values"].items() if x != "unset"}; _, bad = envgate.look(v, {"RHO": str(spec[0])}); q.get("case") and dict(q["case"]); bad = [b.split(":")[0] for b in bad] + [k for k in ("NGQ", "NGCT", "N", "M") if k not in v]
+    except (ValueError, KeyError, AttributeError, TypeError): return ["環境の門の記録が読めない"]
     if v.get("N") != str(spec[1]) or v.get("M") != str(spec[2]): bad.append("N・M")
     return ["環境の門：" + "・".join(bad)] * bool(bad) + ["環境の門の台本の名"] * (q.get("script") != "145_energy_run.py")
 def full(p, M):
@@ -60,10 +82,10 @@ def table(p):
     o = {}
     for q in p: b, a, v = (q["E_step"][e] for e in ES); w, s = q["work"], q["dsurf"]; x = b + w - v - s; o[q["k"]] = dict(b=b, a=a, v=v, w=w, s=s, x=x, d=x - a, tol=2*q["q_mid"]*math.sqrt(2*q["st_E"]) + q["q_end"]*math.sqrt(2*max(x, 0.)) + 1e-13*(b + a + v + abs(w) + abs(s)))
     return o, {k: o[k + 1]["b"] - o[k]["a"] for k in o if k + 1 in o}
-def judge(r, M, done, kind):
-    """(row of the table, word)"""
+def judge(r, M, done, kind, broken=()):
+    """(row of the table, word); broken: what damage() found"""
     try:
-        p = steps(r); m = full(p, M)
+        p = steps(r); m = full(p, M) + list(broken)
         if not done: m.append("T まで終わらない")
         if not m and any(q["bad_w"] for q in p): m.append("落ちた点")
         if not m and kind == 2 and any(q["work"] for q in p): m.append("外力が消えていない")
@@ -113,9 +135,9 @@ def closed(dirs):
             for x, sp in runs.items():
                 L = load(dirs, x)
                 if L is None: print(f"組{kind} {part} {x}: 無い"); continue
-                s, r = setting(x, sp, kind, L, man) + (gate(dirs, x, sp) if kind == 2 else []), recs(L); m = full(steps(r), sp[2]); z = [k for k in SIDE if sum(number(q.get(k)) for q in r) != sp[2] + 1]; d, st = ended(L); b = sum(bool(q.get("bad_w")) for q in steps(r)); w = kind == 2 and any(q.get("work") for q in steps(r))
-                good = not (s or m or z or not d or st or b or w or any("broken" in q for q in L)); n[kind] += good
-                print(f"組{kind} {part} {x}: 設定 {'合う' if not s else '違う：' + ', '.join(s)}｜行 {len(steps(r))}/{sp[2]}｜欄 {'全部' if not m else '、'.join(m)}｜記録だけの欄 {'全部' if not z else '欠け ' + ', '.join(z)}｜終わり {'T まで' if d else 'まだ・途中'}｜落ちた点 {'無し' if not b else '在り'}" + ("｜外力が消えていない" if w else "") + f" → {'そろっている' if good else 'そろっていない'}")
+                s, r = setting(x, sp, kind, L, man) + (gate(dirs, x, sp) if kind == 2 else []), recs(L); m = full(steps(r), sp[2]); z = [] if s else damage(x, sp, kind, L, man, dirs); d, st = ended(L); b = sum(bool(q.get("bad_w")) for q in steps(r)); w = kind == 2 and any(q.get("work") for q in steps(r))
+                good = not (s or m or z or not d or st or b or w); n[kind] += good
+                print(f"組{kind} {part} {x}: 設定 {'合う' if not s else '違う：' + ', '.join(s)}｜行 {len(steps(r))}/{sp[2]}｜欄 {'全部' if not m else '、'.join(m)}｜壊れ {'見ていない' if s else '、'.join(z) or '無し'}｜終わり {'T まで' if d else 'まだ・途中'}｜落ちた点 {'無し' if not b else '在り'}" + ("｜外力が消えていない" if w else "") + f" → {'そろっている' if good else 'そろっていない'}")
     print("そろっている：" + "、".join(f"組{k} {n[k]}/{len(BODY[k]) + len(MORE[k])}" for k in n)); return n
 def refuse(why): print("開かない：" + why); return 3
 def open_(given, kind, dirs, died=(), table_file=TABLE, tools_ok=None):
@@ -130,7 +152,7 @@ def open_(given, kind, dirs, died=(), table_file=TABLE, tools_ok=None):
     if not (tools() if tools_ok is None else tools_ok): return refuse("道具の行が外れた")
     w = {}; print(f"| 走り | 行 | 語 | {' | '.join(HEAD)} |\n|{' --- |'*(3 + len(HEAD))}"); T = {}
     for x in runs:
-        r, M, d = recs(D[x]), runs[x][2], ended(D[x])[0]; w[x] = judge(r, M, d, kind); c = controls(r, M, d, kind)
+        r, M, d = recs(D[x]), runs[x][2], ended(D[x])[0]; z = damage(x, runs[x], kind, D[x], man, dirs); w[x] = judge(r, M, d, kind, z); c = [] if z else controls(r, M, d, kind)
         if c: w[x] = (0, f"{UNREAD}（道具：対照 {'・'.join(c)} が外れた）")
         T[x] = side(r, M) if w[x][0] not in (1, 9) else ["—"]*len(HEAD); print(f"| {x}{'' if x in BODY[kind] else '（記録だけ）'} | {w[x][0]} | {w[x][1]} | {' | '.join(T[x])} |")
     for t, c in ((HEAD[0], 0), (HEAD[1], 1)):
@@ -159,9 +181,9 @@ def model(M=40, n=60, p=20, visc=1., gam=.3, force=.5, q=1e-10, eps=0., mis=Fals
     return rec
 def write(d, x, kind, r=None, done=True, tail=(), **head):
     """a log in the form of the run scripts"""
-    base, stop = manifests(); de, N, M, s = {**BODY[kind], **MORE[kind]}[x]; S = {f: base[f]["sha256_used"] for f in ("fastA.py", "fastpy.py", "r3t.py", "r3o2.py", "r3r_d.py", "r2space.py", "theta.py")}; script = "ts.py" if kind == 2 else next((f for f in ("tac.py", "ts.py", "tt.py", "tg.py") if x in stop[f]["runs"]), None); S.update({"ta.py": stop[script]["sha256_used"], "stop.py": stop["stop.py"]["sha256_used"]} if script else {"ta.py": "x"})
+    base, stop = manifests(); de, N, M, s = {**BODY[kind], **MORE[kind]}[x]; S = {f: base[f]["sha256_used"] for f in ("fastA.py", "fastpy.py", "r3t.py", "r3o2.py", "r3r_d.py", "r2space.py", "theta.py")}; script = "ts.py" if kind == 2 else next((f for f in ("tac.py", "ts.py", "tt.py", "tg.py") if x in stop[f]["runs"]), None); S.update({"ta.py": stop[script]["sha256_used"], "stop.py": stop["stop.py"]["sha256_used"]} if script else {"ta.py": base["setups/ta.py"]["sha256_used"]})
     h = dict(N=N, Nc=2*N//3, M=M, r=float(de), mmu=1., theta=.08, NTH=64*(2*N//3), CASE="tgs", WT="mass", WL=(1/de)/(1 + 1/de), SGM=.1, R=.26, center=[.5473 + s/N, .5119 + s/N], shift=s, T=.075, tau=.075/M, u0_L=.777, sha256=S, **(dict(force="none", driver=sha(DRIVER)) if kind == 2 else {})); h.update(head); h = {k: v for k, v in h.items() if v is not None}
-    r = r or made(M, work=.1 if kind == 1 else 0., q=.01*.075/M/N**4); os.makedirs(f"{d}/{x}", exist_ok=True); L = [dict(head=h), dict(rec=r[0]), *([] if x == "n60_run" else [dict(lines={}, CQ=.01)]), *[dict(rec=q) for q in r[1:]], *tail, *([dict(done=done, secs=1.)] if done is not None else [])]; open(f"{d}/{x}/log", "w").write("".join(json.dumps(q) + "\n" for q in L))
+    r = r or made(M, work=.1 if kind == 1 else 0., q=.01*.075/M/N**4); os.makedirs(f"{d}/{x}", exist_ok=True); L = [dict(head=h), dict(rec=r[0]), *([] if x == "n60_run" else [dict(lines=LINE(N, M), CQ=.01)]), *[dict(rec={**({} if x == "n60_run" or "stop" in q else dict(stop={**{k: v/2 for k, v in LINE(N, M).items()}, "curve_it": [1e-9, 1e-15], "theta_it": [[1e-9, 1e-14]]})), **q, "gain": .01}) for q in r[1:]], *tail, *([dict(done=done, secs=1.)] if done is not None else [])]; open(f"{d}/{x}/log", "w").write("".join(json.dumps(q) + "\n" for q in L))
     if kind == 2: sys.path.insert(0, STEP); import envgate; sys.path.pop(0); v = {k: str(z) for k, z in envgate.REQ.items()}; v.update(N=str(N), NC=str(2*N//3), NTH=str(64*(2*N//3)), M=str(M), RHO=f"1e{len(str(de)) - 1}"); json.dump(dict(script="145_energy_run.py", **envgate.look(v, {"RHO": v["RHO"]})[0]), open(f"{d}/{x}.145_energy_run.env.json", "w"))
 def tools(show=True):
     out = []
@@ -203,6 +225,23 @@ def tools(show=True):
         e = t + "/f100_36.145_energy_run.env.json"; os.remove(e); no("環境の門の記録が無い", "f100_36 の設定が違う（環境の門の記録が無い", 2); c, s = say(lambda: closed([t])); row("値を出さない口：同", (c[2], "環境の門の記録が無い" in s), (3, True)); fresh()
         for n, k, v in (("環境の門：切れたセルの点の数", "NGCT", "16"), ("環境の門：置いてはいけない変数", "SG", "0"), ("環境の門：密度比", "RHO", "1e3"), ("環境の門：格子", "N", "24")): q = json.load(open(e)); q["values"][k] = v; json.dump(q, open(e, "w")); no(n, "環境の門", 2); fresh()
         q = json.load(open(e)); q["script"] = "ts.py"; json.dump(q, open(e, "w")); no("環境の門：別の台本の記録", "環境の門の台本の名", 2); fresh()
+        def hurt(n, x, kind, f, why, env=False):
+            """one broken place in the record of x: the closed mouth counts it out and names it, the open mouth gives row 1 and the set is not whole"""
+            fresh(); p = t + (f"/{x}.145_energy_run.env.json" if env else f"/{x}/log"); L = [json.loads(l) for l in open(p)]; L = f(L) or L; open(p, "w").write("".join((q if isinstance(q, str) else json.dumps(q)) + "\n" for q in L)); c, s = say(lambda: closed([t])); e, u = op(kind); a, b = next(l for l in s.split("\n") if f" {x}: " in l), next((l for l in u.split("\n") if l.startswith(f"| {x} ") or l.startswith(f"| {x}（")), "")
+            row(n, (c[kind], why in a, e, b.split(" | ")[1:2], why in b, last(u)), ({1: 26, 2: 4}[kind] - 1, True, 0, ["1"], True, f"一部は読めない：{x}" if x in BODY[kind] else "この組では、仕事と散逸で説明できない増えは無い"))
+        S = lambda i, k, v: lambda L: L[i]["rec"]["stop"].update({k: v}); C1 = lambda i, k, v: lambda L: L[i]["rec"].update({k: v}); X = LINE(24, 24)      # line 1 = step 0, line 2 = stop lines, line k + 2 = step k
+        hurt("B 停止の欄が 1 歩だけ無い", "n24", 1, lambda L: L[9]["rec"].pop("stop") and None, "停止の欄の欠け：curve・map・solve・theta"); hurt("B 停止の欄の 1 つが無い", "f1000_36", 2, lambda L: L[9]["rec"]["stop"].pop("theta") and None, "停止の欄の欠け：theta"); hurt("B 停止の欄が NaN", "r1_24", 1, S(9, "solve", math.nan), "停止の欄の欠け：solve")
+        for k in X: hurt(f"B 停止の線を 1.001 倍で超える（{k}）", "n24", 1, S(9, k, 1.001*X[k]), f"停止の線を超える：{k}")
+        fresh(); L = load([t], "n24"); [q["rec"]["stop"].update(X) for q in L if "stop" in q.get("rec", {})]; open(t + "/n24/log", "w").write("".join(json.dumps(q) + "\n" for q in L)); c, s = say(lambda: closed([t])); row("B 停止の線ちょうどは内", (c[1], last(op()[1])), (26, "この組では、仕事と散逸で説明できない増えは無い"))
+        hurt("B lines の値が 1.001 倍", "r1000_24", 1, lambda L: L[2]["lines"].update(solve=1.001*X["solve"]), "停止の線の値（lines）"); hurt("B lines の値が 1 つ無い", "f100_24", 2, lambda L: L[2]["lines"].pop("map") and None, "停止の線の値（lines）")
+        for k in SIDE: hurt(f"A 記録だけの欄 {k} が 1 歩だけ無い", "n36", 1, lambda L, k=k: L[9]["rec"].pop(k) and None, f"記録だけの欄 {k}"); hurt(f"A 記録だけの欄 {k} が NaN", "f100_36", 2, C1(9, k, math.nan), f"記録だけの欄 {k}")
+        hurt("A 歩 0 の行が無い", "n24", 1, lambda L: L.pop(1) and None, "歩 0 の行"); hurt("A 歩 0 の行が 2 つ", "f100_24", 2, lambda L: L.insert(1, L[1]), "歩 0 の行"); hurt("A 歩 0 の欄が NaN", "f100_24", 2, C1(1, "E", math.nan), "記録だけの欄 E"); hurt("A 歩 0 の行が終わりに在る", "n24", 1, lambda L: L.append(L.pop(1)), "歩 0 の行")
+        hurt("A 使わない欄が NaN", "s48p", 1, C1(9, "gain", math.nan), "数でない物：gain"); hurt("A 使わない欄の中の無限大（並びの中）", "f1000_24", 2, C1(9, "stop", {**{k: v/2 for k, v in LINE(24, 24).items()}, "theta_it": [[1e-9, math.inf]]}), "数でない物：stop"); hurt("A 使わない欄が null", "s60m", 1, C1(9, "gain", None), "数でない物：gain"); hurt("A n60_run の使わない欄が NaN", "n60_run", 1, C1(9, "gain", math.nan), "数でない物：gain")
+        hurt("A 途中に書きかけの行", "n48", 1, lambda L: L.insert(9, '{"rec": {"k": 7, "E"'), "読めない行 1"); hurt("A 終わりの前に空の行", "f100_24", 2, lambda L: L.insert(-1, ""), "読めない行 1"); hurt("A 記録だけの走りの途中に書きかけの行（組の語は替わらない）", "t24", 1, lambda L: L.insert(9, '{"rec"'), "読めない行 1")
+        hurt("C n60_run の頭の ta.py の SHA が違う", "n60_run", 1, lambda L: L[0]["head"]["sha256"].update({"ta.py": "0"*64}), "sha256 ta.py"); hurt("C n60_run の頭に ta.py の SHA が無い", "n60_run", 1, lambda L: L[0]["head"]["sha256"].pop("ta.py") and None, "sha256 ta.py")
+        hurt("F 頭が 2 つ", "f1000_24", 2, lambda L: L.insert(1, L[0]), "頭が 2 つ"); hurt("F 頭が 2 つ（終わりに、別の設定の物）", "n24", 1, lambda L: L.append(dict(head=dict(N=36))), "頭が 2 つ"); hurt("F 組①の頭に driver", "r1_36", 1, lambda L: L[0]["head"].update(driver=sha(DRIVER)), "組①の頭に driver")
+        hurt("F 環境の門に余分な変数", "f100_36", 2, lambda L: L[0]["values"].update(NEW="1"), "余分な鍵：NEW", True); hurt("F 環境の門に余分な欄", "f100_36", 2, lambda L: L[0].update(note="x"), "余分な鍵：note", True); hurt("F 環境の門の名指しに余分な変数", "f1000_24", 2, lambda L: L[0]["case"].update(CQ=".01"), "余分な鍵：CQ", True)
+        hurt("F 行が null", "n24", 1, lambda L: L.insert(9, None), "読めない行 1"); hurt("F 始めの行が null", "f100_24", 2, lambda L: L.insert(0, None), "読めない行 1"); hurt("F rec の中が null", "n24", 1, lambda L: L.insert(9, dict(rec=None)), "読めない行 1"); hurt("F 行が数", "r1_48", 1, lambda L: L.insert(9, 3), "読めない行 1"); hurt("F 使う欄が null", "f1000_24", 2, C1(9, "work", None), "work 欠け 1"); fresh()
         u = t + "/old"; write(u, "n24", 1); L = [q for q in load([u], "n24") if "lines" not in q]; open(u + "/n24/log", "w").write("".join(json.dumps(q) + "\n" for q in L)); row("別の置き場に同じ名の前の版が在る：始めの置き場の物を使う", last(say(lambda: open_(TABLE_SHA, 1, [t, u], tools_ok=True))[1]), "この組では、仕事と散逸で説明できない増えは無い"); c, s = say(lambda: open_(TABLE_SHA, 1, [u, t], tools_ok=True)); row("同、置き場の順が逆なら開かない", (c, "n24 の設定が違う" in s, "|" in s), (3, True, False)); fresh()
         shutil.rmtree(t + "/s60m"); no("1 本が無い", "s60m が無い"); fresh(); write(t, "f1000_36", 2, done=None); no("走りの途中", "f1000_36 が終わっていない", 2); write(t, "f1000_36", 2, done=False); no("試し（done = false）", "f1000_36 が終わっていない", 2); row("途中で落ちた走りを名指せば開き、「一部は読めない」", last(op(2, died=["f1000_36"])[1]), "一部は読めない：f1000_36")
         write(t, "f1000_36", 2, made(20, work=0.), done=False, tail=[dict(stopped=20)]); row("止まった走り（stopped の行）は名指さなくても行 1", last(op(2)[1]), "一部は読めない：f1000_36"); fresh(); no("終わった走りを --died で名指す", "終わっている", 2, died=["f100_24"]); no("組に無い名を --died で名指す", "組に無い", 2, died=["n24"])
