@@ -143,7 +143,7 @@ E5 の足し：頼みは 1 行だが、「標本の上で 0」と書いた所が
 台帳 150 項・誤り 0（塊の替わった 11 項を読んで指紋を付け直し）、`--public --check` 通過、試験 113 passed、番号の引き 1996 か所・無い番号 0、`formal/` の差 0。
 
 ## 9b. 3 回目の直し（`v/885-sabun` の `2a4d09982f2ddf642c15681a9c7d5d17b07adfca` の 7.5 節の 1〜11）
-基：この枝の `87045333b882abd3e836c9d2621615bb1dc13b77`。main `ecda25873ed2d2790b5f3b77015d60e50e01e215` を取り込んだ（衝突 0）。
+基：この枝の `87045333b882abd3e836c9d2621615bb1dc13b77`。main `ecda2587` と、続きの `34457e676c9183d76a7837a495d35b5be060528e` を取り込んだ（衝突 0）。
 
 ### 9b.1 192 の 4 節 (b)：Θ が面積を保たない分 `m_n`（引いてから直した）
 - *引き*：写しの場は、法線に `gχ(d)/(1 + κd)`、接線に `−Eχ′(d)`。`g = ∂_sE + c` なので、発散は `cχ′(d)/(1 + κd)` だけ残る（流れ関数の分は打ち消す）。陰な中点の写しの `det` は `(1 + ½tr + ¼det)/(1 − ½tr + ¼det)` の形で、`tr = 0` なら 1、だから `|det DΘ − 1| ≤ C|c|/W`。`m_n(F) = ∫F∘Φ_n(1 − det DΦ_n)`、`|F| ≤ Cρ‖y‖_∞`、箱の台の面積 `Ch²` から、1 箱 `≤ Cρh²c_n`。
@@ -174,7 +174,7 @@ E5 の足し：頼みは 1 行だが、「標本の上で 0」と書いた所が
 - 台帳の長い時間の項（`T.SeamIdentity` の j5「写像が面積を保つ」、`T.SeamUpper` の c5「Θ の隙間 0」）は仮定に置いてある物なので、字は替えていない。今の方式の写しがそれを満たすのは、c を除いて。
 
 ### 9b.5 点検
-台帳 150 項・誤り 0（塊の替わった 10 項を読んで指紋を付け直し）、`--public --check` 通過、試験 113 passed、番号の引き 1999 か所・無い番号 0、「3 つで同じ字」一致。Lean：`python3 -I formal/check.py` を台帳を通して流し、通った（定理 1365・宣言 3003、CPU 1334 秒、メモリの最大 1.27 GB。木 `59bfaa25bbce0f4c84d81f8c80febf08e7dd41ce`）
+台帳 150 項・誤り 0（塊の替わった 10 項を読んで指紋を付け直し）、`--public --check` 通過、試験 116 passed、番号の引き 1999 か所・無い番号 0、「3 つで同じ字」一致。Lean：`python3 -I formal/check.py` を台帳を通して流し、通った（定理 1365・宣言 3003、CPU 1334 秒、メモリの最大 1.27 GB。木 `59bfaa25bbce0f4c84d81f8c80febf08e7dd41ce`）
 
 ## 10. PR #885 の本文の下書き（投稿していない。今の本文の全部と置き替える）
 
@@ -215,10 +215,10 @@ E5 の足し：頼みは 1 行だが、「標本の上で 0」と書いた所が
 - 次の Lean の仕事：(Z3) を仮定に持つ形、`SwitchRows` の `CR²` の欄、`StageLink` の欄 `row4` を弱める事（紙の `h·max_{k<n}𝓔_k` が欄に無い）。
 
 ## 点検
-`check_deps.py`：150 項・誤り 0。`--public --check`：通過。`tests/test_theory_deps.py`・`tests/test_merge_check.py`：113 passed。番号の引き：表に無い番号 0。`formal/`：注だけ替えて、全部の確かめを流し直した（木 `59bfaa25bbce0f4c84d81f8c80febf08e7dd41ce`）。
+`check_deps.py`：150 項・誤り 0。`--public --check`：通過。`tests/test_theory_deps.py`・`tests/test_merge_check.py`：116 passed。番号の引き：表に無い番号 0。`formal/`：注だけ替えて、全部の確かめを流し直した（木 `59bfaa25bbce0f4c84d81f8c80febf08e7dd41ce`）。
 
 ## 既にある行の削除
-（マージの前に `python tools/ops/merge_check.py --list 885` で作り直す。下は main `ecda2587` との差）
+（マージの前に `python tools/ops/merge_check.py --list 885` で作り直す。下は main `34457e67` との差）
 - `docs/crest_overview.md` −4 行（直した字で置き直し）
 - `docs/crest_theorems.md` −20 行（入った後の字に置き直し、図の作り直し）
 - `docs/notes/186_crest_mathematical_system.md` −39 行（直した字で置き直し）
