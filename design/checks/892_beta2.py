@@ -3,7 +3,7 @@
 1. 道具の行と、時間の模型：`842_hanji.py`（枝 t/842-hanji、c1440da4）の 6・7 節の模型をそのまま写し（fem・step・const・tie_ab・tie_c は同じ字）、
    段の空間の並びだけを替える：A を P−1 歩、B を 1 歩（A, B の共通の空間では界面が動かない組）。
    CREST の空間（結び・M_C・K*・曲がり）は入っていない。見るのは「替わる歩がまばらなら、半次が戻るか」という仕組みだけ。
-2. 切り抜きの不等式（3 節の (3.2)）：<a, b~> >= h|a|^2_{外} − C1 h|a|^2_{Z}。乱数の周期の関数で。
+2. 切り抜きの不等式（3 節の (3.2)）：<a, b~> >= h|a|^2_{外} − C1 h|a|^2_{Z}。乱数の三角多項式で（原始関数・微分は式のまま）。
 3. 窓の不等式（3 節の補題 S）。乱数の列で。
 """
 import numpy as np
@@ -107,24 +107,26 @@ def tie_c(j):
 
 
 
-def flat(a, h, zones, w):
-    """周期 [0,1) の等間隔の標本 a（平均 0）に、b = h a、B = 原始関数、zones の上で B を定数に、幅 w の縁でつなぐ。<a, b~> を返す。"""
-    n = len(a)
+def flat(rng, n, kmax, lo, L, w):
+    """周期 [0,1) の乱数の三角多項式 a（平均 0、波数 kmax まで）。B = a の原始関数（係数で厳密）。
+    弧 [lo, lo+L] の上で B を定数 c（om の重みの平均）にし、幅 w の縁（smoothstep）でつなぐ：B~ = B − om (B − c)。
+    b~ = dB~/dx = a (1 − om) − om' (B − c) は式のまま（差分を使わない）。返すのは <a, b~>、int a^2 (1 − om)、int_Z a^2、int a^2。
+    1 回目の版は、原始関数を矩形の和、微分を中心差分で作り、1 波長に 5 点の時に −0.008 の偽の破れを出した。"""
     x = np.arange(n) / n
-    b = h * a
-    B = np.cumsum(b) / n
-    om, corr = np.zeros(n), np.zeros(n)
-    for lo, hi in zones:
-        d = np.maximum(lo - x, x - hi)
-        o = np.clip(1 - d / w, 0, 1)
-        o = o * o * (3 - 2 * o)
-        c = (o * B).sum() / o.sum()
-        om += o
-        corr += o * (B - c)
-    Bt = B - corr
-    bt = (np.roll(Bt, -1) - np.roll(Bt, 1)) * n / 2
-    am = (np.roll(a, -1) + np.roll(a, 1)) / 2
-    return (am * bt).sum() / n, om
+    F = np.zeros(n // 2 + 1, complex)
+    co = rng.standard_normal(kmax) * rng.uniform(0, 1, kmax) ** 3
+    F[1:kmax + 1] = co * np.exp(1j * rng.uniform(0, 2 * np.pi, kmax)) * n / 2
+    a = np.fft.irfft(F, n)
+    FB = np.zeros_like(F)
+    FB[1:kmax + 1] = F[1:kmax + 1] / (2j * np.pi * np.arange(1, kmax + 1))
+    B = np.fft.irfft(FB, n)
+    d = np.maximum(lo - x, x - lo - L)
+    o = np.clip(1 - d / w, 0, 1)
+    om = o * o * (3 - 2 * o)
+    dom = np.where((d > 0) & (d < w), -6 * o * (1 - o) / w * np.sign(x - lo - L / 2), 0.0)
+    c = (om * B).sum() / om.sum()
+    bt = a * (1 - om) - dom * (B - c)
+    return (a * bt).mean(), (a * a * (1 - om)).mean(), (a * a * (om > 0)).mean(), (a * a).mean()
 
 
 if __name__ == "__main__":
@@ -137,27 +139,19 @@ if __name__ == "__main__":
     for P in (4, 8, 16, 32):
         print("  P = %2d" % P, " ".join("%.4g" % const(h, np.pi / 1.5 / h, (A,) * (P - 1) + (B,), 1 / (CT * h * h))[0] for h in hs))
     print("  P = ceil(h^-1/2)", " ".join("%.4g" % const(h, np.pi / 1.5 / h, (A,) * (int(np.ceil(h**-0.5)) - 1) + (B,), 1 / (CT * h * h))[0] for h in hs))
-    print("2. 切り抜きの不等式：min over 乱数 of [<a,b~> − h|a|^2_外 + C1 h|a|^2_Z] ÷ (h|a|^2)、C1 = 6|J*|/(pi w)")
+    print("2. 切り抜きの不等式：[<a,b~> − int a^2(1−om) + C1 int_Z a^2] ÷ int a^2 の最小、C1 = 6|J*|/(pi w)（h は両辺で落ちる）")
     rng = np.random.default_rng(892)
-    n, worst, wneg = 4096, np.inf, 0.0
-    for trial in range(400):
-        kmax = int(rng.choice([8, 40, 200, 800]))
-        co = rng.standard_normal(kmax) * rng.uniform(0, 1, kmax) ** 3
-        ph = rng.uniform(0, 2 * np.pi, kmax)
-        x = np.arange(n) / n
-        a = sum(c * np.cos(2 * np.pi * (j + 1) * x + p) for j, (c, p) in enumerate(zip(co, ph)))
-        L = rng.uniform(0.02, 0.2)
-        lo = rng.uniform(0.2, 0.6)
+    worst, used = np.inf, 0.0
+    for trial in range(4000):
+        kmax = int(rng.choice([1, 2, 3, 4, 8, 40, 200, 800]))
+        L = rng.uniform(0.02, 0.3)
+        lo = rng.uniform(0.2, 0.5)
         w = L * rng.uniform(0.25, 1.0)
-        val, om = flat(a, 1.0, [(lo, lo + L)], w)
-        Z = om > 0
-        out = (a * a * (1 - om)).sum() / n
+        val, out, inZ, tot = flat(rng, 8192, kmax, lo, L, w)
         C1 = 6 * (L + 2 * w) / (np.pi * w)
-        inZ = (a * a * Z).sum() / n
-        r = (val - out + C1 * inZ) / ((a * a).sum() / n)
-        worst = min(worst, r)
-        wneg = min(wneg, (val - out) / max(inZ, 1e-300))
-    print("  最小 = %.4g（0 以上なら成る）、(<a,b~> − 外) ÷ h|a|^2_Z の最小 = %.4g（負の側へどこまで出たか）" % (worst, wneg))
+        worst = min(worst, (val - out + C1 * inZ) / tot)
+        used = max(used, (out - val) / inZ / C1)
+    print("  最小 = %.4g（0 以上なら成る）、使った C1 の割合の最大 = %.4g" % (worst, used))
     print("3. 窓の不等式：sum_{n in bad} a_n^2 <= 2 eps sum a_n^2 + 2 eps K^2 sum (a_{n+1} − a_n)^2 の、左 ÷ 右 の最大")
     worst = 0.0
     for trial in range(2000):
