@@ -144,6 +144,8 @@ def fake_run(root, N, mods=None):
         if k == mods.get("at", 1):
             rec.update(mods.get("rec", {})); rec["stop"].update(mods.get("stop", {})); g.update(mods.get("gate", {}))
         for key in mods.get("drop_gate_keys", ()): g.pop(key, None)
+        if k == mods.get("at", 1):
+            for key in mods.get("drop_gate_keys_at_step", ()): g.pop(key, None)
         L.append(dict(rec=rec)); G.append(g)
     if mods.get("stopped"): L.append(dict(stopped=3, bad_w=0))
     elif not mods.get("not_done"): L.append(dict(done=True, secs=1.))
@@ -181,7 +183,31 @@ try:
     g = K.gate(fr(36, {"head": {"N": 24}}), 36); row("D3_wrong_grid_in_directory", (not g["ok"]) and any("格子" in w for w in g["why"]), {})
     g = K.gate(fr(48, {"gate": {"gap": [1e5, 1e5]}}), 48); row("D4_R_tight_vs_loose_recorded", g["R_over_h4_tight"] > .1 > g["R_over_h4_loose"], dict(tight=g["R_over_h4_tight"], loose=g["R_over_h4_loose"]))
 
+    # D6: row 0 at ANY step (the first step, a middle step, the last step): NaN/inf/text in every value the gate reads, and a missing key that has a line
+    bad_vals = {}
+    for at_name, at in (("first", 1), ("middle", 12), ("last", 24)):
+        for nm, mods in (("rec_ratio_nan", {"rec": {"ratio": [2.45, float("nan")]}}), ("rec_ratio_inf", {"rec": {"ratio": [2.45, float("inf")]}}), ("rec_Wk_nan", {"rec": {"W_kappa": float("nan")}}), ("rec_bad_w_nan", {"rec": {"bad_w": float("nan")}}),
+                         ("stop_curve_nan", {"stop": {"curve": float("nan")}}), ("stop_map_nan", {"stop": {"map": float("nan")}}), ("stop_solve_text", {"stop": {"solve": "x"}}),
+                         ("gate_ratio_nan", {"gate": {"ratio": [float("nan"), 2.6]}}), ("gate_Wk_nan", {"gate": {"W_kappa": float("nan")}}), ("gate_grad_nan", {"gate": {"grad": float("nan")}}), ("gate_grad_y0_nan", {"gate": {"grad_y0": float("nan")}}),
+                         ("gate_eta_nan", {"gate": {"eta": float("nan")}}), ("gate_gap_nan", {"gate": {"gap": [float("nan"), 0.]}}), ("gate_kappa_inf", {"gate": {"kappa": [float("inf"), 0.]}}), ("gate_omega_nan", {"gate": {"omega": [0., float("nan")]}}), ("gate_qend_nan", {"gate": {"qend": float("nan")}})):
+            mm = dict(mods); mm["at"] = at; g = K.gate(fr(24, mm), 24); bad_vals[f"{at_name}:{nm}"] = (not g["ok"]) and any("有限でない" in w for w in g["why"])
+    miss_keys = {}
+    for at_name, at in (("first", 1), ("middle", 12), ("last", 24)):
+        for lk in ("curve", "solve", "theta", "map"):
+            M24 = 24
+            d = fr(24, {}); L = [json.loads(l) for l in open(d + "/log")]
+            for l in L:
+                if "rec" in l and l["rec"]["k"] == at: l["rec"]["stop"].pop(lk, None)
+            open(d + "/log", "w").write("\n".join(json.dumps(l) for l in L) + "\n"); g = K.gate(d, 24); miss_keys[f"{at_name}:stop.{lk}"] = (not g["ok"]) and any("線の在る鍵" in w or "stop に" in w or "が無い" in w for w in g["why"])
+        d = fr(24, {}); L = [json.loads(l) for l in open(d + "/log")]
+        for l in L:
+            if "rec" in l and l["rec"]["k"] == at: l["rec"].pop("ratio", None)
+        open(d + "/log", "w").write("\n".join(json.dumps(l) for l in L) + "\n"); g = K.gate(d, 24); miss_keys[f"{at_name}:rec.ratio"] = (not g["ok"]) and any("ratio が無い" in w for w in g["why"])
+        g = K.gate(fr(24, {"at": at, "drop_gate_keys_at_step": ("eta",)}), 24); miss_keys[f"{at_name}:gate.eta"] = (not g["ok"]) and any("欠け" in w for w in g["why"])
+    row("D6a_nonfinite_value_at_any_step_is_unreadable", all(bad_vals.values()) and len(bad_vals) == 48, dict(n=len(bad_vals), failed=[k for k, v in bad_vals.items() if not v]))
+    row("D6b_missing_key_with_a_line_at_any_step_is_unreadable", all(miss_keys.values()) and len(miss_keys) == 18, dict(n=len(miss_keys), failed=[k for k, v in miss_keys.items() if not v]))
     # ---------------- E: refusals to open ----------------
+    FS = {"int|r<R2": None, "int|r>=R2": dict(l2=1., linf=2., n=3, sumw=.1), "all|r<R2": dict(l2=1.5, linf=2.5, n=4, sumw=.2), "all|r>=R2": dict(l2=2., linf=3., n=5, sumw=.3)}
     calls = []; pcalls = []; fcalls = []
     def no_spawn(run, N): calls.append(N); raise RuntimeError("spawn must not be called")
     def permit_yes(): pcalls.append(1); return "deadbeef"
@@ -192,6 +218,9 @@ try:
         mods_by_N = mods_by_N or {}; d = {N: fr(N, mods_by_N.get(N, {}), "t") for N in K.GRIDS}
         if g24 is not None: d[24] = fr(24, g24, "t")
         return d
+    def fitf(N):
+        sc = lambda c: {k: dict(l2=v["l2"]*(36/24) ** 4, linf=v["linf"]*(36/24) ** 4) for k, v in c.items()}
+        return dict(N=N, times=[dict(cols=(syn_cols(4.)[N][j] if N != 24 else sc(syn_cols(4.)[36][j]))) for j in range(3)])
     def go(runs, oid, permit_fn=permit_yes, spawn_fn=no_spawn, fit_fn=no_fit): return K.run_all(runs, oid, pr, permit_fn=permit_fn, spawn_fn=spawn_fn, fit_fn=fit_fn)
     good = trio(); r = go(good, None); e1 = (not r["opened"]) and not calls and not pcalls and K.__dict__.get("_L") == {}
     r = go(good, "8089672120"); e2 = (not r["opened"]) and not calls and "合わ" in r["word"]       # the 128-sample answer number is refused
@@ -206,11 +235,11 @@ try:
     row("E3_128_sample_set_does_not_open", e3, {})
     row("E4_unfinished_set_does_not_open", e4 and e4b and e5 and e5b and not pcalls, dict(unfinished_48=e4, grid60_128=e4b, state_missing_60=e5, grid60_stops_or_over=e5b, permit_asked=len(pcalls)))
     # a bad grid 24 never blocks and never changes the word: it is not even asked about for a gate; grid 24 failing its gate is only printed
-    r = go(trio(g24={"not_done": True}), K.SAME_ID, spawn_fn=lambda run, N: dict(N=N, M=K.MSTEP[N], which=[], times=[dict(k=0, cols=c, heavy_split_record={"int|r<R2": None, "int|r>=R2": {}, "all|r<R2": {"l2": 1.}, "all|r>=R2": {"l2": 2.}}) for c in syn_cols(4.)[N]]), fit_fn=lambda N: (_ for _ in ()).throw(RuntimeError("no control here")))
+    r = go(trio(g24={"not_done": True}), K.SAME_ID, spawn_fn=lambda run, N: dict(N=N, M=K.MSTEP[N], which=[], times=[dict(k=0, cols=c, heavy_split_record=FS) for c in syn_cols(4.)[N]]), fit_fn=fitf)
     row("E4b_grid24_failing_gate_does_not_change_word_or_block", r["opened"] and r["words"]["m1"]["word"] == "超える" and r["words"]["m2"]["word"] == "超える" and r["words"]["m1"]["p24"] is None and any("格子 24：行 0" in b for b in buf), dict(gate24_ok=r["gate24"]["ok"]))
-    def rd24(run, N): return dict(N=N, M=K.MSTEP[N], which=[], times=[dict(k=0, cols=(syn_cols(4.)[N][j] if N != 24 else {k: dict(l2=v["l2"]*(36/24) ** 4, linf=v["linf"]*(36/24) ** 4) for k, v in syn_cols(4.)[36][j].items()}), heavy_split_record={"int|r<R2": None, "int|r>=R2": {}, "all|r<R2": {"l2": 1.}, "all|r>=R2": {"l2": 2.}}) for j in range(3) for c in [None]])
-    buf.clear(); r = go(trio(g24={}), K.SAME_ID, spawn_fn=rd24, fit_fn=lambda N: (_ for _ in ()).throw(RuntimeError("no control here")))
-    row("E4c_grid24_passing_gate_is_read_and_its_p24_is_recorded", r["opened"] and r["words"]["m1"]["p24"] is not None and abs(r["words"]["m1"]["p24"][0][0] - 4) < 1e-9 and r["words"]["m1"]["word"] == "超える" and any("記録（格子 24 は合否にしない）" in b for b in buf), {})
+    def rd24(run, N): return dict(N=N, M=K.MSTEP[N], which=[], times=[dict(k=0, cols=(syn_cols(4.)[N][j] if N != 24 else {k: dict(l2=v["l2"]*(36/24) ** 4, linf=v["linf"]*(36/24) ** 4) for k, v in syn_cols(4.)[36][j].items()}), heavy_split_record=FS) for j in range(3) for c in [None]])
+    buf.clear(); r = go(trio(g24={}), K.SAME_ID, spawn_fn=rd24, fit_fn=fitf)
+    row("E4c_grid24_passing_gate_is_read_and_its_p24_is_recorded", r["opened"] and r["words"]["m1"]["p24"] is not None and abs(r["words"]["m1"]["p24"][0][0] - 4) < 1e-9 and r["words"]["m1"]["word"] == "超える" and any("記録 p(24→36)" in b for b in buf) and sum(b.startswith("      ") and "並べない" not in b and b.count("、") == 3 for b in buf) == 48, {})
     # permit line (#902): without it, even the right number and passing gates do not open
     calls.clear(); pcalls.clear(); r = go(good, K.SAME_ID, permit_fn=permit_no)
     row("E9_no_permit_line_does_not_open_and_nothing_is_spawned", (not r["opened"]) and pcalls == [1] and not calls and "許しの行" in r["word"], dict(word=r["word"]))
@@ -231,17 +260,27 @@ try:
     row("E10_open_gate_with_real_git_remote_examples", got == {"no_line": False, "other_table_version": False, "other_group": False, "line_in_other_section": False, "line_with_trailing_text": False, "line_present": True}, got)
     wc_no = make_remote(cases_gate["no_line"]); wc_yes = make_remote(cases_gate["line_present"])
     calls.clear(); r = go(good, K.SAME_ID, permit_fn=lambda: require_open(K.TABLE_VERSION, K.GROUP, repo=wc_no))
-    r2 = go(good, K.SAME_ID, permit_fn=lambda: require_open(K.TABLE_VERSION, K.GROUP, repo=wc_yes), spawn_fn=lambda run, N: dict(N=N, M=K.MSTEP[N], which=[], times=[dict(k=0, cols=c, heavy_split_record={"int|r<R2": None, "int|r>=R2": {}, "all|r<R2": {"l2": 1.}, "all|r>=R2": {"l2": 2.}}) for c in syn_cols(4.)[N]]), fit_fn=lambda N: (_ for _ in ()).throw(RuntimeError("x")))
+    r2 = go(good, K.SAME_ID, permit_fn=lambda: require_open(K.TABLE_VERSION, K.GROUP, repo=wc_yes), spawn_fn=lambda run, N: dict(N=N, M=K.MSTEP[N], which=[], times=[dict(k=0, cols=c, heavy_split_record=FS) for c in syn_cols(4.)[N]]), fit_fn=fitf)
     row("E11_run_all_with_real_open_gate_refuses_then_opens", (not r["opened"]) and not calls and r2["opened"] and "permit_main" in r2 and len(r2["permit_main"]) == 40, dict(refused_word=r["word"], permit_main_len=len(r2.get("permit_main", ""))))
     row("E12_script_permit_function_is_open_gate", K.permit.__code__.co_names.count("require_open") == 1 and K.TABLE_VERSION == "2eb567ff9a4e66ec4833cb9956eeb9b267429850" and K.GROUP == "粘性の跳びの組での、相の中と界面の近くの空間の精度", dict(table_version=K.TABLE_VERSION, group=K.GROUP))
     # right number, gates pass, permit given: values opened (reader and control replaced by fake columns), words and fixed words printed
     fk = {N: [dict(t=(j + 1)*K.TE/3, cols=c) for j, c in enumerate(syn_cols(4.)[N])] for N in K.GRIDS}
-    rd = lambda p: (lambda run, N: dict(N=N, M=K.MSTEP[N], which=[K.MSTEP[N]*j//3 for j in (1, 2, 3)], times=[dict(k=0, t=0., cols=c, heavy_split_record={"int|r<R2": None, "int|r>=R2": {}, "all|r<R2": {"l2": 1.}, "all|r>=R2": {"l2": 2.}}) for c in syn_cols(p)[N]]))
-    def fitf(N):
-        sc = {24: {k: dict(l2=v["l2"]*(36/24) ** 4, linf=v["linf"]*(36/24) ** 4) for k, v in syn_cols(4.)[36][0].items()}}
-        return dict(N=N, times=[dict(cols=(syn_cols(4.)[N][j] if N != 24 else {k: dict(l2=v["l2"]*(36/24) ** 4, linf=v["linf"]*(36/24) ** 4) for k, v in syn_cols(4.)[36][j].items()})) for j in range(3)])
+    rd = lambda p: (lambda run, N: dict(N=N, M=K.MSTEP[N], which=[K.MSTEP[N]*j//3 for j in (1, 2, 3)], times=[dict(k=0, t=0., cols=c, heavy_split_record=FS) for c in syn_cols(p)[N]]))
     buf.clear(); r = go(good, K.SAME_ID, spawn_fn=rd(4.), fit_fn=fitf); txt = "\n".join(buf)
-    row("E5_right_number_gates_permit_open_and_print_fixed_words", r["opened"] and r["words"]["m1"]["word"] == "超える" and r["words"]["m2"]["word"] == "超える" and all(f in txt for f in K.FIXED_WORDS) and "対照（当てはめた場。記録）(M1) p(36→48)" in txt and "対照（当てはめた場。記録）(M2) p(48→60)" in txt and "点無し" in txt, dict(has_control_lines=("対照" in txt), has_none_split_word=("点無し" in txt)))
+    nctl = sum(b.startswith("   対照 ") and b.count("、") == 2 for b in buf); nrun = sum(b.startswith("      ") and b.count("、") == 2 for b in buf); nsplit = [b for b in buf if b.startswith("記録 N=")]
+    row("E5_right_number_gates_permit_open_and_print_fixed_words", r["opened"] and r["words"]["m1"]["word"] == "超える" and r["words"]["m2"]["word"] == "超える" and all(f in txt for f in K.FIXED_WORDS) and "対照 (M1) p(36→48) 低い方から 3 つ" in txt and "対照 (M2) p(48→60) 低い方から 3 つ" in txt, dict(has_control_lines=("対照" in txt)))
+    row("E5c_control_prints_all_48_columns_with_three_slopes", nctl == 48 and sum("対照（当てはめた場。記録）" in b and "全部の欄" in b for b in buf) == 2 and len(r["control"][0]) == 12 and len(r["control"][1]) == 36 and all(x["p24"] is not None for rr in r["control"] for x in rr), dict(control_lines=nctl))
+    row("E5d_run_table_prints_all_48_columns", nrun == 48 and sum("全部の欄（欄：誤差 36・48・60" in b for b in buf) == 2, dict(run_lines=nrun))
+    row("E5e_heavy_split_prints_int_and_all_both_sides_with_L2_and_max", len(nsplit) == 36 and sum("内部・r<R₂：点無し" in b for b in nsplit) == 9 and sum("内部・r≥R₂：L²" in b and "最大" in b for b in nsplit) == 9 and sum("全体・r<R₂：L²" in b and "最大" in b for b in nsplit) == 9 and sum("全体・r≥R₂：L²" in b and "最大" in b for b in nsplit) == 9, dict(split_lines=len(nsplit)))
+    # E13/E14: the control is made BEFORE any run value is read; if it cannot be made the command stops with no run read
+    order = []; 
+    def spawn_o(run, N): order.append(("read", N)); return rd(4.)(run, N)
+    def fit_o(N): order.append(("fit", N)); return fitf(N)
+    buf.clear(); go(good, K.SAME_ID, spawn_fn=spawn_o, fit_fn=fit_o); firstread = min(i for i, o in enumerate(order) if o[0] == "read"); lastfit = max(i for i, o in enumerate(order) if o[0] == "fit")
+    row("E14_control_is_made_before_any_run_is_read", lastfit < firstread and len([o for o in order if o[0] == "fit"]) == 4, dict(order=order))
+    calls.clear(); pcalls.clear(); buf.clear()
+    r = go(good, K.SAME_ID, spawn_fn=no_spawn, fit_fn=lambda N: (_ for _ in ()).throw(RuntimeError("メモリが足りない（試験）")))
+    row("E13_control_failure_stops_before_reading_any_run", (not r["opened"]) and "reads" not in r and not calls and pcalls == [1] and "止まった（対照が作れない" in r["word"] and any("止まった" in b for b in buf), dict(word=r["word"]))
     row("E5b_new_fixed_word_is_printed", "読む格子は 36・48・60（値の前に 24・36・48 から替えた：#145 8112336006）" in txt and "読む格子は 36・48・60（値の前に 24・36・48 から替えた：#145 8112336006）" in K.FIXED_WORDS, {})
     buf.clear(); r = go(good, K.SAME_ID, spawn_fn=rd(3.7), fit_fn=fitf); row("E6_below_line_prints_name_of_failing_columns", r["words"]["m1"]["word"] == "超えない" and any("外れた欄" in b for b in buf), dict(m1_fail=len(r["words"]["m1"]["fail"])))
     def runmain(args):

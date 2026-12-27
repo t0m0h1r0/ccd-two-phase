@@ -301,6 +301,20 @@
     "loose": 0.022817514315620454
    }
   },
+  "D6a_nonfinite_value_at_any_step_is_unreadable": {
+   "ok": true,
+   "info": {
+    "n": 48,
+    "failed": []
+   }
+  },
+  "D6b_missing_key_with_a_line_at_any_step_is_unreadable": {
+   "ok": true,
+   "info": {
+    "n": 18,
+    "failed": []
+   }
+  },
   "E1_default_mode_computes_no_value_and_loads_no_main_code": {
    "ok": true,
    "info": {
@@ -370,8 +384,66 @@
   "E5_right_number_gates_permit_open_and_print_fixed_words": {
    "ok": true,
    "info": {
-    "has_control_lines": true,
-    "has_none_split_word": true
+    "has_control_lines": true
+   }
+  },
+  "E5c_control_prints_all_48_columns_with_three_slopes": {
+   "ok": true,
+   "info": {
+    "control_lines": 48
+   }
+  },
+  "E5d_run_table_prints_all_48_columns": {
+   "ok": true,
+   "info": {
+    "run_lines": 48
+   }
+  },
+  "E5e_heavy_split_prints_int_and_all_both_sides_with_L2_and_max": {
+   "ok": true,
+   "info": {
+    "split_lines": 36
+   }
+  },
+  "E14_control_is_made_before_any_run_is_read": {
+   "ok": true,
+   "info": {
+    "order": [
+     [
+      "fit",
+      24
+     ],
+     [
+      "fit",
+      36
+     ],
+     [
+      "fit",
+      48
+     ],
+     [
+      "fit",
+      60
+     ],
+     [
+      "read",
+      36
+     ],
+     [
+      "read",
+      48
+     ],
+     [
+      "read",
+      60
+     ]
+    ]
+   }
+  },
+  "E13_control_failure_stops_before_reading_any_run": {
+   "ok": true,
+   "info": {
+    "word": "\u6b62\u307e\u3063\u305f\uff08\u5bfe\u7167\u304c\u4f5c\u308c\u306a\u3044\uff1a\u30e1\u30e2\u30ea\u304c\u8db3\u308a\u306a\u3044\uff08\u8a66\u9a13\uff09\u3002\u8d70\u308a\u306e\u5024\u306f\u8aad\u3093\u3067\u3044\u306a\u3044\u3002\u67a0\u3092\u76f4\u3057\u3066\u6d41\u3057\u76f4\u3059\uff09"
    }
   },
   "E5b_new_fixed_word_is_printed": {

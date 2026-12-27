@@ -135,6 +135,32 @@ def words(cols, cols24=None):
 # ---------------- gate (numpy only) ----------------
 def _jl(path): return [json.loads(l) for l in open(path)]
 
+def _numbers(v):
+    """all leaves of a (nested) record value as floats; a leaf that is not a number gives None."""
+    if isinstance(v, (list, tuple)):
+        for x in v: yield from _numbers(x)
+    elif isinstance(v, (int, float)) and not isinstance(v, bool): yield float(v)
+    else: yield None
+
+def scan_records(rows, need, line_keys=None):
+    """row 0, at EVERY step: a missing key, a key whose value is not a finite number (NaN, inf, text), and (rec only) a missing stop key that has a line.
+    Keys ending in _it are counts and are not read. Returns a list of '歩 k の key' strings (empty = clean)."""
+    prob = []
+    for r in rows:
+        k = r.get("k")
+        for key in need:
+            if key not in r: prob.append(f"歩 {k} に {key} が無い"); continue
+            if key == "stop":
+                if not isinstance(r["stop"], dict): prob.append(f"歩 {k} の stop が辞書でない"); continue
+                for lk in (line_keys or ()):
+                    if lk not in r["stop"]: prob.append(f"歩 {k} の stop に線の在る鍵 {lk} が無い")
+                for sk, sv in r["stop"].items():
+                    if not sk.endswith("_it") and not all(x is not None and math.isfinite(x) for x in _numbers(sv)): prob.append(f"歩 {k} の stop.{sk} が有限でない")
+            elif not all(x is not None and math.isfinite(x) for x in _numbers(r[key])): prob.append(f"歩 {k} の {key} が有限でない")
+    return prob
+
+REC_KEYS = ("stop", "ratio", "bad_w", "W_kappa"); GATE_KEYS = ("ratio", "W_kappa", "grad", "grad_y0", "eta", "m", "qend", "kappa", "s", "st", "area", "gap", "omega")
+
 def gate(run, N):
     """gate of one run (row 0 of the table). Never reads an error value: only the log keys stop, ratio, bad_w, W_kappa, head, lines, done and gate.jsonl."""
     M = MSTEP[N]; tau = TE/M; h = 1.0/N; Nc = 2*N//3; why = []; o = dict(N=N, M=M)
@@ -158,19 +184,22 @@ def gate(run, N):
     if len(ln) != 1 or ln[0].get("CQ") != .01: bad("lines の行が無いか CQ が .01 でない")
     lines = ln[0]["lines"] if ln else {}
     over = {}; nolines = set(); loose_over = 0
+    prob_rec = scan_records(recs, REC_KEYS, [k for k in lines]); o["record_problems"] = prob_rec[:20]
+    if prob_rec: bad(f"log の欠け・有限でない値（{len(prob_rec)} 件。先頭 {prob_rec[:3]}）")
     for r in recs:
-        for k, v in r.get("stop", {}).items():
+        for k, v in (r.get("stop") if isinstance(r.get("stop"), dict) else {}).items():
             if k.endswith("_it"): continue
             if k not in lines: nolines.add(k); continue
-            if not v <= lines[k]: over[k] = over.get(k, 0) + 1
-            if not v <= lines[k]*(1 + 1e-9): loose_over += 1
+            isnum = isinstance(v, (int, float)) and not isinstance(v, bool)
+            if not (isnum and v <= lines[k]): over[k] = over.get(k, 0) + 1
+            if not (isnum and v <= lines[k]*(1 + 1e-9)): loose_over += 1
     if not recs or not all("stop" in r for r in recs): bad("stop の鍵が無い歩が在る")
     if nolines: bad(f"線の無い stop の鍵 {sorted(nolines)}")
     if over: bad(f"停止の線を超える歩（鍵ごとの歩数）{over}")
     o["stop_over"] = over; o["stop_over_with_1e-9_tolerance"] = loose_over
-    o["stop_worst_ratio_to_line"] = {k: max((r["stop"][k]/lines[k] for r in recs if k in r.get("stop", {})), default=None) for k in lines}
+    o["stop_worst_ratio_to_line"] = {k: max((r["stop"][k]/lines[k] for r in recs if isinstance(r.get("stop"), dict) and isinstance(r["stop"].get(k), (int, float))), default=None) for k in lines}
     o["bad_w_max"] = max((r.get("bad_w", math.inf) for r in recs), default=math.inf)
-    if not o["bad_w_max"] == 0: bad(f"外の点（bad_w 最大 {o['bad_w_max']}）")
+    if not (recs and all(r.get("bad_w") == 0 for r in recs)): bad(f"外の点（bad_w が全歩で 0 でない：最大 {o['bad_w_max']}）")
     G = {}
     if not os.path.isfile(run + "/gate.jsonl"): bad("gate.jsonl が無い")
     else:
@@ -178,6 +207,10 @@ def gate(run, N):
     o["gate_steps"] = len(G)
     if sorted(G) != list(range(1, M + 1)): bad(f"gate.jsonl の歩が 1..{M} に 1 つずつでない")
     else:
+        prob_g = scan_records([dict(G[k]) for k in sorted(G)], GATE_KEYS); o["gate_problems"] = prob_g[:20]
+        if prob_g: bad(f"gate.jsonl の欠け・有限でない値（{len(prob_g)} 件。先頭 {prob_g[:3]}）")
+        if any("が無い" in x for x in prob_g): bad("未評価：gate.jsonl に鍵が無い歩が在る")
+    if sorted(G) == list(range(1, M + 1)) and not prob_g and not prob_rec:
         rl = [r["ratio"] for r in recs]; rg = [G[k]["ratio"] for k in G]
         o["ratio_log"] = [min(x[0] for x in rl), max(x[1] for x in rl)]; o["ratio_gate"] = [min(x[0] for x in rg), max(x[1] for x in rg)]
         if not (min(o["ratio_log"][0], o["ratio_gate"][0]) >= RATIO_LO and max(o["ratio_log"][1], o["ratio_gate"][1]) <= RATIO_HI): bad(f"局所の比が [{RATIO_LO}, {RATIO_HI}] の外")
@@ -313,6 +346,8 @@ def permit():
 
 def cols_of(reads, Ns=None): return {N: [t["cols"] for t in reads[N]["times"]] for N in (Ns or GRIDS)}
 
+def reads_all(res): return res.get("reads", {})
+
 def run_all(runs, open_id=None, out=print, permit_fn=None, spawn_fn=None, fit_fn=None):
     """runs: {36: dir, 48: dir, 60: dir} and optionally 24: dir (record only). Prints only gate quantities unless the values are opened.
     Order before a value is read: (1) number of the same-answer check, (2) the gates of 36, 48, 60, (3) the permit line in main (#902), (4) the child processes."""
@@ -332,6 +367,14 @@ def run_all(runs, open_id=None, out=print, permit_fn=None, spawn_fn=None, fit_fn
     try: res["permit_main"] = permit_fn()
     except SystemExit as ex:
         res["word"] = "開かない（許しの行が無い）"; out(str(ex)); return res
+    # the control (exact solution fitted on the exact circle; no run) is done BEFORE any run value is read. If it cannot be made (e.g. out of memory),
+    # stop here: the frame can be corrected and the command run again, no run value has been read.
+    try:
+        fits = {N: fit_fn(N) for N in (GRID24,) + GRIDS}; fc = {N: [t["cols"] for t in fits[N]["times"]] for N in fits}
+        ctl = table_rows({N: fc[N] for N in GRIDS}, fc[GRID24]); res["control"] = ctl; res["control_cols"] = fc
+        if len(ctl[0]) != 12 or len(ctl[1]) != 36: raise ValueError("対照の欄の数が 12・36 でない")
+    except (ValueError, RuntimeError, OSError, KeyError) as ex:
+        res["word"] = f"止まった（対照が作れない：{ex}。走りの値は読んでいない。枠を直して流し直す）"; out(res["word"]); return res
     res["opened"] = True
     try:
         reads = {N: spawn_fn(runs[N], N) for N in GRIDS}; res["reads"] = reads
@@ -347,17 +390,19 @@ def run_all(runs, open_id=None, out=print, permit_fn=None, spawn_fn=None, fit_fn
     for key, nm in (("m1", "(M1)"), ("m2", "(M2)")):
         w = wd[key]; out(f"{nm}：{w['word']}（傾き {w['n_slopes']} 個のうち線未満 {len(w['fail'])} 個）。低い方から 3 つ：" + "；".join(f"{c} {pr} = {p:.3f}" for p, c, pr in w["lowest3"]))
         if w["fail"]: out("   外れた欄：" + "；".join(f"{c} {pr} = {p:.3f}" for p, c, pr in w["fail"]))
-        if w["p24"] is not None: out(f"   記録（格子 24 は合否にしない）p(24→36) 低い方から 3 つ：" + "；".join(f"{c} = {p:.3f}" for p, c in w["p24"][:3]))
-    for N in GRIDS:
-        for t in reads[N]["times"]:
-            sp = t["heavy_split_record"]; out(f"記録 N={N} k={t['k']}：重い相・内部・r<R₂：" + ("点無し" if sp["int|r<R2"] is None else "値あり") + "；重い相・全体・r<R₂：" + ("点無し" if sp["all|r<R2"] is None else f"L² {sp['all|r<R2']['l2']:.3e}") + f"・r≥R₂：L² {sp['all|r>=R2']['l2']:.3e}")
-    try:
-        fits = {N: fit_fn(N) for N in (GRID24,) + GRIDS}; fc = {N: [t["cols"] for t in fits[N]["times"]] for N in fits}; ctl = table_rows({N: fc[N] for N in GRIDS}, fc[GRID24]); res["control"] = ctl
-        for nm, rows, line in (("(M1)", ctl[0], LINE_M1), ("(M2)", ctl[1], LINE_M2)):
-            for i, pn in enumerate(PAIR_NAMES):
-                lo = sorted(((r["p"][i], label(r)) for r in rows), key=lambda v: v[0])[:3]; out(f"対照（当てはめた場。記録）{nm} p({pn}) 低い方から 3 つ：" + "；".join(f"{c} = {p:.3f}" for p, c in lo) + f"（線 {line} 未満 {sum(r['p'][i] < line for r in rows)} 個）")
-            r24s = [r for r in rows if r["p24"] is not None]; lo = sorted(((r["p24"], label(r)) for r in r24s), key=lambda v: v[0])[:3]; out(f"対照（記録）{nm} p(24→36) 低い方から 3 つ：" + "；".join(f"{c} = {p:.3f}" for p, c in lo) + f"（線 {line} 未満 {sum(r['p24'] < line for r in r24s)} 個）")
-    except (ValueError, RuntimeError) as ex: out(f"対照（当てはめた場）：並べない（{ex}）")
+        out(f"   {nm} の全部の欄（欄：誤差 36・48・60、p(36→48)、p(48→60)" + ("、記録 p(24→36)" if w["p24"] is not None else "") + "）")
+        for r in w["rows"]: out(f"      {label(r)}：{r['E'][0]:.3e}・{r['E'][1]:.3e}・{r['E'][2]:.3e}、{r['p'][0]:.3f}、{r['p'][1]:.3f}" + (f"、{r['p24']:.3f}" if r["p24"] is not None else ("、並べない" if w["p24"] is not None else "")))
+    for N in GRIDS + ((GRID24,) if GRID24 in reads_all(res) else ()):
+        for t in res["reads"][N]["times"]:
+            sp = t["heavy_split_record"]
+            for rg in ("int", "all"):
+                for nm in ("r<R2", "r>=R2"):
+                    v = sp[f"{rg}|{nm}"]; out(f"記録 N={N} k={t['k']}：重い相・{'内部' if rg == 'int' else '全体'}・{'r<R₂' if nm == 'r<R2' else 'r≥R₂'}：" + ("点無し" if v is None else f"L² {v['l2']:.3e}、最大 {v['linf']:.3e}、点 {v['n']}"))
+    for nm, rows, line in (("(M1)", ctl[0], LINE_M1), ("(M2)", ctl[1], LINE_M2)):
+        out(f"対照（当てはめた場。記録）{nm} 全部の欄（欄：p(24→36)、p(36→48)、p(48→60)。線 {line}）")
+        for r in rows: out(f"   対照 {label(r)}：" + ("並べない" if r["p24"] is None else f"{r['p24']:.3f}") + f"、{r['p'][0]:.3f}、{r['p'][1]:.3f}")
+        for i, pn in enumerate(PAIR_NAMES):
+            lo = sorted(((r["p"][i], label(r)) for r in rows), key=lambda v: v[0])[:3]; out(f"対照 {nm} p({pn}) 低い方から 3 つ：" + "；".join(f"{c} = {p:.3f}" for p, c in lo) + f"（線 {line} 未満 {sum(r['p'][i] < line for r in rows)} 個）")
     out("言う字：" + " ／ ".join(FIXED_WORDS)); out("基の方式の測りとして数えるか：台本は決めない（TABLE_KINK.md 足し書き 4 の字のまま）")
     return res
 
