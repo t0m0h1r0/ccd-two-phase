@@ -25,4 +25,8 @@ def bits(A, B):
 def compare(A, B, want):
     """A＝計器なし、B＝計器つき、want＝mon.setting。そろい（mon）とビットの両方"""
     n, m, bad = bits(A, B) if all(os.path.exists(os.path.join(d, "log")) for d in (A, B)) else (0, 0, ["no log"]); return n, m, [f"without instrument: {q}" for q in mon.look(A, want, False)[0]] + [f"with instrument: {q}" for q in mon.look(B, want, True)[0]] + bad
-if __name__ == "__main__": want, rest, _ = mon.options(sys.argv[1:]); n, m, bad = compare(*rest, want); print("NG" if bad else "ok", f"{n} arrays, {m} log lines", *bad, sep=" | "); sys.exit(int(bool(bad)))
+if __name__ == "__main__":
+    want, rest, f = mon.options(sys.argv[1:])
+    if f: raise SystemExit(f"kurabe: takes no --gate / --nashi (it looks at both places itself); given {sorted(f)}")
+    if len(rest) != 2 or any(q.startswith("--") for q in rest): raise SystemExit(f"kurabe: exactly two places are expected, after all the options; {len(rest)} words are left")
+    n, m, bad = compare(*rest, want); print("NG" if bad else "ok", f"{n} arrays, {m} log lines", *bad, sep=" | "); sys.exit(int(bool(bad)))

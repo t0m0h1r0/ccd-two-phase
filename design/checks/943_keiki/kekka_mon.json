@@ -408,6 +408,31 @@
   "code": 1,
   "said": "mon: exactly one place is expected, after all the options; 0 words are left\n"
  },
+ "kurabe refuses: --gate before the places": {
+  "ok": true,
+  "code": 1,
+  "said": "kurabe: takes no --gate / --nashi (it looks at both places itself); given ['gate']\n"
+ },
+ "kurabe refuses: --nashi before the places": {
+  "ok": true,
+  "code": 1,
+  "said": "kurabe: takes no --gate / --nashi (it looks at both places itself); given ['nashi']\n"
+ },
+ "kurabe refuses: a flag after the places": {
+  "ok": true,
+  "code": 1,
+  "said": "kurabe: exactly two places are expected, after all the options; 3 words are left\n"
+ },
+ "kurabe refuses: a third place": {
+  "ok": true,
+  "code": 1,
+  "said": "kurabe: exactly two places are expected, after all the options; 3 words are left\n"
+ },
+ "kurabe refuses: one place": {
+  "ok": true,
+  "code": 1,
+  "said": "kurabe: exactly two places are expected, after all the options; 1 words are left\n"
+ },
  "failed": [],
- "secs": 40.2271409034729
+ "secs": 46.7412645816803
 }
