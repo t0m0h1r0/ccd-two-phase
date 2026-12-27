@@ -1,0 +1,25 @@
+[
+ {
+  "name": "eigenvalues agree with #954 core.analyse (lam_max, top ten)",
+  "ok": true,
+  "rel": 0.0
+ },
+ {
+  "name": "failing example: a changed reference eigenvalue is seen",
+  "ok": true
+ },
+ {
+  "name": "two zero modes; phi orthonormal in the mass",
+  "ok": true,
+  "zeros": 2
+ },
+ {
+  "name": "u in the space: c = 0",
+  "ok": true,
+  "max_c_over_a": 1.0638748680502676e-11
+ },
+ {
+  "name": "failing example: F off by 1% gives c != 0",
+  "ok": true
+ }
+]
