@@ -1,0 +1,43 @@
+{
+ "real": {
+  "one (theta.py)": [
+   3,
+   true
+  ],
+  "offset (theta.py)": [
+   2,
+   true
+  ],
+  "near (fastA.py)": [
+   1,
+   true
+  ],
+  "ts_gate.py": [
+   8,
+   true
+  ]
+ },
+ "fake": {
+  "value changed (1e-15 -> 1e-14)": false,
+  "one blank more": false,
+  "line removed": false,
+  "changed line that carries the mark": false,
+  "added without the mark": false,
+  "added line assigns to X": false,
+  "added line writes into X": false,
+  "added return": false,
+  "added string that swallows lines": false,
+  "added else": false,
+  "no added line": false,
+  "gate: one factor changed": false,
+  "gate: two lines swapped": false,
+  "gate: added line over an existing key": false
+ },
+ "kaeta": {
+  "right": true,
+  "one_more": false,
+  "not_changed": false,
+  "longer": false
+ },
+ "ok": true
+}

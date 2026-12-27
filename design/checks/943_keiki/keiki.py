@@ -9,7 +9,7 @@
   eps, eps_last      隙間の測りの、抜けた値での Newton 1 回分 de（k = 0…K−1 と、最後の k = K）
   j_stop             最後に測った隙間 e の [2 乗平均の形のノルム, 最大]
   it                 反復の [届いたか, 回数, 最後の変化]：one_pts・one_curve・offset は回ごと。near は {calls, it_max, missed, last_max}（読みのための呼び出しは数えない）
-  trial              {mid|end: [‖Z−E Z_r‖/‖Z‖, ‖C Z‖/(‖C‖‖Z‖)]}
+  trial              {mid|end: {E: ‖Z−E Z_r‖ の, C: ‖C Z‖ の [ノルムの相対値, 成分ごとの相対値の最大]}}（hat.trial）
   z_mid z_end (z_0)  [外の節点の (Σ|z|²)^{1/2}, ŷ の同じノルム]
   varpi              {run|hat: [s のノルム, σ·t のノルム]}  σ = c̃ − c₀ − (τ/2)K*₀y₀。右辺は long double（K*₀ 自体の丸めは入らない）
   len                {相: |Γ|}（Θ の後の像の曲線の長さ。標本のノルムの全部に使った）
