@@ -1,0 +1,72 @@
+== lam_max h^2/nu and tau at z = 2 (steps to T)
+24_base 7685.5 lam h2/nu 133.4 steps for z<2: 288 steps for z<1: 576
+24_half 6805.0 lam h2/nu 118.1 steps for z<2: 255 steps for z<1: 510
+36_base 16683.7 lam h2/nu 128.7 steps for z<2: 626 steps for z<1: 1251
+36_half 19350.7 lam h2/nu 149.3 steps for z<2: 726 steps for z<1: 1451
+48_base 32535.2 lam h2/nu 141.2 steps for z<2: 1220 steps for z<1: 2440
+48_half 33127.9 lam h2/nu 143.8 steps for z<2: 1242 steps for z<1: 2485
+== 48_base top10 min lam 22470.6
+max 12 z 203.35 R -0.9805 0.924 0.854 0.79
+max 24 z 101.67 R -0.9614 0.73 0.533 0.389
+max 48 z 50.84 R -0.9243 0.284 0.0805 0.0229
+max 96 z 25.42 R -0.8541 0.00643 4.14e-05 2.66e-07
+max weights 1T/3 0.194 0.446 0.277 ratios 0.436 1.61
+max weights 2T/3 0.322 0.452 0.0805 ratios 0.711 5.62
+max weights 3T/3 0.401 0.366 0.0229 ratios 1.09 16
+   one kick after 13 steps 0.774 ; 1/(1-R) 0.505
+   one kick after 13 steps 0.600 ; 1/(1-R) 0.510
+   one kick after 13 steps 0.359 ; 1/(1-R) 0.520
+   one kick after 13 steps 0.129 ; 1/(1-R) 0.539
+10th 12 z 140.44 R -0.9719 0.892 0.796 0.71
+10th 24 z 70.22 R -0.9446 0.634 0.402 0.255
+10th 48 z 35.11 R -0.8922 0.161 0.026 0.00419
+10th 96 z 17.56 R -0.7955 0.00066 4.36e-07 2.88e-10
+10th weights 1T/3 0.258 0.473 0.161 ratios 0.547 2.94
+10th weights 2T/3 0.394 0.376 0.026 ratios 1.05 14.5
+10th weights 3T/3 0.456 0.251 0.00419 ratios 1.82 59.8
+uniform 12 z 28.42 R -0.8685 0.569 0.324 0.184
+uniform 24 z 14.21 R -0.7533 0.104 0.0107 0.00111
+uniform 48 z 7.11 R -0.5607 9.55e-05 9.13e-09 8.72e-13
+uniform 96 z 3.55 R -0.2797 1.96e-18 3.85e-36 7.57e-54
+uniform weights 1T/3 0.465 0.104 9.55e-05 ratios 4.49 1.08e+03
+uniform weights 2T/3 0.313 0.0107 9.13e-09 ratios 29.1 1.18e+06
+uniform weights 3T/3 0.183 0.00111 8.72e-13 ratios 164 1.28e+09
+max |table - record| 0.0
+== 48_half top10 min lam 22213.9
+max 12 z 207.05 R -0.9809 0.926 0.857 0.793
+max 24 z 103.52 R -0.9621 0.734 0.539 0.396
+max 48 z 51.76 R -0.9256 0.29 0.0842 0.0245
+max 96 z 25.88 R -0.8565 0.00704 4.96e-05 3.5e-07
+max weights 1T/3 0.192 0.444 0.283 ratios 0.432 1.57
+max weights 2T/3 0.318 0.455 0.0842 ratios 0.699 5.4
+max weights 3T/3 0.398 0.371 0.0244 ratios 1.07 15.2
+   one kick after 13 steps 0.778 ; 1/(1-R) 0.505
+   one kick after 13 steps 0.605 ; 1/(1-R) 0.510
+   one kick after 13 steps 0.366 ; 1/(1-R) 0.519
+   one kick after 13 steps 0.134 ; 1/(1-R) 0.539
+10th 12 z 138.84 R -0.9716 0.891 0.794 0.708
+10th 24 z 69.42 R -0.9440 0.631 0.398 0.251
+10th 48 z 34.71 R -0.8910 0.158 0.0249 0.00394
+10th 96 z 17.35 R -0.7933 0.000606 3.67e-07 2.23e-10
+10th weights 1T/3 0.261 0.473 0.157 ratios 0.551 3.01
+10th weights 2T/3 0.396 0.373 0.0249 ratios 1.06 15
+10th weights 3T/3 0.457 0.247 0.00394 ratios 1.85 62.7
+uniform 12 z 28.42 R -0.8685 0.569 0.324 0.184
+uniform 24 z 14.21 R -0.7533 0.104 0.0107 0.00111
+uniform 48 z 7.11 R -0.5607 9.55e-05 9.13e-09 8.72e-13
+uniform 96 z 3.55 R -0.2797 1.96e-18 3.85e-36 7.57e-54
+uniform weights 1T/3 0.465 0.104 9.55e-05 ratios 4.49 1.08e+03
+uniform weights 2T/3 0.313 0.0107 9.13e-09 ratios 29.1 1.18e+06
+uniform weights 3T/3 0.183 0.00111 8.72e-13 ratios 164 1.28e+09
+max |table - record| 0.0
+== z with R^16 = 1e-3: 9.41 ; ratio to the uniform value at 48 steps 1.32 ; small-z side 0.425
+== model: subspace Z of R^P, u fixed or moving in time, y0 = mass projection
+naive coefficients <phi, P u - u>: max 8.7e-16 ; c = <phi, P u - Ritz u>: max 0.568
+fixed u, steps 4 max |y_n - Ritz - R^n c| 1.7e-16
+fixed u, steps 8 max |y_n - Ritz - R^n c| 3.5e-17
+fixed u, steps 16 max |y_n - Ritz - R^n c| 1.4e-16
+moving u, steps 4 |difference| hard 0.353 ; |difference - prediction| hard 0.000294 ; count 12
+moving u, steps 8 |difference| hard 0.122 ; |difference - prediction| hard 6.11e-05 ; count 12
+largest growth of one homogeneous step with changing subspaces 0.751
+T-944-v3: yes, day at most 46.2 of 95.5, memory at most 1 GB
+{"day": "2026-12-27", "limit": 96.0, "line": 95.5, "limit_GB": 40.0, "used": 46.154, "cpu": 46.154, "other": {}, "GB": 0, "peak_GB": 16.82, "paused": null, "reserved": {}}
