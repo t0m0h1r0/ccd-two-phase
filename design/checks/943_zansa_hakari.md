@@ -10,7 +10,8 @@
 3. 格子 48 の 1 歩は、走り＋走りの中の門で 60 秒（測った。密度比 100）に、足しが約 3〜11 秒（**見込み**）。格子 24・36・48 の全歩 1 組は約 2.5 コア時間・2 GB 前後（**見込み**）。
 
 ## 読んだ版
-- main（本枝の元）`35a7a7c6` の `crest/step`：`r3r_d.py`（SHA-256 の頭 `1655e5f9`）・`theta.py`（`521c204f`）・`r3t.py`・`r3o2.py`・`r2space.py`・`fastA.py`・`gate_run.py`・`version.py`・`env.sh`・`stop_lines.py`・`setups/stop_tau_h4/{stop,ts,ts_gate}.py`、`setups/ta_gate.py`（項の名だけ）。
+- main（本枝の元）`35a7a7c6` の `crest/step`：`r3r_d.py`（SHA-256 の頭 `1655e5f9`）・`theta.py`（`521c204f`）・`r3t.py`・`r3o2.py`・`r2space.py`・`fastA.py`・`version.py`・`env.sh`・`stop_lines.py`・`setups/stop_tau_h4/{stop,ts,ts_gate}.py`、`setups/ta_gate.py`（項の名だけ）。
+- `gate_run.py` は **main に無い**。枝 `a/757-gate-in-run` `fefcabc7` の `crest/step/gate_run.py`（下で `gate_run` と書くのはこの版）。
 - 流した版：滴と波 `045f9d66`（`145_teki_run/{run145,gate145}.py`）、エネルギー `231da9b6`（`145_energy_run.py`）。どちらも main との `crest/step` の差は README の 1 行だけ。粘性の跳びは置き場の台本の読み（`tk.py`・`kink.py`・`tk_gate.py`・流し台本）。`theta.py` は同じ中身、`stop.py` は `fd91f0a4` で main と同じ。`r3r_d.py` は `e3e3cd33`（main との差は頭の注の 1 行だけ）。
 - 定義：R の式は 187 の 5.1 節、`ω′`・`ε` の字は #914 の版 6（`acb28c8f`）の「足す 1 行」、`z` は同じ紙の (乙) の字。どれも main に入っていない案を含む（`ω′`・`ε`・`z`）。
 
@@ -136,6 +137,8 @@
 ## 4. 上界の形を確かめる最小の走り
 
 **選び方**：冪を見るには 3 格子が要る。基の問題 `theoremA`（密度比 100）を格子 24・36・48、`τ = 1.8h²`（歩 24・54・96、終わりの時刻はどれも .075）で全歩。停止の線は基のまま。版は疎の版＋走りの中の門＋上の 3 節の計器。
+
+**前提（まだ成っていない）**：走りの中の門は main に無く、今の門の代わりに使えるかの語もまだ出ていない（#757）。使えないと出たら、門は今の版で別に流す（格子 48 だけで約 +0.9〜2.2 コア時間の見込み。下の 5 節の 2.5 には入っていない）。
 
 | 段 | 走り | 目的 | 通らない時 |
 | --- | --- | --- | --- |
