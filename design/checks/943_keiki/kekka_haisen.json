@@ -1,10 +1,9 @@
 {
  "right_copy_all_columns": {
   "ok": true,
-  "numbers": 80,
+  "numbers": 83,
   "off": [],
   "not_compared": [
-   "it.offset",
    "it.near.it_max\u30fbmissed\u30fblast_max",
    "secs"
   ],
@@ -253,11 +252,16 @@
     "L": 1.8865048343083184,
     "H": 1.8865047709951586
    },
+   "ndof": [
+    511,
+    511
+   ],
    "z_0": [
     0.2866992992707892,
     1.1802600317480534
    ],
-   "secs": 0.05624032020568848
+   "ndof_0": 511,
+   "secs": 0.05591106414794922
   },
   "other_way": {
    "k": 1,
@@ -434,6 +438,11 @@
     "L": 1.8865048343083166,
     "H": 1.8865047709951568
    },
+   "ndof": [
+    511,
+    511
+   ],
+   "ndof_0": 511,
    "trial": {
     "mid": {
      "E": [
@@ -479,6 +488,31 @@
     ]
    }
   }
+ },
+ "offset_marks_in_call_order": {
+  "ok": true,
+  "marks": [
+   [
+    true,
+    3,
+    2.970158814556576e-15
+   ],
+   [
+    true,
+    3,
+    4.330305986264864e-15
+   ],
+   [
+    true,
+    3,
+    2.6895571980141345e-15
+   ],
+   [
+    true,
+    3,
+    3.101505663329153e-15
+   ]
+  ]
  },
  "columns_are_apart": {
   "ok": true
@@ -596,6 +630,13 @@
   ],
   "stopped": null
  },
+ "broken: V-M3 offset marks all from the first round": {
+  "ok": true,
+  "off": [
+   ".it.offset"
+  ],
+  "stopped": null
+ },
  "failed": [],
- "secs": 58.750107288360596
+ "secs": 61.979896068573
 }

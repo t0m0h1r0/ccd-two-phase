@@ -1,0 +1,20 @@
+{
+ "passes": [
+  "nothing broken",
+  "y1 cut",
+  "ym cut",
+  "start y1 cut",
+  "gate line of another step",
+  "nan word, gate",
+  "nan word, instrument",
+  "nan word, log",
+  "shift",
+  "center",
+  "CASE",
+  "WT",
+  "mmu",
+  "flag after the place",
+  "second place"
+ ],
+ "stopped": {}
+}

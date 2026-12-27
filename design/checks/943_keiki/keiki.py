@@ -12,6 +12,7 @@
   trial              {mid|end: {E: ‖Z−E Z_r‖ の, C: ‖C Z‖ の [ノルムの相対値, 成分ごとの相対値の最大]}}（hat.trial）
   z_mid z_end (z_0)  [外の節点の (Σ|z|²)^{1/2}, ŷ の同じノルム]
   varpi              {run|hat: [s のノルム, σ·t のノルム]}  σ = c̃ − c₀ − (τ/2)K*₀y₀。右辺は long double（K*₀ 自体の丸めは入らない）
+  ndof (ndof_0)      [中の空間, 終わりの空間] の自由度の数（ym・y1 の長さ。mon.py が状態のファイルと合わせる）。ndof_0 は歩 1 だけ、始めの空間
   len                {相: |Γ|}（Θ の後の像の曲線の長さ。標本のノルムの全部に使った）
 値の合否は、ここでは決めない。"""
 import hashlib, inspect, json, os, sys, time, numpy as np
@@ -62,8 +63,8 @@ def read(P0, y0, P1, y1, tn):
     o.update(half=two(hf, W, h0), full=two(fu, W, hm), gamma=two(ga, V, hm)); fits = dict(zip(ph, CAP["fit"]))
     o.update(theta_pts={p: [nm(r, W[p]) for r, _ in f["pts"]] for p, f in fits.items()}, theta_curve={p: [nm(r, V[p]) for r, _ in f["curve"]] for p, f in fits.items()}, eps={p: [nm(q[2], V[p]) for q in f["off"][:-1]] for p, f in fits.items()}, eps_last={p: nm(f["off"][-1][2], V[p]) for p, f in fits.items()}, j_stop={p: nm(f["off"][-1][1], V[p]) for p, f in fits.items()})
     o["it"] = {p: dict(one_pts=[i for _, i in f["pts"]], one_curve=[i for _, i in f["curve"]], offset=[q[3] for q in f["off"]], near=near_sum(f["near"])) for p, f in fits.items()}
-    o["trial"] = dict(mid=H.trial(Sm, Pm["Z"]), end=H.trial(P1["S"], P1["Z"])); o.update(z_mid=H.z(Sm, ym), z_end=H.z(P1["S"], y1), varpi=dict(run=varpi(P0, y0, Pm["c"], tau), hat=varpi(P0, h0, Pm["c"], tau)), len=ln)
-    if OUT["k"] == 0: o["z_0"] = H.z(S0, y0)
+    o["trial"] = dict(mid=H.trial(Sm, Pm["Z"]), end=H.trial(P1["S"], P1["Z"])); o.update(z_mid=H.z(Sm, ym), z_end=H.z(P1["S"], y1), varpi=dict(run=varpi(P0, y0, Pm["c"], tau), hat=varpi(P0, h0, Pm["c"], tau)), len=ln, ndof=[int(Sm.ndof), int(P1["S"].ndof)])
+    if OUT["k"] == 0: o.update(z_0=H.z(S0, y0), ndof_0=int(S0.ndof))
     return o
 def head():
     import fastA, stop, fastpy; m = [sys.modules[__name__], utsushi, H, terashi, theta, fastA, fastpy, T3, D, T, T3.R, RM, G, stop]; s = {os.path.basename(q.__file__): terashi.sha(q.__file__) for q in m}

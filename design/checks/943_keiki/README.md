@@ -1,6 +1,6 @@
 副：N-943-keiki
 枝：n/943-keiki
-先に見た物：`design/checks/943_zansa_hakari.md`（`73efd24a`、全部）、票 #943 と N・V の投稿 6 つ、`design/checks/V_943.md`（`9d7176cd`、直しの照らしは `ae9ec256`）、`crest/step` の `theta.py`・`fastA.py`・`fastpy.py`・`r3r_d.py`・`r3t.py`・`r3o2.py`・`r2space.py`・`r3g.py`・`envgate.py`・`version.py`・`env.sh`、`setups/stop_tau_h4/{ts,ts_gate,stop}.py`
+先に見た物：`design/checks/943_zansa_hakari.md`（`73efd24a`、全部）、票 #943 と N・V の投稿 6 つ、`design/checks/V_943.md`（`9d7176cd`、直しの照らしは `ae9ec256`）、`crest/step` の `theta.py`・`fastA.py`・`fastpy.py`・`r3r_d.py`・`r3t.py`・`r3o2.py`・`r2space.py`・`r3g.py`・`envgate.py`・`version.py`・`env.sh`、`setups/stop_tau_h4/{ts,ts_gate,stop}.py`。V の「成る」の Minor の直し：票 #943 の本文、コメント 8127349371、`V_943.md`（`d12f9db3`）、この置き場（`d274055e`）、設計の紙（`74f8fb70`）
 
 # #943 の計器と門の写し（2026-12-27）
 
@@ -82,6 +82,21 @@
 - 前の試し（`tameshi_{ji,bubun,hashiri,betsu}.py`）は、口の名に合わせて呼び方だけを直し、例を足し、流し直した。`hashiri`・`betsu` の値は、秒の欄（とその分の行の長さ）のほかは前と同じ。
 - 配線の試しが見ていない欄：`it.offset`、`it.near` の回数の最大・届かない数・最後の変化、門の `trial_*`。
 
+## V の「成る」（`d12f9db3` の `V_943.md`、票のコメント 8127349371）の Minor 5 つ
+| Minor | 扱い | 外れる例・訳 |
+| --- | --- | --- |
+| 1：場所の後ろの旗・2 つ目の場所を捨てる | 直した。`mon.py` は、旗の後に残る字がちょうど 1 つでなければ止まる | 後ろの `--gate`、2 つ目の場所、場所なし |
+| 2：長さ 1 の `y1`、別の歩の門の行、字の `"nan"`、頭の違い | 直した。計器の欄 `ndof`・`ndof_0`（走りの空間の自由度の数）を足し、状態の `ym`・`y1` の長さと合わせる。門の行の `ratio`・`W_kappa` は、その歩の `c1` から計算し直して合わせる。字は数の欄では全部外れ。記録の頭の `shift`・`center`・`CASE`・`WT`・`mmu` は基の値を求める | `y1`・`ym`・始めの `y1` を切る、歩 1 の門の行に歩 2 の値、字の `"nan"` 3 所、頭の 5 つ |
+| 3：`terashi.py` が位置の出力と名の付け替えを通す | 直さない。段 A・B1 に効かない：今の写しの足した行にその形は無く（V の読み）、版は commit と `SHA256SUMS` で固定し、格子 24 の答えは段 A のビットの比べが別に見る | 写しを直す時は、先にこの穴を塞ぐ |
+| 4 の前半：`it.offset` を見る試しが無い | 直した（B1 の ⑧ が読む欄）。`tameshi_haisen.py` で、写しが呼ばれた順の控えと字まで合わせる | 全部の回を 1 回目の写しにした壊した写しが `.it.offset` で落ちる |
+| 4 の後半：門の `trial_eta_a` | 直さない。門（B2）だけの欄で、段 A・B1 は門を流さない | B2 の前に要るかは主が決める |
+| 5：B3-τ の起動の照らしが数を問わない | 直さない。B3 だけで使う照らしで、段 A・B1 は元の `ts.py` を流す | B3-τ の前に直すか、`mon.py --steps 48` で見る |
+
+- **直す前なら通る事**：`tameshi_mon_mae.py` で、直す前（`d274055e`）の `mon.py` に同じ壊し方を当て、壊さない写しと 14 の外れる例の全部が通った（`kekka_mae.json`。直す前の版は `ndof` を知らないので、その欄を外してから）。直した後は `tameshi_mon.py` で全部落ちた。
+- 試し 6 本を直した版で流し直し、全部通った（`kekka_*.json`）。どれも格子 16 の小さい例。始めの 1 回の `tameshi_mon.py` は命令の行の 4 項が落ちた（試しの側が、台帳の名の字を `mon.py` の場所と読んだ。引数を無くして直した）。
+- **`--nashi` の出力だけを `mon.py` で見る時は、`ym`・`y1` の長さは見られない**（記録が無い）。段 A では `kurabe.py` が 2 つの出力の形を比べる。
+- 門の行の照らしは、終わりの曲線の形が同じ 2 つの歩は分けられない。`ratio`・`W_kappa` 以外の欄だけを別の歩の物にした行も見えない。
+
 ## 紙に写すべき決めと、分かった事
 1. **`near` は `1e-15` に届かない**。小さい Θ の 22 回と、小さい走りの全部の呼び出し（1 歩に相ごとに 10〜18 回）で、1 度も届かず、毎回 8 回を使い切った。最後の変化は最大 2.9e-15。紙の ⑧ の「届かない事が在り得る」は、この試しでは「いつも」。案の `1e-13` の線には余りが在る。
 2. **試しの側の `‖Z−E Z_r‖` は作りから 0**：`kernel_ext` が `Z = E Z_r` で作るので、試しでもちょうど 0。空間の列については何も測らない。門の `v = Zw` では丸めの大きさの値が出る。
@@ -105,6 +120,7 @@
 - 計器つきの値が公開済みの R の値と合うか（見ていない）。
 
 ## 版と命令
+- Minor の直し：元は `d274055e`。流しは全部台帳の予約 `943_fix`（スレッド 1、`ulimit -v` 4 GB）。台帳の 1 日の計（全部の役の分を含む）は始め約 46.17、終わり約 46.2〜46.3 コア時間。
 - 入力の版：始めの版は `73efd24a`、直しは設計の紙 `566eac70` を取り込んだ `161cec6e`（どちらも `crest` は main `35a7a7c6` と差なし）。元の SHA-256 の頭：`theta.py` `521c204f`、`fastA.py` `8e289adf`、`r3r_d.py` `1655e5f9`、`r3t.py` `d67a98b2`、`r3o2.py` `1ff1ebe8`、`r2space.py` `6e90fd31`、`ts.py` `7ae70b15`、`ts_gate.py` `aa627cf3`、`stop.py` `fd91f0a4`。
 - できた物の SHA-256 は `SHA256SUMS`。
 - 環境：Python 3.13.5、`requirements/cpu.lock` の numpy 2.5.5・scipy 1.18.1・sympy 1.14.0・mpmath 1.3.0。スレッド 1。
@@ -112,12 +128,13 @@
 cd design/checks/943_keiki           # 計算は、どれも台帳を通す
 for t in ji bubun hashiri betsu haisen mon; do python -B -I tameshi_$t.py $t; done
 python -B -I terashi.py              # 写し 4 つの字の照らし。外れなら出口 1
+python -B -I tameshi_mon_mae.py 名 直す前の版の場所 流し終えた tameshi_mon.py の置き場
 # 本の走り（承認の後だけ）。リポジトリの一番上で source crest/step/env.sh theoremA 24 1; export SHIFT=0 の後。K=design/checks/943_keiki
 python -B -I crest/step/envgate.py $K/run_keiki.py 出力A --nashi
 python -B -I crest/step/envgate.py $K/run_keiki.py 出力B
 python -B -I $K/kurabe.py --N 24 出力A 出力B     # 段 A。0 でなければ値を開かない
-python -B -I $K/mon.py --N 24 出力B               # B1 の各格子。1 なら開かない、3 なら挙がった量は「読めない」
-python -B -I crest/step/envgate.py $K/run_gate.py 出力B 1 2 3 ...   # 門。後で mon.py --N 24 --gate 出力B
+python -B -I $K/mon.py --N 24 出力B               # B1 の各格子（旗は場所の前。場所は 1 つ）。1 なら開かない、3 なら挙がった量は「読めない」
+python -B -I crest/step/envgate.py $K/run_gate.py 出力B 1 2 3 ...   # 門。後で mon.py --N 24 --gate 出力B（旗を場所の後ろに書くと止まる）
 # B3-τ：run_keiki.py 出力 --ts 写し（envgate に --case M=48）、mon.py --N 24 --steps 48 --ts 写し 出力。B3-線：--case CQ=.001、mon.py --N 24 --CQ .001 出力
 ```
 - 費用：台帳の 1 日の計は、始めの試しの前 44.313 から終わり 44.316 コア時間。台帳は 20 秒ごとの見取りで、短い試しを数え落とす。一番長い `tameshi_hashiri.py` は 30 秒。後の流し直しも 30 秒（1 回）。`tameshi_betsu.py` は 29 秒（1 回）。V の後の直しの回は、`hashiri` 31・`betsu` 30・`mon` 31・`haisen` 60 と 59 秒。最大メモリ 0.43 GB。

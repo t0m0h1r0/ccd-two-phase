@@ -4,7 +4,8 @@
 別の道：速度は密な基底 evalv、結びは E の恒等の行を自分で拾う、Θ は元の one・offset から組み直す、ϖ のノルムは差分。門の _a は、係数を ŷ に替えた状態を「元の門」に読ませ、点だけ走りの係数で流した値。
 線（流す前に固定）：欄ごとに |計器 − 別の道| ≤ 1e-4·|別の道| ＋ 2e-15（ϖ は 3e-2、門は 1e-6 ＋ 1e-15）。
   見分ける力の線：half・full・gamma の run と hat、eps[0] と eps_last、z の 3 つどうし、門の欄と _a の欄が、相対 1e-2 より離れている（離れていなければ試しは外れ）
-壊した写し：V の 6 つ（①〜⑥。① は形が合わず止まってもよい）と、別の 3 つ（⑦〜⑨）。どれも、壊した欄の名が外れに出る事。"""
+it.offset は、写しが呼ばれた順の控えと字まで合う事。
+壊した写し：it.offset を 1 回目の写しにした物（V の Minor 4）、V の 6 つ（①〜⑥。① は形が合わず止まってもよい）と、別の 3 つ（⑦〜⑨）。どれも、壊した欄の名が外れに出る事。"""
 import json, os, resource, shutil, subprocess, sys, time
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); mode = sys.argv[1]; sys.path.insert(0, HERE); import hitotsu; hitotsu.fix(); DELTA, NOISE, CUT = 1e-10, 1e-5, 1e-4
 def low(fn, *subs):
@@ -19,7 +20,7 @@ if mode == "--ippo":      # 外れを入れた 1 歩を、置き場 sys.argv[2] 
     sys.path.insert(0, sys.argv[2]); import run_keiki, runpy, fastA, r3t as T, stop, keiki, utsushi, theta; T3 = T.T3; F, SP = stop._fl, T._space
     def flow(S, ph, y, x, z, tau): o = F(S, ph, y, x, z, tau); d = put(T3, x, z, tau); return (o[0] + d[0], o[1] + d[1], *o[2:])
     def space(c, *a, **k): P = SP(c, *a, **k); P["Z"] = noisy(P["Z"]); return P
-    keiki.install(sys.argv[3]); stop._fl, T._space = flow, space; theta.one = low(utsushi.one, ONE1); T._offset, utsushi.offset = low(T._offset, OFF), low(utsushi.offset, OFFC); sys.argv = ["ts.py", sys.argv[3]]; runpy.run_path("src/ts.py", run_name="__main__"); sys.exit()
+    keiki.install(sys.argv[3]); stop._fl, T._space = flow, space; theta.one = low(utsushi.one, ONE1); T._offset, utsushi.offset = low(T._offset, OFF), low(utsushi.offset, OFFC); seen, K_ = [], utsushi.KI; take = K_.offset; K_.offset = lambda G_, e, de, it, ch, ok: (seen.append([ok, it, ch]), take(G_, e, de, it, ch, ok))[1]; sys.argv = ["ts.py", sys.argv[3]]; runpy.run_path("src/ts.py", run_name="__main__"); open(sys.argv[1] + "/offset_marks.json", "w").write(json.dumps(seen)); sys.exit()
 def rows(E):
     """恒等の行：0 でない成分が 1 つだけの行"""
     import numpy as np; i = np.nonzero((E != 0).sum(1) == 1)[0]; c = (E[i] != 0).argmax(1); assert (E[i, c] == 1).all() and sorted(c) == list(range(E.shape[1])); r = np.empty(len(i), int); r[c] = i; return r
@@ -50,6 +51,7 @@ if mode == "--betsu":      # 別の道の値
     def trial(P): S = P["S"]; Z = noisy(P["Z"]); Zr = Z[rows(S.E)]; C = np.delete(S.C, NC - 1, 0); e, c = Z - S.E @ Zr, C @ Z; n = np.sqrt((Z**2).sum()); return dict(E=[float(np.sqrt((e**2).sum())/n), comp(e, np.abs(S.E) @ np.abs(Zr))], C=[float(np.sqrt((c**2).sum())/n/np.sqrt((C**2).sum())), comp(c, np.abs(C) @ np.abs(Z))])
     def zz(S, y, h): o = np.ones(S.ndof, bool); o[rows(S.E)] = False; return [float(np.sqrt(((y - h)**2).sum())), float(np.sqrt((h[o]**2).sum()))]
     q = T3.cfrom(T3.cvec(cm) - T3.cvec(c0) - tau/2*(P0["Kst"] @ h0)); s = np.arange(64*NC)/64; zp = evalz(cm, s, 1); L = np.abs(zp); n = -1j*zp/L; sg = evalz(q, s); d = lambda f: (np.roll(f, 2) - 8*np.roll(f, 1) + 8*np.roll(f, -1) - np.roll(f, -2))*64/12/L; nr = lambda f: np.sqrt((L/64) @ f**2); a, b = (np.conj(n)*sg).real, (np.conj(1j*n)*sg).real
+    O.update(ndof=[Sm.ndof, S1.ndof], ndof_0=S0.ndof)
     O.update(trial=dict(mid=trial(Pm), end=trial(P1)), z_0=zz(S0, y0, h0), z_mid=zz(Sm, ym, hm), z_end=zz(S1, y1, h1), varpi=dict(run=[0., 0.], hat=[float(np.sqrt(D.SGM)*nr(d(a)) + nr(a)), float(np.hypot(nr(d(b)), nr(b)))])); print("BETSU " + json.dumps(O)); sys.exit()
 if mode == "--mon":      # 元の門に、係数を ŷ に替えた状態を読ませる。点は走りの係数で流す
     sys.path.insert(0, HERE); import run_keiki, terashi, numpy as np; g = prefix(); T3, RM = g["T3"], g["RM"]; d = sys.argv[2]; v = load(d); hats = []; os.makedirs(d + "_hat")
@@ -71,18 +73,22 @@ def must(p):
     return p.stdout
 line = lambda d: json.loads(open(f"{W}/{d}/keiki.jsonl").read().splitlines()[1]); gate = lambda d: json.loads(open(f"{W}/{d}/gate_1.jsonl").read())
 must(py(me, "--ippo", HERE, "ari")); rec = line("ari"); ref = json.loads(must(py(me, "--betsu", "ari")).split("BETSU ")[1]); apart = lambda a, b: abs(a - b) > 1e-2*max(abs(a), abs(b))
+def marks(o):
+    """it.offset を、写しが呼ばれた順の控え（相 L の回、次に相 H の回）と照らす。字まで同じ事"""
+    q = line(o)["it"]; return [] if q["L"]["offset"] + q["H"]["offset"] == json.loads(open(f"{W}/{o}/offset_marks.json").read()) else [".it.offset"]
 def size(d): return sum(size(v) for v in (d.values() if isinstance(d, dict) else d)) if isinstance(d, (dict, list)) else 1
-say("right_copy_all_columns", not off(rec, ref, 1e-4, 2e-15), numbers=size(ref), off=off(rec, ref, 1e-4, 2e-15), not_compared=["it.offset", "it.near.it_max・missed・last_max", "secs"], instrument=rec, other_way=ref)
+say("right_copy_all_columns", not off(rec, ref, 1e-4, 2e-15), numbers=size(ref), off=off(rec, ref, 1e-4, 2e-15), not_compared=["it.near.it_max・missed・last_max", "secs"], instrument=rec, other_way=ref)
+say("offset_marks_in_call_order", not marks("ari"), marks=json.loads(open(W + "/ari/offset_marks.json").read()))
 say("columns_are_apart", all(apart(ref[c]["run"][p][0], ref[c]["hat"][p][0]) for c in ("half", "full", "gamma") for p in "LH") and all(len(ref["eps"][p]) > 0 and apart(ref["eps"][p][0][0], ref["eps_last"][p][0]) for p in "LH") and all(apart(ref[a][0], ref[b][0]) for a, b in (("z_0", "z_mid"), ("z_mid", "z_end"), ("z_0", "z_end"))))
 shutil.copytree(W + "/ari", W + "/state"); must(py(me, "--mon", "state")); must(py(os.path.join(HERE, "run_gate.py"), "ari", "1", "--ts-dir", "src", "--tameshi")); g1, gr = gate("ari"), gate("state_hat"); want = {**{q + "_a": gr[q] for q in ("eta", "m", "q", "qend", "kappa")}}
 say("right_gate_copy", not off(g1, want, 1e-6, 1e-15), off=off(g1, want, 1e-6, 1e-15), copy={q: g1[q] for q in want}, original_gate_on_hat=want, run_field={q[:-2]: g1[q[:-2]] for q in want}); say("gate_columns_are_apart", all(apart(g1[q], gr[q]) for q in ("eta", "m", "q", "qend")) and all(apart(a, b) for a, b in zip(g1["kappa"], gr["kappa"])))
 k, t = "keiki.py", "ts_gate_a.py"
 BREAK = [("V1 theta_pts from the curve", k, 'theta_pts={p: [nm(r, W[p]) for r, _ in f["pts"]]', 'theta_pts={p: [nm(r, W[p]) for r, _ in f["curve"]]', ".theta_pts"), ("V2 half: hat of the middle", k, "o.update(half=two(hf, W, h0),", "o.update(half=two(hf, W, hm),", ".half.hat"), ("V3 eps_last from the first round", k, 'eps_last={p: nm(f["off"][-1][2]', 'eps_last={p: nm(f["off"][0][2]', ".eps_last"), ("V4 gamma: run field as hat", k, "gamma=two(ga, V, hm))", "gamma=two(ga, V, ym))", ".gamma.hat"),
          ("V5 stage residual with V0", t, "{p: V0_a[p] - Vm_a[p] for p in Bm}", "{p: V0[p] - Vm_a[p] for p in Bm}", ".eta_a"), ("V6 kappa_a of the end with y1", t, "kap(P1, y1_a)", "kap(P1, y1)", ".kappa_a.1"),
-         ("own7 full: run field as hat", k, "full=two(fu, W, hm)", "full=two(fu, W, ym)", ".full.hat"), ("own8 varpi: run field as hat", k, 'hat=varpi(P0, h0, Pm["c"], tau)', 'hat=varpi(P0, y0, Pm["c"], tau)', ".varpi.hat"), ("own9 qend_a with y1", t, "- B1_a[p] @ y1_a for p in B1_a", "- B1_a[p] @ y1 for p in B1_a", ".qend_a")]
+         ("own7 full: run field as hat", k, "full=two(fu, W, hm)", "full=two(fu, W, ym)", ".full.hat"), ("own8 varpi: run field as hat", k, 'hat=varpi(P0, h0, Pm["c"], tau)', 'hat=varpi(P0, y0, Pm["c"], tau)', ".varpi.hat"), ("own9 qend_a with y1", t, "- B1_a[p] @ y1_a for p in B1_a", "- B1_a[p] @ y1 for p in B1_a", ".qend_a"), ("V-M3 offset marks all from the first round", k, 'offset=[q[3] for q in f["off"]]', 'offset=[f["off"][0][3] for q in f["off"]]', ".it.offset")]
 for i, (name, f, a, b, field) in enumerate(BREAK, 1):
     d = f"nise{i}"; K.nise(f"{W}/{d}", [(f, a, b)])
-    if f == k: p = py(me, "--ippo", f"{W}/{d}", f"out{i}"); o = off(line(f"out{i}"), ref, 1e-4, 2e-15) if not p.returncode else []
+    if f == k: p = py(me, "--ippo", f"{W}/{d}", f"out{i}"); o = off(line(f"out{i}"), ref, 1e-4, 2e-15) + marks(f"out{i}") if not p.returncode else []
     else: shutil.copytree(W + "/state", f"{W}/out{i}"); p = py(f"{d}/run_gate.py", f"out{i}", "1", "--ts-dir", "src", "--tameshi"); o = off(gate(f"out{i}"), want, 1e-6, 1e-15) if not p.returncode else []
     stop = p.stderr.strip().splitlines()[-1][:160] if p.returncode else None; say("broken: " + name, any(q.startswith(field) for q in o) or (i == 1 and "broadcast" in (stop or "")), off=o, stopped=stop)
 O["failed"] = BAD; O["secs"] = time.time() - T0; print(json.dumps(O, indent=1)); sys.exit(int(bool(BAD)))

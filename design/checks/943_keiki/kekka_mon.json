@@ -124,8 +124,8 @@
   "ok": true,
   "first": [
    "keiki step 3: number or time",
-   "keiki step 3: j_stop L is not the last gap of the run",
-   "keiki step 3: j_stop H is not the last gap of the run"
+   "st_003.npz: ym length differs from the record of the instrument",
+   "keiki step 3: j_stop L is not the last gap of the run"
   ]
  },
  "look refuses: a column missing": {
@@ -209,6 +209,78 @@
   "ok": true,
   "first": [
    "gate step 1: .eta_a not finite"
+  ]
+ },
+ "look refuses: V: y1 cut to length 1": {
+  "ok": true,
+  "first": [
+   "s_002.npz: y1 length differs from the record of the instrument"
+  ]
+ },
+ "look refuses: ym cut to length 1": {
+  "ok": true,
+  "first": [
+   "st_002.npz: ym length differs from the record of the instrument"
+  ]
+ },
+ "look refuses: start y1 cut to length 1": {
+  "ok": true,
+  "first": [
+   "s_000.npz: y1 length differs from the record of the instrument"
+  ]
+ },
+ "look refuses: V: the gate line of step 1 holds step 2": {
+  "ok": true,
+  "first": [
+   "gate step 1: ratio or W_kappa is not that of the curve of this step"
+  ]
+ },
+ "look refuses: V: nan as a word in the gate": {
+  "ok": true,
+  "first": [
+   "gate step 1: .eta_a not finite"
+  ]
+ },
+ "look refuses: nan as a word in the instrument": {
+  "ok": true,
+  "first": [
+   "keiki step 2: .half.hat.L.0 not finite"
+  ]
+ },
+ "look refuses: nan as a word in the log": {
+  "ok": true,
+  "first": [
+   "log line 5: .rec.E not finite"
+  ]
+ },
+ "look refuses: V: another shift": {
+  "ok": true,
+  "first": [
+   "log head: shift"
+  ]
+ },
+ "look refuses: V: another center": {
+  "ok": true,
+  "first": [
+   "log head: center"
+  ]
+ },
+ "look refuses: V: another CASE": {
+  "ok": true,
+  "first": [
+   "log head: CASE"
+  ]
+ },
+ "look refuses: V: another WT": {
+  "ok": true,
+  "first": [
+   "log head: WT"
+  ]
+ },
+ "look refuses: V: another mmu": {
+  "ok": true,
+  "first": [
+   "log head: mmu"
   ]
  },
  "look refuses: 4 steps in the setting, 3 in the output": {
@@ -314,6 +386,28 @@
    "NG | 17 arrays, 7 log lines | without instrument: s_004.npz: missing | without instrument: s_005.npz: missing | without "
   ]
  },
+ "one place after the flags runs": {
+  "ok": true,
+  "said": [
+   "ok | 3 steps expected\n",
+   "NG | 3 steps expected | gate: steps\n"
+  ]
+ },
+ "command line refuses: a flag after the place": {
+  "ok": true,
+  "code": 1,
+  "said": "mon: exactly one place is expected, after all the options; 2 words are left\n"
+ },
+ "command line refuses: a second place": {
+  "ok": true,
+  "code": 1,
+  "said": "mon: exactly one place is expected, after all the options; 2 words are left\n"
+ },
+ "command line refuses: no place": {
+  "ok": true,
+  "code": 1,
+  "said": "mon: exactly one place is expected, after all the options; 0 words are left\n"
+ },
  "failed": [],
- "secs": 31.024487733840942
+ "secs": 40.2271409034729
 }
