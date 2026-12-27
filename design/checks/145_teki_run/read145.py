@@ -144,8 +144,8 @@ def still(root, name, rec, control=False):
 def wave(root, name): kind, N, M = RUNS[name]; a = np.array([crest(curve(root, name, k), EPS[kind]) for k in range(0, M + 1, M//30)]); return dict(a=a[:, 0].tolist(), b=a[:, 1].tolist())
 # ---------- the two tables ----------
 def stopped(v):
-    """row 4 holds: S1 and S2 are not read"""
-    q = v.get("S0_24"); return bool(q and q["over"] and not q["rest"])
+    """S0 is row 1 (no value of S0_24) or row 4 holds: S1 and S2 are not read"""
+    q = v.get("S0_24"); return q is None or bool(q["over"] and not q["rest"])
 def judge_S(bad, v):
     """bad: {run: problems}; v: {run: still(...)} of the runs without problems -> (row, word, rows met further down, detail)"""
     if any(bad.values()): return 1, "読めない（欠け）：" + "、".join(k for k, b in bad.items() if b), [], ""
