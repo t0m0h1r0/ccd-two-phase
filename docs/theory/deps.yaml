@@ -187,21 +187,23 @@ items:
     checked: ["C:7996781026"]
     post: 7996760654
     at:
-      - {note: "186", start: "- *成立の条件は数 1 つ*", sha: "a264866a406245f0"}
+      - {note: "186", start: "- *成立の条件は数 1 つ*", sha: "303c3e1dc85c94a4"}
   - id: C.Nnum
     name: (N) の帯で q<1 になる数
     kind: theorem
     level: num
     state: active
+    impl: "補間と和の値は直し待ち（187 の 7 節。q<1 は、直した値でも成る）"
     scope: {residual: present}
     exceptions: {xF: "裁定（#685 8050404031）：凍結。開け直す条件：引く定理の文が替わった時だけ"}
     at:
-      - {note: "187", start: "**(N) の範囲 `[2.346, 3.066]` の数**", sha: "4b34a0290d58dc19"}
+      - {note: "187", start: "**(N) の範囲 `[2.346, 3.066]` の数**", sha: "bbd7e2e8a7317541"}
   - id: C.R45
     name: 45° の線の跡の行の下限（保証つきの計算）
     kind: theorem
     level: num
     state: active
+    impl: "45° の値は直し待ち（187 の 3 節の③。下限が正は、直した値でも成る）"
     exceptions: {xF: "裁定（#685 8050404031）：凍結。開け直す条件：引く定理の文が替わった時だけ"}
     checked: ["C:8001634918", "C:8005701237"]
     post: 8001587530
@@ -222,7 +224,7 @@ items:
     post: 8001025707
     at:
       - {note: "187", start: "**(R) 共通の空間**：`W_n`", sha: "ea1147d2c3bc4218"}
-      - {note: "187", start: "*筋*：①4 本の曲線は", sha: "e625c4588a3ae6d3"}
+      - {note: "187", start: "*筋*：①4 本の曲線は", sha: "ee3bae8da6edd758"}
   - id: C.A4b
     name: (A4b) 界面から離れた所の移流と粘性の残り
     kind: theorem
@@ -934,7 +936,7 @@ items:
     lean: [CcdSpace.space_satisfies_rows, CcdSpace.rows_solution_in_space, CcdConv.ccd_first_sixth, CcdConv.ccd_second_sixth, CcdField.ccd_field, CcdTensor.tensor_error, Finite.weights_reproduce, RightInverse.right_inverse, RightInverse.correct_bound]  # 部品：周期・単相の CCD の近似と、結びの重み・一般の右逆。切れたセル・結び・拘束の後の次数は Lean の外
     at:
       - {note: "186", start: "| T2 CCD の近似 | S・相への制限", sha: "ce8ec9b5a9145caa"}
-      - {note: "186", start: "### 6.0 収束の証明が使う近似の文の表", sha: "7a84749c014a962b"}
+      - {note: "186", start: "### 6.0 収束の証明が使う近似の文の表", sha: "969387f822e9de10"}
   - id: T.T4
     name: T4 保存（相の質量・全運動量・非圧縮）
     kind: theorem
