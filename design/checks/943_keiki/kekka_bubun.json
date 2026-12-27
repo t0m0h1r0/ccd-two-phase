@@ -218,9 +218,24 @@
    1.6148836996628333e-16
   ]
  },
+ "near_sum": {
+  "ok": true,
+  "none": {
+   "calls": 0,
+   "it_max": null,
+   "missed": null,
+   "last_max": null
+  },
+  "good": {
+   "calls": 2,
+   "it_max": 8,
+   "missed": 1,
+   "last_max": 3e-15
+  }
+ },
  "second_install_refused": {
   "ok": true
  },
  "failed": [],
- "peak_GB": 0.2793312072753906
+ "peak_GB": 0.2803192138671875
 }

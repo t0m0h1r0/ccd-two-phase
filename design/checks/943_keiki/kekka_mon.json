@@ -1,0 +1,319 @@
+{
+ "envgate_starts_the_named_case": {
+  "ok": true,
+  "codes": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "case": "M=3,RHO=10,NC=12,NTH=768,NGQ=6,NGCT=12,CQ=1",
+  "stderr": []
+ },
+ "envgate_refuses_without_the_names": {
+  "ok": true,
+  "code": 3
+ },
+ "other_thread_counts_stop": {
+  "ok": true,
+  "said": [
+   "one thread only, NOT STARTED: OPENBLAS_NUM_THREADS = 2",
+   "one thread only, NOT STARTED: OMP_NUM_THREADS = 4",
+   "one thread only, NOT STARTED: OPENBLAS_NUM_THREADS = 2",
+   "one thread only, NOT STARTED: numpy is loaded already"
+  ]
+ },
+ "no_thread_setting_becomes_one": {
+  "ok": true,
+  "said": ""
+ },
+ "complete_runs_pass": {
+  "ok": true,
+  "look": [
+   [],
+   {}
+  ],
+  "look_without": [
+   [],
+   {}
+  ],
+  "kurabe": []
+ },
+ "steps_come_from_the_setting": {
+  "ok": true
+ },
+ "compare refuses: V: both stopped after step 1": {
+  "ok": true,
+  "first": [
+   "without instrument: s_002.npz: missing",
+   "without instrument: s_003.npz: missing",
+   "without instrument: st_002.npz: missing"
+  ]
+ },
+ "compare refuses: both stopped after step 1, last line says done": {
+  "ok": true,
+  "first": [
+   "without instrument: s_002.npz: missing",
+   "without instrument: s_003.npz: missing",
+   "without instrument: st_002.npz: missing"
+  ]
+ },
+ "compare refuses: V: NaN in y1 of both": {
+  "ok": true,
+  "first": [
+   "without instrument: s_002.npz: y1 not finite or empty",
+   "with instrument: s_002.npz: y1 not finite or empty"
+  ]
+ },
+ "compare refuses: infinity in cm of both": {
+  "ok": true,
+  "first": [
+   "without instrument: st_003.npz: cm not finite or empty",
+   "with instrument: st_003.npz: cm not finite or empty"
+  ]
+ },
+ "compare refuses: NaN in the log of both": {
+  "ok": true,
+  "first": [
+   "without instrument: log line 5: .rec.E not finite",
+   "with instrument: log line 5: .rec.E not finite"
+  ]
+ },
+ "compare refuses: both empty folders": {
+  "ok": true,
+  "first": [
+   "without instrument: s_000.npz: missing",
+   "without instrument: s_001.npz: missing",
+   "without instrument: s_002.npz: missing"
+  ]
+ },
+ "compare refuses: zero records in both": {
+  "ok": true,
+  "first": [
+   "without instrument: s_000.npz: missing",
+   "without instrument: s_001.npz: missing",
+   "without instrument: s_002.npz: missing"
+  ]
+ },
+ "compare refuses: last step missing in both": {
+  "ok": true,
+  "first": [
+   "without instrument: s_003.npz: missing",
+   "with instrument: s_003.npz: missing"
+  ]
+ },
+ "look refuses: NaN in the instrument": {
+  "ok": true,
+  "first": [
+   "keiki step 2: .half.hat.L.0 not finite"
+  ]
+ },
+ "look refuses: null in the instrument": {
+  "ok": true,
+  "first": [
+   "keiki step 3: .z_mid.0 not finite"
+  ]
+ },
+ "look refuses: one instrument line missing": {
+  "ok": true,
+  "first": [
+   "keiki.jsonl: 3 lines, 4 expected"
+  ]
+ },
+ "look refuses: one step written twice": {
+  "ok": true,
+  "first": [
+   "keiki step 3: number or time",
+   "keiki step 3: j_stop L is not the last gap of the run",
+   "keiki step 3: j_stop H is not the last gap of the run"
+  ]
+ },
+ "look refuses: a column missing": {
+  "ok": true,
+  "first": [
+   "keiki step 1: columns"
+  ]
+ },
+ "look refuses: near: zero calls": {
+  "ok": true,
+  "first": [
+   "keiki step 2: near L was called less often than the iterations need",
+   "keiki step 2: .it.L.near.it_max not finite",
+   "keiki step 2: .it.L.near.missed not finite"
+  ]
+ },
+ "look refuses: near: NaN": {
+  "ok": true,
+  "first": [
+   "keiki step 2: near L not finite or out of range",
+   "keiki step 2: .it.L.near.last_max not finite"
+  ]
+ },
+ "look refuses: mark says reached, number says not": {
+  "ok": true,
+  "first": [
+   "keiki step 1: marks H contradict their own numbers"
+  ]
+ },
+ "look refuses: j_stop of another gap": {
+  "ok": true,
+  "first": [
+   "keiki step 2: j_stop L is not the last gap of the run"
+  ]
+ },
+ "look refuses: limits lowered": {
+  "ok": true,
+  "first": [
+   "keiki head: limits"
+  ]
+ },
+ "look refuses: stop line of the solve not reached": {
+  "ok": true,
+  "first": [
+   "log step 3: stop line solve not reached"
+  ]
+ },
+ "look refuses: stop value missing": {
+  "ok": true,
+  "first": [
+   "log step 3: stop line theta not reached"
+  ]
+ },
+ "look refuses: points outside": {
+  "ok": true,
+  "first": [
+   "log step 3: bad_w"
+  ]
+ },
+ "look refuses: run says not done": {
+  "ok": true,
+  "first": [
+   "log: not finished"
+  ]
+ },
+ "look refuses: run says stopped": {
+  "ok": true,
+  "first": [
+   "log: 8 lines, 7 expected",
+   "keiki step 1: no Theta record of the run to compare with",
+   "keiki step 2: no Theta record of the run to compare with"
+  ]
+ },
+ "look refuses: gate: a step missing": {
+  "ok": true,
+  "first": [
+   "gate: steps"
+  ]
+ },
+ "look refuses: gate: NaN": {
+  "ok": true,
+  "first": [
+   "gate step 1: .eta_a not finite"
+  ]
+ },
+ "look refuses: 4 steps in the setting, 3 in the output": {
+  "ok": true,
+  "first": [
+   "s_004.npz: missing",
+   "st_004.npz: missing",
+   "st_001.npz: time"
+  ]
+ },
+ "look refuses: another stop constant": {
+  "ok": true,
+  "first": [
+   "log: stop lines",
+   "log step 1: stop line theta not reached",
+   "log step 2: stop line theta not reached"
+  ]
+ },
+ "look refuses: another density ratio": {
+  "ok": true,
+  "first": [
+   "log head: r"
+  ]
+ },
+ "look refuses: another run script": {
+  "ok": true,
+  "first": [
+   "log head: version of ta.py"
+  ]
+ },
+ "unreadable: one not reached at step 1": {
+  "ok": true,
+  "bad": [],
+  "off": {
+   "theta_pts": [
+    1
+   ],
+   "theta_curve": [
+    1
+   ],
+   "eps": [
+    1
+   ],
+   "eps_last": [
+    1
+   ],
+   "j_stop": [
+    1
+   ]
+  }
+ },
+ "unreadable: offset not reached at step 3": {
+  "ok": true,
+  "bad": [],
+  "off": {
+   "theta_pts": [
+    3
+   ],
+   "theta_curve": [
+    3
+   ],
+   "eps": [
+    3
+   ],
+   "eps_last": [
+    3
+   ],
+   "j_stop": [
+    3
+   ]
+  }
+ },
+ "unreadable: near moves more than 1e-13 at step 2": {
+  "ok": true,
+  "bad": [],
+  "off": {
+   "theta_pts": [
+    2
+   ],
+   "theta_curve": [
+    2
+   ],
+   "eps": [
+    2
+   ],
+   "eps_last": [
+    2
+   ],
+   "j_stop": [
+    2
+   ]
+  }
+ },
+ "near below 1e-13 is readable": {
+  "ok": true,
+  "bad": [],
+  "off": {}
+ },
+ "command_lines": {
+  "ok": true,
+  "said": [
+   "NG | 24 steps expected | s_004.npz: missing | s_005.npz: missing | s_006.npz: missing | s_007.npz: missing | s_008.npz: ",
+   "NG | 17 arrays, 7 log lines | without instrument: s_004.npz: missing | without instrument: s_005.npz: missing | without "
+  ]
+ },
+ "failed": [],
+ "secs": 31.024487733840942
+}

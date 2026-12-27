@@ -29,6 +29,12 @@
   "added string that swallows lines": false,
   "added else": false,
   "no added line": false,
+  "V: takes the else of near": false,
+  "V: X.fill(0)": false,
+  "V: np.add(X, 1, out=X)": false,
+  "np.copyto": false,
+  "loop": false,
+  "keyword that writes": false,
   "gate: one factor changed": false,
   "gate: two lines swapped": false,
   "gate: added line over an existing key": false
@@ -39,5 +45,39 @@
   "not_changed": false,
   "longer": false
  },
- "ok": true
+ "ok": true,
+ "btau": {
+  "B3-tau copy": true,
+  "only the table": false,
+  "another line too": false,
+  "radius on the same line": false,
+  "another number on line 8": false,
+  "one line more": false
+ },
+ "launch": {
+  "original, trial False, N 24": [
+   "original",
+   true
+  ],
+  "tau, trial False, N 24": [
+   "tau",
+   true
+  ],
+  "other, trial False, N 24": [
+   "tau",
+   false
+  ],
+  "other, trial True, N 24": [
+   "trial",
+   false
+  ],
+  "other, trial True, N 16": [
+   "trial",
+   true
+  ],
+  "other, trial True, N unset": [
+   "trial",
+   false
+  ]
+ }
 }

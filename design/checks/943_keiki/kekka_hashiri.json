@@ -5,8 +5,8 @@
   "log_lines": 6,
   "different": [],
   "secs": [
-   6.620960712432861,
-   6.866684198379517
+   6.604248046875,
+   7.0812764167785645
   ]
  },
  "one_bit_is_seen": {
@@ -22,10 +22,10 @@
  },
  "lines_of_the_instrument": {
   "ok": true,
-  "bytes_per_step": 2562,
+  "bytes_per_step": 2561,
   "read_secs": [
-   0.05747342109680176,
-   0.060021400451660156
+   0.05773138999938965,
+   0.06252479553222656
   ],
   "steps": [
    {
@@ -277,7 +277,7 @@
      5.668394041446038e-12,
      0.6293911568794743
     ],
-    "secs": 0.05747342109680176
+    "secs": 0.05773138999938965
    },
    {
     "k": 2,
@@ -551,7 +551,7 @@
      "L": 1.8911022148735321,
      "H": 1.891102213787061
     },
-    "secs": 0.060021400451660156
+    "secs": 0.06252479553222656
    }
   ]
  },
@@ -570,8 +570,8 @@
    "trial_qend_a"
   ],
   "secs": [
-   4.177574157714844,
-   4.313280344009399
+   4.346816778182983,
+   4.32875657081604
   ]
  },
  "gate_z_injected": {
@@ -673,11 +673,11 @@
  "changed_copies_do_not_start": {
   "ok": true,
   "said": [
-   "RuntimeError: keiki: the copy of one differs from the function in use: ['replace: original lines 12-12, copy (without added lines) 12-12']",
-   "run_gate: the copy differs from ts_gate.py by more than added lines: replace: original lines 19-19, copy (without added lines) 19-19"
+   "RuntimeError: keiki: the copy of one differs from the function in use: ['replace: original lines 12-12, copy (without added lines) 12-12', 'without the added st",
+   "run_gate: the copy differs from ts_gate.py by more than added lines: replace: original lines 19-19, copy (without added lines) 19-19; without the added statemen"
   ]
  },
  "failed": [],
- "secs": 30.102869749069214,
- "children_peak_GB": 0.43338775634765625
+ "secs": 30.607257843017578,
+ "children_peak_GB": 0.4345245361328125
 }
