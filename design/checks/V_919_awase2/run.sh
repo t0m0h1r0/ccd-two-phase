@@ -1,6 +1,7 @@
 #!/bin/bash
 # everything of one yes of the ledger. run.sh PYTHON TREE SCRATCH ROOT_OF_THE_RUNS [stages]; one core, one thread; the runs are only read, never --open
 set -u; py=$1; export TREE=$2; S=$3; runs=$4; what=${5:-"fake real tables starts read2 runner"}; here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# PYTHON: numpy 2.5.5, scipy 1.18.1, sympy 1.14.0, mpmath 1.3.0 (requirements/cpu.lock); SCRATCH: an empty folder
 [ -n "$S" ] && [ -d "$S" ] && [ -d "$runs" ] || exit 2
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 TMPDIR=$S/tmp; ulimit -v 2000000; ulimit -t 1100; mkdir -p "$S/tmp" "$S/out"; o=$S/out; R=$TREE/design/checks/145_teki_run/read145.py
 for w in $what; do t=$SECONDS; case $w in

@@ -1,0 +1,86 @@
+FELL line 58: TypeError: 'NoneType' object is not subscriptable | row("a complete good set: S row 10, W row 6", r == 0 and (j["S"]["row"], j["W"]["row"]) == (10, 6) and not j["
+BAD  1 the mouth without values: 9 of 9, no flow, no wave in the text  
+BAD  2 controls of the good set can be read  
+FELL line 60: TypeError: 'NoneType' object is not subscriptable | S("area off by 1e-11", 2, area=dict(S2_36=1e-11))
+FELL line 60: TypeError: 'NoneType' object is not subscriptable | S("S0 over, inside the sum of the solves", 3, u=dict(S0_24=5e-11), res=1e-10)
+FELL line 60: TypeError: 'NoneType' object is not subscriptable | S("S0 over", 4, u=dict(S0_24=1e-9))
+FELL line 60: TypeError: 'NoneType' object is not subscriptable | S("S2 over its bound", 5, u=dict(S2_36=3e-7))
+FELL line 60: TypeError: 'NoneType' object is not subscriptable | S("S2 over on grid 24, S1 over too: both told", 5, [6], u=dict(S2_24=4e-6, S1_24=1e-7))
+FELL line 60: TypeError: 'NoneType' object is not subscriptable | S("S1 = 1e-7, S2 = 5e-7", 6, [], u=dict(S1_24=1e-7, S2_24=5e-7))
+FELL line 60: TypeError: 'NoneType' object is not subscriptable | S("S1 over on grid 36 only", 6, u=dict(S1_36=2e-11))
+FELL line 60: TypeError: 'NoneType' object is not subscriptable | S("S1 over, inside the sum", 7, u=dict(S1_24=2e-11, S1_36=1e-15), res=1e-10)
+FELL line 61: TypeError: 'NoneType' object is not subscriptable | S("S1 rests, but on an ellipse of 1e-4", 8, curves=dict(S1_24=el))
+FELL line 61: TypeError: 'NoneType' object is not subscriptable | S("S2 = 1e-10: nothing was tested", 9, u=dict(S2_24=1e-10))
+FELL line 61: TypeError: 'NoneType' object is not subscriptable | S("S2 = 1e-10 and S1 over", 6, [9], u=dict(S2_24=1e-10, S1_24=1e-9))
+FELL line 62: TypeError: 'NoneType' object is not subscriptable | row("S: only the largest speed over, at one step", j["S"]["row"] == 7 and j["S"]["values"]["S1_24"]["first_ove
+FELL line 64: TypeError: 'NoneType' object is not subscriptable | W("start turned by .01", 2, start=.01)
+FELL line 64: TypeError: 'NoneType' object is not subscriptable | W("a line that does not cross zero", 3, turn=.5)
+FELL line 64: TypeError: 'NoneType' object is not subscriptable | W("a line that crosses zero too late", 3, turn=1/.35)
+FELL line 64: TypeError: 'NoneType' object is not subscriptable | W("order hidden by the amplitude, size inside", 4, "式の側", s=g(.004, 2), Vx=.2)
+FELL line 65: TypeError: 'NoneType' object is not subscriptable | W("order hidden, size outside", 5, "届いていない。外れたのは", s=g(.008, 1), Vx=.15)
+FELL line 65: TypeError: 'NoneType' object is not subscriptable | W("order 3, size inside", 6, s=g(.01, 3))
+FELL line 65: TypeError: 'NoneType' object is not subscriptable | W("order 2, size outside", 7, "角振動数と減衰率", s=g(.05, 2))
+FELL line 65: TypeError: 'NoneType' object is not subscriptable | W("order 1, size inside", 8, "届いた", s=g(.002, 1))
+FELL line 65: TypeError: 'NoneType' object is not subscriptable | W("order 1, size outside", 9, s=g(.05, 1))
+FELL line 65: TypeError: 'NoneType' object is not subscriptable | W("answer of density ratio 100 on all grids", 9, "外れたのは", s={n: -3.46497 + 9.70251j for n in (24, 36, 48)})
+FELL line 65: TypeError: 'NoneType' object is not subscriptable | W("only the decay outside", 7, "外れたのは減衰率", s={n: complex(sa.real*(1 + .04*(24/n)**2), sa.imag) for n in (24, 3
+ok   3 W: answer met to 1e-6: floor  次数は読めない（床に近い）、答えに届いた
+ok   4 W: a jagged end on grid 48 is never 'met'  row 10
+ok   5 W: a number that is not finite: rest row  row 10
+BAD  6 missing: nan in the flow at one step  
+BAD  7 missing: infinite residual  
+BAD  8 missing: points outside  
+BAD  9 missing: a step left out  
+BAD 10 missing: nan in the gate  
+BAD 11 missing: a state lost  
+BAD 12 missing: a state that cannot be read  
+BAD 13 missing: nan in a curve  
+BAD 14 missing: a run that stopped by itself (stop line not reached)  
+BAD 15 not opened: the gate of W_48 lacks its last line: not yet, no mark  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones
+FELL line 72: TypeError: 'NoneType' object is not subscriptable | row(" the same, named after --no-gate: row 1 for W, S is read", r == 0 and j["W"]["row"] == 1 and "W_48" in j[
+BAD 16 not opened: a gate line cut in the middle  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones
+BAD 17 not opened: controls, S1_24 has no gate yet: no mark  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones
+BAD 18   its gate comes: the controls can still be opened  
+BAD 19 not opened: another run named after --no-gate  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones
+BAD 20 not opened: a run whose gate is complete named after --no-gate  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones
+ok  21 not opened: wrong SHA-256  NOT OPENED: the table of lines is not the fixed one
+ok  22 not opened: no SHA-256  NOT OPENED: the table of lines is not the fixed one
+ok  23 not opened: a run cut in the middle  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones
+ok  24 not opened:   cut in the middle of a line  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones
+ok  25 not opened: a paused trial  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones
+ok  26 not opened: a run not there  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones
+ok  27 not opened: another setting, r  NOT OPENED: another setting: ['S0_24']
+ok  28 not opened: another setting, SGM  NOT OPENED: another setting: ['S0_24']
+ok  29 not opened: another setting, M  NOT OPENED: another setting: ['S0_24']
+ok  30 not opened: another setting, theta  NOT OPENED: another setting: ['S0_24']
+ok  31 not opened: another setting, force  NOT OPENED: another setting: ['S0_24']
+ok  32 not opened: another setting, CQ  NOT OPENED: another setting: ['S0_24']
+ok  33 not opened: another setting, drop  NOT OPENED: another setting: ['S0_24']
+ok  34 not opened: another setting, lines_sha256  NOT OPENED: another setting: ['S0_24']
+ok  35 not opened: another setting, name  NOT OPENED: another setting: ['S0_24']
+ok  36 not opened: runs of two versions of the scripts  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones
+ok  37 not opened: controls while W_24 is running  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones
+BAD 38 not opened: a second time  
+BAD 39 controls: S0 over and S2 too small are told by row, no value  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones of this tree', 'the stop lines are not there, or not the ones of the table'], 'S1_24': ['the scripts of the run are not the ones of this tree', 'the stop lines are not there, or not the ones of the table'], 'S2_24': ['the scripts of the run are not the ones of this tree', 'the stop lines are not there, or not the ones of the table'], 'W_24': ['the scripts of the run are not the ones of this tree', 'the stop lines are not there, or not the ones of the table'], 'Wp_24': ['the scripts of the run are not the ones of this tree', 'the stop lines are not there, or not the ones of the table']}
+BAD 40 controls: a wrong start of the wave  NOT OPENED: not the runs of the table: {'S0_24': ['the scripts of the run are not the ones of this tree', 'the stop lines are not there, or not the ones of the table'], 'S1_24': ['the scripts of the run are not the ones of this tree', 'the stop lines are not there, or not the ones of the table'], 'S2_24': ['the scripts of the run are not the ones of this tree', 'the stop lines are not there, or not the ones of the table'], 'W_24': ['the scripts of the run are not the ones of this tree', 'the stop lines are not there, or not the ones of the table'], 'Wp_24': ['the scripts of the run are not the ones of this tree', 'the stop lines are not there, or not the ones of the table']}
+40 rows, 20 bad, 25 of 91 statements fell
+  BAD the mouth without values: 9 of 9, no flow, no wave in the text
+  BAD controls of the good set can be read
+  BAD missing: nan in the flow at one step
+  BAD missing: infinite residual
+  BAD missing: points outside
+  BAD missing: a step left out
+  BAD missing: nan in the gate
+  BAD missing: a state lost
+  BAD missing: a state that cannot be read
+  BAD missing: nan in a curve
+  BAD missing: a run that stopped by itself (stop line not reached)
+  BAD not opened: the gate of W_48 lacks its last line: not yet, no mark
+  BAD not opened: a gate line cut in the middle
+  BAD not opened: controls, S1_24 has no gate yet: no mark
+  BAD   its gate comes: the controls can still be opened
+  BAD not opened: another run named after --no-gate
+  BAD not opened: a run whose gate is complete named after --no-gate
+  BAD not opened: a second time
+  BAD controls: S0 over and S2 too small are told by row, no value
+  BAD controls: a wrong start of the wave
