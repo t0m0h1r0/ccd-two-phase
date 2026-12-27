@@ -2,6 +2,7 @@
 # 文と証明は写さない。hyps・exceptions は札と一句だけ。指紋は check_deps.py --stamp で書く。
 # meets の "induction"＝帰納から、"construction"＝作りから。&m… は同じ行き先の使い回し。
 # lean の欄：名の頭の CrestFormal. は略す。行末の「部品」＝文の一部だけ（型の欄が無いので注記。検査は読まない）。欄が在っても水準は上がらない。
+# 台帳に項を足していない外部の案：docs/notes/194（外部の提案・独立の検証の前）。在る項・記録との対応は docs/notes/195（証明の無い案なので、定理の項にはしない）。
 notes:
   "186": docs/notes/186_crest_mathematical_system.md
   "187": docs/notes/187_crest_convergence_theorem.md
