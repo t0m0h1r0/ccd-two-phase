@@ -1,0 +1,8 @@
+同じ答えの確かめ（256 点）：合う（8107668736）
+1 区間 256 点の設定で（足し書き 4）。Θ の標本は基の設定と違う（256 点）。基の方式の測りとして数えるかは未定（答えの前は値を開かない）
+標本の数で替わらない
+  1 区間 256 点の設定で（足し書き 4）。Θ の標本は基の設定と違う（256 点）。基の方式の測りとして数えるかは未定（答えの前は値を開かない）
+  記録：128 点では、格子 24（4 歩目）と格子 36（1 歩目）が停止の線に届かずに止まった（A 8098919783）
+  記録：基の設定（64 点）では、この問題は格子 48 の 96 歩（16 歩目）と 24 歩（6 歩目）で、Θ の隙間が停止の線に届かずに止まった（A 8089138810）
+読んだ鍵： ['W_kappa', 'bad_w', 'gate.area', 'gate.eta', 'gate.gap', 'gate.grad', 'gate.grad_y0', 'gate.kappa', 'gate.m', 'gate.omega', 'gate.qend', 'gate.s', 'gate.st', 'head.M', 'head.N', 'head.NTH', 'head.Nc', 'head.T', 'head.mmu', 'head.r', 'head.stop', 'head.tau', 'lines.lines', 'ratio', 'stop', 'stop_lines']
+kink2_read_nth: yes, day at most 28 of 95.5, memory at most 19.1 GB

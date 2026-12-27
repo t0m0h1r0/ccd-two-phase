@@ -1,0 +1,92 @@
+## g24 門 通る
+   ○ 終わる・歩がそろう 終了
+   ○ 停止の線を超えた歩 0 []
+   ○ 外の点 0（bad_w） []
+   ○ head：N・M・T・密度比・粘性比 N=24 M=24 T=0.075 r=1000.0 mmu=100.0
+   ○ head：刻み τ = T/M 0.0031249999999999997
+   ○ head：Θ の標本 NTH = (1 区間の点数) × Nc（Nc = 2N/3）。点数は記録の頭から NTH=4096 Nc=16 → 1 区間 256 点
+   ○ 停止の線の版：head に stop が無い。lines の行の CQ = .01 で代える 0.01
+   ○ 局所の比 [2.346, 3.066] 
+   ○ W·κ < 1（W_kappa） 
+   ○ (τ/2)max|∇P| < 1（grad と grad_y0 の両方。全歩の最大） 最大 0.05384353174187773
+   ○ R ≤ .1h⁴（gate.jsonl の項から） R/h⁴ = 0.000258
+   記録（門にしない）：head の CASE・SGM・WT・build = ['tgs', 0.1, 'mass', None]
+## g36 門 通る
+   ○ 終わる・歩がそろう 終了
+   ○ 停止の線を超えた歩 0 []
+   ○ 外の点 0（bad_w） []
+   ○ head：N・M・T・密度比・粘性比 N=36 M=54 T=0.075 r=1000.0 mmu=100.0
+   ○ head：刻み τ = T/M 0.001388888888888889
+   ○ head：Θ の標本 NTH = (1 区間の点数) × Nc（Nc = 2N/3）。点数は記録の頭から NTH=6144 Nc=24 → 1 区間 256 点
+   ○ 停止の線の版：head に stop が無い。lines の行の CQ = .01 で代える 0.01
+   ○ 局所の比 [2.346, 3.066] 
+   ○ W·κ < 1（W_kappa） 
+   ○ (τ/2)max|∇P| < 1（grad と grad_y0 の両方。全歩の最大） 最大 0.023180683964868682
+   ○ R ≤ .1h⁴（gate.jsonl の項から） R/h⁴ = 0.000235
+   記録（門にしない）：head の CASE・SGM・WT・build = ['tgs', 0.1, 'mass', None]
+## m12 門 通る
+   ○ 終わる・歩がそろう 終了
+   ○ 停止の線を超えた歩 0 []
+   ○ 外の点 0（bad_w） []
+   ○ head：N・M・T・密度比・粘性比 N=48 M=12 T=0.075 r=1000.0 mmu=100.0
+   ○ head：刻み τ = T/M 0.0062499999999999995
+   ○ head：Θ の標本 NTH = (1 区間の点数) × Nc（Nc = 2N/3）。点数は記録の頭から NTH=8192 Nc=32 → 1 区間 256 点
+   ○ 停止の線の版：head に stop が無い。lines の行の CQ = .01 で代える 0.01
+   ○ 局所の比 [2.346, 3.066] 
+   ○ W·κ < 1（W_kappa） 
+   ○ (τ/2)max|∇P| < 1（grad と grad_y0 の両方。全歩の最大） 最大 0.10483938234394076
+   ○ R ≤ .1h⁴（gate.jsonl の項から） R/h⁴ = 4.56e-05
+   記録（門にしない）：head の CASE・SGM・WT・build = ['tgs', 0.1, 'mass', None]
+## m24 門 通る
+   ○ 終わる・歩がそろう 終了
+   ○ 停止の線を超えた歩 0 []
+   ○ 外の点 0（bad_w） []
+   ○ head：N・M・T・密度比・粘性比 N=48 M=24 T=0.075 r=1000.0 mmu=100.0
+   ○ head：刻み τ = T/M 0.0031249999999999997
+   ○ head：Θ の標本 NTH = (1 区間の点数) × Nc（Nc = 2N/3）。点数は記録の頭から NTH=8192 Nc=32 → 1 区間 256 点
+   ○ 停止の線の版：head に stop が無い。lines の行の CQ = .01 で代える 0.01
+   ○ 局所の比 [2.346, 3.066] 
+   ○ W·κ < 1（W_kappa） 
+   ○ (τ/2)max|∇P| < 1（grad と grad_y0 の両方。全歩の最大） 最大 0.052422663048194346
+   ○ R ≤ .1h⁴（gate.jsonl の項から） R/h⁴ = 3.9e-05
+   記録（門にしない）：head の CASE・SGM・WT・build = ['tgs', 0.1, 'mass', None]
+## m48 門 通る
+   ○ 終わる・歩がそろう 終了
+   ○ 停止の線を超えた歩 0 []
+   ○ 外の点 0（bad_w） []
+   ○ head：N・M・T・密度比・粘性比 N=48 M=48 T=0.075 r=1000.0 mmu=100.0
+   ○ head：刻み τ = T/M 0.0015624999999999999
+   ○ head：Θ の標本 NTH = (1 区間の点数) × Nc（Nc = 2N/3）。点数は記録の頭から NTH=8192 Nc=32 → 1 区間 256 点
+   ○ 停止の線の版：head に stop が無い。lines の行の CQ = .01 で代える 0.01
+   ○ 局所の比 [2.346, 3.066] 
+   ○ W·κ < 1（W_kappa） 
+   ○ (τ/2)max|∇P| < 1（grad と grad_y0 の両方。全歩の最大） 最大 0.026222603117369934
+   ○ R ≤ .1h⁴（gate.jsonl の項から） R/h⁴ = 3.73e-05
+   記録（門にしない）：head の CASE・SGM・WT・build = ['tgs', 0.1, 'mass', None]
+## m96 門 通る
+   ○ 終わる・歩がそろう 終了
+   ○ 停止の線を超えた歩 0 []
+   ○ 外の点 0（bad_w） []
+   ○ head：N・M・T・密度比・粘性比 N=48 M=96 T=0.075 r=1000.0 mmu=100.0
+   ○ head：刻み τ = T/M 0.0007812499999999999
+   ○ head：Θ の標本 NTH = (1 区間の点数) × Nc（Nc = 2N/3）。点数は記録の頭から NTH=8192 Nc=32 → 1 区間 256 点
+   ○ 停止の線の版：head に stop が無い。lines の行の CQ = .01 で代える 0.01
+   ○ 局所の比 [2.346, 3.066] 
+   ○ W·κ < 1（W_kappa） 
+   ○ (τ/2)max|∇P| < 1（grad と grad_y0 の両方。全歩の最大） 最大 0.013114387921945046
+   ○ R ≤ .1h⁴（gate.jsonl の項から） R/h⁴ = 3.69e-05
+   記録（門にしない）：head の CASE・SGM・WT・build = ['tgs', 0.1, 'mass', None]
+## deep48 門 外れ
+   ○ 終わる・歩がそろう 終了
+   ○ 停止の線を超えた歩 0 []
+   ○ 外の点 0（bad_w） []
+   ○ head：N・M・T・密度比・粘性比 N=48 M=48 T=0.075 r=1000.0 mmu=100.0
+   ○ head：刻み τ = T/M 0.0015624999999999999
+   ○ head：Θ の標本 NTH = (1 区間の点数) × Nc（Nc = 2N/3）。点数は記録の頭から NTH=8192 Nc=32 → 1 区間 256 点
+   ○ 停止の線の版：head に stop が無い。lines の行の CQ = .01 で代える 0.01
+   ○ 局所の比 [2.346, 3.066] 
+   ○ W·κ < 1（W_kappa） 
+   × (τ/2)max|∇P| < 1（grad と grad_y0 の両方） 未評価：gate.jsonl が無い
+   × R ≤ .1h⁴（gate.jsonl の項から） 未評価：gate.jsonl が無い
+   記録（門にしない）：head の CASE・SGM・WT・build = ['tgs', 0.1, 'mass', None]
+読んだ鍵： ['W_kappa', 'bad_w', 'gate.area', 'gate.eta', 'gate.gap', 'gate.grad', 'gate.grad_y0', 'gate.kappa', 'gate.m', 'gate.omega', 'gate.qend', 'gate.s', 'gate.st', 'head.M', 'head.N', 'head.NTH', 'head.Nc', 'head.T', 'head.mmu', 'head.r', 'head.stop', 'head.tau', 'lines.lines', 'ratio', 'stop', 'stop_lines']

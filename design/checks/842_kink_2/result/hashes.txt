@@ -1,0 +1,4 @@
+head fef473fac0b5bf236ec8509ad58a623dd94569ba
+c6963d66c5456607e14d204e854045eba1f01cb7db6976b9f21e1456719188c2  repo/design/checks/842_kink_2/read_kink2.py
+7f521c79b3b5941e7baeade355686206860038fe3062b17e0abbabf2e0cce1db  repo/design/checks/842_kink_2/kink2_real.py
+52addd461928cc17ea9191861a16a02f213a5e66b27a98183d0046e50dbce8a4  repo/design/checks/842_kink_2/exact_kink.py
