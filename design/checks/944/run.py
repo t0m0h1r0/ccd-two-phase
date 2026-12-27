@@ -63,6 +63,17 @@ elif tag.endswith("field"):
             for j in range(8): r = {M: K.slab(M, 48, Un=U, c0=.5119 + j/8/48, t_end=K.TE/3, read=rd) for M in (4, 8, 16, 32)}; w = r[4][1]; u = [r[M][0][-1][1] for M in (4, 8, 16, 32)]; F.append([a - b for a, b in zip(u[:-1], u[1:])])
             nm = lambda v: float(np.sqrt(w @ v**2)); print("phase", rd, "Un", U)
             for i in range(3): print("   D%d: |D| / |D(placement 0)| " % (i + 1) + " ".join("%.3f" % (nm(f[i])/nm(F[0][i])) for f in F) + "    |D - D(0)| / |D(0)| " + " ".join("%.3f" % (nm(f[i] - F[0][i])/nm(F[0][i])) for f in F))
+elif tag.endswith("hanbun"):
+    # version 2 (V_944 M4): the four half-cell pairs (j, j+4) of the placement, at T/3 and 2T/3; q = |D3(j+4) - D3(j)| over the larger, the first and the smaller of the two |D3|
+    import karui as K, numpy as np; TT = 2*K.TE/3; Ms = (32, 64)
+    for rd in "LH":
+        for U in (1., 0.):
+            F = {1: [], 2: []}
+            for j in range(8):
+                r = {M: K.slab(M, 48, Un=U, c0=.5119 + j/8/48, t_end=TT, read=rd) for M in Ms}; w = r[32][1]
+                for i in (1, 2): F[i].append(r[32][0][16*i][1] - r[64][0][32*i][1])
+            nm = lambda v: float(np.sqrt(w @ v**2)); print("phase", rd, "Un", U)
+            for i in (1, 2): d = [nm(f) for f in F[i]]; print("   %-4s |D3| " % ("T/3", "2T/3")[i - 1] + " ".join("%.2e" % v for v in d) + "   pairs (j, j+4): " + "  ".join("%.3f/%.3f/%.3f" % tuple(nm(F[i][j + 4] - F[i][j])/x for x in (max(d[j], d[j + 4]), d[j], min(d[j], d[j + 4]))) for j in range(4)))
 elif tag.endswith("rest"):
     # (i) reading of a 192-step run at 2T/3 (matome.md section 3): |D3 - 4 D4| / |D2 - 4 D3|; (ii) placement shift of the no-interface model (smooth part of the hand-over)
     import karui as K, numpy as np; TT = 2*K.TE/3; Ms = (16, 32, 64, 128)
