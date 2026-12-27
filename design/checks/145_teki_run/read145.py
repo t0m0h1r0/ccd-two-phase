@@ -33,7 +33,9 @@ def scripts():
     P = [HERE + "/run145.py", HERE + "/start145.py", step + "/setups/stop_tau_h4/stop.py"] + [f"{step}/{f}.py" for f in ("fastA", "fastpy", "r3t", "r3o2", "r3r_d", "r2space", "theta")]
     return {os.path.basename(p): hashlib.sha256(open(p, "rb").read()).hexdigest() for p in P}
 def start_curve(kind, n):
-    if (kind, n) not in START: import start145; START[kind, n] = np.asarray(start145.start(kind, n)[0])
+    if (kind, n) not in START:
+        import fastA, r3t      # first, as in run145.py: they replace functions of t4 and curve, and the last bits of the rest shape depend on it
+        import start145; START[kind, n] = np.asarray(start145.start(kind, n)[0])
     return START[kind, n]
 def stop_lines(N, M, kind):
     """the stop lines of the runs (crest/step/setups/stop_tau_h4/stop.py, CQ = .01)"""
@@ -86,9 +88,10 @@ def status(root, name):
         if not all(finite(r.get(q)) and not isinstance(r.get(q), (dict, list)) for q in USED + (USED1 if k else ())): bad.append(f"step {k}: an entry is missing or not finite")
         elif k and r["bad_w"]: bad.append(f"step {k}: points outside")
         own = USED + USED1 + NOVALUE      # USED, USED1 are row 1 (above), NOVALUE has no value
+        nanstop = state == "died" and k == end.get("died") and not all(finite(v) for q, v in r.items() if q not in NOVALUE)      # the run stopped itself at this record, a number not finite: row 1, not a reason to stay closed
         if any(q not in r for q in keys()["step" if k else "first"] if q not in USED + USED1): gone.append(k)
-        if not all(finite(v) for q, v in r.items() if q not in own): odd.append(k)
-        if k:
+        if not nanstop and not all(finite(v) for q, v in r.items() if q not in own): odd.append(k)
+        if k and not nanstop:
             st = r.get("stop") if isinstance(r.get("stop"), dict) else {}
             if not all(finite(st.get(q)) and not isinstance(st.get(q), (dict, list)) and st[q] <= v*(1 + 1e-9) for q, v in lines.items()): over.append(k)
     gone and no.append(f"record entries missing at {len(gone)} steps")
