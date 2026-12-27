@@ -35,9 +35,10 @@
   }
  },
  {
-  "name": "start curve: radius .26 set before make_c",
+  "name": "start curve: radius .26 at the knots (t4.R0 set before make_c)",
   "ok": false,
-  "control_point_radius": 0.26693955737117586
+  "min": 0.26000000278196533,
+  "max": 0.26000000278196556
  },
  {
   "name": "threads (failing example early): stops",
@@ -226,18 +227,13 @@
   "rho": 0.5000000000003836
  },
  {
-  "name": "failing example: without the ties (could not be solved)",
-  "ok": false,
-  "error": "The leading minor of order 281 of B is not positive definite. The factorization of B could not be completed and no eigenvalues or eigenvectors were computed."
- },
- {
   "name": "size and time (non-ticket circle, N=30)",
   "ok": true,
-  "build_s": 1.800976108,
-  "eig_s": 0.7005848459999999,
+  "build_s": 1.8295656639999995,
+  "eig_s": 0.690275475,
   "ndof": 1482,
   "nz": 1133,
-  "peak_GB_process": 0.8930892944335938,
-  "secs_all": 8.676592111587524
+  "peak_GB_process": 0.5977783203125,
+  "secs_all": 7.180589437484741
  }
 ]
