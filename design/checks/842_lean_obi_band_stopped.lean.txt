@@ -1,0 +1,532 @@
+import Mathlib
+import CrestFormal.BudgetNow
+import CrestFormal.ConvergenceChain
+
+/-! 研究 #842：192 の 3 節の系 3（動く界面の帯の箱）の鎖。**途中で止めた物。1 度もコンパイルしていない。**
+
+**紙の (R4-b)（相手のずれの、曲線に沿った変わり）が直るまで止めた**：(R4-b) が数値の曲線の誤差の分を数えておらず、
+今の紙では全部の箱の列の (R4) `C₄τX_n` が出ない。だから下の文の結論（主 3.5 次・系 3 次）は、今の紙の支えが無い
+（主 3 次・系 2.5 次まで）。`AllBoxesT.R4` の欄が、その支えの無い仮定。
+(R4) に依らない所：A 節（掃く面積と帯の箱の数）と、`band_le_all_area`（`F^帯 ≤ (4n_a/面積(S))^{1/2}·F`）。
+
+`formal/` に置かず、ここに字のまま残す（通っていない物を、確かめの入口に入れないため）。 -/
+
+namespace CrestFormal.BudgetChain
+
+open Finset Real MeasureTheory
+
+variable {ι κ : Type*}
+
+/-! ### A. 掃く集合と、補題 G4 の段 1（192 の 9 節の末） -/
+
+/-- 格子のセル（左下の角 `x`、幅 `h`）の閉包。 -/
+def cell (h : ℝ) (x : ℝ × ℝ) : Set (ℝ × ℝ) := Set.Icc x (x + (h, h))
+
+/-- `S = ∪_{t∈[0,T]} Γ(t)`：厳密な界面が T までに掃く集合。 -/
+def swept (Γ : ℝ → Set (ℝ × ℝ)) (T : ℝ) : Set (ℝ × ℝ) := ⋃ t ∈ Set.Icc (0:ℝ) T, Γ t
+
+/-- **(h1) の、段 1 が使う分**：界面の点の速さは `U` 以下（`Γ` は h に依らない 1 つの物）。 -/
+structure ExactCurve (Γ : ℝ → Set (ℝ × ℝ)) (T U : ℝ) : Prop where
+  U_nonneg : 0 ≤ U
+  speed : ∀ t ∈ Set.Icc (0:ℝ) T, ∀ t' ∈ Set.Icc (0:ℝ) T, ∀ x ∈ Γ t, ∃ y ∈ Γ t',
+    dist x y ≤ U * |t - t'|
+
+/-- 切られたセルと箱の台（κ ＝セルの番号）。 -/
+structure SweepData (ι κ : Type*) where
+  /-- 歩の時刻の数値の界面 `Γ_k` -/
+  Γh : ℕ → Set (ℝ × ℝ)
+  /-- セルの左下の角 -/
+  corner : κ → ℝ × ℝ
+  /-- 切られたセル -/
+  cut : Finset κ
+  /-- 箱の台のセル -/
+  supp : ι → Finset κ
+
+/-- **補題 G4 の段 1 の前提**（(h2)(h4) と、箱・帯の箱の定め）。 -/
+structure SweepRows (Γ : ℝ → Set (ℝ × ℝ)) (T : ℝ) (na : ℕ) (R : Run ι) (G : SweepData ι κ) :
+    Prop where
+  /-- `Nτ = T` -/
+  time : R.N * R.τ = T
+  /-- **(h2)** 数値の界面は、歩の時刻で厳密な界面から `h²` 以内（段 1 が使うのは厳密 → 数値の側） -/
+  h2 : ∀ k ≤ R.N, ∀ x ∈ Γ (k * R.τ), ∃ y ∈ G.Γh k, dist x y ≤ R.h ^ 2
+  /-- **(h4)** 数値の界面の点は、切られたセルの閉包に在る -/
+  h4 : ∀ k ≤ R.N, ∀ y ∈ G.Γh k, ∃ K ∈ G.cut, y ∈ cell R.h (G.corner K)
+  /-- `Σ_e B_e = 1`：切られたセルは、どれかの箱の台に含まれる -/
+  cover : ∀ K ∈ G.cut, ∃ e, K ∈ G.supp e
+  /-- 帯の箱の定め：台が切られたセルを含む箱は 𝓑 に入る -/
+  band : ∀ e, ∀ K ∈ G.cut, K ∈ G.supp e → e ∈ R.band
+  /-- 台は `n_a` 個以下のセル -/
+  supp_card : ∀ e, (G.supp e).card ≤ na
+
+/-- 歩の時刻の一番近い物：`0 ≤ t ≤ Nτ` なら `|t − kτ| ≤ τ/2` の `k ≤ N` が在る。 -/
+theorem nearest_step {t τ : ℝ} (hτ : 0 < τ) {N : ℕ} (t0 : 0 ≤ t) (tN : t ≤ N * τ) :
+    ∃ k ≤ N, |t - k * τ| ≤ τ / 2 := by
+  have q0 : 0 ≤ t / τ + 1 / 2 := by positivity
+  have qN : t / τ ≤ N := by rwa [div_le_iff₀ hτ]
+  have lo := Nat.floor_le q0
+  have hi := Nat.lt_floor_add_one (t / τ + 1 / 2)
+  have et : t = t / τ * τ := by field_simp
+  refine ⟨⌊t / τ + 1 / 2⌋₊, ?_, ?_⟩
+  · have : ((⌊t / τ + 1 / 2⌋₊ : ℕ) : ℝ) < ((N + 1 : ℕ) : ℝ) := by push_cast; linarith
+    exact Nat.lt_succ_iff.mp (by exact_mod_cast this)
+  · have e : t - (⌊t / τ + 1 / 2⌋₊ : ℝ) * τ = (t / τ - (⌊t / τ + 1 / 2⌋₊ : ℝ)) * τ := by
+      rw [sub_mul, ← et]
+    rw [e, abs_mul, abs_of_pos hτ]
+    have a : |t / τ - (⌊t / τ + 1 / 2⌋₊ : ℝ)| ≤ 1 / 2 := by
+      rw [abs_le]; constructor <;> linarith
+    calc _ ≤ 1 / 2 * τ := mul_le_mul_of_nonneg_right a hτ.le
+      _ = _ := by ring
+
+/-- 段 1 の前半：`面積(S) ≤ #切られたセル × (2h)²`（`(c₂U + 2)h ≤ 1`）。 -/
+theorem cut_count {Γ : ℝ → Set (ℝ × ℝ)} {T U c2 : ℝ} {na : ℕ} (E : ExactCurve Γ T U)
+    {R : Run ι} {G : SweepData ι κ} (hh : 0 < R.h) (hτ : 0 < R.τ) (h3 : R.τ ≤ c2 * R.h ^ 2)
+    (small : (c2 * U + 2) * R.h ≤ 1) (H : SweepRows Γ T na R G) :
+    volume.real (swept Γ T) ≤ (G.cut.card : ℝ) * (4 * R.h ^ 2) := by
+  have hU := E.U_nonneg
+  obtain ⟨η, hη⟩ : ∃ η : ℝ, η = U * (R.τ / 2) + R.h ^ 2 := ⟨_, rfl⟩
+  have η0 : 0 ≤ η := by rw [hη]; positivity
+  have η2 : 2 * η ≤ R.h := by
+    have a : U * R.τ ≤ U * (c2 * R.h ^ 2) := mul_le_mul_of_nonneg_left h3 hU
+    have b : (c2 * U + 2) * R.h * R.h ≤ 1 * R.h := mul_le_mul_of_nonneg_right small hh.le
+    rw [hη]; nlinarith
+  -- 太らせたセル `K̄ + B_η`
+  let fat : κ → Set (ℝ × ℝ) := fun K =>
+    Set.Icc (G.corner K - (η, η)) (G.corner K + (R.h + η, R.h + η))
+  have sub : swept Γ T ⊆ ⋃ K ∈ G.cut, fat K := by
+    intro x hx
+    simp only [swept, Set.mem_iUnion, exists_prop] at hx
+    obtain ⟨t, ht, hxt⟩ := hx
+    obtain ⟨k, hkN, hk⟩ := nearest_step hτ ht.1 (ht.2.trans_eq H.time.symm)
+    have hkT : (k * R.τ : ℝ) ∈ Set.Icc (0:ℝ) T := by
+      refine ⟨by positivity, ?_⟩
+      rw [← H.time]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hkN) hτ.le
+    obtain ⟨y, hy, dxy⟩ := E.speed t ht _ hkT x hxt
+    obtain ⟨z, hz, dyz⟩ := H.h2 k hkN y hy
+    obtain ⟨K, hK, hzK⟩ := H.h4 k hkN z hz
+    have d : dist x z ≤ η := by
+      have := dist_triangle x y z
+      have := mul_le_mul_of_nonneg_left hk hU
+      rw [hη]; linarith
+    rw [Prod.dist_eq] at d
+    have d1 := (le_max_left _ _).trans d
+    have d2 := (le_max_right _ _).trans d
+    rw [Real.dist_eq, abs_le] at d1 d2
+    obtain ⟨lo, hi⟩ := hzK
+    have l1 := lo.1
+    have l2 := lo.2
+    have h1 := hi.1
+    have h2 := hi.2
+    simp only [Prod.fst_add, Prod.snd_add] at h1 h2
+    refine Set.mem_iUnion₂.mpr ⟨K, hK, ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩⟩
+    · show (G.corner K).1 - η ≤ x.1
+      linarith [d1.1]
+    · show (G.corner K).2 - η ≤ x.2
+      linarith [d2.1]
+    · show x.1 ≤ (G.corner K).1 + (R.h + η)
+      linarith [d1.2]
+    · show x.2 ≤ (G.corner K).2 + (R.h + η)
+      linarith [d2.2]
+  have fin : volume (⋃ K ∈ G.cut, fat K) ≠ ⊤ :=
+    (measure_biUnion_lt_top G.cut.finite_toSet fun K _ => isCompact_Icc.measure_lt_top).ne
+  have w0 : 0 ≤ R.h + 2 * η := by linarith
+  have vol : ∀ K, volume.real (fat K) = (R.h + 2 * η) ^ 2 := by
+    intro K
+    show volume.real (Set.Icc (G.corner K - (η, η)) (G.corner K + (R.h + η, R.h + η))) = _
+    rw [Set.Icc_prod_eq, measureReal_def, Measure.volume_eq_prod, Measure.prod_prod,
+      Real.volume_Icc, Real.volume_Icc, ENNReal.toReal_mul]
+    simp only [Prod.fst_add, Prod.snd_add, Prod.fst_sub, Prod.snd_sub]
+    rw [show (G.corner K).1 + (R.h + η) - ((G.corner K).1 - η) = R.h + 2 * η by ring,
+      show (G.corner K).2 + (R.h + η) - ((G.corner K).2 - η) = R.h + 2 * η by ring,
+      ENNReal.toReal_ofReal w0]
+    ring
+  calc volume.real (swept Γ T) ≤ volume.real (⋃ K ∈ G.cut, fat K) := measureReal_mono sub fin
+    _ ≤ ∑ K ∈ G.cut, volume.real (fat K) := measureReal_biUnion_finset_le _ _
+    _ = (G.cut.card : ℝ) * (R.h + 2 * η) ^ 2 := by
+        rw [sum_congr rfl fun K _ => vol K, sum_const, nsmul_eq_mul]
+    _ ≤ (G.cut.card : ℝ) * (4 * R.h ^ 2) := by
+        refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+        nlinarith
+
+/-- **補題 G4 の段 1**：`N_帯 ≥ 面積(S)/(4n_ah²)`。 -/
+theorem band_count {Γ : ℝ → Set (ℝ × ℝ)} {T U c2 : ℝ} {na : ℕ} (hna : 0 < na)
+    (E : ExactCurve Γ T U) {R : Run ι} {G : SweepData ι κ} (hh : 0 < R.h) (hτ : 0 < R.τ)
+    (h3 : R.τ ≤ c2 * R.h ^ 2) (small : (c2 * U + 2) * R.h ≤ 1) (H : SweepRows Γ T na R G) :
+    volume.real (swept Γ T) / (4 * na * R.h ^ 2) ≤ (R.band.card : ℝ) := by
+  classical
+  have cut := cut_count E hh hτ h3 small H
+  have sub : G.cut ⊆ R.band.biUnion G.supp := by
+    intro K hK
+    obtain ⟨e, he⟩ := H.cover K hK
+    exact mem_biUnion.mpr ⟨e, H.band e K hK he, he⟩
+  have cnt : G.cut.card ≤ R.band.card * na :=
+    (card_le_card sub).trans (card_biUnion_le_card_mul _ _ _ fun e _ => H.supp_card e)
+  have cnt' : (G.cut.card : ℝ) ≤ (R.band.card : ℝ) * na := by exact_mod_cast cnt
+  have na0 : (0:ℝ) < na := by exact_mod_cast hna
+  have h20 : 0 < R.h ^ 2 := by positivity
+  rw [div_le_iff₀ (by positivity)]
+  calc volume.real (swept Γ T) ≤ (G.cut.card : ℝ) * (4 * R.h ^ 2) := cut
+    _ ≤ (R.band.card : ℝ) * na * (4 * R.h ^ 2) :=
+        mul_le_mul_of_nonneg_right cnt' (by positivity)
+    _ = _ := by ring
+
+/-! ### B. 接線の残差 `t_n` を入れた全部の箱の列（192 の 2 節の今の字） -/
+
+/-- (R5) の右辺の `s_n + t_n` を、`Run.s` の読みに入れた走り（ほかの欄は替えない）。 -/
+def Run.withT (R : Run ι) (t : ℕ → ℝ) : Run ι := { R with s := fun n => R.s n + t n }
+
+/-- `K_s + K_t` を `Ks` の読みに入れた定数（紙の `C₅(K_s + K_t)`）。 -/
+def Consts.withT (c : Consts) (Kt : ℝ) : Consts := { c with Ks := c.Ks + Kt }
+
+/-- **全部の箱の読みの仮定・今の字**：(R5) は `C₅(s_n + t_n)`、(Z1) は `Σs_n` と `Σt_n` の 2 本。 -/
+structure AllBoxesT [Fintype ι] (c : Consts) (Kt : ℝ) (R : Run ι) (t : ℕ → ℝ) : Prop
+    extends Base c R where
+  R1 : ∀ n < R.N, nrmAll R.h (fun e => R.d1 e n) ≤ c.C1 * R.h ^ (8:ℝ)
+  R2 : ∀ n < R.N, nrmAll R.h (fun e => R.d2 e n) ≤ c.C2 * R.h ^ (3:ℝ) * R.U (n + 1)
+  R3 : ∀ n < R.N,
+    nrmAll R.h (fun e => R.d3 e n) ≤ c.C3 * R.τ * R.h ^ (-(1 / 2) : ℝ) * (R.A n + R.E n)
+  R4 : ∀ n < R.N, nrmAll R.h (fun e => R.d4 e n) ≤ c.C4 * R.τ * R.X n
+  R5 : ∀ n < R.N, nrmAll R.h (fun e => R.d5 e n) ≤ c.C5 * (R.s n + t n)
+  R6 : ∀ n < R.N, nrmAll R.h (fun e => R.d6 e n) ≤ c.C6 * R.h ^ (-(1 / 2) : ℝ) * R.J n
+  R7 : ∀ n < R.N, nrmAll R.h (fun e => R.d7 e n) ≤ c.C7 * R.h ^ (-1:ℝ) * R.Ω n
+  Z1 : ∑ n ∈ range R.N, R.s n ≤ c.Ks * R.h ^ (R.p - 1 / 2)
+  Z1t : ∑ n ∈ range R.N, t n ≤ Kt * R.h ^ (R.p - 1 / 2)
+  Z2 : ∑ n ∈ range R.N, R.J n ≤ c.KJ * R.h ^ R.p
+  Z3 : ∑ n ∈ range R.N, R.Ω n ≤ c.KΩ * R.h ^ (R.p + 1 / 2)
+
+theorem Consts.Valid.withT {c : Consts} (hc : c.Valid) {Kt : ℝ} (hKt : 0 ≤ Kt) :
+    (c.withT Kt).Valid :=
+  ⟨hc.c1, hc.T, hc.C1, hc.C2, hc.C3, hc.C4, hc.C5, hc.C6, hc.C7, hc.KA, hc.KE, hc.KU,
+    add_nonneg hc.Ks hKt, hc.KJ, hc.KΩ⟩
+
+theorem AllBoxesT.allBoxes [Fintype ι] {c : Consts} {Kt : ℝ} {R : Run ι} {t : ℕ → ℝ}
+    (H : AllBoxesT c Kt R t) : AllBoxes (c.withT Kt) (R.withT t) := by
+  refine ⟨⟨H.h_pos, H.h_le_one, H.p_range, H.G1, H.horizon, H.E_nonneg, H.U_nonneg, H.P1, H.N1,
+    H.N2E, H.N2U⟩, H.R1, H.R2, H.R3, H.R4, H.R5, H.R6, H.R7, ?_, H.Z2, H.Z3⟩
+  show ∑ n ∈ range R.N, (R.s n + t n) ≤ (c.Ks + Kt) * R.h ^ (R.p - 1 / 2)
+  rw [sum_add_distrib, add_mul]
+  exact add_le_add H.Z1 H.Z1t
+
+/-! ### C. 系 3（192 の 3 節）：動く界面の帯の箱 -/
+
+/-- 系 3 の不等式：数え `N_帯 ≥ 面積(S)/(4n_ah²)` ⇒ `F^帯 ≤ (4n_a/面積(S))^{1/2}·F`。 -/
+theorem band_le_all_area [Fintype ι] (R : Run ι) (hh : 0 < R.h) {area na : ℝ} (ha : 0 < area)
+    (hna : 0 < na) (G4a : area / (4 * na * R.h ^ 2) ≤ (R.band.card : ℝ)) :
+    R.FBand ≤ √(4 * na / area) * R.F := by
+  have x0 : 0 < area / (4 * na) := div_pos ha (by positivity)
+  have hne := hh.ne'
+  have nane := hna.ne'
+  have e : area / (4 * na) = area / (4 * na * R.h ^ 2) * R.h ^ 2 := by field_simp
+  have le2 : area / (4 * na) ≤ (R.band.card : ℝ) * R.h ^ 2 := by
+    rw [e]; exact mul_le_mul_of_nonneg_right G4a (by positivity)
+  have s : √(area / (4 * na)) ≤ R.h * √(R.band.card : ℝ) := by
+    have t := Real.sqrt_le_sqrt le2
+    rw [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq hh.le] at t
+    exact t.trans_eq (mul_comm _ _)
+  have F0 : 0 ≤ R.F := mul_nonneg hh.le (Real.sqrt_nonneg _)
+  have key := (band_le_all R hh).trans (div_le_div_of_nonneg_left F0 (Real.sqrt_pos.mpr x0) s)
+  have inv : √(4 * na / area) = (√(area / (4 * na)))⁻¹ := by
+    rw [← Real.sqrt_inv, inv_div]
+  rw [inv, mul_comm, ← div_eq_mul_inv]
+  exact key
+
+/-- **系 3**：全部の箱の列と補題 G4 の段 1 の前提 ⇒ `F^帯 ≤ (4n_a/面積(S))^{1/2}·C·h^{p−1/2}`。 -/
+theorem L_band_moving [Fintype ι] {c : Consts} (hc : c.Valid) {Kt : ℝ} (hKt : 0 ≤ Kt)
+    {Γ : ℝ → Set (ℝ × ℝ)} {T U : ℝ} {na : ℕ} (hna : 0 < na) (E : ExactCurve Γ T U)
+    (hS : 0 < volume.real (swept Γ T)) {R : Run ι} {t : ℕ → ℝ} {G : SweepData ι κ}
+    (H : AllBoxesT c Kt R t) (W : SweepRows Γ T na R G) (small : (c.c2 * U + 2) * R.h ≤ 1) :
+    R.FBand ≤ √(4 * na / volume.real (swept Γ T)) * (c.withT Kt).C * R.h ^ (R.p - 1 / 2) := by
+  have hh := H.h_pos
+  have hτ : 0 < R.τ := lt_of_lt_of_le (mul_pos hc.c1 (by positivity)) H.G1.1
+  have na0 : (0:ℝ) < na := by exact_mod_cast hna
+  have G4a := band_count hna E hh hτ H.G1.2 small W
+  have F : R.F ≤ (c.withT Kt).C * R.h ^ (R.p - 1 / 2) :=
+    L_all (c.withT Kt) (hc.withT hKt) (R.withT t) H.allBoxes
+  calc R.FBand ≤ √(4 * na / volume.real (swept Γ T)) * R.F := band_le_all_area R hh hS na0 G4a
+    _ ≤ √(4 * na / volume.real (swept Γ T)) * ((c.withT Kt).C * R.h ^ (R.p - 1 / 2)) :=
+        mul_le_mul_of_nonneg_left F (Real.sqrt_nonneg _)
+    _ = _ := by ring
+
+/-- **系 3 の次数：主（`p = 4`）で 3.5 次、系（`p = 3.5`）で 3 次**。`C`・`h₀` は走り・相・箱・切れ方の全称の前。 -/
+theorem order_band_moving {c : Consts} (hc : c.Valid) {Kt : ℝ} (hKt : 0 ≤ Kt)
+    {Γ : ℝ → Set (ℝ × ℝ)} {T U : ℝ} {na : ℕ} (hna : 0 < na) (E : ExactCurve Γ T U)
+    (hS : 0 < volume.real (swept Γ T)) :
+    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (ι κ : Type) [Fintype ι] (R : Run ι) (t : ℕ → ℝ) (G : SweepData ι κ),
+      AllBoxesT c Kt R t → SweepRows Γ T na R G → R.h ≤ h0 →
+        (R.p = 4 → R.FBand ≤ C * R.h ^ (7 / 2 : ℝ))
+        ∧ (R.p = 7 / 2 → R.FBand ≤ C * R.h ^ (3:ℝ)) := by
+  have hU := E.U_nonneg
+  have d0 : 0 < |c.c2| * U + 2 := by positivity
+  refine ⟨√(4 * na / volume.real (swept Γ T)) * (c.withT Kt).C, 1 / (|c.c2| * U + 2),
+    by positivity, fun ι κ _ R t G H W hh => ?_⟩
+  have small : (c.c2 * U + 2) * R.h ≤ 1 := by
+    have a : c.c2 * U ≤ |c.c2| * U := mul_le_mul_of_nonneg_right (le_abs_self _) hU
+    rw [le_div_iff₀ d0] at hh
+    nlinarith [H.h_pos]
+  have key := L_band_moving hc hKt hna E hS H W small
+  refine ⟨fun hp => ?_, fun hp => ?_⟩
+  · rwa [hp, show ((4:ℝ) - 1 / 2) = 7 / 2 by norm_num] at key
+  · rwa [hp, show ((7:ℝ) / 2 - 1 / 2) = 3 by norm_num] at key
+
+/-! ### E. 仮定が空でない例 -/
+
+section ExampleTotal
+
+variable [DecidableEq ι] {e0 : ι} {band : Finset ι} {M : ι → ℝ} {h : ℝ} {N : ℕ} {p j jinf d : ℝ}
+
+theorem exJ_sum_single [Fintype ι] (x : ℝ) : ∑ e : ι, (if e = e0 then x else 0) = x := by
+  simp
+
+theorem nrmAll_single [Fintype ι] (h : ℝ) {x : ℝ} (hx : 0 ≤ x) :
+    nrmAll h (fun e : ι => if e = e0 then x else 0) = h * x := by
+  have a : ∀ e, (if e = e0 then x else 0) ^ 2 = if e = e0 then x ^ 2 else 0 := fun e => by
+    split_ifs <;> simp
+  unfold nrmAll
+  simp only [a]
+  rw [exJ_sum_single, Real.sqrt_sq hx]
+
+omit [DecidableEq ι] in
+theorem nrmAll_zero' [Fintype ι] (h : ℝ) : nrmAll h (fun _ : ι => (0:ℝ)) = 0 := by simp [nrmAll]
+
+/-- 例は全部の箱の仮定（今の字）を満たす（(R6) が等号：`h·d = h^{−1/2}·J`）。 -/
+theorem exJ_allT [Fintype ι] (hh : 0 < h) (hh1 : h ≤ 1) (hN : (N:ℝ) * h ^ 2 = 1)
+    (hp : 3 ≤ p ∧ p ≤ 9 / 2) (hd : 0 ≤ d) (hdj : h * d = h ^ (-(1 / 2) : ℝ) * j)
+    (hjp : (N:ℝ) * j ≤ h ^ p) {t : ℕ → ℝ} (ht : ∀ n, 0 ≤ t n)
+    (hts : ∑ n ∈ range N, t n ≤ 1 * h ^ (p - 1 / 2)) :
+    AllBoxesT exConsts 1 (exRunJ e0 band M h N p j jinf d) t := by
+  refine ⟨exJ_base hh hh1 hN hp, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hts, ?_, ?_⟩
+  · intro n _
+    show nrmAll h (fun _ => (0:ℝ)) ≤ 1 * h ^ (8:ℝ)
+    rw [nrmAll_zero']; positivity
+  · intro n _
+    show nrmAll h (fun _ => (0:ℝ)) ≤ 1 * h ^ (3:ℝ) * 0
+    rw [nrmAll_zero', mul_zero]
+  · intro n _
+    show nrmAll h (fun _ => (0:ℝ)) ≤ 1 * h ^ 2 * h ^ (-(1 / 2) : ℝ) * (0 + 0)
+    rw [nrmAll_zero', add_zero, mul_zero]
+  · intro n _
+    show nrmAll h (fun _ => (0:ℝ)) ≤ 1 * h ^ 2 * (exRunJ e0 band M h N p j jinf d).X n
+    rw [nrmAll_zero']
+    have := exJ_X_nonneg (e0 := e0) (band := band) (M := M) (N := N) (p := p) (j := j)
+      (jinf := jinf) (d := d) hh n
+    positivity
+  · intro n _
+    show nrmAll h (fun _ => (0:ℝ)) ≤ 1 * (0 + t n)
+    rw [nrmAll_zero']
+    have := ht n
+    positivity
+  · intro n _
+    show nrmAll h (fun e => if e = e0 then d else 0) ≤ 1 * h ^ (-(1 / 2) : ℝ) * j
+    rw [nrmAll_single h hd, one_mul, hdj]
+  · intro n _
+    show nrmAll h (fun _ => (0:ℝ)) ≤ 1 * h ^ (-1:ℝ) * 0
+    rw [nrmAll_zero', mul_zero]
+  · show ∑ _n ∈ range N, (0:ℝ) ≤ 1 * h ^ (p - 1 / 2)
+    rw [sum_const_zero]; positivity
+  · show ∑ _n ∈ range N, j ≤ 1 * h ^ p
+    rw [sum_const, card_range, nsmul_eq_mul, one_mul]; exact hjp
+  · show ∑ _n ∈ range N, (0:ℝ) ≤ 1 * h ^ (p + 1 / 2)
+    rw [sum_const_zero]; positivity
+
+end ExampleTotal
+
+/-- 例の界面：縦の線分 `{t} × [0,1]`（右へ速さ 1 で動く）。 -/
+def exΓ (t : ℝ) : Set (ℝ × ℝ) := {x | x.1 = t ∧ 0 ≤ x.2 ∧ x.2 ≤ 1}
+
+theorem exΓ_curve : ExactCurve exΓ 1 1 := by
+  refine ⟨zero_le_one, fun t _ t' _ x hx => ⟨(t', x.2), ⟨rfl, hx.2⟩, ?_⟩⟩
+  rw [Prod.dist_eq, hx.1, dist_self, Real.dist_eq, one_mul]
+  exact max_le le_rfl (abs_nonneg _)
+
+theorem exΓ_area : volume.real (swept exΓ 1) = 1 := by
+  have e : swept exΓ 1 = Set.Icc (0:ℝ) 1 ×ˢ Set.Icc (0:ℝ) 1 := by
+    ext x
+    simp only [swept, exΓ, Set.mem_iUnion, exists_prop, Set.mem_setOf_eq, Set.mem_prod,
+      Set.mem_Icc]
+    constructor
+    · rintro ⟨t, ht, rfl, hx⟩
+      exact ⟨ht, hx⟩
+    · rintro ⟨h1, h2⟩
+      exact ⟨x.1, h1, rfl, h2⟩
+  rw [e, measureReal_def, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc]
+  norm_num
+
+/-- `[0,1]` の点は、幅 `h = 1/m` の区間のどれかの閉包に在る。 -/
+theorem exists_strip {m : ℕ} (hm : 0 < m) {h : ℝ} (hh : 0 < h) (hmh : (m:ℝ) * h = 1) {y : ℝ}
+    (y0 : 0 ≤ y) (y1 : y ≤ 1) : ∃ i : Fin m, (i:ℝ) * h ≤ y ∧ y ≤ (i:ℝ) * h + h := by
+  rcases eq_or_lt_of_le y1 with rfl | hy
+  · refine ⟨⟨m - 1, by omega⟩, ?_⟩
+    have c : ((m - 1 : ℕ) : ℝ) = m - 1 := by rw [Nat.cast_sub hm]; norm_num
+    constructor
+    · show ((m - 1 : ℕ) : ℝ) * h ≤ 1
+      rw [c]; nlinarith
+    · show (1:ℝ) ≤ ((m - 1 : ℕ) : ℝ) * h + h
+      rw [c]; nlinarith
+  · have q0 : 0 ≤ y / h := by positivity
+    have lo := Nat.floor_le q0
+    have hi := Nat.lt_floor_add_one (y / h)
+    have qm : y / h < m := by rw [div_lt_iff₀ hh, hmh]; exact hy
+    refine ⟨⟨⌊y / h⌋₊, (Nat.floor_lt q0).mpr qm⟩, ?_, ?_⟩
+    · show ((⌊y / h⌋₊ : ℕ) : ℝ) * h ≤ y
+      rwa [le_div_iff₀ hh] at lo
+    · show y ≤ ((⌊y / h⌋₊ : ℕ) : ℝ) * h + h
+      rw [div_lt_iff₀ hh] at hi
+      linarith
+
+/-- 系 3：`h = 1/(k+3)`、界面 ＝縦の線分 `{t} × [0,1]`（`S = [0,1]²`）、箱 ＝セル `(k+3)²` 個。
+仮定が全部成り、`F^帯 = h³`（`p = 3.5`。冪は落とせない）。 -/
+theorem nonvacuous_moving (k : ℕ) : ∃ (Γ : ℝ → Set (ℝ × ℝ)) (h : ℝ) (R : Run (Fin (k + 3) × Fin (k + 3)))
+    (t : ℕ → ℝ) (G : SweepData (Fin (k + 3) × Fin (k + 3)) (Fin (k + 3) × Fin (k + 3))),
+    h = 1 / (k + 3) ∧ R.h = h ∧ R.p = 7 / 2 ∧ ExactCurve Γ 1 1 ∧ volume.real (swept Γ 1) = 1
+    ∧ AllBoxesT exConsts 1 R t ∧ SweepRows Γ 1 1 R G ∧ (exConsts.c2 * 1 + 2) * R.h ≤ 1
+    ∧ (∀ n, 0 < t n) ∧ R.FBand = h ^ (3:ℝ) := by
+  obtain ⟨h, hdef⟩ : ∃ h : ℝ, h = 1 / (k + 3) := ⟨_, rfl⟩
+  have k3 : (0:ℝ) < k + 3 := by positivity
+  have hh : 0 < h := by rw [hdef]; positivity
+  have h3 : 3 * h ≤ 1 := by
+    rw [hdef, mul_one_div, div_le_one k3]; linarith [(Nat.cast_nonneg k : (0:ℝ) ≤ k)]
+  have hh1 : h ≤ 1 := by linarith
+  have hmh : ((k + 3 : ℕ) : ℝ) * h = 1 := by rw [hdef]; push_cast; field_simp
+  have hN : (((k + 3) ^ 2 : ℕ) : ℝ) * h ^ 2 = 1 := by
+    rw [Nat.cast_pow, ← mul_pow, hmh, one_pow]
+  have hpw : ∀ x : ℝ, 0 < h ^ x := fun x => rpow_pos_of_pos hh x
+  have hp : (3:ℝ) ≤ 7 / 2 ∧ (7 / 2 : ℝ) ≤ 9 / 2 := by norm_num
+  have hcard : (((univ : Finset (Fin (k + 3) × Fin (k + 3))).card : ℕ) : ℝ) = 1 / h ^ 2 := by
+    rw [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, eq_div_iff (by positivity),
+      ← hN]
+    push_cast; ring
+  -- 1 歩の欠け `d = h^{−3/2}·J`、`J = h²·h^{3.5}`、接線の残差 `t_n = h²·h³`
+  have d0 : 0 ≤ h ^ (-(3 / 2) : ℝ) * (h ^ 2 * h ^ (7 / 2 : ℝ)) := by positivity
+  have hdj : h * (h ^ (-(3 / 2) : ℝ) * (h ^ 2 * h ^ (7 / 2 : ℝ)))
+      = h ^ (-(1 / 2) : ℝ) * (h ^ 2 * h ^ (7 / 2 : ℝ)) := by
+    have e : h * h ^ (-(3 / 2) : ℝ) = h ^ (-(1 / 2) : ℝ) := by
+      calc h * h ^ (-(3 / 2) : ℝ) = h ^ (1:ℝ) * h ^ (-(3 / 2) : ℝ) := by rw [rpow_one]
+        _ = _ := by rw [← rpow_add hh]; norm_num
+    rw [← mul_assoc, e]
+  have v : (((k + 3) ^ 2 : ℕ) : ℝ) * (h ^ (-(3 / 2) : ℝ) * (h ^ 2 * h ^ (7 / 2 : ℝ)))
+      = h ^ (2:ℝ) := by
+    calc (((k + 3) ^ 2 : ℕ) : ℝ) * (h ^ (-(3 / 2) : ℝ) * (h ^ 2 * h ^ (7 / 2 : ℝ)))
+        = ((((k + 3) ^ 2 : ℕ) : ℝ) * h ^ 2) * (h ^ (-(3 / 2) : ℝ) * h ^ (7 / 2 : ℝ)) := by ring
+      _ = h ^ (-(3 / 2) : ℝ) * h ^ (7 / 2 : ℝ) := by rw [hN, one_mul]
+      _ = _ := by rw [← rpow_add hh]; norm_num
+  have t0 : 0 < h ^ 2 * h ^ (3:ℝ) := by positivity
+  have hts : ∑ _n ∈ range ((k + 3) ^ 2), h ^ 2 * h ^ (3:ℝ) ≤ 1 * h ^ ((7:ℝ) / 2 - 1 / 2) := by
+    rw [sum_const, card_range, nsmul_eq_mul, ← mul_assoc, hN]
+    exact le_of_eq (by norm_num)
+  have all := exJ_allT (e0 := ((0, 0) : Fin (k + 3) × Fin (k + 3))) (band := univ)
+    (M := fun _ => 0) (jinf := 0) hh hh1 hN hp d0 hdj (by rw [← mul_assoc, hN, one_mul])
+    (t := fun _ => h ^ 2 * h ^ (3:ℝ)) (fun _ => t0.le) hts
+  refine ⟨exΓ, h, exRunJ (0, 0) univ (fun _ => 0) h ((k + 3) ^ 2) (7 / 2)
+      (h ^ 2 * h ^ (7 / 2 : ℝ)) 0 (h ^ (-(3 / 2) : ℝ) * (h ^ 2 * h ^ (7 / 2 : ℝ))),
+    fun _ => h ^ 2 * h ^ (3:ℝ),
+    ⟨fun n => exΓ (n * h ^ 2), fun K => ((K.1 : ℝ) * h, (K.2 : ℝ) * h), univ, fun e => {e}⟩,
+    hdef, rfl, rfl, exΓ_curve, exΓ_area, all, ⟨hN, ?_, ?_, ?_, ?_, ?_⟩, ?_, fun _ => t0, ?_⟩
+  · intro n _ x hx
+    refine ⟨x, hx, ?_⟩
+    rw [dist_self]
+    show (0:ℝ) ≤ h ^ 2
+    positivity
+  · intro n hn y hy
+    have hn' : (n:ℝ) ≤ (((k + 3) ^ 2 : ℕ) : ℝ) := by exact_mod_cast hn
+    have n0 : (0:ℝ) ≤ n * h ^ 2 := by positivity
+    have n1 : (n:ℝ) * h ^ 2 ≤ 1 := by
+      rw [← hN]; exact mul_le_mul_of_nonneg_right hn' (by positivity)
+    obtain ⟨y1, y2, y3⟩ := hy
+    rw [← y1] at n0 n1
+    obtain ⟨i, i1, i2⟩ := exists_strip (Nat.succ_pos _) hh hmh n0 n1
+    obtain ⟨l, l1, l2⟩ := exists_strip (Nat.succ_pos _) hh hmh y2 y3
+    exact ⟨(i, l), mem_univ _, ⟨i1, l1⟩, ⟨i2, l2⟩⟩
+  · exact fun K _ => ⟨K, mem_singleton_self K⟩
+  · exact fun e _ _ _ => mem_univ e
+  · exact fun e => (card_singleton e).le
+  · show ((1:ℝ) * 1 + 2) * h ≤ 1
+    linarith
+  · show nrmBand univ (exRunJ ((0, 0) : Fin (k + 3) × Fin (k + 3)) univ (fun _ => 0) h
+      ((k + 3) ^ 2) (7 / 2) (h ^ 2 * h ^ (7 / 2 : ℝ)) 0
+      (h ^ (-(3 / 2) : ℝ) * (h ^ 2 * h ^ (7 / 2 : ℝ)))).Q = _
+    have sq : √(1 / h ^ 2) = 1 / h := by
+      rw [← one_div_pow, Real.sqrt_sq (by positivity)]
+    rw [exJ_Q hh, v, nrmBand_single (mem_univ _) (hpw _).le, hcard, sq, div_div_eq_mul_div,
+      div_one]
+    calc h ^ (2:ℝ) * h = h ^ (2:ℝ) * h ^ (1:ℝ) := by rw [rpow_one]
+      _ = _ := by rw [← rpow_add hh]; norm_num
+
+end CrestFormal.BudgetChain
+
+namespace CrestFormal.ConvergenceChain
+
+open Finset Real MeasureTheory
+open scoped InnerProductSpace
+
+/-- **系 3 を段 2 とつないだ形**：`F^帯 ≤ C h^{p_b − 1/2}`（`p_b = 5 − κ/2`。`C` は `面積(S)^{−1/2}` に比例）。 -/
+theorem crest_band_moving (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
+    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (κ pb : ℝ) (hκ : 2 ≤ κ)
+    (hpb : pb = 5 - κ / 2) {Kt : ℝ} (hKt : 0 ≤ Kt)
+    {Γ : ℝ → Set (ℝ × ℝ)} {T U : ℝ} {na : ℕ} (hna : 0 < na)
+    (E : BudgetChain.ExactCurve Γ T U) (hS : 0 < volume.real (BudgetChain.swept Γ T)) :
+    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V ι κ' : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+      [Fintype ι] (R : Run V) (Rb : BudgetChain.Run ι) (t : ℕ → ℝ)
+      (G : BudgetChain.SweepData ι κ'),
+      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-κ) → R.R ≤ l.cR * R.h ^ pb →
+      Link c l pb R Rb → R.h ≤ h0 → LocalAll (cb.withT Kt) (Rb.withT t) →
+      BudgetChain.SweepRows Γ T na Rb G → Rb.FBand ≤ C * R.h ^ (pb - 1 / 2) := by
+  obtain ⟨C, h0, h0p, key⟩ :=
+    crest_budget c hc hp s hs hJF hJM l hl (cb.withT Kt) (hcb.withT hKt) Cc hCc κ pb hκ hpb
+  have hU := E.U_nonneg
+  have na0 : (0:ℝ) < na := by exact_mod_cast hna
+  have d0 : 0 < |cb.c2| * U + 2 := by positivity
+  refine ⟨√(4 * na / volume.real (BudgetChain.swept Γ T)) * C, min h0 (1 / (|cb.c2| * U + 2)),
+    lt_min h0p (by positivity), fun V ι κ' _ _ _ R Rb t G H S hN hR Li hh Lo W => ?_⟩
+  have F : Rb.F ≤ C * R.h ^ (pb - 1 / 2) :=
+    (key V ι R (Rb.withT t) H S hN hR
+      ⟨Li.h, Li.τ, Li.N, Li.p, Li.Korn, Li.stageL2, Li.endL2⟩ (hh.trans (min_le_left _ _))).1 Lo
+  have eh : Rb.h = R.h := Li.h
+  have hpos : 0 < Rb.h := Lo.h_pos
+  have G1 : cb.c1 * Rb.h ^ 2 ≤ Rb.τ ∧ Rb.τ ≤ cb.c2 * Rb.h ^ 2 := Lo.G1
+  have hτ : 0 < Rb.τ := lt_of_lt_of_le (mul_pos hcb.c1 (by positivity)) G1.1
+  have small : (cb.c2 * U + 2) * Rb.h ≤ 1 := by
+    have a : cb.c2 * U ≤ |cb.c2| * U := mul_le_mul_of_nonneg_right (le_abs_self _) hU
+    have b := hh.trans (min_le_right _ _)
+    rw [← eh, le_div_iff₀ d0] at b
+    nlinarith
+  have G4a := BudgetChain.band_count hna E hpos hτ G1.2 small W
+  calc Rb.FBand ≤ √(4 * na / volume.real (BudgetChain.swept Γ T)) * Rb.F :=
+        BudgetChain.band_le_all_area Rb hpos hS na0 G4a
+    _ ≤ √(4 * na / volume.real (BudgetChain.swept Γ T)) * (C * R.h ^ (pb - 1 / 2)) :=
+        mul_le_mul_of_nonneg_left F (Real.sqrt_nonneg _)
+    _ = _ := by ring
+
+/-- **系 3・主：`N_替 ≤ C_ch^{−2}`（(E2) の帰結）⇒ 動く界面の帯の箱は 3.5 次**。 -/
+theorem crest_band_moving_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
+    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) {Kt : ℝ} (hKt : 0 ≤ Kt)
+    {Γ : ℝ → Set (ℝ × ℝ)} {T U : ℝ} {na : ℕ} (hna : 0 < na)
+    (E : BudgetChain.ExactCurve Γ T U) (hS : 0 < volume.real (BudgetChain.swept Γ T)) :
+    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V ι κ' : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+      [Fintype ι] (R : Run V) (Rb : BudgetChain.Run ι) (t : ℕ → ℝ)
+      (G : BudgetChain.SweepData ι κ'),
+      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-(2:ℝ)) → R.R ≤ l.cR * R.h ^ (4:ℝ) →
+      Link c l 4 R Rb → R.h ≤ h0 → LocalAll (cb.withT Kt) (Rb.withT t) →
+      BudgetChain.SweepRows Γ T na Rb G → Rb.FBand ≤ C * R.h ^ (7 / 2 : ℝ) := by
+  have t := crest_band_moving c hc hp s hs hJF hJM l hl cb hcb Cc hCc 2 4 (le_refl _)
+    (by norm_num) hKt hna E hS
+  rwa [show ((4:ℝ) - 1 / 2) = 7 / 2 by norm_num] at t
+
+/-- **系 3・系：条件なし（`N_替 ≤ Ch^{−3}`）⇒ 動く界面の帯の箱は 3 次**。 -/
+theorem crest_band_moving_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
+    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) {Kt : ℝ} (hKt : 0 ≤ Kt)
+    {Γ : ℝ → Set (ℝ × ℝ)} {T U : ℝ} {na : ℕ} (hna : 0 < na)
+    (E : BudgetChain.ExactCurve Γ T U) (hS : 0 < volume.real (BudgetChain.swept Γ T)) :
+    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V ι κ' : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+      [Fintype ι] (R : Run V) (Rb : BudgetChain.Run ι) (t : ℕ → ℝ)
+      (G : BudgetChain.SweepData ι κ'),
+      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-(3:ℝ)) → R.R ≤ l.cR * R.h ^ (7 / 2 : ℝ) →
+      Link c l (7 / 2) R Rb → R.h ≤ h0 → LocalAll (cb.withT Kt) (Rb.withT t) →
+      BudgetChain.SweepRows Γ T na Rb G → Rb.FBand ≤ C * R.h ^ (3:ℝ) := by
+  have t := crest_band_moving c hc hp s hs hJF hJM l hl cb hcb Cc hCc 3 (7 / 2) (by norm_num)
+    (by norm_num) hKt hna E hS
+  rwa [show ((7:ℝ) / 2 - 1 / 2) = 3 by norm_num] at t
+
+end CrestFormal.ConvergenceChain
