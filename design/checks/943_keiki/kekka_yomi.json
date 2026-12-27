@@ -1,0 +1,301 @@
+{
+ "4a_six_words": {
+  "ok": true
+ },
+ "4a_exactly_on_the_lines": {
+  "ok": true
+ },
+ "4b_exactly_on_the_slope_line": {
+  "ok": true
+ },
+ "4c_four_words": {
+  "ok": true,
+  "words": [
+   "予測と両立しない",
+   "判別不能のまま",
+   "4 格子（24・36・48・60）と両立する",
+   "36・48・60 と両立する（24→36 は線の下。始めの幅で下の対：24→36）",
+   "36・48・60 と両立する（24→36 は下でない。始めの幅で下の対：36→48）"
+  ]
+ },
+ "4e_words": {
+  "ok": true
+ },
+ "sum_words": {
+  "ok": true
+ },
+ "5b_six_pairs": {
+  "ok": true
+ },
+ "zsum_by_hand": {
+  "ok": true
+ },
+ "4b_words_of_omega_prime": {
+  "ok": true,
+  "words": {
+   "読めない（反復）": "読めない（反復）",
+   "値が無い": "値が無い",
+   "読めない（丸めの大きさ）": "読めない（丸めの大きさ）",
+   "予測と両立しない": "予測と両立しない",
+   "判別不能": "判別不能",
+   "この 3 格子と両立する": "この 3 格子と両立する"
+  }
+ },
+ "4b_no_slopes_when_blocked": {
+  "ok": true
+ },
+ "4b_z_without_long_double": {
+  "ok": true,
+  "words": [
+   "読めない（評価の丸め）（倍精度の和は .1h⁴ を超えない。信じる値ではない）",
+   "読めない（評価の丸め）（倍精度の和は .1h⁴ を超えない。信じる値ではない）"
+  ]
+ },
+ "sum_two_reasons_and_note": {
+  "ok": true,
+  "words": [
+   "読めない（反復・評価の丸め）（倍精度の和は .1h⁴ を超えない。信じる値ではない）",
+   "読めない（反復・評価の丸め）（倍精度の和は .1h⁴ を超える。信じる値ではない）"
+  ]
+ },
+ "S_prime_per_iteration": {
+  "ok": true,
+  "rows": [
+   {
+    "row": "ω′",
+    "field": "-",
+    "N": 24,
+    "M": 2,
+    "sumK": 8,
+    "S": 1e-10,
+    "S_prime": 5e-11,
+    "F": 3.552713678800501e-15,
+    "line20F": 7.105427357601002e-14,
+    "line01h4": 3.0140817901234567e-07,
+    "size_word": ".1h⁴ の内"
+   },
+   {
+    "row": "ω′",
+    "field": "-",
+    "N": 36,
+    "M": 2,
+    "sumK": 12,
+    "S": 1e-10,
+    "S_prime": 3.3333333333333335e-11,
+    "F": 5.329070518200751e-15,
+    "line20F": 1.0658141036401503e-13,
+    "line01h4": 5.953741807651273e-08,
+    "size_word": ".1h⁴ の内"
+   }
+  ]
+ },
+ "K_zero": {
+  "ok": true
+ },
+ "S_zero": {
+  "ok": true
+ },
+ "F_by_hand": {
+  "ok": true
+ },
+ "4c_through_read": {
+  "ok": true,
+  "grid60": [
+   {
+    "row": "ω′",
+    "s_36_48": -2.9999999999999996,
+    "s_48_60": -2.9999999999999996,
+    "word": "予測と両立しない"
+   }
+  ]
+ },
+ "sum_rows_with_and_without_the_gate": {
+  "ok": false,
+  "names": [
+   "P1(hat)",
+   "P1(run)",
+   "R⁻(hat)",
+   "R⁻(hat)+S_z+ω′+ε",
+   "R⁻(hat)+ω′+ε",
+   "R⁻(run)",
+   "R⁻(run)+S_z",
+   "R⁻(run)+S_z+ω′+ε",
+   "R⁻(run)+ω′+ε",
+   "T3"
+  ]
+ },
+ "4e_rows": {
+  "ok": true
+ },
+ "yomi_z_on_the_small_run": {
+  "ok": true,
+  "said": "written\n",
+  "states": 7,
+  "rows": [
+   {
+    "N": 16,
+    "k": 0,
+    "which": "0",
+    "n_out": 103,
+    "z_ld": 5.805651459584714e-12,
+    "z_double": 5.668394041446038e-12,
+    "Ey_abs": 11550.274857077355,
+    "F_y": 2.4255577199862445e-14
+   },
+   {
+    "N": 16,
+    "k": 1,
+    "which": "mid",
+    "n_out": 102,
+    "z_ld": 2.105061779640164e-11,
+    "z_double": 2.1024019520038957e-11,
+    "Ey_abs": 11528.609754574876,
+    "F_y": 2.421008048460724e-14
+   }
+  ]
+ },
+ "yomi_on_the_small_run": {
+  "ok": true,
+  "said": ""
+ },
+ "mark_m_offset": {
+  "ok": true,
+  "said": ""
+ },
+ "mark_m_near": {
+  "ok": true,
+  "said": ""
+ },
+ "gate: stage_A_differs": {
+  "ok": true,
+  "said": "開かない | stage A: st_002.npz: ym\n",
+  "err": ""
+ },
+ "gate: run_cut_without_notice": {
+  "ok": true,
+  "said": "開かない | stage A: with instrument: s_003.npz: missing | stage A: the sets of the state files\n",
+  "err": ""
+ },
+ "gate: run_cut_with_notice": {
+  "ok": true,
+  "said": "読めない（停止の線） | stage A: with instrument: s_003.npz: missing | stage A: the sets of the state files\n",
+  "err": ""
+ },
+ "gate: notice_with_a_complete_run": {
+  "ok": true,
+  "said": "読めない（停止の線） | stop notice in notice\n",
+  "err": ""
+ },
+ "gate: gate_missing_for_B2": {
+  "ok": true,
+  "said": "開かない（B2） | B2 grid 16: gate: steps\n",
+  "err": ""
+ },
+ "yomi_z_stops_at_the_gate": {
+  "ok": true
+ },
+ "r_differs_between_grids": {
+  "ok": true
+ },
+ "real_grids_only_without_tameshi": {
+  "ok": true
+ },
+ "words_left_over_stop": {
+  "ok": true
+ },
+ "real_notice_holds_the_words": {
+  "ok": true,
+  "line": "RuntimeError: stop line not reached: theta 2.50e-09 > 3.70e-10 (N = 16)"
+ },
+ "z_from_states_alone": {
+  "ok": true,
+  "said": "written\n"
+ },
+ "sz_only_on_the_small_run": {
+  "ok": true,
+  "said": ""
+ },
+ "run_script_versions": {
+  "ok": true,
+  "said": [
+   [],
+   [],
+   [
+    "log head: version of the run script (neither ts.py nor tac.py)"
+   ],
+   [
+    "log head: version of r2space.py",
+    "log head: version of the run script (neither ts.py nor tac.py)"
+   ]
+  ]
+ },
+ "states_missing_stops": {
+  "ok": true,
+  "said": "開かない | grid 16: st_002.npz: missing\n"
+ },
+ "states_gate_is_closed_until_fixed": {
+  "ok": true
+ },
+ "sz_only_words": {
+  "ok": true,
+  "words": [
+   "この 3 格子と両立する",
+   "予測と両立しない",
+   "判別不能",
+   "読めない（丸めの大きさ）",
+   "読めない（評価の丸め）"
+  ]
+ },
+ "known_z_zero_and_one": {
+  "ok": true,
+  "zero": {
+   "n_out": 102,
+   "z_ld": 0.0,
+   "z_double": 0.0,
+   "Ey_abs": 244410.83255453306,
+   "F_y": 5.132627483645194e-13
+  },
+  "one": {
+   "n_out": 102,
+   "z_ld": 9.313225746154785e-10,
+   "z_double": 9.313225746154785e-10,
+   "Ey_abs": 244410.83255453306,
+   "F_y": 5.132627483645194e-13
+  }
+ },
+ "checks_fail_on_bad_inputs": {
+  "ok": true,
+  "short": [
+   null,
+   [
+    "len(y)"
+   ]
+  ],
+  "half": [
+   "E"
+  ],
+  "many": [
+   "E"
+  ],
+  "ulp": [
+   "z_double differs from the instrument"
+  ]
+ },
+ "z_with_a_failed_check_is_not_used": {
+  "ok": true
+ },
+ "space_build": {
+  "N": 16,
+  "ndof": 511,
+  "secs": [
+   0.49368810653686523,
+   0.4465961456298828,
+   0.43848299980163574
+  ]
+ },
+ "failed": [
+  "sum_rows_with_and_without_the_gate"
+ ],
+ "secs": 53.0957236289978,
+ "children_peak_GB": 0.4536628723144531
+}
