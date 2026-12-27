@@ -51,8 +51,8 @@
  },
  {
   "name": "E8c_tool_circle (grid 18)",
-  "ok": false,
-  "value": 0.4377594069023123,
+  "ok": true,
+  "value": 1.546295859442847e-16,
   "line": 1e-12
  },
  {
@@ -102,8 +102,8 @@
  },
  {
   "name": "N=21 base: E8c",
-  "ok": false,
-  "value": 0.6203334375793826,
+  "ok": true,
+  "value": 2.336397267406665e-16,
   "line": 1e-12
  },
  {
@@ -211,9 +211,9 @@
   "name": "N=21 base: 36 numbers of D written",
   "ok": true,
   "n": 36,
-  "secs": 4.749724626541138,
-  "rss_GB": 0.5081787109375,
-  "virtual_GB": 0.7275352478027344
+  "secs": 4.7339489459991455,
+  "rss_GB": 0.505218505859375,
+  "virtual_GB": 0.7261466979980469
  },
  {
   "name": "N=21 half: E1",
@@ -262,8 +262,8 @@
  },
  {
   "name": "N=21 half: E8c",
-  "ok": false,
-  "value": 0.36564678556212815,
+  "ok": true,
+  "value": 1.6341472303157164e-16,
   "line": 1e-12
  },
  {
@@ -371,19 +371,18 @@
   "name": "N=21 half: 36 numbers of D written",
   "ok": true,
   "n": 36,
-  "secs": 4.9806671142578125,
-  "rss_GB": 0.5207061767578125,
-  "virtual_GB": 0.7394523620605469
+  "secs": 4.9871203899383545,
+  "rss_GB": 0.515045166015625,
+  "virtual_GB": 0.7344207763671875
  },
  {
   "name": "record: the same run without go_on (what the count does with these rows)",
   "ok": true,
-  "whole": "INVALID",
+  "whole": "counted",
   "notes": [
-   "刻みに依る分は数えておらず、大きい事も在り得る。",
-   "rows NG: E8c_tool_circle"
+   "刻みに依る分は数えておらず、大きい事も在り得る。"
   ],
-  "values_written": false
+  "values_written": true
  },
  {
   "name": "second start on the same output stops",
@@ -402,7 +401,7 @@
   "ok": true,
   "notes": [
    "刻みに依る分は数えておらず、大きい事も在り得る。",
-   "rows NG: E5, E8c_tool_circle"
+   "rows NG: E5"
   ]
  },
  {
@@ -415,6 +414,6 @@
  {
   "name": "time of the tool rows",
   "ok": true,
-  "secs": 32.143073081970215
+  "secs": 42.10128831863403
  }
 ]

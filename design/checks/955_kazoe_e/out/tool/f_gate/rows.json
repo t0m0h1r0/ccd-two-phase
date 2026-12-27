@@ -1,0 +1,36 @@
+{
+ "gates": {
+  "E5": {
+   "value": 1.500792129523242e-12,
+   "line": 1e-10,
+   "ok": true
+  },
+  "E6": {
+   "value": 1.4698547349752755e-07,
+   "line": 1e-06,
+   "ok": true
+  },
+  "E8a": {
+   "value": 4.426311751908879e-15,
+   "line": 1e-10,
+   "ok": true,
+   "precondition": 0.9999999999999959
+  },
+  "E8b": {
+   "value": 8.208668485125132e-10,
+   "line": 1e-05,
+   "ok": true,
+   "control_sign": 1.999999999179133,
+   "control_zero": 1.0
+  },
+  "E8c_tool_circle": {
+   "value": 1.546295859442847e-16,
+   "line": 1e+300,
+   "ok": true
+  }
+ },
+ "failed": [],
+ "secs": 2.595289945602417,
+ "peak_rss_GB": 0.3529815673828125,
+ "peak_virtual_GB": 0.5735321044921875
+}

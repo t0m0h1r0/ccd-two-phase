@@ -1,0 +1,172 @@
+{
+ "settings": {
+  "env": {
+   "N": "21",
+   "NC": "14",
+   "RHO": "1000",
+   "RV": "100",
+   "CASE": "tgs",
+   "WT": "mass",
+   "PAD": "1",
+   "NGQ": "12",
+   "NGCT": "24",
+   "XCROSS": "1",
+   "R2DROPN": "1",
+   "FINALPROJ": "ne",
+   "R2ETA": "0",
+   "SHIFT": "0",
+   "THS_": "256"
+  },
+  "NG_unset": true,
+  "rho": {
+   "L": 0.001,
+   "H": 1.0
+  },
+  "MU": {
+   "L": 0.0001,
+   "H": 0.01
+  },
+  "SGM": 0.1,
+  "SG": 0.1,
+  "CASE": "tgs",
+  "WT": "mass",
+  "WL": 0.0009990009990009992,
+  "curve_ops": "curve_ops_w",
+  "R0": 0.3,
+  "PAD": 1,
+  "NGQ": 12,
+  "start_points": [
+   6,
+   24
+  ],
+  "space_points": [
+   8,
+   16
+  ],
+  "TE": 0.075,
+  "N": 21,
+  "Nc": 14,
+  "centres": {
+   "base": [
+    0.5,
+    0.5
+   ],
+   "half": [
+    0.5238095238095238,
+    0.5238095238095238
+   ]
+  },
+  "radius": 0.3,
+  "kink": {
+   "R": 0.3,
+   "R2": 0.36,
+   "R1": 0.45,
+   "W": 4.0,
+   "LAM": 4.0,
+   "UV": [
+    0.6,
+    0.8
+   ]
+  }
+ },
+ "sha256": {
+  "a14.py": "f5d9de857ba2ef584f60188940f8dde49dab5e06f2dfeb0f1b42e03403367ea1",
+  "ba.py": "043eaac0565883e18a56978b389f2ad7e51eab60f3bd65769c11d298849bfc8d",
+  "curve.py": "c6066d93de71ee2da66fbefdd221f9ddec38ce097b0a59f3d52ba712beb54b72",
+  "cut.py": "a1b7766731a468ce65b6a7f8e25bf037c5c279aeb4d0d343a9dc3cc032ceb437",
+  "dsolve.py": "5e9fcafecd297a4ba167e6d01ff3490334dc21b2128fa05529cbd9a152814dd4",
+  "fastA.py": "8e289adfbe029fda83afcd91b718ea607c26331c325ba295b90f77bfea94e380",
+  "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6",
+  "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+  "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
+  "r2step.py": "ac0b52244570e8e401082101deb5a5ad270849842728e5b74ac14724e66248bf",
+  "r3fast.py": "b1600faabf27bf974b841dc8f3f82eea107a7fd487b7aaa1bd8aa75a0cf95433",
+  "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+  "r3o2.py": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",
+  "r3r_d.py": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",
+  "r3t.py": "d67a98b2d88d8d742bca500c45438c983752f58d7f063f407734728f839a24a0",
+  "ref_c.py": "5128688d22be9c464be50ac401d96464cd593c86411ffbf50a24bc24b5b970f6",
+  "t4.py": "5ae79548d996e65fc464cd1eb53e823b21ac71d3b9abb9f9f44bcd4264c37ce1",
+  "theta.py": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a",
+  "955/kink.py": "2c7d3d38689c47882637e7e999c6c8da56d26a465716ade982d823a83d302f6b",
+  "955/kcore.py": "9325a38b741010b4a1ec647b4dc0e5f53f7a566aa26945c1a4cd53ef007dfb16",
+  "955/stage.py": "d9539f654df06145f0d6a8aca891b9506f0b691630bfabea392fe8574d4cda2c",
+  "955/run.py": "d3377a22c46029421ae0e38aacda4dfec0aa419f5618eb31403b34268235a147",
+  "955/lines.json": "57b98bc2d10f8d5158f7c7e6066f446ca459f995cd2958ea3555c963f89dff8f",
+  "954/prob.py": "cf4f4b875d31139f8f0eb785e27fb0a017e6a2bf88197bfa47372af73fd6823b",
+  "954/guard.py": "ee55b3a58e98a16b0a1e5d720924af05acd9b088a6bb3a69f6429d9b6c1d8afc",
+  "954/words.py": "a3967dd68924933210d7b69a5772cab97fc1a3b6edc45d4d2d15030be67d8981"
+ },
+ "blobs": {
+  "kink.py": "8e9dca2ad23e429a2eaf1cbf82878915b5ae9720",
+  "tk.py": "cd0c091f32bf45de6ce01671f9f2f176b1cedff9"
+ },
+ "ok": {
+  "env": true,
+  "NG_unset": true,
+  "rho": true,
+  "MU": true,
+  "SGM": true,
+  "case": true,
+  "weights": true,
+  "curve_ops": true,
+  "R0": true,
+  "PAD": true,
+  "NGQ": true,
+  "start_points": true,
+  "space_points": true,
+  "TE": true,
+  "Nc": true,
+  "sha256_crest_step": true,
+  "blob_kink_tk": true
+ },
+ "all_ok": true,
+ "lines": {
+  "fixed_at": "2aa5a58161a69d5a4a00eb462cbb5c01187f97b9",
+  "paper": "design/checks/955_sen.md (version 6)",
+  "zero_rel": 1e-08,
+  "e1_rel": 1e-06,
+  "e1_base": 32535.208,
+  "e1_half": 33127.857,
+  "e2_proj": 1e-08,
+  "e2_mass": 1e-12,
+  "e2_a": 1e-08,
+  "e3": -1.0,
+  "e4": 1e-10,
+  "e5": 1e-10,
+  "e6": 1e-06,
+  "e7": 0.1,
+  "e8a": 1e-10,
+  "e8a_pre": 0.001,
+  "e8b": 1e-05,
+  "e8c": 1e+300,
+  "e9": 0.01,
+  "e10": 0.1,
+  "residual": 1e-08,
+  "orth": 1e-08,
+  "recon": 1e-10,
+  "cond": 1000000000000.0,
+  "smin": 1e-10,
+  "sat": 1e-10,
+  "nothing": 1e-10,
+  "surf": 1e-10,
+  "s_small": 0.1,
+  "s_reach": 0.5,
+  "s_over": 2.0
+ },
+ "versions": {
+  "python": "3.13.5",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1"
+ },
+ "threads": {
+  "blas": {
+   "libscipy_openblas64_-4b78795a.so": 1,
+   "libscipy_openblas-5f890258.so": 1
+  },
+  "tasks": 1
+ },
+ "secs": 1.531376838684082,
+ "peak_rss_GB": 0.10515594482421875,
+ "peak_virtual_GB": 0.3283958435058594
+}
