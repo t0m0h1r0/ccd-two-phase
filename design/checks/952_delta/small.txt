@@ -46,16 +46,16 @@ ok   the fake remote is a folder on disk  -> True
 ok   a network address is refused here  -> True
 ok   count with no permit line: stops  -> 'not open'
 ok     files of the run opened  -> 0
-    開かない：main（0ab9234a）の now.md の「未開封の値」の節に、行「許す：7ceef5955efa13a
+    開かない：main（e77d88a8）の now.md の「未開封の値」の節に、行「許す：7ceef5955efa13a
 ok   count with line for another table version: stops  -> 'not open'
 ok     files of the run opened  -> 0
-    開かない：main（044db38d）の now.md の「未開封の値」の節に、行「許す：7ceef5955efa13a
+    開かない：main（61498d32）の now.md の「未開封の値」の節に、行「許す：7ceef5955efa13a
 ok   count with line for another group: stops  -> 'not open'
 ok     files of the run opened  -> 0
-    開かない：main（3c2f5b2a）の now.md の「未開封の値」の節に、行「許す：7ceef5955efa13a
+    開かない：main（d38062db）の now.md の「未開封の値」の節に、行「許す：7ceef5955efa13a
 ok   count with line outside the section: stops  -> 'not open'
 ok     files of the run opened  -> 0
-    開かない：main（14fd3f68）の now.md の「未開封の値」の節に、行「許す：7ceef5955efa13a
+    開かない：main（7f0812c6）の now.md の「未開封の値」の節に、行「許す：7ceef5955efa13a
 ok     no output made  -> False
 ok   count with another script SHA: stops  -> 'stop'
 ok     files of the run opened  -> 0
@@ -65,7 +65,7 @@ ok     the loading came before the first file  -> [('load', 0)]
 ok   a failure while loading: stops  -> 'error'
 ok     files of the run opened  -> 0
 ok     the one run is not used up (no output)  -> False
-written cpu 3 s peak RSS 0.03 GB
+written cpu 0 s peak RSS 0.03 GB
 ok   all four files there: hashed after the loading, then the path  -> ('ran', [('load', 0), ('grid', 4)])
 ok   second count of the same grid: stops  -> 'stop'
 ok     files of the run opened  -> 0

@@ -5,6 +5,7 @@ taken from their git blobs and run as they are (quad.py up to `def count`, i.e. 
   python -B -I split.py tool  N NAME                          tool row: states made here (closed form); only pass/fail and counts are printed, no value is kept
   python -B -I split.py count N RUNDIR OUTDIR SHA256 NAME     the one run of grid N; opens RUNDIR/{s_000,st_001,s_001}.npz and gate.jsonl only after the permit line in main's docs/now.md
   python -B -I split.py read  OUTDIR NAME                     rows and word (sections 3 and 4) from the outputs of count; opens no state
+The s-rule copy with cell numbers and the loads of the groups are made a part at a time (memory, 4 GB): same points in the same order, so the same bits (compare.py).
 SHA256 = sha256 of this file as it passed the tool row. NAME = the ledger's reservation name (last argument, not used here). Python: requirements/cpu.lock."""
 import os, sys, json, time, hashlib, inspect, math, subprocess, tempfile, shutil, resource
 
@@ -139,6 +140,30 @@ def points_with_cells(G):
     return f
 
 
+def points_in_blocks(G):
+    """the copy of points_with_cells made a part at a time (memory): only the columns COLS of uncut cells and the cut cells list(cut.items())[CUTS]; returns the lists of pieces, not joined.
+    Joined over the blocks in the order of blocks(), each phase is the point sequence of r3g.points (checked bit by bit in grid)."""
+    src = inspect.getsource(G.points)
+    for a, b in (("(hx*hy*w[:, None]*w[None, :]).ravel()))", "(hx*hy*w[:, None]*w[None, :]).ravel(), np.full(X.size, i*N + k)))"),
+                 ("ww*(b - a)*(ie - ia)*wc) if hz", "ww*(b - a)*(ie - ia)*wc, np.full(ngc, i*N + k)) if hz"),
+                 ("inn, ww*(b - a)*(ie - ia)*wc))", "inn, ww*(b - a)*(ie - ia)*wc, np.full(ngc, i*N + k)))"),
+                 ("for i in range(len(xb) - 1):", "for i in COLS:"),
+                 ("in cut.items():", "in list(cut.items())[CUTS]:"),
+                 ("return {ph: tuple(np.concatenate([p[j] for p in P[ph]]) for j in range(3)) for ph in P}", "return P")):
+        assert src.count(a) == 1, (a, src.count(a)); src = src.replace(a, b)
+    ns = dict(G.points.__globals__); exec(compile(src, "points_in_blocks", "exec"), ns); f = ns["points"]; f.__defaults__ = G.points.__defaults__
+    return f, ns
+
+
+def loads_into(q):
+    """quad.cloads with the one change that the stage load is added into a given array: consecutive parts of a point sequence give the bits of one call on the whole."""
+    head = blob("quad.py").decode(); src = "def cloads(" + head.split("\ndef cloads(")[1].split("\ndef dual(")[0]
+    for a, b in (("def cloads(pts,", "def cloads_into(INTO, pts,"), ("a = np.zeros(Sm.ndof)", "a = INTO")):
+        assert src.count(a) == 1, (a, src.count(a)); src = src.replace(a, b)
+    exec(compile(src, "cloads_into", "exec"), q)
+    return q["cloads_into"]
+
+
 def cut_from_arcs(G, c, N):
     """the cells of `cut` of r3g.points (not returned there), made again from the midpoints of the arcs."""
     R, evalz, roots = G.R, G.evalz, G.r3fast.roots
@@ -180,7 +205,7 @@ def grid(q, N, main, emit, keep_test=False):
     Z, Kz, T_, Ez = L["Z"], L["Kz"], L["T_"], L["Ez"]
     def t_of(d):
         rz = Z.T @ d; return rz - T_ @ np.linalg.solve(Ez.T @ T_, Ez.T @ rz)
-    orig = G.points; cells = points_with_cells(G)
+    orig = G.points; cells = points_with_cells(G); part, part_ns = points_in_blocks(G); into = loads_into(q)
     def digest(P):
         """bits of the points and weights (first three arrays of each phase)."""
         h = hashlib.sha256()
@@ -205,30 +230,51 @@ def grid(q, N, main, emit, keep_test=False):
         return q["cloads"](P, L["S0"], L["y0"], L["Sm"], L["ym"])[0]
     bym = lambda cm, ids: {p: cm[ids[p]] for p in "LH"}; thm = lambda ids: {p: thin[p][ids[p]] for p in "LH"}
     both = lambda a, b: a if b is None else b if a is None else {p: a[p] & b[p] for p in "LH"}
-    def vectors(P, ids, keep_r, keep_s):
-        total = a_s(P, keep_s) - a_run(keep_r)
-        parts = {k: a_s(P, both(bym(m, ids), keep_s)) - a_run(both(bym(m, idr), keep_r)) for k, m in groups.items()}
-        d_thin = a_s(P, both(thm(ids), keep_s)) - a_run(both(thm(idr), keep_r))
-        return total, parts, d_thin
+    CB, KB = 4, 8                                                     # columns of uncut cells, cut cells per block
+    ncut = int(arcs.sum())
+    units = [(range(i, min(i + CB, N)), slice(0, 0)) for i in range(0, N, CB)] + [(range(0), slice(j, j + KB if j + KB < ncut else None)) for j in range(0, ncut, KB)]
+    def blocks(s):
+        """(phase, x, y, w, cell) of the s-rule, in the order in which cloads adds them: all of L (uncut cells, then cut cells), then all of H."""
+        for p in "LH":
+            for part_ns["COLS"], part_ns["CUTS"] in units:
+                G.points = part
+                try: P = q["rule"](cp, s)
+                finally: G.points = orig
+                if P[p]: yield (p, *(np.concatenate([u[j] for u in P[p]]) for j in range(3)), np.concatenate([u[3] for u in P[p]]).astype(np.int32))
+    def by_blocks(s, sel):
+        """one pass over the blocks: load of the s-rule for each selection sel[name](phase, cell) -> mask; with it the counts, weight sums and digests of the copy."""
+        acc = {n: np.zeros(L["Sm"].ndof) for n in sel}; cnt = np.zeros(N*N, np.int64); ws = {(g, p): 0. for g in groups for p in "LH"}; h = {(p, j): hashlib.sha256() for p in "LH" for j in range(3)}; num = {"L": 0, "H": 0}
+        for p, x, y, w, c in blocks(s):
+            for j, v in enumerate((x, y, w)): h[p, j].update(v.data)
+            num[p] += len(w); cnt += np.bincount(c, minlength=N*N)
+            for g, m in groups.items(): ws[g, p] += float(w[m[c]].sum())
+            for n, f in sel.items():
+                m = f(p, c); none = (x[:0], y[:0], w[:0]); P = {"L": none, "H": none}; P[p] = (x[m], y[m], w[m])
+                into(acc[n], P, L["S0"], L["y0"], L["Sm"], L["ym"])
+        return acc, cnt, ws, {k: v.hexdigest() for k, v in h.items()}, num
+    def whole_digest(P):
+        return {(p, j): hashlib.sha256(np.ascontiguousarray(P[p][j]).data).hexdigest() for p in "LH" for j in range(3)}, {p: len(P[p][2]) for p in "LH"}
+    in_group = lambda m: lambda p, c: m[c]
+    in_thin = lambda p, c: thin[p][c]
+    meet = lambda f, g: lambda p, c: f(p, c) & g(p, c)
+    picks = {k: in_group(m) for k, m in groups.items()}; picks["薄"] = in_thin
     recs, keeps = {}, {}
     for s in SS:
         t1 = time.process_time()
         full = q["rule"](cp, s)                                           # the rule of the count: total first, then dropped (memory)
-        q["BADW"][0] = 0.; total = a_s(full, None) - a_run(None); bad = q["BADW"][0]; wsum_phase = q["wsum"](gq, full); d_full = digest(full); del full
-        G.points = cells
-        try: copy = q["rule"](cp, s)
-        finally: G.points = orig
-        cs = run_same and d_full == digest(copy); ids = {p: copy[p][3].astype(np.int32) for p in "LH"}; P = {p: copy[p][:3] for p in "LH"}; del copy
-        parts = {k: a_s(P, bym(m, ids)) - a_run(bym(m, idr)) for k, m in groups.items()}
-        d_thin = a_s(P, thm(ids)) - a_run(thm(idr))
+        q["BADW"][0] = 0.; total = a_s(full, None) - a_run(None); bad = q["BADW"][0]; wsum_phase = q["wsum"](gq, full); d_full = whole_digest(full); del full
+        acc, cnt_s, ws, d_copy, num = by_blocks(s, picks)
+        cs = run_same and d_full == (d_copy, num)
+        parts = {k: acc[k] - a_run(bym(m, idr)) for k, m in groups.items()}
+        d_thin = acc["薄"] - a_run(thm(idr))
         rec = measure(t_of, Kz, total, parts, d_thin)
-        cnt_s = count(ids); wg = 0.
-        for m in groups.values():
+        wg = 0.
+        for g, m in groups.items():
             for p in "LH":
-                ws, wr = float(P[p][2][m[ids[p]]].sum()), float(run[p][2][m[idr[p]]].sum())
-                wg = max(wg, 0. if ws == wr == 0 else abs(ws/wr - 1) if wr else float("inf"))
+                u, wr = ws[g, p], float(run[p][2][m[idr[p]]].sum())
+                wg = max(wg, 0. if u == wr == 0 else abs(u/wr - 1) if wr else float("inf"))
         npr = {k: int(cnt_r[m].sum()) for k, m in groups.items()}; nps = {k: int(cnt_s[m].sum()) for k, m in groups.items()}; nc = {k: int(m.sum()) for k, m in groups.items()}
-        tr, ts = sum(len(run[p][2]) for p in "LH"), sum(len(P[p][2]) for p in "LH")
+        tr, ts = sum(len(run[p][2]) for p in "LH"), num["L"] + num["H"]
         rec.update(N=N, rule=s, gate_rel=gate_rel, wsum_phase=float(wsum_phase), bad_w=float(bad), wsum_group=wg, copy_same=bool(cs),
                    counts_uncut=bool((cnt_r[~cut] == 144).all() and (cnt_s[~cut] == 144*s*s).all()), cutset_same=bool(np.array_equal(cut, arcs)),
                    neighbours_ok=bool(neighbour_check(groups, cut, N)), ncell=nc, npts=nps, npts_run_group=npr, npts_run=tr, npts_s=ts, nthin=nthin,
@@ -239,12 +285,13 @@ def grid(q, N, main, emit, keep_test=False):
             # keep sets made from the arcs, not from the names of the groups above
             mring = near(arcs, N) & ~arcs
             for name, cm in (("輪", mring), ("中", ~arcs & ~mring), ("切", arcs), ("薄", None)):
-                kr, ks = (bym(cm, idr), bym(cm, ids)) if cm is not None else (thm(idr), thm(ids))
-                x = measure(t_of, Kz, *vectors(P, ids, kr, ks)); one = lambda v: abs(v - 1) <= 1e-8
+                keep_r = bym(cm, idr) if cm is not None else thm(idr); keep = in_group(cm) if cm is not None else in_thin
+                sel = {"all": keep, **{k: meet(f, keep) for k, f in picks.items()}}; acc = by_blocks(s, sel)[0]
+                v = (acc["all"] - a_run(keep_r), {k: acc[k] - a_run(both(bym(m, idr), keep_r)) for k, m in groups.items()}, acc["薄"] - a_run(both(thm(idr), keep_r)))
+                x = measure(t_of, Kz, *v); one = lambda v: abs(v - 1) <= 1e-8
                 if name == "薄": keeps[name] = nthin > 0 and one(x["s_thin"]) and one(x["r_thin"]) and one(x["s"]["切"]) and x["r"]["輪"] == 0 and x["r"]["中"] == 0
                 else: keeps[name] = one(x["s"][name]) and one(x["r"][name]) and all(x["s"][k] == 0 and x["r"][k] == 0 for k in G3 if k != name)
         print("grid %d s %d done, cpu %.0f s (since start of the grid %.0f s)" % (N, s, time.process_time() - t1, time.process_time() - t0), flush=True)
-        del P, ids
     return recs, keeps
 
 

@@ -1,6 +1,7 @@
 """#952: small cases with known answers for split.py (no scheme, no state of a run). python -B -I small.py NAME.
 (1) shares and rows on made-up vectors; (2) word and thin label; (3) ring and neighbours on a made-up grid; (4) count stops without the permit line: a made-up remote on disk, git limited to the file protocol."""
 import os, sys, json, copy, shutil, tempfile, subprocess, importlib.util
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"): os.environ[_v] = "1"          # before numpy
 import numpy as np
 
 spec = importlib.util.spec_from_file_location("split952", os.path.join(os.path.dirname(os.path.abspath(__file__)), "split.py"))
