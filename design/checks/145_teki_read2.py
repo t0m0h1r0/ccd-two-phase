@@ -259,6 +259,7 @@ def judge(books):
         miss = {n: m for n in names if (m := lacks(books[n]))}; q = {}
         for n in names:
             if n in miss: continue
+            if key == "S" and "S0_24" in miss: continue      # #919 の決め：S0 が行 1 なら S1・S2 の値は読まない（S0_24 は SB の先頭）
             z = qf(books[n])
             if nums(z): q[n] = z
             else: miss[n] = {"数でない値（量）": 1}
