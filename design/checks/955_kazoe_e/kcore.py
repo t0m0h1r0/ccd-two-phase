@@ -99,6 +99,15 @@ def predict(E, lam, c, M0, j):
     R = words.R; t1, t2 = TE/M0, TE/(2*M0); n = M0*j//3
     return (R(lam*t1)**n - R(lam*t2)**(2*n))*c
 
+def norms(E, m, y):
+    """unweighted L2 of the velocity of y per phase, on the space's own points (8 / 16)."""
+    np, G, S = E["np"], E["G"], m["S"]; o = {}
+    for ph in "LH":
+        x, z, w = S.pts[ph][:3]
+        if ph not in m.setdefault("Bsp", {}): m["Bsp"][ph] = G.bmat(S, ph, x, z)[0]
+        uv = m["Bsp"][ph] @ y; n = len(x); o[ph] = float(np.sqrt(w @ (uv[:n]**2 + uv[n:]**2)))
+    return o
+
 def table_D(E, m, c, masks):
     """the production assembly of D: the field first, then the unweighted L2 of each phase (phi_i are not orthogonal phase by phase)."""
     return {part: {f"Delta{k + 1}": {f"{j}T/3": norms(E, m, m["Y"] @ (predict(E, m["lam"], c, M0, j)*mask)) for j in (1, 2, 3)} for k, M0 in enumerate(BASES)} for part, mask in masks.items()}
