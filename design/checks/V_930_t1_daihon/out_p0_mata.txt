@@ -1,0 +1,8 @@
+合 許した場所の外の open が止まる
+返り 0 行の数 64 64
+違う行：
+ 今  （空間 27 個、176 秒） 
+ 前  （空間 27 個、154 秒）
+木の中で開いた物： ['crest/step', 'crest/step/a14.py', 'crest/step/ba.py', 'crest/step/curve.py', 'crest/step/cut.py', 'crest/step/dsolve.py', 'crest/step/r2move.py', 'crest/step/r2space.py', 'crest/step/r2step.py', 'crest/step/r3fast.py', 'crest/step/r3g.py', 'crest/step/t4.py', 'design/checks/930/t1.py', 'design/checks/930/t1_p0_out.txt']
+作業の場所で開いた物の数： 30
+git： ['diff --quiet 8c469baec3e2c7e88fb2bf385f4814ac2bf4ab7f -- crest/step/*.py', 'log -1 --format=%H -- design/checks/930/t1.py', 'show 8c469baec3e2c7e88fb2bf385f4814ac2bf4ab7f:design/checks/842_kink_1/real_kink1.py', 'status --porcelain -- design/checks/930/t1.py']
