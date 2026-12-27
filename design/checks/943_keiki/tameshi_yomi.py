@@ -109,7 +109,7 @@ say("words_left_over_stop", stops(yomi_mon.args, ["--nashi", "a", "--place", "24
 p = py(rk, "--tameshi", "--ts", "src/ts.py", "--nashi", "real", e={**env, "NTH": "256", "CQ": ".01"}); open(W + "/real.err", "w").write(p.stderr); say("real_notice_holds_the_words", p.returncode != 0 and yomi_mon.NOTICE in p.stderr, line=p.stderr.strip().splitlines()[-1][:120] if p.stderr else "")
 # ---- 計器の記録の無い状態から z だけ（足しの紙 943_sen_z.md）。試しの前の走り：試しの ts.py を走りと同じ 2 スレッドで直に流す（計器を通さない）
 import site, yomi_z
-env2 = {**env, "OPENBLAS_NUM_THREADS": "2", "OMP_NUM_THREADS": "2"}; SITE = os.path.dirname(os.path.dirname(np.__file__))
+env2 = {**env, **{k: "2" for k in hitotsu.NAMES}}; SITE = os.path.dirname(os.path.dirname(np.__file__))
 must(py("-c", f"import sys, runpy; sys.dont_write_bytecode = True; sys.path[:0] = [{terashi.STEP!r}, {terashi.STOP!r}]; sys.argv = [{ts!r}, 'past2']; runpy.run_path({ts!r}, run_name='__main__')", e=env2))
 zyz = os.path.join(HERE, "yomi_z.py"); A = lambda d: ("--tameshi", "set.json", "--states", f"16:{d}")
 def zrun(out, d, e=env2): return py(gatepy, "--case", CASE, zyz, out, "--only", "16", "--site", SITE, *A(d), e=e)
@@ -137,7 +137,8 @@ same_rows = jl(W + "/zs/z_16.jsonl")[1:-1]
 shutil.copytree(W + "/past2", W + "/cut"); os.remove(W + "/cut/st_002.npz"); p = py(m, "--sz-only", "--out", "cut.json", "--z", "16:zs/z_16.jsonl", *A("cut")); say("states_missing_stops", p.returncode == 1 and p.stdout.startswith("開かない | ") and "st_002.npz: missing" in p.stdout and not os.path.exists(W + "/cut.json"), said=p.stdout[:200])
 p = zrun("zcut", "cut"); say("yomi_z_states_stops_at_the_gate", p.returncode == 1 and p.stdout.startswith("開かない") and not os.path.exists(W + "/zcut"), said=p.stdout[:200])
 # 版の照らし（numpy・scipy・sympy と --site）
-say("versions", stops(yomi_z.versions, None, False) and "--site is required" in stops(yomi_z.versions, None, False) and stops(yomi_z.versions, None, True) is None and stops(yomi_z.versions, SITE, False) is None and "was not loaded from --site" in stops(yomi_z.versions, HERE, True))
+say("versions", stops(yomi_z.versions, None, False) and "--site is required" in stops(yomi_z.versions, None, False) and stops(yomi_z.versions, None, True) is None and stops(yomi_z.versions, SITE, False) is None and "was not loaded from --site" in stops(yomi_z.versions, W, True))
+q = stops(yomi_z.versions, W, True); say("site_is_checked_for_numpy_and_scipy_only", q and "numpy was not loaded" in q and "scipy was not loaded" in q and "sympy" not in q, said=q.replace(HERE, ".") if q else q)
 keep = dict(yomi_z.VERSIONS); yomi_z.VERSIONS["sympy"] = "0"; q = stops(yomi_z.versions, None, True); yomi_z.VERSIONS.update(keep); say("version_mismatch_stops", q and "version of sympy" in q, said=q)
 # ---- 門 G1〜G4：実の格子の道に、紙の値で作った作り物の記録を通す（値は開かない。名だけ）
 W3 = yomi_mon.settings({24: 0, 36: 0, 48: 0}, None); MF = yomi_mon.manifest(); sha = {f: MF["tac.py" if f == "ta.py" else f]["sha256_used"] for f in yomi_mon.HEAD9}
@@ -172,7 +173,7 @@ def zf(N, S, M, F_y=1e-30, failed=()):
 three = lambda f: Y.read_sz({N: f(N, M) for N, M in ((24, 24), (36, 54), (48, 96))})
 grow = lambda p: three(lambda N, M: zf(N, 1e-10*(N/24)**(-p), M))
 q = [three(lambda N, M: zf(N, 1e-10, M)), grow(-7.), three(lambda N, M: zf(N, 1e-10*(48/36)**7 if N == 48 else 1e-10, M)), three(lambda N, M: zf(N, 1e-10, M, F_y=1.)), three(lambda N, M: zf(N, 1e-10, M, failed=["E"] if N == 36 else []))]
-say("sz_only_words", [r["power"][0]["power_word"] for r in q] == ["この 3 格子と両立する", "予測と両立しない", "判別不能", "読めない（丸めの大きさ）", Y.ROUND] and abs(q[0]["rows"][0]["S"] - 1e-10) < 1e-20 and q[4]["rows"][1]["size_word"] == Y.ROUND, words=[r["power"][0]["power_word"] for r in q])
+say("sz_only_words", [r["power"][0]["power_word"] for r in q] == ["この 3 格子と両立する", "予測と両立しない", "判別不能", "読めない（丸めの大きさ）", Y.ROUND] and abs(q[0]["rows"][0]["S"] - 1e-10) < 1e-20 and q[4]["rows"][1]["size_word"].startswith(Y.ROUND + "（倍精度の和は"), words=[r["power"][0]["power_word"] for r in q])
 # 足しの紙 3 節の、空間の要らない例
 say("sen_z_sum_M2_tau1", Y.zsum(1., [2., 3.], [4., 5.], 1.) == math.sqrt(113.) + 15.)
 zr = lambda x, F, fail=(): dict(M=2, tau=1., z=[dict(head={}), dict(k=0, which="0", z_ld=1., z_double=1., F_y=F), *[dict(k=k, which=w_, z_ld=x[k - 1][i], z_double=x[k - 1][i], F_y=F) for k in (1, 2) for i, w_ in enumerate(("mid", "end"))], dict(done=True, failed=list(fail))])

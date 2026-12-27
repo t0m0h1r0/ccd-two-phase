@@ -23,12 +23,12 @@ SITE = early(sys.argv) if __name__ == "__main__" else early([])
 import numpy as np
 VERSIONS = dict(numpy="2.5.5", scipy="1.18.1", sympy="1.14.0")
 def versions(site, tameshi):
-    """足しの紙の 2 節の版（sympy は V の Minor 3）。違えば始めない。試しの他は --site が要る"""
+    """足しの紙の 2 節の版。違えば始めない。試しの他は --site が要る。場所は numpy・scipy だけを照らす（V の Minor 2。sympy は指す site-packages には無く、流す interpreter の物を版だけ照らす：Minor 3）"""
     import importlib; bad = [] if site or tameshi else ["--site is required"]
     for n, v in VERSIONS.items():
         m = importlib.import_module(n)
         if m.__version__ != v: bad.append(f"version of {n}")
-        if site and not os.path.abspath(m.__file__).startswith(site + os.sep): bad.append(f"{n} was not loaded from --site")
+        if n != "sympy" and site and not os.path.abspath(m.__file__).startswith(site + os.sep): bad.append(f"{n} was not loaded from --site")
     if bad: raise SystemExit("yomi_z: NOT STARTED: " + "; ".join(bad))
 def same(a, b):
     """ビットの一致（float の 16 進の字）。列は長さと全部の要素"""

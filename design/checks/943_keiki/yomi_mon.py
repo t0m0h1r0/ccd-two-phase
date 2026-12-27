@@ -112,7 +112,7 @@ def gates(nashi, places, w, errs=(), with_gate=False, b3=None):
     return None, [], off
 def args(a, more=()):
     """共通の字を読む。知らない字・余った字は止まる"""
-    o = dict(places={}, z={}, states={}, sz=False, err=[], gate=False, nashi=None, b3=None, ts=None, tameshi=None, b3z=None, out=None, only=None); a = list(a)
+    o = dict(places={}, z={}, states={}, sz=False, err=[], gate=False, nashi=None, b3=None, ts=None, tameshi=None, b3z=None, out=None, only=None, site=None); a = list(a)
     while a:
         k = a.pop(0)
         if k == "--gate": o["gate"] = True; continue
@@ -127,7 +127,7 @@ def args(a, more=()):
         elif k == "--b3": kind, d = v.split(":", 1); o["b3"] = (kind, os.path.abspath(d))
         elif k == "--tameshi": o["tameshi"] = json.load(open(v))
         elif k == "--only": o["only"] = v
-        else: o[{"--nashi": "nashi", "--ts": "ts", "--b3-z": "b3z", "--out": "out"}[k]] = os.path.abspath(v)
+        else: o[{"--nashi": "nashi", "--ts": "ts", "--b3-z": "b3z", "--out": "out", "--site": "site"}[k]] = os.path.abspath(v)
     if o["states"]:
         if o["nashi"] or o["places"] or o["b3"] or o["gate"] or o["err"]: raise SystemExit("yomi: --states is a way of its own (no --nashi, --place, --b3, --gate, --err)")
     elif not o["nashi"] or not o["places"]: raise SystemExit("yomi: --nashi and --place (or --states) are required")

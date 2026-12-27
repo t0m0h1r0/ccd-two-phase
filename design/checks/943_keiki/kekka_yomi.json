@@ -214,34 +214,226 @@
   "ok": true,
   "line": "RuntimeError: stop line not reached: theta 2.50e-09 > 3.70e-10 (N = 16)"
  },
- "z_from_states_alone": {
+ "z_from_states_alone_and_state_check": {
   "ok": true,
-  "said": "written\n"
+  "said": "written\n",
+  "rows": [
+   {
+    "N": 16,
+    "k": 0,
+    "which": "0",
+    "n_out": 103,
+    "z_ld": 9.574211784335555e-12,
+    "z_double": 9.312900459397323e-12,
+    "Ey_abs": 11550.274857077358,
+    "F_y": 2.425557719986245e-14
+   },
+   {
+    "N": 16,
+    "k": 1,
+    "which": "mid",
+    "n_out": 102,
+    "z_ld": 9.962166165168252e-12,
+    "z_double": 1.0004307025846253e-11,
+    "Ey_abs": 11528.609754574894,
+    "F_y": 2.421008048460728e-14
+   }
+  ]
+ },
+ "comparison_is_made_once": {
+  "ok": true,
+  "said": "yomi_z: the output of this grid exists (the comparison is made once)\n"
+ },
+ "states_way_needs_two_threads": {
+  "ok": true,
+  "said": "yomi_z: two threads (source crest/step/env.sh theoremA N 2), NOT STARTED\n"
  },
  "sz_only_on_the_small_run": {
   "ok": true,
-  "said": ""
- },
- "run_script_versions": {
-  "ok": true,
-  "said": [
-   [],
-   [],
-   [
-    "log head: version of the run script (neither ts.py nor tac.py)"
-   ],
-   [
-    "log head: version of r2space.py",
-    "log head: version of the run script (neither ts.py nor tac.py)"
-   ]
+  "said": "",
+  "rows": [
+   {
+    "row": "S_z",
+    "N": 16,
+    "M": 3,
+    "S": 5.501500563625666e-10,
+    "S_double": 5.476435763806662e-10,
+    "F": 1.6598636816094417e-12,
+    "line20F": 3.319727363218884e-11,
+    "line01h4": 1.52587890625e-06,
+    "size_word": ".1h⁴ の内",
+    "failed": []
+   }
   ]
+ },
+ "state_check_names_every_field": {
+  "ok": true,
+  "said": "written, checks failed: state check: E; state check: curve; state check: grad_H; state check: grad_L; state check: leak_K; state check: leak_mean; state check: mass_H; state check: mass_L; state check: mom; state check: sat\n",
+  "failed": [
+   "state check: E",
+   "state check: curve",
+   "state check: grad_H",
+   "state check: grad_L",
+   "state check: leak_K",
+   "state check: leak_mean",
+   "state check: mass_H",
+   "state check: mass_L",
+   "state check: mom",
+   "state check: sat"
+  ]
+ },
+ "state_check_failure_keeps_the_double_sum": {
+  "ok": true,
+  "said": "",
+  "row": {
+   "row": "S_z",
+   "N": 16,
+   "M": 3,
+   "S": null,
+   "S_double": 5.476435763806662e-10,
+   "F": null,
+   "line20F": null,
+   "line01h4": 1.52587890625e-06,
+   "size_word": "読めない（評価の丸め）（状態の照らしの外れ：E・curve・grad_H・grad_L・leak_K・leak_mean・mass_H・mass_L・mom・sat。z の丸めを見た物ではない）（倍精度の和は .1h⁴ を超えない。信じる値ではない）",
+   "failed": [
+    "state check: E",
+    "state check: curve",
+    "state check: grad_H",
+    "state check: grad_L",
+    "state check: leak_K",
+    "state check: leak_mean",
+    "state check: mass_H",
+    "state check: mass_L",
+    "state check: mom",
+    "state check: sat"
+   ]
+  }
  },
  "states_missing_stops": {
   "ok": true,
-  "said": "開かない | grid 16: st_002.npz: missing\n"
+  "said": "開かない | grid 16: G3 st_002.npz: missing or cannot be read\n"
  },
- "states_gate_is_closed_until_fixed": {
+ "yomi_z_states_stops_at_the_gate": {
+  "ok": true,
+  "said": "開かない | grid 16: G3 st_002.npz: missing or cannot be read\n"
+ },
+ "versions": {
   "ok": true
+ },
+ "site_is_checked_for_numpy_and_scipy_only": {
+  "ok": true,
+  "said": "yomi_z: NOT STARTED: numpy was not loaded from --site; scipy was not loaded from --site"
+ },
+ "version_mismatch_stops": {
+  "ok": true,
+  "said": "yomi_z: NOT STARTED: version of sympy"
+ },
+ "gate_passes_on_the_made_records": {
+  "ok": true,
+  "said": []
+ },
+ "gate_fails_on_each_broken_field": {
+  "ok": true,
+  "results": {
+   "N": [
+    "grid 36: G1 log head: N"
+   ],
+   "M": [
+    "grid 36: G1 log head: M"
+   ],
+   "NTH": [
+    "grid 36: G1 log head: NTH"
+   ],
+   "center": [
+    "grid 36: G1 log head: center",
+    "G1 center differs between the grids"
+   ],
+   "tau": [
+    "grid 36: G1 log head: tau"
+   ],
+   "WL_across": [
+    "G1 WL differs between the grids"
+   ],
+   "ts_value": [
+    "grid 36: G2a log head: version of ta.py",
+    "G2a the versions differ between the grids"
+   ],
+   "other_value": [
+    "grid 36: G2a log head: version of r2space.py",
+    "G2a the versions differ between the grids"
+   ],
+   "prefix_only": [
+    "grid 36: G2a log head: version of theta.py",
+    "G2a the versions differ between the grids"
+   ],
+   "extra_name": [
+    "grid 36: G2a log head: names of the versions",
+    "G2a the versions differ between the grids"
+   ],
+   "copy_value_fastA.py": [
+    "grid 36: G2a log head: version of fastA.py",
+    "G2a the versions differ between the grids"
+   ],
+   "copy_value_fastpy.py": [
+    "grid 36: G2a log head: version of fastpy.py",
+    "G2a the versions differ between the grids"
+   ],
+   "copy_value_r3o2.py": [
+    "grid 36: G2a log head: version of r3o2.py",
+    "G2a the versions differ between the grids"
+   ],
+   "copy_value_r3r_d.py": [
+    "grid 36: G2a log head: version of r3r_d.py",
+    "G2a the versions differ between the grids"
+   ],
+   "copy_value_r2space.py": [
+    "grid 36: G2a log head: version of r2space.py",
+    "G2a the versions differ between the grids"
+   ],
+   "no_st": [
+    "grid 36: G3 st_002.npz: missing or cannot be read"
+   ],
+   "no_s": [
+    "grid 36: G3 s_054.npz: missing or cannot be read"
+   ],
+   "npz_nan": [
+    "grid 36: G3 s_001.npz: y1 not finite or empty"
+   ],
+   "st_time": [
+    "grid 36: G3 st_002.npz: time"
+   ],
+   "rec_missing": [
+    "grid 36: G3 log: the steps of rec"
+   ],
+   "rec_nan": [
+    "grid 36: G3 log step 1: E not finite"
+   ],
+   "not_done": [
+    "grid 36: G3 log: not done"
+   ],
+   "stopped": [
+    "grid 36: G3 log: a stopped line"
+   ],
+   "CQ": [
+    "grid 36: G4 log: CQ"
+   ],
+   "lines": [
+    "grid 36: G4 log: lines"
+   ]
+  },
+  "used_differs_from_copy": [
+   "fastA.py",
+   "fastpy.py",
+   "r3o2.py",
+   "r3r_d.py",
+   "r2space.py"
+  ]
+ },
+ "gate_G2b_on_the_current_files": {
+  "ok": true,
+  "said": [
+   "G2b file: t4.py"
+  ]
  },
  "sz_only_words": {
   "ok": true,
@@ -252,6 +444,130 @@
    "読めない（丸めの大きさ）",
    "読めない（評価の丸め）"
   ]
+ },
+ "sen_z_sum_M2_tau1": {
+  "ok": true
+ },
+ "sen_z_sum_through_the_rows": {
+  "ok": true,
+  "row": {
+   "row": "S_z",
+   "N": 24,
+   "M": 2,
+   "S": 25.63014581273465,
+   "S_double": 25.63014581273465,
+   "F": 0.0,
+   "line20F": 0.0,
+   "line01h4": 3.0140817901234567e-07,
+   "size_word": ".1h⁴ を超えた",
+   "failed": []
+  }
+ },
+ "z_file_without_the_done_line": {
+  "ok": true
+ },
+ "sen_z_failed_grid_note_and_no_slopes": {
+  "ok": true,
+  "row": {
+   "row": "S_z",
+   "N": 36,
+   "M": 54,
+   "S": null,
+   "S_double": 9.999999999999999e-11,
+   "F": null,
+   "line20F": null,
+   "line01h4": 5.953741807651273e-08,
+   "size_word": "読めない（評価の丸め）（状態の照らしの外れ：E。z の丸めを見た物ではない）（倍精度の和は .1h⁴ を超えない。信じる値ではない）",
+   "failed": [
+    "state check: E"
+   ]
+  }
+ },
+ "sen_z_next_three_rows": {
+  "ok": true,
+  "words": [
+   "超",
+   "内",
+   "読めない",
+   "超"
+  ]
+ },
+ "sen_z_compare_made_dicts": {
+  "ok": true
+ },
+ "sen_z_grid24_conditions": {
+  "ok": true,
+  "cond": {
+   "N": 24,
+   "NC": 16,
+   "M": 24,
+   "E_integer": true,
+   "row_nonzeros_max": 36,
+   "three_row_sum_max": 193347,
+   "outer_square_sum": 717207538,
+   "outer_abs_square_sum": 21711494470
+  }
+ },
+ "sen_z_grid24_Ew": {
+  "ok": true,
+  "got": [
+   [],
+   0.0,
+   0.0,
+   26780.73072192019,
+   147348.2082347797,
+   3.094312372930374e-13
+  ],
+  "want": [
+   [],
+   0.0,
+   0.0,
+   26780.73072192019,
+   147348.2082347797,
+   3.094312372930374e-13
+  ]
+ },
+ "sen_z_grid24_one_outer": {
+  "ok": true,
+  "got": [
+   9.313225746154785e-10,
+   9.313225746154785e-10
+  ],
+  "want": [
+   9.313225746154785e-10,
+   9.313225746154785e-10
+  ]
+ },
+ "sen_z_grid24_four_outer": {
+  "ok": true,
+  "got": [
+   1.862645149230957e-09,
+   1.862645149230957e-09
+  ],
+  "want": [
+   1.862645149230957e-09,
+   1.862645149230957e-09
+  ]
+ },
+ "sen_z_grid24_kept_row": {
+  "ok": true,
+  "got": [
+   168.01488029338353,
+   168.01488029338353
+  ],
+  "want": [
+   168.01488029338353,
+   168.01488029338353
+  ]
+ },
+ "grid24_space": {
+  "ndof": 963,
+  "setup_secs": 0.00014019012451171875,
+  "space_secs": 0.7731893062591553,
+  "secs": 0.8009042739868164,
+  "peak_GB": 0.39939117431640625,
+  "column": 11,
+  "column_square_sum": 28229
  },
  "known_z_zero_and_one": {
   "ok": true,
@@ -295,12 +611,12 @@
   "N": 16,
   "ndof": 511,
   "secs": [
-   0.4848482608795166,
-   0.43393754959106445,
-   0.41507673263549805
+   0.49098777770996094,
+   0.44483423233032227,
+   0.44780492782592773
   ]
  },
  "failed": [],
- "secs": 53.093080282211304,
- "children_peak_GB": 0.4524803161621094
+ "secs": 76.09092545509338,
+ "children_peak_GB": 0.4645195007324219
 }
