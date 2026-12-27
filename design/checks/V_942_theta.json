@@ -1,0 +1,206 @@
+{
+ "24": {
+  "h": 0.041666666666666664,
+  "A": 0.008333333333333333,
+  "line": 3.757639570838388e-11,
+  "h4": 3.014081790123456e-06,
+  "rows": {
+   "omega1": {
+    "maps": 4,
+    "last_gap": 2.7755575615628914e-16,
+    "reached": true,
+    "moved": 0.002647830190548618,
+    "err_strain": 0.0017658688165492714,
+    "err_rotation": 0.00012810143344630496
+   },
+   "omega_Gamma": {
+    "maps": 3,
+    "last_gap": 2.7755575615628914e-16,
+    "reached": true,
+    "moved": 0.0026478301905486184,
+    "err_strain": 0.0017658688165492725,
+    "err_rotation": 0.00012810143344630544
+   },
+   "omega1=-omega2": {
+    "maps": 6,
+    "last_gap": 0.0001398454995332199,
+    "reached": false,
+    "moved": 0.0008298104790634296,
+    "err_strain": 0.00039767770903080155,
+    "err_rotation": 2.9567761260945367e-06
+   },
+   "eps1": {
+    "maps": 4,
+    "last_gap": 3.0531133177191805e-16,
+    "reached": true,
+    "moved": 0.0004191821626722075,
+    "err_strain": 0.00019957580252649135,
+    "err_rotation": 5.24998565177573e-07
+   },
+   "omega1, A=h^3.5": {
+    "maps": 3,
+    "last_gap": 5.551115123125783e-17,
+    "reached": true,
+    "moved": 4.6835134256413e-06,
+    "err_strain": 3.1965144324906723e-06,
+    "err_rotation": 2.2592132597928412e-10
+   },
+   "eps1, A=.2h^1.5": {
+    "maps": 3,
+    "last_gap": 1.1597195426205076e-11,
+    "reached": true,
+    "moved": 1.7399513194005104e-05,
+    "err_strain": 8.25769142730468e-06,
+    "err_rotation": 3.8011077707406536e-10
+   },
+   "eps1 on a gap tau cos 2 theta, minus the same without eps": {
+    "maps": 4,
+    "last_gap": 3.608224830031759e-16,
+    "reached": true,
+    "moved": 0.0004678454519679699
+   },
+   "omega1, area not kept": {
+    "maps": 6,
+    "last_gap": 6.943480206100805e-05,
+    "reached": false,
+    "A2_over_4R": 6.944444444444444e-05
+   }
+  }
+ },
+ "48": {
+  "h": 0.020833333333333332,
+  "A": 0.004166666666666667,
+  "line": 5.871311829434981e-13,
+  "h4": 1.88380111882716e-07,
+  "rows": {
+   "omega1": {
+    "maps": 4,
+    "last_gap": 8.326672684688674e-17,
+    "reached": true,
+    "moved": 0.0013221692499056914,
+    "err_strain": 0.000895897962681041,
+    "err_rotation": 2.4253394098204032e-05
+   },
+   "omega_Gamma": {
+    "maps": 3,
+    "last_gap": 8.326672684688674e-17,
+    "reached": true,
+    "moved": 0.0013221692499056914,
+    "err_strain": 0.0008958979626810412,
+    "err_rotation": 2.4253394098204913e-05
+   },
+   "omega1=-omega2": {
+    "maps": 6,
+    "last_gap": 3.478259668865391e-05,
+    "reached": false,
+    "moved": 0.00020709506465852376,
+    "err_strain": 9.839143052858056e-05,
+    "err_rotation": 8.676212642251402e-08
+   },
+   "eps1": {
+    "maps": 4,
+    "last_gap": 1.609823385706477e-15,
+    "reached": true,
+    "moved": 0.00010448437952862482,
+    "err_strain": 4.962285454889456e-05,
+    "err_rotation": 1.6181592059406693e-08
+   },
+   "omega1, A=h^3.5": {
+    "maps": 3,
+    "last_gap": 5.551115123125783e-17,
+    "reached": true,
+    "moved": 4.1396801067170065e-07,
+    "err_strain": 2.825346878378116e-07,
+    "err_rotation": 1.7649360048362795e-12
+   },
+   "eps1, A=.2h^1.5": {
+    "maps": 3,
+    "last_gap": 1.4876988529977098e-13,
+    "reached": true,
+    "moved": 2.174623939061961e-06,
+    "err_strain": 1.0319074604573082e-06,
+    "err_rotation": 5.088357731442682e-11
+   },
+   "eps1 on a gap tau cos 2 theta, minus the same without eps": {
+    "maps": 4,
+    "last_gap": 5.551115123125783e-17,
+    "reached": true,
+    "moved": 0.00010772217901528325
+   },
+   "omega1, area not kept": {
+    "maps": 6,
+    "last_gap": 1.7360508336672353e-05,
+    "reached": false,
+    "A2_over_4R": 1.736111111111111e-05
+   }
+  }
+ },
+ "96": {
+  "h": 0.010416666666666666,
+  "A": 0.0020833333333333333,
+  "line": 9.173924733492158e-15,
+  "h4": 1.177375699266975e-08,
+  "rows": {
+   "omega1": {
+    "maps": 4,
+    "last_gap": 5.551115123125783e-17,
+    "reached": true,
+    "moved": 0.0006608706500778965,
+    "err_strain": 0.00045014886555470786,
+    "err_rotation": 4.625300557141403e-06
+   },
+   "omega_Gamma": {
+    "maps": 3,
+    "last_gap": 8.326672684688674e-17,
+    "reached": true,
+    "moved": 0.0006608706500778968,
+    "err_strain": 0.0004501488655547079,
+    "err_rotation": 4.625300557141256e-06
+   },
+   "omega1=-omega2": {
+    "maps": 6,
+    "last_gap": 8.684338284214999e-06,
+    "reached": false,
+    "moved": 5.175448294379542e-05,
+    "err_strain": 2.453056692399546e-05,
+    "err_rotation": 2.86335489199094e-09
+   },
+   "eps1": {
+    "maps": 4,
+    "last_gap": 5.551115123125783e-17,
+    "reached": true,
+    "moved": 2.61014607970788e-05,
+    "err_strain": 1.2388486751605186e-05,
+    "err_rotation": 7.102786297512816e-10
+   },
+   "omega1, A=h^3.5": {
+    "maps": 3,
+    "last_gap": 8.326672684688674e-17,
+    "reached": true,
+    "moved": 3.6589948440952596e-08,
+    "err_strain": 2.4972774252230896e-08,
+    "err_rotation": 1.3788765160341219e-14
+   },
+   "eps1, A=.2h^1.5": {
+    "maps": 3,
+    "last_gap": 2.1371793224034263e-15,
+    "reached": true,
+    "moved": 2.718231587253568e-07,
+    "err_strain": 1.2898513672007079e-07,
+    "err_rotation": 1.1502648617440253e-12
+   },
+   "eps1 on a gap tau cos 2 theta, minus the same without eps": {
+    "maps": 4,
+    "last_gap": 1.1102230246251565e-16,
+    "reached": true,
+    "moved": 2.6307396665258563e-05
+   },
+   "omega1, area not kept": {
+    "maps": 6,
+    "last_gap": 4.340240102485016e-06,
+    "reached": false,
+    "A2_over_4R": 4.340277777777778e-06
+   }
+  }
+ }
+}
