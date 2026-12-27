@@ -39,9 +39,9 @@ words     (ユーザーの指示 #145 8082481233 の 3) a PR that changes words 
             one reviewer: the body's line `字だけ：C` or `字だけ：E` (F writes it). See words_only.
 roles     (ai-research-harness #294 の【11】) the roles' letters, headings (【C …, 【E …, 【V …), labels and branch heads
           are in ONE table below (ROLES). "C" and "E" elsewhere in this file are the names of the two required slots;
-          which roles' verdicts fill a slot is the one switch SATISFY (today: C fills C, E fills E; V's verdict is read
-          but fills neither). Under "V" a V verdict fills a slot only with its result lines (v_reasons; #294 の決め、
-          ユーザーの答え 2026-12-26): first line `【V 検証】重|中|軽 | 対象 <40 桁> | 成る|要修正|言えない`, then
+          which roles' verdicts fill a slot is the one switch SATISFY (today "V": C or V fills C, E or V fills E; "C+E"
+          was the value before the roles moved). Under "V" a V verdict fills a slot only with its result lines (v_reasons; #294 の決め、
+          ユーザーの答え 2026-12-26): first line `【V 検証】重・定理|重・測り|重|中|軽 | 対象 <40 桁> | 成る|要修正|言えない`, then
           `独立：`・`通し：`・`最終：`・`一人目：` <結果のファイル> <commit>. Each result file says `副：`・`枝：`・
           `先に見た物：` (the form of ai-research-harness #295's results_ok).
 problems  (ai-research-harness #304) an open ticket labelled 問題 stops the PRs in its 止める範囲; a PR whose body has the line
@@ -92,7 +92,7 @@ EITHER = "|".join(SLOTS)                     # どちらか 1 つの枠で足り
 PROOF_BRANCH, PROOF_SLOT = "c/", "E"         # 証明だけの PR：この枝なら、この枠だけ
 # 切り替えの値：どの役の判定が、各の枠を満たすか。今は "C+E"（今の規則）。役が移る時に "V" にする。
 # "V"：枠ごとに、前の役と V の、新しい方の判定を読む。V の判定は、下の行がそろう時だけ枠を満たす（v_reasons）。
-SATISFY = "C+E"
+SATISFY = "V"
 FILLS = {
     "C+E": {"C": ("C",), "E": ("E",)},
     "V": {"C": ("C", "V"), "E": ("E", "V")},
@@ -127,7 +127,7 @@ def verdicts_of(comments, slot):
 
 
 # V の判定の形。重さと行（「軽」は行なし）。
-V_FIRST = re.compile(r"^【V(?: 検証)?】\s*(重|中|軽)\s*\|\s*対象\s*`?([0-9a-f]{40})`?\s*\|\s*\**(成る|要修正|言えない)\**\s*(?:$|[（(。])")
+V_FIRST = re.compile(r"^【V(?: 検証)?】\s*(重・定理|重・測り|重|中|軽)\s*\|\s*対象\s*`?([0-9a-f]{40})`?\s*\|\s*\**(成る|要修正|言えない)\**\s*(?:$|[（(。])")
 V_LINE = re.compile(r"^[ \t]*[-*]?[ \t]*(独立|通し|最終|一人目)[ \t]*[：:](.*)$", re.M)
 V_RESULT = re.compile(r"^\s*`?([^\s`]+)`?\s+`?([0-9a-f]{7,40})`?\s*$")
 # 結果のファイルの欄（基盤 #295 の results_ok と同じ名。値は欄と同じ行に書く）
@@ -313,9 +313,11 @@ def v_reasons(body, head, files, branch, full_sha, fetch_at, on_branch, compare)
     kinds = [k for k, _ in lines]
     if len(kinds) != len(set(kinds)):
         r.append("同じ名の行が 2 つ以上")
-    if weight == "重":          # 「一人目：」が在り「通し：」「最終：」が無い時だけ測り。formal/ を変える PR は定理
+    if weight.startswith("重"):  # 「一人目：」が在り「通し：」「最終：」が無い時だけ測り。formal/ を変える PR は定理
         measured = "一人目" in kinds and not {"通し", "最終"} & set(kinds) and not any(is_proof(f) for f in files or [])
-        weight = "測り" if measured else "定理"
+        if weight == "重・測り" and not measured:
+            r.append("重・測り と書いたが、測りの形でない（一人目 が無い／通し・最終 が在る／formal/ を変える）")
+        weight = "定理" if weight == "重・定理" or not measured else "測り"   # 書いた形より緩くは読まない
     miss = [k for k in V_NEED[weight] if k not in kinds]
     if miss:
         r.append("重さ（%s）に要る行が無い：%s" % (weight, "・".join(miss)))

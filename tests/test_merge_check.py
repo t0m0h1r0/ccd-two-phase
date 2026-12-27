@@ -1035,9 +1035,10 @@ def _vcheck(files=("basilisk_cupy/a.py",), branch="t/1-x", over={}, on=True, sta
 
 
 def test_v_is_read_but_fills_the_slots_only_after_the_switch(monkeypatch):
+    assert MC.SATISFY == "V"                     # the roles moved (ai-research-harness #294)
+    monkeypatch.setattr(MC, "SATISFY", "C+E")
     v, ng = _v("中", V3[:1]), _v("中", V3[:1], "要修正", "2026-12-27T03:00:00Z")
     c_ng = _c("C", "要修正", "2026-12-27T01:00:00Z", head="b" * 40)
-    assert MC.SATISFY == "C+E"
     assert MC.latest_ok([v], "V") == v and MC.one(H, [v], "V")[0] and MC.latest_ok([v, ng], "V") is None     # form read
     for files in (None, ["tools/ops/x.py"], ["basilisk_cupy/a.py"], ["README.md"]):
         assert not MC.decide(H, [v], files, v_check=_vcheck())[0], files                    # V fills neither slot
@@ -1089,6 +1090,23 @@ def test_v_result_lines(monkeypatch):
         (_v("中", V3[:1]), {"branch": None}, "書き手"),
         (com("【V 検証】中 | 対象 %s | 成る\n独立：r/a.md" % H, "t"), {}, "行の形"),
         (com("【V 検証】中 | 対象 %s | 成る\n独立：r/x.md %s" % (H, "a" * 40), "t"), {}, "が無い"),     # no such file
+    ]
+    for body, kw, frag in bad:
+        r = _vcheck(**kw)(body["body"])
+        assert any(frag in x for x in r), (frag, body["body"], r)
+
+
+def test_v_written_weight_is_never_read_looser(monkeypatch):
+    """The V card's first lines 重・定理 / 重・測り are read; the written form can only add to what is needed."""
+    measured = (("独立", "a"), ("一人目", "b"))
+    for body in (_v("重・定理", V3), _v("重・測り", measured)):
+        assert MC.verdict(body["body"]) == "OK" and _vcheck()(body["body"]) == [], body["body"]
+    bad = [
+        (_v("重・定理", measured), {}, "要る行が無い：通し・最終"),
+        (_v("重・定理", V3[:2]), {}, "要る行が無い：最終"),
+        (_v("重・測り", V3), {}, "測りの形でない"),
+        (_v("重・測り", V3[:1]), {}, "測りの形でない"),
+        (_v("重・測り", measured), {"files": ["formal/CrestFormal/a.lean"]}, "測りの形でない"),
     ]
     for body, kw, frag in bad:
         r = _vcheck(**kw)(body["body"])
