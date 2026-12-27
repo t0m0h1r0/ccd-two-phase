@@ -11,6 +11,9 @@ import sys
 
 import pytest
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_ops_copy import copied  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 OPS = os.path.join(ROOT, "tools", "ops")
 OLD, NEW = "t0m0h1r0/basilisk-cupy", "t0m0h1r0/ccd-two-phase"
@@ -74,7 +77,7 @@ def _merge_check(tmp, name, comments):
     env = dict(os.environ, PATH="%s:%s" % (b, os.environ["PATH"]))
     if name is not None:
         env["RESEARCH_REPO"] = name
-    r = subprocess.run([sys.executable, os.path.join(OPS, "merge_check.py"), "7"], env=env, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, copied(tmp), "7"], env=env, capture_output=True, text=True)
     log = (b / "gh.log").read_text() if (b / "gh.log").exists() else ""
     return r, log
 

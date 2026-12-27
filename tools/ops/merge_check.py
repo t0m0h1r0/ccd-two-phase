@@ -44,6 +44,9 @@ roles     (ai-research-harness #294 の【11】) the roles' letters, headings (�
           ユーザーの答え 2026-12-26): first line `【V 検証】重|中|軽 | 対象 <40 桁> | 成る|要修正|言えない`, then
           `独立：`・`通し：`・`最終：`・`一人目：` <結果のファイル> <commit>. Each result file says `副：`・`枝：`・
           `先に見た物：` (the form of ai-research-harness #295's results_ok).
+problems  (ai-research-harness #304) an open ticket labelled 問題 stops the PRs in its 止める範囲; a PR whose body has the line
+            `対策：#<ticket>` passes that ticket. The rules are in ONE place, the harness's tools/ops/problems.py: this
+            tool loads it from the harness clone beside this one (keep it on main) or from the shared copy. Neither: refused.
 Usage: python tools/ops/merge_check.py <pr-number>  -> prints JSON with the FULL head sha it checked; exit 0 iff ok.
 """
 
@@ -51,6 +54,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -879,6 +883,33 @@ def impact_listed(files, body, n, open_prs=None, files_of=None):
     return ["「%s」に無い開いた PR：%s" % (IMPACT_HEAD[3:], ", ".join("#%d" % m for m in miss))] if miss else []
 
 
+HARNESS = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "ai-research-harness"), "/opt/arh-tool")
+
+
+def load_problems(places=HARNESS):
+    """The harness's tools/ops/problems.py from the first place that has it, or None."""
+    for d in places:
+        path = os.path.join(d, "tools", "ops", "problems.py")
+        if os.path.isfile(path):
+            spec = importlib.util.spec_from_file_location("arh_problems", path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+    return None
+
+
+def problem_reasons(n, body, branch, files, load=load_problems):
+    """The open problem tickets that stop this PR (ai-research-harness #304). Unreadable: refused."""
+    try:
+        mod = load()
+        if mod is None:
+            return ["問題の票を照らす道具（基盤の tools/ops/problems.py）が無い：隣に ai-research-harness の main のクローンを置く"]
+        return mod.stops(RESEARCH_REPOS[1].split("/")[-1], int(n), body or "", branch, files,
+                         lambda path: json.loads(subprocess.check_output(["gh", "api", "--paginate", path])), mod.bosses())
+    except Exception as e:                                     # noqa: BLE001
+        return ["問題の票が照らせない（%s）。止める" % type(e).__name__]
+
+
 def main(argv):
     if argv[0] == "--list":
         print(section(_files(argv[1])))
@@ -924,6 +955,7 @@ def main(argv):
                                     _fetch_at(old) if old else None)
     reasons += deletions_listed(entries, pr["body"])
     reasons += impact_listed(entries, pr["body"], n)
+    reasons += problem_reasons(n, pr.get("body"), branch, files)
     ok = not reasons
     print(json.dumps({"pr": n, "head": head, "ok": ok, "required": required(files, extra, branch, words), "reasons": reasons},
                      ensure_ascii=False))

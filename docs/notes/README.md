@@ -124,6 +124,9 @@
 | [190_crest_scheme_definition.md](190_crest_scheme_definition.md) | **基の方式の定義書（成果物 1）**：今の方式（187、停止の線 `τh⁴` の版、`theoremA` の設定）を、実装を見ずに組める細かさで。実装の行との対応と、紙の字と違う所の一覧 |
 | [191_crest_theorem_table.md](191_crest_theorem_table.md) | **基の方式の定理の表（成果物 2 の表）**：定理ごとの文（主・系）・仮定の名指し・札・Lean の鎖・今の格子との関係、下支えの補題、基の設定に当たる行、2026-12-26 の直しの一覧、残る 1 人の行と仮定のままの行 |
 | [192_local_balance_theorem.md](192_local_balance_theorem.md) | **定理 L：局所の収支の整合（3 次、条件つき）**の文と証明の全文。全運動量の欠けの次数 |
+| [193_measurement_and_tool_practice.md](193_measurement_and_tool_practice.md) | **測りと道具の作法**：線・走り・対照・次数の読み・判定・試験・渡す文で「こうしないと誤った」と分かった作法の一覧（前の体制の記憶 278 件の全文読みから。V 検証・N 計算の札が指す） |
+| [194_external_ccd_complex_interface_potential.md](194_external_ccd_complex_interface_potential.md) | **外部の検討の写し（外部の提案・独立の検証の前。採用ではない）**：CCD の微分複体、界面の原始関数・ポテンシャルを使う接線方向の保存流束、移動質量行列、定理の候補 T01〜T18。誤りの所に 195 への注つき |
+| [195_external_proposal_crosscheck.md](195_external_proposal_crosscheck.md) | **194 と在る記録との照らし（1 人の読み）**：案ごとの重なり、やめた・凍結の記録に当たるかと、その仮定、独立の確かめ（1 人）の判定と原文の誤り 8 件、今の方式の証明に取り込めるかもしれない物 |
 | [112_r0p1_time_order.md](112_r0p1_time_order.md) | R0-P1（#141）：保存型の運動量輸送の時間 1 次の原因を特定。(1) 面の値の半ステップの予測に圧力の源の項が無い（偶成分の局所誤差 `(Δt²/2)u·∇g`、式と実測が 1.4〜5.8% で一致）、(2) 運動量のゴーストセルが 2 回目の掃過のときに古い（訂正、監修 #149：周期に限らず壁でも同じ。`conserving.h` の境界条件の定義に由来し、C 版の multigrid でも同じ。ライブラリは修正済み、`conserving_stale_ghosts=True` で元の定義）。方向分割と凍結した膨張の項は奇成分（ユーザーの式 `(Δt²/2)([B,A] + d(A+B))q` と 0.1〜4% で一致）で、交互の掃過で打ち消される。両方を直すと、単相の Taylor–Green で保存形は 8.3e-3 / 1.22e-3 / 1.76e-4（約 2.8 次、非保存形と同じ）。ライブラリは未変更（試験の側の差し替え）。高密度比での源の項の帰還の不安定は未解決 |
 | [113_r0p1_unsteady_viscous.md](113_r0p1_unsteady_viscous.md) | R0-P1 の続き（#141、B の指示 #145）：非定常・粘性ありの単相。ノート112 の修正だけでは時間 1 次のまま（boost つきの Taylor–Green、13 格子、N ≥ 96 の傾き 0.90〜0.98）。原因は 3 つ：E1 運ぶ面の速度の時間のレベル、E2 面の値の粘性の源の項、E3 後退 Euler。E2・E3 の大域の係数は予測（±λ/2、λ²/2）と 3 桁一致し、位置のずれは互いに打ち消す（片方だけ直すと悪化）。boost なしでは E1・E2 が見えない。3 つを直す最小の修正（面の速度の外挿、源の項、Crank–Nicolson）で固定の CFL で 2 次（傾き 2.01〜2.32）。非保存形（BCG）も粘性ありでは時間 1 次。固定の格子での Δt への依存は `h²f(CFL)` に支配され、次数として読めない（#150）。ライブラリは変えていない |
 | [114_r0p1_source_feedback.md](114_r0p1_source_feedback.md) | R0-P1（#141、B の指示 #145）：密度比 1000 での面の値の源の項の帰還の不安定の機構。出ていく質量が半ステップの力積を持ち去り、残りを新しい質量で割る：`u⋆ − U = (Δt/2)[m_in ĝ_in − m_out ĝ_out]/m'`（1 回の掃過で丸めまで一致）。1 ステップの写像のスペクトル半径は質量比 `mⁿ/mⁿ⁺¹` に比例（係数 0.01〜0.11）。平均の取り方では直らない。加速度の形は安定だが総運動量を 1.5e-3 変える。力積を引き戻さない形は安定で保存するが、圧力が 2Δt で振動する。ライブラリは変えていない |
@@ -186,6 +189,17 @@
 | [162_v5a_run_table_draft.md](162_v5a_run_table_draft.md) | #319 V-5a の準備：V-5 の本の一覧・線・読みの表の案（A の起草。本は流さない。C・E の確認と F の判断の後に固定） |
 | [163_g1_formal_verification_draft.md](163_g1_formal_verification_draft.md) | #268 G1 の正式の検証の仕様の案（周期と 6/3 型の SBP の壁つき。格子 4 水準・漸近の確かめ・読めるかの見積もり・資源。A の起草、本は流さない） |
 | [164_v5b_run_table_draft.md](164_v5b_run_table_draft.md) | #180 V-5b の本の一覧・線・読みの表の案（P1b と K-A、粘度一様の組と粘度比 55 の組を分ける。A の起草、本は流さない） |
+| [151_mac_v2_main.md](151_mac_v2_main.md) | #319 V-2：二相の固定 MAC 型の試作の本番（W1〜W4m）の結果の記録（旧い設計の試作） |
+| [152_audit_v1_error_split.md](152_audit_v1_error_split.md) | #372：V-1 の箱の誤差を、打ち切り誤差の源ごとに分ける監修の独立の分析 |
+| [153_mac_v2_cost.md](153_mac_v2_cost.md) | #319 V-2：1 ステップの費用を部分に分けた測定の記録（予測なし） |
+| [154_mac_v1b.md](154_mac_v1b.md) | #319 V-1b：壁の閉じ方を励起する製造解での、壁の帯の次数の記録 |
+| [155_r10_dt.md](155_r10_dt.md) | #319：現行の方式の R10 を、時間の誤差を除いて読んだ記録（監査 2） |
+| [156_audit_oblique_viscosity.md](156_audit_oblique_viscosity.md) | #410：斜めの界面の粘性の応力の離散（監修の独立の導出と反例） |
+| [159_audit_time_order_vof.md](159_audit_time_order_vof.md) | 監査 #372：VOF の界面の移動・上流の切り替わりが、時間積分の次数をどこまで落とすか |
+| [160_audit_h2_projection.md](160_audit_h2_projection.md) | 監査 #268・H2：高次の圧力の射影の必要条件と十分条件、端の欠陥の適用の範囲 |
+| [161_audit_transport_lte.md](161_audit_transport_lte.md) | 監査 #180：S1 の中の輸送の時間の形の局所打ち切り誤差 |
+| [171_g3_spatial_order_reading_spec.md](171_g3_spatial_order_reading_spec.md) | G3 の「空間 2 次以上の読み方」の仕様（流す前に固定する版。旧い輸送の試作向け） |
+| [184_crest_name_and_h_writing_preparation.md](184_crest_name_and_h_writing_preparation.md) | 方式の総称 CREST の名と、執筆の役割 H の準備（開始待ちの記録） |
 
 ## 保留中の研究（研究用アーカイブ、2026-11-27 に凍結）
 

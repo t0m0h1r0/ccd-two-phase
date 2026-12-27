@@ -43,7 +43,7 @@ Parts of the package `basilisk_cupy/` are a Python/CuPy port of, or follow, the
   record of what it follows.
 - **Changes.** The port re-implements Basilisk's algorithms in Python/NumPy/CuPy. It changes
   the code's structure so that each numerical layer can be swapped. How each part follows
-  Basilisk and where it differs is recorded in the module docstrings, `README.md` and
+  Basilisk and where it differs is recorded in the module docstrings, `docs/basilisk_port.md` (the former README) and
   `docs/notes/`.
 - **Code that is not from Basilisk.** The CCD family (`discretization/ccd.py`,
   `discretization/phase_ccd.py`, `terms/convection/fuccd.py`, `terms/convection/uccd6.py` and
