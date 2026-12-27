@@ -95,14 +95,17 @@ def load(root, name):
     """1 本。壊れた行・無いファイルは印だけ残す"""
     d = os.path.join(root, name); b = dict(name=name, head=None, lines=None, rec=[], gate=[], end=None, broken=0, gbroken=0, c={}, cm={}, y={}, bad_files=0)
     if not os.path.isfile(d + "/log"): return b
+    ended = odd = False      # odd：done が false の行、または終わりの行の後の行。止まった本と同じ扱い（表の 3 節の行 1）
     for l in open(d + "/log"):
+        odd = odd or ended
         try: q = json.loads(l)
         except ValueError: b["broken"] += 1; continue
         if "head" in q: b["head"] = q["head"]
         elif "lines" in q: b["lines"] = q["lines"]
         elif "rec" in q: b["rec"].append(q["rec"])
-        elif "died" in q: b["end"] = ("died", q["died"])
-        elif "done" in q: b["end"] = ("done", None)
+        elif "died" in q: b["end"] = ("died", q["died"]); ended = True
+        elif "done" in q: b["end"] = ("done", None); ended = True; odd = odd or q["done"] is False
+    if odd: b["end"] = ("died", None)
     if os.path.isfile(d + "/gate.jsonl"):
         for l in open(d + "/gate.jsonl"):
             try: b["gate"].append(json.loads(l))
