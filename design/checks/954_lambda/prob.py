@@ -89,3 +89,8 @@ def amp(lam, M, n):
 def table(lam):
     """|R(lam tau)|^n at T/3, 2T/3, T (n = M j/3, TABLE_KINK.md supplement 'U3') for 12..96 steps."""
     return {str(M): dict(z=lam*TE/M, **{f"{j}T/3": amp(lam, M, M*j//3) for j in (1, 2, 3)}) for M in STEPS}
+
+SHIFTS = {"base": 0.0, "half": 0.5}        # #954: the placement as run, and the centre moved by (h/2, h/2), h = 1/N of that grid
+def centre(N, shift, ctr=CTR):
+    """the only setting that changes between the placements (the form of tk.py: CTR = [.5473, .5119] + SHIFT/N, both components)."""
+    return (ctr[0] + shift/N, ctr[1] + shift/N)

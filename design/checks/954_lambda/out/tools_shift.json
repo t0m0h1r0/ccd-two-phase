@@ -1,0 +1,26 @@
+[
+ {
+  "name": "shift: half = every control point moved by (h/2, h/2); one whole cell moves the cut cells by (1,1); half a cell changes the cut set",
+  "ok": true,
+  "moved_error": 2.306073298691795e-16,
+  "whole_cell": true,
+  "half_changes_cut": true,
+  "cut_cells": {
+   "0.0": 76,
+   "0.5": 72,
+   "1.0": 76
+  },
+  "threads": {
+   "blas": {
+    "libscipy_openblas64_-4b78795a.so": 1,
+    "libscipy_openblas-5f890258.so": 1
+   },
+   "tasks": 1
+  }
+ },
+ {
+  "name": "(row of tools.py again, count.py changed) count.py without lines.json: stops",
+  "ok": true,
+  "said": "STOP(lines): lines.json is not there (V has not fixed the lines); nothing is computed"
+ }
+]

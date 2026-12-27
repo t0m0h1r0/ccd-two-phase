@@ -10,7 +10,7 @@
    - 「始めの曲線の半径」：節点の半径は .26000000278（全節点で同じ、.26 との差 2.8e-9）。行の線 1e-13 に届かず NG。.25 ではなく .26 で作られた事は読めるが、差の訳は確かめていない。**直し続けず、NG のまま記録する**（線は後から緩めない）。
    - 「結びを外すと大きい固有値が出る」外れる例：**2 回作れなかったので行を外した**（1 回目は PAD=1 で点の無い列が出て落ちた。2 回目は PAD=0 で質量が正定値でない：次数 281 の主小行列）。
 3. 一様な格子（界面なし、N=12・20・30）：行列の最大と 1 次元の Fourier の式が相対 4e-13 以下で一致し、`ν·2π²/h²` の 1.000054 倍（最大の波は (π,π)）。N=24・36・48・60 の比も式だけで同じ 1.000054。
-4. 費用の見積もり：数え（24・36・48、各 1 プロセス、1 度）で **.03〜.05 コア時間、最大 2 GB 前後**。台帳には .08・4 GB で頼む。密の解きで足り、疎にしない。
+4. **票の直し（置き方 2 つ）を入れた。** 元の置き方と、中心を (½h, ½h) ずらした置き方（h はその格子の幅）を、台帳の 1 回の起動で数える。順は 48 が先、24・36 は 48 の後で経過が 600 秒未満の時だけ。見積もりは**全部で .04〜.1 コア時間、最大 2 GB 前後**（内訳の見込み：48 が置き方 1 つ 40〜60 秒、24・36 は合わせて 40 秒ほど）。台帳には票の上限 .4・4 GB で頼む。密の解きで足り、疎にしない。
 
 ## 道具の行（3 回目の値。表の行は 2 回目と同じ値）
 | 行 | 結果 |
@@ -39,6 +39,7 @@
 | 走り | `DR=1000 THS_=256 SHIFT=0`、格子 48 は 12・24・48・96 歩 | `842_a_runs/budget/queue5.py`（`927a4fabf7b5`） |
 | 環境 | N、NC=2N/3、RV=100、CASE=tgs、WT=mass、PAD=1、NGQ=12、NGCT=24、XCROSS=1、R2DROPN=1 | `842_a_runs/kink/run_k.sh`（`ac42e1f63168`） |
 | 始めの曲線 | `t4.R0=.26` を置いてから `RM.make_c(NC, (CTR-.5)*N, N)` | `842_a_runs/kink/tk.py`（`cd0c091f32bf`）、`kink.py`（`8e9dca2ad23e`） |
+| ずらした置き方 | **設定の字の中心を替えるだけ**：`CTR = (.5473, .5119) + SHIFT/N`、`SHIFT` = .5（両方の成分に足す形は `tk.py` の字のとおり。走りは `SHIFT=0` だけで、`tk.py` は 0 以外を止める）。ほかの設定・台本は同じ | `tk.py`、`prob.py` の `centre` |
 | 上の 3 本の枝 | `origin/a/903-meter` `8e10d6af205b116f1fb2b73d9fd587367cbbde4b` | |
 | 空間と行列 | `P=RM.space(c0)`、`Z=P["Z"]`、`A=P["S"].A`、`M=q.gram(B)`（歩の点 12×12／24×24、密度つき。`S.M` は質量に使わない） | `crest/step`（main `4fcc432d`） |
 
@@ -59,7 +60,8 @@
 # 道具の行（流した形）
 ledger.sh run 954_tools .05 2 -- env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 bash -c 'ulimit -v 4194304; timeout 170 "$0" -B -I tools.py "$1"' PY 954_tools
 # 票の数え（まだ流さない。V の固定と主の指示の後）
-ledger.sh run 954_count .08 4 -- env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 bash run_count.sh PY 954_count
+# 出る物：out/count_{48,24,36}_{base,half}.json
+ledger.sh run 954_count .4 4 -- env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 bash run_count.sh PY 954_count
 ```
 - `count.py` は、止まる所までしか流していない（本体は未実行）。
 
@@ -81,3 +83,10 @@ ledger.sh run 954_count .08 4 -- env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MK
 
 ## 決まりから外れた事
 - 台帳を通さずに `python3` を 4 回呼んだ（`-c 1` を 2 回、`MANIFEST.json` の 1 項を読む 1 回、台本の字の差し替え 1 回）。numpy は読んでいない。CPU は各 1 秒未満の見込み（測っていない）。
+
+## 足し：置き方 2 つ（票の本文の直しの後）
+- 道具の行 1 つ（`tools_shift.py`、`out/tools_shift.json`。票でない円 (.5,.5)・半径 .3、N=30。固有値は出さない）：**OK**。半セルのずらしで制御点が全部ちょうど (h/2, h/2) 動く（誤差 2.3e-16）、1 セルのずらしで切れたセルが (1,1) 動く、半セルでは切れたセルの組が替わる（76 → 72 個）。
+- 同じ台本で、替えた `count.py` が `lines.json` 無しで止まる事を見直した（OK）。`count.py` の本体と `run_count.sh` は未実行。
+- 命令：`ledger.sh run 954_shift .02 2 -- env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 bash -c 'ulimit -v 4194304; timeout 70 "$0" -B -I tools_shift.py "$1"' PY 954_shift`
+- 上の「版」の表の `prob.py`・`count.py`・`run_count.sh` は直す前の値。今の値（SHA-256 の頭 16）：`prob.py` `cf4f4b875d31139f`、`count.py` `a86d67b8edcc9b49`、`run_count.sh` `cddadf61961e0b22`、`tools_shift.py` `22a2960a386b5bfc`、`out/tools_shift.json` `adf6eb1b089c26c7`。
+- 置き方 2 つで語が違う時の扱いも、V に固定してもらう事に足す。
