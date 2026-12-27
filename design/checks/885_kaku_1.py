@@ -19,6 +19,8 @@ JS = np.arange(-JT, JT+1)
 DW = .01                       # ω の箱の幅
 F9 = 1+1e-9
 K1M, K1PM = 3.862, 1.7         # |K1|・|K1′| の上限（kakunin で確かめる）
+JF = 3                         # 補間で、2 次元の表を作る |j|
+JN = list(range(-JF, JF+1))
 XJ = 6.105                     # |j| ≥ 1 で w_j ≤ XJ/|x|³（kakunin の注）
 
 
@@ -49,7 +51,7 @@ def omomi():
 
 def omomi1():
     """|j| ≤ 1 をまとめる重み W²：Σ_{|j|≤1} |f_j|²/W_j² ≤ Σ_k f_k²（κ ごと）。W_j² = |f_j| Σ_{|k|≤1}|f_k|ρ_k /(S ρ_j)、
-    ρ = .1 + min(|x|/π, 3)⁶。x の順（−3π から 3π）の表。値の側と微分の側の大きい方。"""
+    ρ = .1 + min(|x|/π, 3)⁶。x の順（−3π から 3π）の表を、値の側・微分の側の順に。"""
     js = np.array([-1, 0, 1])
     x = I(KE[:-1, None], KE[1:, None])+I(2*PI*js[None])
     r = lambda v, f: .1+np.minimum(v/PI, 3)**6*f
@@ -59,7 +61,7 @@ def omomi1():
     for q in w:                     # q = |f_j|/S^{1/2} の上限
         q = q[:, JT-1:JT+2]
         out.append(q*np.sum(q*rh, 1)[:, None]/rl*F9)
-    return np.maximum(*out).T.ravel()
+    return [q.T.ravel() for q in out]
 
 
 def _rmax(tab, i0, i1):
@@ -187,10 +189,17 @@ def omote(om0, W, W1):
     return _rmax(t, i0, i1)
 
 
-def yomi(tab, w, om0, WM, eta, top):
+def yomi(ta, tb, w, om0, WM, eta, top):
     """列 (t_i(f)) の ℓ² の大きさの上限：|j| ≤ 1 は層、|j| ≥ 2 は帯ごとに sup × (1/r + 1/η)^{1/2} の三角不等式。"""
     J2 = [j for j in JS if abs(j) >= 2]
-    return (np.sqrt(sou(tab**2*WM, eta))+np.sqrt(1/R0+1/eta)*(osi(w, tab, om0, J2)+top*tail_w(JT)))*F9
+    tab = np.sqrt(ta**2+tb**2)          # ta ＝値の側の記号、tb ＝微分の側の記号
+    if eta > 1e17:                      # 点 1 つ：積分そのもの（帯ごと）
+        s = np.sqrt(np.sum(ta**2*WM[0]+tb**2*WM[1])*DW/(2*PI))+top*tail_w(JT)/np.sqrt(R0)
+        for j in J2:
+            v = w[:, j+JT]*_rmax(tab, *bango(j, om0, R0, R1))
+            s += np.sqrt(np.sum(v**2)/NK/R0)
+        return s*F9
+    return (np.sqrt(sou(ta**2*WM[0]+tb**2*WM[1], eta))+np.sqrt(1/R0+1/eta)*(osi(w, tab, om0, J2)+top*tail_w(JT)))*F9
 
 
 def musubi(th, w, om0, W, WM):
@@ -220,8 +229,8 @@ def musubi(th, w, om0, W, WM):
             db = dl-2.0*(n1+n2)+3.0*na+sh*na
             dc, dh = float(db.lo+db.hi)/2, float(db.hi-db.lo)/2*F9
             tA, tB = 64*K1M**2, 64*(2*K1M*K1PM+3*K1M**2)
-            tot += co*(yomi(np.sqrt(a*a*(1+dc*dc)+b*b), w, om0, WM, eta, tA*(1+abs(dc))+tB)
-                       + dh*yomi(a, w, om0, WM, eta, tA))
+            tot += co*(yomi(a, np.sqrt(a*a*dc*dc+b*b), w, om0, WM, eta, tA*(1+abs(dc))+tB)
+                       + dh*yomi(0*a, a, w, om0, WM, eta, tA))
         r[kind] = np.sqrt(G)*tot*F9
         r['G_'+kind] = G
     r['T1'] = (r['y1']+r['y2'])*F9
@@ -236,8 +245,7 @@ def musubi0(w, om0, W, WM):
     ‖T‖² ≤ λ(Ĝ)λ(Ĥ) ≤ 2·3·(1 本)²。1 本：‖t‖² ≤ (1/2π)∫g dω（|j| ≤ 1）、|j| ≥ 2 は帯ごとに。d̄ = −2。"""
     z, o = I(0.0), I(1.0)
     a, b = kigo(z, o, 0, W)
-    tab = np.sqrt(a*a*5+b*b)
-    t = yomi(tab, w, om0, WM, 1e18, 64*K1M*3)
+    t = yomi(a, np.sqrt(a*a*4+b*b), w, om0, WM, 1e18, 64*K1M*3)
     g = np.sqrt(retsu_G1(z, o))
     return dict(g=float(g), t=float(t), hitotsu=float(g*t), T=float(np.sqrt(6)*g*t*F9*F9))
 
@@ -250,13 +258,13 @@ def retsu_G1(z, o, NX=6000):
 
 
 # ---------------- 補間
-def hokan(th, w, om0, W, om0s, Ws, M=7):
-    """補間の誤りの上界：Σ_m sup_κ (Σ_{|j|≤1} w_j²‖M_m(ω_j)‖²)^{1/2} ＋ Σ_{|j|≥2} w_j Σ_m ‖M_m(ω_j)‖（分けた積）。"""
+def hokan(th, w, om0, W, om0s, Ws, M=8):
+    """補間の誤りの上界：Σ_m sup_κ (Σ_{|j|≤JF} w_j²‖M_m(ω_j)‖²)^{1/2} ＋ Σ_{|j|>JF} Σ_m sup_κ w_j‖M_m(ω_j)‖（1 次元の和の積。w_j は √w_j ずつ 2 つの因子へ）。"""
     n1, n2 = A.sin(th), A.cos(th)
     n1 = I(np.maximum(n1.lo, 0), n1.hi)
     n2 = I(n2.lo, np.minimum(n2.hi, 1.0))
     t = (n2, -n1)
-    # (i) |j| ≤ 1：m ∈ [−M, M]² を全部
+    # (i) |j| ≤ JF：m ∈ [−M, M]² を全部
     ms = np.arange(-M, M+1)
     fac = []
     for q in (0, 1):
@@ -267,7 +275,7 @@ def hokan(th, w, om0, W, om0s, Ws, M=7):
         kk, kp = I(kk.lo[:, None], kk.hi[:, None]), I(kp.lo[:, None], kp.hi[:, None])
         fac.append((kk*p, kp*p+kk*d))
     s = 0.0
-    idx = [bango(j, om0s, R0, R1) for j in (-1, 0, 1)]
+    idx = [bango(j, om0s, R0, R1) for j in JN]
     for i1, m1 in enumerate(ms):
         u1, v1 = fac[0][0][:, i1:i1+1], fac[0][1][:, i1:i1+1]
         u2, v2 = fac[1]
@@ -282,17 +290,17 @@ def hokan(th, w, om0, W, om0s, Ws, M=7):
         dd = np.abs(e11*e22-e12*e21)
         nm = np.sqrt((fr+np.sqrt(np.maximum(fr*fr-4*dd*dd, 0)))/2)*F9
         tot = 0
-        for c, j in enumerate((-1, 0, 1)):
+        for c, j in enumerate(JN):
             tot = tot+(w[:, j+JT][:, None]*_rmax(nm, *idx[c]))**2
         s += np.sum(np.sqrt(np.max(tot, 0)))
-    # |m_i| > M の尾：|y| ≥ 2π(M+1) − 4.1。どの項にも |sin(k_i/2)|⁵ が残る。ほかの向きの和は SM（far_env の 1 次元の和）以下
-    y0 = 2*PI*M-4.1
+    # |m_i| > M の尾：|y| ≥ 2π(M+1) − max|ω|。どの項にも |sin(k_i/2)|⁵ が残る。ほかの向きの和は SM（far_env の 1 次元の和）以下
+    y0 = 2*PI*(M+1)-(2*JF+1)*PI/R0-.02
     tl = 2/(4*PI*y0**2)*(1.15*K1PM+3.7*K1M)
     s5 = sum(np.max(w[:, j+JT]*_rmax(np.sin(np.minimum(np.maximum(np.abs(Ws.lo), np.abs(Ws.hi)), PI)/2)**5, *idx[c]))
-             for c, j in enumerate((-1, 0, 1)))
+             for c, j in enumerate(JN))
     s += 2*11*tl*s5*SM
     naka = s
-    # (ii) 2 ≤ |j| ≤ JT：1 次元の和の積
+    # (ii) JF < |j| ≤ JT：1 次元の和の積
     n1h, n2h = float(n1.hi), float(n2.hi)
     f1 = []
     for q in (0, 1):
@@ -312,16 +320,21 @@ def hokan(th, w, om0, W, om0s, Ws, M=7):
     for ra, rb in zip(re[:-1], re[1:]):
         q = 0.0
         for j in JS:
-            if abs(j) < 2:
+            if abs(j) <= JF:
                 continue
             i0, i1 = bango(j, om0, ra, rb)
             a, b = i0.min(), i1.max()+1
-            S1 = f1[0][a:b].max(0).sum(0)+.002
-            S2 = f1[1][a:b].max(0).sum(0)+.002
+            ww = np.zeros(b-a)
+            for c in range(NK):              # ω の箱ごとの w_j の上限
+                ww[i0[c]-a:i1[c]+1-a] = np.maximum(ww[i0[c]-a:i1[c]+1-a], w[c, j+JT])
+            ww = np.sqrt(ww)[:, None, None]
+            sm = np.sqrt(w[:, j+JT].max())
+            S1 = (ww*f1[0][a:b]).max(0).sum(0)+.002*sm
+            S2 = (ww*f1[1][a:b]).max(0).sum(0)+.002*sm
             (U1, V1, X1, Z1), (U2, V2, X2, Z2) = S1, S2
             tt = (2*U1*U2+n1h*V1*U2+n2h*U1*V2+n1h*X1*U2+n2h*U1*X2
                   + n1h**2*Z1*U2+n1h*n2h*(X1*V2+V1*X2)+n2h**2*U1*Z2)
-            q += w[:, j+JT].max()*tt
+            q += tt
         far = max(far, q)
     return naka, far
 
@@ -372,9 +385,9 @@ if __name__ == '__main__':
     w = kakunin()
     print('w_j の最大 j=0,±1,±2,±3:', [w[:, JT+q].max().round(5) for q in (0, 1, -1, 2, -2, 3, -3)])
     om0, W = omega(JT)
-    om0s, Ws = omega(1)
+    om0s, Ws = omega(JF)
     env = far_env()
-    WM = omote(om0, W, omomi1())
+    WM = [omote(om0, W, q) for q in omomi1()]
     z = musubi0(w, om0, W, WM)
     print('θ=0：', z, ' |j|>30 の補間の尾', env)
     te = np.linspace(0, PI/4, NT+1)
