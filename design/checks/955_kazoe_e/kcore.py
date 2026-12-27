@@ -1,4 +1,4 @@
-"""#955 count E. Formulas: design/checks/944_karui.md 15.3 at a1940250. Lines and rows: design/checks/955_sen.md at 4f7b307d (version 5).
+"""#955 count E. Formulas: design/checks/944_karui.md 15.3 at a1940250. Lines and rows: design/checks/955_sen.md at 2aa5a581 (version 6).
 The step-independent c_i and D(t) at the START configuration only. No step is taken; no file of any run of the scheme is read.
 kink.py here = design/checks/842_a_runs/kink/kink.py at 39ed97ed, byte for byte."""
 import os, sys, hashlib
@@ -50,8 +50,12 @@ def sigma_ref(E, P):
     RM, c0 = E["RM"], P["c"]; g = RM.gbar(c0, c0); n = RM.gradA(c0); d = P["d"]
     return -E["SG"]*(P["Kst"].T @ (g - n*(d @ g)/(n @ d))), E["SG"]*(P["Kst"].T @ g)
 
+def sigma_scale(E, P):
+    """line sheet v6: sigma (|K*|^T |gbar|)_j, the term before any cancellation, built from componentwise absolute values."""
+    np = E["np"]; return E["SG"]*(np.abs(P["Kst"]).T @ np.abs(E["RM"].gbar(P["c"], P["c"])))
+
 def e8c(E, P):
-    ref, before = sigma_ref(E, P); return float(E["np"].abs(sigma_load(E, P) - ref).max()/E["np"].abs(before).max())
+    ref = sigma_ref(E, P)[0]; return float(E["np"].abs(sigma_load(E, P) - ref).max()/sigma_scale(E, P).max())
 
 # ---------- the space, its eigenpairs, the two point sets ----------
 def build(E, c0):
@@ -181,7 +185,7 @@ def count(E, ctr, radius, L, lam_ref, go_on=False):
     np = E["np"]; place(E, ctr); c0 = prob.circle(E, ctr, radius); m = build(E, c0); lam, Y, M, Z = m["lam"], m["Y"], m["M"], m["Z"]; use = nonzero(lam, L["zero_rel"])
     y0, load0, Ms = start_velocity(E, m); n0 = float(np.sqrt(y0 @ (M @ y0)))
     bf = E["K"].force(m["P"], 0.0); la = load_of(m, "step", values(E, m, "step", lambda x, y: acc(E, x, y, 0.0)))
-    c, a = c_of(lam, Y, M, y0, bf - la, use); Fs = sigma_load(E, m["P"]); before = sigma_ref(E, m["P"])[1]
+    c, a = c_of(lam, Y, M, y0, bf - la, use); Fs = sigma_load(E, m["P"]); scale = sigma_scale(E, m["P"])
     hard = use & (lam*TE/48 > 2); D = table_D(E, m, c, dict(all=use, hard=hard))
     G_ = {}                                            # every gate: value, line, ok
     # section 5
@@ -210,7 +214,7 @@ def count(E, ctr, radius, L, lam_ref, go_on=False):
     dim = int(m["S"].E.shape[1]) - 2 - (2*E["NC"] - 1); G_["dim"] = row(m["nz"], dim, m["nz"] == dim)
     G_["cut_cells"] = row(len(m["S"].cut), 0, len(m["S"].cut) > 0); G_["hard_modes"] = row(int(hard.sum()), 0, hard.sum() > 0); G_["outside"] = row(int(m["outside"]), 0)
     nc = float(np.linalg.norm(c)); zeros36 = [t[ph] for p_ in D.values() for d_ in p_.values() for t in d_.values() for ph in "LH"]
-    G_["nothing"] = row(nc/n0, L["nothing"], nc > L["nothing"]*n0 and bf.any() and la.any() and before.any() and len(zeros36) == 36 and all(v_ != 0 for v_ in zeros36))
+    G_["nothing"] = row(nc/n0, L["nothing"], nc > L["nothing"]*n0 and bf.any() and la.any() and scale.any() and len(zeros36) == 36 and all(v_ != 0 for v_ in zeros36))
     G_["surf"] = row(float(np.abs(Y.T @ Fs).max()/np.abs(Y.T @ bf).max()), L["surf"])
     G_["finite"] = row(0, 0, all(np.isfinite(z).all() for z in (lam, Y, y0, c, np.array(zeros36))))
     failed = [n for n, g in G_.items() if not g["ok"]]

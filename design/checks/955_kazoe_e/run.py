@@ -3,7 +3,7 @@ run.py NAME                       the count (ONCE; refuses if out/count exists; 
 run.py --tool CONFIG_JSON NAME    tool rows: non-ticket grids and circle only."""
 import os, sys, json, time, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); NAME = sys.argv[-1]
-PAPER = "4f7b307d89a4d7047fe7bbde502d3713fac0e78b"
+PAPER = "2aa5a58161a69d5a4a00eb462cbb5c01187f97b9"
 if sys.argv[1] == "--tool": cfg = json.loads(sys.argv[2]); cfg["tool"] = True
 else: cfg = dict(tool=False, main=48, ctr=[.5473, .5119], radius=.26, out=HERE + "/out/count", budget=700, lines_file=HERE + "/lines.json")
 L = json.load(open(cfg["lines_file"]))                  # before anything else: no numpy, no output, nothing computed
