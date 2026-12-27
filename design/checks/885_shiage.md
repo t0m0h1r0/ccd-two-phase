@@ -140,7 +140,7 @@ E5 の足し：頼みは 1 行だが、「標本の上で 0」と書いた所が
 - **気づいた事（直していない）**：写しが面積を `|c||Γ|` ほど替えるので、186 の定理 D の (H1)（Θ が面積を保つ）は、方式の三角補間の作りでは厳密でなく、c の分だけ外れる。大きさは収束の側では (j1)〜(j3) の内だが、「相ごとの質量は 1 歩で等しい」を厳密と書く所の字に関わる。決める人へ。
 
 ### 9.3 点検
-台帳 150 項・誤り 0（塊の替わった 11 項を読んで指紋を付け直し）、`--public --check` 通過、試験 113 passed、番号の引き @@N@@、`formal/` の差 0。
+台帳 150 項・誤り 0（塊の替わった 11 項を読んで指紋を付け直し）、`--public --check` 通過、試験 113 passed、番号の引き 1996 か所・無い番号 0、`formal/` の差 0。
 
 ## 10. PR #885 の本文の下書き（投稿していない。今の本文の全部と置き替える）
 
@@ -184,8 +184,8 @@ E5 の足し：頼みは 1 行だが、「標本の上で 0」と書いた所が
 
 ## 既にある行の削除
 （マージの前に `python tools/ops/merge_check.py --list 885` で作り直す。下は main `ad511cf3` との差）
-- `docs/crest_theorems.md` −17 行（入った後の字に置き直し、図の作り直し）
-- `docs/notes/186_crest_mathematical_system.md` −33 行（直した字で置き直し）
+- `docs/crest_theorems.md` −18 行（入った後の字に置き直し、図の作り直し）
+- `docs/notes/186_crest_mathematical_system.md` −34 行（直した字で置き直し）
 - `docs/notes/187_crest_convergence_theorem.md` −406 行（直した字で置き直し）
 - `docs/notes/188_acceleration_and_pressure.md` −9 行（直した字で置き直し）
 - `docs/notes/190_crest_scheme_definition.md` −6 行（直した字で置き直し）
@@ -193,7 +193,7 @@ E5 の足し：頼みは 1 行だが、「標本の上で 0」と書いた所が
 - `docs/notes/192_local_balance_theorem.md` −117 行（直した字で置き直し）
 - `docs/notes/README.md` −3 行（直した字で置き直し）
 - `docs/theory/deps.md` −42 行（図の作り直し）
-- `docs/theory/deps.yaml` −108 行（直した字で置き直し）
+- `docs/theory/deps.yaml` −109 行（直した字で置き直し）
 - `formal/CrestFormal/BudgetChain.lean` −114 行（文と証明の書き直し）
 - `formal/CrestFormal/BudgetNow.lean` −104 行（文と証明の書き直し）
 - `formal/CrestFormal/BudgetNowLink.lean` −31 行（文と証明の書き直し）
