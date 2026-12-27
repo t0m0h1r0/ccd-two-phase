@@ -1,0 +1,127 @@
+{
+ "settings": {
+  "env": {
+   "N": "48",
+   "NC": "32",
+   "RHO": "1000",
+   "RV": "100",
+   "CASE": "tgs",
+   "WT": "mass",
+   "PAD": "1",
+   "NGQ": "12",
+   "NGCT": "24",
+   "XCROSS": "1",
+   "R2DROPN": "1",
+   "FINALPROJ": "ne",
+   "R2ETA": "0",
+   "SHIFT": "0",
+   "THS_": "256"
+  },
+  "NG_unset": true,
+  "rho": {
+   "L": 0.001,
+   "H": 1.0
+  },
+  "MU": {
+   "L": 0.0001,
+   "H": 0.01
+  },
+  "R0": 0.26,
+  "PAD": 1,
+  "NGQ": 12,
+  "step_points_default": [
+   6,
+   24
+  ],
+  "space_cut": 16,
+  "TE": 0.075,
+  "CTR": [
+   0.5473,
+   0.5119
+  ],
+  "RADIUS": 0.26,
+  "SHIFTS": {
+   "base": 0.0,
+   "half": 0.5
+  },
+  "curve_is": "RM.make_c(NC, (CTR - .5)*N, N) after t4.R0",
+  "ctr_used": [
+   0.5473,
+   0.5119
+  ],
+  "radius_used": 0.26,
+  "N": 48,
+  "Nc": 32
+ },
+ "sha256": {
+  "a14.py": "f5d9de857ba2ef584f60188940f8dde49dab5e06f2dfeb0f1b42e03403367ea1",
+  "ba.py": "043eaac0565883e18a56978b389f2ad7e51eab60f3bd65769c11d298849bfc8d",
+  "curve.py": "c6066d93de71ee2da66fbefdd221f9ddec38ce097b0a59f3d52ba712beb54b72",
+  "cut.py": "a1b7766731a468ce65b6a7f8e25bf037c5c279aeb4d0d343a9dc3cc032ceb437",
+  "dsolve.py": "5e9fcafecd297a4ba167e6d01ff3490334dc21b2128fa05529cbd9a152814dd4",
+  "fastA.py": "8e289adfbe029fda83afcd91b718ea607c26331c325ba295b90f77bfea94e380",
+  "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6",
+  "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+  "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
+  "r2step.py": "ac0b52244570e8e401082101deb5a5ad270849842728e5b74ac14724e66248bf",
+  "r3fast.py": "b1600faabf27bf974b841dc8f3f82eea107a7fd487b7aaa1bd8aa75a0cf95433",
+  "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+  "r3o2.py": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",
+  "r3r_d.py": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",
+  "r3t.py": "d67a98b2d88d8d742bca500c45438c983752f58d7f063f407734728f839a24a0",
+  "ref_c.py": "5128688d22be9c464be50ac401d96464cd593c86411ffbf50a24bc24b5b970f6",
+  "t4.py": "5ae79548d996e65fc464cd1eb53e823b21ac71d3b9abb9f9f44bcd4264c37ce1",
+  "theta.py": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a"
+ },
+ "ok": {
+  "env": true,
+  "NG_unset": true,
+  "rho": true,
+  "MU": true,
+  "R0": true,
+  "PAD": true,
+  "NGQ": true,
+  "points": true,
+  "space_cut": true,
+  "TE": true,
+  "ticket": true,
+  "Nc": true,
+  "sha256": true
+ },
+ "all_ok": true,
+ "versions": {
+  "python": "3.13.5",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1"
+ },
+ "threads": {
+  "blas": {
+   "libscipy_openblas64_-4b78795a.so": 1,
+   "libscipy_openblas-5f890258.so": 1
+  },
+  "tasks": 1
+ },
+ "lines": {
+  "fixed_at": "74cbc15ebfd8cca613e9e3e6cf7ecc9887fecfa9",
+  "paper": "design/checks/954_sen.md (version 3)",
+  "amp_max": 0.001,
+  "amp_min_remain": 0.01,
+  "z_min": 2.0,
+  "light_fraction_min": 0.5,
+  "ring_chebyshev": 3,
+  "residual_max": 1e-08,
+  "cond_max": 1000000000000.0,
+  "smin_min": 1e-10,
+  "sat_max": 1e-10,
+  "chol_rel_max": 1e-06,
+  "ex1_rel": 0.001,
+  "ex2_fit": 1e-10,
+  "ex2_rayleigh": 1e-12,
+  "ex2_zero": 1e-08,
+  "ex3_rel": 1e-09,
+  "ex4_rel": 1e-08
+ },
+ "secs": 1.5140299797058105,
+ "peak_rss_GB": 0.10518646240234375,
+ "peak_virtual_GB": 0.32826995849609375
+}
