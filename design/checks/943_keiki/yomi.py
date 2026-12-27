@@ -47,6 +47,9 @@ NEXT = {("超", "超"): "決め 1a で「S_z を R に足す」を選ぶと、�
         ("内", "読めない"): "S_z の内は同じ範囲の限りで言う。3 項の和は言わない",
         ("読めない", "超"): "評価の台本の直し。S_z の内・超えたは言わない。T3 の超は 1a の材料にせず、ω′・ε・ε_K の調べの票。倍精度の和が超える添え書きの時は、評価の直しが先",
         ("読めない", "読めない"): "評価の台本の直し。S_z の内・超えたは言わず、3 項の和も言わない。倍精度の和が超える添え書きの時は、評価の直しが先"}
+NEXT_SZ = {"超": "決め 1b の (乙)（S_z を R に足す）を選ぶと、超えた格子で足した分だけで目安を超える。1b の前の材料。(甲) なら S_z の比だけでは R の内外を言わず、作り直した場で R を測る。「仮定に当たらない」とは書かない",
+           "内": "「基の問題・格子 24・36・48・この置き方の前の走り（事後の読み）で、S_z は .1h⁴ の内」とその範囲で言う。(乙) でも R の今の分との和の内外は言わない。(甲) なら作り直した場で R を測る",
+           "読めない": "内とも超えたとも言わない。1b の材料にしない。原因が状態の照らしなら環境・組み立ての照らし、評価なら台本を直すか B1 で読む。倍精度の添え書きが超える時は、評価の直しを先にする"}
 def class3(words): return "超" if OVER in words else "読めない" if any(w.startswith("読めない") for w in words) else "内"
 def next_word(z_words, t3_words, hit8):
     key = (class3(z_words), class3(t3_words)); return dict(S_z=key[0], T3=key[1], next=NEXT[key] + ("。台本の直しの票（当たった格子の ω′・ε の大きさは出ないまま）" if hit8 else ""))
@@ -54,15 +57,17 @@ def next_word(z_words, t3_words, hit8):
 def zsum(z0, mid, end, tau):
     b = [m + e for m, e in zip(mid, end)]; b[0] += z0; return math.sqrt(sum(v*v for v in b)/tau) + sum(b)
 def zrows(q, M):
-    """z_*.jsonl の行 → {(k, which): 行}。終わりの行が無い・照らしが外れた・状態の数が違えば None"""
-    if not q or q[-1].get("done") is not True or q[-1].get("failed") != []: return None
+    """z_*.jsonl の行 → ({(k, which): 行} or None, 外れた照らしの名)。終わりの行が無い（比べた後に落ちた）・状態の数が違えば、行は None"""
+    if not q or q[-1].get("done") is not True: return None, ["途中で落ちた"]
     r = {(v["k"], v["which"]): v for v in q[1:-1]}; keys = [(0, "0")] + [(k, w) for k in range(1, M + 1) for w in ("mid", "end")]
-    return r if len(q) == len(keys) + 2 and set(r) == set(keys) else None
+    return (r if len(q) == len(keys) + 2 and set(r) == set(keys) else None), list(q[-1].get("failed", ["failed の欄が無い"]))
 def zsum_of(r, key, M, tau): return zsum(r[0, "0"][key], [r[k, "mid"][key] for k in range(1, M + 1)], [r[k, "end"][key] for k in range(1, M + 1)], tau)
 def z_of(g):
     """(long double の S_z, F) か (None, None)。g["z"] は z_*.jsonl の行。倍精度の z が計器の値とビットで違えば使わない"""
-    M = g["M"]; r = zrows(g.get("z"), M)
-    if r is None: return None, None
+    M = g["M"]
+    if not g.get("z"): return None, None
+    r, failed = zrows(g["z"], M)
+    if r is None or failed: return None, None
     L = g["keiki"]
     if r[0, "0"]["z_double"] != L[0]["z_0"][0] or any(r[k, "mid"]["z_double"] != L[k - 1]["z_mid"][0] or r[k, "end"]["z_double"] != L[k - 1]["z_end"][0] for k in range(1, M + 1)): return None, None
     return zsum_of(r, "z_ld", M, g["tau"]), zsum_of(r, "F_y", M, g["tau"])
@@ -171,17 +176,25 @@ def read(grids, b3=None):
     return o
 # --- S_z の行だけ（計器の記録の無い状態から）
 def read_sz(grids):
-    """grids：{N: dict(M, tau, z=z_*.jsonl の行)} → S_z の行と冪の語だけ"""
-    o = dict(note="計器の z とのビットの照らし（7 節①）は無い。替わりの門は V の足しの紙", rows=[], power=[]); V = {}
+    """grids：{N: dict(M, tau, z=z_*.jsonl の行)} → S_z の行、冪の語、次の判断（足しの紙の 1・2・5 節）"""
+    o = dict(note="事後の読み。計器の z とのビットの一致は確かめられない（照らし①の替わりは状態の照らし）", rows=[], power=[], next=None); V = {}
     for N, g in sorted(grids.items()):
-        r = zrows(g["z"], g["M"]); S, F, Sd = (zsum_of(r, k, g["M"], g["tau"]) for k in ("z_ld", "F_y", "z_double")) if r else (None, None, None)
-        V[N] = dict(S=S, F=F, S_prime=S); w = size_word(S, F, N, no_ld=S is None)
-        o["rows"].append(dict(row="S_z", N=N, M=g["M"], S=S, S_double=Sd, F=F, line20F=None if F is None else TIMES*F, line01h4=line01(N), size_word=w if S is not None or Sd is None else w + note_double(Sd, N)))
-    if {24, 36, 48} <= set(V):
+        r, failed = zrows(g["z"], g["M"]); have = lambda key: r is not None and all(key in v for v in r.values()); S = F = Sd = None
+        if have("z_double"): Sd = zsum_of(r, "z_double", g["M"], g["tau"])      # 照らしが外れても、倍精度の和は捨てない
+        if not failed and have("z_ld"): S, F = zsum_of(r, "z_ld", g["M"], g["tau"]), zsum_of(r, "F_y", g["M"], g["tau"])
+        state = [f.split(": ", 1)[1] for f in failed if f.startswith("state check: ")] + [f for f in failed if f == "途中で落ちた"]
+        note = f"（状態の照らしの外れ：{'・'.join(state)}。z の丸めを見た物ではない）" if state else ""
+        w = size_word(S, F, N, no_ld=S is None)
+        if S is None: w += note + (note_double(Sd, N) if Sd is not None else "")
+        V[N] = dict(S=S, F=F, note=note)
+        o["rows"].append(dict(row="S_z", N=N, M=g["M"], S=S, S_double=Sd, F=F, line20F=None if F is None else TIMES*F, line01h4=line01(N), size_word=w, failed=failed))
+    if set(V) >= {24, 36, 48}:
         three = [V[N] for N in (24, 36, 48)]; w = blocked(False, False, any(v["S"] is None for v in three), any(rounded(v) for v in three)); s1 = s2 = None
         if not w: s1, s2 = slope(three[0]["S"], three[1]["S"], 24, 36), slope(three[1]["S"], three[2]["S"], 36, 48); w = power_word("S_z", s1, s2)
-        note = "幅 2.5 の弱い試し" if w == "この 3 格子と両立する" else "模型の限りと両立しない（証明した上界の棄却ではない）" if w == "予測と両立しない" else None
+        note = "幅 2.5 の弱い試し" if w == "この 3 格子と両立する" else "模型の限りと両立しない（証明した上界の棄却ではない）" if w == "予測と両立しない" else "".join(dict.fromkeys(v["note"] for v in three)) or None
         o["power"].append(dict(row="S_z", p=PRED["S_z"], w=WIDTH["S_z"], s_24_36=s1, s_36_48=s2, power_word=w, note=note))
+        words = [q["size_word"].split("（倍精度")[0] for q in o["rows"] if q["N"] in (24, 36, 48)]; key = class3(words)
+        o["next"] = dict(S_z=key, next=NEXT_SZ[key] + ("（丸めの大きさの格子が在る）" if key == "内" and any(q.startswith("丸め") for q in words) else ""))
     return o
 # --- 読み込み（門を通った後だけ）
 def load(d, w, off, z=None, gate=False):
@@ -196,7 +209,9 @@ def main(a):
     if o["sz"]:
         if set(o["z"]) != set(o["states"]) or o["b3z"]: raise SystemExit("yomi: one --z for each --states")
         w = yomi_mon.states_run(o["states"], o["tameshi"])
-        r = read_sz({N: dict(M=w[N]["steps"], tau=w[N]["tau"], z=[json.loads(l) for l in open(o["z"][N])]) for N in o["states"]})
+        g = {N: dict(M=w[N]["steps"], tau=w[N]["tau"], z=[json.loads(l) for l in open(o["z"][N])]) for N in o["states"]}
+        if any(q["z"][0]["head"]["N"] != N or q["z"][0]["head"]["M"] != q["M"] or q["z"][0]["head"]["instrument"] is not False for N, q in g.items()): raise SystemExit("yomi: a z file is not of its grid or not of the way of the states")
+        r = read_sz(g)
         with open(o["out"], "x") as f: json.dump(r, f, indent=1, ensure_ascii=False)
         print("written"); return
     if set(o["z"]) - set(o["places"]) or (o["b3z"] and not o["b3"]): raise SystemExit("yomi: a z file without its place")

@@ -7,9 +7,22 @@ def kotae(W):
     for _ in range(3): t0 = time.time(); S = T._space(q["cm"])["S"]; t.append(time.time() - t0)
     import hat; r = hat.kept(S); o = np.ones(S.ndof, bool); o[r] = False; yr = np.random.default_rng(943).integers(-4, 5, len(r)).astype(float); y = S.E @ yr; j = int(np.nonzero(o)[0][3]); d = 2.0**-30; y2 = y.copy(); y2[j] += d
     a, b = yomi_z.evaluate(S, y), yomi_z.evaluate(S, y2); short = yomi_z.evaluate(S, y[:1]); S2 = copy.copy(S); S2.E = S.E.copy(); i = int(np.nonzero(S.E[j])[0][0]); S2.E[j, i] += .5; half = yomi_z.evaluate(S2, y); S3 = copy.copy(S); S3.E = S.E.copy(); S3.E[j, :40] = 1.; many = yomi_z.evaluate(S3, y)
-    out = W + "/z_bad.jsonl"; L = open(W + "/ari/keiki.jsonl").read().splitlines(); v = json.loads(L[1]); v["z_mid"][0] = float(np.nextafter(v["z_mid"][0], 1.)); shutil.copytree(W + "/ari", W + "/ulp"); open(W + "/ulp/keiki.jsonl", "w").write("\n".join([L[0], json.dumps(v), *L[2:]]) + "\n"); bad = yomi_z.write(out, W + "/ulp", 16, 3, lambda c: T._space(c)["S"])
+    out = W + "/z_bad.jsonl"; L = open(W + "/ari/keiki.jsonl").read().splitlines(); v = json.loads(L[1]); v["z_mid"][0] = float(np.nextafter(v["z_mid"][0], 1.)); shutil.copytree(W + "/ari", W + "/ulp"); open(W + "/ulp/keiki.jsonl", "w").write("\n".join([L[0], json.dumps(v), *L[2:]]) + "\n"); bad = yomi_z.write(out, W + "/ulp", 16, 3, T._space)
     print(json.dumps(dict(zero=a, one=b, d=d, short=short, half=half, many=many, ulp=bad, build_secs=t, ndof=S.ndof)))
+def rei24():
+    """足しの紙 3 節：格子 24 の始めの曲線（設定から make_c）の空間。作り物の列だけ。保存した状態も記録も開かない。子の process（theoremA 24 の環境）で流す"""
+    import fastA, r3t as T, t4, hat, yomi_z, hashlib; D, RM = T.D, T.RM; R, TE, M, CTR = .26, .075, D.M, np.array([.5473, .5119]); t0 = time.time()
+    D.a = D.a_ = T.T3.a = t4.R0 = R; D.CTR = CTR; D.T = TE; D.TAU = TE/M; D.setup(); c0 = np.asarray(RM.make_c(D.NC, (CTR - .5)*D.N, D.N)); t1 = time.time(); P = RM.space(c0); t2 = time.time(); S = P["S"]; E = S.E
+    r = hat.kept(S); o = np.ones(S.ndof, bool); o[r] = False; out = np.flatnonzero(o); Ei = E.astype(np.int64); w = np.arange(len(r), dtype=np.int64) % 7 - 3; yi = Ei @ w; y = yi.astype(float); isum = lambda v: sum(int(q)**2 for q in v)
+    cond = dict(N=D.N, NC=D.NC, M=M, E_integer=bool(np.array_equal(E, Ei)), row_nonzeros_max=int(np.count_nonzero(E, axis=1).max()), three_row_sum_max=int(3*np.abs(Ei).sum(1).max()), outer_square_sum=isum(yi[out]), outer_abs_square_sum=isum((np.abs(Ei) @ np.abs(w))[out]))
+    ev = lambda v: (yomi_z.evaluate(S, v), hat.z(S, v)); got = {}; want = {}
+    (q, bad), h = ev(y); got["Ew"] = [bad, h[0], q["z_ld"], h[1], q["Ey_abs"], q["F_y"]]; want["Ew"] = [[], 0., 0., math.sqrt(cond["outer_square_sum"]), float(np.sqrt(np.longdouble(cond["outer_abs_square_sum"]))), 2.1e-18*q["Ey_abs"]]
+    for name, rows, val in (("one_outer", out[:1], 2.0**-30), ("four_outer", out[[0, 1, len(out)//2, -1]], 2.0**-29)):
+        v = y.copy(); v[rows] += 2.0**-30; (q, bad), h = ev(v); got[name] = [h[0], q["z_ld"]]; want[name] = [val, val]
+    c = int(np.argmax(np.count_nonzero(E[out], axis=0))); v = y.copy(); v[r[c]] += 1.; (q, bad), h = ev(v); col = isum(Ei[out, c]); got["kept_row"] = [h[0], q["z_ld"]]; want["kept_row"] = [math.sqrt(col), float(np.sqrt(np.longdouble(col)))]
+    print(json.dumps(dict(cond=cond, got=got, want=want, column=c, column_square_sum=col, ndof=int(S.ndof), setup_secs=t1 - t0, space_secs=t2 - t1, secs=time.time() - t0, peak_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/2**20)))
 if sys.argv[1] == "--kotae": kotae(sys.argv[2]); sys.exit()
+if sys.argv[1] == "--rei24": rei24(); sys.exit()
 W = os.path.join(HERE, "_out", sys.argv[1]); os.makedirs(W + "/src"); T0 = time.time(); O = {}; BAD = []
 def say(k, ok, **v): O[k] = dict(ok=bool(ok), **v); ok or BAD.append(k)
 Y = yomi; L = Y.line01
@@ -94,20 +107,65 @@ say("real_grids_only_without_tameshi", all(stops(yomi_mon.settings, q, None) for
 say("words_left_over_stop", stops(yomi_mon.args, ["--nashi", "a", "--place", "24:b", "c"]) and stops(yomi_mon.args, ["--nashi", "a", "--place", "24:b", "--place", "24:c"]))
 # 本物の止まりの知らせ：粗い設定（NTH 256・CQ .01）は Θ が線に届かず止まる（README の始めの外れ）
 p = py(rk, "--tameshi", "--ts", "src/ts.py", "--nashi", "real", e={**env, "NTH": "256", "CQ": ".01"}); open(W + "/real.err", "w").write(p.stderr); say("real_notice_holds_the_words", p.returncode != 0 and yomi_mon.NOTICE in p.stderr, line=p.stderr.strip().splitlines()[-1][:120] if p.stderr else "")
-# ---- 計器の記録の無い状態から z だけ（計器の道と同じ値になる事）
-shutil.copytree(W + "/ari", W + "/past"); os.remove(W + "/past/keiki.jsonl")
-A = ("--tameshi", "set.json", "--states", "16:past"); zp = py(gatepy, "--case", CASE, os.path.join(HERE, "yomi_z.py"), "zs", "--only", "16", *A); Zs = [json.loads(l) for l in open(W + "/zs/z_16.jsonl")] if os.path.exists(W + "/zs/z_16.jsonl") else [{}]
-say("z_from_states_alone", zp.stdout.strip() == "written" and Zs[1:] == Z[1:] and Zs[0]["head"]["instrument"] is False, said=(zp.stdout + zp.stderr)[-400:].replace(HERE, "."))
-p = py(m, "--sz-only", "--out", "sz.json", "--z", "16:zs/z_16.jsonl", *A); R = json.load(open(W + "/sz.json")) if p.returncode == 0 else {}; full = json.load(open(W + "/yomi.json"))
-say("sz_only_on_the_small_run", p.stdout.strip() == "written" and [R["rows"][0][k] for k in ("S", "F", "size_word")] == [next(q for q in full["rows"] if q["row"] == "S_z")[k] for k in ("S", "F", "size_word")] and R["power"] == [], said=p.stderr[-300:])
-w16 = yomi_mon.settings({16: "x"}, json.load(open(W + "/set.json")))[16]
-def head_sha(name, key, value):
-    d = f"{W}/{name}"; shutil.copytree(W + "/past", d); L = open(d + "/log").read().splitlines(); q = json.loads(L[0]); q["head"]["sha256"][key] = value; open(d + "/log", "w").write("\n".join([json.dumps(q), *L[1:]]) + "\n"); return yomi_mon.states_check(d, w16, False)
-tac, tsp = (terashi.sha(os.path.join(terashi.STOP, f)) for f in ("tac.py", "ts.py"))
-q = [head_sha("v_ts", "ta.py", tsp), head_sha("v_tac", "ta.py", tac), head_sha("v_other", "ta.py", "0"*64), head_sha("v_part", "r2space.py", "0"*64)]
-say("run_script_versions", q[0] == [] and q[1] == [] and q[2] == ["log head: version of the run script (neither ts.py nor tac.py)"] and "log head: version of r2space.py" in q[3], said=q)
-shutil.copytree(W + "/past", W + "/cut"); os.remove(W + "/cut/st_002.npz"); p = py(m, "--sz-only", "--out", "cut.json", "--z", "16:zs/z_16.jsonl", "--tameshi", "set.json", "--states", "16:cut"); say("states_missing_stops", p.returncode == 1 and p.stdout.startswith("開かない | ") and "st_002.npz: missing" in p.stdout and not os.path.exists(W + "/cut.json"), said=p.stdout[:200])
-say("states_gate_is_closed_until_fixed", yomi_mon.states_gate("x", False) != [] and yomi_mon.states_gate("x", True) == [])
+# ---- 計器の記録の無い状態から z だけ（足しの紙 943_sen_z.md）。試しの前の走り：試しの ts.py を走りと同じ 2 スレッドで直に流す（計器を通さない）
+import site, yomi_z
+env2 = {**env, "OPENBLAS_NUM_THREADS": "2", "OMP_NUM_THREADS": "2"}; SITE = os.path.dirname(os.path.dirname(np.__file__))
+must(py("-c", f"import sys, runpy; sys.dont_write_bytecode = True; sys.path[:0] = [{terashi.STEP!r}, {terashi.STOP!r}]; sys.argv = [{ts!r}, 'past2']; runpy.run_path({ts!r}, run_name='__main__')", e=env2))
+zyz = os.path.join(HERE, "yomi_z.py"); A = lambda d: ("--tameshi", "set.json", "--states", f"16:{d}")
+def zrun(out, d, e=env2): return py(gatepy, "--case", CASE, zyz, out, "--only", "16", "--site", SITE, *A(d), e=e)
+def jl(p): return [json.loads(l) for l in open(p)] if os.path.exists(p) else [{}]
+zp = zrun("zs", "past2"); Zs = jl(W + "/zs/z_16.jsonl")
+say("z_from_states_alone_and_state_check", zp.returncode == 0 and zp.stdout.strip() == "written" and len(Zs) == 9 and Zs[-1] == dict(done=True, failed=[], z_over_Ey=0) and Zs[0]["head"]["instrument"] is False and Zs[0]["head"]["comparing"] == "from here", said=(zp.stdout + zp.stderr)[-600:].replace(HERE, "."), rows=Zs[1:3])
+p = zrun("zs", "past2"); say("comparison_is_made_once", p.returncode != 0 and "made once" in p.stderr and jl(W + "/zs/z_16.jsonl") == Zs, said=p.stderr[-200:].replace(HERE, "."))
+p = zrun("z1t", "past2", env); say("states_way_needs_two_threads", p.returncode != 0 and "two threads" in p.stderr and not os.path.exists(W + "/z1t"), said=p.stderr[-200:].replace(HERE, "."))
+p = py(m, "--sz-only", "--out", "sz.json", "--z", "16:zs/z_16.jsonl", *A("past2")); R = json.load(open(W + "/sz.json")) if p.returncode == 0 else {"rows": [{}], "power": None}
+say("sz_only_on_the_small_run", p.stdout.strip() == "written" and R["rows"][0]["S"] is not None and R["rows"][0]["failed"] == [] and R["power"] == [] and R["next"] is None, said=p.stderr[-300:], rows=R["rows"])
+def ulp(x): return math.nextafter(x, math.inf)
+def edit_rec(name, edits):
+    d = f"{W}/{name}"; shutil.copytree(W + "/past2", d); L = open(d + "/log").read().splitlines()
+    for n, l in enumerate(L):
+        q = json.loads(l)
+        if "rec" in q and q["rec"]["k"] == 1:
+            for k in edits: q["rec"][k] = [[ulp(q[ "rec"][k][0][0]), *q["rec"][k][0][1:]], q["rec"][k][1]] if k == "curve" else [ulp(q["rec"][k][0]), *q["rec"][k][1:]] if k == "mom" else ulp(q["rec"][k])
+            L[n] = json.dumps(q)
+    open(d + "/log", "w").write("\n".join(L) + "\n"); return name
+ALL = (*yomi_mon.AT_REST, "curve", *yomi_mon.AT_MID); edit_rec("off", ALL); p = zrun("zoff", "off"); Zo = jl(W + "/zoff/z_16.jsonl")
+say("state_check_names_every_field", Zo[-1].get("failed") == sorted(f"state check: {n}" for n in ALL), said=(p.stdout + p.stderr)[-600:].replace(HERE, "."), failed=Zo[-1].get("failed"))
+p = py(m, "--sz-only", "--out", "szoff.json", "--z", "16:zoff/z_16.jsonl", *A("off")); R = json.load(open(W + "/szoff.json")) if p.returncode == 0 else {"rows": [{"size_word": "", "S": 0, "S_double": None}]}; q = R["rows"][0]
+say("state_check_failure_keeps_the_double_sum", q["S"] is None and q["S_double"] is not None and q["size_word"].startswith(Y.ROUND + "（状態の照らしの外れ：") and "z の丸めを見た物ではない" in q["size_word"] and "（倍精度の和は" in q["size_word"], said=p.stderr[-300:], row=q)
+same_rows = jl(W + "/zs/z_16.jsonl")[1:-1]
+shutil.copytree(W + "/past2", W + "/cut"); os.remove(W + "/cut/st_002.npz"); p = py(m, "--sz-only", "--out", "cut.json", "--z", "16:zs/z_16.jsonl", *A("cut")); say("states_missing_stops", p.returncode == 1 and p.stdout.startswith("開かない | ") and "st_002.npz: missing" in p.stdout and not os.path.exists(W + "/cut.json"), said=p.stdout[:200])
+p = zrun("zcut", "cut"); say("yomi_z_states_stops_at_the_gate", p.returncode == 1 and p.stdout.startswith("開かない") and not os.path.exists(W + "/zcut"), said=p.stdout[:200])
+# 版の照らし（numpy・scipy・sympy と --site）
+say("versions", stops(yomi_z.versions, None, False) and "--site is required" in stops(yomi_z.versions, None, False) and stops(yomi_z.versions, None, True) is None and stops(yomi_z.versions, SITE, False) is None and "was not loaded from --site" in stops(yomi_z.versions, HERE, True))
+keep = dict(yomi_z.VERSIONS); yomi_z.VERSIONS["sympy"] = "0"; q = stops(yomi_z.versions, None, True); yomi_z.VERSIONS.update(keep); say("version_mismatch_stops", q and "version of sympy" in q, said=q)
+# ---- 門 G1〜G4：実の格子の道に、紙の値で作った作り物の記録を通す（値は開かない。名だけ）
+W3 = yomi_mon.settings({24: 0, 36: 0, 48: 0}, None); MF = yomi_mon.manifest(); sha = {f: MF["tac.py" if f == "ta.py" else f]["sha256_used"] for f in yomi_mon.HEAD9}
+def fabricate(N):
+    w = W3[N]; M, tau = w["steps"], w["tau"]; d = f"{W}/g{N}"; os.makedirs(d); head = dict(N=N, Nc=w["Nc"], M=M, r=100., mmu=1., theta=.08, NTH=64*w["Nc"], CASE="tgs", WT="mass", WL=.5, SGM=.1, R=.26, center=[.5473, .5119], shift=0., T=.075, tau=.075/M, sha256=sha)
+    rec = lambda k: dict(rec=dict(k=k, sat=1., E=1., mom=[1., 1.], mass_L=1., mass_H=1., **(dict(curve=[[1.], [1.]], grad_L=1., grad_H=1., leak_K=1., leak_mean=1.) if k else {})))
+    open(d + "/log", "w").write("\n".join(json.dumps(q) for q in [dict(head=head), rec(0), dict(lines=yomi_mon.stop_lines(w), CQ=.01), *[rec(k) for k in range(1, M + 1)], dict(done=True)]) + "\n")
+    for k in range(M + 1): np.savez(f"{d}/s_{k:03d}.npz", c1=np.ones(2, complex), y1=np.ones(2))
+    for k in range(1, M + 1): np.savez(f"{d}/st_{k:03d}.npz", cm=np.ones(2, complex), ym=np.ones(2), t=(k - .5)*tau)
+    return d
+P3 = {N: fabricate(N) for N in (24, 36, 48)}; say("gate_passes_on_the_made_records", yomi_mon.states_gate(P3, W3) == [], said=yomi_mon.states_gate(P3, W3))
+G1234 = {}
+def one(name, want, grid=36, log=None, npz=None, drop=None):
+    d = f"{W}/b_{name}"; shutil.copytree(P3[grid], d)
+    if log: L = [json.loads(l) for l in open(d + "/log")]; log(L); open(d + "/log", "w").write("\n".join(map(json.dumps, L)) + "\n")
+    if npz: f, k, v = npz; q = dict(np.load(f"{d}/{f}")); q[k] = v; np.savez(f"{d}/{f}", **q)
+    if drop: os.remove(f"{d}/{drop}")
+    got = yomi_mon.states_gate({**P3, grid: d}, W3); G1234[name] = got; return any(want in v for v in got)
+H = lambda k, v: lambda L: L[0]["head"].__setitem__(k, v); SH = lambda f, v: lambda L: L[0]["head"]["sha256"].__setitem__(f, v)
+used_not_copy = [f for f in yomi_mon.HEAD9 if f != "ta.py" and MF[f]["sha256_used"] != MF[f]["sha256_copy"]]
+ok = [one("N", "G1 log head: N", log=H("N", 24)), one("M", "G1 log head: M", log=H("M", 53)), one("NTH", "G1 log head: NTH", log=H("NTH", 1)), one("center", "G1 log head: center", log=H("center", [.5473, ulp(.5119)])), one("tau", "G1 log head: tau", log=H("tau", ulp(.075/54))), one("WL_across", "G1 WL differs", log=H("WL", .25)),
+      one("ts_value", "G2a log head: version of ta.py", log=SH("ta.py", terashi.sha(os.path.join(terashi.STOP, "ts.py")))), one("other_value", "G2a log head: version of r2space.py", log=SH("r2space.py", "0"*64)), one("prefix_only", "G2a log head: version of theta.py", log=SH("theta.py", sha["theta.py"][:8])), one("extra_name", "G2a log head: names", log=SH("x.py", "0")),
+      *[one("copy_value_" + f, f"G2a log head: version of {f}", log=SH(f, MF[f]["sha256_copy"])) for f in used_not_copy],
+      one("no_st", "G3 st_002.npz: missing", drop="st_002.npz"), one("no_s", "G3 s_054.npz: missing", drop="s_054.npz"), one("npz_nan", "G3 s_001.npz: y1 not finite", npz=("s_001.npz", "y1", np.array([np.nan]))), one("st_time", "G3 st_002.npz: time", npz=("st_002.npz", "t", 0.)), one("rec_missing", "G3 log: the steps of rec", log=lambda L: L.pop(5)), one("rec_nan", "G3 log step 1: E not finite", log=lambda L: L[3]["rec"].__setitem__("E", float("nan"))), one("not_done", "G3 log: not done", log=lambda L: L[-1].__setitem__("done", False)), one("stopped", "G3 log: a stopped line", log=lambda L: L.insert(-1, dict(stopped=54))),
+      one("CQ", "G4 log: CQ", log=lambda L: L[2].__setitem__("CQ", .001)), one("lines", "G4 log: lines", log=lambda L: L[2]["lines"].__setitem__("theta", ulp(L[2]["lines"]["theta"])))]
+say("gate_fails_on_each_broken_field", all(ok), results=G1234, used_differs_from_copy=used_not_copy)
+keep = yomi_mon.manifest; yomi_mon.manifest = lambda: {k: ({**v, "sha256_copy": "0"*64} if k == "t4.py" else v) for k, v in keep().items()}; q = yomi_mon.states_gate(P3, W3); yomi_mon.manifest = keep
+say("gate_G2b_on_the_current_files", q == ["G2b file: t4.py"], said=q)
 def zf(N, S, M, F_y=1e-30, failed=()):
     b = S/(math.sqrt(M/(.075/M)) + M); v = lambda k, w, x: dict(k=k, which=w, z_ld=x, z_double=x, F_y=F_y)
     return dict(M=M, tau=.075/M, z=[dict(head={}), v(0, "0", 0.), *[v(k, w, b/2) for k in range(1, M + 1) for w in ("mid", "end")], dict(done=True, failed=list(failed))])
@@ -115,6 +173,32 @@ three = lambda f: Y.read_sz({N: f(N, M) for N, M in ((24, 24), (36, 54), (48, 96
 grow = lambda p: three(lambda N, M: zf(N, 1e-10*(N/24)**(-p), M))
 q = [three(lambda N, M: zf(N, 1e-10, M)), grow(-7.), three(lambda N, M: zf(N, 1e-10*(48/36)**7 if N == 48 else 1e-10, M)), three(lambda N, M: zf(N, 1e-10, M, F_y=1.)), three(lambda N, M: zf(N, 1e-10, M, failed=["E"] if N == 36 else []))]
 say("sz_only_words", [r["power"][0]["power_word"] for r in q] == ["この 3 格子と両立する", "予測と両立しない", "判別不能", "読めない（丸めの大きさ）", Y.ROUND] and abs(q[0]["rows"][0]["S"] - 1e-10) < 1e-20 and q[4]["rows"][1]["size_word"] == Y.ROUND, words=[r["power"][0]["power_word"] for r in q])
+# 足しの紙 3 節の、空間の要らない例
+say("sen_z_sum_M2_tau1", Y.zsum(1., [2., 3.], [4., 5.], 1.) == math.sqrt(113.) + 15.)
+zr = lambda x, F, fail=(): dict(M=2, tau=1., z=[dict(head={}), dict(k=0, which="0", z_ld=1., z_double=1., F_y=F), *[dict(k=k, which=w_, z_ld=x[k - 1][i], z_double=x[k - 1][i], F_y=F) for k in (1, 2) for i, w_ in enumerate(("mid", "end"))], dict(done=True, failed=list(fail))])
+q = Y.read_sz({24: zr([(2., 4.), (3., 5.)], 0.)}); say("sen_z_sum_through_the_rows", q["rows"][0]["S"] == q["rows"][0]["S_double"] == math.sqrt(113.) + 15., row=q["rows"][0])
+cut = dict(M=2, tau=1., z=zr([(2., 4.), (3., 5.)], 0.)["z"][:-1]); say("z_file_without_the_done_line", Y.read_sz({24: cut})["rows"][0]["size_word"].startswith(Y.ROUND) and Y.read_sz({24: cut})["rows"][0]["S"] is None)
+q = three(lambda N, M: zf(N, 1e-10, M, failed=["state check: E"] if N == 36 else [])); v = q["rows"][1]
+say("sen_z_failed_grid_note_and_no_slopes", v["S"] is None and v["S_double"] is not None and "状態の照らしの外れ：E" in v["size_word"] and "（倍精度の和は" in v["size_word"] and q["power"][0]["power_word"] == Y.ROUND and q["power"][0]["s_24_36"] is None and "状態の照らしの外れ：E" in q["power"][0]["note"], row=v)
+q = [three(lambda N, M: zf(N, S, M))["next"] for S in (1., 1e-10)] + [three(lambda N, M: zf(N, 1e-10, M, failed=["E"] if N == 36 else []))["next"], three(lambda N, M: zf(N, 1. if N == 24 else 1e-10, M, failed=["E"] if N == 36 else []))["next"]]
+say("sen_z_next_three_rows", [v["S_z"] for v in q] == ["超", "内", "読めない", "超"] and [v["next"] for v in q[:3]] == [Y.NEXT_SZ[k] for k in ("超", "内", "読めない")], words=[v["S_z"] for v in q])
+# 照らしの比べ：作った辞書
+base = dict(sat=1.5, E=.1, mom=[.2, .3], mass_L=.4, mass_H=.5, curve=[[.6, .7], [.8, .9]], grad_L=1.1, grad_H=1.2, leak_K=1.3, leak_mean=1.4)
+def moved(n):
+    d = copy.deepcopy(base); v = d[n]
+    if n == "curve": v[1][1] = math.nextafter(v[1][1], 9)
+    elif n == "mom": v[1] = math.nextafter(v[1], 9)
+    else: d[n] = math.nextafter(v, 9)
+    return d
+say("sen_z_compare_made_dicts", yomi_z.differ(base, copy.deepcopy(base)) == [] and all(yomi_z.differ(base, moved(n)) == [f"state check: {n}"] for n in base) and yomi_z.differ(base, {}) == [f"state check: {n}" for n in base] and yomi_z.differ(dict(curve=base["curve"]), dict(curve=[[.6], [.8, .9]])) == ["state check: curve"])
+# 足しの紙 3 節の格子 24 の例（子の process。始めの曲線の空間と作り物の列だけ）
+e24 = {**K.environ(), **dict(N="24", NC="16", M="24", RHO="1e2", NGQ="12", NGCT="24", NTH="1024", CQ="")}; del e24["CQ"]; p = subprocess.run([sys.executable, "-B", "-I", "-c", f"import sys, runpy; sys.dont_write_bytecode = True; sys.path[:0] = [{HERE!r}, {terashi.STEP!r}, {terashi.STOP!r}]; sys.argv = [{os.path.abspath(__file__)!r}, '--rei24']; runpy.run_path({os.path.abspath(__file__)!r}, run_name='__main__')"], cwd=W, env=e24, capture_output=True, text=True, timeout=900, preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_AS, (8*2**30,)*2))
+if p.returncode: say("sen_z_grid24_examples", False, err=p.stderr[-2000:].replace(HERE, "."))
+else:
+    q = json.loads(p.stdout.splitlines()[-1]); c = q["cond"]
+    say("sen_z_grid24_conditions", c["N"] == 24 and c["NC"] == 16 and c["E_integer"] and c["row_nonzeros_max"] <= 36 and c["three_row_sum_max"] < 2**20 and max(c["outer_square_sum"], c["outer_abs_square_sum"]) < 2**53, cond=c)
+    for name in q["want"]: say("sen_z_grid24_" + name, q["got"][name] == q["want"][name], got=q["got"][name], want=q["want"][name])
+    O["grid24_space"] = {k: q[k] for k in ("ndof", "setup_secs", "space_secs", "secs", "peak_GB", "column", "column_square_sum")}
 # ---- 答えの分かる z
 p = py(os.path.abspath(__file__), "--kotae", W)
 if p.returncode: say("known_z", False, err=p.stderr[-1500:].replace(HERE, "."))

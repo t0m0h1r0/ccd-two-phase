@@ -5,26 +5,70 @@ B2（--gate）と B3 の照らしは、その後。外れたら、その段の�
 --err：走りの標準の誤りの出力。字 "stop line not reached"（stop.py）を探すだけ。渡さなければ、線で止まった走りは「開かない」になる。
 --tameshi 設定.json：試しだけ。{格子: mon.setting の引数}。格子は 24 未満だけ。
 出口 0＝通った／1＝外れ"""
-import json, os, sys
-sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import hitotsu; hitotsu.fix(); import terashi, kurabe, mon
+import json, math, os, sys, types
+sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import hitotsu; hitotsu.fix(); import numpy as np, terashi, kurabe, mon
 NOTICE = "stop line not reached"; STEPS = {24: 24, 36: 54, 48: 96, 60: 150}
-# ---- 計器の記録の無い状態（前の走り）から z だけを読む道
-CODE = ("fastA.py", "fastpy.py", "r3t.py", "r3o2.py", "r3r_d.py", "r2space.py", "theta.py", "stop.py"); SCRIPTS = ("ts.py", "tac.py")
-def head_of(d):
-    with open(os.path.join(d, "log")) as f: return json.loads(f.readline())["head"]
-def states_check(d, w, tameshi=False):
-    """状態と記録の頭だけの照らし（外れの名の一覧）：版（走りの台本は ts.py か tac.py。ほかの台本・部品は今の木と同じ）、格子の数と刻み、状態のファイルがそろう事（mon.states）。値は出さない"""
-    h = head_of(d); s = h.get("sha256", {}); path = lambda f: os.path.join(terashi.STOP if f == "stop.py" else terashi.STEP, f)
-    ok = {terashi.sha(os.path.join(terashi.STOP, f)) for f in SCRIPTS} | ({terashi.sha(w["ts"])} if tameshi else set())
-    bad = [f"log head: version of {f}" for f in CODE if s.get(f) != terashi.sha(path(f))] + ([] if s.get("ta.py") in ok else ["log head: version of the run script (neither ts.py nor tac.py)"])
-    bad += [f"log head: {k}" for k, v in (("N", w["N"]), ("Nc", w["Nc"]), ("M", w["steps"]), ("NTH", w["NTH"]), ("tau", w["tau"])) if not mon.near_eq(h.get(k), v)]
-    return bad + mon.states(d, w)
-def states_gate(d, tameshi=False):
-    """替わりの門の差し込み口（外れの名の一覧を返す）。計器の z とのビットの照らし（紙の 7 節の①）は前の走りには当てられない。替わりは V の足しの紙が定める。定まるまでは、試しの他は通さない"""
-    return [] if tameshi else ["the gate for states without the instrument is not fixed yet (V): nothing is opened"]
+# ---- 計器の記録の無い状態（前の走り）から z だけを読む道。門は足しの紙 943_sen_z.md（版 09c62dd4）の 2 節の G1〜G4
+HEAD9 = ("ta.py", "stop.py", "fastA.py", "fastpy.py", "r3t.py", "r3o2.py", "r3r_d.py", "r2space.py", "theta.py")      # 記録の頭の版。欄 ta.py は tac.py
+LOADED = ("tac.py", "stop.py", "fastA.py", "fastpy.py", "r2space.py", "r3t.py", "r3o2.py", "r3r_d.py", "theta.py", "ba.py", "curve.py", "cut.py", "dsolve.py", "r2move.py", "r2step.py", "r3fast.py", "r3g.py", "ref_c.py", "t4.py")      # 走りが読み込む 19
+SAME = ("r", "mmu", "theta", "CASE", "WT", "WL", "SGM", "R", "center", "shift", "T")      # 格子に依らない欄
+AT_REST = ("sat", "E", "mom", "mass_L", "mass_H"); AT_MID = ("grad_L", "grad_H", "leak_K", "leak_mean")      # 状態の照らしに使う rec の欄（k ≥ 1 の s_k には curve も）
+where = lambda f: os.path.join(terashi.STOP if f in ("tac.py", "stop.py") else terashi.STEP, f)
+def manifest():
+    o = {}
+    for d in (terashi.STEP, terashi.STOP): o.update(json.loads(terashi.read(os.path.join(d, "MANIFEST.json"))))
+    return o
+def log_rows(d):
+    with open(os.path.join(d, "log")) as f: return [json.loads(l) for l in f]
+def head_of(d): return log_rows(d)[0]["head"]
+def finite(v): return (len(v) > 0 and all(map(finite, v))) if isinstance(v, list) else isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+def stop_lines(w):
+    """同じ版の stop.py の line を、その格子で呼んだ 4 つ（関数の字をそのまま実行する。stop.py を読み込むと走りの部品を書き替えるので読み込まない）"""
+    src = terashi.read(where("stop.py")); g = dict(math=math, D=types.SimpleNamespace(TAU=w["tau"], N=w["N"]), T3=types.SimpleNamespace(a=w["R"]), CQ=w["CQ"])
+    for f in ("u", "line"): exec(terashi.function(src, f), g)
+    return {k: g["line"](k) for k in ("curve", "solve", "theta", "map")}
+def g1(h, w):
+    want = dict(N=w["N"], Nc=w["Nc"], M=w["steps"], NTH=64*w["Nc"], r=w["r"], mmu=w["mmu"], theta=w["THETA_W"], CASE=w["CASE"], WT=w["WT"], SGM=.1, R=w["R"], center=w["center"], shift=w["shift"], T=w["tend"], tau=w["tend"]/w["steps"])
+    return [f"G1 log head: {k}" for k, v in want.items() if h.get(k) != v]
+def g2a(h, w, tameshi):
+    """記録の版：走りの時の字（sha256_used）。試しは、今の木の字（台本は試しの ts.py）"""
+    m = manifest(); name = lambda f: "tac.py" if f == "ta.py" else f
+    want = {f: (terashi.sha(w["ts"]) if f == "ta.py" else terashi.sha(where(f))) if tameshi else m[name(f)]["sha256_used"] for f in HEAD9}; got = h.get("sha256", {})
+    return [f"G2a log head: version of {f}" for f in HEAD9 if got.get(f) != want[f]] + (["G2a log head: names of the versions"] if set(got) != set(HEAD9) else [])
+def g2b():
+    """今読み込む 19 のファイル：写しの字（sha256_copy）"""
+    m = manifest(); return [f"G2b file: {f}" for f in LOADED if terashi.sha(where(f)) != m[f]["sha256_copy"]]
+def g3(d, L, w):
+    M, tau = w["steps"], w["tau"]; rec = [q["rec"] for q in L if "rec" in q]; bad = []
+    if [r.get("k") for r in rec] != list(range(M + 1)): return ["G3 log: the steps of rec"]
+    if L[-1].get("done") is not True: bad.append("G3 log: not done")
+    if any("stopped" in q for q in L): bad.append("G3 log: a stopped line")
+    for r in rec:
+        bad += [f"G3 log step {r['k']}: {n} not finite" for n in (*AT_REST, *(("curve", *AT_MID) if r["k"] else ())) if not finite(r.get(n))]
+    for f, names in [(f"s_{k:03d}.npz", ("c1", "y1")) for k in range(M + 1)] + [(f"st_{k:03d}.npz", ("cm", "ym", "t")) for k in range(1, M + 1)]:
+        try:
+            q = np.load(os.path.join(d, f)); a = {n: q[n] for n in names}
+        except Exception: bad.append(f"G3 {f}: missing or cannot be read"); continue
+        bad += [f"G3 {f}: {n} not finite or empty" for n, v in a.items() if v.size == 0 or not np.isfinite(v).all()]
+        if "t" in a and not (a["t"].size == 1 and float(a["t"]) == (int(f[3:6]) - .5)*tau): bad.append(f"G3 {f}: time")
+    return bad
+def g4(L, w):
+    q = [x for x in L if "lines" in x]
+    if len(q) != 1: return ["G4 log: the line of the stop lines"]
+    return ([] if q[0].get("CQ") == w["CQ"] else ["G4 log: CQ"]) + ([] if q[0]["lines"] == stop_lines(w) else ["G4 log: lines"])
+def states_gate(places, w, tameshi=False):
+    """G1〜G4（3 格子の全部。名だけを返す）。1 つでも外れたら 3 格子とも開かない。状態の照らし（照らし①の替わり）はここに入れず、yomi_z.py が格子ごとに当てる"""
+    bad = g2b(); heads = {}
+    for N, d in sorted(places.items()):
+        try: L = log_rows(d); h = L[0]["head"]; heads[N] = h; q = g1(h, w[N]) + g2a(h, w[N], tameshi) + g3(d, L, w[N]) + g4(L, w[N])
+        except Exception as e: q = [f"G3 log: cannot be read ({type(e).__name__})"]
+        bad += [f"grid {N}: {v}" for v in q]
+    bad += [f"G1 {k} differs between the grids" for k in SAME if len({json.dumps(h.get(k)) for h in heads.values()}) > 1] + (["G2a the versions differ between the grids"] if not tameshi and len({json.dumps(h.get("sha256"), sort_keys=True) for h in heads.values()}) > 1 else [])
+    return bad
 def states_run(places, tameshi):
-    """{格子: 場所} の全部に states_check と states_gate。外れは名を出して出口 1"""
-    w = settings(places, tameshi); q = [f"grid {N}: {v}" for N, d in sorted(places.items()) for v in states_check(d, w[N], tameshi is not None) + states_gate(d, tameshi is not None)]
+    """{格子: 場所} の全部に門。外れは名を出して出口 1"""
+    if tameshi is None and set(places) != {24, 36, 48}: raise SystemExit("yomi: --states is for the grids 24, 36, 48")
+    w = settings(places, tameshi); q = states_gate(places, w, tameshi is not None)
     if q: print("開かない", *q, sep=" | "); raise SystemExit(1)
     return w
 def settings(places, tameshi):
