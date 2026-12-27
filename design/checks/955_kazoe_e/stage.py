@@ -20,6 +20,7 @@ sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
 E = kcore.load(N, cfg["radius"]); np, RM, G = E["np"], E["RM"], E["G"]
 
 if kind == "check":
+    prob.circle(E, prob.centre(N, 0.0, cfg["ctr"]), cfg["radius"])   # sets t4.R0 to the radius used, as #954 did before its check
     want = dict(N=str(N), NC=str(2*N//3), RHO="1000", RV="100", CASE="tgs", WT="mass", PAD="1", NGQ="12", NGCT="24", XCROSS="1", R2DROPN="1", FINALPROJ="ne", R2ETA="0", SHIFT="0", THS_="256")
     got = dict(env={k: os.environ.get(k) for k in want}, NG_unset="NG" not in os.environ, rho=dict(G.rho), MU=dict(RM.MU), SG=E["SG"], R0=float(E["t4"].R0), PAD=E["R"].Space.PAD, NGQ=E["T3"].NGQ, start_points=list(G.points.__defaults__), space_cut=RM.NGC, TE=words.TE, kink=dict(R=E["K"].R, R2=E["K"].R2, R1=E["K"].R1, W=E["K"].W, LAM=E["K"].LAM, UV=E["K"].UV.tolist()))
     near = lambda a, b: all(abs(a[p]/b[p] - 1) < 1e-14 for p in b)

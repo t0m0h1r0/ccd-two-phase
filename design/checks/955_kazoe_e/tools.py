@@ -38,6 +38,7 @@ for ph in "LH":
 Z = m["Z"]; s = float(np.abs(Z.T @ (F - direct)).max()/np.abs(Z.T @ F).max()); row("body force: kink.force equals the same integral through bmat (on Z)", s <= 1e-12, rel=s)
 RM, cvec, cfrom = E["RM"], E["cvec"], E["cfrom"]; P = m["P"]; gl = RM.gbar(c0, c0); nm = RM.gradA(c0); ref_s = -E["SG"]*(P["Kst"].T @ (gl - nm*(P["d"] @ gl)/(nm @ P["d"])))
 Fs = kcore.sigma_load(E, P); s = float(np.abs(Fs - ref_s).max()/np.abs(ref_s).max()); row("surface tension: equals -sigma K*^T of r2move.gbar(c0, c0), projected", s <= 1e-12, rel=s)
+big = float(np.abs(E["SG"]*(P["Kst"].T @ gl)).max()); row("record: surface tension left after the area direction is removed, over the same before removing it", True, ours=float(np.abs(Fs).max()/big), ref=float(np.abs(ref_s).max()/big), difference=float(np.abs(Fs - ref_s).max()/big), over_body=float(np.abs(Z.T @ Fs).max()/np.abs(Z.T @ F).max()))
 w_ = np.random.default_rng(2).standard_normal(2*len(c0)); h = 1e-6; fd = (RM.Wlen(cfrom(cvec(c0) + h*w_)) - RM.Wlen(cfrom(cvec(c0) - h*w_)))/(2*h); s = float(abs(gl @ w_/fd - 1)); row("gbar(c0, c0) is the derivative of the length", s <= 1e-6, rel=s)
 # 5. D(t): against the plain recursion, both halves of tau, the add, the choice of modes
 lm = np.array([0.0, 10.0, 1e3, 1e5]); c = np.array([0.0, 1.0, -2.0, 3.0]); b2 = np.array([0.0, 5.0, 7.0, 11.0]); worst = 0.0
