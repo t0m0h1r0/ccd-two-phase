@@ -1,0 +1,10 @@
+{"dir": "kk24", "ok": true, "steps": 24, "M": 24, "N": 24, "NTH": 4096, "lines_row": true, "done": true, "stopped": null, "bad_w_steps": [], "over_line_steps": [], "why": null}
+{"dir": "kk36", "ok": true, "steps": 54, "M": 54, "N": 36, "NTH": 6144, "lines_row": true, "done": true, "stopped": null, "bad_w_steps": [], "over_line_steps": [], "why": null}
+{"dir": "kk48_12", "ok": true, "steps": 12, "M": 12, "N": 48, "NTH": 8192, "lines_row": true, "done": true, "stopped": null, "bad_w_steps": [], "over_line_steps": [], "why": null}
+{"dir": "kk48_24", "ok": true, "steps": 24, "M": 24, "N": 48, "NTH": 8192, "lines_row": true, "done": true, "stopped": null, "bad_w_steps": [], "over_line_steps": [], "why": null}
+{"dir": "kk48_48", "ok": true, "steps": 48, "M": 48, "N": 48, "NTH": 8192, "lines_row": true, "done": true, "stopped": null, "bad_w_steps": [], "over_line_steps": [], "why": null}
+{"dir": "kk48_96", "ok": true, "steps": 96, "M": 96, "N": 48, "NTH": 8192, "lines_row": true, "done": true, "stopped": null, "bad_w_steps": [], "over_line_steps": [], "why": null}
+{"dir": "kk48_48f", "ok": true, "steps": 48, "M": 48, "N": 48, "NTH": 8192, "lines_row": true, "done": true, "stopped": null, "bad_w_steps": [], "over_line_steps": [], "why": null}
+読んだ鍵： ['head.M', 'lines.CQ', 'lines.lines', 'rec.bad_w', 'rec.stop']
+{"dir": "_64/kk48_48", "ok": true, "steps": 48, "M": 48, "N": 48, "NTH": 2048, "lines_row": true, "done": true, "stopped": null, "bad_w_steps": [], "over_line_steps": [], "why": null}
+読んだ鍵： ['head.M', 'lines.CQ', 'lines.lines', 'rec.bad_w', 'rec.stop']
