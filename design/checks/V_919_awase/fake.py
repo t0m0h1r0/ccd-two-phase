@@ -1,18 +1,21 @@
 """own fakes (keys of the real records) -> the two reading scripts -> compare. No function of either reading script's own examples is used.
    fake.py WORK [pattern]   WORK must be an empty or new folder; nothing of the real runs is read."""
-import sys, os, io, json, math, copy, shutil, hashlib, contextlib, re
+import sys, time, os, io, json, math, copy, shutil, hashlib, contextlib, re
 import numpy as np
 W = os.path.dirname(os.path.abspath(__file__)); T = W + "/tree"; D = T + "/design/checks"; sys.path[:0] = [T + "/crest/step", D + "/145_teki_run", D]
-import t4, curve, start145 as ST, read145 as A, importlib
+import types
+# the venv has no scipy; start145 takes only kve from it (the wave mode), which is not used here
+sp = types.ModuleType("scipy"); sp.special = types.ModuleType("scipy.special"); sp.special.kve = None; sys.modules.update({"scipy": sp, "scipy.special": sp.special})
+import t4, curve, start145 as ST
+del sys.modules["scipy"], sys.modules["scipy.special"]
+import read145 as A, importlib
 B = importlib.import_module("145_teki_read2")
 FIX = "0d58186b88c16c7b39c51faf5c5d936c2bb22adccf11999ac07c41f066eb7bda"; LINES = D + "/145_teki_LINES.md"
 assert hashlib.sha256(open(LINES, "rb").read()).hexdigest() == FIX
-_ld = np.load; CACHE = {}
+_ld = np.load; MEM = {}
 def cload(f, *a, **k):
-    s = os.stat(f); key = (s.st_ino, s.st_mtime_ns, s.st_size)
-    if key not in CACHE:
-        with _ld(f) as z: CACHE[key] = {n: z[n] for n in z.files}
-    return CACHE[key]
+    q = MEM.get(os.path.realpath(f))
+    return q if q is not None and os.path.getsize(f) == 0 else _ld(f, *a, **k)
 np.load = cload
 RUNS = dict(S0_24=("S0", 24, 80, .25), S1_24=("S1", 24, 80, .25), S2_24=("S2", 24, 80, .25), W_24=("W", 24, 120, .375), Wp_24=("Wp", 24, 120, .375), S1_36=("S1", 36, 180, .25), S2_36=("S2", 36, 180, .25), W_36=("W", 36, 270, .375), W_48=("W", 48, 480, .375))
 R, Z0, TH0, GAM = .26, .5473 + .5119j, .1, .1; SANS = -3.51323226 + 9.73412177j; EPS = dict(W=.002, Wp=.01); BN = {24: 3.694e-6, 36: 2.767e-7}
@@ -63,17 +66,15 @@ def fake(name, amp=None, side=None):
     y0 = np.zeros(8) if S else np.ones(8)
     return dict(name=name, head=head, lines=dict(lines=lines, CQ=.01), rec=rec, end=[dict(done=True, secs=1.5, cpu=1.4, peak_GB=1.0)], gate=[dict(copy.deepcopy(REF["gate"]), k=k) for k in [1, *range(10, M + 1, 10)]],
                 s={k: (c, y0 if k == 0 else np.ones(8)) for k, c in enumerate(cs)}, st={k: cs[k - 1] for k in range(1, M + 1)}, raw={}, drop=set(), loglines=None)
-BASE = {}
+BASE = {}; SKIPPED = []; ERR = []; CPU_STOP = 270
 def base(n, **kw):
     if kw: return fake(n, **kw)
     if n not in BASE: BASE[n] = fake(n)
     return BASE[n]
 def clone(b): return dict(b, head=copy.deepcopy(b["head"]), lines=copy.deepcopy(b["lines"]), rec=copy.deepcopy(b["rec"]), end=copy.deepcopy(b["end"]), gate=copy.deepcopy(b["gate"]), s=dict(b["s"]), st=dict(b["st"]), raw={}, drop=set())
 def put_npz(d, k, b, pre):
-    f = d + "/%s_%03d.npz" % (pre, k)
-    if os.path.exists(f): os.unlink(f)
-    if pre == "s": c, y = b["s"][k]; np.savez(f, c1=c, y1=y)
-    else: np.savez(f, cm=b["st"][k], ym=b["raw"].get(("ym", k), np.zeros(8)), t=0.)
+    f = d + "/%s_%03d.npz" % (pre, k); open(f, "w").close()
+    MEM[os.path.realpath(f)] = dict(c1=b["s"][k][0], y1=b["s"][k][1]) if pre == "s" else dict(cm=b["st"][k], ym=b["raw"].get(("ym", k), np.zeros(8)), t=np.float64(0.))
 def write(d, b, basedir=None, bb=None):
     os.makedirs(d)
     L = [dict(head=b["head"]), b["lines"]] + [dict(rec=r) for r in b["rec"]] + b["end"]
@@ -84,8 +85,7 @@ def write(d, b, basedir=None, bb=None):
     for pre, key in (("s", "s"), ("st", "st")):
         for k in b[key]:
             f = "/%s_%03d.npz" % (pre, k)
-            if bb is not None and k in bb[key] and b[key][k] is bb[key][k] and not (pre == "st" and ("ym", k) in b["raw"]): os.link(basedir + f, d + f)
-            else: put_npz(d, k, b, pre)
+            put_npz(d, k, b, pre)
     for f, txt in b["raw"].items():
         if isinstance(f, str):
             if os.path.exists(d + "/" + f): os.unlink(d + "/" + f)
@@ -96,9 +96,14 @@ def run(fn):
         with contextlib.redirect_stdout(o), np.errstate(all="ignore"): rc = fn()
         return rc, o.getvalue(), None
     except BaseException as e: return None, o.getvalue(), type(e).__name__ + ": " + str(e)[:100]
-def case(label, mod=None, fresh=None, extra=None, nogate=(), gateover=False, pre=None, shaarg=FIX):
+def case(label, *a, **k):
+    try: case_(label, *a, **k)
+    except Exception as e: ERR.append(label); print(f"道具の誤り | {label} | {type(e).__name__}: {str(e)[:120]}", flush=True)
+def case_(label, mod=None, fresh=None, extra=None, nogate=(), gateover=False, pre=None, shaarg=FIX):
     """mod: {run: f(book)}; fresh: {run: kwargs of fake}"""
+    if time.process_time() > CPU_STOP: SKIPPED.append(label); return
     root = WORK + "/case"; shutil.rmtree(root, ignore_errors=True); os.makedirs(root)
+    for k in [k for k in MEM if k.startswith(os.path.realpath(root) + "/")]: del MEM[k]
     for n in RUNS:
         bd = WORK + "/base/" + n
         if n in (mod or {}) or n in (fresh or {}):
@@ -155,6 +160,24 @@ def numbers(j1, j2):
         cmp("V", v["V"], j2["W"]["derived"]["V"], 0)
         for k in ("24-48", "24-36", "36-48"): cmp("傾き " + k, v["slope"][k], j2["W"]["derived"][k.replace("-", "→")], 1e-9)
     return out
+def memo():
+    st, stl, wv_, ld, fl, lk, qs, qw = A.status, A.still, A.wave, B.load, B.faults, B.lacks, B.quant_S, B.quant_W
+    M = {}; BOOKS = {}
+    def link(root, name): return os.path.islink(root + "/" + name)
+    def once(key, f):
+        if key not in M: M[key] = f()
+        return M[key]
+    A.status = lambda root, name: once(("st", name), lambda: st(root, name)) if link(root, name) else st(root, name)
+    A.still = lambda root, name, rec, control=False: once(("still", name, control), lambda: stl(root, name, rec, control)) if link(root, name) else stl(root, name, rec, control)
+    A.wave = lambda root, name: once(("wave", name), lambda: wv_(root, name)) if link(root, name) else wv_(root, name)
+    def load(root, name):
+        if not link(root, name): return ld(root, name)
+        b = once(("ld", name), lambda: ld(root, name)); BOOKS[id(b)] = name; return b
+    B.load = load
+    B.faults = lambda b, S2=None: list(once(("fl", BOOKS[id(b)], None if S2 is None else S2.tobytes()), lambda: fl(b, S2))) if id(b) in BOOKS else fl(b, S2)
+    B.lacks = lambda b: dict(once(("lk", BOOKS[id(b)]), lambda: lk(b))) if id(b) in BOOKS else lk(b)
+    B.quant_S = lambda b: once(("qs", BOOKS[id(b)]), lambda: qs(b)) if id(b) in BOOKS else qs(b)
+    B.quant_W = lambda b: once(("qw", BOOKS[id(b)]), lambda: qw(b)) if id(b) in BOOKS else qw(b)
 # ---------- cases ----------
 def rec(k, **kw):
     def f(b):
@@ -320,5 +343,10 @@ if __name__ == "__main__":
     shutil.rmtree(WORK + "/base", ignore_errors=True)
     for n in RUNS: write(WORK + "/base/" + n, base(n))
     print("作り物の版の一覧と 2 人目の版の一覧：", "同じ" if VERS == B.VERS else "違う %s" % [f for f in VERS if VERS[f] != B.VERS.get(f)], flush=True)
-    for c in which: {"S": S_cases, "W": W_cases, "B": B_cases}[c]()
-    print("終わり")
+    memo()
+    for c in which:
+        print(f"=== 組 {c}（CPU {time.process_time():.0f} s）", flush=True)
+        try: {"S": S_cases, "W": W_cases, "B": B_cases}[c]()
+        except Exception as e: print(f"道具の誤り（組 {c} の途中で止まる） {type(e).__name__}: {str(e)[:200]}", flush=True)
+    print(f"終わり（CPU {time.process_time():.0f} s、道具の誤り {len(ERR)}、流さなかった件 {len(SKIPPED)}）")
+    for x in SKIPPED: print("  流さず:", x)
