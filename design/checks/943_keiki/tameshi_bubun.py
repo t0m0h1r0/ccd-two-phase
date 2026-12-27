@@ -1,5 +1,5 @@
 """計器の部品の試し（答えの分かる小さい入力。1 歩は流さない）。成る例と外れる例の組で、線は値の前にここに書く。  tameshi_bubun.py 名"""
-import os, sys, json, resource; resource.setrlimit(resource.RLIMIT_AS, (4*2**30,)*2); sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import tameshi_kankyo as K; os.environ.update(K.ENV); [os.environ.pop(k, None) for k in K.CLEAN]
+import os, sys, json, resource; resource.setrlimit(resource.RLIMIT_AS, (4*2**30,)*2); sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import hitotsu; hitotsu.fix(); import tameshi_kankyo as K; os.environ.update(K.ENV); [os.environ.pop(k, None) for k in K.CLEAN]
 import run_keiki, inspect, numpy as np, fastA, r3t as T, theta, stop, keiki, utsushi, hat as H, terashi
 from curve import evalz, area_quad
 D, T3, RM, G = T.D, T.T3, T.RM, T.G; D.setup(); O = {}; BAD = []; rng = np.random.default_rng(943)
@@ -43,6 +43,8 @@ say("point_residual_two_fields", np.abs(rr - r0 - add).max() <= 1e-15 and np.abs
 # 7. ϖ：曲線の式に決まった平行移動 s0 を入れる。円の上の 2 つのノルムは手で出る（円からの外れの分だけ緩い線）
 s0 = 1e-7*(.6 + .8j); mv = tau/2*(Pc["Kst"] @ y); m = keiki.varpi(dict(c=c, Kst=Pc["Kst"]), y, T3.cfrom(T3.cvec(c) + mv), tau); m1 = keiki.varpi(dict(c=T3.cfrom(T3.cvec(c) - mv) - s0, Kst=Pc["Kst"]), y, c, tau); n0 = 1e-7*np.sqrt(np.pi*R); ex = [np.sqrt(D.SGM)*n0/R + n0, n0*np.sqrt(1 + 1/R**2)]
 say("varpi_injected", all(rel(p, v_) < .02 for p, v_ in zip(m1, ex)) and max(m) < 1e-13, put=ex, read=m1, read_without=m)
+# 9. near の集計：0 件は null、NaN は NaN のまま
+n0, n1, n2 = keiki.near_sum([]), keiki.near_sum([(True, 5, 1e-16), (False, 8, float("nan")), (True, 3, 2e-16)]), keiki.near_sum([(True, 5, 1e-16), (False, 8, 3e-15)]); say("near_sum", n0 == dict(calls=0, it_max=None, missed=None, last_max=None) and np.isnan(n1["last_max"]) and n1["missed"] == 1 and n2 == dict(calls=2, it_max=8, missed=1, last_max=3e-15), none=n0, good=n2)
 # 8. 計器を 2 度載せない／別の版に載せない
 try: keiki.install("unused"); say("second_install_refused", False)
 except RuntimeError: say("second_install_refused", True)

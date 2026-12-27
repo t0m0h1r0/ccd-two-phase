@@ -8,7 +8,7 @@
   theta_curve        同じ物を像の曲線の標本で（ω′）
   eps, eps_last      隙間の測りの、抜けた値での Newton 1 回分 de（k = 0…K−1 と、最後の k = K）
   j_stop             最後に測った隙間 e の [2 乗平均の形のノルム, 最大]
-  it                 反復の [届いたか, 回数, 最後の変化]：one_pts・one_curve・offset は回ごと。near は {calls, it_max, missed, last_max}（読みのための呼び出しは数えない）
+  it                 反復の [届いたか, 回数, 最後の変化]：one_pts・one_curve・offset は回ごと。near は {calls, it_max, missed, last_max}（読みのための呼び出しは数えない。0 件なら null）
   trial              {mid|end: {E: ‖Z−E Z_r‖ の, C: ‖C Z‖ の [ノルムの相対値, 成分ごとの相対値の最大]}}（hat.trial）
   z_mid z_end (z_0)  [外の節点の (Σ|z|²)^{1/2}, ŷ の同じノルム]
   varpi              {run|hat: [s のノルム, σ·t のノルム]}  σ = c̃ − c₀ − (τ/2)K*₀y₀。右辺は long double（K*₀ 自体の丸めは入らない）
@@ -36,6 +36,9 @@ def step(P0, y0, A0, tn):
     CAP.update(flow=[], pts=None, fit=[]); o = IN["step"](P0, y0, A0, tn); t = time.time(); r = read(P0, y0, o[0], o[1], tn); OUT["k"] += 1; r = dict(k=OUT["k"], **r, secs=time.time() - t)
     if OUT["f"] is None: OUT["f"] = open(os.path.join(OUT["dir"], "keiki.jsonl"), "x"); print(json.dumps(dict(head=head())), file=OUT["f"], flush=True)
     print(json.dumps(r), file=OUT["f"], flush=True); CAP.update(flow=[], pts=None, fit=[]); return o
+def near_sum(q):
+    """near の集計。0 件は None（「抜け 0」と読めない）。最後の変化の NaN は NaN のまま残る（np.max）"""
+    return dict(calls=len(q), it_max=max(i for _, i, _ in q), missed=sum(not k for k, _, _ in q), last_max=float(np.max([c for _, _, c in q]))) if q else dict(calls=0, it_max=None, missed=None, last_max=None)
 nm = lambda r, w: [float(np.sqrt(np.sum(w*np.abs(r)**2))), float(np.abs(r).max())]
 def residual(S, ph, y, x, z, tau, X, Z):
     pad = S.__dict__.get("_pad"); u, v, _ = T3.vel(S, ph, y, (x + X)/2, (z + Z)/2)
@@ -56,9 +59,9 @@ def read(P0, y0, P1, y1, tn):
     Pm = next(P for P in T.SP.values() if P["S"] is Sm); need(P1["S"] is not Sm, "spaces"); h0, hm = H.hat(S0, y0), H.hat(Sm, ym); M = T3.NTH; ln = {p: float(np.abs(CAP["fit"][j]["off"][-1][0].d1).mean()*2*np.pi) for j, p in enumerate(ph)}
     def res(c, w, h): (S, p, y, x, z, t), (X, Z) = c[0], c[1][:2]; return {"run": nm(residual(S, p, y, x, z, t, X, Z), w), "hat": nm(residual(S, p, h, x, z, t, X, Z), w)}
     two = lambda C, w, h: (lambda q: {f: {p: q[p][f] for p in ph} for f in ("run", "hat")})({p: res(C[p], w[p], h) for p in ph}); W, V = {p: pts[p][2] for p in ph}, {p: ln[p]/M for p in ph}
-    o.update(half=two(hf, W, h0), full=two(fu, W, hm), gamma=two(ga, V, hm)); fits = dict(zip(ph, CAP["fit"])); nr = lambda q: dict(calls=len(q), it_max=max([i for _, i, _ in q], default=0), missed=sum(not k for k, _, _ in q), last_max=max([c for _, _, c in q], default=0.))
+    o.update(half=two(hf, W, h0), full=two(fu, W, hm), gamma=two(ga, V, hm)); fits = dict(zip(ph, CAP["fit"]))
     o.update(theta_pts={p: [nm(r, W[p]) for r, _ in f["pts"]] for p, f in fits.items()}, theta_curve={p: [nm(r, V[p]) for r, _ in f["curve"]] for p, f in fits.items()}, eps={p: [nm(q[2], V[p]) for q in f["off"][:-1]] for p, f in fits.items()}, eps_last={p: nm(f["off"][-1][2], V[p]) for p, f in fits.items()}, j_stop={p: nm(f["off"][-1][1], V[p]) for p, f in fits.items()})
-    o["it"] = {p: dict(one_pts=[i for _, i in f["pts"]], one_curve=[i for _, i in f["curve"]], offset=[q[3] for q in f["off"]], near=nr(f["near"])) for p, f in fits.items()}
+    o["it"] = {p: dict(one_pts=[i for _, i in f["pts"]], one_curve=[i for _, i in f["curve"]], offset=[q[3] for q in f["off"]], near=near_sum(f["near"])) for p, f in fits.items()}
     o["trial"] = dict(mid=H.trial(Sm, Pm["Z"]), end=H.trial(P1["S"], P1["Z"])); o.update(z_mid=H.z(Sm, ym), z_end=H.z(P1["S"], y1), varpi=dict(run=varpi(P0, y0, Pm["c"], tau), hat=varpi(P0, h0, Pm["c"], tau)), len=ln)
     if OUT["k"] == 0: o["z_0"] = H.z(S0, y0)
     return o
