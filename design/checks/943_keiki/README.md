@@ -163,10 +163,10 @@
 # 前の走りの状態から z だけ（ユーザーの許しの後、台帳を通して。格子 n ＝ 24・36・48 を 1 本ずつ）
 source crest/step/env.sh theoremA n 2; export SHIFT=0
 S="--states 24:場所 --states 36:場所 --states 48:場所"     # 3 つとも停止の線の組（紙の 1 節）
-python -B -I crest/step/envgate.py $K/yomi_z.py _out/honban/z_n --only n --site 前の走りのsite-packages $S
+python -B -I crest/step/envgate.py $K/yomi_z.py $K/_out/honban/z_n --only n --site 前の走りのsite-packages $S
 # 出力の場所は格子ごとに別（envgate の環境の記録 z_n.yomi_z.env.json が格子ごとに残る）
 # 3 格子の後（1 スレッドの新しい shell で）
-python -B -I $K/yomi.py --sz-only --out 読み.json $S --z 24:_out/honban/z_24/z_24.jsonl --z 36:_out/honban/z_36/z_36.jsonl --z 48:_out/honban/z_48/z_48.jsonl
+python -B -I $K/yomi.py --sz-only --out 読み.json $S --z 24:$K/_out/honban/z_24/z_24.jsonl --z 36:$K/_out/honban/z_36/z_36.jsonl --z 48:$K/_out/honban/z_48/z_48.jsonl
 ```
 費用は設計の紙の 5b 節。
 
