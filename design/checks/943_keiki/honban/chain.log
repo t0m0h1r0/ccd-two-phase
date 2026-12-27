@@ -1,0 +1,19 @@
+start 24 2026-12-27T22:48:17Z
+exit 0
+943_hon24: yes, day at most 46.3 of 95.5, memory at most 3 GB
+{"day": "2026-12-27", "limit": 96.0, "line": 95.5, "limit_GB": 40.0, "used": 46.235, "cpu": 46.235, "other": {}, "GB": 0, "peak_GB": 16.82, "paused": null, "reserved": {}}
+end 24 rc 0 2026-12-27T22:48:59Z
+written
+start 36 2026-12-27T22:48:59Z
+exit 0
+943_hon36: yes, day at most 46.5 of 95.5, memory at most 3 GB
+{"day": "2026-12-27", "limit": 96.0, "line": 95.5, "limit_GB": 40.0, "used": 46.331, "cpu": 46.331, "other": {}, "GB": 0, "peak_GB": 16.82, "paused": null, "reserved": {}}
+end 36 rc 0 2026-12-27T22:52:17Z
+written
+start 48 2026-12-27T22:52:17Z
+exit 0
+943_hon48: yes, day at most 47.5 of 95.5, memory at most 3 GB
+{"day": "2026-12-27", "limit": 96.0, "line": 95.5, "limit_GB": 40.0, "used": 46.767, "cpu": 46.767, "other": {}, "GB": 0, "peak_GB": 16.82, "paused": null, "reserved": {}}
+end 48 rc 0 2026-12-27T23:06:54Z
+written
+ALL
