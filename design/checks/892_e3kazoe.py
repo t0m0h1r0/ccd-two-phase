@@ -11,7 +11,7 @@
   M3 ＝ 長さ a = A·h|log h| の弧 × 続く K = ceil(h^{-1/2}) 歩（2K 半歩）に入る悪い（場所・半歩）の組の最大。
 計算：曲線は時間に Chebyshev 24 点、助変数に 2048 点の Fourier。角ごとの d は、長さ約 h の時間の塊の中の 6 点の補間。
 
-使い方：--tools（答えの分かる例。先に流す）／--run 問題 格子,…  出力の JSON／--read JSON …
+使い方：--tools（答えの分かる例。先に流す）／--tools2（基の曲線で遅い数えと比べる）／--run 問題 格子,…  出力の JSON／--read JSON …／--judge JSON …
 """
 import json
 import sys
@@ -561,6 +561,24 @@ def tools():
     return 0 if ok else 1
 
 
+def tools2():
+    """基の問題の曲線そのもので、3 つの量を、字のままの遅い数えと比べる（値を出した後に足した照らし）。"""
+    cv, ok = Curve("tg", **TG), True
+    for N, q in ((48, 0), (48, 3), (60, 7)):
+        ev = events(prepare(cv, N), N, PROB["tg"][1][q])
+        nh, h = grid(N), 1.0 / N
+        lg, r = h * np.log(N), measure(cv, ev, N)
+        for c in (0, 5):
+            p, C = CONF[c]
+            b = ev["fl"] | (ev["ad"] <= C * h**p)
+            s = cv.label(ev["ph"][b], ev["k"][b] * T / nh)
+            nv = naive(ev["pid"][b], ev["k"][b], s, lambda x, k: cv.arcpos(x, k * T / nh), lambda g: float(cv.length(g * T / nh)), N, nh, [4 * x * lg for x in CR], [x * lg for x in CA])
+            got = (r[c]["M1"], r[c]["M2"], r[c]["M3"])
+            ok &= got == nv
+            print(f"R5 基の問題 N = {N}、置き方 {q}、p = {p:g}、C_w = {C:g}：{got}／遅い数え {nv} → {'合う' if got == nv else '外れ'}")
+    return 0 if ok else 1
+
+
 # ---------------------------------------------------------------- 数え
 RND = np.random.default_rng(892).random((20, 2)).tolist()
 PROB = {
@@ -615,11 +633,47 @@ def read(paths):
     return 0
 
 
+def judge(paths):
+    """1 節で固定した線の当てはめ（C_w = 1・10 の 4 組。冪は丸めずに比べる）と、結果の表の行。"""
+    rows = [r for p in paths for r in json.load(open(p))]
+    for prob in dict.fromkeys(r["prob"] for r in rows):
+        Rw = [r for r in rows if r["prob"] == prob]
+        Ns = sorted({r["N"] for r in Rw})
+        up = Ns[-4:]
+        sl = lambda y: float(np.polyfit(np.log(up), np.log(y), 1)[0]) if min(y) > 0 else float("nan")
+        get = [("M1", lambda r: r["M1"])] + [(f"M2 c={x:g}", lambda r, i=i: r["M2"][i]) for i, x in enumerate(CR)] + [(f"M3 A={x:g}", lambda r, i=i: r["M3"][i]) for i, x in enumerate(CA)]
+        a = {}
+        print(f"\n== {prob}（冪は格子 {up}）")
+        for nm, f in get:
+            for q, (p, c) in enumerate(CONF):
+                v = [np.array([f(r["res"][q]) for r in Rw if r["N"] == N]) for N in Ns]
+                mx, md = [int(x.max()) for x in v], [float(np.median(x)) for x in v]
+                a[nm, q] = sl(mx[-4:]), sl(md[-4:]), mx[-4:]
+                print(f"| {nm} | {p:g}・{c:g} | {'・'.join(map(str, mx))} | {'・'.join(f'{x:g}' for x in md)} | {a[nm, q][0]:.3f}／{a[nm, q][1]:.3f} |")
+        qs = [q for q, (_, c) in enumerate(CONF) if c < 100]
+
+        def line(nms, good, bad):
+            z = [a[n, q] for n in nms for q in qs]
+            return "成る向き" if all(good(x) for x in z) else "外れる向き" if any(bad(x) for x in z) else "決められない"
+
+        print("(E3-1)", line(["M1"], lambda x: x[0] <= 0.15, lambda x: min(x[:2]) >= 0.25),
+              "／(E3-2)", line(["M2 c=0.25", "M2 c=1"], lambda x: x[0] <= 0.05 and x[2][-1] <= x[2][0], lambda x: min(x[:2]) >= 0.2),
+              "／(E3-3)", line(["M3 A=1", "M3 A=4"], lambda x: x[0] <= 0.30, lambda x: min(x[:2]) >= 0.45), end="")
+        a1, s = [a["M1", q][0] for q in qs], [max(a["M3 A=1", q][0], a["M3 A=4", q][0]) + 2 * a["M1", q][0] for q in qs]
+        g = [x < 0.25 and y < 0.5 for x, y in zip(a1, s)]
+        print("／合わせて", "決められない" if np.isnan(s).any() else "成る向き" if all(g) else "外れる向き" if not any(g) else "決められない", f"（α₃ + 2α₁ = {'・'.join(f'{x:.3f}' for x in s)}）")
+    return 0
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[0] == "--tools":
         sys.exit(tools())
+    if a[0] == "--tools2":
+        sys.exit(tools2())
     if a[0] == "--run":
         sys.exit(run(a[1], [int(x) for x in a[2].split(",")], a[3]))
+    if a[0] == "--judge":
+        sys.exit(judge(a[1:]))
     if a[0] == "--read":
         sys.exit(read(a[1:]))
