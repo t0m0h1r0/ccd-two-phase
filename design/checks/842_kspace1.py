@@ -1,11 +1,12 @@
 """842 kspace1: reading script (first reader) for the space accuracy inside the phases and near the interface, viscosity-jump pair
-(density ratio 1000, viscosity ratio 100, centre placement only, 256 Theta samples per interval, grids 24, 36, 48).
-Table fixed before any value: TABLE_KINK_SPACE.md (de93820887d3308230a92845230a8022220ab8a0), problem TABLE_KINK.md.
+(density ratio 1000, viscosity ratio 100, centre placement only, 256 Theta samples per interval, read grids 36, 48, 60; grid 24 record only).
+Table fixed before any value: TABLE_KINK_SPACE.md (2eb567ff9a4e66ec4833cb9956eeb9b267429850, with addendum 2), problem TABLE_KINK.md.
 Definitions and the choices the table text leaves open: design/checks/842_kspace1.md section 1 (fixed before the values).
 
-  python 842_kspace1.py RUN24 RUN36 RUN48                 default: no error value is computed or printed. Reports: finished?, setting, NTH = 256 Nc,
+  python 842_kspace1.py RUN36 RUN48 RUN60 [RUN24]         default: no error value is computed or printed. Reports: finished?, setting, NTH = 256 Nc,
                                                           gate quantities, missing files, NaN. Says whether the values would be opened.
-  python 842_kspace1.py --open 8107668736 RUN24 RUN36 RUN48   opens the values only when the number of the same-answer check is exactly 8107668736 AND every gate passes.
+  python 842_kspace1.py --open 8107668736 RUN36 RUN48 RUN60 [RUN24]   opens the values only when the number of the same-answer check is exactly 8107668736, the gates of 36, 48, 60 all pass,
+                                                          AND main's docs/now.md has the permit line (tools/ops/open_gate.py, #902). Grid 24 is a record only (p(24->36)); it never changes a word.
 Hidden helper (not for people): --child-read RUN N   (one grid per process; crest/step reads its grid from the environment).
 Python with scipy (crest/step needs it) is only needed for the opened reading; the default mode is numpy only."""
 import sys, os, json, math, subprocess
@@ -16,12 +17,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STEP = os.path.normpath(os.path.join(HERE, "..", "..", "crest", "step"))
 TE = .075; R0 = .26; R2 = .32; R1 = .45; OMEGA = 4.; LAMBDA = 4.; X0 = np.array([.5473, .5119]); UD = np.array([.6, .8])
 MU = {"L": 1e-4, "H": 1e-2}
-GRIDS = (24, 36, 48); MSTEP = {24: 24, 36: 54, 48: 96}; DCUT = 1/16; NTH_PER_NC = 256
+GRIDS = (36, 48, 60); GRID24 = 24; MSTEP = {24: 24, 36: 54, 48: 96, 60: 150}; DCUT = 1/16; NTH_PER_NC = 256   # read grids 36, 48, 60 (TABLE_KINK_SPACE.md addendum 2); 24 is a record only
+PAIRS = ((36, 48), (48, 60)); PAIR_NAMES = ("36→48", "48→60"); PAIR24 = (24, 36)
+TABLE_VERSION = "2eb567ff9a4e66ec4833cb9956eeb9b267429850"      # table commit (qa/685-time-table); the permit line in docs/now.md names it
+GROUP = "粘性の跳びの組での、相の中と界面の近くの空間の精度"      # the group name of the permit line (docs/now.md, section 未開封の値)
 SAME_ID = "8107668736"          # the same-answer check of the 256-sample set ("fits": #842 8107668736)
 LINE_M1 = 3.8; LINE_M2 = 1.8; RATIO_LO, RATIO_HI = 2.346, 3.066
 REGIONS = ("int", "near", "all"); PHASES = ("L", "H", "LH"); TIMES = ("T/3", "2T/3", "T")
 STOP128 = "128 点では、格子 24（4 歩目）と格子 36（1 歩目）が停止の線に届かずに止まった（A 8098919783）"
-FIXED_WORDS = ("1 区間 256 点の設定で", STOP128, "置き方 1 つ（中心）", "次数の値は言えない（傾きの散りを並べる）",
+FIXED_WORDS = ("1 区間 256 点の設定で", "読む格子は 36・48・60（値の前に 24・36・48 から替えた：#145 8112336006）", STOP128, "置き方 1 つ（中心）", "次数の値は言えない（傾きの散りを並べる）",
                "粘性が違う時に収束の定理が当たるかは言わない", "G6 の成立ではない")
 
 # ---------------- exact solution (from the text of TABLE_KINK.md; independent of the run script) ----------------
@@ -92,8 +96,9 @@ def split_record(pts, cutcells, N, rr):
             o[f"{rg}|{nm}"] = None if m.sum() == 0 else dict(l2=float(np.sqrt((w[m] @ (e[m]**2))/w[m].sum())), linf=float(e[m].max()), n=int(m.sum()), sumw=float(w[m].sum()))
     return o
 
-def table_rows(cols):
-    """cols: {N: [per time dict {'region|phase': {l2, linf}}]} -> m1, m2 row lists with the two slopes per column (24->36, 36->48)."""
+def table_rows(cols, cols24=None):
+    """cols: {N: [per time dict {'region|phase': {l2, linf}}]} for the read grids 36, 48, 60 -> m1, m2 row lists with the two slopes per column (36->48, 48->60).
+    cols24 (optional, record only): the grid-24 columns; adds p24 = p(24->36) to each row (None when a value is not positive and finite)."""
     Ns = GRIDS; m1, m2 = [], []
     for ti, tn in enumerate(TIMES):
         for key in cols[Ns[0]][ti]:
@@ -101,7 +106,10 @@ def table_rows(cols):
             for nrm in ("l2", "linf"):
                 E = [cols[N][ti][key][nrm] for N in Ns]
                 if not all(math.isfinite(v) and v > 0 for v in E): raise ValueError(f"誤差が 0 か有限でない：{tn} {key} {nrm}")
-                row = dict(time=tn, region=r, phase=p, norm=nrm, E=E, p=[slope(E[0], E[1], Ns[0], Ns[1]), slope(E[1], E[2], Ns[1], Ns[2])])
+                row = dict(time=tn, region=r, phase=p, norm=nrm, E=E, p=[slope(E[0], E[1], Ns[0], Ns[1]), slope(E[1], E[2], Ns[1], Ns[2])], p24=None)
+                if cols24 is not None and Ns[0] > GRID24:
+                    e24 = cols24[ti][key][nrm]
+                    if math.isfinite(e24) and e24 > 0: row["p24"] = slope(e24, E[0], GRID24, Ns[0])
                 if r == "int" and p in ("L", "H"): m1.append(row)
                 elif r in ("near", "all"): m2.append(row)
     return m1, m2
@@ -110,15 +118,19 @@ def label(r): return f"{r['time']}・{ {'int':'内部','near':'近く','all':'�
 
 def judge(rows, line):
     """('超える' | '超えない', lowest three slopes as (slope, column, pair), failing list)."""
-    sl = sorted(((p, label(r), ("24→36", "36→48")[i]) for r in rows for i, p in enumerate(r["p"])), key=lambda v: v[0])
+    sl = sorted(((p, label(r), PAIR_NAMES[i]) for r in rows for i, p in enumerate(r["p"])), key=lambda v: v[0])
     fail = [(p, c, pr) for p, c, pr in sl if not p >= line]
     return ("超える" if not fail else "超えない"), sl[:3], fail
 
-def words(cols):
-    """rows 1 and 2 of the table, (M1) and (M2) separately. Raises ValueError (= 読めない) on zero or non-finite errors."""
-    m1, m2 = table_rows(cols); assert len(m1) == 12 and len(m2) == 36, (len(m1), len(m2))
-    return dict(m1=dict(zip(("word", "lowest3", "fail"), judge(m1, LINE_M1)), n_slopes=2*len(m1), rows=m1),
-                m2=dict(zip(("word", "lowest3", "fail"), judge(m2, LINE_M2)), n_slopes=2*len(m2), rows=m2))
+def record24(rows):
+    """record (not judged): the p(24->36) of every column, lowest three, and how many are below the line (grid 24 never changes the word)."""
+    sl = sorted(((r["p24"], label(r)) for r in rows if r["p24"] is not None), key=lambda v: v[0]); return sl
+
+def words(cols, cols24=None):
+    """rows 1 and 2 of the table, (M1) and (M2) separately. Raises ValueError (= 読めない) on zero or non-finite errors of grids 36, 48, 60."""
+    m1, m2 = table_rows(cols, cols24); assert len(m1) == 12 and len(m2) == 36, (len(m1), len(m2))
+    return dict(m1=dict(zip(("word", "lowest3", "fail"), judge(m1, LINE_M1)), n_slopes=2*len(m1), rows=m1, p24=record24(m1) if cols24 is not None else None),
+                m2=dict(zip(("word", "lowest3", "fail"), judge(m2, LINE_M2)), n_slopes=2*len(m2), rows=m2, p24=record24(m2) if cols24 is not None else None))
 
 # ---------------- gate (numpy only) ----------------
 def _jl(path): return [json.loads(l) for l in open(path)]
@@ -252,48 +264,116 @@ def child_read(run, N, ks=None):
     M = MSTEP[N]; ks = ks or [M*j//3 for j in (1, 2, 3)]
     return dict(N=N, M=M, which=ks, times=[read_time(run, N, k, M) for k in ks])
 
+def fit_state(N, t):
+    """control (record): the exact solution at time t fitted into the space of the exact circle at that time (same grid, same time, the interpolated exact circle).
+    Same recipe as the run script's first step (least squares in the kernel space on the cut-cell points G.Pts, G.solve). Returns (c, y). No run is used."""
+    L = load_modules(N); G, RM, t4 = L["G"], L["RM"], L["t4"]; t4.R0 = R0
+    c = np.asarray(RM.make_c(L["NC"], tuple((X0 + UD*t - .5)*N), N)); P = RM.space(c); S, Z = P["S"], P["Z"]
+    q = G.Pts(c, [(0, 0)]); B = q.B(S, (0, 0)); tg = {p: np.concatenate(uref(q.p[p][0], q.p[p][1], t)) for p in q.p}
+    y, _ = G.solve(Z.T @ q.gram(B).toarray() @ Z, Z, lambda yy: q.load(B, {p: tg[p] - B[p] @ yy for p in B}), np.zeros(S.ndof), 5)
+    return c, y
+
+def read_fields(N, c, y, t):
+    """columns of a given curve and coefficient vector (same code as read_time after the state is loaded)."""
+    L = load_modules(N); T3 = L["T3"]; S = Lite(c, N)
+    if len(y) != S.ndof: raise ValueError(f"自由度が合わない（y {len(y)}、空間 {S.ndof}）")
+    pts = {}; badw = 0.
+    for ph in ("L", "H"):
+        x, yy, w = S.pts[ph]; u, v, bad = T3.vel(S, ph, y, x, yy); badw += float(w[np.asarray(bad, bool)].sum())
+        a, b = uref(x, yy, t); pts[ph] = (x, yy, w, np.hypot(u - a, v - b), dist_exact(x, yy, t))
+    if badw > 0: raise ValueError(f"外の点（係数の外、重み {badw:.3g}）")
+    cut = np.array([i*N + j for i, j in S.cut]); col = columns(pts, cut, N)
+    return {f"{r}|{p}": dict(l2=v[0], linf=v[1], n=v[2], sumw=v[3]) for (r, p), v in col.items()}, int(S.ndof)
+
+def child_fit(N):
+    M = MSTEP[N]; out = []
+    for j in (1, 2, 3):
+        t = j*TE/3; c, y = fit_state(N, t); cols, nd = read_fields(N, c, y, t); out.append(dict(t=t, cols=cols, ndof=nd))
+    return dict(N=N, times=out)
+
 # ---------------- parent ----------------
-def spawn_read(run, N):
-    """one child process per grid (its own environment); returns the JSON of child_read."""
-    p = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "--child-read", run, str(N)], capture_output=True, text=True)
-    if p.returncode != 0: raise RuntimeError(f"N={N} の読みが失敗：{p.stderr.strip().splitlines()[-1] if p.stderr.strip() else p.returncode}")
+def _child(args, N):
+    p = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), *args], capture_output=True, text=True)
+    if p.returncode != 0: raise RuntimeError(f"N={N} の子の処理が失敗：{p.stderr.strip().splitlines()[-1] if p.stderr.strip() else p.returncode}")
     return json.loads(p.stdout)
 
-def cols_of(reads): return {N: [t["cols"] for t in reads[N]["times"]] for N in GRIDS}
+def spawn_read(run, N):
+    """one child process per grid (its own environment); returns the JSON of child_read."""
+    return _child(["--child-read", run, str(N)], N)
 
-def run_all(runs, open_id=None, out=print):
-    """runs: {24: dir, 36: dir, 48: dir}. Returns (verdict dict). Prints only gate quantities unless the values are opened."""
+def spawn_fit(N):
+    """the control: exact solution fitted at T/3, 2T/3, T on the exact circle (no run)."""
+    return _child(["--child-fit", str(N)], N)
+
+def permit():
+    """#902: ask the permit list of main (docs/now.md) before any value is read. Raises SystemExit (NotOpen) when the line is not there."""
+    sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..")))
+    from tools.ops.open_gate import require_open
+    return require_open(TABLE_VERSION, GROUP)
+
+def cols_of(reads, Ns=None): return {N: [t["cols"] for t in reads[N]["times"]] for N in (Ns or GRIDS)}
+
+def run_all(runs, open_id=None, out=print, permit_fn=None, spawn_fn=None, fit_fn=None):
+    """runs: {36: dir, 48: dir, 60: dir} and optionally 24: dir (record only). Prints only gate quantities unless the values are opened.
+    Order before a value is read: (1) number of the same-answer check, (2) the gates of 36, 48, 60, (3) the permit line in main (#902), (4) the child processes."""
+    spawn_fn = spawn_fn or (lambda r, N: spawn_read(r, N)); fit_fn = fit_fn or spawn_fit; permit_fn = permit_fn or permit
     gates = {N: gate(runs[N], N) for N in GRIDS}; allok = all(g["ok"] for g in gates.values()); res = dict(gates=gates, opened=False, gate_pass=allok)
+    g24 = gate(runs[GRID24], GRID24) if GRID24 in runs else None; res["gate24"] = g24
     out("== 門（誤差の値は出さない）==")
-    for N in GRIDS:
-        g = gates[N]; out(f"N={N}: " + ("通る" if g["ok"] else "外れ") + f" | 終わり {g.get('done')}・止まり {g.get('stopped')}・歩 {g.get('steps')}/{g['M']}・NTH/Nc {g.get('NTH_per_Nc')}"
+    for N in GRIDS + ((GRID24,) if g24 else ()):
+        g = gates[N] if N in gates else g24
+        out(f"N={N}" + ("（記録だけ・合否にしない）" if N == GRID24 else "") + ": " + ("通る" if g["ok"] else "外れ") + f" | 終わり {g.get('done')}・止まり {g.get('stopped')}・歩 {g.get('steps')}/{g['M']}・NTH/Nc {g.get('NTH_per_Nc')}"
             + (f" | 比 {g['ratio_log']}・W·κ {g['Wk_log']:.3g}・grad {g.get('grad')}・grad_y0 {g.get('grad_y0')}・R/h⁴ 厳 {g['R_over_h4_tight']:.3g}・緩 {g['R_over_h4_loose']:.3g}" if "ratio_log" in g else ""))
         for w in g["why"]: out("   - " + w)
     if open_id is None:
         res["word"] = "開いていない（--open の番号が無い）"; out("値は開かない：--open <同じ答えの確かめの番号> が無い。" + ("門は全部通る。" if allok else "門が外れている（読めない）。")); return res
     if open_id != SAME_ID: res["word"] = "開かない（番号が同じ答えの確かめと合わない）"; out(f"値は開かない：番号 {open_id} は同じ答えの確かめ（{SAME_ID}）と合わない。"); return res
-    if not allok: res["word"] = "読めない（門が外れた。値は開かない）"; out("値は開かない：門が全部は通っていない → 読めない（256 点でも届かない走りが出ても、512 点へは替えない）。"); return res
+    if not allok: res["word"] = "読めない（門が外れた。値は開かない）"; out("値は開かない：36・48・60 の門が全部は通っていない → 読めない（256 点でも届かない走りが出ても、512 点へは替えない）。"); return res
+    try: res["permit_main"] = permit_fn()
+    except SystemExit as ex:
+        res["word"] = "開かない（許しの行が無い）"; out(str(ex)); return res
     res["opened"] = True
     try:
-        reads = {N: spawn_read(runs[N], N) for N in GRIDS}; res["reads"] = reads; wd = words(cols_of(reads)); res["words"] = wd
+        reads = {N: spawn_fn(runs[N], N) for N in GRIDS}; res["reads"] = reads
+        r24 = None
+        if g24 and g24["ok"]:
+            try: r24 = spawn_fn(runs[GRID24], GRID24); res["reads"][GRID24] = r24
+            except (ValueError, RuntimeError) as ex: out(f"格子 24：並べない（{ex}）。語は替えない")
+        elif g24: out("格子 24：行 0 に当たるので並べない（訳は上の門の行）。語は替えない")
+        wd = words(cols_of(reads), cols_of(res["reads"], (GRID24,))[GRID24] if r24 else None); res["words"] = wd
     except (ValueError, RuntimeError, AssertionError) as ex:
         res["word"] = f"読めない（{ex}）"; out("読めない：" + str(ex)); return res
     out("== 読み ==")
     for key, nm in (("m1", "(M1)"), ("m2", "(M2)")):
         w = wd[key]; out(f"{nm}：{w['word']}（傾き {w['n_slopes']} 個のうち線未満 {len(w['fail'])} 個）。低い方から 3 つ：" + "；".join(f"{c} {pr} = {p:.3f}" for p, c, pr in w["lowest3"]))
         if w["fail"]: out("   外れた欄：" + "；".join(f"{c} {pr} = {p:.3f}" for p, c, pr in w["fail"]))
+        if w["p24"] is not None: out(f"   記録（格子 24 は合否にしない）p(24→36) 低い方から 3 つ：" + "；".join(f"{c} = {p:.3f}" for p, c in w["p24"][:3]))
+    for N in GRIDS:
+        for t in reads[N]["times"]:
+            sp = t["heavy_split_record"]; out(f"記録 N={N} k={t['k']}：重い相・内部・r<R₂：" + ("点無し" if sp["int|r<R2"] is None else "値あり") + "；重い相・全体・r<R₂：" + ("点無し" if sp["all|r<R2"] is None else f"L² {sp['all|r<R2']['l2']:.3e}") + f"・r≥R₂：L² {sp['all|r>=R2']['l2']:.3e}")
+    try:
+        fits = {N: fit_fn(N) for N in (GRID24,) + GRIDS}; fc = {N: [t["cols"] for t in fits[N]["times"]] for N in fits}; ctl = table_rows({N: fc[N] for N in GRIDS}, fc[GRID24]); res["control"] = ctl
+        for nm, rows, line in (("(M1)", ctl[0], LINE_M1), ("(M2)", ctl[1], LINE_M2)):
+            for i, pn in enumerate(PAIR_NAMES):
+                lo = sorted(((r["p"][i], label(r)) for r in rows), key=lambda v: v[0])[:3]; out(f"対照（当てはめた場。記録）{nm} p({pn}) 低い方から 3 つ：" + "；".join(f"{c} = {p:.3f}" for p, c in lo) + f"（線 {line} 未満 {sum(r['p'][i] < line for r in rows)} 個）")
+            r24s = [r for r in rows if r["p24"] is not None]; lo = sorted(((r["p24"], label(r)) for r in r24s), key=lambda v: v[0])[:3]; out(f"対照（記録）{nm} p(24→36) 低い方から 3 つ：" + "；".join(f"{c} = {p:.3f}" for p, c in lo) + f"（線 {line} 未満 {sum(r['p24'] < line for r in r24s)} 個）")
+    except (ValueError, RuntimeError) as ex: out(f"対照（当てはめた場）：並べない（{ex}）")
     out("言う字：" + " ／ ".join(FIXED_WORDS)); out("基の方式の測りとして数えるか：台本は決めない（TABLE_KINK.md 足し書き 4 の字のまま）")
     return res
 
 def main(argv):
     if argv and argv[0] == "--child-read":
         print(json.dumps(child_read(argv[1], int(argv[2])), default=float)); return 0
+    if argv and argv[0] == "--child-fit":
+        print(json.dumps(child_fit(int(argv[1])), default=float)); return 0
     open_id = None
     if argv and argv[0] == "--open":
         if len(argv) < 2: print("--open の次に、同じ答えの確かめの番号が要る"); return 2
         open_id = argv[1]; argv = argv[2:]
-    if len(argv) != 3: print("使い方：842_kspace1.py [--open 番号] RUN24 RUN36 RUN48"); return 2
-    r = run_all({N: d for N, d in zip(GRIDS, argv)}, open_id)
+    if len(argv) not in (3, 4): print("使い方：842_kspace1.py [--open 番号] RUN36 RUN48 RUN60 [RUN24（記録だけ）]"); return 2
+    runs = dict(zip(GRIDS, argv[:3]))
+    if len(argv) == 4: runs[GRID24] = argv[3]
+    r = run_all(runs, open_id)
     if not r.get("opened"): print("言う字：" + " ／ ".join(FIXED_WORDS))
     return 0
 

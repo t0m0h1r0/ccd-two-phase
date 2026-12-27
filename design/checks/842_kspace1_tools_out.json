@@ -99,8 +99,22 @@
    "ok": true,
    "info": {
     "p": [
-     4.0,
-     4.000000000000002
+     4.000000000000002,
+     3.999999999999999
+    ],
+    "grids": [
+     36,
+     48,
+     60
+    ]
+   }
+  },
+  "C1b_slopes_use_ln_4_3_and_ln_1p25": {
+   "ok": true,
+   "info": {
+    "p": [
+     2.500000000000001,
+     2.4999999999999987
     ]
    }
   },
@@ -158,14 +172,14 @@
       "36\u219248"
      ],
      [
-      3.9999999999999996,
-      "T/3\u30fb\u5185\u90e8\u30fb\u8efd\u30fbL\u00b2",
-      "24\u219236"
+      3.9999999999999982,
+      "T/3\u30fb\u5185\u90e8\u30fb\u8efd\u30fbL\u221e",
+      "48\u219260"
      ],
      [
-      3.9999999999999996,
-      "T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u00b2",
-      "24\u219236"
+      3.9999999999999982,
+      "T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e",
+      "48\u219260"
      ]
     ]
    }
@@ -175,9 +189,9 @@
    "info": {
     "failing": [
      [
-      -5.64823588318369,
+      -9.59842471964898,
       "T\u30fb\u8fd1\u304f\u30fb\u5408\u308f\u305b\u30fbL\u221e",
-      "24\u219236"
+      "36\u219248"
      ]
     ]
    }
@@ -204,6 +218,13 @@
      true,
      true
     ]
+   }
+  },
+  "C8_grid24_is_record_only": {
+   "ok": true,
+   "info": {
+    "p24_lowest": 3.9999999999999996,
+    "garbage_p24_is_None": true
    }
   },
   "C7_column_counts": {
@@ -257,6 +278,18 @@
     "over_with_tol": 0
    }
   },
+  "D5_grid60_M150_Nc40_NTH10240": {
+   "ok": true,
+   "info": {
+    "NTH": 10240,
+    "reasons": [
+     "\u982d\u306e NTH \u2260 256 N_c\uff08head 5120\u3001\u671f\u5f85 10240\uff09",
+     "\u982d\u306e NTH \u2260 256 N_c\uff08head 9216\u3001\u671f\u5f85 10240\uff09",
+     "\u683c\u5b50\u30fb\u6b69\u6570\u30fbNc \u304c\u5408\u308f\u306a\u3044\uff08head N=60 M=96 Nc=40\u3001\u671f\u5f85 60\u30fb150\u30fb40\uff09",
+     "\u6b69\u304c 1..150 \u306b 1 \u3064\u305a\u3064\u3067\u306a\u3044\uff08149 \u4ef6\uff09"
+    ]
+   }
+  },
   "D3_wrong_grid_in_directory": {
    "ok": true,
    "info": {}
@@ -271,7 +304,8 @@
   "E1_default_mode_computes_no_value_and_loads_no_main_code": {
    "ok": true,
    "info": {
-    "spawn_calls": 0
+    "spawn_calls": 0,
+    "permit_calls": 0
    }
   },
   "E2_wrong_same_answer_number_does_not_open": {
@@ -285,16 +319,64 @@
   "E4_unfinished_set_does_not_open": {
    "ok": true,
    "info": {
-    "unfinished": true,
-    "one_grid_128": true,
-    "state_missing": true
+    "unfinished_48": true,
+    "grid60_128": true,
+    "state_missing_60": true,
+    "grid60_stops_or_over": true,
+    "permit_asked": 0
    }
   },
-  "E5_right_number_and_gates_open_and_print_fixed_words": {
+  "E4b_grid24_failing_gate_does_not_change_word_or_block": {
    "ok": true,
    "info": {
-    "printed_has_all_fixed_words": true
+    "gate24_ok": false
    }
+  },
+  "E4c_grid24_passing_gate_is_read_and_its_p24_is_recorded": {
+   "ok": true,
+   "info": {}
+  },
+  "E9_no_permit_line_does_not_open_and_nothing_is_spawned": {
+   "ok": true,
+   "info": {
+    "word": "\u958b\u304b\u306a\u3044\uff08\u8a31\u3057\u306e\u884c\u304c\u7121\u3044\uff09"
+   }
+  },
+  "E10_open_gate_with_real_git_remote_examples": {
+   "ok": true,
+   "info": {
+    "no_line": false,
+    "other_table_version": false,
+    "other_group": false,
+    "line_in_other_section": false,
+    "line_with_trailing_text": false,
+    "line_present": true
+   }
+  },
+  "E11_run_all_with_real_open_gate_refuses_then_opens": {
+   "ok": true,
+   "info": {
+    "refused_word": "\u958b\u304b\u306a\u3044\uff08\u8a31\u3057\u306e\u884c\u304c\u7121\u3044\uff09",
+    "permit_main_len": 40
+   }
+  },
+  "E12_script_permit_function_is_open_gate": {
+   "ok": true,
+   "info": {
+    "table_version": "2eb567ff9a4e66ec4833cb9956eeb9b267429850",
+    "group": "\u7c98\u6027\u306e\u8df3\u3073\u306e\u7d44\u3067\u306e\u3001\u76f8\u306e\u4e2d\u3068\u754c\u9762\u306e\u8fd1\u304f\u306e\u7a7a\u9593\u306e\u7cbe\u5ea6"
+   }
+  },
+  "E5_right_number_gates_permit_open_and_print_fixed_words": {
+   "ok": true,
+   "info": {
+    "has_control_lines": true,
+    "has_none_split_word": true
+   }
+  },
+  "E5b_new_fixed_word_is_printed": {
+   "ok": true,
+   "info": {}
   },
   "E6_below_line_prints_name_of_failing_columns": {
    "ok": true,
@@ -356,7 +438,7 @@
     "48": {
      "head_missing": [],
      "rec_missing": [],
-     "gate_missing": "no gate line yet",
+     "gate_missing": [],
      "lines_keys": [
       "curve",
       "map",
@@ -748,6 +830,111 @@
      ]
     },
     "note": "path test: values are the t = 0 fit read at later times, not run values; nothing of them is quoted"
+   }
+  },
+  "H2a_control_p24_reproduces_the_numbers_in_the_table": {
+   "ok": true,
+   "info": {
+    "table_numbers": {
+     "T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e": 3.75,
+     "2T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e": 3.669,
+     "T\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e": 3.462,
+     "T\u30fb\u5185\u90e8\u30fb\u8efd\u30fbL\u221e": 3.758
+    },
+    "mine": {
+     "T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e": 3.750083022251219,
+     "2T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e": 3.6690303259077517,
+     "T\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e": 3.461844969209072,
+     "T\u30fb\u5185\u90e8\u30fb\u8efd\u30fbL\u221e": 3.7579284228260135
+    },
+    "below_3p8_M1": [
+     "T\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e",
+     "2T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e",
+     "T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e",
+     "T\u30fb\u5185\u90e8\u30fb\u8efd\u30fbL\u221e"
+    ],
+    "below_1p8_M2": [],
+    "note": "the four numbers and the statement 'M2 all >= 1.8' are in the table text (2 scripts, same field)"
+   }
+  },
+  "H2b_control_p36_48_and_p48_60": {
+   "ok": true,
+   "info": {
+    "control": {
+     "M1 p(36\u219248)": {
+      "lowest3": [
+       [
+        6.591521601387046,
+        "2T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e"
+       ],
+       [
+        6.7072090471931,
+        "2T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u00b2"
+       ],
+       [
+        6.798350959786139,
+        "T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u00b2"
+       ]
+      ],
+      "below_line": [],
+      "n": 12
+     },
+     "M1 p(48\u219260)": {
+      "lowest3": [
+       [
+        6.817219622744473,
+        "T\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e"
+       ],
+       [
+        6.857371493747961,
+        "T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e"
+       ],
+       [
+        6.887430913786387,
+        "2T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u221e"
+       ]
+      ],
+      "below_line": [],
+      "n": 12
+     },
+     "M2 p(36\u219248)": {
+      "lowest3": [
+       [
+        6.591521601387046,
+        "2T/3\u30fb\u5168\u4f53\u30fb\u5408\u308f\u305b\u30fbL\u221e"
+       ],
+       [
+        6.591521601387046,
+        "2T/3\u30fb\u5168\u4f53\u30fb\u91cd\u30fbL\u221e"
+       ],
+       [
+        6.796184811335387,
+        "2T/3\u30fb\u5168\u4f53\u30fb\u91cd\u30fbL\u00b2"
+       ]
+      ],
+      "below_line": [],
+      "n": 36
+     },
+     "M2 p(48\u219260)": {
+      "lowest3": [
+       [
+        6.179371548823099,
+        "T\u30fb\u8fd1\u304f\u30fb\u91cd\u30fbL\u221e"
+       ],
+       [
+        6.3411339349071545,
+        "2T/3\u30fb\u8fd1\u304f\u30fb\u91cd\u30fbL\u221e"
+       ],
+       [
+        6.359247352413008,
+        "T/3\u30fb\u8fd1\u304f\u30fb\u91cd\u30fbL\u221e"
+       ]
+      ],
+      "below_line": [],
+      "n": 36
+     }
+    },
+    "note": "record, not a pass: columns below the line are named under below_line (empty = every control column reaches the line)"
    }
   }
  },
