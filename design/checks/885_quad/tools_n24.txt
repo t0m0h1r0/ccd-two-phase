@@ -1,0 +1,8 @@
+row 1 ok   y_m = y_n = y_{n+1}, identity map: |load|/|mass load of y| (run stage, end; s=4 stage, end) 2.1e-17 2.1e-17 1.1e-17 1.1e-17
+row 2 ok   kink (d - x)_+^2, 12 points in 1 | 4 | 8 parts, largest error over 0 < d <= .075: 3.5e-06|3.7e-07|6.3e-08 ; <= .61: 3.2e-05|5.0e-07|6.3e-08 ; error/(d^3/3) at d = .0023 (just inside the first point .002305 of s = 4: not seen) .0075 .02 .0375 .05 .075 .3 .61: 1e+00|1e+00|4e-02; 1e+00|1e-01|5e-02; 3e-02|1e-02|3e-03; 7e-02|2e-03|2e-03; 5e-02|2e-03|1e-03; 4e-03|2e-03|4e-04; 2e-03|1e-05|6e-06; 2e-04|2e-06|2e-07
+row 3 ok   piecewise polynomial field (no transport), mass load, s = 4, 8 against the run's rule: 5.8e-16 1.2e-15
+row 4 ok   weights per phase, s = 4, 8: 2.2e-16 0.0e+00
+points [193248, 3091968, 12367872] bad_w 0.0
+row 5 ok   step 6 of the record: own/gate eta 2.011104e-17/2.011104e-17 (rel 0.0e+00), qend 3.667651e-13/3.667651e-13 (rel 0.0e+00)
+own chunked loads with the run's points against the gate's arrays (floor of the difference): eta 8.3e-18 m 3.2e-18 qend 2.7e-17 ; bad_w 0
+TOOLS ALL OK
