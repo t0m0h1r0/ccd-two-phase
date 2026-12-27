@@ -1,0 +1,74 @@
+ok   error in the ring only (.9, .05, .05)  -> '1'
+ok   its shares  -> [0.9, 0.05, 0.05]
+ok   error in the cut cells only  -> '2'
+ok   error in the middle only  -> '3'
+ok   half and half  -> '4'
+ok   two large parts cancel (ring share 1, others r = 3)  -> '4'
+ok   main share 1, the others at r = .15  -> '1'
+ok   main share 1, the others at r = .25  -> '4'
+ok   lines included: s = .8, r = .2  -> '1'
+ok   just below s = .8  -> '4'
+ok   just above r = .2  -> '4'
+ok   three parts do not add to the total -> row 0  -> '0b'
+ok   ... at 5e-5 of eta: passes  -> '1'
+ok   a group with 0 cells  -> '0b'
+ok   a group whose delta_i is 0  -> '0b'
+ok   all three delta_i are 0  -> '0a'
+ok   eta(delta) < 1e-13  -> '0a'
+ok   s points not more than the run's  -> '0a'
+ok   a value not finite  -> '0b'
+ok   gate match 2e-8  -> '0b'
+ok   phase weights 2e-12  -> '0b'
+ok   group weights 2e-12  -> '0b'
+ok   copy_same false  -> '0b'
+ok   counts_uncut false  -> '0b'
+ok   cutset_same false  -> '0b'
+ok   neighbours_ok false  -> '0b'
+ok   totals_ok false  -> '0b'
+ok   eta differs from the opened value, 4 parts  -> '0b'
+ok   ... 8 parts: line not applied  -> '1'
+ok   ... tool row: line not applied  -> '1'
+ok   tool row leaves the gate match out  -> '1'
+ok   all ring  -> '輪'
+ok   all cut  -> '切れたセル'
+ok   rules split  -> '読めない（則で割れた）'
+ok   grids split  -> '混ざり（格子で割れた）'
+ok   one grid missing  -> '読めない'
+ok   one row 0b  -> '読めない'
+ok   thin: half or more in all four  -> '薄い片の分け前が切の半分以上'
+ok   thin: less in all four  -> '半分未満'
+ok   thin: split  -> '割れた'
+ok   thin: only for the word cut  -> None
+ok   ring of one corner cell (periodic)  -> 8
+ok   neighbours hold  -> True
+ok   a ring cell put into the middle  -> False
+ok   the fake remote is a folder on disk  -> True
+ok   a network address is refused here  -> True
+ok   count with no permit line: stops  -> 'not open'
+ok     files of the run opened  -> 0
+    開かない：main（0ab9234a）の now.md の「未開封の値」の節に、行「許す：7ceef5955efa13a
+ok   count with line for another table version: stops  -> 'not open'
+ok     files of the run opened  -> 0
+    開かない：main（044db38d）の now.md の「未開封の値」の節に、行「許す：7ceef5955efa13a
+ok   count with line for another group: stops  -> 'not open'
+ok     files of the run opened  -> 0
+    開かない：main（3c2f5b2a）の now.md の「未開封の値」の節に、行「許す：7ceef5955efa13a
+ok   count with line outside the section: stops  -> 'not open'
+ok     files of the run opened  -> 0
+    開かない：main（14fd3f68）の now.md の「未開封の値」の節に、行「許す：7ceef5955efa13a
+ok     no output made  -> False
+ok   count with another script SHA: stops  -> 'stop'
+ok     files of the run opened  -> 0
+ok   count with the line, empty fake run: passes the gate and reaches the files  -> 'passed the gate'
+ok     it did try to open them  -> True
+ok     the loading came before the first file  -> [('load', 0)]
+ok   a failure while loading: stops  -> 'error'
+ok     files of the run opened  -> 0
+ok     the one run is not used up (no output)  -> False
+written cpu 3 s peak RSS 0.03 GB
+ok   all four files there: hashed after the loading, then the path  -> ('ran', [('load', 0), ('grid', 4)])
+ok   second count of the same grid: stops  -> 'stop'
+ok     files of the run opened  -> 0
+ok   read: word of four ring records  -> ['語：輪']
+ok   read: one grid missing  -> ['語：読めない']
+SMALL ALL OK

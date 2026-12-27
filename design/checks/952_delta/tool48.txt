@@ -1,0 +1,21 @@
+split.py sha256 7f2d8fc1797f40323ef5beb8f9a85785435e8e96625780c9b0c17e17a9c14b06
+grid 48 s 4 done, cpu 33 s (since start of the grid 99 s)
+end: peak RSS 3.78 GB, cpu 138 s
+Traceback (most recent call last):
+  File "design/checks/952_delta/split.py", line 357, in <module>
+    if len(a) == 3 and a[0] == "tool": tool(int(a[1]))
+                                       ~~~~^^^^^^^^^^^
+  File "design/checks/952_delta/split.py", line 285, in tool
+    with open(os.devnull, "w") as f: recs, keeps = grid(q, N, False, writer(f), keep_test=True)
+                                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "design/checks/952_delta/split.py", line 219, in grid
+    try: copy = q["rule"](cp, s)
+                ~~~~~~~~~^^^^^^^
+  File "quad.py@8f7f050f", line 30, in rule
+  File "points_with_cells", line 25, in points
+    def ev(S, ph, x, y):
+                    ^^^^
+  File "points_with_cells", line 25, in <genexpr>
+    def ev(S, ph, x, y):
+    
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 186. MiB for an array with shape (24330240,) and data type float64

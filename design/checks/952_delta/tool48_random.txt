@@ -1,0 +1,25 @@
+split.py sha256 87a483c233bcf9a286f85fc907794358f0899cca3a7e1a11630211b64f44424c
+Traceback (most recent call last):
+  File "design/checks/952_delta/split.py", line 351, in <module>
+    if len(a) == 3 and a[0] == "tool": tool(int(a[1]))
+                                       ~~~~^^^^^^^^^^^
+  File "design/checks/952_delta/split.py", line 280, in tool
+    with open(os.devnull, "w") as f: recs, keeps = grid(q, N, False, writer(f), keep_test=True)
+                                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "design/checks/952_delta/split.py", line 177, in grid
+    SEQ.clear(); o, L = g["one"](1); assert len(SEQ) == 2; ga = q["gate_line"](1); gate_rel = {u: abs(o[u]/ga[u] - 1) for u in ("eta", "qend")}
+                        ~~~~~~~~^^^
+  File "crest/step/setups/ta_gate.py", line 25, in one
+    gx, gz = T3.flow(Sm, p, ym, gs.real, gs.imag, TAU)[:2]; Y = T3.flow(Sm, p, ym, zz.real, zz.imag, TAU); xx = T3.flow(Sm, p, ym, *q.p[p][:2], TAU); (I, PX), rec = theta.fit(gx + 1j*gz, c1, T3.THETA, [Y[0] + 1j*Y[1], xx[0] + 1j*xx[1]]); X1[p] = (PX.real, PX.imag); e_ = D.signed(I, c1)[0]; dl = np.abs(np.roll(I, -1) - np.roll(I, 1))/2; o["gap"].append(float(np.sqrt(e_**2 @ dl))/TH4); o["gapmax"].append(float(np.abs(e_).max())/TH4); a_, b_ = q.p[p][:2]; uu = T3.vel(Sm, p, ym, (a_ + xx[0])/2, (b_ + xx[1])/2); o["omega"].append(float(np.sqrt(q.p[p][2] @ ((xx[0] - a_ - TAU*uu[0])**2 + (xx[1] - b_ - TAU*uu[1])**2))))
+                                                                                                                                                                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "quad.py@8f7f050f", line 21, in fit_rec
+  File "crest/step/r3t.py", line 18, in fit
+    def fit(*a, **k): o = _fit(*a, **k); FIN.append(TH[-1]); return o
+                          ~~~~^^^^^^^^^
+  File "crest/step/setups/stop_tau_h4/stop.py", line 30, in fit
+    t = line("theta"); o = _f(z, c, W, pts, tol=0. if DEEP else t, nmax=5 if DEEP else 6); LOG.setdefault("theta_it", []).append([float(x) for x in o[1]]); note("theta", o[1][-1], bool(o[1][-1] <= t or DEEP)); return o
+                                                                                                                                                            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "crest/step/setups/stop_tau_h4/stop.py", line 11, in note
+    if not ok: raise RuntimeError(f"stop line not reached: {k} {v:.2e} > {line(k):.2e} (N = {D.N})")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: stop line not reached: theta 3.82e-08 > 5.76e-13 (N = 48)
