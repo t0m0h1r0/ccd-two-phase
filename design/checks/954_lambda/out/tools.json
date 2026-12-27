@@ -1,0 +1,243 @@
+[
+ {
+  "name": "threads: pinned to 1",
+  "ok": true,
+  "blas": {
+   "libscipy_openblas64_-4b78795a.so": 1,
+   "libscipy_openblas-5f890258.so": 1
+  },
+  "tasks": 1
+ },
+ {
+  "name": "settings: module defaults replaced by the run's values",
+  "ok": true,
+  "before": {
+   "MU": {
+    "L": 1.0,
+    "H": 100.0
+   },
+   "rho": {
+    "L": 1.0,
+    "H": 1000.0
+   },
+   "R0": 0.25
+  },
+  "after": {
+   "MU": {
+    "L": 0.0001,
+    "H": 0.01
+   },
+   "rho": {
+    "L": 0.001,
+    "H": 1.0
+   },
+   "R0": 0.26
+  }
+ },
+ {
+  "name": "start curve: radius .26 set before make_c",
+  "ok": false,
+  "control_point_radius": 0.26693955737117586
+ },
+ {
+  "name": "threads (failing example early): stops",
+  "ok": true,
+  "said": "STOP(threads): ['numpy'] loaded before the thread pin"
+ },
+ {
+  "name": "threads (failing example two): stops",
+  "ok": true,
+  "said": "STOP(threads): blas {'libscipy_openblas64_-4b78795a.so': 2, 'libscipy_openblas-5f890258.so': 2}, threads of the process 3"
+ },
+ {
+  "name": "count.py without lines.json: stops",
+  "ok": true,
+  "said": "STOP(lines): lines.json is not there (V has not fixed the lines); nothing is computed"
+ },
+ {
+  "name": "scripts loaded = copies listed in crest/step/MANIFEST.json",
+  "ok": true,
+  "files": {
+   "a14.py": "f5d9de857ba2ef58",
+   "ba.py": "043eaac0565883e1",
+   "curve.py": "c6066d93de71ee2d",
+   "cut.py": "a1b7766731a468ce",
+   "dsolve.py": "5e9fcafecd297a4b",
+   "fastA.py": "8e289adfbe029fda",
+   "fastpy.py": "e8f24af7364df1de",
+   "r2move.py": "29e600ef56d4ff4e",
+   "r2space.py": "6e90fd310b5b17a0",
+   "r2step.py": "ac0b52244570e8e4",
+   "r3fast.py": "b1600faabf27bf97",
+   "r3g.py": "d0f04e06beb6425a",
+   "r3o2.py": "1ff1ebe89e5bd401",
+   "r3r_d.py": "1655e5f924594f91",
+   "r3t.py": "d67a98b2d88d8d74",
+   "ref_c.py": "5128688d22be9c46",
+   "t4.py": "5ae79548d996e65f",
+   "theta.py": "521c204f14896276"
+  }
+ },
+ {
+  "name": "uniform N=12 L: matrices = 1-D Fourier formula",
+  "ok": true,
+  "lam": 284.26003713707127,
+  "formula": 284.26003713718393,
+  "rel": -3.963496197911809e-13,
+  "residual": 1.6347679936047513e-13,
+  "rayleigh_longdouble_rel": 9.103828801926284e-15
+ },
+ {
+  "name": "uniform N=12 L: against nu 2 pi^2/h^2",
+  "ok": true,
+  "nu": 0.1,
+  "lam_over_continuum": 1.000054285588297,
+  "mode_over_pi": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "name": "uniform N=20 L: matrices = 1-D Fourier formula",
+  "ok": true,
+  "lam": 789.6112142696421,
+  "formula": 789.6112142699553,
+  "rel": -3.9668268669856843e-13,
+  "residual": 1.8935964928536983e-13,
+  "rayleigh_longdouble_rel": 8.215650382226158e-15
+ },
+ {
+  "name": "uniform N=20 L: against nu 2 pi^2/h^2",
+  "ok": true,
+  "nu": 0.1,
+  "lam_over_continuum": 1.0000542855882966,
+  "mode_over_pi": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "name": "failing example: mass without density (Space.M) misses nu 2 pi^2/h^2",
+  "ok": true,
+  "lam_over_continuum": 0.0010000542855888187
+ },
+ {
+  "name": "failing example: viscosity of the other phase misses",
+  "ok": true,
+  "lam_over_wrong": 10.000542855882967
+ },
+ {
+  "name": "uniform N=20 H: matrices = 1-D Fourier formula",
+  "ok": true,
+  "lam": 78.96112142699738,
+  "formula": 78.96112142699553,
+  "rel": 2.3314683517128287e-14,
+  "residual": 1.6756101725324258e-13,
+  "rayleigh_longdouble_rel": 1.1546319456101628e-14
+ },
+ {
+  "name": "uniform N=20 H: against nu 2 pi^2/h^2",
+  "ok": true,
+  "nu": 0.01,
+  "lam_over_continuum": 1.0000542855887167,
+  "mode_over_pi": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "name": "uniform N=30 L: matrices = 1-D Fourier formula",
+  "ok": true,
+  "lam": 1776.6252321069696,
+  "formula": 1776.6252321073998,
+  "rel": -2.4213964167074664e-13,
+  "residual": 1.7051136069185222e-13,
+  "rayleigh_longdouble_rel": 3.885780586188048e-15
+ },
+ {
+  "name": "uniform N=30 L: against nu 2 pi^2/h^2",
+  "ok": true,
+  "nu": 0.1,
+  "lam_over_continuum": 1.0000542855884513,
+  "mode_over_pi": [
+   0.9999999999999999,
+   0.9999999999999999
+  ]
+ },
+ {
+  "name": "formula at N=12..60: discrete / continuum",
+  "ok": true,
+  "ratio": {
+   "12": 1.0000542855886934,
+   "24": 1.0000542855886934,
+   "36": 1.0000542855886934,
+   "48": 1.0000542855886934,
+   "60": 1.0000542855886934
+  }
+ },
+ {
+  "name": "R(z): 0 at z=2; z=7.1 -> .5605",
+  "ok": true,
+  "at_7_1_pow16": 9.472411151958856e-05
+ },
+ {
+  "name": "interface: eigen pair accuracy",
+  "ok": true,
+  "residual": 2.4206086973013154e-12,
+  "rayleigh_longdouble_rel": 9.214851104388799e-14,
+  "asym": 8.352405905464127e-16,
+  "nz": 1133,
+  "ndof": 1482
+ },
+ {
+  "name": "interface: weight classes add up to y^T M y",
+  "ok": true,
+  "cut_L": 0.8494782095780328,
+  "ring_L": 0.13399922138704035,
+  "away_L": 0.016428712024804986,
+  "cut_H": 8.438922941100234e-05,
+  "ring_H": 7.295471146481237e-06,
+  "away_H": 2.172309564337836e-06,
+  "total_over_yMy": 1.0000000000000002,
+  "cells": {
+   "cut": 76,
+   "ring": 144,
+   "away": 680
+  }
+ },
+ {
+  "name": "interface: light fraction of an H-only field is 0, fractions in [0,1]",
+  "ok": true,
+  "H_only": 0.0,
+  "min": 1.2034953246759318e-05,
+  "max": 0.9999999998112017
+ },
+ {
+  "name": "interface: top <= max of the phase tops before the jump constraint",
+  "ok": true,
+  "top": 11220.738618600995,
+  "bound_L": 18285.183814723947,
+  "bound_H": 1541.8895441063423
+ },
+ {
+  "name": "interface: A x2 -> lambda x2; densities x2 -> lambda /2",
+  "ok": true,
+  "mu": 2.0,
+  "rho": 0.5000000000003836
+ },
+ {
+  "name": "failing example: without the ties (could not be solved)",
+  "ok": false,
+  "error": "The leading minor of order 281 of B is not positive definite. The factorization of B could not be completed and no eigenvalues or eigenvectors were computed."
+ },
+ {
+  "name": "size and time (non-ticket circle, N=30)",
+  "ok": true,
+  "build_s": 1.800976108,
+  "eig_s": 0.7005848459999999,
+  "ndof": 1482,
+  "nz": 1133,
+  "peak_GB_process": 0.8930892944335938,
+  "secs_all": 8.676592111587524
+ }
+]
