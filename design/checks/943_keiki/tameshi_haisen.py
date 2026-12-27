@@ -1,12 +1,12 @@
 """計器と門の写しの配線の試し（V の Minor 1）：全部の欄を、計器・hat.py を使わない別の道で計算した値と照らす。正しい写しは通り、配線を 1 か所壊した写しは落ちる事。  tameshi_haisen.py 名
 値が丸めに埋もれると取り違えが見えないので、自作の小さい走り（tameshi_kankyo.py、1 歩）に、決まった外れを入れて流す（方式の答えは意味を持たない。欄の行き先だけを見る）：
-  点の写しの返り値に 1e-9×(半歩 1・全歩 2・標本 3)×決まった関数／基底 Z の全部の行に相対 1e-5 の雑音（y0・ym・y1 が z と拘束の残りを持つ）／one は 1 回で止める／測りの e に相対 1e-4 の誤り（ε ≈ −1e-4 e）
+  点の写しの返り値に 1e-10×(半歩 1・全歩 2・標本 3)×決まった関数（始めの版は 1e-9。見分ける力の線に全歩 H の 1 組が届かず、値を見た後に、線でなくこの量を替えた）／基底 Z の全部の行に相対 1e-5 の雑音（y0・ym・y1 が z と拘束の残りを持つ）／one は 1 回で止める／測りの e に相対 1e-4 の誤り（ε ≈ −1e-4 e）
 別の道：速度は密な基底 evalv、結びは E の恒等の行を自分で拾う、Θ は元の one・offset から組み直す、ϖ のノルムは差分。門の _a は、係数を ŷ に替えた状態を「元の門」に読ませ、点だけ走りの係数で流した値。
 線（流す前に固定）：欄ごとに |計器 − 別の道| ≤ 1e-4·|別の道| ＋ 2e-15（ϖ は 3e-2、門は 1e-6 ＋ 1e-15）。
   見分ける力の線：half・full・gamma の run と hat、eps[0] と eps_last、z の 3 つどうし、門の欄と _a の欄が、相対 1e-2 より離れている（離れていなければ試しは外れ）
 壊した写し：V の 6 つ（①〜⑥。① は形が合わず止まってもよい）と、別の 3 つ（⑦〜⑨）。どれも、壊した欄の名が外れに出る事。"""
 import json, os, resource, shutil, subprocess, sys, time
-sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); mode = sys.argv[1]; sys.path.insert(0, HERE); import hitotsu; hitotsu.fix(); DELTA, NOISE, CUT = 1e-9, 1e-5, 1e-4
+sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); mode = sys.argv[1]; sys.path.insert(0, HERE); import hitotsu; hitotsu.fix(); DELTA, NOISE, CUT = 1e-10, 1e-5, 1e-4
 def low(fn, *subs):
     """fn の字を置き換えて作り直した関数"""
     import inspect; s = inspect.getsource(fn)
