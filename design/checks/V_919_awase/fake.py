@@ -1,0 +1,324 @@
+"""own fakes (keys of the real records) -> the two reading scripts -> compare. No function of either reading script's own examples is used.
+   fake.py WORK [pattern]   WORK must be an empty or new folder; nothing of the real runs is read."""
+import sys, os, io, json, math, copy, shutil, hashlib, contextlib, re
+import numpy as np
+W = os.path.dirname(os.path.abspath(__file__)); T = W + "/tree"; D = T + "/design/checks"; sys.path[:0] = [T + "/crest/step", D + "/145_teki_run", D]
+import t4, curve, start145 as ST, read145 as A, importlib
+B = importlib.import_module("145_teki_read2")
+FIX = "0d58186b88c16c7b39c51faf5c5d936c2bb22adccf11999ac07c41f066eb7bda"; LINES = D + "/145_teki_LINES.md"
+assert hashlib.sha256(open(LINES, "rb").read()).hexdigest() == FIX
+_ld = np.load; CACHE = {}
+def cload(f, *a, **k):
+    s = os.stat(f); key = (s.st_ino, s.st_mtime_ns, s.st_size)
+    if key not in CACHE:
+        with _ld(f) as z: CACHE[key] = {n: z[n] for n in z.files}
+    return CACHE[key]
+np.load = cload
+RUNS = dict(S0_24=("S0", 24, 80, .25), S1_24=("S1", 24, 80, .25), S2_24=("S2", 24, 80, .25), W_24=("W", 24, 120, .375), Wp_24=("Wp", 24, 120, .375), S1_36=("S1", 36, 180, .25), S2_36=("S2", 36, 180, .25), W_36=("W", 36, 270, .375), W_48=("W", 48, 480, .375))
+R, Z0, TH0, GAM = .26, .5473 + .5119j, .1, .1; SANS = -3.51323226 + 9.73412177j; EPS = dict(W=.002, Wp=.01); BN = {24: 3.694e-6, 36: 2.767e-7}
+REF = json.load(open(D + "/145_teki_run/record145.json"))
+FILES = {f: D + "/145_teki_run/" + f for f in ("run145.py", "start145.py")} | {f: T + "/crest/step/" + f for f in ("fastA.py", "fastpy.py", "r3t.py", "r3o2.py", "r3r_d.py", "r2space.py", "theta.py")} | {"stop.py": T + "/crest/step/setups/stop_tau_h4/stop.py"}
+VERS = {f: hashlib.sha256(open(p, "rb").read()).hexdigest() for f, p in FILES.items()}
+# ---- curves (basis of the writing side: t4 / curve / start145)
+_g, _w = np.polynomial.legendre.leggauss(16)
+def quad(c):
+    s = (np.arange(len(c))[:, None] + (_g + 1)/2).ravel(); w = np.tile(_w/2, len(c)); return w, curve.evalz(c, s), curve.evalz(c, s, 1)
+def area(c): w, z, p = quad(c - c.mean()); return float(.5*(w @ (np.conj(z)*p).imag))
+def swing(c, eps):
+    w, z, p = quad(c); z = z - Z0; r = np.abs(z); v = (w*r*(np.conj(z)*p).imag/r**2) @ np.exp(3j*(np.angle(z) - TH0))/(math.pi*R*eps); return v.real, v.imag
+def wavebase(n):
+    th = 2*np.pi*np.arange(n)/n; cir = ST.even(n); d = [ST.interp(R*f(3*(th - TH0))*np.exp(1j*th)) for f in (np.cos, np.sin)]
+    d = [x*.002/swing(cir + .002*x, .002)[i] for i, x in enumerate(d)]; return cir, d[0], d[1]
+def ex(t): return np.exp(-1j*math.pi/4 + SANS*np.asarray(t, float)).real
+def wv(dw=0., dd=0.): return lambda t: np.exp(-1j*math.pi/4 + complex(SANS.real*(1 + dd), SANS.imag*(1 + dw))*np.asarray(t, float)).real
+rms = lambda x: float(np.sqrt(np.mean(np.asarray(x)**2))); T30 = np.arange(1, 31)/80
+def bump(t): f = lambda t: np.sin(SANS.imag*np.asarray(t))*np.exp(SANS.real*np.asarray(t)); return f(t)/rms(f(T30))*rms(ex(T30))
+def waves(d48=(.001, .004), ratio=4., V=1e-6, r36=None):
+    f = lambda r: wv(d48[0]*r, d48[1]*r); a = f(ratio); return {"W_24": a, "Wp_24": lambda t: a(t) + 24*V*bump(t), "W_36": f(ratio**.585 if r36 is None else r36), "W_48": f(1)}
+CUR = {}
+def curves(name, amp=None, side=None):
+    kind, N, M, TE = RUNS[name]; n = 2*N//3
+    if kind[0] == "S":
+        if (kind, n) not in CUR: CUR[kind, n] = dict(S0=ST.even, S2=ST.uneven, S1=lambda n: ST.equil(ST.uneven(n)))[kind](n)
+        return [CUR[kind, n]]*(M + 1)
+    cir, dc, ds = wavebase(n); e = EPS[kind]; t = np.arange(M + 1)*TE/M; a = (amp or waves()[name])(t); b = side(t) if side else 0*t
+    return [cir + e*(x*dc + y*ds) for x, y in zip(a, b)]
+def zeros_like_ref(o):
+    if isinstance(o, dict): return {k: zeros_like_ref(v) for k, v in o.items()}
+    if isinstance(o, list): return [zeros_like_ref(v) for v in o]
+    return o
+def fake(name, amp=None, side=None):
+    kind, N, M, TE = RUNS[name]; tau = TE/M; u4 = tau/N**4; lines = dict(curve=min(1e-13*R, .01*u4), solve=.01*u4, theta=.01*u4/(math.sqrt(2*math.pi*R)*2), map=min(8.9e-16, .01*u4))
+    cs = curves(name, amp, side); S = kind[0] == "S"; u = {"S2": .5*BN.get(N, 0)}.get(kind, 3e-12 if S else 1e-3); um = 50*u if kind == "S2" or not S else 2e-10
+    head = dict(name=name, drop="light inside", N=N, Nc=2*N//3, M=M, r=1000., rL=1e-3, rH=1., muL=.01, muH=.01, theta=.08, NTH=128*N//3, WT="mass", WL=1e-3/1.001, SGM=GAM, R=R, center=[Z0.real, Z0.imag], T=TE, tau=tau, force=0, load=0, CQ=.01, DEEP=0, lines_sha256=FIX, start_sha256=hashlib.sha256(np.asarray(cs[0]).tobytes()).hexdigest(), sha256=dict(VERS))
+    assert set(head) == set(REF["head"])
+    ar = {}; As = [ar.setdefault(id(c), area(c)) for c in cs]; rec = []
+    for k in range(M + 1):
+        r = copy.deepcopy(REF["rec" if k else "rec0"]); uu = (0. if S else math.sqrt(2e-6)) if k == 0 else u; vv = 0. if k == 0 else um
+        r.update(k=k, u_rho=uu, E=uu**2/2, umax_L=vv, umax_H=vv/3, area=As[k], mass_L=As[k], e_L=math.nan, e_H=math.nan, sat=math.nan)
+        if k:
+            r.update(q_mid=2.5e-16, q_end=5e-16, bad_w=0, curve=[cs[k].real.tolist(), cs[k].imag.tolist()])
+            r["stop"] = dict(curve_it=[1e-9, 1e-17], theta_it=[[1e-6, 0.]], **{q: .5*x for q, x in lines.items()})
+        rec.append(r)
+    y0 = np.zeros(8) if S else np.ones(8)
+    return dict(name=name, head=head, lines=dict(lines=lines, CQ=.01), rec=rec, end=[dict(done=True, secs=1.5, cpu=1.4, peak_GB=1.0)], gate=[dict(copy.deepcopy(REF["gate"]), k=k) for k in [1, *range(10, M + 1, 10)]],
+                s={k: (c, y0 if k == 0 else np.ones(8)) for k, c in enumerate(cs)}, st={k: cs[k - 1] for k in range(1, M + 1)}, raw={}, drop=set(), loglines=None)
+BASE = {}
+def base(n, **kw):
+    if kw: return fake(n, **kw)
+    if n not in BASE: BASE[n] = fake(n)
+    return BASE[n]
+def clone(b): return dict(b, head=copy.deepcopy(b["head"]), lines=copy.deepcopy(b["lines"]), rec=copy.deepcopy(b["rec"]), end=copy.deepcopy(b["end"]), gate=copy.deepcopy(b["gate"]), s=dict(b["s"]), st=dict(b["st"]), raw={}, drop=set())
+def put_npz(d, k, b, pre):
+    f = d + "/%s_%03d.npz" % (pre, k)
+    if os.path.exists(f): os.unlink(f)
+    if pre == "s": c, y = b["s"][k]; np.savez(f, c1=c, y1=y)
+    else: np.savez(f, cm=b["st"][k], ym=b["raw"].get(("ym", k), np.zeros(8)), t=0.)
+def write(d, b, basedir=None, bb=None):
+    os.makedirs(d)
+    L = [dict(head=b["head"]), b["lines"]] + [dict(rec=r) for r in b["rec"]] + b["end"]
+    L = [json.dumps(x) for x in L if x is not None]
+    if b.get("loglines"): L = b["loglines"](L)
+    open(d + "/log", "w").write("".join(x + "\n" for x in L))
+    if b["gate"] is not None: open(d + "/gate.jsonl", "w").write("".join((x if isinstance(x, str) else json.dumps(x)) + "\n" for x in b["gate"]))
+    for pre, key in (("s", "s"), ("st", "st")):
+        for k in b[key]:
+            f = "/%s_%03d.npz" % (pre, k)
+            if bb is not None and k in bb[key] and b[key][k] is bb[key][k] and not (pre == "st" and ("ym", k) in b["raw"]): os.link(basedir + f, d + f)
+            else: put_npz(d, k, b, pre)
+    for f, txt in b["raw"].items():
+        if isinstance(f, str):
+            if os.path.exists(d + "/" + f): os.unlink(d + "/" + f)
+            if txt is not None: open(d + "/" + f, "w").write(txt)
+def run(fn):
+    o = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(o), np.errstate(all="ignore"): rc = fn()
+        return rc, o.getvalue(), None
+    except BaseException as e: return None, o.getvalue(), type(e).__name__ + ": " + str(e)[:100]
+def case(label, mod=None, fresh=None, extra=None, nogate=(), gateover=False, pre=None, shaarg=FIX):
+    """mod: {run: f(book)}; fresh: {run: kwargs of fake}"""
+    root = WORK + "/case"; shutil.rmtree(root, ignore_errors=True); os.makedirs(root)
+    for n in RUNS:
+        bd = WORK + "/base/" + n
+        if n in (mod or {}) or n in (fresh or {}):
+            b = clone(fake(n, **fresh[n]) if n in (fresh or {}) else BASE[n])
+            if n in (mod or {}):
+                if mod[n] is None: continue
+                mod[n](b)
+            write(root + "/" + n, b, bd, BASE[n])
+        else: os.symlink(bd, root + "/" + n)
+    for n in RUNS: open(root + f"/{n}.out", "w").close()
+    if extra: extra(root)
+    ng = ["--no-gate", *nogate] if nogate else []
+    _, ob, eb = run(lambda: A.main([root])); blind1 = eb or ob.strip().splitlines()[-1].split(":")[-1].strip()
+    _, ob2, eb2 = run(lambda: B.blind(root))
+    r1 = run(lambda: A.main([root, "--open", shaarg, *ng])); j1 = json.load(open(root + "/read145.json")) if r1[0] == 0 else None
+    r2 = run(lambda: B.opening(root, LINES, shaarg, root + "/read2.json", gateover)); j2 = json.load(open(root + "/read2.json")) if r2[0] == 0 else None
+    def head(r, j, one):
+        rc, out, err = r
+        if err: return "例外 " + err
+        if rc != 0: return "開かない[" + " ".join(out.split())[:110] + "]"
+        if one: return "S%d(%s) W%d" % (j["S"]["row"], ",".join(map(str, j["S"]["also"])), j["W"]["row"])
+        return "S%d(%s) W%d(%s)" % (j["S"]["rows"][0][0], ",".join(str(x[0]) for x in j["S"]["rows"][1:]), j["W"]["rows"][0][0], ",".join(str(x[0]) for x in j["W"]["rows"][1:]))
+    a, b = head(r1, j1, True), head(r2, j2, False); note = []
+    if j1 and j2:
+        same = (j1["S"]["row"], j1["W"]["row"]) == (j2["S"]["rows"][0][0], j2["W"]["rows"][0][0]); tag = "一致" if same else "違う:行"
+        if same:
+            w1, w2 = j1["S"]["word"], j2["S"]["rows"][0][1]
+            if not (w1 == w2 or (j1["S"]["row"] == 1 and w1.startswith(w2))): note.append(f"S の語の字が違う {w1} | {w2}")
+            w1, w2 = j1["W"]["word"], j2["W"]["rows"][0][1]
+            if not (w1 == w2 or w1.startswith(w2)): note.append(f"W の語の字が違う {w1} | {w2}")
+            if j1["S"]["also"] != [x[0] for x in j2["S"]["rows"][1:]]: tag = "違う:下の行"
+        note += numbers(j1, j2)
+    else:
+        rc1, rc2 = (r1[0] == 0), (r2[0] == 0); tag = "どちらも開かない" if not rc1 and not rc2 else "違う:片方だけ開く"
+    print(f"{tag:10s} | {label} | 1人目 {a} | 2人目 {b} | 値を出さない口1: {blind1}" + ("".join("\n      " + x for x in note[:6])), flush=True)
+def numbers(j1, j2):
+    """largest relative difference of the numbers both give, on runs both read"""
+    out = []; rel = lambda x, y: 0. if x == y else abs(x - y)/max(abs(x), abs(y))
+    def cmp(name, x, y, atol):
+        if x is None or y is None or (isinstance(x, float) and math.isnan(x)):
+            if not ((x is None or math.isnan(x)) and (y is None or math.isnan(y))): out.append(f"数の有無 {name} {x} {y}")
+        elif abs(x - y) > atol and rel(x, y) > 1e-6: out.append(f"数の差 {name} {x:.8g} {y:.8g}")
+    s2 = j2["S"]["q"]
+    for n, q in j1["S"]["values"].items():
+        if n not in s2: out.append(f"S の本 {n} は 1 人目だけが値を出す"); continue
+        z = s2[n]; cmp(n + " u", q["u"], max(z["u"]), 0); cmp(n + " area", q["area"], z["area"], 2e-14); cmp(n + " Q", q["Q"], z["Q"][-1], 0); cmp(n + " umax", max(q["umax"]), max(z["v"]), 0)
+        if "p" in q:
+            for i in (0, 1): cmp(n + " press%d" % i, abs(q["p"][i]), z["press"][i], 2e-9); cmp(n + " form%d" % i, q["shape"][i], z["form"][i], 2e-9)
+    wq = j2["W"]["q"]; v = j1["W"]["values"]
+    if "E" in v:
+        for n, z in wq.items():
+            if n.startswith("W_"):
+                N = n[2:]; cmp(n + " E", v["E"][N], z["E"], 0); s = z["s"]; cmp(n + " 減衰", v["s"][N][0], None if s is None else -s[0], 0); cmp(n + " 角振動数", v["s"][N][1], None if s is None else s[1], 0)
+        cmp("V", v["V"], j2["W"]["derived"]["V"], 0)
+        for k in ("24-48", "24-36", "36-48"): cmp("傾き " + k, v["slope"][k], j2["W"]["derived"][k.replace("-", "→")], 1e-9)
+    return out
+# ---------- cases ----------
+def rec(k, **kw):
+    def f(b):
+        for i in np.atleast_1d(k):
+            b["rec"][i].update(kw)
+            if "u_rho" in kw and "E" not in kw: b["rec"][i]["E"] = kw["u_rho"]**2/2
+    return f
+def every(**kw): return lambda b: rec(range(1, len(b["rec"])), **kw)(b)
+def chain(*fs): return lambda b: [f(b) for f in fs]
+def set_curve(b, k, c, area_too=True):
+    b["s"][k] = (c, b["s"][k][1])
+    if k: b["rec"][k]["curve"] = [c.real.tolist(), c.imag.tolist()]
+    if area_too: b["rec"][k]["area"] = b["rec"][k]["mass_L"] = area(c)
+    if k == 0: b["head"]["start_sha256"] = hashlib.sha256(c.tobytes()).hexdigest()
+def grow(k, d):
+    def f(b): c = b["s"][k][0]; set_curve(b, k, c.mean() + (c - c.mean())*math.sqrt(1 + d))
+    return f
+def ovalc(c, a):
+    n = len(c); th = 2*np.pi*np.arange(n)/n; z = c + ST.interp(R*a*np.cos(2*th)*np.exp(1j*th)); return z.mean() + (z - z.mean())*math.sqrt(area(c)/area(z))
+def oval(k, a): return lambda b: set_curve(b, k, ovalc(b["s"][k][0], a))
+def stage(k, a): return lambda b: b["st"].__setitem__(k, ovalc(b["st"][k], a))
+def press_at(a):
+    b = base("S1_24"); c = [b["s"][i][0] for i in (0, 1)]; return A.pressure(c[0], ovalc(b["st"][1], a), c[1])
+def solve_a(fn, target, lo, hi):
+    for _ in range(60):
+        m = (lo + hi)/2; lo, hi = (m, hi) if fn(m) < target else (lo, m)
+    return lo
+def shape_at(a): b = base("S1_24"); return A.shape(ovalc(b["s"][80][0], a))
+def S_cases():
+    case("基準（全部内）")
+    for n in ("S0_24", "S1_24", "S1_36"):
+        K = 17
+        case(f"{n} ‖u‖ 線の上ちょうど 1e-11", {n: rec(K, u_rho=1e-11)}); case(f"{n} ‖u‖ 1e-11×1.001、Q 小", {n: rec(K, u_rho=1.001e-11)}); case(f"{n} ‖u‖ 超え・全部 ≤Q", {n: chain(every(q_mid=1e-10), rec(K, u_rho=2e-11))})
+        case(f"{n} 速さ 中 1e-9 ちょうど", {n: rec(K, umax_L=1e-9)}); case(f"{n} 速さ 外 1.001e-9、‖u‖>Q", {n: rec(K, umax_H=1.001e-9)}); case(f"{n} 速さ超え・‖u‖≤Q", {n: chain(every(q_mid=1e-10), rec(K, umax_L=2e-9))})
+        case(f"{n} 超え 2 歩、片方 >Q", {n: chain(rec(1, u_rho=2e-11), rec(range(40, 81), q_mid=1e-10), rec(60, u_rho=2e-11))})
+        case(f"{n} 超えた歩は ≤Q・超えない歩が >Q", {n: chain(rec(range(10, len(base(n)['rec'])), q_mid=1e-10), rec(60, u_rho=2e-11))})
+    case("S1_24 は行6の型・S1_36 は行7の型", {"S1_24": rec(5, u_rho=2e-11), "S1_36": chain(every(q_mid=1e-10), rec(5, u_rho=2e-11))})
+    case("S1_24 は行7の型・S1_36 は行6の型", {"S1_36": rec(5, u_rho=2e-11), "S1_24": chain(every(q_mid=1e-10), rec(5, u_rho=2e-11))})
+    for n, N in (("S2_24", 24), ("S2_36", 36)):
+        for lab, f in (("ちょうど", 1.), ("少し内", 1 - 1e-6), ("少し外", 1 + 1e-6)): case(f"{n} ‖u‖ = 1.02 B {lab}", {n: rec(33, u_rho=1.02*BN[N]*f)})
+    for lab, v in (("ちょうど 1e-9", 1e-9), ("0.999e-9", .999e-9), ("1.001e-9", 1.001e-9), ("0", 0.)): case(f"S2_24 全部の歩 ‖u‖ {lab}", {"S2_24": every(u_rho=v)})
+    case("S2_36 全部の歩 ‖u‖ 0（下の側は 24 だけ）", {"S2_36": every(u_rho=0.)})
+    for n in ("S0_24", "S2_36"):
+        for d in (.9e-12, 1.1e-12, -1.1e-12, 1e-9): case(f"{n} 面積 {d:g}", {n: grow(40, d)})
+    case("W_48 面積 1e-9（波の本）", {"W_48": grow(400, 1e-9)})
+    for n in ("S1_24", "S2_24", "S1_36"):
+        M = RUNS[n][2]
+        for a in (1e-4, 1e-3): case(f"{n} 終わりの形を楕円 {a:g}", {n: oval(M, a)}); case(f"{n} 1 歩目の段の曲線 楕円 {a:g}", {n: stage(1, a)}); case(f"{n} 終わりの段の曲線 楕円 {a:g}", {n: stage(M, a)})
+    case("S0_24 終わりの形を楕円 1e-3（行 8 は S1・S2 だけ）", {"S0_24": oval(80, 1e-3)})
+    for f in (.995, 1.005):
+        a = solve_a(shape_at, 1e-5*f, 0, 1e-3); case(f"S1_24 形の外れ = 1e-5×{f}", {"S1_24": oval(80, a)})
+        s = np.sign(press_at(1e-2) or 1.); a = solve_a(lambda x: abs(press_at(x)), 1e-6*f, 0, 1e-2); case(f"S1_24 圧力の外れ = 1e-6×{f}", {"S1_24": stage(1, a)})
+    case("行4と行5・6・8が同時", {"S0_24": rec(5, u_rho=2e-11), "S2_24": rec(5, u_rho=1e-5), "S1_24": rec(5, u_rho=2e-11), "S1_36": oval(180, 1e-3)})
+    case("行3と行5・8", {"S0_24": chain(every(q_mid=1e-10), rec(5, u_rho=2e-11)), "S2_36": rec(5, u_rho=1e-6), "S1_36": oval(180, 1e-3)})
+    case("行2と行4", {"S0_24": rec(5, u_rho=2e-11), "S2_24": grow(9, 1e-9)})
+    case("行5・6・8・9", {"S2_36": rec(5, u_rho=1e-6), "S1_24": rec(5, u_rho=2e-11), "S1_36": oval(180, 1e-3), "S2_24": every(u_rho=1e-10)})
+    case("歩0 の S0 の ‖u‖ が 2e-11（始め）", {"S0_24": rec(0, u_rho=2e-11)})
+def W_cases():
+    def wcase(label, w, sides=None):
+        case(label, fresh={n: dict(amp=w[n]) for n in w} if not sides else {n: dict(amp=w[n], side=sides) for n in w})
+    wcase("W 次数2・大きさ内（行6）", waves()); wcase("W sin の側あり", waves(), lambda t: .3*ex(t))
+    wcase("W 次数2・大きさ外（行7）", waves(d48=(.003, .012))); wcase("W 次数低・内（行8）", waves(ratio=1.5)); wcase("W 次数低・外（行9）", waves(d48=(.003, .012), ratio=1.5))
+    wcase("W V 大・内（行4）", waves(V=1e-2)); wcase("W V 大・外（行5）", waves(d48=(.003, .012), V=1e-2)); wcase("W 床（行4）", waves(d48=(0, 0))); wcase("W 床と V 大", waves(d48=(0, 0), V=1e-3))
+    for f in (.99, 1.01):
+        wcase(f"W 角振動数 .16%×{f}", waves(d48=(.0016*f, 0))); wcase(f"W 角振動数 −.16%×{f}", waves(d48=(-.0016*f, 0))); wcase(f"W 減衰率 .7%×{f}", waves(d48=(0, .007*f))); wcase(f"W 減衰率 −.7%×{f}", waves(d48=(0, -.007*f)))
+    for r in (3.3, 3.4, 3.45, 3.48, 3.5, 3.55, 3.65): wcase(f"W 傾きの境の辺り ratio {r}", waves(ratio=r))
+    for d in (2e-5, 3e-5, 4e-5, 5e-5, 7e-5): wcase(f"W 床の境の辺り d48 {d}", waves(d48=(d/6, d)))
+    for v in (1e-4, 2e-4, 3e-4, 4e-4, 6e-4, 1e-3): wcase(f"W V の境の辺り {v}", waves(V=v))
+    wcase("W 24→48 は低いが 36→48 は高い", waves(ratio=1.5, r36=6.)); wcase("W_36 だけ大きく外れ（値だけ）", waves(r36=20.))
+    for x in (.0009, .0011, -.0009, -.0011, .01):
+        w = waves()["W_48"]; case(f"W_48 a(0) に {x:+g}", {"W_48": lambda b, x=x, w=w: set_curve(b, 0, curves("W_48", lambda t: w(t) + x)[0])})
+    for n in ("W_24", "W_36", "W_48", "Wp_24"):
+        wcase(f"{n} 角振動数 1.45 倍（替わりが窓の外）", dict(waves(), **{n: wv(.45)})); wcase(f"{n} 角振動数 .7 倍", dict(waves(), **{n: wv(-.3)}))
+    wcase("W_48 替わり無し", dict(waves(), W_48=lambda t: .7071068*np.exp(-t)))
+    wcase("W_48 早い替わりが .1 と .24 の 2 つ", dict(waves(), W_48=lambda t: ex(t) if False else np.where(np.abs(t - .11) < .02, -.1, ex(t))))
+    wcase("W_48 替わりの後は大きい雑音（当てはめ）", dict(waves(), W_48=lambda t: np.where(t < .28, ex(t), ex(t) + .5*np.sin(400*t))))
+    wcase("W_48 1 点おきの符号（当てはめ）", dict(waves(), W_48=lambda t: np.where(t < .28, ex(t), (-1.)**np.round(t*80))))
+    wcase("W_48 後ろが増える", dict(waves(), W_48=lambda t: np.where(t < .28, ex(t), -.3*np.exp(30*(t - .28)))))
+    wcase("W_48 段の形", dict(waves(), W_48=lambda t: np.where(t < .25, .7071068, -.7071068)))
+    wcase("W_24 当てはめだけ崩れる", dict(waves(), W_24=lambda t: np.where(t < .28, ex(t), (-1.)**np.round(t*80)*3)))
+    wcase("W_48 の振れが 全部 0", dict(waves(), W_48=lambda t: 0*t))
+    case("W 行1と行2・3が同時（W_24 が止まる・W_48 の a(0) 外）", {"W_24": die(50), "W_48": lambda b: set_curve(b, 0, curves("W_48", lambda t: waves()['W_48'](t) + .01)[0])})
+def die(k, why="RuntimeError: stop line not reached: solve 7.77e-07 > 5.43e-11"):
+    def f(b):
+        b["rec"] = b["rec"][:k]; b["end"] = [dict(died=k, why=why)]; b["gate"] = None; b["s"] = {i: v for i, v in b["s"].items() if i < k}; b["st"] = {i: v for i, v in b["st"].items() if i <= k}
+    return f
+def drop_key(k, *path):
+    def f(b):
+        for i in np.atleast_1d(k):
+            o = b["rec"][i]
+            for p in path[:-1]: o = o[p]
+            del o[path[-1]]
+    return f
+def set_path(k, val, *path):
+    def f(b):
+        o = b["rec"][k]
+        for p in path[:-1]: o = o[p]
+        o[path[-1]] = val
+    return f
+def B_cases():
+    for n in ("S1_24", "W_48"):
+        K = 7
+        for path in (("u_rho",), ("umax_L",), ("umax_H",), ("area",), ("q_mid",), ("q_end",), ("bad_w",), ("E",), ("mass_L",), ("mass_H",), ("e_G",), ("st_E",), ("E_step", "after"), ("work",), ("dsurf",), ("stop", "curve"), ("mom",), ("secs",), ("e_L",)):
+            nan = [math.nan, 0] if path == ("mom",) else math.nan
+            case(f"{n} 歩{K} {'.'.join(path)} = NaN", {n: set_path(K, nan, *path)}); case(f"{n} 歩{K} {'.'.join(path)} の欠け", {n: drop_key(K, *path)})
+        for path in (("u_rho",), ("area",), ("E",), ("mass_L",), ("umax_L",)):
+            case(f"{n} 歩0 {path[0]} = NaN", {n: set_path(0, math.nan, *path)}); case(f"{n} 歩0 {path[0]} の欠け", {n: drop_key(0, *path)})
+        case(f"{n} 歩7 u_rho = inf", {n: set_path(7, math.inf, "u_rho")}); case(f"{n} 歩7 u_rho が字", {n: set_path(7, "3e-12", "u_rho")}); case(f"{n} 歩7 u_rho が null", {n: set_path(7, None, "u_rho")})
+        case(f"{n} 歩7 bad_w = 1", {n: set_path(7, 1, "bad_w")}); case(f"{n} 歩7 bad_w = .5", {n: set_path(7, .5, "bad_w")})
+        case(f"{n} 歩7 stop の欠け", {n: drop_key(7, "stop")})
+        for q in ("curve", "solve", "theta", "map"):
+            case(f"{n} 歩7 stop.{q} が線の 3 倍", {n: lambda b, q=q: b["rec"][7]["stop"].__setitem__(q, max(3*b["lines"]["lines"][q], 3e-15))})
+        case(f"{n} lines の行が無い", {n: lambda b: b.update(lines=None)}); case(f"{n} lines の値違い（10 倍）", {n: lambda b: b["lines"]["lines"].update(solve=10*b["lines"]["lines"]["solve"])})
+        M = RUNS[n][2]
+        case(f"{n} 歩 7 の抜け", {n: lambda b: b["rec"].pop(7)}); case(f"{n} 歩 7 が 2 度", {n: lambda b: b["rec"].insert(7, copy.deepcopy(b["rec"][7]))}); case(f"{n} 順の入れ替え", {n: lambda b: b["rec"].__setitem__(slice(7, 9), b["rec"][7:9][::-1])})
+        case(f"{n} 歩 0 が無い", {n: lambda b: b["rec"].pop(0)}); case(f"{n} 最後の歩が無いのに done", {n: lambda b: b["rec"].pop()}); case(f"{n} M を越える歩", {n: lambda b: b["rec"].append(dict(copy.deepcopy(b["rec"][-1]), k=len(b["rec"])))})
+        case(f"{n} 自分で止まった（died）", {n: die(M//2)}); case(f"{n} 自分で止まった（why に数なし、曲線は全部）", {n: lambda b: b.update(end=[dict(died=7, why="ValueError")])})
+        case(f"{n} 終わりの行が無い（走っている）", {n: lambda b: b.update(end=[])}); case(f"{n} 途中（半分まで、終わりの行なし）", {n: chain(die(M//2), lambda b: b.update(end=[]))})
+        case(f"{n} paused で終わる", {n: chain(die(M//2), lambda b: b.update(end=[dict(paused=M//2 - 1, secs=1.)]))})
+        def pr(b): b["loglines"] = lambda L: L[:12] + [json.dumps(dict(paused=9, secs=1.)), json.dumps(dict(resumed=9))] + L[12:]
+        case(f"{n} paused・resumed の行が途中に在って done（正しい走り）", {n: pr})
+        case(f"{n} done の後にもう 1 行 resumed", {n: lambda b: b["end"].append(dict(resumed=M))})
+        case(f"{n} done: false", {n: lambda b: b.update(end=[dict(done=False)])})
+        def br(b): b["loglines"] = lambda L: L[:9] + ["{broken"] + L[9:]
+        case(f"{n} 途中に読めない行（done）", {n: br})
+        def br2(b): b["loglines"] = lambda L: L + ['{"rec":']
+        case(f"{n} 終わりの行の後に読めない行", {n: br2})
+        def twohead(b): b["loglines"] = lambda L: L[:1] + [json.dumps(dict(head=dict(json.loads(L[0])["head"], R=.27)))] + L[1:]
+        case(f"{n} 頭が 2 つ（後のが違う）", {n: twohead})
+        case(f"{n} 門の行が 1 つ足りない", {n: lambda b: b["gate"].pop(3)}); case(f"{n} 門の行が 1 つ足りない・印あり", {n: lambda b: b["gate"].pop(3)}, nogate=[n], gateover=True)
+        case(f"{n} 門の 1 歩目が足りない・印あり", {n: lambda b: b["gate"].pop(0)}, nogate=[n], gateover=True)
+        case(f"{n} 門のファイル無し", {n: lambda b: b.update(gate=None)}); case(f"{n} 門のファイル無し・印あり", {n: lambda b: b.update(gate=None)}, nogate=[n], gateover=True)
+        case(f"{n} 門がそろうのに印", nogate=[n], gateover=True)
+        case(f"{n} 門の値 NaN", {n: lambda b: b["gate"][2].update(grad=math.nan)}); case(f"{n} 門の列の中 NaN", {n: lambda b: b["gate"][2].update(kappa=[0, math.nan])}); case(f"{n} 門の値が null", {n: lambda b: b["gate"][2].update(grad=None)})
+        case(f"{n} 門に読めない行が足し", {n: lambda b: b["gate"].append("{brok")}); case(f"{n} 門の行が 2 度", {n: lambda b: b["gate"].append(dict(b["gate"][2]))})
+        mid = 13
+        case(f"{n} s_013 が無い", {n: lambda b: b["s"].pop(mid)}); case(f"{n} st_013 が無い", {n: lambda b: b["st"].pop(mid)}); case(f"{n} 最後の段 st が無い", {n: lambda b: b["st"].pop(M)})
+        case(f"{n} s_013 が壊れている", {n: lambda b: b["raw"].update({"s_013.npz": "x"})}); case(f"{n} st_013 が壊れている", {n: lambda b: b["raw"].update({"st_013.npz": "x"})}); case(f"{n} s_000 が壊れている", {n: lambda b: b["raw"].update({"s_000.npz": "x"})})
+        case(f"{n} s の書きかけの .tmp.npz が残る", {n: lambda b: b["raw"].update({"s_014.npz.tmp.npz": "x"})})
+        nanc = lambda c: np.r_[np.nan + 0j, c[1:]]
+        case(f"{n} s_013 の曲線 NaN", {n: lambda b: b["s"].__setitem__(mid, (nanc(b["s"][mid][0]), b["s"][mid][1]))}); case(f"{n} st_013 の曲線 NaN", {n: lambda b: b["st"].__setitem__(mid, nanc(b["st"][mid]))})
+        case(f"{n} s_013 の速度 NaN", {n: lambda b: b["s"].__setitem__(mid, (b["s"][mid][0], np.full(8, np.nan)))}); case(f"{n} st_013 の ym NaN", {n: lambda b: b["raw"].update({("ym", mid): np.full(8, np.nan)})})
+        case(f"{n} s_013 の曲線が記録と違う", {n: lambda b: b["s"].__setitem__(mid, (b["s"][mid][0]*(1 + 1e-9), b["s"][mid][1]))})
+        case(f"{n} 記録の area が曲線と違う（1e-10）", {n: lambda b: b["rec"][13].update(area=b["rec"][13]["area"]*(1 + 1e-13*5))}); case(f"{n} 記録の E と u_rho が違う", {n: lambda b: b["rec"][13].update(E=2*b["rec"][13]["E"])})
+    for k, v in (("name", "x"), ("drop", "heavy inside"), ("N", 36), ("Nc", 24), ("M", 81), ("r", 100.), ("rL", 1e-2), ("rH", 2.), ("muL", .02), ("muH", .02), ("theta", .1), ("NTH", 512), ("WT", "none"), ("WL", .5), ("SGM", .2), ("R", .25), ("center", [.5, .5]), ("T", .3), ("tau", .001), ("force", 1), ("load", 1), ("CQ", .1), ("DEEP", 1), ("lines_sha256", "0"*64), ("start_sha256", "0"*64)):
+        case(f"S2_24 頭の {k} 違い", {"S2_24": lambda b, k=k, v=v: b["head"].__setitem__(k, v)})
+    for f in ("run145.py", "stop.py", "theta.py"):
+        case(f"S2_24 だけ {f} の版違い", {"S2_24": lambda b, f=f: b["head"]["sha256"].__setitem__(f, "0"*64)})
+        case(f"9 本全部 {f} の版違い", {n: (lambda b, f=f: b["head"]["sha256"].__setitem__(f, "0"*64)) for n in RUNS})
+    case("9 本全部 sha256 に余分", {n: lambda b: b["head"]["sha256"].__setitem__("zz.py", "0"*64) for n in RUNS})
+    case("S0_24 の始めが半径違い（印は合う）", {"S0_24": lambda b: [set_curve(b, k, Z0 + (b["s"][k][0] - Z0)*1.001) for k in range(81)]})
+    case("S1_24 の始めが停留点でない（S2 の形）", {"S1_24": lambda b: [set_curve(b, k, base("S2_24")["s"][0][0]) for k in range(81)]})
+    case("S2_24 の始めの速度が 0 でない", {"S2_24": lambda b: b["s"].__setitem__(0, (b["s"][0][0], np.ones(8)))}); case("W_36 の始めの速度が 0", {"W_36": lambda b: b["s"].__setitem__(0, (b["s"][0][0], np.zeros(8)))})
+    case("Wp_24 の中身が W_24（取り違え）", {"Wp_24": lambda b: b.update({k: v for k, v in clone(BASE["W_24"]).items() if k != "name"}, head=dict(BASE["W_24"]["head"], name="Wp_24"))})
+    case("S1_36 の置き場に S2_36 の中身（頭の名だけ直し）", {"S1_36": lambda b: b.update({k: v for k, v in clone(BASE["S2_36"]).items() if k != "name"}, head=dict(BASE["S2_36"]["head"], name="S1_36"))})
+    case("W_36 の置き場が無い", {"W_36": None}); case("表に無い置き場 S1_48", extra=lambda r: os.symlink(WORK + "/base/S1_36", r + "/S1_48")); case("表に無い置き場 W_48_old", extra=lambda r: os.symlink(WORK + "/base/W_48", r + "/W_48_old"))
+    case("control145.json と env の記録が在る", extra=lambda r: [open(r + "/control145.json", "w").write('{"rows": []}'), open(r + "/S0_24.run145.env.json", "w").write("{}")])
+    case("表の SHA-256 の引数が違う", shaarg="0"*64)
+    case("read145.json が在る（1 人目だけの印）", extra=lambda r: open(r + "/read145.json", "w").write("{}"))
+    case("read2.json が在る（2 人目だけの印）", extra=lambda r: open(r + "/read2.json", "w").write("{}"))
+if __name__ == "__main__":
+    WORK = sys.argv[1]; which = sys.argv[2] if len(sys.argv) > 2 else "SWB"
+    shutil.rmtree(WORK + "/base", ignore_errors=True)
+    for n in RUNS: write(WORK + "/base/" + n, base(n))
+    print("作り物の版の一覧と 2 人目の版の一覧：", "同じ" if VERS == B.VERS else "違う %s" % [f for f in VERS if VERS[f] != B.VERS.get(f)], flush=True)
+    for c in which: {"S": S_cases, "W": W_cases, "B": B_cases}[c]()
+    print("終わり")
