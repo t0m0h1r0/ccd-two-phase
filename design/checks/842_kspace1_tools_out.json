@@ -1,0 +1,755 @@
+{
+ "rows": {
+  "A1_smooth_S_ends": {
+   "ok": true,
+   "info": {
+    "S1_minus_1": 0.0,
+    "beta_7_7": "1/12012"
+   }
+  },
+  "A2_interface_conditions": {
+   "ok": true,
+   "info": {
+    "V_at_R": 1.04,
+    "omega_R": 1.04,
+    "a_numeric": -7.919998828403996,
+    "a_formula": -7.92,
+    "stress_L": 0.005917159763313609,
+    "stress_H": 0.00591715976331361
+   }
+  },
+  "A3_divergence_free": {
+   "ok": true,
+   "info": {
+    "max_abs_div": 8.104628079763643e-09
+   }
+  },
+  "A4_far_field_U_and_periodic": {
+   "ok": true,
+   "info": {
+    "n_far": 720
+   }
+  },
+  "A5_uref_equals_run_script_uref": {
+   "ok": true,
+   "info": {
+    "max_diff": 5.147549053674538e-12,
+    "note": "the run script's uref, imported and called (read only). The difference is the run script's own rounding: its S is a monomial polynomial and loses about 1e-12 near s = 1 (checked against exact rational arithmetic; this script's S is exact to rounding)"
+   }
+  },
+  "A6_distance_to_exact_circle": {
+   "ok": true,
+   "info": {
+    "max_diff": 0.0
+   }
+  },
+  "B1_constant_field": {
+   "ok": true,
+   "info": {
+    "ncols": 9
+   }
+  },
+  "B2_region_weights": {
+   "ok": true,
+   "info": {
+    "int_L": 3.2515559131446325e-06,
+    "int_H": -7.290725765329853e-07,
+    "near_LH": -2.5224833365422583e-06,
+    "note": "indicator of a region sampled by a 1000 x 1000 midpoint grid: O(1e-3) of the circle formula, not a bug"
+   }
+  },
+  "B3_error_equals_distance_to_exact_circle": {
+   "ok": true,
+   "info": {
+    "near_LH": [
+     0.03608394947136963,
+     0.036084391824351615
+    ],
+    "near_L": [
+     0.03482699370823618,
+     0.034830205496612386
+    ],
+    "near_H": [
+     0.03704141355673883,
+     0.03703967588159281
+    ],
+    "near_max": 0.062499302324826755,
+    "note": "polar integral of rho^2 over the annulus, closed form"
+   }
+  },
+  "B4_cut_cells_join_near": {
+   "ok": true,
+   "info": {
+    "near_max_with_cut": 1.0
+   }
+  },
+  "B5_nan_and_empty_region_raise": {
+   "ok": true,
+   "info": {}
+  },
+  "B6_heavy_split_record": {
+   "ok": true,
+   "info": {
+    "R_plus_a": 0.3225,
+    "R2": 0.32,
+    "note": "the interior of the heavy phase lies entirely at r >= R2: the r < R2 part of the record is empty by construction (record, not a gate)"
+   }
+  },
+  "C1_slope_function": {
+   "ok": true,
+   "info": {
+    "p": [
+     4.0,
+     4.000000000000002
+    ]
+   }
+  },
+  "C2_synthetic_h_to_the_p_words_split": {
+   "ok": true,
+   "info": {
+    "4.0": [
+     "\u8d85\u3048\u308b",
+     "\u8d85\u3048\u308b",
+     24,
+     72,
+     0,
+     0
+    ],
+    "3.7": [
+     "\u8d85\u3048\u306a\u3044",
+     "\u8d85\u3048\u308b",
+     24,
+     72,
+     24,
+     0
+    ],
+    "2.0": [
+     "\u8d85\u3048\u306a\u3044",
+     "\u8d85\u3048\u308b",
+     24,
+     72,
+     24,
+     0
+    ],
+    "1.7": [
+     "\u8d85\u3048\u306a\u3044",
+     "\u8d85\u3048\u306a\u3044",
+     24,
+     72,
+     24,
+     72
+    ]
+   }
+  },
+  "C3_one_bad_column_fails_M1_only": {
+   "ok": true,
+   "info": {
+    "failing": [
+     [
+      0.18115832069358234,
+      "T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u00b2",
+      "36\u219248"
+     ]
+    ],
+    "lowest3": [
+     [
+      0.18115832069358234,
+      "T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u00b2",
+      "36\u219248"
+     ],
+     [
+      3.9999999999999996,
+      "T/3\u30fb\u5185\u90e8\u30fb\u8efd\u30fbL\u00b2",
+      "24\u219236"
+     ],
+     [
+      3.9999999999999996,
+      "T/3\u30fb\u5185\u90e8\u30fb\u91cd\u30fbL\u00b2",
+      "24\u219236"
+     ]
+    ]
+   }
+  },
+  "C4_one_bad_column_fails_M2_only": {
+   "ok": true,
+   "info": {
+    "failing": [
+     [
+      -5.64823588318369,
+      "T\u30fb\u8fd1\u304f\u30fb\u5408\u308f\u305b\u30fbL\u221e",
+      "24\u219236"
+     ]
+    ]
+   }
+  },
+  "C5_line_boundaries": {
+   "ok": true,
+   "info": {
+    "p3_8": [
+     "\u8d85\u3048\u308b",
+     "\u8d85\u3048\u306a\u3044"
+    ],
+    "p1_8": [
+     "\u8d85\u3048\u308b",
+     "\u8d85\u3048\u306a\u3044"
+    ]
+   }
+  },
+  "C6_zero_or_nonfinite_error_is_unreadable": {
+   "ok": true,
+   "info": {
+    "cases": [
+     true,
+     true,
+     true,
+     true
+    ]
+   }
+  },
+  "C7_column_counts": {
+   "ok": true,
+   "info": {}
+  },
+  "D0_baseline_fake_passes": {
+   "ok": true,
+   "info": [
+    [],
+    [],
+    []
+   ]
+  },
+  "D1_each_row0_trigger_makes_unreadable": {
+   "ok": true,
+   "info": {
+    "not_done": true,
+    "stopped_line": true,
+    "missing_step": true,
+    "stop_over_line": true,
+    "stop_key_without_line": true,
+    "no_lines_row": true,
+    "CQ_not_0.01": true,
+    "outside_points": true,
+    "ratio_low_log": true,
+    "ratio_high_gate": true,
+    "Wk_one_log": true,
+    "Wk_gate": true,
+    "grad_one": true,
+    "grad_y0_one_only": true,
+    "grad_key_missing": true,
+    "R_over": true,
+    "R_tight_only": true,
+    "NTH_128": true,
+    "NTH_64": true,
+    "NTH_512": true,
+    "rho_100": true,
+    "shifted": true,
+    "no_gate_file": true,
+    "state_missing_T": true,
+    "state_nan": true
+   }
+  },
+  "D2_stop_line_is_strict_and_tolerance_is_recorded": {
+   "ok": true,
+   "info": {
+    "stop_over": {
+     "curve": 1
+    },
+    "over_with_tol": 0
+   }
+  },
+  "D3_wrong_grid_in_directory": {
+   "ok": true,
+   "info": {}
+  },
+  "D4_R_tight_vs_loose_recorded": {
+   "ok": true,
+   "info": {
+    "tight": 156.2749438972772,
+    "loose": 0.022817514315620454
+   }
+  },
+  "E1_default_mode_computes_no_value_and_loads_no_main_code": {
+   "ok": true,
+   "info": {
+    "spawn_calls": 0
+   }
+  },
+  "E2_wrong_same_answer_number_does_not_open": {
+   "ok": true,
+   "info": {}
+  },
+  "E3_128_sample_set_does_not_open": {
+   "ok": true,
+   "info": {}
+  },
+  "E4_unfinished_set_does_not_open": {
+   "ok": true,
+   "info": {
+    "unfinished": true,
+    "one_grid_128": true,
+    "state_missing": true
+   }
+  },
+  "E5_right_number_and_gates_open_and_print_fixed_words": {
+   "ok": true,
+   "info": {
+    "printed_has_all_fixed_words": true
+   }
+  },
+  "E6_below_line_prints_name_of_failing_columns": {
+   "ok": true,
+   "info": {
+    "m1_fail": 24
+   }
+  },
+  "E7_cli_argument_errors": {
+   "ok": true,
+   "info": {}
+  },
+  "E8_default_cli_returns_0": {
+   "ok": true,
+   "info": {}
+  },
+  "F1_real_record_key_names": {
+   "ok": true,
+   "info": {
+    "24": {
+     "head_missing": [],
+     "rec_missing": [],
+     "gate_missing": [],
+     "lines_keys": [
+      "curve",
+      "map",
+      "solve",
+      "theta"
+     ],
+     "stop_keys": [
+      "curve",
+      "curve_it",
+      "map",
+      "solve",
+      "theta",
+      "theta_it"
+     ],
+     "CQ_key": true
+    },
+    "36": {
+     "head_missing": [],
+     "rec_missing": [],
+     "gate_missing": [],
+     "lines_keys": [
+      "curve",
+      "map",
+      "solve",
+      "theta"
+     ],
+     "stop_keys": [
+      "curve",
+      "curve_it",
+      "map",
+      "solve",
+      "theta",
+      "theta_it"
+     ],
+     "CQ_key": true
+    },
+    "48": {
+     "head_missing": [],
+     "rec_missing": [],
+     "gate_missing": "no gate line yet",
+     "lines_keys": [
+      "curve",
+      "map",
+      "solve",
+      "theta"
+     ],
+     "stop_keys": [
+      "curve",
+      "curve_it",
+      "map",
+      "solve",
+      "theta",
+      "theta_it"
+     ],
+     "CQ_key": true
+    }
+   }
+  },
+  "G1_lite_equals_full_space_N24": {
+   "ok": true,
+   "info": {
+    "ndof": 963,
+    "len_y": 963,
+    "n_cut": 50,
+    "ngc": 16,
+    "PAD": 1,
+    "cut_points_default": [
+     6,
+     24
+    ]
+   }
+  },
+  "G2_dof_equals_len_y_on_s000_N24": {
+   "ok": true,
+   "info": {
+    "ndof": 963,
+    "len_y": 963
+   }
+  },
+  "G3_weights_N24": {
+   "ok": true,
+   "info": {
+    "sum": 0.9999999999999999,
+    "wL_over_area_quad": 0.9999999999999996
+   }
+  },
+  "G4_fit_error_finite_bad_points_zero_and_regions_nonempty_N24": {
+   "ok": true,
+   "info": {
+    "ndof": 963,
+    "npts": {
+     "L": 43392,
+     "H": 65280
+    },
+    "n_cut": 50,
+    "bad_points": 0
+   }
+  },
+  "G5_cut_cells_lie_on_the_exact_circle_N24": {
+   "ok": true,
+   "info": {
+    "max_distance_over_h": 1.3746455933079662,
+    "n": 74624
+   }
+  },
+  "G1_lite_equals_full_space_N36": {
+   "ok": true,
+   "info": {
+    "ndof": 1883,
+    "len_y": 1883,
+    "n_cut": 74,
+    "ngc": 16,
+    "PAD": 1,
+    "cut_points_default": [
+     6,
+     24
+    ]
+   }
+  },
+  "G2_dof_equals_len_y_on_s000_N36": {
+   "ok": true,
+   "info": {
+    "ndof": 1883,
+    "len_y": 1883
+   }
+  },
+  "G3_weights_N36": {
+   "ok": true,
+   "info": {
+    "sum": 1.0,
+    "wL_over_area_quad": 0.9999999999999998
+   }
+  },
+  "G4_fit_error_finite_bad_points_zero_and_regions_nonempty_N36": {
+   "ok": true,
+   "info": {
+    "ndof": 1883,
+    "npts": {
+     "L": 73728,
+     "H": 123008
+    },
+    "n_cut": 74,
+    "bad_points": 0
+   }
+  },
+  "G5_cut_cells_lie_on_the_exact_circle_N36": {
+   "ok": true,
+   "info": {
+    "max_distance_over_h": 1.388255511065271,
+    "n": 117936
+   }
+  },
+  "G1_lite_equals_full_space_N48": {
+   "ok": true,
+   "info": {
+    "ndof": 3096,
+    "len_y": 3096,
+    "n_cut": 100,
+    "ngc": 16,
+    "PAD": 1,
+    "cut_points_default": [
+     6,
+     24
+    ]
+   }
+  },
+  "G2_dof_equals_len_y_on_s000_N48": {
+   "ok": true,
+   "info": {
+    "ndof": 3096,
+    "len_y": 3096
+   }
+  },
+  "G3_weights_N48": {
+   "ok": true,
+   "info": {
+    "sum": 0.9999999999999999,
+    "wL_over_area_quad": 1.0
+   }
+  },
+  "G4_fit_error_finite_bad_points_zero_and_regions_nonempty_N48": {
+   "ok": true,
+   "info": {
+    "ndof": 3096,
+    "npts": {
+     "L": 101056,
+     "H": 186688
+    },
+    "n_cut": 100,
+    "bad_points": 0
+   }
+  },
+  "G5_cut_cells_lie_on_the_exact_circle_N48": {
+   "ok": true,
+   "info": {
+    "max_distance_over_h": 1.3591065020705395,
+    "n": 145712
+   }
+  },
+  "G6_fit_error_decreases_with_grid": {
+   "ok": true,
+   "info": {
+    "min_slope": 3.473247055460253,
+    "n_columns": 18,
+    "criterion": "strictly decreasing on 24 -> 36 -> 48 in all 18 columns (fixed before running); the slopes are recorded",
+    "columns": {
+     "int|L|l2": {
+      "E": [
+       0.0014650627555711229,
+       0.0001757530858617848,
+       6.395266026506914e-06
+      ],
+      "p": [
+       5.229977193875864,
+       11.517999808735683
+      ]
+     },
+     "int|L|linf": {
+      "E": [
+       0.005042609309850826,
+       0.0011213888351668698,
+       4.288472748324055e-05
+      ],
+      "p": [
+       3.7077314169726354,
+       11.345188943613987
+      ]
+     },
+     "near|L|l2": {
+      "E": [
+       0.010169736130794775,
+       0.001207499193232813,
+       7.410766832402855e-05
+      ],
+      "p": [
+       5.255359296909003,
+       9.700944103015491
+      ]
+     },
+     "near|L|linf": {
+      "E": [
+       0.0741284145128049,
+       0.015263725435999954,
+       0.0012067434315729247
+      ],
+      "p": [
+       3.897548178740872,
+       8.820687896060445
+      ]
+     },
+     "all|L|l2": {
+      "E": [
+       0.006701305298507474,
+       0.0007968080962647779,
+       4.8446389320128344e-05
+      ],
+      "p": [
+       5.251854468609492,
+       9.733509049089612
+      ]
+     },
+     "all|L|linf": {
+      "E": [
+       0.0741284145128049,
+       0.015263725435999954,
+       0.0012067434315729247
+      ],
+      "p": [
+       3.897548178740872,
+       8.820687896060445
+      ]
+     },
+     "int|H|l2": {
+      "E": [
+       0.022069111475052375,
+       0.004580233032858156,
+       0.0006074607416840201
+      ],
+      "p": [
+       3.878087290980349,
+       7.022396594785999
+      ]
+     },
+     "int|H|linf": {
+      "E": [
+       0.08216788862113258,
+       0.020095262354619947,
+       0.0027017847760150418
+      ],
+      "p": [
+       3.473247055460253,
+       6.974961921158592
+      ]
+     },
+     "near|H|l2": {
+      "E": [
+       0.02096897101734034,
+       0.0033427228388209383,
+       0.00031350185139993015
+      ],
+      "p": [
+       4.528769656467328,
+       8.226914139119815
+      ]
+     },
+     "near|H|linf": {
+      "E": [
+       0.0792952346857303,
+       0.014071354627869346,
+       0.0010935676792297186
+      ],
+      "p": [
+       4.26432966927901,
+       8.880274224059479
+      ]
+     },
+     "all|H|l2": {
+      "E": [
+       0.021912457207084648,
+       0.004421872932397597,
+       0.0005741876731400472
+      ],
+      "p": [
+       3.9472988393869324,
+       7.095896900047196
+      ]
+     },
+     "all|H|linf": {
+      "E": [
+       0.08216788862113258,
+       0.020095262354619947,
+       0.0027017847760150418
+      ],
+      "p": [
+       3.473247055460253,
+       6.974961921158592
+      ]
+     },
+     "int|LH|l2": {
+      "E": [
+       0.020304470884828882,
+       0.004213483355515037,
+       0.0005587472493487908
+      ],
+      "p": [
+       3.8783889539112284,
+       7.0228490244833806
+      ]
+     },
+     "int|LH|linf": {
+      "E": [
+       0.08216788862113258,
+       0.020095262354619947,
+       0.0027017847760150418
+      ],
+      "p": [
+       3.473247055460253,
+       6.974961921158592
+      ]
+     },
+     "near|LH|l2": {
+      "E": [
+       0.017090717404385145,
+       0.0026270635839874194,
+       0.000239712758900432
+      ],
+      "p": [
+       4.618569446245733,
+       8.322314297772236
+      ]
+     },
+     "near|LH|linf": {
+      "E": [
+       0.0792952346857303,
+       0.015263725435999954,
+       0.0012067434315729247
+      ],
+      "p": [
+       4.063725521110686,
+       8.820687896060445
+      ]
+     },
+     "all|LH|l2": {
+      "E": [
+       0.019690641886788724,
+       0.003941484616045609,
+       0.0005100713701057821
+      ],
+      "p": [
+       3.9672613034932787,
+       7.107714647226364
+      ]
+     },
+     "all|LH|linf": {
+      "E": [
+       0.08216788862113258,
+       0.020095262354619947,
+       0.0027017847760150418
+      ],
+      "p": [
+       3.473247055460253,
+       6.974961921158592
+      ]
+     }
+    }
+   }
+  },
+  "H1_end_to_end_open_path_on_s000_copies": {
+   "ok": true,
+   "info": {
+    "opened": true,
+    "n_m1": 24,
+    "n_m2": 72,
+    "steps": {
+     "24": [
+      8,
+      16,
+      24
+     ],
+     "36": [
+      18,
+      36,
+      54
+     ],
+     "48": [
+      32,
+      64,
+      96
+     ]
+    },
+    "note": "path test: values are the t = 0 fit read at later times, not run values; nothing of them is quoted"
+   }
+  }
+ },
+ "failed": []
+}

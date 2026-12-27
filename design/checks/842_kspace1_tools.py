@@ -253,6 +253,23 @@ def allrows(argv):
                 E = [fit[N][key][nrm] for N in K.GRIDS]; p = (K.slope(E[0], E[1], 24, 36), K.slope(E[1], E[2], 36, 48)); sl[f"{key}|{nrm}"] = dict(E=E, p=p); allok &= bool(E[0] > E[1] > E[2]); mn = min(mn, *p)
         allrows_["G6_fit_error_decreases_with_grid"] = dict(ok=bool(allok), info=dict(min_slope=mn, n_columns=len(sl), criterion="strictly decreasing on 24 -> 36 -> 48 in all 18 columns (fixed before running); the slopes are recorded", columns=sl))
         if not allok: allfails.append("G6_fit_error_decreases_with_grid")
+    # H1: the whole --open path (gate on fake records that pass -> child processes read real states -> words) on COPIES of the real s_000
+    # (the fit at t = 0 put at the three reading steps). Path test only: the numbers are the fit read at later times, not run values.
+    tmp2 = tempfile.mkdtemp(prefix="ks1e2e_", dir=os.environ.get("KSPACE1_TMP", "/tmp"))
+    try:
+        runs = {}
+        for N, src in zip(K.GRIDS, argv):
+            d = fake_run(f"{tmp2}/e2e_{N}", N); M = K.MSTEP[N]
+            for k in sorted({0, M//3, 2*M//3, M}): shutil.copy(f"{src}/s_000.npz", f"{d}/s_{k:03d}.npz")
+            runs[N] = d
+        buf = []; r = K.run_all(runs, K.SAME_ID, buf.append); ok = bool(r.get("opened")) and "words" in r and all(len(r["reads"][N]["times"]) == 3 for N in K.GRIDS)
+        ok = ok and all(r["reads"][N]["which"] == [K.MSTEP[N]*j//3 for j in (1, 2, 3)] for N in K.GRIDS) and r["words"]["m1"]["n_slopes"] == 24 and r["words"]["m2"]["n_slopes"] == 72
+        ok = ok and all(f in "\n".join(buf) for f in K.FIXED_WORDS) and all(abs(r["reads"][N]["times"][j]["t"] - K.TE*(j + 1)/3) < 1e-15 for N in K.GRIDS for j in range(3))
+        allrows_["H1_end_to_end_open_path_on_s000_copies"] = dict(ok=ok, info=dict(opened=r.get("opened"), n_m1=r.get("words", {}).get("m1", {}).get("n_slopes"), n_m2=r.get("words", {}).get("m2", {}).get("n_slopes"), steps={N: r["reads"][N]["which"] for N in r["reads"]} if "reads" in r else None, note="path test: values are the t = 0 fit read at later times, not run values; nothing of them is quoted"))
+        if not ok: allfails.append("H1_end_to_end_open_path_on_s000_copies")
+    except Exception as ex:
+        allrows_["H1_end_to_end_open_path_on_s000_copies"] = dict(ok=False, info=repr(ex)); allfails.append("H1_end_to_end_open_path_on_s000_copies")
+    finally: shutil.rmtree(tmp2, ignore_errors=True)
     return dict(rows=allrows_, failed=allfails)
 
 if __name__ == "__main__":
