@@ -12,19 +12,23 @@ import CrestFormal.BudgetChain
 - 界面が動かない時の帯の箱：帯の列の (Z2)(Z3) は、全部の列と (G3) から半次下の `p − 1/2` でだけ出るので、
   `F^帯 ≤ C h^{p−1}`（主で 3 次、系で 2.5 次）。
 
-**`BudgetChain.L_max`・`order_max`（`h^{p−1}`）は、紙の定理 L の (L-大) そのままで、(Z2) の最大の列を仮定した文**
-（今の入力からは、その列は出ない）。ここの `L_max_now`・`order_max_now` が、今の入力から出る形の文。
-`BudgetChain.L_band`・`third_order_band` も、帯の列の (Z2)(Z3) を仮定した文で、界面が動かない時に
+**`BudgetChain.L_max`・`order_max`（`h^{q−1/2}`）は、紙の定理 L の (L-大) そのままで、(Z2) の最大の列を仮定した文**
+（今の入力からは、その列は出ない）。**このファイルの次数（最大の箱 2.5 次・2 次、動かない帯 3 次・2.5 次）は、丸めの項 `Σ_nΩ_n` を
+欄 (Z3) で仮定した時の数**（紙では、丸めの項を除いた数。残差の条件 `R ≤ Ch^p` だけなら、最大の箱 2 次・1.5 次、動かない帯 2.5 次・2 次：192 の 0 節）。ここの `L_max_now`・`order_max_now` が、その列を仮定しない形の文。
+`BudgetChain.L_band`・`order_band` も、帯の列の (Z2)(Z3) を仮定した文で、界面が動かない時に
 今の入力から出る形は `L_band_static`。
+**曲線の誤差 `Ξ_n`（192 の (R4)・(N3)。2026-12-26 の直し）**：最大の箱 `h^{p−3/2}`・動かない帯 `h^{p−1}` の次数は、
+今の仮定（`q = p − 1`）のままで替わらない。ただし `F ≤ Ch^q` を丸ごと読むと半次失うので、(R4) の分だけを自分の列で読む（192 の系 4）。
 
 **Lean が確かめるのは鎖だけ**。1 歩の上界・分け方・停止の線・`ξ_n` の大きさは、どれも名前つきの仮定で、紙の札のまま
 （滑りの項の上界は紙でも「見込み」、滑らかな分の残りは紙でも「仮定」）。今の CREST がこの仮定を満たす事は Lean の外。
 
 - 1 節：入力の歩の和 `Σ_n τ(A_n + E_n)`（鎖の 4）。
-- 1b 節：**全部の箱の読みから直に出る形**（`max_le_all`・`band_le_all`・`L_max_direct`・`L_band_direct`・`order_direct`。
-  B #842 8088600351 の導き：最大の箱と、動かない界面の帯の箱の次数は、全部の箱の定理の仮定だけで出る）。
+- 1b 節：**分ごとに直に読む形**（`max_le_all`・`band_le_all`・`L_max_direct`・`L_band_direct`・`order_direct`。192 の系 4：
+  最大の箱と、動かない界面の帯の箱の次数は、全部の箱の仮定と、(R4) の自分の列だけで出る）。
   2〜4 節は、同じ次数を、読みごとの列（(R) の最大・帯の列と (Z) の出どころ）から出す別の道。
-- 2 節：最大の箱・今の入力の形（`MaxRows`・`L_max_now`・`order_max_now`）。
+- 1c 節：(R4) の最大の列に `h^{−1/2}(E_n + U_n)` が在る形（192 の今の字。`L_max_direct_EU`・`order_direct_EU`）。
+- 2 節：最大の箱・今の入力の形（`MaxRows`・`L_max_now`・`order_max_now`、今の字の `MaxRowsEU`・`L_max_EU`・`L_max_now_EU`）。
 - 3 節：(Z2) の出どころ（最大の列の 4 つの分、全部の列の 3′ の式＋`ξ_n` の項）。
 - 4 節：帯の箱・界面が動かない時（`BandRowsStatic`・`L_band_static`・`order_band_static`）。
 - 5 節：空でない事（(R6) と (Z2) が等号、滑りの項が 0 でない例）。 -/
@@ -71,7 +75,19 @@ theorem sum_tau_AE {c : Consts} (hc : c.Valid) {R : Run ι} (H : Base c R) :
 
 `F = h(Σ_{𝓔}Q_e²)^{1/2}`・`F^帯 = (Σ_{𝓑}Q_e² ÷ N_帯)^{1/2}`・`F^大 = max|Q_e|` の定めだけから、
 `F^大 ≤ h^{−1}F` と `F^帯 ≤ F/(h·N_帯^{1/2})`。だから、最大の箱（主 2.5 次・系 2 次）と、界面が動かない時の帯の箱
-（主 3 次・系 2.5 次）は、**全部の箱の定理と同じ仮定だけ**で出る（(R)(Z) の最大の列・帯の列、(G4) は要らない）。 -/
+（主 3 次・系 2.5 次）は、**全部の箱の定理の仮定に、(R4) の自分の列（最大・帯）を足すだけ**で出る（(Z2)(Z3) の最大の列・帯の列は
+要らない。(R4) の帯の列は、曲線の誤差の分で (G4) を使う）。仮定 (β₂) の下（`q = p − 1/2`）では、`F` を丸ごと読んで同じ次数
+（`max_of_all`・`band_of_all_G3`）。 -/
+
+/-- 箱のベクトルの、最大と全部の比べ：`|v_e| ≤ h^{−1}‖v‖_全`。 -/
+theorem abs_le_nrmAll [Fintype ι] {h : ℝ} (hh : 0 < h) (v : ι → ℝ) (e : ι) :
+    |v e| ≤ h ^ (-1:ℝ) * nrmAll h v := by
+  have s : |v e| ≤ √(∑ e, v e ^ 2) :=
+    Real.abs_le_sqrt (single_le_sum (f := fun e => v e ^ 2) (fun i _ => sq_nonneg _) (mem_univ e))
+  have e1 : h ^ (-1:ℝ) * nrmAll h v = √(∑ e, v e ^ 2) := by
+    unfold nrmAll
+    rw [← mul_assoc, rpow_neg_one, inv_mul_cancel₀ hh.ne', one_mul]
+  rw [e1]; exact s
 
 /-- **定めだけ**：どの箱でも `|Q_e| ≤ h^{−1}·F`（`h·|Q_e| ≤ h(Σ_{𝓔}Q_e²)^{1/2}`）。 -/
 theorem max_le_all [Fintype ι] (R : Run ι) (hh : 0 < R.h) (e : ι) :
@@ -144,77 +160,239 @@ theorem band_of_all_G3 [Fintype ι] (R : Run ι) (hh : 0 < R.h) {cB : ℝ} (hcB 
         div_le_div_of_nonneg_right hF (mul_pos sB hq).le
     _ = _ := by rw [e]; field_simp
 
-/-- **最大の箱・全部の箱の仮定だけから**：`AllBoxes` ⇒ どの箱でも `|Q_e| ≤ C·h^{p−3/2}`。`C = c.C`（定理 L と同じ）。 -/
+/-- **最大の箱・分ごとに直に読む（192 の系 4）**：`AllBoxes` と (R4) の最大の列
+`|δ_e^{n,4}| ≤ C₄τ(X_n + h^{7/2} + h^{−1/2}Ξ_n + A_n)` ⇒ どの箱でも `|Q_e| ≤ 2C·h^{p−3/2}`。(Z2)(Z3) の最大の列は要らない。 -/
 theorem L_max_direct [Fintype ι] (c : Consts) (hc : c.Valid) (R : Run ι) (H : AllBoxes c R)
-    (e : ι) : |R.Q e| ≤ c.C * R.h ^ (R.p - 3 / 2) := by
-  have t := max_of_all R H.h_pos (L_all c hc R H) e
-  rwa [show R.p - 1 / 2 - 1 = R.p - 3 / 2 by ring] at t
+    (R4 : ∀ n < R.N, ∀ e, |R.d4 e n|
+      ≤ c.C4 * R.τ * (R.X n + R.h ^ (7 / 2 : ℝ) + R.h ^ (-(1 / 2) : ℝ) * R.Ξ n + R.A n))
+    (e : ι) : |R.Q e| ≤ 2 * c.C * R.h ^ (R.p - 3 / 2) := by
+  have hh := H.h_pos
+  have q1 := H.q_range.1
+  have mono : ∀ {x y : ℝ}, y ≤ x → R.h ^ x ≤ R.h ^ y := fun hxy =>
+    rpow_le_rpow_of_exponent_ge hh H.h_le_one hxy
+  have a : |R.rest e| ≤ c.C * R.h ^ (R.p - 3 / 2) := by
+    calc |R.rest e| ≤ R.h ^ (-1:ℝ) * nrmAll R.h R.rest := abs_le_nrmAll hh _ e
+      _ ≤ R.h ^ (-1:ℝ) * (c.C * R.h ^ (R.p - 1 / 2)) :=
+          mul_le_mul_of_nonneg_left (rest_all c hc R H) (rpow_pos_of_pos hh _).le
+      _ = c.C * (R.h ^ (-1:ℝ) * R.h ^ (R.p - 1 / 2)) := by ring
+      _ = _ := by rw [← rpow_add hh]; congr 2; ring
+  have b : |R.part4 e| ≤ c.C * R.h ^ (R.p - 3 / 2) :=
+    part4_core (fun v : ι → ℝ => |v e|) (fun u v => abs_add_le _ _)
+      (fun N v => abs_sum_le_sum_abs _ _) (by simp) c hc R H.toBase H.N3
+      (θ := R.p - 3 / 2) (x4 := R.h ^ (7 / 2 : ℝ)) (eΞ := -(1 / 2)) (eA := 0) (by linarith)
+      (by linarith [H.p_range.2]) (mono (by linarith [H.p_range.2])) (by linarith) (by linarith)
+      fun n hn => (R4 n hn e).trans (le_of_eq (by rw [rpow_zero]; ring))
+  have q : R.Q e = R.rest e + R.part4 e := congrFun (Q_split H.toBase) e
+  rw [q]
+  have := abs_add_le (R.rest e) (R.part4 e)
+  linarith
 
-/-- **帯の箱・界面が動かない時・全部の箱の仮定と (G3) だけから**：`F^帯 ≤ (C/c_𝓑^{1/2})·h^{p−1}`。 -/
+/-- (G3) の下で、箱のベクトルの帯の測り方と全部の測り方の比べ：`‖v‖_帯 ≤ ‖v‖_全/(c_𝓑^{1/2}h^{1/2})`。 -/
+theorem nrmBand_le_nrmAll [Fintype ι] {h : ℝ} (hh : 0 < h) (B : Finset ι) {cB : ℝ} (hcB : 0 < cB)
+    (G3 : cB * h ^ (-1:ℝ) ≤ (B.card : ℝ)) (v : ι → ℝ) :
+    nrmBand B v ≤ nrmAll h v / (√cB * h ^ (1 / 2 : ℝ)) := by
+  have sB : 0 < √cB := Real.sqrt_pos.mpr hcB
+  have g3 := sqrt_G3 hh hcB G3
+  have p1 := rpow_pos_of_pos hh (-(1 / 2) : ℝ)
+  have p2 := rpow_pos_of_pos hh (1 / 2 : ℝ)
+  have pos : 0 < √cB * h ^ (-(1 / 2) : ℝ) := mul_pos sB p1
+  have s : √(∑ e ∈ B, v e ^ 2) ≤ √(∑ e, v e ^ 2) := Real.sqrt_le_sqrt
+    (sum_le_sum_of_subset_of_nonneg (subset_univ _) fun i _ _ => sq_nonneg _)
+  rw [nrmBand_eq]
+  calc √(∑ e ∈ B, v e ^ 2) / √(B.card : ℝ)
+      ≤ √(∑ e, v e ^ 2) / √(B.card : ℝ) := div_le_div_of_nonneg_right s (Real.sqrt_nonneg _)
+    _ ≤ √(∑ e, v e ^ 2) / (√cB * h ^ (-(1 / 2) : ℝ)) :=
+        div_le_div_of_nonneg_left (Real.sqrt_nonneg _) pos g3
+    _ = _ := by
+        have e : h * h ^ (-(1 / 2) : ℝ) = h ^ (1 / 2 : ℝ) := by
+          calc h * h ^ (-(1 / 2) : ℝ) = h ^ (1:ℝ) * h ^ (-(1 / 2) : ℝ) := by rw [rpow_one]
+            _ = _ := by rw [← rpow_add hh]; norm_num
+        unfold nrmAll
+        rw [← e]
+        have := hh.ne'; have := sB.ne'; have := p1.ne'
+        field_simp
+
+/-- **帯の箱・界面が動かない時・分ごとに直に読む（192 の系 4）**：`AllBoxes`・(G3)・(R4) の帯の列 ⇒
+`F^帯 ≤ (C/c_𝓑^{1/2} + C)·h^{p−1}`。(Z2)(Z3) の帯の列は要らない。 -/
 theorem L_band_direct [Fintype ι] (c : Consts) (hc : c.Valid) (R : Run ι) (H : AllBoxes c R)
-    {cB : ℝ} (hcB : 0 < cB) (G3 : cB * R.h ^ (-1:ℝ) ≤ (R.band.card : ℝ)) :
-    R.FBand ≤ c.C / √cB * R.h ^ (R.p - 1) := by
-  have t := band_of_all_G3 R H.h_pos hcB G3 (L_all c hc R H)
-  rwa [show R.p - 1 / 2 - 1 / 2 = R.p - 1 by ring] at t
+    {cB : ℝ} (hcB : 0 < cB) (G3 : cB * R.h ^ (-1:ℝ) ≤ (R.band.card : ℝ))
+    (R4 : ∀ n < R.N, nrmBand R.band (fun e => R.d4 e n)
+      ≤ c.C4 * R.τ * (R.X n + R.Ξ n + R.h ^ (1 / 2 : ℝ) * R.A n)) :
+    R.FBand ≤ (c.C / √cB + c.C) * R.h ^ (R.p - 1) := by
+  have hh := H.h_pos
+  have q1 := H.q_range.1
+  have sB : 0 < √cB := Real.sqrt_pos.mpr hcB
+  have a : nrmBand R.band R.rest ≤ c.C / √cB * R.h ^ (R.p - 1) := by
+    have hq := rpow_pos_of_pos hh (1 / 2 : ℝ)
+    have e : R.h ^ (R.p - 1 / 2) = R.h ^ (R.p - 1) * R.h ^ (1 / 2 : ℝ) := by
+      rw [← rpow_add hh]; congr 1; ring
+    calc nrmBand R.band R.rest ≤ nrmAll R.h R.rest / (√cB * R.h ^ (1 / 2 : ℝ)) :=
+          nrmBand_le_nrmAll hh R.band hcB G3 _
+      _ ≤ c.C * R.h ^ (R.p - 1 / 2) / (√cB * R.h ^ (1 / 2 : ℝ)) :=
+          div_le_div_of_nonneg_right (rest_all c hc R H) (mul_pos sB hq).le
+      _ = _ := by
+          rw [e]; have := sB.ne'; have := hq.ne'
+          field_simp
+  have b : nrmBand R.band R.part4 ≤ c.C * R.h ^ (R.p - 1) :=
+    part4_core (nrmBand R.band) (nrmBand_add R.band) (nrmBand_sum R.band) (by simp [nrmBand]) c hc R
+      H.toBase H.N3 (θ := R.p - 1) (x4 := 0) (eΞ := 0) (eA := 1 / 2) (by linarith)
+      (by linarith [H.p_range.2]) (rpow_pos_of_pos hh _).le (by linarith) (by linarith)
+      fun n hn => (R4 n hn).trans (le_of_eq (by rw [rpow_zero]; ring))
+  have q : R.FBand = nrmBand R.band (fun e => R.rest e + R.part4 e) := by
+    rw [← Q_split H.toBase]; rfl
+  rw [q, add_mul]
+  exact (nrmBand_add R.band _ _).trans (add_le_add a b)
 
-/-- **全部の箱の仮定だけからの次数**：主（`p = 4`）で、最大の箱 2.5 次・動かない界面の帯 3 次。
+/-- **分ごとに直に読む次数（192 の系 4。今の仮定 `q ≥ p − 1` で言える所）**：主（`p = 4`）で、最大の箱 2.5 次・動かない界面の帯 3 次。
 系（`p = 3.5`）で、最大の箱 2 次・動かない界面の帯 2.5 次。`C` は、相・箱の型・走りの全称の前。 -/
 theorem order_direct (c : Consts) (hc : c.Valid) {cB : ℝ} (hcB : 0 < cB) :
     ∃ C : ℝ, ∀ (P ι : Type) [Fintype ι] (R : P → Run ι), (∀ α, AllBoxes c (R α)) → ∀ α,
-      ((R α).p = 4 →
-        (∀ e, |(R α).Q e| ≤ C * (R α).h ^ (5 / 2 : ℝ))
-        ∧ (cB * (R α).h ^ (-1:ℝ) ≤ ((R α).band.card : ℝ) → (R α).FBand ≤ C * (R α).h ^ (3:ℝ)))
-      ∧ ((R α).p = 7 / 2 →
-        (∀ e, |(R α).Q e| ≤ C * (R α).h ^ (2:ℝ))
-        ∧ (cB * (R α).h ^ (-1:ℝ) ≤ ((R α).band.card : ℝ)
-          → (R α).FBand ≤ C * (R α).h ^ (5 / 2 : ℝ))) := by
-  have sB : 0 < √cB := Real.sqrt_pos.mpr hcB
-  refine ⟨max c.C (c.C / √cB), fun P ι _ R H α => ⟨fun hp => ⟨fun e => ?_, fun G3 => ?_⟩,
-    fun hp => ⟨fun e => ?_, fun G3 => ?_⟩⟩⟩
-  · have t := L_max_direct c hc (R α) (H α) e
-    have e : ((4:ℝ) - 3 / 2) = 5 / 2 := by norm_num
-    rw [hp, e] at t
-    exact t.trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
-      (rpow_pos_of_pos (H α).h_pos _).le)
-  · have t := L_band_direct c hc (R α) (H α) hcB G3
-    have e : ((4:ℝ) - 1) = 3 := by norm_num
-    rw [hp, e] at t
-    exact t.trans (mul_le_mul_of_nonneg_right (le_max_right _ _)
-      (rpow_pos_of_pos (H α).h_pos _).le)
-  · have t := L_max_direct c hc (R α) (H α) e
-    have e : ((7:ℝ) / 2 - 3 / 2) = 2 := by norm_num
-    rw [hp, e] at t
-    exact t.trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
-      (rpow_pos_of_pos (H α).h_pos _).le)
-  · have t := L_band_direct c hc (R α) (H α) hcB G3
-    have e : ((7:ℝ) / 2 - 1) = 5 / 2 := by norm_num
-    rw [hp, e] at t
-    exact t.trans (mul_le_mul_of_nonneg_right (le_max_right _ _)
-      (rpow_pos_of_pos (H α).h_pos _).le)
+      ((∀ n < (R α).N, ∀ e, |(R α).d4 e n| ≤ c.C4 * (R α).τ * ((R α).X n + (R α).h ^ (7 / 2 : ℝ)
+          + (R α).h ^ (-(1 / 2) : ℝ) * (R α).Ξ n + (R α).A n)) →
+        ((R α).p = 4 → ∀ e, |(R α).Q e| ≤ C * (R α).h ^ (5 / 2 : ℝ))
+        ∧ ((R α).p = 7 / 2 → ∀ e, |(R α).Q e| ≤ C * (R α).h ^ (2:ℝ)))
+      ∧ (cB * (R α).h ^ (-1:ℝ) ≤ ((R α).band.card : ℝ) →
+        (∀ n < (R α).N, nrmBand (R α).band (fun e => (R α).d4 e n)
+          ≤ c.C4 * (R α).τ * ((R α).X n + (R α).Ξ n + (R α).h ^ (1 / 2 : ℝ) * (R α).A n)) →
+        ((R α).p = 4 → (R α).FBand ≤ C * (R α).h ^ (3:ℝ))
+        ∧ ((R α).p = 7 / 2 → (R α).FBand ≤ C * (R α).h ^ (5 / 2 : ℝ))) := by
+  refine ⟨max (2 * c.C) (c.C / √cB + c.C), fun P ι _ R H α => ⟨fun R4 => ⟨fun hp e => ?_,
+    fun hp e => ?_⟩, fun G3 R4 => ⟨fun hp => ?_, fun hp => ?_⟩⟩⟩
+  · have t := L_max_direct c hc (R α) (H α) R4 e
+    rw [hp, show ((4:ℝ) - 3 / 2) = 5 / 2 by norm_num] at t
+    exact t.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (rpow_pos_of_pos (H α).h_pos _).le)
+  · have t := L_max_direct c hc (R α) (H α) R4 e
+    rw [hp, show ((7:ℝ) / 2 - 3 / 2) = 2 by norm_num] at t
+    exact t.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (rpow_pos_of_pos (H α).h_pos _).le)
+  · have t := L_band_direct c hc (R α) (H α) hcB G3 R4
+    rw [hp, show ((4:ℝ) - 1) = 3 by norm_num] at t
+    exact t.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (rpow_pos_of_pos (H α).h_pos _).le)
+  · have t := L_band_direct c hc (R α) (H α) hcB G3 R4
+    rw [hp, show ((7:ℝ) / 2 - 1) = 5 / 2 by norm_num] at t
+    exact t.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (rpow_pos_of_pos (H α).h_pos _).le)
+
+/-! ## 1c. (R4) の最大の列に `h^{−1/2}(E_n + U_n)` が在る形（192 の 2 節の表の今の字）
+
+(R4-b) の中の、速度の誤差に比例する分（像の曲線と予測の曲線の差・相手の局所の直し q）は、全部・帯では `X_n` の内だが、最大では
+曲線の L² の `h^{−1/2}` 倍で読むので、内に入らない。`Ξ_n` を `Ξ_n + E_n + U_n` と読み替えると、上の 1b 節と `BudgetChain.L_max` の
+文がそのまま使える：(N3) は `K_Ξ + T(K_E + K_U)` で成る（`q ≤ p`）。**冪は 1 つも替わらず、定数だけが替わる。**
+`E_n + U_n` の無い前の文（`L_max`・`L_max_direct`・`order_direct`・`L_max_now`・`order_max_now` ほか）は、仮定が強い特別な場合として残す。 -/
+
+/-- 曲線の誤差の列を `Ξ_n + (E_n + U_n)` と読み替えた走り（ほかの量は同じ）。 -/
+@[reducible] def Run.withEU (R : Run ι) : Run ι :=
+  { R with Ξ := fun n => R.Ξ n + (R.E n + R.U n) }
+
+/-- 同、定数：`K_Ξ + T(K_E + K_U)`。 -/
+@[reducible] noncomputable def Consts.withEU (c : Consts) : Consts :=
+  { c with KΞ := c.KΞ + c.T * (c.KE + c.KU) }
+
+theorem Consts.withEU_valid {c : Consts} (hc : c.Valid) : c.withEU.Valid :=
+  { c1 := hc.c1, T := hc.T, C1 := hc.C1, C2 := hc.C2, C3 := hc.C3, C4 := hc.C4, C5 := hc.C5,
+    C6 := hc.C6, C7 := hc.C7, KA := hc.KA, KE := hc.KE, KU := hc.KU, Ks := hc.Ks, KJ := hc.KJ,
+    KΩ := hc.KΩ,
+    KΞ := add_nonneg hc.KΞ (mul_nonneg hc.T (add_nonneg hc.KE hc.KU)) }
+
+/-- 共通の仮定は、`Ξ_n` を読まないので、そのまま移る。 -/
+theorem Base.withEU {c : Consts} {R : Run ι} (H : Base c R) : Base c.withEU R.withEU :=
+  { h_pos := H.h_pos, h_le_one := H.h_le_one, p_range := H.p_range, G1 := H.G1,
+    horizon := H.horizon, E_nonneg := H.E_nonneg, U_nonneg := H.U_nonneg, P1 := H.P1,
+    N1 := H.N1, N2E := H.N2E, N2U := H.N2U }
+
+/-- (N3) の読み替え：`Σ_nτ(Ξ_n + E_n + U_n) ≤ (K_Ξ + T(K_E + K_U))h^q`（`q ≤ p`）。 -/
+theorem N3_withEU {c : Consts} (hc : c.Valid) {R : Run ι} (H : Base c R) (hq : R.q ≤ R.p)
+    (N3 : ∑ n ∈ range R.N, R.τ * R.Ξ n ≤ c.KΞ * R.h ^ R.q) :
+    ∑ n ∈ range R.N, R.τ * (R.Ξ n + (R.E n + R.U n))
+      ≤ (c.KΞ + c.T * (c.KE + c.KU)) * R.h ^ R.q := by
+  have hh := H.h_pos
+  have τ0 : 0 < R.τ := lt_of_lt_of_le (mul_pos hc.c1 (by positivity)) H.G1.1
+  have K0 : 0 ≤ c.KE + c.KU := add_nonneg hc.KE hc.KU
+  have hp : R.h ^ R.p ≤ R.h ^ R.q := rpow_le_rpow_of_exponent_ge hh H.h_le_one hq
+  have s : ∑ n ∈ range R.N, R.τ * (R.E n + R.U n) ≤ c.T * (c.KE + c.KU) * R.h ^ R.q := by
+    calc ∑ n ∈ range R.N, R.τ * (R.E n + R.U n)
+        ≤ ∑ _n ∈ range R.N, R.τ * ((c.KE + c.KU) * R.h ^ R.p) :=
+          sum_le_sum fun n hn => mul_le_mul_of_nonneg_left (by
+            have a := H.N2E n (mem_range.mp hn)
+            have b := H.N2U n (mem_range.mp hn).le
+            rw [add_mul]; exact add_le_add a b) τ0.le
+      _ = (R.N * R.τ) * ((c.KE + c.KU) * R.h ^ R.p) := by
+          rw [sum_const, card_range, nsmul_eq_mul]; ring
+      _ ≤ c.T * ((c.KE + c.KU) * R.h ^ R.p) :=
+          mul_le_mul_of_nonneg_right H.horizon (mul_nonneg K0 (rpow_pos_of_pos hh _).le)
+      _ ≤ c.T * ((c.KE + c.KU) * R.h ^ R.q) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hp K0) hc.T
+      _ = _ := by ring
+  calc ∑ n ∈ range R.N, R.τ * (R.Ξ n + (R.E n + R.U n))
+      = ∑ n ∈ range R.N, R.τ * R.Ξ n + ∑ n ∈ range R.N, R.τ * (R.E n + R.U n) := by
+        rw [← sum_add_distrib]; exact sum_congr rfl fun n _ => by ring
+    _ ≤ c.KΞ * R.h ^ R.q + c.T * (c.KE + c.KU) * R.h ^ R.q := add_le_add N3 s
+    _ = _ := by ring
+
+/-- 全部の箱の仮定の読み替え（(R4) の全部の列は、右辺が大きくなるだけ）。 -/
+theorem AllBoxes.withEU [Fintype ι] {c : Consts} (hc : c.Valid) {R : Run ι} (H : AllBoxes c R) :
+    AllBoxes c.withEU R.withEU := by
+  have τ0 : 0 ≤ R.τ := le_trans (mul_nonneg hc.c1.le (sq_nonneg _)) H.G1.1
+  exact
+    { toBase := H.toBase.withEU
+      q_range := H.q_range
+      N3 := N3_withEU hc H.toBase (by linarith [H.q_range.2]) H.N3
+      R1 := H.R1, R2 := H.R2, R3 := H.R3
+      R4 := fun n hn => (H.R4 n hn).trans (mul_le_mul_of_nonneg_left (by
+        show R.X n + R.Ξ n + R.h ^ (1 / 2 : ℝ) * R.A n
+          ≤ R.X n + (R.Ξ n + (R.E n + R.U n)) + R.h ^ (1 / 2 : ℝ) * R.A n
+        linarith [H.E_nonneg n, H.U_nonneg n]) (mul_nonneg hc.C4 τ0))
+      R5 := H.R5, R6 := H.R6, R7 := H.R7, Z1 := H.Z1, Z2 := H.Z2, Z3 := H.Z3 }
+
+/-- **最大の箱・分ごとに直に読む（192 の系 4。(R4) の最大の列の今の字）**：`AllBoxes` と
+`|δ_e^{n,4}| ≤ C₄τ(X_n + h^{7/2} + h^{−1/2}(Ξ_n + E_n + U_n) + A_n)` ⇒ どの箱でも `|Q_e| ≤ 2C′·h^{p−3/2}`
+（`C′` ＝ `K_Ξ` を `K_Ξ + T(K_E + K_U)` に替えた定理 L の定数）。 -/
+theorem L_max_direct_EU [Fintype ι] (c : Consts) (hc : c.Valid) (R : Run ι) (H : AllBoxes c R)
+    (R4 : ∀ n < R.N, ∀ e, |R.d4 e n| ≤ c.C4 * R.τ * (R.X n + R.h ^ (7 / 2 : ℝ)
+      + R.h ^ (-(1 / 2) : ℝ) * (R.Ξ n + (R.E n + R.U n)) + R.A n))
+    (e : ι) : |R.Q e| ≤ 2 * c.withEU.C * R.h ^ (R.p - 3 / 2) :=
+  L_max_direct c.withEU (Consts.withEU_valid hc) R.withEU (H.withEU hc) R4 e
+
+/-- **同、次数**：主（`p = 4`）で 2.5 次、系（`p = 3.5`）で 2 次。 -/
+theorem order_direct_EU (c : Consts) (hc : c.Valid) :
+    ∃ C : ℝ, ∀ (P ι : Type) [Fintype ι] (R : P → Run ι), (∀ α, AllBoxes c (R α)) → ∀ α,
+      (∀ n < (R α).N, ∀ e, |(R α).d4 e n| ≤ c.C4 * (R α).τ * ((R α).X n + (R α).h ^ (7 / 2 : ℝ)
+        + (R α).h ^ (-(1 / 2) : ℝ) * ((R α).Ξ n + ((R α).E n + (R α).U n)) + (R α).A n)) →
+      ((R α).p = 4 → ∀ e, |(R α).Q e| ≤ C * (R α).h ^ (5 / 2 : ℝ))
+      ∧ ((R α).p = 7 / 2 → ∀ e, |(R α).Q e| ≤ C * (R α).h ^ (2:ℝ)) := by
+  refine ⟨2 * c.withEU.C, fun P ι _ R H α R4 => ⟨fun hp e => ?_, fun hp e => ?_⟩⟩
+  · have t := L_max_direct_EU c hc (R α) (H α) R4 e
+    rwa [hp, show ((4:ℝ) - 3 / 2) = 5 / 2 by norm_num] at t
+  · have t := L_max_direct_EU c hc (R α) (H α) R4 e
+    rwa [hp, show ((7:ℝ) / 2 - 3 / 2) = 2 by norm_num] at t
 
 /-- **仮定つき（(Z2) の最大の列 `Σ_n J_n^∞ ≤ K_J h^p` を仮定した読み）**：`BudgetChain.L_max` の別名。
-最大の箱 `h^{p−1}`（主 3 次・系 2.5 次）。この列は、今の入力からは出ない（192 の 9 節）。 -/
+最大の箱 `h^{q−1/2}`（今の仮定 `q = p − 1` では、列を仮定しない形と同じ主 2.5 次・系 2 次。(β₂) の下で主 3 次・系 2.5 次）。
+この列は、今の入力からは出ない（192 の 9 節）。 -/
 theorem L_max_assuming_Z2max (c : Consts) (hc : c.Valid) (R : Run ι) (H : MaxBox c R) (e : ι) :
-    |R.Q e| ≤ c.C * R.h ^ (R.p - 1) := L_max c hc R H e
+    |R.Q e| ≤ c.C * R.h ^ (R.q - 1 / 2) := L_max c hc R H e
 
-/-- **仮定つき（帯の列の (Z2)(Z3) を仮定した読み）**：`BudgetChain.L_band` の別名。帯の箱 `h^{p−1/2}`。
+/-- **仮定つき（帯の列の (Z2)(Z3) を仮定した読み）**：`BudgetChain.L_band` の別名。帯の箱 `h^q`。
 界面が動かない時、この列は今の入力からは半次下でしか出ない（192 の 3・9 節）。動く時は系 3 で全部の箱から出る。 -/
 theorem L_band_assuming_Zband (c : Consts) (hc : c.Valid) (R : Run ι) (H : Band c R) :
-    R.FBand ≤ c.C * R.h ^ (R.p - 1 / 2) := L_band c hc R H
+    R.FBand ≤ c.C * R.h ^ R.q := L_band c hc R H
 
 /-! ## 2. 最大の箱：今の入力から出る形（192 の 0 節の表・9 節の (Z2) 最大の行） -/
 
 /-- **最大の箱の読みの行**（192 の 2 節の表の「最大」の列から、(Z2) を除いた欄。欄の名と文は `MaxBox` のまま）。
 (Z2) は、定理の側で名前つきの仮定として渡す（前の形 `h^p` と今の形 `h^{p−1/2}` を取り違えないため）。 -/
 structure MaxRows (c : Consts) (R : Run ι) : Prop where
-  /-- **(R1)** `‖δ^{n,1}‖_大 ≤ C₁h⁸` -/
-  R1 : ∀ n < R.N, ∀ e, |R.d1 e n| ≤ c.C1 * R.h ^ (8:ℝ)
+  /-- `p − 1 ≤ q ≤ p − 1/2` -/
+  q_range : R.p - 1 ≤ R.q ∧ R.q ≤ R.p - 1 / 2
+  /-- **(N3)** `Σ_n τΞ_n ≤ K_Ξh^q` -/
+  N3 : ∑ n ∈ range R.N, R.τ * R.Ξ n ≤ c.KΞ * R.h ^ R.q
+  /-- **(R1)** `‖δ^{n,1}‖_大 ≤ C₁h⁷` -/
+  R1 : ∀ n < R.N, ∀ e, |R.d1 e n| ≤ c.C1 * R.h ^ (7:ℝ)
   /-- **(R2)** `‖δ^{n,2}‖_大 ≤ C₂h²U_{n+1}` -/
   R2 : ∀ n < R.N, ∀ e, |R.d2 e n| ≤ c.C2 * R.h ^ (2:ℝ) * R.U (n + 1)
   /-- **(R3)** `‖δ^{n,3}‖_大 ≤ C₃τh^{−1}(A_n + E_n)` -/
   R3 : ∀ n < R.N, ∀ e, |R.d3 e n| ≤ c.C3 * R.τ * R.h ^ (-1:ℝ) * (R.A n + R.E n)
-  /-- **(R4)** `‖δ^{n,4}‖_大 ≤ C₄τ(X_n + h^{7/2})` -/
-  R4 : ∀ n < R.N, ∀ e, |R.d4 e n| ≤ c.C4 * R.τ * (R.X n + R.h ^ (7 / 2 : ℝ))
+  /-- **(R4)** `‖δ^{n,4}‖_大 ≤ C₄τ(X_n + h^{7/2} + h^{−1/2}Ξ_n + A_n)` -/
+  R4 : ∀ n < R.N, ∀ e, |R.d4 e n|
+    ≤ c.C4 * R.τ * (R.X n + R.h ^ (7 / 2 : ℝ) + R.h ^ (-(1 / 2) : ℝ) * R.Ξ n + R.A n)
   /-- **(R5)** `‖δ^{n,5}‖_大 ≤ C₅h^{−1/2}s_n` -/
   R5 : ∀ n < R.N, ∀ e, |R.d5 e n| ≤ c.C5 * R.h ^ (-(1 / 2) : ℝ) * R.s n
   /-- **(R6)** `‖δ^{n,6}‖_大 ≤ C₆h^{−1}J_n^∞` -/
@@ -228,7 +406,7 @@ structure MaxRows (c : Consts) (R : Run ι) : Prop where
 
 /-- 前の構造体 `MaxBox` は、この行を全部含む。 -/
 theorem MaxBox.rows {c : Consts} {R : Run ι} (H : MaxBox c R) : MaxRows c R :=
-  ⟨H.R1, H.R2, H.R3, H.R4, H.R5, H.R6, H.R7, H.Z1, H.Z3⟩
+  ⟨H.q_range, H.N3, H.R1, H.R2, H.R3, H.R4, H.R5, H.R6, H.R7, H.Z1, H.Z3⟩
 
 /-- **最大の箱・今の入力の形**：(Z2) の最大の列が半次下の `Σ_n J_n^∞ ≤ K_J h^{p−1/2}`
 （192 の 9 節：今の入力から出るのはここまで）なら、どの箱でも `|Q_e| ≤ C·h^{p−3/2}`。
@@ -241,20 +419,83 @@ theorem L_max_now (c : Consts) (hc : c.Valid) (R : Run ι) (H : Base c R) (M : M
     rpow_le_rpow_of_exponent_ge hh H.h_le_one hxy
   have key := core (fun v : ι → ℝ => |v e|) (fun u v => abs_add_le _ _)
     (fun N v => abs_sum_le_sum_abs _ _) c hc hh H.h_le_one
-    H.G1.1 H.horizon H.p_range.1 R.d1 R.d2 R.d3 R.d4 R.d5 R.d6 R.d7 R.A R.E R.U R.s R.Jinf R.Ωinf
-    H.E_nonneg H.U_nonneg (a2 := 2) (a3 := 1) (a5 := 1 / 2) (θ := R.p - 3 / 2)
+    H.G1.1 H.horizon H.p_range.1 R.d1 R.d2 R.d3 R.d4 R.d5 R.d6 R.d7 R.A R.E R.U R.Ξ R.s R.Jinf
+    R.Ωinf H.E_nonneg H.U_nonneg (a2 := 2) (a3 := 1) (a5 := 1 / 2) (θ := R.p - 3 / 2)
+    (eΞ := -(1 / 2)) (eA := 0)
     (k6 := R.h ^ (-1:ℝ)) (l6 := R.h ^ (R.p - 1 / 2)) (k7 := R.h ^ (-1:ℝ)) (l7 := R.h ^ R.p)
     (rpow_pos_of_pos hh _).le (rpow_pos_of_pos hh _).le
     (by rw [← rpow_add hh]; apply le_of_eq; congr 1; ring)
     (by rw [← rpow_add hh]; exact mono (by linarith))
     (by linarith) (by linarith) (by linarith) (by linarith [H.p_range.2]) (by linarith)
     (x4 := R.h ^ (7 / 2 : ℝ))
-    (mono (by linarith [H.p_range.2]))
+    (mono (by linarith [H.p_range.2])) (by linarith [M.q_range.1]) (by linarith)
     (fun n hn => M.R1 n hn e) (fun n hn => M.R2 n hn e) (fun n hn => M.R3 n hn e)
-    (fun n hn => M.R4 n hn e) (fun n hn => M.R5 n hn e) (fun n hn => M.R6 n hn e)
-    (fun n hn => M.R7 n hn e) H.N1 H.N2E H.N2U M.Z1 Z2now M.Z3
+    (fun n hn => (M.R4 n hn e).trans (le_of_eq (by rw [rpow_zero]; unfold Run.X; ring)))
+    (fun n hn => M.R5 n hn e) (fun n hn => M.R6 n hn e)
+    (fun n hn => M.R7 n hn e) H.N1 H.N2E H.N2U M.N3 M.Z1 Z2now M.Z3
   rw [Q_eq H]
   exact key
+
+/-- **最大の箱の読みの行・(R4) の最大の列の今の字**：`MaxRows` の (R4) に `h^{−1/2}(E_n + U_n)` を足した物（ほかの欄は同じ）。 -/
+structure MaxRowsEU (c : Consts) (R : Run ι) : Prop where
+  /-- `p − 1 ≤ q ≤ p − 1/2` -/
+  q_range : R.p - 1 ≤ R.q ∧ R.q ≤ R.p - 1 / 2
+  /-- **(N3)** `Σ_n τΞ_n ≤ K_Ξh^q` -/
+  N3 : ∑ n ∈ range R.N, R.τ * R.Ξ n ≤ c.KΞ * R.h ^ R.q
+  /-- **(R1)** `‖δ^{n,1}‖_大 ≤ C₁h⁷` -/
+  R1 : ∀ n < R.N, ∀ e, |R.d1 e n| ≤ c.C1 * R.h ^ (7:ℝ)
+  /-- **(R2)** `‖δ^{n,2}‖_大 ≤ C₂h²U_{n+1}` -/
+  R2 : ∀ n < R.N, ∀ e, |R.d2 e n| ≤ c.C2 * R.h ^ (2:ℝ) * R.U (n + 1)
+  /-- **(R3)** `‖δ^{n,3}‖_大 ≤ C₃τh^{−1}(A_n + E_n)` -/
+  R3 : ∀ n < R.N, ∀ e, |R.d3 e n| ≤ c.C3 * R.τ * R.h ^ (-1:ℝ) * (R.A n + R.E n)
+  /-- **(R4)** `‖δ^{n,4}‖_大 ≤ C₄τ(X_n + h^{7/2} + h^{−1/2}(Ξ_n + E_n + U_n) + A_n)` -/
+  R4 : ∀ n < R.N, ∀ e, |R.d4 e n| ≤ c.C4 * R.τ * (R.X n + R.h ^ (7 / 2 : ℝ)
+    + R.h ^ (-(1 / 2) : ℝ) * (R.Ξ n + (R.E n + R.U n)) + R.A n)
+  /-- **(R5)** `‖δ^{n,5}‖_大 ≤ C₅h^{−1/2}s_n` -/
+  R5 : ∀ n < R.N, ∀ e, |R.d5 e n| ≤ c.C5 * R.h ^ (-(1 / 2) : ℝ) * R.s n
+  /-- **(R6)** `‖δ^{n,6}‖_大 ≤ C₆h^{−1}J_n^∞` -/
+  R6 : ∀ n < R.N, ∀ e, |R.d6 e n| ≤ c.C6 * R.h ^ (-1:ℝ) * R.Jinf n
+  /-- **(R7)** `‖δ^{n,7}‖_大 ≤ C₇h^{−1}Ω_n^∞` -/
+  R7 : ∀ n < R.N, ∀ e, |R.d7 e n| ≤ c.C7 * R.h ^ (-1:ℝ) * R.Ωinf n
+  /-- **(Z1)** `Σ_n s_n ≤ K_s h^{p−1/2}` -/
+  Z1 : ∑ n ∈ range R.N, R.s n ≤ c.Ks * R.h ^ (R.p - 1 / 2)
+  /-- **(Z3)** 最大の箱：`Σ_n Ω_n^∞ ≤ K_Ω h^p` -/
+  Z3 : ∑ n ∈ range R.N, R.Ωinf n ≤ c.KΩ * R.h ^ R.p
+
+/-- 前の字の行（`E_n + U_n` の項なし）は、今の字の行の特別な場合。 -/
+theorem MaxRows.toEU {c : Consts} (hc : c.Valid) {R : Run ι} (H : Base c R) (M : MaxRows c R) :
+    MaxRowsEU c R := by
+  have τ0 : 0 ≤ R.τ := le_trans (mul_nonneg hc.c1.le (sq_nonneg _)) H.G1.1
+  exact ⟨M.q_range, M.N3, M.R1, M.R2, M.R3, fun n hn e =>
+    (M.R4 n hn e).trans (mul_le_mul_of_nonneg_left (by
+      have := mul_le_mul_of_nonneg_left
+        (show R.Ξ n ≤ R.Ξ n + (R.E n + R.U n) by linarith [H.E_nonneg n, H.U_nonneg n])
+        (rpow_pos_of_pos H.h_pos (-(1 / 2) : ℝ)).le
+      linarith) (mul_nonneg hc.C4 τ0)), M.R5, M.R6, M.R7, M.Z1, M.Z3⟩
+
+/-- 今の字の行は、`Ξ_n` を読み替えた走りでは前の字の行。 -/
+theorem MaxRowsEU.rows {c : Consts} (hc : c.Valid) {R : Run ι} (H : Base c R)
+    (M : MaxRowsEU c R) : MaxRows c.withEU R.withEU :=
+  { q_range := M.q_range, N3 := N3_withEU hc H (by linarith [M.q_range.2]) M.N3,
+    R1 := M.R1, R2 := M.R2, R3 := M.R3, R4 := M.R4, R5 := M.R5, R6 := M.R6, R7 := M.R7,
+    Z1 := M.Z1, Z3 := M.Z3 }
+
+/-- **定理 L（最大の箱）・(R4) の最大の列の今の字**：(Z2) の最大の列を仮定して、どの箱でも `|Q_e| ≤ C′·h^{q−1/2}`
+（192 の (L-大)。`C′` の `C₄` の括弧には `T(K_E + K_U)` が足されている）。 -/
+theorem L_max_EU (c : Consts) (hc : c.Valid) (R : Run ι) (H : Base c R) (M : MaxRowsEU c R)
+    (Z2 : ∑ n ∈ range R.N, R.Jinf n ≤ c.KJ * R.h ^ R.p) (e : ι) :
+    |R.Q e| ≤ c.withEU.C * R.h ^ (R.q - 1 / 2) := by
+  have m := M.rows hc H
+  exact L_max c.withEU (Consts.withEU_valid hc) R.withEU
+    { toBase := H.withEU, q_range := m.q_range, N3 := m.N3, R1 := m.R1, R2 := m.R2, R3 := m.R3,
+      R4 := m.R4, R5 := m.R5, R6 := m.R6, R7 := m.R7, Z1 := m.Z1, Z2 := Z2, Z3 := m.Z3 } e
+
+/-- **最大の箱・今の入力の形・(R4) の最大の列の今の字**：(Z2) の最大の列が半次下（`h^{p−1/2}`）なら
+`|Q_e| ≤ C′·h^{p−3/2}`（`p = 4` で 2.5 次、`p = 3.5` で 2 次）。 -/
+theorem L_max_now_EU (c : Consts) (hc : c.Valid) (R : Run ι) (H : Base c R) (M : MaxRowsEU c R)
+    (Z2now : ∑ n ∈ range R.N, R.Jinf n ≤ c.KJ * R.h ^ (R.p - 1 / 2)) (e : ι) :
+    |R.Q e| ≤ c.withEU.C * R.h ^ (R.p - 3 / 2) :=
+  L_max_now c.withEU (Consts.withEU_valid hc) R.withEU H.withEU (M.rows hc H) Z2now e
 
 /-- 前の仮定 `MaxBox`（(Z2) の最大の列が `h^p`）は今の形より強い：その下では今の形の結論も成る。 -/
 theorem MaxBox.now {c : Consts} (hc : c.Valid) {R : Run ι} (H : MaxBox c R) (e : ι) :
@@ -287,15 +528,17 @@ structure GapRun where
   Λ : ℝ
   /-- `ρ_n`：Θ の止めた残り（標本の上の隙間の最大） -/
   ρ : ℕ → ℝ
-  /-- `Ξ_n = ‖∂_sξ_n‖_{L²(Γ)}`：数値の曲線の誤差の法線の成分の、傾き。
-  この定義の字は、紙の Θ の行の直しの後に `‖ξ_θ‖_{H¹}` に替わる（鎖は `Ξ_n` を抽象の数として使うだけ） -/
+  /-- `‖ξ_{θ,n}‖_{H¹(Γ)}`：数値の曲線と、番号を定数だけ付け替えた相手との差のベクトル
+  （段 1 の `Run.Ξ` ＝ `‖∂_s²ν_θ‖ + ‖ξ_θ‖_{H¹}` より 1 階低い量） -/
   Ξ : ℕ → ℝ
+  /-- `C‖ω_n^Γ‖_{L²(Γ)}`：像の曲線の標本の反復の残り（187 の補題 ω の (ω3)） -/
+  ω : ℕ → ℝ
 
 /-- (Z2) の出どころの定数（h・τ・歩の数に依らない数）。 -/
 structure GapConsts where
   /-- 最大の列・誤差の分（補題 Z）の定数 `C_e m_s^{−3/2}` -/
   Ce : ℝ
-  /-- 最大の列・滑りの項の定数 `C_ξ m_s^{−3/2}` -/
+  /-- 最大の列・滑りの項の定数 `C_ξ m_s^{−1/2}`（187 の (2.8b)） -/
   Cξ : ℝ
   /-- 最大の列・滑らかな分の定数 `C_s` -/
   Cs : ℝ
@@ -303,7 +546,7 @@ structure GapConsts where
   Cρ : ℝ
   /-- 全部の列・D2 の 3′ の式の定数 -/
   C3p : ℝ
-  /-- 全部の列・3′ の式に足す `ξ_n` の項の定数 `c·m_s^{−2}` -/
+  /-- 全部の列・3′ の式に足す `ξ_n` の項の定数 `C·m_s^{−1}` -/
   cξ : ℝ
   /-- 停止の線（`τh⁴` に比例）の歩の和の定数 -/
   Kρ : ℝ
@@ -311,6 +554,8 @@ structure GapConsts where
   KΞ : ℝ
   /-- `Λ_M h^{1/2}` の上界 -/
   LΛ : ℝ
+  /-- 像の曲線の標本の反復の残りの和の定数 `Σ_nC‖ω_n^Γ‖_{L²(Γ)} ≤ K_ωh^p`（`≤ CR` と `R ≤ c_Rh^p`） -/
+  Kω : ℝ
 
 /-- 定数の符号。 -/
 structure GapConsts.Valid (g : GapConsts) : Prop where
@@ -323,31 +568,36 @@ structure GapConsts.Valid (g : GapConsts) : Prop where
   Kρ : 0 ≤ g.Kρ
   KΞ : 0 ≤ g.KΞ
   LΛ : 0 ≤ g.LΛ
+  Kω : 0 ≤ g.Kω
 
 /-- **(Z2) の最大の列の 4 つの分**（192 の 9 節の (Z2) 最大の行。D1 #842 8087528056 の式）。 -/
 structure Z2MaxParts (g : GapConsts) (R : Run ι) (G : GapRun) : Prop where
   /-- 4 つの分：`J_n^∞ ≤ Λ_Mρ_n`（止めた残り）`+ C_eτ(A_n + E_n)`（誤差の分。補題 Z）
-  `+ C_ξτh^{−1/2}‖∂_sξ_n‖`（滑りの項。紙では見込み）`+ C_sτh⁴`（滑らかな分。残りは紙でも仮定） -/
+  `+ C_ξτh^{−1/2}‖ξ_{θ,n}‖_{H¹}`（滑りの項。紙では見込み）`+ C_sτh⁴`（滑らかな分。残りは紙でも仮定）、
+  それに像の曲線の標本の反復の残り `h^{−1/2}·C‖ω_n^Γ‖` -/
   parts : ∀ n < R.N, R.Jinf n ≤ G.Λ * G.ρ n + g.Ce * R.τ * (R.A n + R.E n)
       + g.Cξ * R.τ * R.h ^ (-(1 / 2) : ℝ) * G.Ξ n + g.Cs * R.τ * R.h ^ (4:ℝ)
+      + R.h ^ (-(1 / 2) : ℝ) * G.ω n
+  /-- 標本の反復の残りの和（`R ≤ c_Rh^p` の内） -/
+  ω_sum : ∑ n ∈ range R.N, G.ω n ≤ g.Kω * R.h ^ R.p
   /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴`（線が `τh⁴` に比例） -/
   stop : ∑ n ∈ range R.N, G.ρ n ≤ g.Kρ * R.h ^ (4:ℝ)
   /-- `Λ_M ≥ 0` -/
   Λ_nonneg : 0 ≤ G.Λ
   /-- `Λ_M h^{1/2} ≤ L_Λ`（`Λ_M = (2/π)ln M + 0.52`、`M = 64N_c`：log は `h^{−1/2}` より遅い） -/
   log : G.Λ * R.h ^ (1 / 2 : ℝ) ≤ g.LΛ
-  /-- 曲線の傾きの誤差：`‖∂_sξ_n‖_{L²(Γ)} ≤ K_Ξh^p`（187 の `𝓔_n` が `√γ‖∂_sν‖_{L²(Γ)}` を含む） -/
+  /-- 曲線の傾きの誤差：`‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p`（187 の 5 節の (2.5)） -/
   slope : ∀ n < R.N, G.Ξ n ≤ g.KΞ * R.h ^ R.p
   /-- `p ≤ 4`（止めた残りと滑らかな分は `h⁴` より上がらない） -/
   p_le : R.p ≤ 4
 
-/-- 4 つの分から出る (Z2) の最大の列の定数：`L_ΛK_ρ + C_e(T^{1/2}K_A + TK_E) + C_ξTK_Ξ + C_sT`。 -/
+/-- 4 つの分から出る (Z2) の最大の列の定数：`L_ΛK_ρ + C_e(T^{1/2}K_A + TK_E) + C_ξTK_Ξ + C_sT + K_ω`。 -/
 noncomputable def GapConsts.KJmax (g : GapConsts) (c : Consts) : ℝ :=
-  g.LΛ * g.Kρ + g.Ce * (√c.T * c.KA + c.T * c.KE) + g.Cξ * c.T * g.KΞ + g.Cs * c.T
+  g.LΛ * g.Kρ + g.Ce * (√c.T * c.KA + c.T * c.KE) + g.Cξ * c.T * g.KΞ + g.Cs * c.T + g.Kω
 
 theorem GapConsts.KJmax_nonneg {g : GapConsts} (hg : g.Valid) {c : Consts} (hc : c.Valid) :
     0 ≤ g.KJmax c := by
-  have := hg.LΛ; have := hg.Kρ; have := hg.Ce; have := hg.Cξ; have := hg.KΞ; have := hg.Cs
+  have := hg.Kω; have := hg.LΛ; have := hg.Kρ; have := hg.Ce; have := hg.Cξ; have := hg.KΞ; have := hg.Cs
   have := hc.T; have := hc.KA; have := hc.KE
   unfold GapConsts.KJmax
   positivity
@@ -368,7 +618,7 @@ theorem Z2max_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
   have split : ∑ n ∈ range R.N, R.Jinf n
       ≤ G.Λ * ∑ n ∈ range R.N, G.ρ n + g.Ce * ∑ n ∈ range R.N, R.τ * (R.A n + R.E n)
         + g.Cξ * R.h ^ (-(1 / 2) : ℝ) * ∑ n ∈ range R.N, R.τ * G.Ξ n
-        + (R.N * R.τ) * (g.Cs * R.h ^ (4:ℝ)) := by
+        + (R.N * R.τ) * (g.Cs * R.h ^ (4:ℝ)) + R.h ^ (-(1 / 2) : ℝ) * ∑ n ∈ range R.N, G.ω n := by
     refine (sum_le_sum fun n hn => P.parts n (mem_range.mp hn)).trans (le_of_eq ?_)
     have e1 : ∑ n ∈ range R.N, G.Λ * G.ρ n = G.Λ * ∑ n ∈ range R.N, G.ρ n := by rw [mul_sum]
     have e2 : ∑ n ∈ range R.N, g.Ce * R.τ * (R.A n + R.E n)
@@ -380,7 +630,9 @@ theorem Z2max_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
     have e4 : ∑ _n ∈ range R.N, g.Cs * R.τ * R.h ^ (4:ℝ)
         = (R.N * R.τ) * (g.Cs * R.h ^ (4:ℝ)) := by
       rw [sum_const, card_range, nsmul_eq_mul]; ring
-    rw [sum_add_distrib, sum_add_distrib, sum_add_distrib, e1, e2, e3, e4]
+    have e5 : ∑ n ∈ range R.N, R.h ^ (-(1 / 2) : ℝ) * G.ω n
+        = R.h ^ (-(1 / 2) : ℝ) * ∑ n ∈ range R.N, G.ω n := by rw [mul_sum]
+    rw [sum_add_distrib, sum_add_distrib, sum_add_distrib, sum_add_distrib, e1, e2, e3, e4, e5]
   -- 止めた残り
   have b1 : G.Λ * ∑ n ∈ range R.N, G.ρ n ≤ g.LΛ * g.Kρ * R.h ^ (R.p - 1 / 2) := by
     have e4 : R.h ^ (4:ℝ) = R.h ^ (1 / 2 : ℝ) * R.h ^ (7 / 2 : ℝ) := by
@@ -434,9 +686,18 @@ theorem Z2max_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
       _ ≤ c.T * (g.Cs * R.h ^ (R.p - 1 / 2)) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left m hg.Cs) T0
       _ = _ := by ring
+  -- 標本の反復の残り
+  have b5 : R.h ^ (-(1 / 2) : ℝ) * ∑ n ∈ range R.N, G.ω n ≤ g.Kω * R.h ^ (R.p - 1 / 2) := by
+    have e : R.h ^ (-(1 / 2) : ℝ) * R.h ^ R.p = R.h ^ (R.p - 1 / 2) := by
+      rw [← rpow_add hh]; congr 1; ring
+    calc _ ≤ R.h ^ (-(1 / 2) : ℝ) * (g.Kω * R.h ^ R.p) :=
+          mul_le_mul_of_nonneg_left P.ω_sum (hp _).le
+      _ = g.Kω * (R.h ^ (-(1 / 2) : ℝ) * R.h ^ R.p) := by ring
+      _ = _ := by rw [e]
   have e : g.KJmax c * R.h ^ (R.p - 1 / 2) = g.LΛ * g.Kρ * R.h ^ (R.p - 1 / 2)
       + g.Ce * (√c.T * c.KA + c.T * c.KE) * R.h ^ (R.p - 1 / 2)
-      + g.Cξ * c.T * g.KΞ * R.h ^ (R.p - 1 / 2) + g.Cs * c.T * R.h ^ (R.p - 1 / 2) := by
+      + g.Cξ * c.T * g.KΞ * R.h ^ (R.p - 1 / 2) + g.Cs * c.T * R.h ^ (R.p - 1 / 2)
+      + g.Kω * R.h ^ (R.p - 1 / 2) := by
     unfold GapConsts.KJmax; ring
   rw [e]
   linarith
@@ -452,31 +713,34 @@ theorem L_max_parts (c : Consts) (hc : c.Valid) (g : GapConsts) (hg : g.Valid) (
   have hv : (c.withKJ (g.KJmax c)).Valid :=
     { c1 := hc.c1, T := hc.T, C1 := hc.C1, C2 := hc.C2, C3 := hc.C3, C4 := hc.C4, C5 := hc.C5,
       C6 := hc.C6, C7 := hc.C7, KA := hc.KA, KE := hc.KE, KU := hc.KU, Ks := hc.Ks,
-      KJ := GapConsts.KJmax_nonneg hg hc, KΩ := hc.KΩ }
+      KJ := GapConsts.KJmax_nonneg hg hc, KΩ := hc.KΩ, KΞ := hc.KΞ }
   have Hb : Base (c.withKJ (g.KJmax c)) R :=
     { h_pos := H.h_pos, h_le_one := H.h_le_one, p_range := H.p_range, G1 := H.G1,
       horizon := H.horizon, E_nonneg := H.E_nonneg, U_nonneg := H.U_nonneg, P1 := H.P1,
       N1 := H.N1, N2E := H.N2E, N2U := H.N2U }
-  exact L_max_now _ hv R Hb ⟨M.R1, M.R2, M.R3, M.R4, M.R5, M.R6, M.R7, M.Z1, M.Z3⟩
+  exact L_max_now _ hv R Hb ⟨M.q_range, M.N3, M.R1, M.R2, M.R3, M.R4, M.R5, M.R6, M.R7, M.Z1, M.Z3⟩
     (Z2max_of_parts hc hg H P) e
 
 /-- **(Z2) の全部の列の出どころ**（192 の 9 節の (Z2) 全部の行）：止めた残り（標本の上）と、
 標本の間の D2 の 3′ の式に **`ξ_n` の項を足した形**（直し 2）。 -/
 structure Z2AllParts (g : GapConsts) (R : Run ι) (G : GapRun) : Prop where
   /-- `J_n ≤ C_ρρ_n`（止めた残り）`+ C_{3′}τh^{1/2}(h^{4.5} + A_n)`（3′ の式）
-  `+ c_ξτ‖∂_sξ_n‖`（直し 2 で足した項。h の冪が付かない） -/
+  `+ c_ξτ‖ξ_{θ,n}‖_{H¹}`（直し 2 で足した項。h の冪が付かない）`+ C‖ω_n^Γ‖`（像の曲線の標本の反復の残り） -/
   parts : ∀ n < R.N, R.J n ≤ g.Cρ * G.ρ n
       + g.C3p * R.τ * R.h ^ (1 / 2 : ℝ) * (R.h ^ (9 / 2 : ℝ) + R.A n) + g.cξ * R.τ * G.Ξ n
+      + G.ω n
+  /-- 標本の反復の残りの和（`R ≤ c_Rh^p` の内。余り 0） -/
+  ω_sum : ∑ n ∈ range R.N, G.ω n ≤ g.Kω * R.h ^ R.p
   /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴` -/
   stop : ∑ n ∈ range R.N, G.ρ n ≤ g.Kρ * R.h ^ (4:ℝ)
-  /-- 曲線の傾きの誤差：`‖∂_sξ_n‖_{L²(Γ)} ≤ K_Ξh^p` -/
+  /-- 曲線の傾きの誤差：`‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p` -/
   slope : ∀ n < R.N, G.Ξ n ≤ g.KΞ * R.h ^ R.p
   /-- `p ≤ 4`（止めた残りは `h⁴` より上がらない） -/
   p_le : R.p ≤ 4
 
 /-- 3′ の式＋`ξ_n` の項から出る (Z2) の全部の列の定数。 -/
 noncomputable def GapConsts.KJall (g : GapConsts) (c : Consts) : ℝ :=
-  g.Cρ * g.Kρ + g.C3p * (c.T + (√c.T * c.KA + c.T * c.KE)) + g.cξ * c.T * g.KΞ
+  g.Cρ * g.Kρ + g.C3p * (c.T + (√c.T * c.KA + c.T * c.KE)) + g.cξ * c.T * g.KΞ + g.Kω
 
 /-- **(Z2) の全部の列**：`Σ_n J_n ≤ K·h^p`（`p ≤ 4`）。`ξ_n` の項は `c_ξTK_Ξh^p` ちょうどで、余りが無い
 （直しの前の形〔`ξ_n` の項なし〕では、標本の間の分は `h^{p+1/2}` だった）。 -/
@@ -495,7 +759,7 @@ theorem Z2all_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
       ≤ g.Cρ * ∑ n ∈ range R.N, G.ρ n
         + g.C3p * ((R.N * R.τ) * (R.h ^ (1 / 2 : ℝ) * R.h ^ (9 / 2 : ℝ))
           + R.h ^ (1 / 2 : ℝ) * ∑ n ∈ range R.N, R.τ * R.A n)
-        + g.cξ * ∑ n ∈ range R.N, R.τ * G.Ξ n := by
+        + g.cξ * ∑ n ∈ range R.N, R.τ * G.Ξ n + ∑ n ∈ range R.N, G.ω n := by
     refine (sum_le_sum fun n hn => P.parts n (mem_range.mp hn)).trans (le_of_eq ?_)
     have e1 : ∑ n ∈ range R.N, g.Cρ * G.ρ n = g.Cρ * ∑ n ∈ range R.N, G.ρ n := by rw [mul_sum]
     have e2 : ∑ n ∈ range R.N, g.C3p * R.τ * R.h ^ (1 / 2 : ℝ) * (R.h ^ (9 / 2 : ℝ) + R.A n)
@@ -508,7 +772,7 @@ theorem Z2all_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
       rw [sum_add_distrib, sum_const, card_range, nsmul_eq_mul, ← mul_sum]; ring
     have e3 : ∑ n ∈ range R.N, g.cξ * R.τ * G.Ξ n = g.cξ * ∑ n ∈ range R.N, R.τ * G.Ξ n := by
       rw [mul_sum]; exact sum_congr rfl fun n _ => by ring
-    rw [sum_add_distrib, sum_add_distrib, e1, e2, e3]
+    rw [sum_add_distrib, sum_add_distrib, sum_add_distrib, e1, e2, e3]
   have b1 : g.Cρ * ∑ n ∈ range R.N, G.ρ n ≤ g.Cρ * g.Kρ * R.h ^ R.p := by
     have m := mono (show R.p ≤ (4:ℝ) from P.p_le)
     calc g.Cρ * ∑ n ∈ range R.N, G.ρ n ≤ g.Cρ * (g.Kρ * R.h ^ (4:ℝ)) :=
@@ -555,9 +819,10 @@ theorem Z2all_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
       _ = _ := by ring
   have e : g.KJall c * R.h ^ R.p = g.Cρ * g.Kρ * R.h ^ R.p
       + g.C3p * (c.T + (√c.T * c.KA + c.T * c.KE)) * R.h ^ R.p
-      + g.cξ * c.T * g.KΞ * R.h ^ R.p := by
+      + g.cξ * c.T * g.KΞ * R.h ^ R.p + g.Kω * R.h ^ R.p := by
     unfold GapConsts.KJall; ring
   rw [e]
+  have := P.ω_sum
   linarith
 
 /-! ## 4. 帯の箱・界面が動かない時（192 の 3 節「帯の箱（界面が動かない時）」・9 節の帯の読みの注） -/
@@ -565,15 +830,20 @@ theorem Z2all_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
 /-- **帯の箱の読みの行・界面が動かない時**。(R) は 192 の 2 節の表の「帯」の列（`Band` と同じ文）。
 (Z2)(Z3) は**全部の箱の列**（今の入力から出る形）で、帯の列は (G3) で半次下の `p − 1/2` として導く。 -/
 structure BandRowsStatic (c : Consts) (cB : ℝ) (R : Run ι) : Prop where
-  /-- **(R1)** `‖δ^{n,1}‖_帯 ≤ C₁h⁸` -/
-  R1 : ∀ n < R.N, nrmBand R.band (fun e => R.d1 e n) ≤ c.C1 * R.h ^ (8:ℝ)
+  /-- `p − 1 ≤ q ≤ p − 1/2` -/
+  q_range : R.p - 1 ≤ R.q ∧ R.q ≤ R.p - 1 / 2
+  /-- **(N3)** `Σ_n τΞ_n ≤ K_Ξh^q` -/
+  N3 : ∑ n ∈ range R.N, R.τ * R.Ξ n ≤ c.KΞ * R.h ^ R.q
+  /-- **(R1)** `‖δ^{n,1}‖_帯 ≤ C₁h⁷` -/
+  R1 : ∀ n < R.N, nrmBand R.band (fun e => R.d1 e n) ≤ c.C1 * R.h ^ (7:ℝ)
   /-- **(R2)** `‖δ^{n,2}‖_帯 ≤ C₂h^{2.5}U_{n+1}` -/
   R2 : ∀ n < R.N, nrmBand R.band (fun e => R.d2 e n) ≤ c.C2 * R.h ^ (5 / 2 : ℝ) * R.U (n + 1)
   /-- **(R3)** `‖δ^{n,3}‖_帯 ≤ C₃τh^{−1/2}(A_n + E_n)` -/
   R3 : ∀ n < R.N,
     nrmBand R.band (fun e => R.d3 e n) ≤ c.C3 * R.τ * R.h ^ (-(1 / 2) : ℝ) * (R.A n + R.E n)
-  /-- **(R4)** `‖δ^{n,4}‖_帯 ≤ C₄τX_n` -/
-  R4 : ∀ n < R.N, nrmBand R.band (fun e => R.d4 e n) ≤ c.C4 * R.τ * R.X n
+  /-- **(R4)** `‖δ^{n,4}‖_帯 ≤ C₄τ(X_n + Ξ_n + h^{1/2}A_n)` -/
+  R4 : ∀ n < R.N, nrmBand R.band (fun e => R.d4 e n)
+    ≤ c.C4 * R.τ * (R.X n + R.Ξ n + R.h ^ (1 / 2 : ℝ) * R.A n)
   /-- **(R5)** `‖δ^{n,5}‖_帯 ≤ C₅s_n` -/
   R5 : ∀ n < R.N, nrmBand R.band (fun e => R.d5 e n) ≤ c.C5 * R.s n
   /-- **(R6)** `‖δ^{n,6}‖_帯 ≤ C₆h^{−3/2}N_帯^{−1/2}J_n` -/
@@ -626,7 +896,8 @@ theorem L_band_static (c : Consts) (hc : c.Valid) {cB : ℝ} (hcB : 0 < cB) (R :
   have hv : (c.static cB).Valid :=
     { c1 := hc.c1, T := hc.T, C1 := hc.C1, C2 := hc.C2, C3 := hc.C3, C4 := hc.C4, C5 := hc.C5,
       C6 := hc.C6, C7 := hc.C7, KA := hc.KA, KE := hc.KE, KU := hc.KU, Ks := hc.Ks,
-      KJ := div_nonneg hc.KJ sB.le, KΩ := div_nonneg hc.KΩ sB.le }
+      KJ := div_nonneg hc.KJ sB.le, KΩ := div_nonneg hc.KΩ sB.le,
+      KΞ := hc.KΞ }
   have n1 : ∑ n ∈ range R.N, R.τ * R.A n ^ 2 ≤ c.KA ^ 2 * R.h ^ (2 * (R.p - 1 / 2)) :=
     H.N1.trans (mul_le_mul_of_nonneg_left (mono (by linarith)) (sq_nonneg _))
   have n2e : ∀ n < R.N, R.E n ≤ c.KE * R.h ^ (R.p - 1 / 2) := fun n hn =>
@@ -656,8 +927,9 @@ theorem L_band_static (c : Consts) (hc : c.Valid) {cB : ℝ} (hcB : 0 < cB) (R :
       apply le_of_eq; field_simp
   have key := core (nrmBand R.band) (nrmBand_add R.band) (nrmBand_sum R.band) (c.static cB) hv hh
     H.h_le_one H.G1.1 H.horizon (show (3:ℝ) ≤ R.p - 1 / 2 by linarith [B.p_ge])
-    R.d1 R.d2 R.d3 R.d4 R.d5 R.d6 R.d7 R.A R.E R.U R.s R.J R.Ωband
-    H.E_nonneg H.U_nonneg (a2 := 5 / 2) (a3 := 1 / 2) (a5 := 0) (θ := R.p - 1)
+    R.d1 R.d2 R.d3 R.d4 R.d5 R.d6 R.d7 R.A R.E R.U R.Ξ R.s R.J
+    R.Ωband H.E_nonneg H.U_nonneg (a2 := 5 / 2) (a3 := 1 / 2) (a5 := 0) (θ := R.p - 1) (q := R.q)
+    (eΞ := 0) (eA := 1 / 2)
     (k6 := R.h ^ (-(3 / 2) : ℝ) / √(R.band.card : ℝ))
     (l6 := √(R.band.card : ℝ) * R.h ^ (R.p + 1 / 2))
     (k7 := R.h ^ (-2:ℝ) / √(R.band.card : ℝ)) (l7 := √(R.band.card : ℝ) * R.h ^ (R.p + 1))
@@ -665,9 +937,10 @@ theorem L_band_static (c : Consts) (hc : c.Valid) {cB : ℝ} (hcB : 0 < cB) (R :
     ((cancel _ _).trans (le_of_eq (by congr 1; ring)))
     ((cancel _ _).trans (le_of_eq (by congr 1; ring)))
     (by linarith) (by linarith) (by linarith) (by linarith [H.p_range.2]) (by linarith)
-    (x4 := 0) (hp _).le
-    B.R1 B.R2 B.R3 (fun n hn => by rw [add_zero]; exact B.R4 n hn) r5 B.R6 B.R7
-    n1 n2e n2u z1 z2 z3
+    (x4 := 0) (hp _).le (by linarith [B.q_range.1]) (by linarith)
+    B.R1 B.R2 B.R3 (fun n hn => (B.R4 n hn).trans (le_of_eq (by
+      rw [rpow_zero]; unfold Run.X; ring))) r5 B.R6 B.R7
+    n1 n2e n2u B.N3 z1 z2 z3
   have e : R.FBand = nrmBand R.band R.Q := rfl
   rw [e, Q_eq H]
   exact key
@@ -706,6 +979,7 @@ noncomputable def exRunJ (e0 : ι) (band : Finset ι) (M : ι → ℝ) (h : ℝ)
   τ := h ^ 2
   N := N
   p := p
+  q := p - 1 / 2
   ρ := 1
   band := band
   D := fun e _ => M e + h ^ 2 * (if e = e0 then d else 0)
@@ -720,6 +994,7 @@ noncomputable def exRunJ (e0 : ι) (band : Finset ι) (M : ι → ℝ) (h : ℝ)
   A := fun _ => 0
   E := fun _ => 0
   U := fun _ => 0
+  Ξ := fun _ => 0
   s := fun _ => 0
   J := fun _ => j
   Jinf := fun _ => jinf
@@ -768,13 +1043,17 @@ theorem exJ_X_nonneg (hh : 0 < h) (n : ℕ) : 0 ≤ (exRunJ e0 band M h N p j ji
   show (0:ℝ) ≤ 0 + 0 + 0 + h ^ (-3:ℝ) * 0 * 0 + h ^ (4:ℝ)
   positivity
 
+omit [DecidableEq ι] in
+theorem exJ_N3 (hh : 0 < h) : ∑ _n ∈ range N, h ^ 2 * (0:ℝ) ≤ 1 * h ^ (p - 1 / 2) := by
+  rw [mul_zero, sum_const_zero]; positivity
+
 /-- 例は最大の箱の行を満たす（(R6) が等号：`d = h^{−1}·J^∞`）。 -/
 theorem exJ_max (hh : 0 < h) (hj : 0 ≤ jinf) (hd : d = h ^ (-1:ℝ) * jinf) :
     MaxRows exConsts (exRunJ e0 band M h N p j jinf d) := by
   have x0 : 0 ≤ h ^ (-1:ℝ) * jinf := mul_nonneg (rpow_pos_of_pos hh _).le hj
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨⟨(by show p - 1 ≤ p - 1 / 2; linarith), le_rfl⟩, exJ_N3 hh, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro n _ e
-    show |(0:ℝ)| ≤ 1 * h ^ (8:ℝ)
+    show |(0:ℝ)| ≤ 1 * h ^ (7:ℝ)
     rw [abs_zero]; positivity
   · intro n _ e
     show |(0:ℝ)| ≤ 1 * h ^ (2:ℝ) * 0
@@ -783,7 +1062,8 @@ theorem exJ_max (hh : 0 < h) (hj : 0 ≤ jinf) (hd : d = h ^ (-1:ℝ) * jinf) :
     show |(0:ℝ)| ≤ 1 * h ^ 2 * h ^ (-1:ℝ) * (0 + 0)
     rw [abs_zero, add_zero, mul_zero]
   · intro n _ e
-    show |(0:ℝ)| ≤ 1 * h ^ 2 * ((exRunJ e0 band M h N p j jinf d).X n + h ^ (7 / 2 : ℝ))
+    show |(0:ℝ)| ≤ 1 * h ^ 2 * ((exRunJ e0 band M h N p j jinf d).X n + h ^ (7 / 2 : ℝ)
+      + h ^ (-(1 / 2) : ℝ) * 0 + 0)
     rw [abs_zero]
     have := exJ_X_nonneg (e0 := e0) (band := band) (M := M) (N := N) (p := p) (j := j)
       (jinf := jinf) (d := d) hh n
@@ -823,9 +1103,10 @@ theorem exJ_band (hh : 0 < h) (he : e0 ∈ band) (hc : ((band.card : ℕ) : ℝ)
     (hj : 0 ≤ j) (hd : d = h ^ (-(3 / 2) : ℝ) * j) (hjp : (N:ℝ) * j ≤ h ^ p) (hp : 7 / 2 ≤ p) :
     BandRowsStatic exConsts 1 (exRunJ e0 band M h N p j jinf d) := by
   have x0 : 0 ≤ h ^ (-(3 / 2) : ℝ) * j := mul_nonneg (rpow_pos_of_pos hh _).le hj
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hp⟩
+  refine ⟨⟨(by show p - 1 ≤ p - 1 / 2; linarith), le_rfl⟩, exJ_N3 hh, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, hp⟩
   · intro n _
-    show nrmBand band (fun _ => (0:ℝ)) ≤ 1 * h ^ (8:ℝ)
+    show nrmBand band (fun _ => (0:ℝ)) ≤ 1 * h ^ (7:ℝ)
     rw [nrmBand_zero']; positivity
   · intro n _
     show nrmBand band (fun _ => (0:ℝ)) ≤ 1 * h ^ (5 / 2 : ℝ) * 0
@@ -834,7 +1115,8 @@ theorem exJ_band (hh : 0 < h) (he : e0 ∈ band) (hc : ((band.card : ℕ) : ℝ)
     show nrmBand band (fun _ => (0:ℝ)) ≤ 1 * h ^ 2 * h ^ (-(1 / 2) : ℝ) * (0 + 0)
     rw [nrmBand_zero', add_zero, mul_zero]
   · intro n _
-    show nrmBand band (fun _ => (0:ℝ)) ≤ 1 * h ^ 2 * (exRunJ e0 band M h N p j jinf d).X n
+    show nrmBand band (fun _ => (0:ℝ)) 
+      ≤ 1 * h ^ 2 * ((exRunJ e0 band M h N p j jinf d).X n + 0 + h ^ (1 / 2 : ℝ) * 0)
     rw [nrmBand_zero']
     have := exJ_X_nonneg (e0 := e0) (band := band) (M := M) (N := N) (p := p) (j := j)
       (jinf := jinf) (d := d) hh n
@@ -865,7 +1147,7 @@ theorem exJ_band (hh : 0 < h) (he : e0 ∈ band) (hc : ((band.card : ℕ) : ℝ)
 end ExampleJ
 
 /-- 例の定数（(Z2) の出どころ）：全部 1。 -/
-noncomputable def exGap : GapConsts := ⟨1, 1, 1, 1, 1, 1, 1, 1, 1⟩
+noncomputable def exGap : GapConsts := ⟨1, 1, 1, 1, 1, 1, 1, 1, 1, 1⟩
 
 theorem exGap_valid : exGap.Valid := by
   constructor <;> norm_num [exGap]
@@ -909,20 +1191,24 @@ theorem nonvacuous_now (k : ℕ) : ∃ (h : ℝ) (R : Run (Fin (k + 1))) (G : Ga
     rw [sum_const, card_range, nsmul_eq_mul, ← mul_assoc, hN, one_mul]
   refine ⟨h, exRunJ 0 univ (fun _ => 0) h ((k + 1) ^ 2) (7 / 2) (h ^ 2 * h ^ (7 / 2 : ℝ))
       (h ^ 2 * h ^ ((7:ℝ) / 2 - 1 / 2)) (h ^ (-1:ℝ) * (h ^ 2 * h ^ ((7:ℝ) / 2 - 1 / 2))),
-    ⟨0, fun _ => 0, fun _ => h ^ (7 / 2 : ℝ)⟩, rfl, hh, rfl, rfl,
+    ⟨0, fun _ => 0, fun _ => h ^ (7 / 2 : ℝ), fun _ => 0⟩, rfl, hh, rfl, rfl,
     exJ_base hh hh1 hN hp, exJ_max hh ji0 rfl, ?_, ?_,
     exJ_band hh (mem_univ _) hcard j0 hd (by rw [← mul_assoc, hN, one_mul]) le_rfl,
     fun _ => rfl, ?_, sumc _, ?_, ?_⟩
   · -- (Z2) の最大の 4 つの分
-    refine ⟨?_, ?_, le_rfl, ?_, fun n _ => ?_, ?_⟩
+    refine ⟨?_, (by
+      show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (7 / 2 : ℝ)
+      rw [sum_const_zero]; positivity), ?_, le_rfl, ?_, fun n _ => ?_, ?_⟩
     · intro n _
       show h ^ 2 * h ^ ((7:ℝ) / 2 - 1 / 2) ≤ (0:ℝ) * 0 + 1 * h ^ 2 * (0 + 0)
         + 1 * h ^ 2 * h ^ (-(1 / 2) : ℝ) * h ^ (7 / 2 : ℝ) + 1 * h ^ 2 * h ^ (4:ℝ)
+        + h ^ (-(1 / 2) : ℝ) * 0
       have e : h ^ (-(1 / 2) : ℝ) * h ^ (7 / 2 : ℝ) = h ^ ((7:ℝ) / 2 - 1 / 2) := by
         rw [← rpow_add hh]; congr 1; ring
       have k4 : 0 ≤ h ^ 2 * h ^ (4:ℝ) := by positivity
       have e' : (0:ℝ) * 0 + 1 * h ^ 2 * (0 + 0)
           + 1 * h ^ 2 * h ^ (-(1 / 2) : ℝ) * h ^ (7 / 2 : ℝ) + 1 * h ^ 2 * h ^ (4:ℝ)
+          + h ^ (-(1 / 2) : ℝ) * 0
           = h ^ 2 * (h ^ (-(1 / 2) : ℝ) * h ^ (7 / 2 : ℝ)) + h ^ 2 * h ^ (4:ℝ) := by ring
       rw [e', e]; linarith
     · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (4:ℝ)
@@ -934,13 +1220,15 @@ theorem nonvacuous_now (k : ℕ) : ∃ (h : ℝ) (R : Run (Fin (k + 1))) (G : Ga
     · show (7 / 2 : ℝ) ≤ 4
       norm_num
   · -- (Z2) の全部の出どころ
-    refine ⟨?_, ?_, fun n _ => ?_, ?_⟩
+    refine ⟨?_, (by
+      show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (7 / 2 : ℝ)
+      rw [sum_const_zero]; positivity), ?_, fun n _ => ?_, ?_⟩
     · intro n _
       show h ^ 2 * h ^ (7 / 2 : ℝ) ≤ (1:ℝ) * 0
-        + 1 * h ^ 2 * h ^ (1 / 2 : ℝ) * (h ^ (9 / 2 : ℝ) + 0) + 1 * h ^ 2 * h ^ (7 / 2 : ℝ)
+        + 1 * h ^ 2 * h ^ (1 / 2 : ℝ) * (h ^ (9 / 2 : ℝ) + 0) + 1 * h ^ 2 * h ^ (7 / 2 : ℝ) + 0
       have k4 : 0 ≤ h ^ 2 * h ^ (1 / 2 : ℝ) * h ^ (9 / 2 : ℝ) := by positivity
       have e' : (1:ℝ) * 0 + 1 * h ^ 2 * h ^ (1 / 2 : ℝ) * (h ^ (9 / 2 : ℝ) + 0)
-          + 1 * h ^ 2 * h ^ (7 / 2 : ℝ)
+          + 1 * h ^ 2 * h ^ (7 / 2 : ℝ) + 0
           = h ^ 2 * h ^ (1 / 2 : ℝ) * h ^ (9 / 2 : ℝ) + h ^ 2 * h ^ (7 / 2 : ℝ) := by ring
       rw [e']; linarith
     · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (4:ℝ)
