@@ -1,9 +1,10 @@
 """#941 の小さい照らし（紙の式が、台本の部品の返す値と合うか）。1 歩も流さない。走りの記録は読まない。
-使う物：設定 theoremA の始めの円（ta.py の頭だけを読む。gate と同じ読み方）と、crest/step の theta.one・theta.offset・r3g.solve をそのまま。
+使う物：設定 theoremA の始めの円（半径 .26、中心 (.5473, .5119)）と、crest/step の theta.one・theta.offset・r2space（空間・結びの表・核）をそのまま。
+指定の仮想環境に scipy が無いので、r3g.solve（scipy を使う）は、同じ式 y = y + Z dy を numpy の解きで書き直した。theta は元の版（near・ev の速い版 fastA・fastpy は r3g を読むので使えない）。見込みの字は、この直しの前に固定した物のまま。
 
 mode a：写しの中の標本の反復 ω′。one の返り値と、同じ陰の式を拡張倍精度で解いた答えの差。
 mode b：途中の測り ε。offset の返り値と、同じ曲線・同じ標本を拡張倍精度で解いた隙間の差。Newton を 1・2・3 回で止めた残りと式 4 a2 h^2 (dt)^2 の比べ。
-mode z：結びの外れ z。始めの射影 1 回（r3g.solve、5 回の直し）の後の y_j − Σ E_jk y_k。
+mode z：結びの外れ z。始めの射影 1 回（5 回の直し）の後の y_j − Σ E_jk y_k。
 
 【流す前の見込み（2026-12-27、流す前に commit）】合否の線は無い。
  a1  1 回で止めた残り |X_1 − X*| ≤ l |V(x)|/(1 − l)（l = 半分の最大の |DV|）。どの標本でも破れない。
@@ -16,9 +17,9 @@ mode z：結びの外れ z。始めの射影 1 回（r3g.solve、5 回の直し�
 import os, sys, json, resource
 resource.setrlimit(resource.RLIMIT_AS, (6*2**30,)*2)
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); ST = os.path.join(HERE, "..", "..", "crest", "step", "setups"); mode = sys.argv[1]; sys.argv = ["ta.py", "--lib"]
-src = open(os.path.join(ST, "ta.py")).read(); __file__ = os.path.abspath(os.path.join(ST, "ta.py")); exec(src[:src.index("def check():")])
-import theta, ba; LD, CL = np.longdouble, np.clongdouble; U = 2.0**-53; PI2 = 2*LD("3.14159265358979323846264338327950288"); Wb = .08
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "..", "crest", "step")); mode = sys.argv[1]
+import ba, theta, t4, r2space as R; from curve import evalz
+N, NC, NTH = int(os.environ["N"]), int(os.environ["NC"]), int(os.environ["NTH"]); assert NTH == 64*NC; t4.R0 = .26; CTR = np.array([.5473, .5119]); c0 = np.asarray(t4.make_c(NC, (CTR - .5)*N, N)); LD, CL = np.longdouble, np.clongdouble; U = 2.0**-53; PI2 = 2*LD("3.14159265358979323846264338327950288"); Wb = .08
 class Ref:
     """V of theta.one in extended precision, direct sums"""
     def __init__(s, z, e=None):
@@ -34,7 +35,7 @@ class Ref:
         q, a, b = s.ev(p, (0, 1, 2)); d = (np.conj(s.nrm(a))*(z - q)).real; kp = s.cc*(np.conj(a)*b).imag/np.abs(a)**3; t = 1 - np.minimum((d/LD(Wb))**2, 1); g = s.ev(p, (0,), s.Fe)[0].real*t**3/(np.abs(a)*(1 + kp*d)); E = s.ev(p, (0,), s.FE)[0].real*(-6*d/LD(Wb)**2*t**2)
         return s.nrm(a)*(s.cc*g - 1j*E), p              # the same formula as theta.one, line 35
 def shape(a):
-    s = np.arange(T3.NTH)*NC/T3.NTH; z, d = evalz(c0, s), evalz(c0, s, 1); n = -1j*d/np.abs(d); th = 2*np.pi*np.arange(T3.NTH)/T3.NTH; return z + a*(np.cos(5*th) + .3*np.cos(17*th))*n + .5*a*np.sin(9*th)*1j*n
+    s = np.arange(NTH)*NC/NTH; z, d = evalz(c0, s), evalz(c0, s, 1); n = -1j*d/np.abs(d); th = 2*np.pi*np.arange(NTH)/NTH; return z + a*(np.cos(5*th) + .3*np.cos(17*th))*n + .5*a*np.sin(9*th)*1j*n
 rms = lambda f: float(np.sqrt(np.mean(np.abs(f)**2)))
 def mode_a():
     out = []
@@ -63,7 +64,14 @@ def mode_b():
 def mode_z():
     out = []
     for r in ((1e2, 1e4) if N == 24 else (1e2,)):
-        G.rho = T3.rho = {"L": 1/r, "H": 1.}; P = RM.space(c0); S, Z = P["S"], P["Z"]; q = G.Pts(c0, [(0, 0)]); B = q.B(S, (0, 0)); tg = {p: np.concatenate(D.uref(q.p[p][0], q.p[p][1], 0.)) for p in q.p}; y, h_ = G.solve(Z.T @ q.gram(B).toarray() @ Z, Z, lambda y: q.load(B, {p: tg[p] - B[p] @ y for p in B}), np.zeros(S.ndof), 5); o = dict(r=r, N=N, ndof=S.ndof, last_correction=h_[-1])
+        R.Space.PAD = 1; S = R.Space(c0, N, {"L": 1., "H": 1.}, ngc=24); E_, _ = R.build_ext(S, 1); Z, _ = R.kernel_ext(S, E_); rho = {"L": 1/r, "H": 1.}; w_ = np.where(np.arange(S.ndof) >= S.off["H"], rho["H"], rho["L"]); H = Z.T @ (w_[:, None]*S.M) @ Z; d_ = 1/np.sqrt(np.diag(H)); H = d_[:, None]*H*d_; K = 2*np.pi; B = {p: S.evalv(p, *S.pts[p][:2]) for p in "LH"}; ex = {p: (np.sin(K*S.pts[p][0])*np.cos(K*S.pts[p][1]), -np.cos(K*S.pts[p][0])*np.sin(K*S.pts[p][1])) for p in "LH"}
+        def res(y):
+            o = np.zeros(S.ndof)
+            for p in "LH": u, v, c = B[p]; q = y[c]; f, g = (ex[p][0] - (u*q).sum(1))*S.pts[p][2]*rho[p], (ex[p][1] - (v*q).sum(1))*S.pts[p][2]*rho[p]; o += np.bincount(c.ravel(), (u*f[:, None] + v*g[:, None]).ravel(), S.ndof)
+            return o
+        y = np.zeros(S.ndof); h_ = []; Hi = np.linalg.inv(H)
+        for _ in range(5): dy = d_*(Hi @ (d_*(Z.T @ res(y)))); y = y + Z @ dy; h_.append(float(np.abs(Z @ dy).max()/np.abs(y).max()))
+        o = dict(r=r, N=N, ndof=S.ndof, last_correction=h_[-1])
         E, yl = S.E, y.astype(LD); near_ = {}
         for ph in "LH":
             x, yy, w = S.pts[ph]; i, k = np.floor(x*N).astype(int), np.floor(yy*N).astype(int); cells = set(zip(i % N, k % N)); act = {((ci + a - 2) % N, (ck + b - 2) % N) for ci, ck in cells for a in range(6) for b in range(6)}; cidx, ties = S.ext_rows[ph]; nd, of = S.nodes[ph], S.off[ph]; inn = {j: of + nd[j] for j in nd}
