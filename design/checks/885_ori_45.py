@@ -219,9 +219,8 @@ def main(nt=1500, nr=180):
         i = np.unravel_index(np.argmin(z), z.shape)
         print("%s >= %.4f - %.4f = %.4f   箱 theta [%.4f, %.4f], r [%.4f, %.4f]" % (name, z[i], tail, z[i] - tail, t0[i], t1[i], r0[i], r1[i]))
     r2 = np.sqrt((rho0 ** 2 * den0 + num) / (den0 + num))          # 主の波の外は大きい側へ
-    r2 = np.where(rho0 ** 2 * num <= num, r2, 1)
     dd = np.sqrt(den0)
-    rho = (r2 * np.sqrt(den0 + num) + tail) / (np.sqrt(den0 + num) - tail)
+    rho = (r2 * dd + tail) / (dd - tail)
     i = np.unravel_index(np.argmax(rho), rho.shape)
     print("rho1 <= %.4f   箱 theta [%.4f, %.4f], r [%.4f, %.4f]" % (rho[i], t0[i], t1[i], r0[i], r1[i]))
 

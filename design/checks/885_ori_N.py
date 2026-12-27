@@ -3,7 +3,7 @@
 import importlib
 import os
 import sys
-from math import factorial
+
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 L = importlib.import_module("885_ori_lib")
@@ -203,7 +203,7 @@ def mu2(al0, al1, side, nu=600):
     e = 0.0 if side == 0 else s0
     u = np.linspace(-3, 3, nu + 1)
     ul, uh = u[:-1], u[1:]
-    v = 2 + np.where(uh <= 2, (e + c0 * (2 - uh)) / s1, (e - c1 * (uh - 2)) / s0)
+    v = 2 + np.where(uh <= 2, (e + c0 * (2 - uh)) / s1, (e - c1 * (uh - 2)) / np.where(e > c1 * (uh - 2), s1, s0))
     fu = np.maximum(phi(ul), phi(uh)) + 1e-4 * 0 + (abs(ul + uh) < 1e-9) * 1e-3
     du = np.maximum(abs(phi(ul, 1)), abs(phi(uh, 1))) + .91 * (uh - ul)         # |phi''| <= .91（最大 .9024）
     du = np.minimum(du, .45) * (fu > 0)
@@ -228,13 +228,14 @@ def tie_x(al0, al1, Va, Vb, HP, drop_negative=False):
     kb = ka + DK
     Q1, Q1d, Q2, Q2d = TQ0(ka * s0, kb * s1), TQ1(ka * s0, kb * s1), TQ0(ka * c0, kb * c1), TQ1(ka * c0, kb * c1)
     S, E6 = TS(ka * s0, kb * s1), TE(ka * s0, kb * s1)
-    cl = min(6.0, 6 * c1 / s0 if s0 > 0 else 6.0, (c1 + s0) / s0 if s0 > 0 else 6.0)
+    # 台が Γ の上で重なる行の差 k：k < 6、k < (c+s)/s（角の弦の長さ）、k < 7c/s（|dp| >= k s/c - 1 < 6）
+    cl = min(6.0, 7 * c1 / s0 if s0 > 0 else 6.0, (c1 + s0) / s0 if s0 > 0 else 6.0)
     num = 2 * (int(np.ceil(cl - 1e-12)) - 1) + 1
     csum = max(np.cos(a) + np.sin(a) for a in (al0, al1, min(max(np.pi / 4, al0), al1)))
     out = []
     for dist in (1, 2):
         if dist == 2 and 2 * c1 < s0:                  # e <= 2c と e >= s が両立しない：距離 2 は無い
-            out.append((0.0, 0, 0, 0, 0))
+            out.append((0.0, 0, 0, 0))
             continue
         E = S ** 6 if dist == 1 else S ** 6 * E6
         dE = 6 * S ** 5 if dist == 1 else 6 * S ** 5 * E6 + 6 * S ** 6
@@ -243,11 +244,10 @@ def tie_x(al0, al1, Va, Vb, HP, drop_negative=False):
         d = 2 * csum + (.5 if dist == 1 else 1.5) * c1
         idl = 1 / (1 / c1 - s1) if c1 > 0 else 0       # 1/(節点の s の間隔の下)：s_q = q/c - (s/c) d、d の幅 <= c
         G = np.sqrt(sieve(Va * tau ** 2 + Vb * (tau * d + tp) ** 2, idl)) + c1 / 2 * np.sqrt(sieve(Vb * tau ** 2, idl))
-        Gh = 0.0
         l1 = q0(np.pi) ** 2 * 64 * (1 if dist == 1 else 7)
         (a0, a1), (b0, b1) = HP
         far = l1 * (np.sqrt(a0 ** 2 * idl + a0 * a1) + (d + c1 + 9) * np.sqrt(b0 ** 2 * idl + b0 * b1))
-        out.append((np.sqrt(mu2(al0, al1, dist - 1) * num) * (G + Gh + far), G, Gh, far, num))
+        out.append((np.sqrt(mu2(al0, al1, dist - 1) * num) * (G + far), G, far, num))
     return out
 
 
@@ -307,8 +307,8 @@ def main(nb=80, part=None):
         tot = I + rest + ih + T
         if tot > worst[0]:
             worst = (tot, A, B, I + rest + ih, T)
-        if i % 8 == 7 or i == 0:
-            print("al [%.4f, %.4f] 補間 %.4f (残り %.5f) 結び x1 %.4f x2 %.4f y1 %.4f y2 %.4f 和 %.4f   (G %.2f Gh %.2f far %.3f 数 %d)" % (
+        if i % (nb // 20) == nb // 20 - 1 or i == 0:
+            print("al [%.4f, %.4f] 補間 %.4f (残り %.5f) 結び x1 %.4f x2 %.4f y1 %.4f y2 %.4f 和 %.4f   (G %.2f far %.3f 数 %d)" % (
                 A, B, I + rest + ih, rest, X[0][0], X[1][0], Y[0][0], Y[1][0], tot, *X[0][1:]), flush=True)
     print("斜めの線の和の最大 %.4f 箱 [%.4f, %.4f] 補間 %.4f 結び %.4f" % worst)
     ax3, axf = axis(Va, Vb, HP)

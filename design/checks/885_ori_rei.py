@@ -41,3 +41,35 @@ if __name__ == "__main__":
                   f" / 落ちを入れた写し {g:.6f} {'合（折り返し無し）' if bad else '外れ'}")
             ok &= good and (bad == (K < N / 2))
     print("例は落ちに気づいた：", ok)
+    # 本体の部品（885_ori_N.py の V と sieve）でも、負の側を落とすと気づくか
+    import importlib, os, sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    N = importlib.import_module("885_ori_N"); L = N.L
+    ka = (np.arange(N.NK) + .5) * N.DK
+    # (a) スプラインの元の点の値：基底から直に組んだ大きさ（位相の最大）と、波の重み V の和
+    r, Nc = 2.4, 400
+    for der in (1, 0):
+        V = N.Vup(der)
+        s = np.arange(0, 1, 1 / 16) * r
+        x = np.arange(Nc)
+        G = np.stack([sum(L.phi(u - m + j * Nc, der) for j in (-1, 0, 1)) for u in s / r for m in [x]])
+        gx, gw = np.polynomial.legendre.leggauss(8)
+        u = ((np.arange(Nc) + .5)[:, None] + gx / 2).ravel(); w = np.tile(gw / 2, Nc) * r
+        B = np.stack([sum(L.phi(u - m + j * Nc, der) for j in (-1, 0, 1)) for m in range(Nc)])
+        e, U = np.linalg.eigh((B * w) @ B.T); k = e > 1e-9 * e.max()
+        d = ((G @ (U[:, k] / np.sqrt(e[k]))) ** 2).sum(1).max()
+        # 端の周波数に集めた写し（点の値の関数に |kap| > 1.2 だけを通す）は使わず、そのままの値で比べる
+        full, half = 2 * V.sum() * N.DK / (2 * np.pi), V.sum() * N.DK / (2 * np.pi)
+        good = d <= full; bad = d <= half
+        print(f"点の値 der={der}: 直 {d:.4f} 上 {full:.4f} {'内' if good else '外れ'} / 負の側を落とした写し {half:.4f} {'内' if bad else '外れ'}")
+        ok &= good and not bad
+    # (b) 離れた点の標本：g = kap^12（|kap| <= 1.3）。Gram を直に組んだ固有値と sieve
+    g = np.where(ka < 1.3, (ka + N.DK / 2) ** 12, 0.0)
+    pt = np.array([0, 200.0, 401.0, 610.0])      # 間隔 200 以上（端の項 Var/2 が小さく、積分の半分の落ちが見える）
+    kf = (np.arange(13000) + .5) * 1e-4                 # 直の積分は細かく（粗いと離れた点が周期で重なって見える）
+    full_k = np.concatenate([-kf[::-1], kf]); gg = full_k ** 12
+    Gm = (np.exp(1j * np.subtract.outer(pt, pt)[..., None] * full_k) * gg).sum(2).real * 1e-4 / (2 * np.pi)
+    d = np.linalg.eigvalsh(Gm).max(); f = N.sieve(g, 1 / 200); h = f / 2
+    print(f"標本：直 {d:.4f} 上 {f:.4f} {'内' if d <= f else '外れ'} / 負の側を落とした写し {h:.4f} {'内' if d <= h else '外れ'}")
+    ok &= d <= f and d > h
+    print("本体の部品も落ちに気づいた：", bool(ok))
