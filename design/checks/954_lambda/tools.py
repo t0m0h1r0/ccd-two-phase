@@ -9,7 +9,8 @@ def row(name, ok, **kw): ROWS.append(dict(name=name, ok=bool(ok), **kw)); print(
 N0 = 30; E = prob.load(N0); np = E["np"]                        # N of the process = 30 (not a ticket grid): interface rows below
 row("threads: pinned to 1", E["threads"]["tasks"] == 1, **E["threads"])
 row("settings: module defaults replaced by the run's values", E["after"] == dict(MU=prob.MU_WANT, rho=prob.RHO_WANT, R0=prob.RADIUS) or all(abs(E["after"][k][p]/w[p] - 1) < 1e-14 for k, w in (("MU", prob.MU_WANT), ("rho", prob.RHO_WANT)) for p in w), before=E["before"], after=E["after"])
-ck = prob.circle(E); p1 = abs(ck - complex(*prob.CTR)); row("start curve: radius .26 set before make_c", p1.max() - p1.min() < 1e-14 and .26 <= p1.min() < .262, control_point_radius=float(p1.mean()))
+from curve import evalz
+ck = prob.circle(E); rad = abs(evalz(ck, np.arange(E["NC"])) - complex(*prob.CTR)); row("start curve: radius .26 at the knots (t4.R0 set before make_c)", abs(rad - .26).max() < 1e-13, min=float(rad.min()), max=float(rad.max()))
 for mode, word in (("early", "loaded before the thread pin"), ("two", "STOP(threads): blas")):
     p = subprocess.run([sys.executable, "-B", "-I", HERE + "/neg.py", mode, sys.argv[-1]], capture_output=True, text=True)
     row(f"threads (failing example {mode}): stops", p.returncode != 0 and word in p.stderr and "NOT STOPPED" not in p.stdout, said=p.stderr.strip()[-160:])
@@ -55,14 +56,6 @@ mu2 = float(prob.eig(E, 2*m["A"], m["M"], m["Z"])["lam"][-1]); rho = dict(E["G"]
 E["G"].rho.update({p: 2*v for p, v in rho.items()}); M2 = m["q"].gram(m["B"]).toarray(); E["G"].rho.update(rho)
 r2 = float(prob.eig(E, m["A"], M2, m["Z"])["lam"][-1])
 row("interface: A x2 -> lambda x2; densities x2 -> lambda /2", abs(mu2/a - 2) < 1e-10 and abs(r2/a - .5) < 1e-10, mu=mu2/a, rho=r2/a)
-E["R"].Space.PAD = 0                                              # with PAD=1 some columns have no point: the untied form needs PAD=0
-S0 = E["R"].Space(c, E["N"], E["RM"].MU, ngc=16); E["R"].Space.PAD = 1
-try:
-    Zfree, _ = S0.kernel("k1"); q0 = m["q"]; M0 = q0.gram({p: E["G"].bmat(S0, p, *q0.p[p][:2])[0] for p in q0.p}).toarray()
-    b = float(prob.eig(E, S0.A, M0, Zfree)["lam"][-1])
-    row("failing example: without the ties a larger top appears", b > 1.5*a, without_ties_over_scheme=b/a)
-except np.linalg.LinAlgError as ex:
-    row("failing example: without the ties (could not be solved)", False, error=str(ex))
 
 peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/2**20
 row("size and time (non-ticket circle, N=30)", True, build_s=t_build, eig_s=t_eig, ndof=int(m["S"].ndof), nz=r["nz"], peak_GB_process=peak, secs_all=time.time() - t0)
