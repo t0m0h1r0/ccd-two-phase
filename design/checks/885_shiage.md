@@ -21,7 +21,7 @@
 | 4 | 入れた 31 | 下の 4 節。要らない物は 0 |
 | 5 | 入れた 4 | 187 の【仮 11・17】の右端の欄、粘性の行列の求積の注（「倍精度の測りで、保証ではない」を足した）、192 の 0 節の注の終わりの 1 句 |
 | 6 | 入れた | 192 の 3 行め。8.2 節の字と 1 字も違わない（行の SHA-256 が同じ：頭 `8cb24379`） |
-| 7 | 入れた | 187 の 0 節、191 の頭の 1 行、台帳の `repair`・`impl`（A・A′ の 2 つ・P・補題 A、`T.187B` の `impl`）、`docs/crest_theorems.md`（「枝の版」の字 11 か所と 6 節、近似の部品の札の訳、図の作り直し） |
+| 7 | 入れた | 187 の 0 節、191 の頭の 1 行、台帳の `repair`・`impl`（A・A′ の 2 つ・P・補題 A、`T.187B` の `impl`）、`docs/crest_theorems.md`（「枝の版」の字 14 か所と 6 節、近似の部品の札の訳、図の作り直し） |
 | 8 | 入れた | `T.187Ap35` の `uses` から `C.lemmaA` を外した。191 の A′ の系の行も「(E2) と補題 A を除いた物」に。`T.P` は、密度か粘性が違う時の 4 次の側が使うので、残した |
 
 ## 2. 数（一番緩い側）
@@ -82,7 +82,7 @@ E5 の足し：頼みは 1 行だが、「標本の上で 0」と書いた所が
 ## 6. 入れなかった物・気づいた事
 - 台帳の `P.A2`（命題 A″）の仮定の欄に、B-4 の名指しは入れていない（仮定の欄は替えない約束。ノートの側だけ）。そろえるかは決める人へ。
 - 公開の箱の表 `public_map.yaml` に、`H.Qmass` と足した補題（Γ・N・N⁺・Δ・ω・ν1）は、今も無い（頼みに無い。道具は落とさない注意）。
-- 187・192・191 が名だけで引く確かめのファイルのうち、25 ほどはこの枝の `design/checks/` に無く、別の枝に在る（例：`885_saigo.md` は `v/885-saigo`、`885_katei11.md` は `v/885-katei11`、`885_kaku.md`・`885_ori.md`・`885_kazu2_t.md` は 2 節の枝、`885_hodai.md`・`885_daihon2.md` も）。マージの後に枝を消すと、引く先が無くなる。写すか、枝を残すかは決める人へ。
+- 187・192・191 が名だけで引く確かめのファイルのうち、36 はこの枝の `design/checks/` に無く、別の枝に在る（例：`885_saigo.md` は `v/885-saigo`、`885_katei11.md` は `v/885-katei11`、`885_kaku.md`・`885_ori.md`・`885_kazu2_t.md` は 2 節の枝、`885_hodai.md`・`885_daihon2.md` も）。マージの後に枝を消すと、引く先が無くなる。写すか、枝を残すかは決める人へ。
 - `docs/now.md`・`docs/handover_overview.md`・`docs/decisions.md`・`docs/crest_overview.md` は触っていない（決めた役だけ）。前の 2 つには「最終の通しは 10:00 の後」の型の古い字が残る。
 - 言えない事：落ちが無い事。最終の通しが読んだのは `f42001171c41` で、その後に替えた字（この文書の 2〜4 節）は、別の目がまだ見ていない。
 
@@ -100,7 +100,7 @@ E5 の足し：頼みは 1 行だが、「標本の上で 0」と書いた所が
 収束の定理（187）・局所の収支（192）・Lean を 1 つに合わせた版。**収束の定理の札は「直している途中」のまま。**
 
 対策：#893
-性質の表：design/checks/885_seishitsu.md、design/checks/885_naoshi3.md、design/checks/885_naoshi4.md、design/checks/885_naoshi5.md、design/checks/842_192ji.md、design/checks/885_shiage.md
+性質の表：design/checks/885_seishitsu.md、design/checks/885_naoshi3.md、design/checks/885_naoshi4.md、design/checks/885_naoshi5.md、design/checks/842_192ji.md、design/checks/842_192ji2.md、design/checks/885_shiage.md
 方式の同一性：該当なし（理由：紙・台帳・Lean だけ。`basilisk_cupy/`・`prototypes/`・`cases/` の差は 0）
 
 ## 今言える次数（どれも仮定つき・`h ≤ h₀` の紙の文）
@@ -110,7 +110,8 @@ E5 の足し：頼みは 1 行だが、「標本の上で 0」と書いた所が
 | 定理 B（本線の外） | 4 まで（4.5 は言わない） | — |
 | 局所の収支（定理 L）：主張 | 3.5 | 3 |
 | 同、今の証明：全部の箱・動く帯 | 3 | 2.5 |
-| 同、動かない帯／最大の箱（丸めの項を除いた数） | 2.5／2 | 2／1.5 |
+| 同、動かない帯（丸めの項を除けば 3・2.5） | 2.5 | 2 |
+| 同、最大の箱（丸めの項を除けば 2.5・2） | 2 | 1.5 |
 | 全運動量 | 4 | 3.5 |
 
 3.5・3 次には、示していない条件 (β₂) が要る（#892 は開いたまま）。消えると読むには、反復と丸めの残りの和の条件も要る（192 の頭と 0 節）。
@@ -134,7 +135,21 @@ E5 の足し：頼みは 1 行だが、「標本の上で 0」と書いた所が
 
 ## 既にある行の削除
 （マージの前に `python tools/ops/merge_check.py --list 885` で作り直す。下は main `ad511cf3` との差）
-@@DEL@@
+- `docs/crest_theorems.md` −17 行（入った後の字に置き直し、図の作り直し）
+- `docs/notes/186_crest_mathematical_system.md` −33 行（直した字で置き直し）
+- `docs/notes/187_crest_convergence_theorem.md` −406 行（直した字で置き直し）
+- `docs/notes/188_acceleration_and_pressure.md` −9 行（直した字で置き直し）
+- `docs/notes/190_crest_scheme_definition.md` −6 行（直した字で置き直し）
+- `docs/notes/191_crest_theorem_table.md` −23 行（直した字で置き直し）
+- `docs/notes/192_local_balance_theorem.md` −117 行（直した字で置き直し）
+- `docs/notes/README.md` −3 行（直した字で置き直し）
+- `docs/theory/deps.md` −42 行（図の作り直し）
+- `docs/theory/deps.yaml` −108 行（直した字で置き直し）
+- `formal/CrestFormal/BudgetChain.lean` −114 行（文と証明の書き直し）
+- `formal/CrestFormal/BudgetNow.lean` −104 行（文と証明の書き直し）
+- `formal/CrestFormal/BudgetNowLink.lean` −31 行（文と証明の書き直し）
+- `formal/CrestFormal/ConvergenceChain.lean` −122 行（文と証明の書き直し）
+- `formal/README.md` −14 行（直した字で置き直し）
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
