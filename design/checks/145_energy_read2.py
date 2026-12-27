@@ -131,7 +131,6 @@ def faults(name, rec, fell=None):
     st = [r for r in rows if r["k"] != 0]
     for k in [r["k"] for r in st if r["bad_w"] != 0][:1]: o.append(f"落ちた点が在る（始めは歩 {k}）")
     for k in [r["k"] for r in st if c["group"] == 2 and r["work"] != 0][:1]: o.append(f"組②なのに work が 0 でない（始めは歩 {k}）")
-    for k in [r["k"] for r in st if r["st_E"] < 0 or r["q_mid"] < 0 or r["q_end"] < 0][:1]: o.append(f"許しの式の欄が負（始めは歩 {k}）")
     if name != "n60_run":
         w = stop_lines(c); w["map"] = max(w["map"], 8.9e-16)
         for k in [r["k"] for r in st if any(r["stop"][q] > w[q]*(1 + 1e-9) for q in w)][:1]: o.append(f"停止の線に届いていない（始めは歩 {k}）")
@@ -139,14 +138,15 @@ def faults(name, rec, fell=None):
 
 # ---- section 3: quantities and lines -------------------------------------------------------------------------------------------------------
 def measure(rows):
-    """rows 0..M -> the quantities of section 3 and the columns that are recorded only."""
-    s = rows[1:]; M = len(s); b, a, v = ([r["E_step"][k] for r in s] for k in ("before", "after", "visc")); w, g, qm, qe, se = ([r[k] for r in s] for k in ("work", "dsurf", "q_mid", "q_end", "st_E")); I = range(M)
+    """rows 0..M -> the quantities of section 3 and the columns that are recorded only. blind = the steps with a negative st_E, q_mid or q_end: no allowance there (tol = K = nan), so no line that needs it is judged, and row 8 (all steps confirmed) cannot hold."""
+    s = rows[1:]; M = len(s); b, a, v = ([r["E_step"][k] for r in s] for k in ("before", "after", "visc")); w, g, qm, qe, se = ([r[k] for r in s] for k in ("work", "dsurf", "q_mid", "q_end", "st_E")); I = range(M); blind = [i + 1 for i in I if min(qm[i], qe[i], se[i]) < 0]; sure = [i for i in I if i + 1 not in blind]
     d = [b[i] + w[i] - v[i] - g[i] - a[i] for i in I]
-    tol = [2*qm[i]*math.sqrt(2*se[i]) + qe[i]*math.sqrt(2*max(b[i] + w[i] - v[i] - g[i], 0.)) + 1e-13*(b[i] + a[i] + v[i] + abs(w[i]) + abs(g[i])) for i in I]
+    tol = [math.nan if i + 1 in blind else 2*qm[i]*math.sqrt(2*se[i]) + qe[i]*math.sqrt(2*max(b[i] + w[i] - v[i] - g[i], 0.)) + 1e-13*(b[i] + a[i] + v[i] + abs(w[i]) + abs(g[i])) for i in I]
     seam = [b[i + 1] - a[i] for i in range(M - 1)]; f = math.fsum; V, K, W = f(v), f(tol), f(map(abs, w)); up = f(max(x, 0.) for x in seam); E = [r["E"] for r in rows]
-    return dict(M=M, d=d, tol=tol, s=seam, V=V, K=K, W=W, up=up, lost=f(d),
-                over_step=[i + 1 for i in I if not d[i] >= -tol[i]], over_seam=not up <= V/1000 + K, over_word=[i + 1 for i in range(M - 1) if not b[i + 1] + g[i] <= b[i] + w[i] + tol[i]], over_loss=not f(d) <= V/100 + K,
-                weak=V <= 1e4*K, idle=W <= 1e4*K, seen=(len(d), len(seam)),
+    known = not blind
+    return dict(M=M, blind=blind, d=d, tol=tol, s=seam, V=V, K=K, W=W, up=up, lost=f(d),
+                over_step=[i + 1 for i in sure if not d[i] >= -tol[i]], over_seam=known and not up <= V/1000 + K, over_word=[i + 1 for i in sure if i < M - 1 and not b[i + 1] + g[i] <= b[i] + w[i] + tol[i]], over_loss=known and not f(d) <= V/100 + K,
+                weak=V <= 1e4*K, idle=W <= 1e4*K, seen=(len(sure), len(seam)),
                 E_gap=max(E[n] - b[n] for n in I), E_end=E[M] - a[-1], mL=max(abs(r["mass_L"]/rows[0]["mass_L"] - 1) for r in rows), mH=max(abs(r["mass_H"]/rows[0]["mass_H"] - 1) for r in rows))
 def row_of(group, q, M):
     """section 4, from the top, the first row that holds (rows 2 to 9)."""
@@ -162,8 +162,8 @@ def judge(name, rec, fell=None):
     c = RUNS[name]; why = faults(name, rec, fell)
     if why: return dict(row=1, why=why, q=None)
     q = measure(rec["rows"])
-    if not all(math.isfinite(x) for x in (*q["d"], *q["tol"], *q["s"], q["V"], q["K"], q["W"], q["up"], q["lost"])): return dict(row=1, why=["NaN・無限大：歩の行から作った量"], q=None)
-    return dict(row=row_of(c["group"], q, c["M"]), why=[], q=q)
+    if not all(math.isfinite(x) for x in (*q["d"], *q["s"], q["V"], q["W"], q["up"], q["lost"], *(() if q["blind"] else (*q["tol"], q["K"])))): return dict(row=1, why=["NaN・無限大：歩の行から作った量"], q=None)
+    return dict(row=row_of(c["group"], q, c["M"]), why=[f"許しの式の欄（st_E・q_mid・q_end）が負で、線を確かめられない歩：{q['blind']}"] if q["blind"] else [], q=q)
 def controls(name, rec, base, judge=judge):
     """section 5: one step of a copy in memory is changed; the names of the controls that do not give their row. base = the result before the change."""
     if base["row"] == 1: return []      # already unreadable for a named reason: nothing to compare
@@ -171,7 +171,7 @@ def controls(name, rec, base, judge=judge):
     def with_change(change): r = copy.deepcopy(rec); change(r["rows"]); return judge(name, r)
     def up_after(R): R[k]["E_step"]["after"] += q["d"][k - 1] + 2*q["tol"][k - 1]
     def up_before(R): R[k + 1]["E_step"]["before"] += 5*q["V"]/1000 + 2*q["K"] + max(-q["s"][k - 1], 0.)
-    if base["row"] != 2:
+    if base["row"] != 2 and not q["blind"]:      # without K the size of the two raises is not defined
         a = with_change(up_after); bad += [] if a["row"] == 2 and a["q"]["over_step"] == [k] else [f"歩 {k} の after を上げる → 行 2"]
         bad += [] if with_change(up_before)["row"] == 3 else [f"歩 {k + 1} の before を上げる → 行 3"]
     bad += [] if with_change(lambda R: R[k].pop("work"))["row"] == 1 else [f"歩 {k} の work を消す → 行 1"]
@@ -344,8 +344,15 @@ def tools(quiet=False):
         for v in (math.nan, math.inf, -math.inf): row(f"st_E が {v}", 1, n, lambda r: r["rows"][9].update(st_E=v)); row(f"表に無い欄の {v}", 1, n, lambda r: r["rows"][4]["theta"].update(L=[v]))
         for p in STEP[:-1]: row("NaN " + ".".join(p), 1, n, lambda r: get(r["rows"][24], p[:-1]).update({p[-1]: math.nan}))
         row("歩の抜け", 1, n, lambda r: r["rows"].pop(7)); row("最後の歩が無い", 1, n, lambda r: r["rows"].pop()); row("始めの行が無い", 1, n, lambda r: r["rows"].pop(0)); row("歩の重なり", 1, n, lambda r: r["rows"].insert(8, copy.deepcopy(r["rows"][7]))); row("歩の番号の付け違い", 1, n, lambda r: r["rows"][7].update(k=8)); row("歩の順の入れ替え", 1, n, lambda r: r["rows"].insert(3, r["rows"].pop(4)))
-        row("落ちた点", 1, n, lambda r: r["rows"][24].update(bad_w=1e-17)); row("読めない行", 1, n, lambda r: r.update(broken=1)); row("止まった", 1, n, lambda r: r.update(stopped=1, done=[False])); row("終わりの行が無い", 1, n, lambda r: r.update(done=[])); row("落ちたと名指した", 1, n, fell="例"); row("数でない欄", 1, n, lambda r: r["rows"][3].update(work="0")); row("停止の線に届いていない", 1, n, lambda r: r["rows"][3]["stop"].update(theta=1e-8)); row("負の st_E", 1, n, lambda r: r["rows"][3].update(st_E=-1.))
+        row("落ちた点", 1, n, lambda r: r["rows"][24].update(bad_w=1e-17)); row("読めない行", 1, n, lambda r: r.update(broken=1)); row("止まった", 1, n, lambda r: r.update(stopped=1, done=[False])); row("終わりの行が無い", 1, n, lambda r: r.update(done=[])); row("落ちたと名指した", 1, n, fell="例"); row("数でない欄", 1, n, lambda r: r["rows"][3].update(work="0")); row("停止の線に届いていない", 1, n, lambda r: r["rows"][3]["stop"].update(theta=1e-8))
     row("②で work が 1 歩だけ 0 でない", 1, "f100_24", work={24: 1e-300}); row("②で work = −0.0 は 0", 8, "f100_24", lambda r: r["rows"][3].update(work=-0.0)); ok("行 1 は、線を外れる記録でも先", judge("n24", dict(made("n24", d={3: -1.}), done=[False]))["row"] == 1)
+    # (c2) a negative st_E, q_mid or q_end is not in the words of row 1; its step cannot be confirmed: not row 8, so row 9, unless a line is broken at another step
+    for n in ("n24", "f100_24"):
+        for key in ("st_E", "q_mid", "q_end"):
+            for k in (1, 7, 24): a = row(f"歩 {k} の {key} が負", 9, n, lambda r: r["rows"][k].update({key: -1e-13})); ok(f"  その歩 {k} を名指す", a["q"]["blind"] == [k] and f"[{k}]" in a["why"][0])
+        r = made(n); r["rows"][7].update(st_E=-1.); recs = {m: made(m) for m in names(RUNS[n]["group"])}; recs[n] = r; x = report(RUNS[n]["group"], recs); ok(f"負の欄の在る記録を組で読む → その走りだけ行 9、組は「い」（{n}）", {m for m, w in x[1].items() if w != 8} == {n} and x[1][n] == 9 and x[2] == "い" and "表の穴" in x[0])
+        row("負の歩と、別の歩で歩の中の線を外れる", 2, n, lambda r: r["rows"][3].update(q_mid=-1.), d={9: -1e-3}); row("負の歩と、落ちた点", 1, n, lambda r: (r["rows"][3].update(q_mid=-1.), r["rows"][5].update(bad_w=1.))); row("許しの式の欄が 0 や −0.0 は負でない", 8, n, lambda r: r["rows"][3].update(q_mid=0., q_end=-0.0))
+    row("負の歩と、別の歩で言葉どおりの線を外れる", 4, "f100_24", lambda r: r["rows"][3].update(q_end=-1.), s={5: 1e-5}, **small)
     # (d) wrong columns: a record that is right with d = 0 or a small loss, with one column altered
     flip = lambda key, f: lambda r: [x["E_step"].update({key: f(x["E_step"][key])}) if key == "visc" else x.update({key: f(x[key])}) for x in r["rows"][1:]]
     row("work の符号違い", 2, "n24", flip("work", lambda x: -x)); row("dsurf の符号違い（足す向き）", 2, "f100_24", flip("dsurf", lambda x: -x), dsurf={n: -1e-3 for n in range(1, 25)}); row("dsurf の符号違い（失う向き）", 5, "n24", flip("dsurf", lambda x: -x)); row("visc が 2 倍", 2, "n24", flip("visc", lambda x: 2*x)); row("visc が半分", 5, "n24", flip("visc", lambda x: x/2))
