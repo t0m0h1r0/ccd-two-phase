@@ -1,0 +1,5 @@
+grid 48 s 4 done, cpu 15 s (since start of the grid 61 s)
+grid 48 s 8 done, cpu 39 s (since start of the grid 99 s)
+written cpu 101 s peak RSS 3.25 GB
+952_count48: yes, day at most 46.9 of 95.5, memory at most 4 GB
+{"day": "2026-12-27", "limit": 96.0, "line": 95.5, "limit_GB": 40.0, "used": 46.806, "cpu": 46.806, "other": {}, "GB": 0, "peak_GB": 16.82, "paused": null, "reserved": {}}

@@ -1,0 +1,8 @@
+versions ('3.13.5', '2.5.5', '1.18.1')
+start 36 2026-12-27T23:07:30Z
+end 36 rc 0 2026-12-27T23:08:22Z
+written cpu 51 s peak RSS 1.81 GB
+start 48 2026-12-27T23:08:22Z
+end 48 rc 0 2026-12-27T23:10:05Z
+written cpu 101 s peak RSS 3.25 GB
+ALL
