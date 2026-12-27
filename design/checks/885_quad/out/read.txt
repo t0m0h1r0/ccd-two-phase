@@ -1,0 +1,42 @@
+== density ratio 100
+n24: R/h^4 = 6.8733e-02 (eta part 2.221e-02, m+q part 4.652e-02) ; k = M/2: s=4 2.7329e-02, s=8 2.4906e-02, |difference| 2.42e-03, of the difference vector 2.61e-03, limit 1.00e-02 ; gate match max rel 0.0e+00
+   k   1  eta 3.924e-10 m 9.026e-13 q 1.379e-10 | over the gate's: 1.4e+07 6.6e+04 2.5e+06 | bad_w 0
+   k   6  eta 4.699e-10 m 1.713e-12 q 2.807e-10 | over the gate's: 2.3e+07 2.1e+05 7.7e+02 | bad_w 0
+   k  12  eta 6.884e-10 m 3.249e-12 q 9.151e-10 | over the gate's: 1.4e+07 3.4e+05 1.6e+07 | bad_w 0
+   k  18  eta 7.640e-10 m 1.879e-11 q 4.049e-09 | over the gate's: 1.2e+07 2.4e+06 5.3e+03 | bad_w 0
+   k  24  eta 4.001e-10 m 2.835e-11 q 5.814e-09 | over the gate's: 4.8e+06 1.4e+06 5.2e+03 | bad_w 0
+n36: R/h^4 = 1.8522e-02 (eta part 1.237e-02, m+q part 6.151e-03) ; k = M/2: s=4 7.2014e-03, s=8 8.0690e-03, |difference| 8.68e-04, of the difference vector 1.13e-03, limit 1.00e-02 ; gate match max rel 0.0e+00
+   k   1  eta 1.555e-11 m 2.852e-15 q 1.242e-11 | over the gate's: 9.7e+05 1.0e+03 1.5e+05 | bad_w 0
+   k  13  eta 3.735e-11 m 8.777e-15 q 3.378e-12 | over the gate's: 7.7e+05 3.7e+02 2.8e+04 | bad_w 0
+   k  27  eta 2.033e-11 m 7.644e-15 q 5.139e-12 | over the gate's: 1.5e+05 1.0e+03 6.0e+04 | bad_w 0
+   k  40  eta 3.222e-11 m 3.228e-14 q 3.579e-11 | over the gate's: 7.7e+05 3.2e+03 4.0e+05 | bad_w 0
+   k  54  eta 3.196e-11 m 2.374e-13 q 6.758e-11 | over the gate's: 6.2e+05 1.4e+04 5.5e+05 | bad_w 0
+n48: R/h^4 = 2.8695e-02 (eta part 2.697e-02, m+q part 1.730e-03) ; k = M/2: s=4 2.0620e-02, s=8 2.3111e-02, |difference| 2.49e-03, of the difference vector 2.91e-03, limit 1.00e-02 ; gate match max rel 0.0e+00
+   k   1  eta 1.291e-11 m 9.760e-16 q 3.197e-12 | over the gate's: 5.0e+05 3.6e+01 3.6e+04 | bad_w 0
+   k  24  eta 1.055e-11 m 1.216e-15 q 2.256e-12 | over the gate's: 6.2e+05 1.4e+02 2.6e+04 | bad_w 0
+   k  48  eta 1.074e-11 m 4.749e-15 q 1.247e-12 | over the gate's: 3.6e+05 8.5e+02 1.1e+04 | bad_w 0
+   k  72  eta 1.350e-11 m 6.934e-15 q 1.642e-12 | over the gate's: 3.3e+05 5.6e+02 9.9e+03 | bad_w 0
+   k  96  eta 1.449e-11 m 1.982e-14 q 3.375e-12 | over the gate's: 2.3e+05 9.5e+02 3.9e+04 | bad_w 0
+slopes of R: ['7.23', '2.48']
+WORD: row 1 inside the line (counted steps)
+== density ratio 1000
+r1000_24: R/h^4 = 6.8824e-02 (eta part 2.220e-02, m+q part 4.662e-02) ; k = M/2: s=4 2.7310e-02, s=8 2.4889e-02, |difference| 2.42e-03, of the difference vector 2.61e-03, limit 1.00e-02 ; gate match max rel 0.0e+00
+   k   1  eta 3.924e-10 m 9.155e-13 q 1.376e-10 | over the gate's: 1.4e+07 4.5e+04 2.8e+06 | bad_w 0
+   k   6  eta 4.699e-10 m 1.713e-12 q 2.794e-10 | over the gate's: 1.5e+07 6.4e+04 4.5e+06 | bad_w 0
+   k  12  eta 6.883e-10 m 3.273e-12 q 9.131e-10 | over the gate's: 1.4e+07 3.3e+05 1.5e+07 | bad_w 0
+   k  18  eta 7.636e-10 m 1.870e-11 q 4.049e-09 | over the gate's: 1.2e+07 6.6e+06 6.7e+07 | bad_w 0
+   k  24  eta 4.002e-10 m 2.825e-11 q 5.827e-09 | over the gate's: 4.9e+06 1.3e+06 1.1e+08 | bad_w 0
+r1000_36: R/h^4 = 1.8567e-02 (eta part 1.237e-02, m+q part 6.197e-03) ; k = M/2: s=4 7.2029e-03, s=8 8.0708e-03, |difference| 8.68e-04, of the difference vector 1.13e-03, limit 1.00e-02 ; gate match max rel 0.0e+00
+   k   1  eta 1.555e-11 m 2.017e-15 q 1.254e-11 | over the gate's: 5.1e+05 4.7e+01 1.7e+05 | bad_w 0
+   k  13  eta 3.735e-11 m 8.847e-15 q 3.335e-12 | over the gate's: 8.6e+05 4.1e+03 2.9e+04 | bad_w 0
+   k  27  eta 2.033e-11 m 7.669e-15 q 5.156e-12 | over the gate's: 1.4e+05 6.6e+02 5.8e+04 | bad_w 0
+   k  40  eta 3.222e-11 m 3.251e-14 q 3.602e-11 | over the gate's: 7.1e+05 9.8e+02 3.8e+05 | bad_w 0
+   k  54  eta 3.197e-11 m 2.388e-13 q 6.808e-11 | over the gate's: 6.3e+05 4.4e+04 5.1e+05 | bad_w 0
+r1000_48: R/h^4 = 2.8702e-02 (eta part 2.697e-02, m+q part 1.737e-03) ; k = M/2: s=4 2.0630e-02, s=8 2.3119e-02, |difference| 2.49e-03, of the difference vector 2.91e-03, limit 1.00e-02 ; gate match max rel 0.0e+00
+   k   1  eta 1.291e-11 m 1.076e-15 q 3.258e-12 | over the gate's: 6.9e+05 9.0e+02 3.2e+04 | bad_w 0
+   k  24  eta 1.055e-11 m 1.227e-15 q 2.297e-12 | over the gate's: 6.2e+05 4.2e+02 2.3e+04 | bad_w 0
+   k  48  eta 1.074e-11 m 4.741e-15 q 1.268e-12 | over the gate's: 4.2e+05 8.2e+02 1.1e+04 | bad_w 0
+   k  72  eta 1.350e-11 m 6.976e-15 q 1.645e-12 | over the gate's: 2.8e+05 3.7e+02 1.0e+04 | bad_w 0
+   k  96  eta 1.449e-11 m 1.967e-14 q 3.388e-12 | over the gate's: 2.4e+05 1.5e+04 4.0e+04 | bad_w 0
+slopes of R: ['7.23', '2.49']
+WORD: row 1 inside the line (counted steps)
