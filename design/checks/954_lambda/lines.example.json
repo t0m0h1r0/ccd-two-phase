@@ -1,2 +1,0 @@
-{"_note": "V が値を固定して lines.json にする（この例は読まれない）。null が 1 つでも在れば数えは止まる。案の値は票の字",
- "fixed_at": null, "M": 48, "third": 1, "amp_max": 1e-3, "residual_max": null, "rayleigh_rel_max": null, "asym_max": null, "light_fraction_min": 0.5}

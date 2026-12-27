@@ -1,0 +1,4 @@
+{"fixed_at": "74cbc15ebfd8cca613e9e3e6cf7ecc9887fecfa9", "paper": "design/checks/954_sen.md (version 3)",
+ "amp_max": 1e-3, "amp_min_remain": 1e-2, "z_min": 2.0, "light_fraction_min": 0.5, "ring_chebyshev": 3,
+ "residual_max": 1e-8, "cond_max": 1e12, "smin_min": 1e-10, "sat_max": 1e-10, "chol_rel_max": 1e-6,
+ "ex1_rel": 1e-3, "ex2_fit": 1e-10, "ex2_rayleigh": 1e-12, "ex2_zero": 1e-8, "ex3_rel": 1e-9, "ex4_rel": 1e-8}

@@ -1,63 +1,62 @@
-"""Tool rows (known answers, passing and failing examples). No eigenvalue of the ticket grids / configuration is computed.
-tools.py NAME  ->  out/tools.json ; exit 0 only if every row is as expected."""
-import os, sys, json, time, hashlib, subprocess, resource
+"""Tool rows for run.py (line sheet v3). Only non-ticket grids / circle; the words with made-up values. No ticket eigenvalue.
+tools.py NAME  ->  out/tool_rows.json"""
+import os, sys, json, time, subprocess, math, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import prob, uniform                                           # prob pins the threads before numpy
+import words
+L = json.load(open(HERE + "/lines.json")); NAME = sys.argv[-1]; ROWS = []; t0 = time.time(); TOP = HERE + "/out/tool"
+def row(name, ok, **kw): ROWS.append(dict(name=name, ok=bool(ok), **kw)); print("OK" if ok else "NG", name, json.dumps(kw, ensure_ascii=False), flush=True)
 
-t0 = time.time(); ROWS = []
-def row(name, ok, **kw): ROWS.append(dict(name=name, ok=bool(ok), **kw)); print(("OK " if ok else "NG ") + name, json.dumps(kw, default=float, ensure_ascii=False), flush=True)
-N0 = 30; E = prob.load(N0); np = E["np"]                        # N of the process = 30 (not a ticket grid): interface rows below
-row("threads: pinned to 1", E["threads"]["tasks"] == 1, **E["threads"])
-row("settings: module defaults replaced by the run's values", E["after"] == dict(MU=prob.MU_WANT, rho=prob.RHO_WANT, R0=prob.RADIUS) or all(abs(E["after"][k][p]/w[p] - 1) < 1e-14 for k, w in (("MU", prob.MU_WANT), ("rho", prob.RHO_WANT)) for p in w), before=E["before"], after=E["after"])
-from curve import evalz
-ck = prob.circle(E); rad = abs(evalz(ck, np.arange(E["NC"])) - complex(*prob.CTR)); row("start curve: radius .26 at the knots (t4.R0 set before make_c)", abs(rad - .26).max() < 1e-13, min=float(rad.min()), max=float(rad.max()))
-for mode, word in (("early", "loaded before the thread pin"), ("two", "STOP(threads): blas")):
-    p = subprocess.run([sys.executable, "-B", "-I", HERE + "/neg.py", mode, sys.argv[-1]], capture_output=True, text=True)
-    row(f"threads (failing example {mode}): stops", p.returncode != 0 and word in p.stderr and "NOT STOPPED" not in p.stdout, said=p.stderr.strip()[-160:])
-p = subprocess.run([sys.executable, "-B", "-I", HERE + "/count.py", "24", sys.argv[-1]], capture_output=True, text=True)
-if not os.path.exists(HERE + "/lines.json"): row("count.py without lines.json: stops", p.returncode != 0 and "STOP(lines)" in p.stderr, said=p.stderr.strip()[-120:])
+# 1. words, made-up values
+lam = lambda z: z/words.TAU
+def z_of_g(g): r = g**(1/16); return 2*(1 + r)/(1 - r)
+cases = [(lam(3), "残らない"), (lam(9.40), "残らない"), (lam(9.43), "読めない"), (lam(12), "読めない"), (lam(13.98), "読めない"), (lam(14.01), "残る"), (lam(100), "残る"), (lam(2.0), "読めない"), (lam(1.0), "読めない"), (lam(.1), "読めない")]
+row("line word: passing and failing side of each line", all(words.line_word(a, L) == w for a, w in cases), z_at_1e3=z_of_g(1e-3), z_at_1e2=z_of_g(1e-2), got=[words.line_word(a, L) for a, _ in cases])
+v = lambda a, b=None: dict(lam_all=lam(a), lam_light=lam(a if b is None else b))
+pw = [(([], v(5), [], v(5)), "残らない"), (([], v(20), [], v(21)), "残る"), ((["residual"], v(5), [], v(5)), "INVALID"), (([], None, [], None), "INVALID"), (([], v(1.5), [], v(1.5)), "読めない"), (([], v(9), [], v(10)), "読めない"),
+      (([], v(5), ["sat"], None), "読めない"), (([], v(5), [], None), "読めない"), (([], v(20, 5), [], v(20, 5)), "読めない"), (([], v(12), [], v(12)), "読めない"), (([], v(5), [], v(5, 12)), "読めない")]
+row("placement word: order INVALID -> 読めない -> 残らない / 残る", all(words.placement_word(*a, L)[0] == w for a, w in pw), got=[words.placement_word(*a, L)[0] for a, _ in pw])
+N_, K_, Y_, I_ = "残らない", "残る", "読めない", "INVALID"
+table = {(N_, N_): N_, (K_, K_): K_, (Y_, Y_): Y_, (K_, N_): "置き方で割れる", (K_, Y_): Y_, (N_, Y_): Y_, (I_, K_): "言えない", (I_, N_): "言えない", (I_, Y_): "言えない", (I_, I_): "数えは成り立たなかった"}
+got = {f"{a}+{b}": words.combine(a, b)[0] for a, b in table}
+row("7.2: all ten pairs, both orders; unknown word -> 言えない; three ticket words", all(words.combine(a, b)[0] == words.combine(b, a)[0] == w and words.combine(a, b)[2] in (N_, K_, Y_) for (a, b), w in table.items()) and words.combine("?", N_)[0] == "言えない" and words.combine(K_, N_)[2] == Y_, got=got)
+P = lambda word, a, b=None, rf=(): dict(word=word, base=None if a is None else v(a), raised=None if b is None else v(b), raised_fail=list(rf))
+lp = [((P(N_, 5, 5), P(N_, 6, 6)), "T/3"), ((P(N_, 5, 5), P(Y_, 12, 12)), "2T/3"), ((P(Y_, 12, 12), P(Y_, 18, 18)), "2T/3"), ((P(N_, 5, 5), P(K_, 20, 20)), "決まらない"), ((P(N_, 5, 5), P(I_, None)), "決まらない"),
+      ((P(Y_, 12, 12), P(Y_, 12, None, ["sat"])), "決まらない"), ((P(Y_, 1.5, 1.5), P(N_, 5, 5)), "決まらない"), ((P(Y_, 12, 25), P(Y_, 12, 12)), "決まらない")]
+row("length of test P", all(words.length_of_P(a, b, L) == w for (a, b), w in lp), got=[words.length_of_P(a, b, L) for (a, b), _ in lp])
 
-step = prob.STEP; man = json.load(open(step + "/MANIFEST.json"))
-used = sorted({os.path.relpath(m.__file__, step) for m in sys.modules.values() if (getattr(m, "__file__", None) or "").startswith(step + os.sep)} | {"a14.py"})
-copy = lambda f: man[f]["sha256_copy"] if f in man else None
-sha = {f: hashlib.sha256(open(f"{step}/{f}", "rb").read()).hexdigest() for f in used}
-row("scripts loaded = copies listed in crest/step/MANIFEST.json", all(sha[f] == copy(f) for f in used), files={f: sha[f][:16] for f in used})
+# 2. the launcher, end to end, on non-ticket grids and circle (.5, .5), radius .3
+def launch(tag, **kw):
+    cfg = dict(dict(main=18, extra=[], ex1=18, ctr=[.5, .5], radius=.3, fail=None, out=f"{TOP}/{tag}", budget=200, extra_before=200), **kw)
+    shutil.rmtree(cfg["out"], ignore_errors=True); t = time.time()
+    p = subprocess.run([sys.executable, "-B", "-I", HERE + "/run.py", "--tool", json.dumps(cfg), NAME], capture_output=True, text=True, timeout=300)
+    f = cfg["out"] + "/summary.json"; return p, (json.load(open(f)) if os.path.exists(f) else {}), cfg, time.time() - t
+def J(cfg, n): f = f"{cfg['out']}/{n}.json"; return json.load(open(f)) if os.path.exists(f) else None
 
-# 1. no interface, uniform grid
-nu = {p: prob.MU_WANT[p]/prob.RHO_WANT[p] for p in "LH"}
-for N, ph in ((12, "L"), (20, "L"), (20, "H"), (30, "L")):
-    m = uniform.matrices(E, N, ph); r = prob.eig(E, m["A"], m["M"], m["Z"]); a = float(r["lam"][-1]); s, mode = uniform.symbol(E, N, nu[ph]); cont = nu[ph]*2*np.pi**2*N**2
-    chk = r["check"](r["nz"] - 1)
-    row(f"uniform N={N} {ph}: matrices = 1-D Fourier formula", abs(a/s - 1) < 1e-10, lam=a, formula=s, rel=a/s - 1, **chk)
-    row(f"uniform N={N} {ph}: against nu 2 pi^2/h^2", abs(a/cont - 1) < 1e-2, nu=nu[ph], lam_over_continuum=a/cont, mode_over_pi=mode)
-    if (N, ph) == (20, "L"):
-        b = float(prob.eig(E, m["A"], m["Munweighted"], m["Z"])["lam"][-1])
-        row("failing example: mass without density (Space.M) misses nu 2 pi^2/h^2", abs(b/cont - 1) > .5, lam_over_continuum=b/cont)
-        row("failing example: viscosity of the other phase misses", abs(a/(nu["H"]*2*np.pi**2*N**2) - 1) > .5, lam_over_wrong=a/(nu["H"]*2*np.pi**2*N**2))
-row("formula at N=12..60: discrete / continuum", True, ratio={str(N): uniform.symbol(E, N, 1.0)[0]/(2*np.pi**2*N**2) for N in (12, 24, 36, 48, 60)})   # formula only: no interface
-
-# 2. amplification
-row("R(z): 0 at z=2; z=7.1 -> .5605", prob.amp(2/(prob.TE/48), 48, 1) < 1e-15 and abs(prob.amp(7.1/(prob.TE/48), 48, 1) - 2.55/4.55) < 1e-12, at_7_1_pow16=(2.55/4.55)**16)
-
-# 3. with an interface: a circle that is NOT the ticket one (centre .5,.5, radius .3), N=30
-def clock(): return time.process_time()
-t = clock(); c = prob.circle(E, (.5, .5), .3); m = prob.mats(E, c); t_build = clock() - t
-t = clock(); r = prob.eig(E, m["A"], m["M"], m["Z"], m["ML"]); t_eig = clock() - t
-a = float(r["lam"][-1]); j = r["nz"] - 1
-row("interface: eigen pair accuracy", r["check"](j)["residual"] < 1e-9 and r["check"](j)["rayleigh_longdouble_rel"] < 1e-10, **r["check"](j), asym=r["asym"], nz=r["nz"], ndof=int(m["S"].ndof))
-w = prob.where(E, m, r["V"][:, j])
-row("interface: weight classes add up to y^T M y", abs(w["total_over_yMy"] - 1) < 1e-10 and abs(sum(v for k, v in w.items() if k[-2:] in ("_L", "_H")) - 1) < 1e-12, **w)
-yc = np.zeros(m["S"].ndof); o = m["S"].off["H"] + len(m["S"].nodes["H"]); yc[o] = 1.0      # uniform flow in H only
-fH = float(yc @ (m["ML"] @ yc))/float(yc @ (m["M"] @ yc))
-row("interface: light fraction of an H-only field is 0, fractions in [0,1]", fH == 0 and r["frac"].min() > -1e-10 and r["frac"].max() < 1 + 1e-10, H_only=fH, min=float(r["frac"].min()), max=float(r["frac"].max()))
-bL, bH = prob.phase_bound(E, m, "L"), prob.phase_bound(E, m, "H")
-row("interface: top <= max of the phase tops before the jump constraint", a <= max(bL, bH)*(1 + 1e-10), top=a, bound_L=bL, bound_H=bH)
-mu2 = float(prob.eig(E, 2*m["A"], m["M"], m["Z"])["lam"][-1]); rho = dict(E["G"].rho)
-E["G"].rho.update({p: 2*v for p, v in rho.items()}); M2 = m["q"].gram(m["B"]).toarray(); E["G"].rho.update(rho)
-r2 = float(prob.eig(E, m["A"], M2, m["Z"])["lam"][-1])
-row("interface: A x2 -> lambda x2; densities x2 -> lambda /2", abs(mu2/a - 2) < 1e-10 and abs(r2/a - .5) < 1e-10, mu=mu2/a, rho=r2/a)
-
-peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/2**20
-row("size and time (non-ticket circle, N=30)", True, build_s=t_build, eig_s=t_eig, ndof=int(m["S"].ndof), nz=r["nz"], peak_GB_process=peak, secs_all=time.time() - t0)
-os.makedirs(HERE + "/out", exist_ok=True); json.dump(ROWS, open(HERE + "/out/tools.json", "w"), indent=1, default=float, ensure_ascii=False)
-bad = [r_["name"] for r_ in ROWS if not r_["ok"]]; print("NG rows:", bad); sys.exit(1 if bad else 0)
+p, s, cfg, secs = launch("end", main=42, extra=[18, 21], ex1=42, budget=500, extra_before=400)
+a, b = J(cfg, "42_base"), J(cfg, "42_half")
+row("end to end (main 42, extra 18, 21): every file written, both placements finished with base and raised", p.returncode == 0 and a and b and all(J(cfg, f"{n}_{k}") for n in (18, 21) for k in ("base", "half")) and a["finished"] and b["finished"] and s.get("word") in (N_, K_, Y_, "置き方で割れる", "言えない", "数えは成り立たなかった"), summary=s, secs=secs, tail=p.stderr[-300:] + p.stdout[-1500:] if p.returncode else "")
+c, x = J(cfg, "check"), J(cfg, "ex1")
+row("section 6 and example 1 pass", c and c["all_ok"] and x and x["ok"], ok=c and c["ok"], ex1_rel=x and x["rel"], versions=c and c["versions"])
+for tag, o in (("base", a), ("half", b)):
+    if o: row(f"N=42 {tag}: conditions of section 4 and examples 2-4, base and raised", not o["base_fail"] and not o["raised_fail"], base_fail=o["base_fail"], raised_fail=o["raised_fail"], checks=o["checks"],
+              where=o["base"] and o["base"]["where"], secs=o["secs"], rss_GB=o["peak_rss_GB"], virtual_GB=o["peak_virtual_GB"])
+for tag, o in (("18_base", J(cfg, "18_base")), ("18_half", J(cfg, "18_half")), ("21_base", J(cfg, "21_base")), ("21_half", J(cfg, "21_half"))):
+    if o: row(f"extra grid {tag}: record only", o["finished"] and o["word"] in ("（記録だけ）", "INVALID"), word=o["word"], base_fail=o["base_fail"], raised_fail=o["raised_fail"], secs=o["secs"])
+p2 = subprocess.run([sys.executable, "-B", "-I", HERE + "/run.py", "--tool", json.dumps(cfg), NAME], capture_output=True, text=True, timeout=60)
+row("second start on the same output stops", p2.returncode != 0 and "STOP(once)" in p2.stderr)
+# failing examples of the flow (made-up failures, tool mode only)
+for tag, fail, want in (("f_check", "check", "whole"), ("f_ex1", "ex1", "whole"), ("f_base", "base:half", "half_invalid"), ("f_raised", "raised:half", "half_unreadable"), ("f_kill", "kill:half", "half_unfinished"), ("f_kill_base", "kill:base", "base_unfinished")):
+    p, s, cfg, secs = launch(tag, fail=fail); h = s.get("placement_half", {}); g = s.get("placement_base", {}); o = J(cfg, "18_half")
+    ok = {"whole": s.get("whole") == "INVALID" and J(cfg, "18_base") is None,
+          "half_invalid": h.get("word") == I_ and h.get("finished") and o and o["base"] is None and s.get("word") == "言えない" and s.get("length_of_P") == "決まらない",
+          "half_unreadable": h.get("word") == Y_ and o and o["base"] is not None and o["raised"] is None,
+          "half_unfinished": h.get("word") == I_ and h.get("finished") is False and s.get("word") == "言えない",
+          "base_unfinished": g.get("word") == I_ and g.get("finished") is False and h.get("finished") is True and s.get("word") == "言えない"}[want]
+    row(f"failing example {fail}", p.returncode == 0 and ok, word=s.get("word"), whole=s.get("whole"), half=h, base=g, secs=secs, tail="" if p.returncode == 0 else p.stderr[-400:])
+p, s, cfg, secs = launch("f_time", budget=2)
+row("failing example: time over before the main grid -> whole INVALID", s.get("whole") == "INVALID", word=s.get("word"), secs=secs)
+p, s, cfg, secs = launch("f_extra", extra=[21], extra_before=0)
+row("extra grid skipped by time: the main word stays, noted as missing", s.get("whole") is None and "word" in s and any("missing: grid 21" in n for n in s["notes"]), word=s.get("word"), notes=s.get("notes"))
+row("time of the tool rows", True, secs=time.time() - t0)
+json.dump(ROWS, open(HERE + "/out/tool_rows.json", "w"), indent=1, ensure_ascii=False)
+bad = [r["name"] for r in ROWS if not r["ok"]]; print("NG rows:", bad); sys.exit(1 if bad else 0)
