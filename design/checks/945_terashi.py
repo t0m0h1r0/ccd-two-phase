@@ -79,6 +79,20 @@ def t5():
     OUT["5_interp_const"] = dict(ratio_to_hs=float(s*M/(2*np.pi)))
 
 
+def t7():
+    """直した補題 3：写しの後の chat = sum_j chat_j (1 - (pi v_j/h_s)^2/2)（v_j ＝折れの所の隙間）。"""
+    o = {}
+    for seed in (4, 5):
+        g = np.random.default_rng(seed); th = np.sort(g.random(50))*2*np.pi; nn = g.standard_normal(50)
+        for amp in (5e-4, 3e-3, 1e-2, 3e-2):
+            aj = amp*nn; F = lambda q: sum(-aj[j]*R0**2*(2*np.pi)**2*B3t((q - th[j])/(2*np.pi))/6 for j in range(50)); q = np.linspace(0, 2*np.pi, 400001)[:-1]
+            for m in (64, 128, 256):
+                c, Rc = circle(16); M = 16*m; p = 2*np.pi*np.arange(M)/M; R = np.sqrt(Rc**2 - (F(q)**2).mean()); r = maps(CTR + (R + F(p))*np.exp(1j*p), c, 3)
+                u = th*M/(2*np.pi); first = np.ceil(u); x = first - u; cj = -(R0*2*np.pi)**2*(-1.)**first*aj*(x*x - x)/(4*M**3); X = (np.pi*F(th)/(2*np.pi*Rc/M))**2/2
+                f = float((cj*(1 - X)).sum()); sc = float(np.sqrt((cj**2*(1 + X)**2).sum())); o[f"seed{seed}_a{amp:g}_m{m}"] = dict(measured=r[3][2], formula=f, first_order_only=float(cj.sum()), scale=sc, miss_over_scale=abs(r[3][2] - f)/sc, X_rms=float(np.sqrt((X**2).mean())))
+    OUT["7_second_order"] = o
+
+
 def phi(x, d):                                      # phi~^(d)(x)、台 [-3, 3]
     j = np.floor(x).astype(int); V = S1(x - j, d); o = np.zeros(len(x))
     for a in range(6): o += np.where(j == -(a - 2), V[:, a], 0)          # S1(xi)[a] = phi~(xi - (a - 2))
@@ -127,5 +141,5 @@ def psi_left(C, x, y, ax):
 
 
 if __name__ == "__main__":
-    for t in (t1, t2, t3, t4, t5, t6): t()
+    for t in (t1, t2, t3, t4, t5, t6, t7): t()
     json.dump(OUT, open(sys.argv[2], "w"), indent=1); print(json.dumps(OUT, indent=1))
