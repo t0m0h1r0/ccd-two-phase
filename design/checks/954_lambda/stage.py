@@ -18,7 +18,7 @@ def env_load(N):
 
 if kind == "check":                                             # section 6
     E = env_load(cfg["main"]); c = prob.circle(E, prob.centre(cfg["main"], 0.0, cfg["ctr"]), cfg["radius"]); np, RM, G = E["np"], E["RM"], E["G"]
-    N = cfg["main"]; want_env = dict(N=str(N), NC=str(2*N//3), RHO="1000", RV="100", CASE="tgs", WT="mass", PAD="1", NGQ="12", NGCT="24", XCROSS="1", R2DROPN="1", FINALPROJ="ne", R2ETA="0", SHIFT="0")
+    N = cfg["main"]; want_env = dict(N=str(N), NC=str(2*N//3), RHO="1000", RV="100", CASE="tgs", WT="mass", PAD="1", NGQ="12", NGCT="24", XCROSS="1", R2DROPN="1", FINALPROJ="ne", R2ETA="0", SHIFT="0", THS_="256")
     got = dict(env={k: os.environ.get(k) for k in want_env}, NG_unset="NG" not in os.environ, rho=dict(G.rho), MU=dict(RM.MU), R0=float(E["t4"].R0), PAD=E["R"].Space.PAD, NGQ=E["T3"].NGQ, step_points_default=list(G.points.__defaults__), space_cut=RM.NGC, TE=words.TE,
                CTR=list(prob.CTR), RADIUS=prob.RADIUS, SHIFTS=prob.SHIFTS, curve_is="RM.make_c(NC, (CTR - .5)*N, N) after t4.R0", ctr_used=cfg["ctr"], radius_used=cfg["radius"], N=N, Nc=E["NC"])
     near = lambda a, b: all(abs(a[p]/b[p] - 1) < 1e-14 for p in b)
@@ -43,7 +43,7 @@ else:
             res[level] = core.analyse(E, c0, level == "raised", L)
         except (np.linalg.LinAlgError, ValueError, FloatingPointError, AssertionError, RuntimeError) as ex:
             res[level] = dict(fail=[f"not solved: {type(ex).__name__}: {ex}"], checks={}, values=None)
-        o = res[level]; write(f"{tag}_{level}", dict(place=place, grid=N, centre=ctr, level=level, fail=o["fail"], checks=o["checks"], values=None if o["fail"] else o["values"], **peak()))
+        o = res[level]; write(f"{tag}_{level}", dict(place=place, grid=N, centre=ctr, level=level, fail=o["fail"], checks=o["checks"], values=None if (o["fail"] or res["base"]["fail"]) else o["values"], **peak()))
         if FAIL == f"kill:{place}" and level == "base": os._exit(9)
     b, r = res["base"], res["raised"]; bv = None if b["fail"] else b["values"]; rv = r["values"]
     word, why = words.placement_word(b["fail"], bv, r["fail"], rv, L)

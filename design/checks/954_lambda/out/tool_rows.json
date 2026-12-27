@@ -1,0 +1,489 @@
+[
+ {
+  "name": "line word: passing and failing side of each line",
+  "ok": true,
+  "z_at_1e3": 9.408415417543791,
+  "z_at_1e2": 13.993232261131627,
+  "got": [
+   "残らない",
+   "残らない",
+   "読めない",
+   "読めない",
+   "読めない",
+   "残る",
+   "残る",
+   "読めない",
+   "読めない",
+   "読めない"
+  ]
+ },
+ {
+  "name": "placement word: order INVALID -> 読めない -> 残らない / 残る",
+  "ok": true,
+  "got": [
+   "残らない",
+   "残る",
+   "INVALID",
+   "INVALID",
+   "読めない",
+   "読めない",
+   "読めない",
+   "読めない",
+   "読めない",
+   "読めない",
+   "読めない"
+  ]
+ },
+ {
+  "name": "7.2: all ten pairs, both orders; unknown word -> 言えない; three ticket words",
+  "ok": true,
+  "got": {
+   "残らない+残らない": "残らない",
+   "残る+残る": "残る",
+   "読めない+読めない": "読めない",
+   "残る+残らない": "置き方で割れる",
+   "残る+読めない": "読めない",
+   "残らない+読めない": "読めない",
+   "INVALID+残る": "言えない",
+   "INVALID+残らない": "言えない",
+   "INVALID+読めない": "言えない",
+   "INVALID+INVALID": "数えは成り立たなかった"
+  }
+ },
+ {
+  "name": "length of test P",
+  "ok": true,
+  "got": [
+   "T/3",
+   "2T/3",
+   "2T/3",
+   "決まらない",
+   "決まらない",
+   "決まらない",
+   "決まらない",
+   "決まらない"
+  ]
+ },
+ {
+  "name": "end to end (main 42, extra 18, 21): every file written, both placements finished with base and raised",
+  "ok": true,
+  "summary": {
+   "paper": "74cbc15ebfd8cca613e9e3e6cf7ecc9887fecfa9",
+   "whole": null,
+   "notes": [],
+   "placement_base": {
+    "word": "残る",
+    "why": [],
+    "finished": true
+   },
+   "secs": 79.81254458427429,
+   "placement_half": {
+    "word": "残る",
+    "why": [],
+    "finished": true
+   },
+   "word": "残る",
+   "about_3": "候補に残す",
+   "ticket_word": "残る",
+   "note_of_word": "2 つの値を並べる",
+   "length_of_P": "決まらない"
+  },
+  "secs": 79.83319735527039,
+  "tail": ""
+ },
+ {
+  "name": "section 6 and example 1 pass",
+  "ok": true,
+  "parts": {
+   "env": true,
+   "NG_unset": true,
+   "rho": true,
+   "MU": true,
+   "R0": true,
+   "PAD": true,
+   "NGQ": true,
+   "points": true,
+   "space_cut": true,
+   "TE": true,
+   "ticket": true,
+   "Nc": true,
+   "sha256": true
+  },
+  "ex1_rel": 5.4285588931834994e-05,
+  "versions": {
+   "python": "3.13.5",
+   "numpy": "2.5.5",
+   "scipy": "1.18.1"
+  }
+ },
+ {
+  "name": "N=42 base: conditions of section 4 and examples 2-4, base and raised",
+  "ok": true,
+  "base_fail": [],
+  "raised_fail": [],
+  "checks": {
+   "base": {
+    "ncut": 100,
+    "ndof": 2562,
+    "nz": 2109,
+    "E_columns": 2166,
+    "dim_formula": 2109,
+    "quadrature": {
+     "space_cut": 16,
+     "step_uncut": 12,
+     "step_cut": 24
+    },
+    "smin_rel": 0.05611915677842388,
+    "sat": 6.235972611240248e-14,
+    "cond_scaled_M": 3962891.0172335277,
+    "residual_max_checked": 2.5075861255877783e-11,
+    "cholesky_route_rel": 6.488143355909415e-13,
+    "zero_eigenvalues": 2,
+    "example2": [
+     {
+      "fit": 6.951826297573097e-17,
+      "rayleigh": 4.690931389322818e-20
+     },
+     {
+      "fit": 6.186431113003686e-17,
+      "rayleigh": 1.2728012690707433e-20
+     }
+    ],
+    "example3": [
+     {
+      "rel": 4.440892098500626e-16
+     },
+     {
+      "rel": 4.440892098500626e-16
+     }
+    ],
+    "example4_holds": true
+   },
+   "raised": {
+    "ncut": 100,
+    "ndof": 2562,
+    "nz": 2109,
+    "E_columns": 2166,
+    "dim_formula": 2109,
+    "quadrature": {
+     "space_cut": 24,
+     "step_uncut": 16,
+     "step_cut": 32
+    },
+    "smin_rel": 0.05611915677842387,
+    "sat": 6.229627452126294e-14,
+    "cond_scaled_M": 3962891.0171403624,
+    "residual_max_checked": 2.7217555892420982e-11,
+    "cholesky_route_rel": 1.4699352846037073e-13,
+    "zero_eigenvalues": 2,
+    "example2": [
+     {
+      "fit": 5.48835851253933e-17,
+      "rayleigh": 4.555945197253498e-20
+     },
+     {
+      "fit": 4.558045185864621e-17,
+      "rayleigh": 1.5171125398684272e-20
+     }
+    ],
+    "example3": [
+     {
+      "rel": 4.440892098500626e-16
+     },
+     {
+      "rel": 4.440892098500626e-16
+     }
+    ],
+    "example4_holds": true
+   }
+  },
+  "where": {
+   "by_phase": {
+    "cut_L": 0.8795706872861858,
+    "ring_L": 0.11987338805355137,
+    "away_L": 0.0004895412371757538,
+    "cut_H": 6.033896124382678e-05,
+    "ring_H": 5.893130895333952e-06,
+    "away_H": 1.5133094787515713e-07
+   },
+   "by_class": {
+    "cut": 0.8796310262474296,
+    "ring": 0.1198792811844467,
+    "away": 0.0004896925681236289
+   },
+   "decides": "cut",
+   "total_over_yMy": 0.9999999999999796,
+   "cells": {
+    "cut": 100,
+    "ring": 600,
+    "away": 1064
+   }
+  },
+  "secs": 28.080154180526733,
+  "rss_GB": 1.6128883361816406,
+  "virtual_GB": 1.8313789367675781
+ },
+ {
+  "name": "N=42 half: conditions of section 4 and examples 2-4, base and raised",
+  "ok": true,
+  "base_fail": [],
+  "raised_fail": [],
+  "checks": {
+   "base": {
+    "ncut": 104,
+    "ndof": 2582,
+    "nz": 2125,
+    "E_columns": 2182,
+    "dim_formula": 2125,
+    "quadrature": {
+     "space_cut": 16,
+     "step_uncut": 12,
+     "step_cut": 24
+    },
+    "smin_rel": 0.058406468709244465,
+    "sat": 4.0865119433399274e-14,
+    "cond_scaled_M": 6338699.782890743,
+    "residual_max_checked": 7.959749766740508e-11,
+    "cholesky_route_rel": 2.6969537714194303e-12,
+    "zero_eigenvalues": 2,
+    "example2": [
+     {
+      "fit": 1.1898607710256924e-16,
+      "rayleigh": 2.926023171944416e-20
+     },
+     {
+      "fit": 5.674033602479037e-17,
+      "rayleigh": 1.7254575491440673e-20
+     }
+    ],
+    "example3": [
+     {
+      "rel": 6.661338147750939e-16
+     },
+     {
+      "rel": 6.661338147750939e-16
+     }
+    ],
+    "example4_holds": true
+   },
+   "raised": {
+    "ncut": 104,
+    "ndof": 2582,
+    "nz": 2125,
+    "E_columns": 2182,
+    "dim_formula": 2125,
+    "quadrature": {
+     "space_cut": 24,
+     "step_uncut": 16,
+     "step_cut": 32
+    },
+    "smin_rel": 0.05840646870924434,
+    "sat": 4.0936417491500003e-14,
+    "cond_scaled_M": 6338699.782620569,
+    "residual_max_checked": 6.426289919730383e-11,
+    "cholesky_route_rel": 7.681855151986383e-12,
+    "zero_eigenvalues": 2,
+    "example2": [
+     {
+      "fit": 1.132265193240561e-16,
+      "rayleigh": 3.2258949061495274e-20
+     },
+     {
+      "fit": 5.889395609896175e-17,
+      "rayleigh": 1.6555949724815698e-20
+     }
+    ],
+    "example3": [
+     {
+      "rel": 4.440892098500626e-16
+     },
+     {
+      "rel": 4.440892098500626e-16
+     }
+    ],
+    "example4_holds": true
+   }
+  },
+  "where": {
+   "by_phase": {
+    "cut_L": 0.8542393813209003,
+    "ring_L": 0.14444323109671328,
+    "away_L": 0.0012631099621090312,
+    "cut_H": 4.966131457026082e-05,
+    "ring_H": 4.495054584587914e-06,
+    "away_H": 1.2125112245552847e-07
+   },
+   "by_class": {
+    "cut": 0.8542890426354706,
+    "ring": 0.14444772615129786,
+    "away": 0.0012632312132314868
+   },
+   "decides": "cut",
+   "total_over_yMy": 0.9999999999999785,
+   "cells": {
+    "cut": 104,
+    "ring": 612,
+    "away": 1048
+   }
+  },
+  "secs": 28.965311527252197,
+  "rss_GB": 1.662200927734375,
+  "virtual_GB": 1.8815040588378906
+ },
+ {
+  "name": "extra grid 18_base: record only",
+  "ok": true,
+  "word": "（記録だけ）",
+  "base_fail": [],
+  "raised_fail": [],
+  "secs": 4.001422643661499
+ },
+ {
+  "name": "extra grid 18_half: record only",
+  "ok": true,
+  "word": "（記録だけ）",
+  "base_fail": [],
+  "raised_fail": [],
+  "secs": 3.929658889770508
+ },
+ {
+  "name": "extra grid 21_base: record only",
+  "ok": true,
+  "word": "（記録だけ）",
+  "base_fail": [],
+  "raised_fail": [],
+  "secs": 4.619329214096069
+ },
+ {
+  "name": "extra grid 21_half: record only",
+  "ok": true,
+  "word": "（記録だけ）",
+  "base_fail": [],
+  "raised_fail": [],
+  "secs": 4.8741841316223145
+ },
+ {
+  "name": "second start on the same output stops",
+  "ok": true
+ },
+ {
+  "name": "failing example check",
+  "ok": true,
+  "word": "数えは成り立たなかった",
+  "whole": "INVALID",
+  "half": {},
+  "base": {},
+  "secs": 1.671454668045044,
+  "tail": ""
+ },
+ {
+  "name": "failing example ex1",
+  "ok": true,
+  "word": "数えは成り立たなかった",
+  "whole": "INVALID",
+  "half": {},
+  "base": {},
+  "secs": 3.383733034133911,
+  "tail": ""
+ },
+ {
+  "name": "failing example base:half",
+  "ok": true,
+  "word": "言えない",
+  "whole": null,
+  "half": {
+   "word": "INVALID",
+   "why": [
+    "not solved: LinAlgError: made-up failure (tool row)"
+   ],
+   "finished": true
+  },
+  "base": {
+   "word": "残らない",
+   "why": [],
+   "finished": true
+  },
+  "secs": 10.520933628082275,
+  "tail": ""
+ },
+ {
+  "name": "failing example raised:half",
+  "ok": true,
+  "word": "読めない",
+  "whole": null,
+  "half": {
+   "word": "読めない",
+   "why": [
+    "raised quadrature failed: not solved: LinAlgError: made-up failure (tool row)"
+   ],
+   "finished": true
+  },
+  "base": {
+   "word": "残らない",
+   "why": [],
+   "finished": true
+  },
+  "secs": 10.218337774276733,
+  "tail": ""
+ },
+ {
+  "name": "failing example kill:half",
+  "ok": true,
+  "word": "言えない",
+  "whole": null,
+  "half": {
+   "word": "INVALID",
+   "why": [
+    "did not finish (crash, memory or time); partial files are not to be quoted"
+   ],
+   "finished": false
+  },
+  "base": {
+   "word": "残らない",
+   "why": [],
+   "finished": true
+  },
+  "secs": 10.063496351242065,
+  "tail": ""
+ },
+ {
+  "name": "failing example kill:base",
+  "ok": true,
+  "word": "言えない",
+  "whole": null,
+  "half": {
+   "word": "残らない",
+   "why": [],
+   "finished": true
+  },
+  "base": {
+   "word": "INVALID",
+   "why": [
+    "did not finish (crash, memory or time); partial files are not to be quoted"
+   ],
+   "finished": false
+  },
+  "secs": 10.091018199920654,
+  "tail": ""
+ },
+ {
+  "name": "failing example: time over before the main grid -> whole INVALID",
+  "ok": true,
+  "word": "数えは成り立たなかった",
+  "secs": 1.666226863861084
+ },
+ {
+  "name": "extra grid skipped by time: the main word stays, noted as missing",
+  "ok": true,
+  "word": "残らない",
+  "notes": [
+   "missing: grid 21 base (time)",
+   "missing: grid 21 half (time)"
+  ]
+ },
+ {
+  "name": "time of the tool rows",
+  "ok": true,
+  "secs": 138.9591519832611
+ }
+]

@@ -36,7 +36,7 @@ p, s, cfg, secs = launch("end", main=42, extra=[18, 21], ex1=42, budget=500, ext
 a, b = J(cfg, "42_base"), J(cfg, "42_half")
 row("end to end (main 42, extra 18, 21): every file written, both placements finished with base and raised", p.returncode == 0 and a and b and all(J(cfg, f"{n}_{k}") for n in (18, 21) for k in ("base", "half")) and a["finished"] and b["finished"] and s.get("word") in (N_, K_, Y_, "置き方で割れる", "言えない", "数えは成り立たなかった"), summary=s, secs=secs, tail=p.stderr[-300:] + p.stdout[-1500:] if p.returncode else "")
 c, x = J(cfg, "check"), J(cfg, "ex1")
-row("section 6 and example 1 pass", c and c["all_ok"] and x and x["ok"], ok=c and c["ok"], ex1_rel=x and x["rel"], versions=c and c["versions"])
+row("section 6 and example 1 pass", c and c["all_ok"] and x and x["ok"], parts=c and c["ok"], ex1_rel=x and x["rel"], versions=c and c["versions"])
 for tag, o in (("base", a), ("half", b)):
     if o: row(f"N=42 {tag}: conditions of section 4 and examples 2-4, base and raised", not o["base_fail"] and not o["raised_fail"], base_fail=o["base_fail"], raised_fail=o["raised_fail"], checks=o["checks"],
               where=o["base"] and o["base"]["where"], secs=o["secs"], rss_GB=o["peak_rss_GB"], virtual_GB=o["peak_virtual_GB"])

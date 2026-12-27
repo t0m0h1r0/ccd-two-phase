@@ -77,7 +77,7 @@ def analyse(E, c0, raised, L):
         tot = sum(parts.values()); parts = {k: v/tot for k, v in parts.items()}; by = {nm: parts[f"{nm}_L"] + parts[f"{nm}_H"] for nm in ("cut", "ring", "away")}; big = max(by, key=by.get)
         nu = 0.1; values = dict(lam_all=lmax, lam_light=lam_light, light_fraction_of_top=float(frac[-1]), same_vector=bool(jl == n - 1))
         for k, a in (("all", lmax), ("light", lam_light)):
-            values[k] = dict(z48=a*TE/48, g=abs(words.R(a*TE/48))**16, over_h2_nu=a/N**2/nu, table=table(a))
+            values[k] = dict(z48=a*TE/48, g=abs(words.R(a*TE/48))**16, over_h2_nu=a/N**2/nu, ratio_to_uniform_2pi2=a/N**2/nu/(2*np.pi**2), table=table(a))
         values.update(where=dict(by_phase=parts, by_class=by, decides=big if by[big] > .5 else "分かれている", total_over_yMy=float(tot/(y @ (M @ y))), cells=dict(cut=int(cut.sum()), ring=int(ring.sum()), away=int((cls == 2).sum()))),
                       adjunct_max=float(adj.max()) if hi.any() else None, top10=[dict(lam=float(lam[j]), light_fraction=float(frac[j])) for j in range(n - 1, n - 11, -1)],
                       count_g_ge_1e3=int((np.abs(words.R(z48))**16 >= L["amp_max"]).sum()), dim=n, bound_before_constraint=bound)
