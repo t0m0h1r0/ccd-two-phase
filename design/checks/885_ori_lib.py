@@ -11,6 +11,8 @@ E2 = -_p[2:].astype(float)                                                      
 def phi(x, d=0):
     """phi の d 階の導関数（d <= 3。d = 3 は区分ごと）。"""
     x = np.asarray(x, float)
+    sg = np.where((x > 0) & (d % 2 == 1), -1.0, 1.0)                              # 偶関数：左の側で計算する（端の桁落ちを避ける）
+    x = -abs(x)
     out = np.zeros_like(x)
     f = [1, 1, 2, 6, 24, 120]
     for j in range(7):
@@ -22,7 +24,7 @@ def phi(x, d=0):
         n -= 2
         if n >= 0:
             out += c * (t ** n if n > 0 else on * 1.0) / f[n] / 60
-    return np.where(np.abs(x) < 3, out, 0.0)
+    return np.where(np.abs(x) < 3, out * sg, 0.0)
 
 
 def phihat(xi):
