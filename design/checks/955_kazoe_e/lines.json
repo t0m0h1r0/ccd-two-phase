@@ -1,3 +1,8 @@
-{"fixed_at": "", "paper": "V has not fixed the lines yet (ticket #955, order 1). run.py computes nothing while any value here is empty.",
- "zero_rel": null, "orth_max": null, "inspace_max": null, "eig954_rel": null, "surf_max": null,
- "s_small": null, "s_reach": null}
+{"fixed_at": "4f7b307d89a4d7047fe7bbde502d3713fac0e78b", "paper": "design/checks/955_sen.md (version 5)",
+ "zero_rel": 1e-8,
+ "e1_rel": 1e-6, "e1_base": 32535.208, "e1_half": 33127.857,
+ "e2_proj": 1e-8, "e2_mass": 1e-12, "e2_a": 1e-8,
+ "e3": 1e-8, "e4": 1e-10, "e5": 1e-10, "e6": 1e-6, "e7": 0.1,
+ "e8a": 1e-10, "e8a_pre": 1e-3, "e8b": 1e-5, "e8c": 1e-12, "e9": 1e-2, "e10": 0.1,
+ "residual": 1e-8, "orth": 1e-8, "recon": 1e-10, "cond": 1e12, "smin": 1e-10, "sat": 1e-10, "nothing": 1e-10, "surf": 1e-10,
+ "s_small": 0.1, "s_reach": 0.5, "s_over": 2.0}

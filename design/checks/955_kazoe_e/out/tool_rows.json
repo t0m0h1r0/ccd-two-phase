@@ -1,193 +1,420 @@
 [
  {
-  "name": "eigenvalues agree with #954 core.analyse (lam_max, top ten)",
+  "name": "section 6: settings and SHA / blobs",
   "ok": true,
-  "rel": 0.0
- },
- {
-  "name": "failing example: a changed reference eigenvalue is seen",
-  "ok": true
- },
- {
-  "name": "two zero modes; phi orthonormal in the mass",
-  "ok": true,
-  "zeros": 2
- },
- {
-  "name": "u in the space: c = 0",
-  "ok": true,
-  "max_c_over_a": 1.0638748680502676e-11
- },
- {
-  "name": "failing example: F off by 1% gives c != 0",
-  "ok": true
- },
- {
-  "name": "<phi_i, Pu - u> = 0 in the inner product of the start projection",
-  "ok": true,
-  "rel": 1.7734938178978916e-15
- },
- {
-  "name": "record: the same with the step points; mass of start points against step points",
-  "ok": true,
-  "orth_step": 1.843358044779004e-06,
-  "mass_rel": 2.3218111829100444e-16
- },
- {
-  "name": "u' agrees with differences along the point",
-  "ok": true,
-  "rel1": 1.4757834085499576e-07
- },
- {
-  "name": "the path is a path of u",
-  "ok": true,
-  "abs": 1.2073958988167988e-07
- },
- {
-  "name": "body force: kink.force equals the same integral through bmat (on Z)",
-  "ok": true,
-  "rel": 6.447416685815452e-15
- },
- {
-  "name": "surface tension: equals -sigma K*^T of r2move.gbar(c0, c0), projected",
-  "ok": false,
-  "rel": 0.30003090176027514
- },
- {
-  "name": "record: surface tension left after the area direction is removed, over the same before removing it",
-  "ok": true,
-  "ours": 1.3534174624389912,
-  "ref": 1.4590477325301723,
-  "difference": 0.4377594069023123,
-  "over_body": 3.931368436150631e-15
- },
- {
-  "name": "gbar(c0, c0) is the derivative of the length",
-  "ok": true,
-  "rel": 2.688693712116219e-11
- },
- {
-  "name": "the two forms of c_i agree (fine points)",
-  "ok": false,
-  "rel": 2.870501359176503e-05,
-  "line": 1e-06
- },
- {
-  "name": "failing example: a(u, phi) off by 1% -> the two forms part",
-  "ok": true,
-  "rel": 0.31974744911545533
- },
- {
-  "name": "record: the same at the point sets of 15.3; size of r/lam against c",
-  "ok": true,
-  "forms_rel": 0.0023058689894792117,
-  "r_over_c": 5.1648841424531115e-06
- },
- {
-  "name": "u' dropped: c moves by 4 <phi, V>/lam",
-  "ok": true,
-  "rel": 3.152236416110218e-08,
-  "line": 0.001
- },
- {
-  "name": "D(t) equals the recursion (9 columns)",
-  "ok": true,
-  "abs": 2.9976021664879227e-15
- },
- {
-  "name": "table_D (production) equals the field built by recursion (18 cells, two phases)",
-  "ok": true,
-  "rel": 8.614605405137366e-12
- },
- {
-  "name": "without the fix of V the count stops before anything",
-  "ok": true,
-  "msg": "STOP(not fixed): V has not fixed lines.json (empty: ['fixed_at', 'zero_rel', 'orth_max', 'inspace_max', 'eig954_rel', 'surf_max', 's_small', 's_reach']); nothing computed"
- },
- {
-  "name": "end to end (N=21): check passes, both placements counted",
-  "ok": true,
-  "check": {
+  "parts": {
    "env": true,
    "NG_unset": true,
    "rho": true,
    "MU": true,
-   "SG": true,
+   "SGM": true,
+   "case": true,
+   "weights": true,
+   "curve_ops": true,
    "R0": true,
    "PAD": true,
    "NGQ": true,
    "start_points": true,
-   "space_cut": true,
+   "space_points": true,
    "TE": true,
-   "sha256": true
-  },
-  "placements": {
-   "base": "counted",
-   "half": "counted"
-  },
-  "tail": ""
+   "Nc": true,
+   "sha256_crest_step": true,
+   "blob_kink_tk": true
+  }
  },
  {
-  "name": "N=21 base: gates hold; all columns written and finite",
+  "name": "E5 (grid 18)",
   "ok": true,
-  "gates": {
-   "zero_modes": 2,
-   "orth": 1.6274908545407465e-15,
-   "inspace": 7.103523246395802e-12,
-   "surf": 6.207674132575409e-16,
-   "eig954": 0.0
-  },
-  "info": {
-   "nz": 606,
-   "ndof": 819,
-   "ncut": 48,
-   "asym": 5.191145820655888e-16,
-   "SG": 0.1,
-   "mass_start_vs_step_rel": 4.66780789897647e-16
-  },
-  "n_hard": 46,
-  "secs": 4.463221311569214,
-  "rss_GB": 0.46547698974609375,
-  "virtual_GB": 0.6853828430175781
+  "value": 1.500792129523242e-12,
+  "line": 1e-10
  },
  {
-  "name": "N=21 half: gates hold; all columns written and finite",
+  "name": "E6 (grid 18)",
   "ok": true,
-  "gates": {
-   "zero_modes": 2,
-   "orth": 1.3605826107173529e-15,
-   "inspace": 8.141246497964377e-12,
-   "surf": 3.9578978760980806e-16,
-   "eig954": 0.0
+  "value": 1.4698547349752755e-07,
+  "line": 1e-06
+ },
+ {
+  "name": "E8a (grid 18)",
+  "ok": true,
+  "value": 4.426311751908879e-15,
+  "line": 1e-10,
+  "precondition": 0.9999999999999959
+ },
+ {
+  "name": "E8b (grid 18)",
+  "ok": true,
+  "value": 8.208668485125132e-10,
+  "line": 1e-05,
+  "control_sign": 1.999999999179133,
+  "control_zero": 1.0
+ },
+ {
+  "name": "E8c_tool_circle (grid 18)",
+  "ok": false,
+  "value": 0.4377594069023123,
+  "line": 1e-12
+ },
+ {
+  "name": "N=21 base: E1",
+  "ok": true,
+  "value": 0.0,
+  "line": 1e-06
+ },
+ {
+  "name": "N=21 base: E2_1",
+  "ok": true,
+  "value": 1.152264441363325e-13,
+  "line": 1e-08
+ },
+ {
+  "name": "N=21 base: E2_2",
+  "ok": true,
+  "value": 4.66780789897647e-16,
+  "line": 1e-12
+ },
+ {
+  "name": "N=21 base: E2_3",
+  "ok": true,
+  "value": 1.9528604777577215e-15,
+  "line": 1e-08
+ },
+ {
+  "name": "N=21 base: E3",
+  "ok": true,
+  "value": 2.1431057182769422e-13,
+  "line": 1e-08
+ },
+ {
+  "name": "N=21 base: E4",
+  "ok": true,
+  "value": 3.7698375229089065e-14,
+  "line": 1e-10
+ },
+ {
+  "name": "N=21 base: E7",
+  "ok": true,
+  "value": 1.1720671310578389e-06,
+  "line": 0.1,
+  "r_w": 1.3535790260352639e-06,
+  "control_sign": 4.49672405935357,
+  "control_no_aq": 1.1548647600189956
+ },
+ {
+  "name": "N=21 base: E8c",
+  "ok": false,
+  "value": 0.6203334375793826,
+  "line": 1e-12
+ },
+ {
+  "name": "N=21 base: E9",
+  "ok": true,
+  "value": 4.0454276268958425e-07,
+  "line": 0.01
+ },
+ {
+  "name": "N=21 base: residual",
+  "ok": true,
+  "value": 2.41648542703658e-11,
+  "line": 1e-08
+ },
+ {
+  "name": "N=21 base: orth",
+  "ok": true,
+  "value": 1.1450840275983865e-11,
+  "line": 1e-08
+ },
+ {
+  "name": "N=21 base: recon",
+  "ok": true,
+  "value": 6.176008788654464e-14,
+  "line": 1e-10
+ },
+ {
+  "name": "N=21 base: cond",
+  "ok": true,
+  "value": 3927744.272221051,
+  "line": 1000000000000.0
+ },
+ {
+  "name": "N=21 base: smin_rel",
+  "ok": true,
+  "value": 0.05505199987357123,
+  "line": 1e-10
+ },
+ {
+  "name": "N=21 base: sat",
+  "ok": true,
+  "value": 4.951053941900498e-14,
+  "line": 1e-10
+ },
+ {
+  "name": "N=21 base: zero_modes",
+  "ok": true,
+  "value": 2,
+  "line": 2
+ },
+ {
+  "name": "N=21 base: dim",
+  "ok": true,
+  "value": 606,
+  "line": 606
+ },
+ {
+  "name": "N=21 base: cut_cells",
+  "ok": true,
+  "value": 48,
+  "line": 0
+ },
+ {
+  "name": "N=21 base: hard_modes",
+  "ok": true,
+  "value": 46,
+  "line": 0
+ },
+ {
+  "name": "N=21 base: outside",
+  "ok": true,
+  "value": 0,
+  "line": 0
+ },
+ {
+  "name": "N=21 base: nothing",
+  "ok": true,
+  "value": 0.01093211122697992,
+  "line": 1e-10
+ },
+ {
+  "name": "N=21 base: surf",
+  "ok": true,
+  "value": 6.207674132575409e-16,
+  "line": 1e-10
+ },
+ {
+  "name": "N=21 base: finite",
+  "ok": true,
+  "value": 0,
+  "line": 0
+ },
+ {
+  "name": "N=21 base: E10 (note row, does not decide)",
+  "ok": true,
+  "E10": {
+   "value": 4.715569321318432e-07,
+   "line": 0.1,
+   "ok": true
   },
-  "info": {
-   "nz": 618,
-   "ndof": 835,
-   "ncut": 52,
-   "asym": 7.485172199570005e-16,
-   "SG": 0.1,
-   "mass_start_vs_step_rel": 4.66780789897647e-16
+  "within_line": true,
+  "notes": []
+ },
+ {
+  "name": "N=21 base: 36 numbers of D written",
+  "ok": true,
+  "n": 36,
+  "secs": 4.749724626541138,
+  "rss_GB": 0.5081787109375,
+  "virtual_GB": 0.7275352478027344
+ },
+ {
+  "name": "N=21 half: E1",
+  "ok": true,
+  "value": 0.0,
+  "line": 1e-06
+ },
+ {
+  "name": "N=21 half: E2_1",
+  "ok": true,
+  "value": 5.45434002857331e-14,
+  "line": 1e-08
+ },
+ {
+  "name": "N=21 half: E2_2",
+  "ok": true,
+  "value": 4.66780789897647e-16,
+  "line": 1e-12
+ },
+ {
+  "name": "N=21 half: E2_3",
+  "ok": true,
+  "value": 8.781641353946177e-16,
+  "line": 1e-08
+ },
+ {
+  "name": "N=21 half: E3",
+  "ok": true,
+  "value": 2.2284006698486756e-13,
+  "line": 1e-08
+ },
+ {
+  "name": "N=21 half: E4",
+  "ok": true,
+  "value": 4.033977191817246e-14,
+  "line": 1e-10
+ },
+ {
+  "name": "N=21 half: E7",
+  "ok": true,
+  "value": 2.7079531291495688e-05,
+  "line": 0.1,
+  "r_w": 3.0589863225981196e-05,
+  "control_sign": 4.4750278128466,
+  "control_no_aq": 1.1296304539653508
+ },
+ {
+  "name": "N=21 half: E8c",
+  "ok": false,
+  "value": 0.36564678556212815,
+  "line": 1e-12
+ },
+ {
+  "name": "N=21 half: E9",
+  "ok": true,
+  "value": 3.917132566477574e-07,
+  "line": 0.01
+ },
+ {
+  "name": "N=21 half: residual",
+  "ok": true,
+  "value": 2.799803631976683e-11,
+  "line": 1e-08
+ },
+ {
+  "name": "N=21 half: orth",
+  "ok": true,
+  "value": 2.2149948541994036e-11,
+  "line": 1e-08
+ },
+ {
+  "name": "N=21 half: recon",
+  "ok": true,
+  "value": 7.307211484019057e-14,
+  "line": 1e-10
+ },
+ {
+  "name": "N=21 half: cond",
+  "ok": true,
+  "value": 4730907.414543434,
+  "line": 1000000000000.0
+ },
+ {
+  "name": "N=21 half: smin_rel",
+  "ok": true,
+  "value": 0.05699687402582663,
+  "line": 1e-10
+ },
+ {
+  "name": "N=21 half: sat",
+  "ok": true,
+  "value": 9.056542925617458e-14,
+  "line": 1e-10
+ },
+ {
+  "name": "N=21 half: zero_modes",
+  "ok": true,
+  "value": 2,
+  "line": 2
+ },
+ {
+  "name": "N=21 half: dim",
+  "ok": true,
+  "value": 618,
+  "line": 618
+ },
+ {
+  "name": "N=21 half: cut_cells",
+  "ok": true,
+  "value": 52,
+  "line": 0
+ },
+ {
+  "name": "N=21 half: hard_modes",
+  "ok": true,
+  "value": 46,
+  "line": 0
+ },
+ {
+  "name": "N=21 half: outside",
+  "ok": true,
+  "value": 0,
+  "line": 0
+ },
+ {
+  "name": "N=21 half: nothing",
+  "ok": true,
+  "value": 0.018314915735513308,
+  "line": 1e-10
+ },
+ {
+  "name": "N=21 half: surf",
+  "ok": true,
+  "value": 3.9578978760980806e-16,
+  "line": 1e-10
+ },
+ {
+  "name": "N=21 half: finite",
+  "ok": true,
+  "value": 0,
+  "line": 0
+ },
+ {
+  "name": "N=21 half: E10 (note row, does not decide)",
+  "ok": true,
+  "E10": {
+   "value": 7.171120095330893e-07,
+   "line": 0.1,
+   "ok": true
   },
-  "n_hard": 46,
-  "secs": 4.705816268920898,
-  "rss_GB": 0.481414794921875,
-  "virtual_GB": 0.7008552551269531
+  "within_line": true,
+  "notes": []
+ },
+ {
+  "name": "N=21 half: 36 numbers of D written",
+  "ok": true,
+  "n": 36,
+  "secs": 4.9806671142578125,
+  "rss_GB": 0.5207061767578125,
+  "virtual_GB": 0.7394523620605469
+ },
+ {
+  "name": "record: the same run without go_on (what the count does with these rows)",
+  "ok": true,
+  "whole": "INVALID",
+  "notes": [
+   "刻みに依る分は数えておらず、大きい事も在り得る。",
+   "rows NG: E8c_tool_circle"
+  ],
+  "values_written": false
  },
  {
   "name": "second start on the same output stops",
   "ok": true
  },
  {
-  "name": "failing example: a gate off -> INVALID and no values written",
+  "name": "lines.json not the fixed paper (sha): stops before anything",
+  "ok": true
+ },
+ {
+  "name": "lines.json not the fixed paper (empty): stops before anything",
+  "ok": true
+ },
+ {
+  "name": "failing example: a global row off -> whole INVALID, no placement",
   "ok": true,
-  "placements": {
-   "base": "INVALID (gates)",
-   "half": "INVALID (gates)"
-  }
+  "notes": [
+   "刻みに依る分は数えておらず、大きい事も在り得る。",
+   "rows NG: E5, E8c_tool_circle"
+  ]
+ },
+ {
+  "name": "failing example: a placement gate off -> INVALID, no values, no second placement",
+  "ok": true,
+  "failed": [
+   "E3"
+  ]
  },
  {
   "name": "time of the tool rows",
   "ok": true,
-  "secs": 24.991485357284546
+  "secs": 32.143073081970215
  }
 ]
