@@ -1,0 +1,20 @@
+# smooth part of the hand-over: G(s) = 2 a(s/2)^2 - a(s), a(s) = sum mu_k exp(-i s kappa_k); error over the way U T/3 against exp(-i s kbar), and the leading term s^3 c3/12
+  kh 0.40  c2 1.80e-11 c3 -8.71e-11 c4 1.26e-09  |G^n - 1| 8.72e-13 2.11e-13 5.24e-14 1.23e-14 1.45e-14 5.69e-14  lead 1.50e-12 2.53e-13 5.29e-14 1.25e-14 3.08e-15 7.67e-16  ratio of d 4.26 3.84 2.44 0.24
+  kh 0.80  c2 4.58e-08 c3 -2.79e-07 c4 2.39e-06  |G^n - 1| 2.41e-09 6.26e-10 1.57e-10 3.92e-11 9.80e-12 2.45e-12  lead 3.48e-09 6.96e-10 1.61e-10 3.95e-11 9.81e-12 2.45e-12  ratio of d 3.87 4.00 4.01 4.01
+  kh 1.20  c2 7.32e-06 c3 -4.58e-05 c4 3.24e-04  |G^n - 1| 3.89e-07 1.02e-07 2.57e-08 6.44e-09 1.61e-09 4.03e-10  lead 5.27e-07 1.11e-07 2.63e-08 6.48e-09 1.61e-09 4.03e-10  ratio of d 3.85 3.97 4.00 4.00
+  kh 1.60  c2 3.77e-04 c3 -2.37e-03 c4 1.56e-02  |G^n - 1| 2.01e-05 5.26e-06 1.33e-06 3.33e-07 8.34e-08 2.08e-08  lead 2.65e-05 5.69e-06 1.36e-06 3.35e-07 8.35e-08 2.09e-08  ratio of d 3.85 3.96 3.99 4.00
+  kh 2.20  c2 5.01e-02 c3 -3.14e-01 c4 1.98e+00  |G^n - 1| 2.66e-03 6.96e-04 1.76e-04 4.42e-05 1.10e-05 2.76e-06  lead 3.47e-03 7.51e-04 1.80e-04 4.44e-05 1.11e-05 2.76e-06  ratio of d 3.85 3.96 3.99 4.00
+  kh 3.14  c2 9.87e+00 c3 1.13e-06 c4 -1.94e+02  |G^n - 1| 6.13e-05 2.04e-05 4.01e-06 6.24e-07 8.63e-08 1.12e-08  lead 3.71e-04 4.64e-05 5.80e-06 7.25e-07 9.06e-08 1.13e-08  ratio of d 2.49 4.84 6.31 7.16
+# stiff factor: z = 2 pi^2 nu tau/h^2, R, R^n at T/3, 2T/3, T
+  L M  12 nu tau/h^2 1.4400 z 28.424 R -0.869  R^n 5.69e-01 3.24e-01 1.84e-01   U tau/h 0.3000  2 pi U tau/h 1.885
+  L M  24 nu tau/h^2 0.7200 z 14.212 R -0.753  R^n 1.04e-01 1.07e-02 1.11e-03   U tau/h 0.1500  2 pi U tau/h 0.942
+  L M  48 nu tau/h^2 0.3600 z 7.106 R -0.561  R^n 9.55e-05 9.13e-09 8.72e-13   U tau/h 0.0750  2 pi U tau/h 0.471
+  L M  96 nu tau/h^2 0.1800 z 3.553 R -0.280  R^n 1.96e-18 3.85e-36 7.57e-54   U tau/h 0.0375  2 pi U tau/h 0.236
+  L M 192 nu tau/h^2 0.0900 z 1.777 R 0.059  R^n 2.61e-79 6.80e-158 1.77e-236   U tau/h 0.0187  2 pi U tau/h 0.118
+  H M  12 nu tau/h^2 0.1440 z 2.842 R -0.174  R^n 9.16e-04 8.39e-07 7.69e-10   U tau/h 0.3000  2 pi U tau/h 1.885
+  H M  24 nu tau/h^2 0.0720 z 1.421 R 0.169  R^n 6.71e-07 4.50e-13 3.02e-19   U tau/h 0.1500  2 pi U tau/h 0.942
+  H M  48 nu tau/h^2 0.0360 z 0.711 R 0.476  R^n 6.87e-06 4.72e-11 3.24e-16   U tau/h 0.0750  2 pi U tau/h 0.471
+  H M  96 nu tau/h^2 0.0180 z 0.355 R 0.698  R^n 1.02e-05 1.04e-10 1.07e-15   U tau/h 0.0375  2 pi U tau/h 0.236
+  H M 192 nu tau/h^2 0.0090 z 0.178 R 0.837  R^n 1.12e-05 1.25e-10 1.40e-15   U tau/h 0.0187  2 pi U tau/h 0.118
+T-944-symbol: yes, day at most 44.2 of 95.5, memory at most 1 GB
+{"day": "2026-12-27", "limit": 96.0, "line": 95.5, "limit_GB": 40.0, "used": 44.212, "cpu": 44.212, "other": {}, "GB": 0, "peak_GB": 16.82, "paused": null, "reserved": {}}

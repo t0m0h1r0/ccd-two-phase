@@ -1,0 +1,6 @@
+192-step reading, Un 1.0 0.049 0.120 0.099 0.033 0.108 0.401 0.275 0.357
+192-step reading, Un 0.0 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+no interface, nu 0.01 |D3 - D3(0)|/|D3(0)| 0.000 0.305 0.563 0.736 0.797
+no interface, nu 0.1 |D3 - D3(0)|/|D3(0)| 0.000 0.353 0.653 0.853 0.923
+T-944-rest: yes, day at most 44.3 of 95.5, memory at most 1 GB
+{"day": "2026-12-27", "limit": 96.0, "line": 95.5, "limit_GB": 40.0, "used": 44.313, "cpu": 44.313, "other": {}, "GB": 0, "peak_GB": 16.82, "paused": null, "reserved": {}}

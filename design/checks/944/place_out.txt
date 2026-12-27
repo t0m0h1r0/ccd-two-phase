@@ -1,0 +1,82 @@
+## B placement 0/8  {'N': 48, 'Un': 1.0, 'c0': 0.5119}
+  T/3   d 1.054e-04 7.517e-05 1.517e-05   ratio 1.402 4.955   eta_t 5.31e-01   |u - exact| finest 2.09e-05
+  2T/3  d 9.383e-05 3.596e-05 2.448e-06   ratio 2.609 14.692   eta_t 3.71e-01   |u - exact| finest 2.00e-05
+  T     d 7.379e-05 1.955e-05 9.899e-07   ratio 3.775 19.746   eta_t 5.89e-01   |u - exact| finest 1.10e-05
+  alternating part at T/3: 7.33e-05 6.01e-05 1.59e-05 7.86e-07
+## B placement 1/8  {'N': 48, 'Un': 1.0, 'c0': 0.5145041666666667}
+  T/3   d 6.736e-05 3.229e-05 4.324e-06   ratio 2.086 7.467   eta_t 9.23e-01   |u - exact| finest 2.34e-05
+  2T/3  d 4.523e-05 2.213e-05 1.319e-06   ratio 2.044 16.775   eta_t 8.04e-01   |u - exact| finest 1.57e-05
+  T     d 2.968e-05 1.332e-05 4.437e-07   ratio 2.228 30.025   eta_t 6.78e-01   |u - exact| finest 7.99e-06
+  alternating part at T/3: 7.40e-05 4.11e-05 5.79e-06 7.06e-07
+## B placement 2/8  {'N': 48, 'Un': 1.0, 'c0': 0.5171083333333334}
+  T/3   d 1.419e-04 3.300e-05 1.759e-06   ratio 4.299 18.759   eta_t 4.00e-01   |u - exact| finest 2.09e-05
+  2T/3  d 1.167e-04 1.618e-05 4.236e-07   ratio 7.213 38.201   eta_t 5.85e-01   |u - exact| finest 1.07e-05
+  T     d 3.412e-05 8.400e-06 5.958e-07   ratio 4.062 14.098   eta_t 7.08e-01   |u - exact| finest 8.41e-06
+  alternating part at T/3: 1.08e-04 3.89e-05 3.24e-06 7.16e-07
+## B placement 3/8  {'N': 48, 'Un': 1.0, 'c0': 0.5197125}
+  T/3   d 7.752e-05 2.588e-05 7.041e-07   ratio 2.996 36.752   eta_t 7.78e-01   |u - exact| finest 1.52e-05
+  2T/3  d 3.925e-05 1.074e-05 5.574e-07   ratio 3.656 19.264   eta_t 5.42e-01   |u - exact| finest 8.52e-06
+  T     d 5.452e-05 1.841e-05 6.751e-05   ratio 2.961 0.273   eta_t 5.67e-01   |u - exact| finest 7.58e-05
+  alternating part at T/3: 8.97e-05 2.66e-05 2.94e-06 7.47e-07
+## B placement 4/8  {'N': 48, 'Un': 1.0, 'c0': 0.5223166666666667}
+  T/3   d 5.554e-05 1.797e-05 5.411e-07   ratio 3.090 33.218   eta_t 6.53e-01   |u - exact| finest 9.58e-06
+  2T/3  d 9.680e-05 7.927e-06 8.626e-07   ratio 12.212 9.189   eta_t 4.09e-01   |u - exact| finest 9.63e-06
+  T     d 3.080e-05 7.505e-05 2.510e-05   ratio 0.410 2.990   eta_t 9.15e-01   |u - exact| finest 2.08e-05
+  alternating part at T/3: 9.44e-05 2.44e-05 3.14e-06 7.90e-07
+## B placement 5/8  {'N': 48, 'Un': 1.0, 'c0': 0.5249208333333334}
+  T/3   d 7.987e-05 8.235e-06 8.309e-07   ratio 9.699 9.912   eta_t 5.75e-01   |u - exact| finest 9.21e-06
+  2T/3  d 1.137e-04 2.130e-05 5.199e-05   ratio 5.338 0.410   eta_t 2.47e-01   |u - exact| finest 4.50e-05
+  T     d 6.452e-05 3.738e-05 8.577e-06   ratio 1.726 4.358   eta_t 6.64e-01   |u - exact| finest 1.66e-05
+  alternating part at T/3: 8.92e-05 1.64e-05 3.31e-06 8.28e-07
+## B placement 6/8  {'N': 48, 'Un': 1.0, 'c0': 0.527525}
+  T/3   d 6.880e-05 2.232e-05 6.646e-06   ratio 3.083 3.358   eta_t 8.42e-01   |u - exact| finest 5.49e-05
+  2T/3  d 4.132e-05 5.405e-05 1.332e-05   ratio 0.765 4.057   eta_t 9.25e-01   |u - exact| finest 1.81e-05
+  T     d 6.436e-05 2.873e-05 3.252e-06   ratio 2.240 8.835   eta_t 9.29e-01   |u - exact| finest 1.88e-05
+  alternating part at T/3: 1.02e-04 3.64e-05 3.11e-05 2.74e-05
+## B placement 7/8  {'N': 48, 'Un': 1.0, 'c0': 0.5301291666666667}
+  T/3   d 1.080e-04 8.921e-05 4.055e-05   ratio 1.210 2.200   eta_t 4.25e-01   |u - exact| finest 3.49e-05
+  2T/3  d 7.855e-05 4.395e-05 7.572e-06   ratio 1.787 5.804   eta_t 8.02e-01   |u - exact| finest 2.03e-05
+  T     d 4.266e-05 2.539e-05 9.903e-07   ratio 1.680 25.634   eta_t 6.30e-01   |u - exact| finest 1.60e-05
+  alternating part at T/3: 6.81e-05 5.67e-05 3.48e-05 3.05e-06
+## B placement 0/8  {'N': 48, 'Un': 0.0, 'c0': 0.5119}
+  T/3   d 3.524e-05 7.478e-06 1.576e-07   ratio 4.712 47.456   eta_t 6.41e-01   |u - exact| finest 2.42e-06
+  2T/3  d 2.274e-05 1.442e-06 2.519e-07   ratio 15.773 5.723   eta_t 5.41e-01   |u - exact| finest 1.01e-06
+  T     d 1.397e-05 1.292e-06 3.196e-07   ratio 10.809 4.044   eta_t 3.98e-01   |u - exact| finest 6.07e-07
+  alternating part at T/3: 6.18e-05 1.39e-05 3.10e-06 7.75e-07
+## B placement 1/8  {'N': 48, 'Un': 0.0, 'c0': 0.5145041666666667}
+  T/3   d 2.888e-05 4.667e-06 1.552e-07   ratio 6.189 30.068   eta_t 6.25e-01   |u - exact| finest 1.51e-06
+  2T/3  d 1.769e-05 1.113e-06 2.518e-07   ratio 15.901 4.419   eta_t 6.13e-01   |u - exact| finest 5.78e-07
+  T     d 1.036e-05 1.281e-06 3.196e-07   ratio 8.087 4.010   eta_t 5.04e-01   |u - exact| finest 3.62e-07
+  alternating part at T/3: 5.89e-05 1.30e-05 3.10e-06 7.75e-07
+## B placement 2/8  {'N': 48, 'Un': 0.0, 'c0': 0.5171083333333334}
+  T/3   d 1.966e-05 2.534e-06 1.539e-07   ratio 7.756 16.465   eta_t 5.84e-01   |u - exact| finest 7.12e-07
+  2T/3  d 1.185e-05 1.019e-06 2.518e-07   ratio 11.631 4.048   eta_t 5.60e-01   |u - exact| finest 2.55e-07
+  T     d 7.360e-06 1.279e-06 3.196e-07   ratio 5.755 4.002   eta_t 5.19e-01   |u - exact| finest 1.87e-07
+  alternating part at T/3: 5.59e-05 1.27e-05 3.10e-06 7.75e-07
+## B placement 3/8  {'N': 48, 'Un': 0.0, 'c0': 0.5197125}
+  T/3   d 1.057e-05 1.443e-06 1.532e-07   ratio 7.323 9.421   eta_t 5.60e-01   |u - exact| finest 1.92e-07
+  2T/3  d 7.042e-06 1.005e-06 2.517e-07   ratio 7.005 3.994   eta_t 2.45e-01   |u - exact| finest 7.83e-08
+  T     d 5.719e-06 1.278e-06 3.196e-07   ratio 4.474 4.000   eta_t 1.09e-01   |u - exact| finest 9.73e-08
+  alternating part at T/3: 5.41e-05 1.27e-05 3.10e-06 7.75e-07
+## B placement 4/8  {'N': 48, 'Un': 0.0, 'c0': 0.5223166666666667}
+  T/3   d 1.156e-05 1.526e-06 1.533e-07   ratio 7.576 9.956   eta_t 5.60e-01   |u - exact| finest 2.47e-07
+  2T/3  d 7.518e-06 1.006e-06 2.517e-07   ratio 7.474 3.995   eta_t 2.44e-01   |u - exact| finest 9.36e-08
+  T     d 5.847e-06 1.278e-06 3.196e-07   ratio 4.574 4.000   eta_t 8.89e-02   |u - exact| finest 1.04e-07
+  alternating part at T/3: 5.42e-05 1.27e-05 3.10e-06 7.75e-07
+## B placement 5/8  {'N': 48, 'Un': 0.0, 'c0': 0.5249208333333334}
+  T/3   d 2.104e-05 2.774e-06 1.541e-07   ratio 7.583 18.006   eta_t 5.90e-01   |u - exact| finest 8.08e-07
+  2T/3  d 1.266e-05 1.025e-06 2.518e-07   ratio 12.357 4.070   eta_t 5.89e-01   |u - exact| finest 2.91e-07
+  T     d 7.710e-06 1.279e-06 3.196e-07   ratio 6.028 4.002   eta_t 5.35e-01   |u - exact| finest 2.06e-07
+  alternating part at T/3: 5.63e-05 1.28e-05 3.10e-06 7.75e-07
+## B placement 6/8  {'N': 48, 'Un': 0.0, 'c0': 0.527525}
+  T/3   d 2.998e-05 5.029e-06 1.554e-07   ratio 5.961 32.356   eta_t 6.29e-01   |u - exact| finest 1.63e-06
+  2T/3  d 1.847e-05 1.140e-06 2.518e-07   ratio 16.200 4.528   eta_t 6.06e-01   |u - exact| finest 6.33e-07
+  T     d 1.085e-05 1.282e-06 3.196e-07   ratio 8.462 4.012   eta_t 4.91e-01   |u - exact| finest 3.93e-07
+  alternating part at T/3: 5.94e-05 1.31e-05 3.10e-06 7.75e-07
+## B placement 7/8  {'N': 48, 'Un': 0.0, 'c0': 0.5301291666666667}
+  T/3   d 3.581e-05 7.889e-06 1.582e-07   ratio 4.539 49.874   eta_t 6.42e-01   |u - exact| finest 2.55e-06
+  2T/3  d 2.330e-05 1.514e-06 2.519e-07   ratio 15.389 6.011   eta_t 5.29e-01   |u - exact| finest 1.07e-06
+  T     d 1.446e-05 1.296e-06 3.196e-07   ratio 11.163 4.054   eta_t 3.84e-01   |u - exact| finest 6.44e-07
+  alternating part at T/3: 6.21e-05 1.41e-05 3.10e-06 7.75e-07
+T-944-place: yes, day at most 44.3 of 95.5, memory at most 1 GB
+{"day": "2026-12-27", "limit": 96.0, "line": 95.5, "limit_GB": 40.0, "used": 44.196, "cpu": 44.196, "other": {}, "GB": 0, "peak_GB": 16.82, "paused": null, "reserved": {}}

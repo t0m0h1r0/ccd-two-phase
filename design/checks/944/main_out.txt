@@ -1,0 +1,62 @@
+## A swirl  {'N': 48}
+  T/3   d 8.246e-06 1.494e-06 2.137e-07 5.302e-08 1.320e-08   ratio 5.518 6.991 4.032 4.016   |u - exact| finest 1.68e-07
+  2T/3  d 4.258e-06 8.315e-07 2.124e-07 5.305e-08 1.326e-08   ratio 5.120 3.915 4.003 4.001   |u - exact| finest 5.07e-08
+  T     d 5.390e-06 1.422e-06 3.562e-07 8.911e-08 2.229e-08   ratio 3.792 3.991 3.997 3.998   |u - exact| finest 2.43e-08
+  alternating part at T/3: 1.83e-05 3.93e-06 8.44e-07 2.11e-07 5.27e-08 1.32e-08
+## A swirl  {'N': 96}
+  T/3   d 4.292e-06 8.574e-07 1.986e-07 4.919e-08 1.224e-08   ratio 5.006 4.318 4.036 4.019   |u - exact| finest 4.08e-09
+  2T/3  d 4.245e-06 8.172e-07 1.944e-07 4.857e-08 1.214e-08   ratio 5.194 4.205 4.002 4.001   |u - exact| finest 4.05e-09
+  T     d 6.127e-06 1.397e-06 3.472e-07 8.688e-08 2.174e-08   ratio 4.386 4.024 3.996 3.997   |u - exact| finest 7.24e-09
+  alternating part at T/3: 1.27e-05 3.31e-06 8.44e-07 2.11e-07 5.28e-08 1.32e-08
+## A swirl  {'N': 192}
+  T/3   d 4.428e-06 9.002e-07 1.923e-07 4.583e-08 1.141e-08   ratio 4.919 4.682 4.195 4.019   |u - exact| finest 3.78e-09
+  2T/3  d 4.527e-06 8.774e-07 1.829e-07 4.451e-08 1.113e-08   ratio 5.159 4.796 4.110 4.000   |u - exact| finest 3.71e-09
+  T     d 6.404e-06 1.433e-06 3.408e-07 8.499e-08 2.125e-08   ratio 4.468 4.206 4.010 3.999   |u - exact| finest 7.10e-09
+  alternating part at T/3: 1.26e-05 3.28e-06 8.37e-07 2.11e-07 5.28e-08 1.32e-08
+## A swirl, stage curve at R (candidate 1 off)  {'N': 48, 'stage': False}
+  T/3   d 8.915e-06 1.269e-06 4.616e-08 1.133e-08 2.804e-09   ratio 7.025 27.489 4.075 4.040   |u - exact| finest 1.65e-07
+  2T/3  d 5.005e-06 1.444e-07 4.202e-08 1.066e-08 2.688e-09   ratio 34.659 3.437 3.940 3.968   |u - exact| finest 5.19e-08
+  T     d 2.507e-06 3.339e-07 8.666e-08 2.203e-08 5.553e-09   ratio 7.509 3.853 3.935 3.966   |u - exact| finest 2.70e-08
+  alternating part at T/3: 2.01e-05 3.97e-06 8.44e-07 2.11e-07 5.27e-08 1.32e-08
+## A swirl, no turning factors  {'N': 48, 'cosf': False}
+  T/3   d 7.735e-06 1.358e-06 1.355e-07 3.371e-08 8.410e-09   ratio 5.695 10.025 4.018 4.009   |u - exact| finest 1.66e-07
+  2T/3  d 4.880e-06 9.601e-07 2.423e-07 6.044e-08 1.510e-08   ratio 5.082 3.963 4.009 4.004   |u - exact| finest 4.84e-08
+  T     d 6.243e-06 1.581e-06 3.936e-07 9.817e-08 2.452e-08   ratio 3.948 4.017 4.010 4.004   |u - exact| finest 2.21e-08
+  alternating part at T/3: 1.83e-05 3.93e-06 8.43e-07 2.11e-07 5.27e-08 1.32e-08
+## A swirl, both off = pure midpoint  {'N': 48, 'stage': False, 'cosf': False}
+  T/3   d 9.029e-06 1.337e-06 9.354e-08 2.338e-08 5.848e-09   ratio 6.755 14.289 4.000 3.999   |u - exact| finest 1.63e-07
+  2T/3  d 5.687e-06 5.633e-07 1.404e-07 3.510e-08 8.779e-09   ratio 10.095 4.012 4.000 3.998   |u - exact| finest 4.96e-08
+  T     d 3.662e-06 6.588e-07 1.647e-07 4.119e-08 1.030e-08   ratio 5.559 3.999 4.000 3.999   |u - exact| finest 2.50e-08
+  alternating part at T/3: 2.01e-05 3.97e-06 8.43e-07 2.11e-07 5.27e-08 1.32e-08
+## B slab  {'N': 48, 'Un': 0.0}
+  T/3   d 3.524e-05 7.478e-06 1.576e-07 3.905e-08 9.760e-09   ratio 4.712 47.456 4.036 4.000   |u - exact| finest 2.42e-06
+  2T/3  d 2.274e-05 1.442e-06 2.519e-07 6.297e-08 1.574e-08   ratio 15.773 5.723 4.000 4.000   |u - exact| finest 9.68e-07
+  T     d 1.397e-05 1.292e-06 3.196e-07 7.989e-08 1.997e-08   ratio 10.809 4.044 4.000 4.000   |u - exact| finest 5.40e-07
+  alternating part at T/3: 6.18e-05 1.39e-05 3.10e-06 7.75e-07 1.94e-07 4.84e-08
+## B slab  {'N': 48, 'Un': 1.0}
+  T/3   d 1.054e-04 7.517e-05 1.517e-05 2.197e-06 1.067e-06   ratio 1.402 4.955 6.904 2.059   |u - exact| finest 2.02e-05
+  2T/3  d 9.383e-05 3.596e-05 2.448e-06 1.787e-07 7.650e-08   ratio 2.609 14.692 13.694 2.336   |u - exact| finest 1.98e-05
+  T     d 7.379e-05 1.955e-05 9.899e-07 2.883e-07 1.632e-07   ratio 3.775 19.746 3.434 1.766   |u - exact| finest 1.10e-05
+  alternating part at T/3: 7.33e-05 6.01e-05 1.59e-05 7.86e-07 2.05e-07 4.99e-08
+## B slab, step quadrature split at the crossed grid lines (candidate 5 off)  {'N': 48, 'Un': 1.0, 'quad': 'split'}
+  T/3   d 1.054e-04 7.517e-05 1.517e-05 2.196e-06 1.068e-06   ratio 1.402 4.955 6.907 2.057   |u - exact| finest 2.02e-05
+  2T/3  d 9.383e-05 3.596e-05 2.449e-06 1.767e-07 7.509e-08   ratio 2.609 14.684 13.862 2.353   |u - exact| finest 1.98e-05
+  T     d 7.378e-05 1.955e-05 9.922e-07 2.907e-07 1.605e-07   ratio 3.774 19.702 3.414 1.811   |u - exact| finest 1.10e-05
+  alternating part at T/3: 7.33e-05 6.01e-05 1.59e-05 7.86e-07 2.05e-07 4.99e-08
+## B slab, other placement  {'N': 48, 'Un': 1.0, 'c0': 0.5}
+  T/3   d 9.192e-05 1.730e-05 5.859e-07 1.184e-07 1.585e-07   ratio 5.314 29.521 4.951 0.747   |u - exact| finest 1.23e-05
+  2T/3  d 3.945e-05 8.506e-06 8.587e-07 1.786e-07 4.110e-08   ratio 4.638 9.906 4.808 4.346   |u - exact| finest 8.87e-06
+  T     d 1.110e-04 1.925e-05 4.662e-05 8.076e-06 4.128e-06   ratio 5.766 0.413 5.773 1.956   |u - exact| finest 3.82e-05
+  alternating part at T/3: 7.59e-05 2.35e-05 3.09e-06 7.65e-07 1.91e-07 4.78e-08
+## B slab, other placement  {'N': 48, 'Un': 1.0, 'c0': 0.5063}
+  T/3   d 7.102e-05 8.959e-06 1.365e-05 5.225e-06 4.784e-07   ratio 7.927 0.657 2.612 10.922   |u - exact| finest 1.17e-05
+  2T/3  d 3.887e-05 7.757e-05 2.466e-05 5.045e-07 1.685e-06   ratio 0.501 3.146 48.880 0.299   |u - exact| finest 1.83e-05
+  T     d 6.872e-05 2.940e-05 3.436e-06 5.160e-07 3.983e-07   ratio 2.337 8.556 6.660 1.295   |u - exact| finest 1.83e-05
+  alternating part at T/3: 9.38e-05 1.74e-05 1.97e-05 2.07e-05 1.24e-05 2.97e-07
+## B slab  {'N': 96, 'Un': 1.0}
+  T/3   d 2.494e-06 6.110e-07 1.557e-07 3.919e-08 9.584e-09   ratio 4.083 3.923 3.973 4.089   |u - exact| finest 6.39e-09
+  2T/3  d 4.043e-06 1.011e-06 2.519e-07 6.299e-08 1.575e-08   ratio 3.998 4.014 3.999 4.000   |u - exact| finest 1.07e-08
+  T     d 5.129e-06 1.279e-06 3.182e-07 8.130e-08 1.993e-08   ratio 4.008 4.022 3.913 4.080   |u - exact| finest 1.39e-08
+  alternating part at T/3: 4.96e-05 1.24e-05 3.10e-06 7.75e-07 1.94e-07 4.85e-08
+T-944-main: yes, day at most 44.1 of 95.5, memory at most 5 GB
+{"day": "2026-12-27", "limit": 96.0, "line": 95.5, "limit_GB": 40.0, "used": 43.915, "cpu": 43.915, "other": {}, "GB": 0, "peak_GB": 16.82, "paused": null, "reserved": {}}
