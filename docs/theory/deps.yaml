@@ -280,7 +280,7 @@ items:
     checked: ["B:8016511713", "B:8016545577"]
     at:
       - {note: "186", start: "| T3 解の存在・一意 | 1 歩の段 |", sha: "6e1af8b13772dbb8"}
-      - {note: "186", start: "| (H4) 段の解の存在 |", sha: "c8c688365b74a768"}
+      - {note: "186", start: "| (H4) 段の解の存在 |", sha: "a22f176ff1ebcccf"}
   - id: C.Sparts
     name: 186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）
     kind: theorem
