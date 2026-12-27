@@ -1,0 +1,193 @@
+[
+ {
+  "name": "eigenvalues agree with #954 core.analyse (lam_max, top ten)",
+  "ok": true,
+  "rel": 0.0
+ },
+ {
+  "name": "failing example: a changed reference eigenvalue is seen",
+  "ok": true
+ },
+ {
+  "name": "two zero modes; phi orthonormal in the mass",
+  "ok": true,
+  "zeros": 2
+ },
+ {
+  "name": "u in the space: c = 0",
+  "ok": true,
+  "max_c_over_a": 1.0638748680502676e-11
+ },
+ {
+  "name": "failing example: F off by 1% gives c != 0",
+  "ok": true
+ },
+ {
+  "name": "<phi_i, Pu - u> = 0 in the inner product of the start projection",
+  "ok": true,
+  "rel": 1.7734938178978916e-15
+ },
+ {
+  "name": "record: the same with the step points; mass of start points against step points",
+  "ok": true,
+  "orth_step": 1.843358044779004e-06,
+  "mass_rel": 2.3218111829100444e-16
+ },
+ {
+  "name": "u' agrees with differences along the point",
+  "ok": true,
+  "rel1": 1.4757834085499576e-07
+ },
+ {
+  "name": "the path is a path of u",
+  "ok": true,
+  "abs": 1.2073958988167988e-07
+ },
+ {
+  "name": "body force: kink.force equals the same integral through bmat (on Z)",
+  "ok": true,
+  "rel": 6.447416685815452e-15
+ },
+ {
+  "name": "surface tension: equals -sigma K*^T of r2move.gbar(c0, c0), projected",
+  "ok": false,
+  "rel": 0.30003090176027514
+ },
+ {
+  "name": "record: surface tension left after the area direction is removed, over the same before removing it",
+  "ok": true,
+  "ours": 1.3534174624389912,
+  "ref": 1.4590477325301723,
+  "difference": 0.4377594069023123,
+  "over_body": 3.931368436150631e-15
+ },
+ {
+  "name": "gbar(c0, c0) is the derivative of the length",
+  "ok": true,
+  "rel": 2.688693712116219e-11
+ },
+ {
+  "name": "the two forms of c_i agree (fine points)",
+  "ok": false,
+  "rel": 2.870501359176503e-05,
+  "line": 1e-06
+ },
+ {
+  "name": "failing example: a(u, phi) off by 1% -> the two forms part",
+  "ok": true,
+  "rel": 0.31974744911545533
+ },
+ {
+  "name": "record: the same at the point sets of 15.3; size of r/lam against c",
+  "ok": true,
+  "forms_rel": 0.0023058689894792117,
+  "r_over_c": 5.1648841424531115e-06
+ },
+ {
+  "name": "u' dropped: c moves by 4 <phi, V>/lam",
+  "ok": true,
+  "rel": 3.152236416110218e-08,
+  "line": 0.001
+ },
+ {
+  "name": "D(t) equals the recursion (9 columns)",
+  "ok": true,
+  "abs": 2.9976021664879227e-15
+ },
+ {
+  "name": "table_D (production) equals the field built by recursion (18 cells, two phases)",
+  "ok": true,
+  "rel": 8.614605405137366e-12
+ },
+ {
+  "name": "without the fix of V the count stops before anything",
+  "ok": true,
+  "msg": "STOP(not fixed): V has not fixed lines.json (empty: ['fixed_at', 'zero_rel', 'orth_max', 'inspace_max', 'eig954_rel', 'surf_max', 's_small', 's_reach']); nothing computed"
+ },
+ {
+  "name": "end to end (N=21): check passes, both placements counted",
+  "ok": true,
+  "check": {
+   "env": true,
+   "NG_unset": true,
+   "rho": true,
+   "MU": true,
+   "SG": true,
+   "R0": true,
+   "PAD": true,
+   "NGQ": true,
+   "start_points": true,
+   "space_cut": true,
+   "TE": true,
+   "sha256": true
+  },
+  "placements": {
+   "base": "counted",
+   "half": "counted"
+  },
+  "tail": ""
+ },
+ {
+  "name": "N=21 base: gates hold; all columns written and finite",
+  "ok": true,
+  "gates": {
+   "zero_modes": 2,
+   "orth": 1.6274908545407465e-15,
+   "inspace": 7.103523246395802e-12,
+   "surf": 6.207674132575409e-16,
+   "eig954": 0.0
+  },
+  "info": {
+   "nz": 606,
+   "ndof": 819,
+   "ncut": 48,
+   "asym": 5.191145820655888e-16,
+   "SG": 0.1,
+   "mass_start_vs_step_rel": 4.66780789897647e-16
+  },
+  "n_hard": 46,
+  "secs": 4.463221311569214,
+  "rss_GB": 0.46547698974609375,
+  "virtual_GB": 0.6853828430175781
+ },
+ {
+  "name": "N=21 half: gates hold; all columns written and finite",
+  "ok": true,
+  "gates": {
+   "zero_modes": 2,
+   "orth": 1.3605826107173529e-15,
+   "inspace": 8.141246497964377e-12,
+   "surf": 3.9578978760980806e-16,
+   "eig954": 0.0
+  },
+  "info": {
+   "nz": 618,
+   "ndof": 835,
+   "ncut": 52,
+   "asym": 7.485172199570005e-16,
+   "SG": 0.1,
+   "mass_start_vs_step_rel": 4.66780789897647e-16
+  },
+  "n_hard": 46,
+  "secs": 4.705816268920898,
+  "rss_GB": 0.481414794921875,
+  "virtual_GB": 0.7008552551269531
+ },
+ {
+  "name": "second start on the same output stops",
+  "ok": true
+ },
+ {
+  "name": "failing example: a gate off -> INVALID and no values written",
+  "ok": true,
+  "placements": {
+   "base": "INVALID (gates)",
+   "half": "INVALID (gates)"
+  }
+ },
+ {
+  "name": "time of the tool rows",
+  "ok": true,
+  "secs": 24.991485357284546
+ }
+]
