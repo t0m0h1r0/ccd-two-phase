@@ -2,7 +2,7 @@
 The Taylor-Green flow of the setting (K = 2 pi, A = 1, nu0 = .01, mu = .01, rho = 1; docs/notes/190) is written in the stream-function space of the scheme (phi~, 6 x 6), the 12 x 12 Gauss points of every
 cell are carried by the implicit midpoint half step (tau = 1.8 h^2), and the load  delta(v) = [s x s parts - run's rule] sum w rho (y_m(X) - y_n(x)).v(X)  is measured in the same dual norm as eta_delta
 (sup over the whole periodic space of delta(v)/a(v,v)^(1/2), translation removed).  Printed number: sqrt(T)*eta/tau/h^4 = the "eta part" of R/h^4 if every step had this eta.
-Nothing here is fitted. Parts: rule (1-D error of the kink), arith (slopes of the opened values, typed from out/read.txt), model, offsets, cells.   947_kyuseki_minamoto.py PART"""
+Nothing here is fitted. Parts: rule (1-D error of the kink), arith (slopes of the opened values, typed from out/read.txt), model, steps, offsets, cells, upper, grids, shifts, signed, fine.   947_kyuseki_minamoto.py PART"""
 import sys, os, math, importlib.util, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); STEP = os.path.join(HERE, "..", "..", "crest", "step"); sys.path.insert(0, STEP)
 from ba import F
@@ -102,4 +102,33 @@ def cells():
                 a = float((np.clip(np.minimum((k + 1)/N, cy + h) - np.maximum(k/N, cy - h), 0, None)).mean()*N)
                 if 1e-9 < a < 1 - 1e-9: o.append(a)
         o = np.array(o); t = np.minimum(o, 1 - o); print("N %d cut cells %d (cut/N %.2f); smallest piece / h^2 %.1e; pieces under .1: %d, under .01: %d, under .001: %d" % (N, len(o), len(o)/N, t.min(), (t < .1).sum(), (t < .01).sum(), (t < .001).sum()))
-if __name__ == "__main__": dict(rule=rule, arith=arith, model=model, steps=steps, offsets=offsets, cells=cells)[sys.argv[1]]()
+def uncut_upper(N, s=4, t0=0., ctr=(.5473, .5119)):
+    """step 1, load of the uncut cells outside the circle only: (lower) sup over the periodic one-phase splines, energy of the whole box ; (upper) sup over the splines and the two uniform flows with the energy of
+    those cells only. A pair with v_L = v_H satisfies every interface condition, so the first set lies in the space of the scheme; the energy of the scheme is at least that of these cells, so the second is an upper bound for the
+    part of these cells (for these fields)."""
+    f = Fl(N); tau = 1.8/N**2; C = allc(N)[outside(N, ctr)]; a = load(f, C, s, tau, t0) - load(f, C, 1, tau, t0); lo = part(dual(a), N); U = np.array(uni(f, C, s, tau, t0)) - uni(f, C, 1, tau, t0)
+    x, w = gl(12); X, Y = [v.ravel() for v in np.meshgrid(x, x, indexing="ij")]; W = np.outer(w, w).ravel()/N**2; B = [[np.stack([hor(D[d][:, j][:, None], z)*N**d for j in range(6)]) for d in range(3)] for z in (X, Y)]; t = lambda i, j: (B[0][i][:, None]*B[1][j][None]).reshape(36, -1)
+    u, v = t(0, 1), -t(1, 0); ux, uy, vx = t(1, 1), t(0, 2), -t(2, 0); Ke = MU*(4*(ux*W) @ ux.T + ((uy + vx)*W) @ (uy + vx).T); mu, mv = u @ W, v @ W; n = N*N; K = np.zeros((n, n)); mass = np.zeros((n + 2, 2)); ij = C.astype(int); o = np.arange(36)
+    for i, k in ij: q = ((i + o//6 - 2) % N)*N + (k + o % 6 - 2) % N; K[np.ix_(q, q)] += Ke; mass[q, 0] += mu; mass[q, 1] += mv
+    mass[n, 0] = mass[n + 1, 1] = len(ij)/N**2; r = np.r_[a.ravel(), U]; r = r - mass @ (r[n:]/mass[n, 0]); on = np.diag(K) > 0; K = K[np.ix_(on, on)]; r = r[:n][on]; d = 1/np.sqrt(np.diag(K)); e, V = np.linalg.eigh(d[:, None]*K*d); c = (V.T @ (d*r))**2; out = [part(math.sqrt((c[e > q]/e[e > q]).sum()), N) for q in (1e-6, 1e-8, 1e-10, 1e-12)]; ww = np.zeros(n); ww[on] = d*(V[:, e > 1e-12] @ ((V.T @ (d*r))/e)[e > 1e-12]); dist = np.hypot(*[(C[:, j] + .5)/N - ctr[j] for j in (0, 1)]) - .26; near = C[dist*N < 1.5]; global NEAR; NEAR = (float((load(f, near, s, tau, t0) - load(f, near, 1, tau, t0)).ravel() @ ww/(a.ravel() @ ww)), len(near), len(C)); return lo, out, float(c[e <= 1e-12].sum()/c.sum()), int((e <= 1e-12).sum()), e[e > 1e-12].min()
+def uni(f, cells, s, tau, t0):
+    """load on the two uniform flows."""
+    N = f.N; g, w = comp(12, s); gx, gy = [v.ravel() for v in np.meshgrid(g, g, indexing="ij")]; ww = np.outer(w, w).ravel()/N**2; o = np.zeros(2); m = max(1, 150000//len(ww))
+    for q in range(0, len(cells), m): C = cells[q:q + m]; x = ((C[:, :1] + gx)/N).ravel(); y = ((C[:, 1:] + gy)/N).ravel(); u0 = f.vel(x, y, amp(t0)); X, Y = flow(f, x, y, tau/2, amp(t0)); um = f.vel(X, Y, amp(t0 + tau/2)); W = np.tile(ww, len(C)); o += [W @ (um[j] - u0[j]) for j in (0, 1)]
+    return o
+def grids():
+    for N in (24, 28, 32, 36, 40, 44, 48, 54, 64): lo, up, *_ = uncut_upper(N); print("N %d: lower %.4f upper %.4f ; share of the cells with the centre nearer than 1.5 h to the circle in the upper value: %.2f (%d of %d cells)" % (N, lo, up[-1], *NEAR), flush=True)
+def shifts():
+    """the circle moved by a fraction of a cell (as SHIFT does), the flow and the grid left in place."""
+    O = [0., .2, .4, .6, .8]
+    for N in (24, 36, 48): v = [uncut_upper(N, ctr=(.5473 + q/N, .5119 + q/N)) for q in O]; print("N %d, circle shifted by" % N, O, "cells: lower", " ".join("%.4f" % x[0] for x in v), "| upper", " ".join("%.4f" % x[1][-1] for x in v), flush=True)
+def signed():
+    """why a dip near N = 36: the error of the 12-point rule keeps one sign only for d below the first point; and the largest |error|/(d^3/3) over all d (the bound with d^3 holds for every h)."""
+    for n in (12, 24): x, w = gl(n); d = np.linspace(0, 1, 200001)[1:]; e = np.concatenate([(np.maximum(q[:, None] - x, 0)**2) @ w - q**3/3 for q in np.array_split(d, 40)]); print("%d points: largest |error|/(d^3/3) over 0 < d <= 1: %.4f" % (n, np.abs(e/(d**3/3)).max()))
+    x, w = gl(12); E = lambda d: (np.maximum(np.asarray(d)[..., None] - x, 0)**2) @ w - np.asarray(d)**3/3
+    for N in (24, 28, 32, 36, 40, 44, 48, 54, 64, 72, 96, 128): d = np.linspace(0, .9/N, 20001)[1:]; e = E(d); print("N %3d  dmax %.4f  error at dmax %+.2e  mean %+.2e  mean/(dmax^3/12) %+.3f" % (N, .9/N, e[-1], e.mean(), e.mean()/(d[-1]**3/12)))
+def fine():
+    for N in (72, 96, 128): f = Fl(N); tau = 1.8/N**2; C = allc(N)[outside(N)]; print("N %d: lower %.4f" % (N, part(dual(load(f, C, 4, tau, 0.) - load(f, C, 1, tau, 0.)), N)), flush=True)
+def upper():
+    for N in (24, 36, 48): lo, up, nul, k, em = uncut_upper(N); print("N %d, uncut cells outside the circle, step 1: lower %.4f ; upper with eigenvalue cut 1e-6, -8, -10, -12: %s ; load on the %d null directions %.0e of its square, smallest kept %.1e" % (N, lo, " ".join("%.4f" % v for v in up), k, nul, em), flush=True)
+if __name__ == "__main__": dict(rule=rule, arith=arith, model=model, steps=steps, offsets=offsets, cells=cells, upper=upper, grids=grids, shifts=shifts, signed=signed, fine=fine)[sys.argv[1]]()

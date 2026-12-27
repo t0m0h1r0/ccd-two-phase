@@ -1,0 +1,81 @@
+== rule
+largest error of the n-point rule for (d - x)_+^2 on [0, 1], over 0 < d <= dmax = s*1.8/N; ratio to dmax^3/3
+half step, uncut 12 | first point 0.00922 | 24: 1.39e-06 (0.079) rms 7.3e-07; 36: 6.65e-07 (0.128) rms 2.7e-07; 48: 3.97e-07 (0.181) rms 2.4e-07; 72: 3.97e-07 (0.610) rms 2.0e-07; 96: 2.74e-07 (0.998) rms 1.0e-07; 144: 8.14e-08 (1.000) rms 3.1e-08; 196: 3.23e-08 (1.000) rms 1.2e-08; 400: 3.80e-09 (1.000) rms 1.4e-09
+full step, uncut 12 | first point 0.00922 | 24: 3.50e-06 (0.025) rms 1.6e-06; 36: 2.21e-06 (0.053) rms 8.2e-07; 48: 1.39e-06 (0.079) rms 7.3e-07; 72: 6.65e-07 (0.128) rms 2.7e-07; 96: 3.97e-07 (0.181) rms 2.4e-07; 144: 3.97e-07 (0.610) rms 2.0e-07; 196: 2.58e-07 (1.000) rms 9.8e-08; 400: 3.04e-08 (1.000) rms 1.1e-08
+half step, 24 | first point 0.00241 | 24: 2.22e-07 (0.013) rms 9.6e-08; 36: 1.22e-07 (0.024) rms 4.7e-08; 48: 6.68e-08 (0.030) rms 3.2e-08; 72: 2.53e-08 (0.039) rms 1.4e-08; 96: 2.53e-08 (0.092) rms 1.2e-08; 144: 9.78e-09 (0.120) rms 4.5e-09; 196: 7.05e-09 (0.219) rms 4.3e-09; 400: 3.80e-09 (1.000) rms 1.4e-09
+== signed
+12 points: largest |error|/(d^3/3) over 0 < d <= 1: 1.0000
+24 points: largest |error|/(d^3/3) over 0 < d <= 1: 1.0000
+N  24  dmax 0.0375  error at dmax +1.29e-06  mean +3.48e-07  mean/(dmax^3/12) +0.079
+N  28  dmax 0.0321  error at dmax +1.33e-06  mean +1.79e-07  mean/(dmax^3/12) +0.065
+N  32  dmax 0.0281  error at dmax +1.01e-06  mean +3.50e-08  mean/(dmax^3/12) +0.019
+N  36  dmax 0.0250  error at dmax +6.65e-07  mean -6.62e-08  mean/(dmax^3/12) -0.051
+N  40  dmax 0.0225  error at dmax +3.63e-07  mean -1.31e-07  mean/(dmax^3/12) -0.138
+N  44  dmax 0.0205  error at dmax +1.25e-07  mean -1.68e-07  mean/(dmax^3/12) -0.236
+N  48  dmax 0.0187  error at dmax -5.49e-08  mean -1.86e-07  mean/(dmax^3/12) -0.339
+N  54  dmax 0.0167  error at dmax -2.35e-07  mean -1.91e-07  mean/(dmax^3/12) -0.495
+N  64  dmax 0.0141  error at dmax -3.74e-07  mean -1.68e-07  mean/(dmax^3/12) -0.726
+N  72  dmax 0.0125  error at dmax -3.97e-07  mean -1.41e-07  mean/(dmax^3/12) -0.864
+N  96  dmax 0.0094  error at dmax -2.74e-07  mean -6.87e-08  mean/(dmax^3/12) -1.000
+N 128  dmax 0.0070  error at dmax -1.16e-07  mean -2.90e-08  mean/(dmax^3/12) -1.000
+== arith
+steps 1, M/4, M/2, 3M/4, M (values / h^4)
+24 eta part 0.0114 0.0137 0.0200 0.0222 0.0116 | m+q part 0.0011 0.0022 0.0073 0.0324 0.0465 | largest 0.0222 0.0465 sum 0.0687
+36 eta part 0.0051 0.0124 0.0067 0.0107 0.0106 | m+q part 0.0011 0.0003 0.0005 0.0032 0.0062 | largest 0.0124 0.0062 sum 0.0185
+48 eta part 0.0240 0.0196 0.0200 0.0251 0.0270 | m+q part 0.0016 0.0012 0.0006 0.0008 0.0017 | largest 0.0270 0.0017 sum 0.0287
+24 -> 36 slope: sum of the largest 7.23 | eta part, largest 5.44, mean over 5 steps 5.36 | m+q part 8.99 | eta part, same fraction of time 5.96 4.25 6.69 5.81 4.23 | any pair of steps 3.80 to 7.61
+36 -> 48 slope: sum of the largest 2.48 | eta part, largest 1.29, mean over 5 steps 0.76 | m+q part 8.41 | eta part, same fraction of time -1.35 2.39 0.22 1.02 0.75 | any pair of steps -1.75 to 2.39
+24 -> 48 slope: sum of the largest 5.26 | eta part, largest 3.72, mean over 5 steps 3.45 | m+q part 8.75 | eta part, same fraction of time 2.93 3.48 4.00 3.82 2.79 | any pair of steps 2.76 to 4.18
+spread of the eta part inside one grid, largest/smallest: {24: 1.95, 36: 2.4, 48: 1.37}
+m/eta: {24: ['2e-03', '4e-03', '5e-03', '2e-02', '7e-02'], 36: ['2e-04', '2e-04', '4e-04', '1e-03', '7e-03'], 48: ['8e-05', '1e-04', '4e-04', '5e-04', '1e-03']}
+a factor 1.10 on one value moves the slope by: 24-36 0.24, 36-48 0.33, 24-48 0.14
+a factor 1.25 on one value moves the slope by: 24-36 0.55, 36-48 0.78, 24-48 0.32
+a factor 1.50 on one value moves the slope by: 24-36 1.00, 36-48 1.41, 24-48 0.58
+a factor 2.00 on one value moves the slope by: 24-36 1.71, 36-48 2.41, 24-48 1.00
+== cells
+N 24 cut cells 50 (cut/N 2.08); smallest piece / h^2 9.7e-04; pieces under .1: 23, under .01: 3, under .001: 1
+N 36 cut cells 74 (cut/N 2.06); smallest piece / h^2 2.6e-05; pieces under .1: 26, under .01: 9, under .001: 4
+N 48 cut cells 100 (cut/N 2.08); smallest piece / h^2 6.0e-04; pieces under .1: 39, under .01: 12, under .001: 3
+== model
+tool 1: reflections against the full box, N = 24: 1.1e-13 of the load
+tool 2: tau = 0: load 0.0e+00
+N  24  eta 1.766e-11  eta part/h^4 0.0005 | s = 8: 0.0007
+N  30  eta 6.545e-12  eta part/h^4 0.0007
+N  36  eta 1.562e-12  eta part/h^4 0.0005 | s = 8: 0.0006
+N  42  eta 4.473e-13  eta part/h^4 0.0004
+N  48  eta 1.385e-13  eta part/h^4 0.0003 | s = 8: 0.0002
+N  54  eta 4.201e-14  eta part/h^4 0.0002
+N  64  eta 8.999e-15  eta part/h^4 0.0001
+N  72  eta 3.045e-15  eta part/h^4 0.0001
+N  96  eta 2.341e-16  eta part/h^4 0.0000
+N 144  eta 1.019e-17  eta part/h^4 0.0000
+== steps
+N 24, whole box, steps 1, M/2, M: 0.0005 0.0005 0.0005 | step 1, only the uncut cells outside the circle (428 of 576): 0.0013
+N 36, whole box, steps 1, M/2, M: 0.0005 0.0005 0.0004 | step 1, only the uncut cells outside the circle (986 of 1296): 0.0010
+N 48, whole box, steps 1, M/2, M: 0.0003 0.0002 0.0002 | step 1, only the uncut cells outside the circle (1769 of 2304): 0.0019
+== offsets
+N 24, flow shifted by [(0.25, 0.5), (0.5, 0.5), (0.13, 0.71), (0.62, 0.37), (0.85, 0.19)] cells: 0.0011 0.0012 0.0009 0.0012 0.0008
+N 36, flow shifted by [(0.25, 0.5), (0.5, 0.5), (0.13, 0.71), (0.62, 0.37), (0.85, 0.19)] cells: 0.0005 0.0005 0.0005 0.0005 0.0005
+N 48, flow shifted by [(0.25, 0.5), (0.5, 0.5), (0.13, 0.71), (0.62, 0.37), (0.85, 0.19)] cells: 0.0003 0.0003 0.0003 0.0003 0.0003
+== upper
+N 24, uncut cells outside the circle, step 1: lower 0.0013 ; upper with eigenvalue cut 1e-6, -8, -10, -12: 0.1097 0.1097 0.1097 0.1097 ; load on the 1 null directions 5e-10 of its square, smallest kept 2.8e-03
+N 36, uncut cells outside the circle, step 1: lower 0.0010 ; upper with eigenvalue cut 1e-6, -8, -10, -12: 0.0440 0.0440 0.0440 0.0440 ; load on the 1 null directions 3e-11 of its square, smallest kept 5.5e-04
+N 48, uncut cells outside the circle, step 1: lower 0.0019 ; upper with eigenvalue cut 1e-6, -8, -10, -12: 0.1567 0.1567 0.1567 0.1567 ; load on the 1 null directions 8e-15 of its square, smallest kept 1.7e-04
+== grids
+N 24: lower 0.0013 upper 0.1097 ; share of the cells with the centre nearer than 1.5 h to the circle in the upper value: 1.01 (42 of 428 cells)
+N 28: lower 0.0015 upper 0.0972 ; share of the cells with the centre nearer than 1.5 h to the circle in the upper value: 1.01 (48 of 591 cells)
+N 32: lower 0.0012 upper 0.0661 ; share of the cells with the centre nearer than 1.5 h to the circle in the upper value: 1.01 (52 of 778 cells)
+N 36: lower 0.0010 upper 0.0440 ; share of the cells with the centre nearer than 1.5 h to the circle in the upper value: 0.98 (59 of 986 cells)
+N 40: lower 0.0011 upper 0.0725 ; share of the cells with the centre nearer than 1.5 h to the circle in the upper value: 0.90 (64 of 1219 cells)
+N 44: lower 0.0014 upper 0.1091 ; share of the cells with the centre nearer than 1.5 h to the circle in the upper value: 1.01 (70 of 1482 cells)
+N 48: lower 0.0019 upper 0.1567 ; share of the cells with the centre nearer than 1.5 h to the circle in the upper value: 1.01 (76 of 1769 cells)
+N 54: lower 0.0027 upper 0.2625 ; share of the cells with the centre nearer than 1.5 h to the circle in the upper value: 1.00 (82 of 2240 cells)
+N 64: lower 0.0044 upper 0.3818 ; share of the cells with the centre nearer than 1.5 h to the circle in the upper value: 1.01 (98 of 3159 cells)
+== shifts
+N 24, circle shifted by [0.0, 0.2, 0.4, 0.6, 0.8] cells: lower 0.0013 0.0013 0.0013 0.0012 0.0012 | upper 0.1097 0.0678 0.0730 0.1136 0.1004
+N 36, circle shifted by [0.0, 0.2, 0.4, 0.6, 0.8] cells: lower 0.0010 0.0009 0.0009 0.0009 0.0009 | upper 0.0440 0.0485 0.0549 0.0750 0.0699
+N 48, circle shifted by [0.0, 0.2, 0.4, 0.6, 0.8] cells: lower 0.0019 0.0019 0.0019 0.0019 0.0020 | upper 0.1567 0.1643 0.1699 0.1798 0.1700
+== fine
+N 72: lower 0.0054
+N 96: lower 0.0059
+N 128: lower 0.0051
