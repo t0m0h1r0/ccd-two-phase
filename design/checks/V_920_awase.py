@@ -1,6 +1,6 @@
 """V_920_awase: 粘性の跳びの組の空間の精度の読みの台本 2 本（kspace1 381b5e2a・kspace2 e50c963d）を、作り物と当てはめた場だけで突き合わせる。
 実の走りの記録は読まない。使い方：python -I V_920_awase.py WORK PART [N] NAME（WORK は下の準備で作った場所、NAME は台帳の名）。
-PART = fit N | read1 N | read2 N | cmp | judge | gate | open"""
+PART = judge | gate | open | real KINK256 | fit N | e2e | cmp"""
 import sys, os, json, math, shutil, copy, subprocess, io, contextlib, importlib.util
 W = sys.argv[1]; FAKE = W + '/fake'; PART = sys.argv[2]; OUT = W + '/out'; os.makedirs(OUT, exist_ok=True)
 os.environ.update(HOME=W + '/home', GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL='/dev/null', GIT_ALLOW_PROTOCOL='file',
@@ -22,35 +22,23 @@ def fit(N):
         K1.np.savez(rundir(N) + '/s_%03d.npz' % k, c1=c, y1=y)
         if j == 1: K1.np.savez(rundir(N) + '/s_000.npz', c1=c, y1=y)      # 門が在る事を見るだけの写し
     print('fit', N, 'ok')
-def rand(N):     # 当てはめが 1.5 GB に入らない格子：厳密な円の上の曲線と、固定の種の乱数の係数（解の当てはめでない。読みの道だけを比べる）
-    d = W + '/runs/n%d' % N; os.makedirs(d, exist_ok=True); L = K1.load_modules(N); rng = K1.np.random.default_rng(920)
+def v1(N): return jload('e2e_1.json')['reads'][str(N)]
+def v2(N): return jload('e2e_2.json')['reads'][str(N)]
+def pair(cols, d, N, tag):
+    worst = (0, ''); over = 0; cnt = 0; npd = 0
     for j in (1, 2, 3):
-        c = K1.np.asarray(L['RM'].make_c(L['NC'], tuple((K1.X0 + K1.UD*(j*TE/3) - .5)*N), N)); y = rng.standard_normal(K1.Lite(c, N).ndof)
-        K1.np.savez(d + '/s_%03d.npz' % (MS[N]*j//3), c1=c, y1=y)
-        if j == 1: K1.np.savez(d + '/s_000.npz', c1=c, y1=y)
-    print('rand', N, 'ok')
-def read1(N):
-    M = MS[N]; r = [K1.read_time(rundir(N), N, M*j//3, M) for j in (1, 2, 3)]; jdump(dict(N=N, M=M, which=[M*j//3 for j in (1, 2, 3)], times=r), 'r1_%d.json' % N); print('read1', N, 'ok')
-def read2(N):
-    M = MS[N]; res = K2.one(N, M, rundir(N), K2.steps(N), OUT + '/r2raw_%d.json' % N); print('read2', N, 'ok')
-def v1(N): return jload('r1_%d.json' % N)
-def v2(N):
-    r = jload('r2raw_%d.json' % N); return {str(j): r[str(k)] for j, k in zip((1, 2, 3), K2.steps(N))}
+        for key, c in cols[j-1].items():
+            r, p = key.split('|'); e = d[str(j)][PH[p]][REG[r]]; npd += c['n'] != e['n']
+            for n1, n2 in NM.items():
+                rel = abs(c[n1] - e[n2])/abs(c[n1]); cnt += 1; over += rel > 1e-9
+                if rel > 1e-9: print('     超え %s N=%d T%d %s %s 相対差 %.2e 値 %.3e' % (tag, N, j, key, n1, rel, c[n1]))
+                if rel > worst[0]: worst = (rel, 'T%d %s %s' % (j, key, n1))
+    print('%s N=%d 値 %d 個、相対差の最大 %.2e（%s）、1e-9 超え %d、点の数の違う領域 %d' % (tag, N, cnt, worst[0], worst[1], over, npd))
 def cmp():
+    a = jload('e2e_1.json'); b = jload('e2e_2.json')
     for N in ALL:
-        if not (os.path.exists(OUT + '/r1_%d.json' % N) and os.path.exists(OUT + '/r2raw_%d.json' % N)): print('N', N, '読めていない'); continue
-        a, b = v1(N), v2(N); worst = (0, ''); nd = []; cnt = 0; npd = []
-        for j in (1, 2, 3):
-            for key, c in a['times'][j-1]['cols'].items():
-                r, p = key.split('|'); d = b[str(j)][PH[p]][REG[r]]
-                if c['n'] != d['n']: npd.append((j, key, c['n'], d['n']))
-                for n1, n2 in NM.items():
-                    rel = abs(c[n1] - d[n2])/abs(c[n1]); cnt += 1
-                    if rel > 1e-9: nd.append((j, key, n1, rel))
-                    if rel > worst[0]: worst = (rel, 'T%d %s %s' % (j, key, n1))
-        print('N=%d 値 %d 個、相対差の最大 %.2e（%s）、1e-9 を超える %d 個、点の数の違う領域 %d' % (N, cnt, worst[0], worst[1], len(nd), len(npd)))
-        for x in nd[:8]: print('   ', x)
-        for x in npd[:8]: print('    npts', x)
+        pair([t['cols'] for t in a['reads'][str(N)]['times']], b['reads'][str(N)], N, '読み（同じ状態）')
+        pair(a['control_cols'][str(N)], b['control'][str(N)], N, '対照（各自の当てはめ）')
 
 # ---------- 語の突き合わせ（同じ数を 2 本へ） ----------
 def mk(p=4.0):
@@ -172,36 +160,92 @@ def opening():
     url = g('remote', 'get-url', 'origin'); assert url == W + '/bare.git', url
     r = subprocess.run(['git', 'ls-remote', 'https://example.invalid/x.git'], capture_output=True, text=True); assert r.returncode and 'not allowed' in r.stderr, r.stderr
     print('偽の元:', 'WORK/bare.git ／ https は', r.stderr.strip().splitlines()[-1])
-    runs = {}
-    for N in ALL:
-        L, gg = base(N); runs[N] = W + '/open%d' % N; write(runs[N], L, gg, N, True)
+    runs = fake_runs()
     calls = []
-    def spawn1(r, N): calls.append(N); return v1(N)
-    def fit1(N): calls.append(('fit', N)); return dict(N=N, times=v1(N)['times'])
-    def meas2(N, d, tmp): calls.append(N); return v2(N)
+    def spawn1(r, N): calls.append(N); raise RuntimeError('差し替え')
+    def fit1(N): calls.append(('ctl', N)); raise RuntimeError('差し替え')
+    def meas2(N, d, tmp): calls.append(N); raise RuntimeError('差し替え')
+    def ctl2(N, tmp): calls.append(('ctl', N)); raise RuntimeError('差し替え')
     K2.measure_grid = meas2
     V = K2.TABLE_VERSION; G = K2.OPEN_GROUP
     cases = [('行が無い', '## 未開封の値\n| 組 |\n'), ('別の版', '## 未開封の値\n許す：%s %s\n' % ('0'*40, G)), ('短い版', '## 未開封の値\n許す：%s %s\n' % (V[:8], G)),
              ('別の組', '## 未開封の値\n許す：%s 粘性の跳び（256 点）\n' % V), ('節の外', '## 別\n許す：%s %s\n' % (V, G)), ('行の後ろに字', '## 未開封の値\n許す：%s %s（済）\n' % (V, G)),
              ('許しの行が在る', '## 未開封の値\n- 許す：%s %s\n' % (V, G))]
+    def run2(idn, rr):
+        try: return K2.mode_open(idn, [rr[N] for N in GR], d24=rr[24], controlfn=ctl2)
+        except Exception as ex: return ['例外 ' + type(ex).__name__]
     for name, text in cases:
         now(text); calls.clear(); buf = []
-        with contextlib.redirect_stdout(io.StringIO()):
-            res = K1.run_all(dict(runs), K1.SAME_ID, out=buf.append, spawn_fn=spawn1, fit_fn=fit1)
-        n1 = len(calls); o1 = bool(res.get('opened')); calls.clear()
-        out2 = K2.mode_open(K2.SAME_ID, [runs[N] for N in GR], d24=runs[24]); n2 = len(calls); o2 = any(x.startswith('開いた') for x in out2)
-        print('%s | 1: %s（読み %d 回） | 2: %s（読み %d 回）' % (name, '開く' if o1 else '開かない', n1, '開く' if o2 else '開かない', n2))
-        if name == '許しの行が在る':
-            open(OUT + '/open1.txt', 'w').write('\n'.join(buf)); open(OUT + '/open2.txt', 'w').write('\n'.join(out2))
-    # 番号違い・門の外れでは、許しが在っても読まない
+        res = K1.run_all(dict(runs), K1.SAME_ID, out=buf.append, spawn_fn=spawn1, fit_fn=fit1); c1 = list(calls); calls.clear()
+        out2 = run2(K2.SAME_ID, runs); c2 = list(calls)
+        print('%s | 1: 呼び出し %s %s | 2: 呼び出し %s %s' % (name, c1[:2], str(res.get('word'))[:30], c2[:2], out2[0][:30]))
+    # 本物の口（差し替え無し）でも、行が無ければ開かない
+    now(cases[0][1])
+    for label, cmd in cli(runs, ['--open', K1.SAME_ID]):
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        hit = [l for l in r.stdout.splitlines() if l.startswith(('開かない', '開いた', '(M1)', '対照 ', '(M2)'))]
+        print('本物の口 %s 行が無い：終了 %d、該当の行 %s %s' % (label, r.returncode, [h[:60] for h in hit[:3]], r.stderr[-300:]))
+    now(cases[-1][1])
     for name, idn, rr in (('番号違い', '8089672120', dict(runs)), ('格子 60 が無い', K1.SAME_ID, {**runs, 60: W + '/nothing'})):
-        calls.clear(); res = K1.run_all(rr, idn, out=lambda s: None, spawn_fn=spawn1, fit_fn=fit1); n1 = len(calls); calls.clear()
-        try: out2 = K2.mode_open(idn, [rr[N] for N in GR], d24=rr[24])
-        except Exception as ex: out2 = ['例外 ' + type(ex).__name__]
-        print('%s | 1: 読み %d 回 | 2: 読み %d 回 %s' % (name, n1, len(calls), out2[0][:40]))
+        calls.clear(); K1.run_all(rr, idn, out=lambda s: None, spawn_fn=spawn1, fit_fn=fit1); c1 = list(calls); calls.clear(); out2 = run2(idn, rr)
+        print('%s（許しは在る） | 1: 呼び出し %s | 2: 呼び出し %s %s' % (name, c1, calls, out2[0][:30]))
+    # 対照が落ちたら、走りの読みは 0 回か
+    calls.clear(); res = K1.run_all(dict(runs), K1.SAME_ID, out=lambda s: None, spawn_fn=spawn1, fit_fn=fit1); c1 = list(calls); calls.clear(); out2 = run2(K2.SAME_ID, runs)
+    print('対照が落ちる | 1: 呼び出し %s opened=%s | 2: 呼び出し %s %s' % (c1, res.get('opened'), calls, out2[0][:40]))
+
+def fake_runs():
+    runs = {}
+    for N in ALL:
+        L, gg = base(N); runs[N] = W + '/open%d' % N; write(runs[N], L, gg, N, True)
+    return runs
+def cli(runs, head):
+    py = [sys.executable, '-I', '-B']
+    return [('1', py + [FAKE + '/design/checks/842_kspace1.py', *head, runs[36], runs[48], runs[60], runs[24]]),
+            ('2', py + [FAKE + '/design/checks/842_kspace2/ks2.py', *head, runs[36], runs[48], runs[60], '--g24', runs[24]])]
+
+# ---------- 端から端：2 本の --open の本物の道（差し替え無し。状態は当てはめた場、許しは偽の main） ----------
+def e2e():
+    assert g('remote', 'get-url', 'origin') == W + '/bare.git'
+    now('## 未開封の値\n- 許す：%s %s\n' % (K2.TABLE_VERSION, K2.OPEN_GROUP))
+    runs = fake_runs(); buf = []
+    res = K1.run_all(dict(runs), K1.SAME_ID, out=buf.append)
+    open(OUT + '/open1.txt', 'w').write('\n'.join(buf))
+    print('1: opened', res.get('opened'), '語', res.get('word'), {k: v['word'] for k, v in res.get('words', {}).items()})
+    if res.get('words'): jdump(dict(reads=res['reads'], control_cols=res['control_cols']), 'e2e_1.json')
+    else: print(buf[-5:])
+    C = {}; R = {}; mg = K2.measure_grid
+    def ctl(N, tmp): C[N] = K2.control_grid(N, tmp); return C[N]
+    def meas(N, d, tmp): R[N] = mg(N, d, tmp); return R[N]
+    K2.measure_grid = meas
+    out2 = K2.mode_open(K2.SAME_ID, [runs[N] for N in GR], d24=runs[24], controlfn=ctl)
+    open(OUT + '/open2.txt', 'w').write('\n'.join(out2)); print('2:', [l for l in out2 if l.startswith(('開', '(M1)', '各 process'))])
+    if len(R) == 4: jdump(dict(reads=R, control=C), 'e2e_2.json')
+    a = buf; b = out2
+    print('出力の行 1: 対照の欄 %d／走りの欄 %d／重い相の分け %d' % (sum(l.startswith('   対照 ') for l in a), sum(l.startswith('      ') for l in a), sum(l.startswith('記録 N=') for l in a)))
+    print('出力の行 2: 対照の欄 %d／記録 p(24→36) %d／重い相の分け %d' % (sum(l.startswith('対照 M') and '｜' in l and 'p(' not in l for l in b), sum('記録 p(24→36)' in l for l in b), sum(l.startswith('H/') for l in b)))
+    for tag, t in (('1', a), ('2', b)):
+        for pre in ('(M1)', '(M2)'):
+            for l in [x for x in t if x.startswith(pre)][:1]: print(tag, l[:260])
+
+# ---------- 実の記録：鍵の名と、値を出さない口（--open は使わない） ----------
+def real(root):
+    d = {24: root + '/kk24', 36: root + '/kk36', 48: root + '/kk48_96', 60: W + '/no-run-60'}
+    for N in (24, 36, 48):
+        names = {}
+        def add(k, v): names.setdefault(k, set()).update(v)
+        for ln in open(d[N] + '/log'):
+            r = json.loads(ln); add('log の行', r)
+            for k in ('head', 'lines', 'rec'):
+                if isinstance(r.get(k), dict): add(k, r[k])
+            if isinstance(r.get('rec'), dict) and isinstance(r['rec'].get('stop'), dict): add('stop', r['rec']['stop'])
+        if os.path.isfile(d[N] + '/gate.jsonl'):
+            for ln in open(d[N] + '/gate.jsonl'): add('gate.jsonl', json.loads(ln))
+        print('格子', N, '鍵の名', {k: sorted(v) for k, v in names.items()})
+        print('   1 人目が要る gate の鍵で無い物', sorted(set(K1.GATE_KEYS) - names.get('gate.jsonl', set())), '／rec の鍵で無い物', sorted(set(K1.REC_KEYS) - names.get('rec', set())))
+    for label, cmd in cli(d, []):
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        print('--- 実の記録・値を出さない口', label, '終了', r.returncode); print(r.stdout.replace(root, 'RUNS').replace(W, 'WORK')); print(r.stderr[-600:].replace(root, 'RUNS'))
 
 if PART == 'fit': fit(int(sys.argv[3]))
-elif PART == 'rand': rand(int(sys.argv[3]))
-elif PART == 'read1': read1(int(sys.argv[3]))
-elif PART == 'read2': read2(int(sys.argv[3]))
-else: dict(cmp=cmp, judge=judge, gate=gate, open=opening)[PART]()
+elif PART == 'real': real(sys.argv[3])
+else: dict(cmp=cmp, judge=judge, gate=gate, open=opening, e2e=e2e)[PART]()
