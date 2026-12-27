@@ -1,16 +1,19 @@
 """粘性の跳びの組：相の中と界面の近くの空間の精度の、読みの台本（2 人目）。表 TABLE_KINK_SPACE.md（de93820887d3308230a92845230a8022220ab8a0）、固定は design/checks/842_kspace2.md の K1〜K22。
 量の作り方は 685_e_space/sp.py（4a80f4fc）の字（interface・norms・measure・table）。厳密解は kink.uref。値の前に決めた事だけを書く。
 使い方（Python は 1 コア・CPU 制限つきの入口で、-I をつけて流す）：
-  ks2.py D24 D36 D48                      既定：値を出さない（3 本が終わったか・設定・NTH = 256 N_c・門・欠け・NaN）
-  ks2.py --open 8107668736 D24 D36 D48 [--save OUT.json]   同じ答えの確かめの番号を引数で受け、門が全部通る時だけ値を計算して読む
+  ks2.py D36 D48 D60 [--g24 D24]          既定：値を出さない（3 本が終わったか・設定・NTH = 256 N_c・門・欠け・NaN）。格子 24 は記録だけ
+  ks2.py --open 8107668736 D36 D48 D60 [--g24 D24] [--save OUT.json]   番号を引数で受け、門が全部通り、main の許しの行（open_gate）が在る時だけ値を計算して読む
   ks2.py --tools [synthetic|gates|dist|fit N|all]  道具の行
 環境：KS2_PATH（コロンで区切った、走りの台本・基の方式の置き場）、KS2_RUNS（道具の行の元にする走りの置き場。--tools だけ）。"""
 import os, sys, json, math, copy, subprocess, tempfile, shutil
 import numpy as np
 
 SAME_ID = '8107668736'
-GRIDS = (24, 36, 48)
-MSTEP = {24: 24, 36: 54, 48: 96}
+GRIDS = (36, 48, 60)                              # 読む格子（足し書き 2：#145 8112336006。24・36・48 から替えた）
+RECORD = 24                                       # 格子 24 は記録だけ（合否・語に入れない）
+MSTEP = {24: 24, 36: 54, 48: 96, 60: 150}
+TABLE_VERSION = '2eb567ff9a4e66ec4833cb9956eeb9b267429850'    # 足し書き 2 の入った表の版（qa/685-time-table）
+OPEN_GROUP = '粘性の跳びの組での、相の中と界面の近くの空間の精度'     # docs/now.md「未開封の値」の許しの行の組
 NTH_PER_NC = 256
 TE, R_, R2_, DELTA = .075, .26, .32, 1/16
 X0 = (.5473, .5119)
@@ -23,7 +26,8 @@ WORDS = ['1 区間 256 点の設定で',
          '置き方 1 つ（中心）',
          '次数の値は言えない（傾きの散りを並べる）',
          '粘性が違う時に収束の定理が当たるかは言わない',
-         'G6 の成立ではない']
+         'G6 の成立ではない',
+         '読む格子は 36・48・60（値の前に 24・36・48 から替えた：#145 8112336006）']
 HEAD_EXPECT = dict(r=1000., mmu=100., CASE='tgs', WT='mass', SGM=.1, R=.26, shift=0., T=.075)
 CALLS = []                                        # 誤差を計算する関数の呼び出しの数え（T7）
 
@@ -122,7 +126,7 @@ def table(V):
             for nm in NORMS:
                 for j in ('1', '2', '3'):
                     e = [V[N][j][p][reg][nm] for N in GRIDS]
-                    sl = [slope(e[0], e[1], 24, 36), slope(e[1], e[2], 36, 48)]; n += 1
+                    sl = [slope(e[0], e[1], GRIDS[0], GRIDS[1]), slope(e[1], e[2], GRIDS[1], GRIDS[2])]; n += 1
                     for i, s in enumerate(sl): allv.append((s, '%s/%s/%s' % (p, reg, nm), 'T×%s/3' % j, i))
         bad = [x for x in allv if not x[0] >= line]
         out[name] = dict(ok=not bad, n=n, bad=bad, all=sorted(allv, key=lambda x: (x[0], x[1], x[2], x[3])))
@@ -261,44 +265,66 @@ def header(): return list(WORDS)
 
 
 # ---------------------------------------------------------------- 口
-def mode_default(dirs):
+def mode_default(dirs, d24=None):
     g = gate_all(dirs); lines = []
     for N in GRIDS:
         why, info = g[N]
         lines.append('格子 %d：%s｜歩 %s/%d｜NTH %s（256 N_c = %d）' % (N, '門 全部通る' if not why else '門 外れ', info.get('steps', '?'), MSTEP[N], info.get('NTH', '?'), NTH_PER_NC*(2*N//3)))
         for w in why: lines.append('  外れ：' + w)
     ok = not any(g[N][0] for N in GRIDS)
-    lines.append('門：%s。値は開いていない（既定の口）。' % ('3 本とも全部通る。--open 8107668736 で開ける' if ok else '外れが在る。読めない（行 0）。--open は開かない'))
+    if d24:
+        why24, info24 = check_run(d24, RECORD)
+        lines.append('格子 24（記録だけ。合否・語に入れない）：%s' % ('門 全部通る' if not why24 else '行 0 に当たる：' + '；'.join(why24[:4]) + '。その訳を書いて並べない（語は替えない）'))
+    else: lines.append('格子 24（記録だけ）：走りの指定が無い。記録は並べない')
+    lines.append('門：%s。値は開いていない（既定の口）。' % ('36・48・60 の 3 本とも全部通る。--open 8107668736 で開ける（許しの行も要る）' if ok else '外れが在る。読めない（行 0）。--open は開かない'))
     return ok, lines + header()
 
 
-def mode_open(idarg, dirs, save=None):
-    ok, lines = mode_default(dirs)
+def open_gate_default():
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+    from tools.ops.open_gate import require_open
+    return require_open(TABLE_VERSION, OPEN_GROUP)
+
+
+def mode_open(idarg, dirs, save=None, d24=None, gatefn=None):
+    ok, lines = mode_default(dirs, d24)
     if str(idarg) != SAME_ID: return ['開かない：同じ答えの確かめの番号が %s と違う。' % SAME_ID] + lines
     if not ok: return ['開かない：門が外れている。'] + lines
+    try: (gatefn or open_gate_default)()          # 値を 1 つも読む前に、main の許しの行を確かめる（#902）
+    except SystemExit as ex: return ['%s' % (ex.code if isinstance(ex.code, str) else '開かない：許しの行が確かめられない')] + lines
     tmp = tempfile.mkdtemp(prefix='ks2_')
     try:
         V = {}
         for N, d in zip(GRIDS, dirs):
             V[N] = measure_grid(N, d, tmp)
+        V24 = None; note24 = []
+        if d24:
+            if check_run(d24, RECORD)[0]: note24 = ['格子 24：行 0 に当たるので並べない（語は替えない）']
+            else:
+                try: V24 = measure_grid(RECORD, d24, tmp)
+                except Exception as ex: note24 = ['格子 24：読みが落ちた（記録だけ）：%s' % str(ex)[:100]]
         if save: json.dump({str(N): V[N] for N in GRIDS}, open(save, 'w'))
     finally: shutil.rmtree(tmp, ignore_errors=True)
     out, res = read_V(V)
-    return ['開いた：番号 %s・門 全部通る。' % idarg] + out + ['(M1) %s／(M2) %s' % res] + split_lines(V) + table_lines(V) + header()
+    return ['開いた：番号 %s・門 全部通る・許しの行が在る。' % idarg] + [l for l in lines if l.startswith('格子 24')] + out + ['(M1) %s／(M2) %s' % res] + note24 + split_lines(V) + table_lines(V, V24) + header()
 
 
 def fmt(x): return '無し' if x is None else '%.4e' % x
 
 
-def table_lines(V):
-    out = ['傾きの散り（欄・時刻ごとの l2/max の値 と 傾き 24→36・36→48）']
+def table_lines(V, V24=None):
+    out = ['傾きの散り（欄・時刻ごとの l2/max の値（格子 36・48・60）と 傾き 36→48・48→60）' + ('。格子 24 は記録：p(24→36) を最後に並べる' if V24 else '')]
     for name in ('M1', 'M2'):
         for p, reg in FIELDS[name]:
             for nm in NORMS:
                 for j in ('1', '2', '3'):
                     try:
-                        e = [V[N][j][p][reg][nm] for N in GRIDS]; sl = [slope(e[0], e[1], 24, 36), slope(e[1], e[2], 36, 48)]
-                        out.append('%s %s/%s/%s T×%s/3：%s %s %s｜%.3f %.3f' % (name, p, reg, nm, j, fmt(e[0]), fmt(e[1]), fmt(e[2]), *sl))
+                        e = [V[N][j][p][reg][nm] for N in GRIDS]; sl = [slope(e[0], e[1], GRIDS[0], GRIDS[1]), slope(e[1], e[2], GRIDS[1], GRIDS[2])]
+                        rec = ''
+                        if V24:
+                            try: rec = '｜記録 p(24→36) %.3f' % slope(V24[str(j)][p][reg][nm], e[0], 24, 36)
+                            except (TypeError, ValueError, ZeroDivisionError, KeyError): rec = '｜記録 p(24→36) 作れない'
+                        out.append('%s %s/%s/%s T×%s/3：%s %s %s｜%.3f %.3f%s' % (name, p, reg, nm, j, fmt(e[0]), fmt(e[1]), fmt(e[2]), *sl, rec))
                     except (TypeError, ValueError, ZeroDivisionError): out.append('%s %s/%s/%s T×%s/3：作れない' % (name, p, reg, nm, j))
     return out
 
@@ -311,7 +337,7 @@ def split_lines(V):
                 for j in ('1', '2', '3'):
                     e = [V[N][j]['H_split'][reg][part][nm] for N in GRIDS]
                     if any(x is None for x in e): out.append('H/%s/%s/%s T×%s/3：点無し' % (reg, part, nm, j)); continue
-                    try: sl = [slope(e[0], e[1], 24, 36), slope(e[1], e[2], 36, 48)]; sls = '%.3f %.3f' % tuple(sl)
+                    try: sl = [slope(e[0], e[1], GRIDS[0], GRIDS[1]), slope(e[1], e[2], GRIDS[1], GRIDS[2])]; sls = '%.3f %.3f' % tuple(sl)
                     except (ValueError, ZeroDivisionError): sls = '作れない'
                     out.append('H/%s/%s/%s T×%s/3：%s %s %s｜%s' % (reg, part, nm, j, fmt(e[0]), fmt(e[1]), fmt(e[2]), sls))
     return out
@@ -334,21 +360,35 @@ def tool_synthetic():
     for p_, want in ((4.0, ('超える', '超える')), (3.7, ('超えない', '超える')), (2.0, ('超えない', '超える')), (1.7, ('超えない', '超えない'))):
         lines, res = read_V(syn(p_)); row('T2 合成 h^%.1f' % p_, res == want, '(M1) %s／(M2) %s（期待 %s／%s）' % (res + want))
     lines, res = read_V(syn(4.0)); row('T2 低い方から 3 つ', all('傾き' in l for l in lines) and lines[0].count('；') == 2, lines[0][:120])
-    V = scale(syn(4.0), 36, '1', 'H', 'inner', 'max', 1.2); lines, res = read_V(V); t = table(V)
+    V = scale(syn(4.0), 48, '1', 'H', 'inner', 'max', 1.2); lines, res = read_V(V); t = table(V)
     row('T3 (M1) の 1 欄だけ悪い', res == ('超えない', '超える') and t['M1']['bad'] and t['M1']['bad'][0][1] == 'H/inner/max' and t['M1']['bad'][0][2] == 'T×1/3', '%s／%s 名指し %s' % (res + (t['M1']['bad'][:1],)))
-    V = scale(syn(4.0), 36, '2', 'all', 'whole', 'l2', 1.2); lines, res = read_V(V); t = table(V)
+    V = scale(syn(4.0), 48, '2', 'all', 'whole', 'l2', 1.2); lines, res = read_V(V); t = table(V)
     row('T3 (M2) の 1 欄だけ 1.2 倍（傾きは 1.8 以上のまま）', res == ('超える', '超える'), '%s／%s' % res)
-    V = scale(syn(4.0), 36, '2', 'all', 'whole', 'l2', 4.0); lines, res = read_V(V); t = table(V)
+    V = scale(syn(4.0), 48, '2', 'all', 'whole', 'l2', 4.0); lines, res = read_V(V); t = table(V)
     row('T3 (M2) の 1 欄だけ 4 倍', res == ('超える', '超えない') and t['M2']['bad'][0][1] == 'all/whole/l2' and t['M2']['bad'][0][2] == 'T×2/3', '%s／%s 名指し %s' % (res + (t['M2']['bad'][:1],)))
-    V = scale(syn(4.0), 36, '1', 'L', 'inner', 'l2', 4.0); lines, res = read_V(V)
+    V = scale(syn(4.0), 48, '1', 'L', 'inner', 'l2', 4.0); lines, res = read_V(V)
     row('T8 行 1 (M1) が落ち (M2) は通る（M1 の欄だけ 4 倍）', res == ('超えない', '超える'), '%s／%s' % res)
-    V = syn(4.0); V[24]['1']['L']['inner'] = dict(l2=None, max=None, n=0, ws=0.); lines, res = read_V(V)
+    V = syn(4.0); V[36]['1']['L']['inner'] = dict(l2=None, max=None, n=0, ws=0.); lines, res = read_V(V)
     row('点の無い領域は読めない', res == ('読めない', '読めない') and '点の無い領域' in lines[0], lines[0][:100])
-    V = syn(4.0); V[36]['2']['H']['near']['max'] = 0.; lines, res = read_V(V)
+    V = syn(4.0); V[48]['2']['H']['near']['max'] = 0.; lines, res = read_V(V)
     row('誤差 0 は読めない', res == ('読めない', '読めない'), lines[0][:100])
-    V = syn(4.0); V[36]['2']['H']['near']['l2'] = float('nan'); lines, res = read_V(V)
+    V = syn(4.0); V[48]['2']['H']['near']['l2'] = float('nan'); lines, res = read_V(V)
     row('誤差 NaN は読めない', res == ('読めない', '読めない'), lines[0][:100])
-    out = '\n'.join(header()); row('T9 6 つの字', all(w in out for w in WORDS), '6 つ')
+    out = '\n'.join(header()); row('T9 7 つの字', all(w in out for w in WORDS) and len(WORDS) == 7, '7 つ（読む格子 36・48・60 の字を含む）')
+    # 足し書き 2：格子・歩・NTH・傾きの組
+    row('T10 読む格子と歩（格子 60：M = 150、歩 50・100・150、N_c = 40、NTH = 10240）', GRIDS == (36, 48, 60) and steps(60) == [50, 100, 150] and 2*60//3 == 40 and NTH_PER_NC*40 == 10240 and steps(36) == [18, 36, 54] and steps(48) == [32, 64, 96], '%s %s' % (GRIDS, steps(60)))
+    t = table(syn(4.0)); sl = sorted(set(round(x[0], 12) for x in t['M1']['all']))
+    row('T10 傾きの組：h^4 の合成で p(36→48) = p(48→60) = 4（ln(4/3)・ln(5/4) の取り違えが無い）', sl == [4.0], str(sl))
+    t = table(syn(1.7)); sl = sorted(set(round(x[0], 12) for x in t['M2']['all']))
+    row('T10 同、h^1.7 で両方の傾きが 1.7', sl == [1.7], str(sl))
+    V = syn(4.0); V[48]['1']['L']['inner']['l2'] *= 1.5; t = table(V); bad = {(x[3]) for x in t['M1']['bad']}
+    row('T10 中の格子 48 の 1 欄だけ大きい：p(36→48) が下がり p(48→60) は上がる（名指しは傾き 1 つめ）', bad == {0}, '外れた傾きの番号 %s' % sorted(bad))
+    old = slope
+    try:
+        globals()['slope'] = lambda ea, eb, Na, Nb: math.log(ea/eb)/math.log(1.5)       # 直しを外した形（24→36 の ln 1.5 のまま）
+        t2 = table(syn(4.0)); sl2 = sorted(set(round(x[0], 6) for x in t2['M1']['all']))
+    finally: globals()['slope'] = old
+    row('T10 直しを外すと落ちる：傾きの分母を ln 1.5 に戻した形は、上の「傾きの組」の行（= 4）に当たらない', sl2 != [4.0], str(sl2))
     return rows
 
 
@@ -360,36 +400,38 @@ def tool_gates(e2e=False):
     want = math.sqrt(.15**2/.075) + .3 + .075*8*.3 + .01 + .02 + .03 + .04 + .05 + .13 + 3*.075/256
     row('T7 R_of の手計算（N = 4、M = 1）', abs(R_of(g1, 4, 1) - 1.3086014637) < 1e-9 and abs(R_of(g1, 4, 1) - want) < 1e-12, '%.10f（手計算 1.3086014637）' % R_of(g1, 4, 1))
     base = tempfile.mkdtemp(prefix='ks2_t_')
+    G0 = GRIDS[0]; NC0 = 2*G0//3
     try:
-        src = {24: runs + '/kk24', 36: runs + '/kk36', 48: runs + '/kk48_96'}
+        src = {24: runs + '/kk24', 36: runs + '/kk36', 48: runs + '/kk48_96', 60: os.environ.get('KS2_S60', runs + '/kk48_96')}
         tpl = [json.loads(x) for x in open(src[48] + '/log') if x.strip()]; tg = [json.loads(x) for x in open(src[48] + '/gate.jsonl') if x.strip()]
-        def build(root, mut=None):
+        trecs = [r for r in tpl if 'rec' in r and r['rec']['k'] >= 1]
+        def build(root, mut=None, grids=GRIDS):
             dirs = []
-            for N in GRIDS:
+            for N in grids:
                 M = MSTEP[N]; d = '%s/n%d' % (root, N); os.makedirs(d); NC = 2*N//3
                 head = copy.deepcopy(tpl[0]['head']); head.update(N=N, Nc=NC, M=M, NTH=NTH_PER_NC*NC, tau=TE/M)
-                recs = copy.deepcopy([r for r in tpl if 'rec' in r and r['rec']['k'] >= 1][:M])
+                recs = [copy.deepcopy(trecs[i % len(trecs)]) for i in range(M)]          # 格子 60 は 150 歩：元の 96 歩を巡らせる
                 for i, r in enumerate(recs): r['rec']['k'] = i + 1
                 lines_row = copy.deepcopy([r for r in tpl if 'lines' in r][0])
                 rows_ = [dict(head=head), dict(rec=dict(k=0)), lines_row] + recs + [dict(done=True)]
-                g = copy.deepcopy(tg[:M])
+                g = [copy.deepcopy(tg[i % len(tg)]) for i in range(M)]
                 for i, x in enumerate(g): x['k'] = i + 1
                 if mut: rows_, g = mut(N, rows_, g)
                 if rows_ is not None: open(d + '/log', 'w').write('\n'.join(json.dumps(r) for r in rows_) + '\n')
                 if g is not None: open(d + '/gate.jsonl', 'w').write('\n'.join(json.dumps(x) for x in g) + '\n')
                 for k in steps(N):
-                    if os.path.exists(src[N] + '/s_000.npz') and not (mut and getattr(mut, 'nostate', False) and N == 24): shutil.copy(src[N] + '/s_000.npz', d + '/s_%03d.npz' % k)
+                    if os.path.exists(src[N] + '/s_000.npz') and not (mut and getattr(mut, 'nostate', False) and N == G0): shutil.copy(src[N] + '/s_000.npz', d + '/s_%03d.npz' % k)
                 dirs.append(d)
             return dirs
         dirs = build(base + '/ok'); ok, lines = mode_default(dirs)
-        row('T7 元（全部通る組）', ok, '；'.join(l for l in lines if l.startswith('格子'))[:200])
-        def case(name, want, mut, grid=24):
+        row('T7 元（全部通る組。格子 36・48・60）', ok, '；'.join(l for l in lines if l.startswith('格子 ') and '：門' in l)[:240] + ' '.join(l for l in lines if l.startswith('  外れ'))[:300])
+        def case(name, want, mut, grid=G0):
             root = base + '/c%d' % len(rows); dirs = build(root, mut); g = gate_all(dirs)
-            hit = [w for w in g[grid][0] if w.startswith(want)]; others = [w for N in GRIDS for w in g[N][0] if not w.startswith(want)]
+            hit = [w for w in g[grid][0] if w.startswith(want)]; others = [w for N in GRIDS for w in g[N][0] if not w.startswith(want) or N != grid]
             row(name, hit and not others, '期待 %s｜出た %s' % (want, g[grid][0][:2]))
-        def rec_set(f):
+        def rec_set(f, grid=G0):
             def m(N, rows_, g):
-                if N == 24: f(rows_, g)
+                if N == grid: f(rows_, g)
                 return rows_, g
             return m
         def lastrec(rows_): return [r['rec'] for r in rows_ if 'rec' in r and r['rec'].get('k', 0) >= 1]
@@ -407,27 +449,36 @@ def tool_gates(e2e=False):
         case('T7 (f) grad_y0 ≥ 1（grad は < 1）', '(f)', rec_set(lambda r, g: g[3].__setitem__('grad_y0', 1.0)))
         case('T7 (f) gate.jsonl の歩が足りない', '(f)', rec_set(lambda r, g: g.pop()))
         case('T7 (f) grad の鍵が無い', '(f)', rec_set(lambda r, g: g[3].pop('grad')))
-        def nogate(N, rows_, g): return rows_, (None if N == 24 else g)
+        def nogate(N, rows_, g): return rows_, (None if N == G0 else g)
         case('T7 (f) gate.jsonl が無い', '(f)', nogate)
         case('T7 (g) R > .1 h⁴', '(g)', rec_set(lambda r, g: g[3].__setitem__('eta', 1.0)))
         for nth in (128, 64, 512):
-            case('T7 (h) NTH = %d N_c' % nth, '(h)', rec_set(lambda r, g, nth=nth: r[0]['head'].__setitem__('NTH', nth*16)))
+            case('T7 (h) NTH = %d N_c' % nth, '(h)', rec_set(lambda r, g, nth=nth: r[0]['head'].__setitem__('NTH', nth*NC0)))
         case('T7 (i) 設定 r = 100', '(i)', rec_set(lambda r, g: r[0]['head'].__setitem__('r', 100.)))
         case('T7 (i) M が違う', '(i)', rec_set(lambda r, g: r[0]['head'].__setitem__('M', 12)))
+        # 格子 60 の字：M = 150・NTH = 10240。前の格子の字（M = 96・NTH = 8192）は外れる
+        case('T7 格子 60：NTH = 8192（格子 48 の字）は (h)', '(h)', rec_set(lambda r, g: r[0]['head'].__setitem__('NTH', 8192), grid=60), grid=60)
+        case('T7 格子 60：M = 96（格子 48 の字）は (i)', '(i)', rec_set(lambda r, g: r[0]['head'].__setitem__('M', 96), grid=60), grid=60)
         def nostate(N, rows_, g): return rows_, g
         nostate.nostate = True
         case('T7 (j) s_kkk が無い', '(j)', nostate)
-        # NaN の状態：作った後で 1 つ書き換える
-        root = base + '/nan'; dirs = build(root); z = dict(np.load(dirs[0] + '/s_%03d.npz' % steps(24)[1])); z['y1'] = z['y1'].copy(); z['y1'][3] = np.nan; np.savez(dirs[0] + '/s_%03d.npz' % steps(24)[1], **z)
-        g = gate_all(dirs); row('T7 (j) 状態に NaN', any(w.startswith('(j)') for w in g[24][0]) and not g[36][0], str(g[24][0][:1]))
+        root = base + '/nan'; dirs = build(root); zp = dirs[0] + '/s_%03d.npz' % steps(G0)[1]; z = dict(np.load(zp)); z['y1'] = z['y1'].copy(); z['y1'][3] = np.nan; np.savez(zp, **z)
+        g = gate_all(dirs); row('T7 (j) 状態に NaN', any(w.startswith('(j)') for w in g[G0][0]) and not g[48][0] and not g[60][0], str(g[G0][0][:1]))
+        # 格子 24（記録だけ）
+        d24 = build(base + '/r24', None, grids=(24,))[0]; okd = build(base + '/o1')
+        w24, _ = check_run(d24, 24); row('T7 格子 24 の元の組は門を通る（記録の側）', not w24, str(w24[:2]))
+        def m24(N, rows_, g): return rows_, g
+        d24b = build(base + '/r24b', rec_set(lambda r, g: r[0]['head'].__setitem__('NTH', 128*16), grid=24), grids=(24,))[0]
         # 開かない事：誤差を計算する関数の呼び出しを数える
         real = measure_grid; cnt = []
-        def stub(N, d, tmp):
-            cnt.append(N); return syn(4.0)[N]
+        def stub(N, d, tmp): cnt.append(N); return syn(4.0, grids=(24,) + GRIDS)[N]
         measure_grid = stub
+        yes = lambda: 'permit'
         try:
-            def run(dirs, idarg): cnt.clear(); out = mode_open(idarg, dirs); return len(cnt), out
-            okd = build(base + '/o1'); n, out = run(okd, SAME_ID); row('T7 開く：全部通る・合う番号', n == 3 and any('開いた' in l for l in out) and any(l.startswith('(M1) 超える／(M2) 超える') for l in out), '呼び出し %d 回（格子ごと）' % n)
+            def run(dirs, idarg, d24=None, gatefn=yes): cnt.clear(); out = mode_open(idarg, dirs, d24=d24, gatefn=gatefn); return len(cnt), out
+            n, out = run(okd, SAME_ID); row('T7 開く：全部通る・合う番号・許し有り', n == 3 and any('開いた' in l for l in out) and any(l.startswith('(M1) 超える／(M2) 超える') for l in out) and any('走りの指定が無い' in l for l in out), '呼び出し %d 回（格子ごと）' % n)
+            n, out = run(okd, SAME_ID, d24); row('T7 開く：格子 24 を足す（記録）。36・48・60 の 3 回＋格子 24 の 1 回、記録の p(24→36) が並ぶ', n == 4 and any('記録 p(24→36)' in l for l in out), '呼び出し %d 回' % n)
+            n, out = run(okd, SAME_ID, d24b); row('T7 格子 24 が行 0 に当たる：並べず語は同じ', n == 3 and any('行 0 に当たる' in l for l in out) and any(l.startswith('(M1) 超える／(M2) 超える') for l in out) and not any('記録 p(24→36)' in l for l in out), '呼び出し %d 回' % n)
             n, out = run(okd, '1'); row('T7 開かない：番号が違う', n == 0 and out[0].startswith('開かない'), '呼び出し %d 回' % n)
             n, out = run(okd, 'xx'); row('T7 開かない：番号が文字', n == 0, '呼び出し %d 回' % n)
             n, out = run(dirs, SAME_ID); row('T7 開かない：状態に NaN の組', n == 0 and out[0].startswith('開かない'), '呼び出し %d 回' % n)
@@ -437,10 +488,43 @@ def tool_gates(e2e=False):
             def mnd(N, rows_, g): return rows_[:-1], g
             dnd = build(base + '/ond', mnd); n, out = run(dnd, SAME_ID); row('T7 開かない：終わっていない組', n == 0 and any('(a)' in l for l in out), '呼び出し %d 回' % n)
             cnt.clear(); mode_default(okd); row('T7 既定の口は誤差を計算しない', len(cnt) == 0, '呼び出し %d 回' % len(cnt))
+            # T11 open_gate（#902）：許しの行が無ければ開かない事を例で
+            def refuse(): raise SystemExit('開かない：許しの行が無い（例）')
+            n, out = run(okd, SAME_ID, gatefn=refuse); row('T11 許しが無い（拒否する門）：誤差の関数 0 回、理由の行が出て、7 つの字が付く', n == 0 and out[0].startswith('開かない：許しの行が無い') and all(w in '\n'.join(out) for w in WORDS), '呼び出し %d 回' % n)
+            # 直しを外した形（門を呼ばない）なら、同じ拒否の例で誤差の関数が呼ばれる＝上の行が落ちる
+            n, out = run(okd, SAME_ID, gatefn=lambda: None); row('T11 直しを外すと落ちる：門を呼ばない形では、許しが無い例でも誤差を計算する（上の行の条件 n == 0 を満たさない）', n == 3, '呼び出し %d 回' % n)
+            # 実の open_gate：本物の main には許しの行が無い → 開かない
+            real_ok = False
+            try: open_gate_default()
+            except SystemExit as ex: real_ok = isinstance(ex.code, str) and ex.code.startswith('開かない')
+            row('T11 実の open_gate（この枝の origin/main）：許しの行が無ければ SystemExit（開かない）', real_ok, '本物の main の now.md を読んだ結果')
+            cnt.clear(); out = mode_open(SAME_ID, okd); row('T11 実の open_gate を通る口：誤差の関数 0 回（許しが無い間は開かない）', len(cnt) == 0 and out[0].startswith('開かない'), out[0][:90])
+            # 許しの行が在る例（一時のリポジトリ）：許可される。表の版・組が違えば拒否
+            import subprocess as sp_
+            sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+            from tools.ops.open_gate import require_open
+            bare = base + '/bare.git'; wc = base + '/wc'
+            sp_.run(['git', 'init', '-q', '--bare', '-b', 'main', bare], check=True); sp_.run(['git', 'clone', '-q', bare, wc], check=True, capture_output=True)
+            def commit(txt):
+                os.makedirs(wc + '/docs', exist_ok=True); open(wc + '/docs/now.md', 'w').write(txt)
+                for c in (['add', '-A'], ['-c', 'user.name=t', '-c', 'user.email=none', 'commit', '-qm', 'x', '--allow-empty'], ['push', '-q', 'origin', 'HEAD:main']): sp_.run(['git', '-C', wc] + c, check=True, capture_output=True)
+            commit('## 未開封の値\n許す：%s %s\n' % ('other', OPEN_GROUP)); refused = False
+            try: require_open(TABLE_VERSION, OPEN_GROUP, repo=wc)
+            except SystemExit: refused = True
+            row('T11 例：許しの行が無い（別の版の行だけ）→ 拒否', refused, '')
+            commit('## 未開封の値\n- 許す：%s %s\n' % (TABLE_VERSION, OPEN_GROUP)); permitted = False
+            try: permitted = bool(require_open(TABLE_VERSION, OPEN_GROUP, repo=wc))
+            except SystemExit: pass
+            row('T11 例：許しの行が在る → 許可', permitted, '')
+            n, out = run(okd, SAME_ID, gatefn=lambda: require_open(TABLE_VERSION, OPEN_GROUP, repo=wc)); row('T11 例：許しの行が在る一時のリポジトリを門にした口は開く（3 回）', n == 3, '呼び出し %d 回' % n)
+            commit('## 別の節\n許す：%s %s\n' % (TABLE_VERSION, OPEN_GROUP)); refused = False
+            try: require_open(TABLE_VERSION, OPEN_GROUP, repo=wc)
+            except SystemExit: refused = True
+            row('T11 例：「未開封の値」の節の外の行 → 拒否', refused, '')
         finally: measure_grid = real
         if e2e:
-            out = mode_open(SAME_ID, okd); good = any(l.startswith('(M1) ') and '／(M2) ' in l for l in out) and any('開いた' in l for l in out) and any(l.startswith('記録（合否にしない') for l in out)
-            row('T7 端から端：本物の読み（作り物の組：状態は s_000 の写しで、値に意味は無い）', good, '出力 %d 行' % len(out))
+            out = mode_open(SAME_ID, okd, d24=d24, gatefn=yes); good = any(l.startswith('(M1) ') and '／(M2) ' in l for l in out) and any('開いた' in l for l in out) and any(l.startswith('記録（合否にしない') for l in out) and any('記録 p(24→36)' in l for l in out)
+            row('T7 端から端：本物の読み（作り物の組：状態は当てはめた s_000 の写しで、値に意味は無い。許しの門だけ差し替え）', good, '出力 %d 行' % len(out))
     finally: shutil.rmtree(base, ignore_errors=True)
     return rows
 
@@ -458,47 +542,67 @@ def tool_dist():
     return rows
 
 
-def tool_fit(N, rundir):
-    """T1・T5・T6：始めの状態 s_000（当てはめだけ）。自由度・PAD・切れたセルの点・厳密解に対する誤差。"""
-    M = MSTEP[N]; ns = lib(N, M); out = tempfile.mktemp(suffix='.json', prefix='ks2f_')
-    r = one(N, M, rundir, [0], out)['0']; os.remove(out)
-    return r
+def fit_save(N, outdir):
+    """走りを使わずに、時刻 0 の厳密解を空間に当てはめる（tk.py の始めの当てはめと同じ式）。outdir/s_000.npz に c1・y1。"""
+    M = MSTEP[N]; ns = lib(N, M); T, D, RM, G, T3 = ns['T'], ns['D'], ns['RM'], ns['G'], ns['T3']
+    import t4
+    CTR = np.array(X0); D.a = D.a_ = T3.a = t4.R0 = R_; D.CTR = CTR; D.T = TE; D.TAU = TE/M; D.setup()
+    NC = 2*N//3; c0 = np.asarray(RM.make_c(NC, (CTR - .5)*N, N)); P = RM.space(c0); S, Z = P['S'], P['Z']
+    q = G.Pts(c0, [(0, 0)]); B = q.B(S, (0, 0)); tg = {p: np.concatenate(D.uref(q.p[p][0], q.p[p][1], 0.)) for p in q.p}
+    y, _ = G.solve(Z.T @ q.gram(B).toarray() @ Z, Z, lambda y: q.load(B, {p: tg[p] - B[p] @ y for p in B}), np.zeros(S.ndof), 5)
+    os.makedirs(outdir, exist_ok=True); np.savez(outdir + '/s_000.npz', c1=c0, y1=y)
 
 
-def tool_fit_all():
-    runs = os.environ['KS2_RUNS']; src = {24: runs + '/kk24', 36: runs + '/kk36', 48: runs + '/kk48_96'}; R = {}; rows = []
-    for N in GRIDS:
-        out = tempfile.mktemp(suffix='.json', prefix='ks2g_')
-        r = subprocess.run([sys.executable, '-I', os.path.abspath(__file__), '--fit', str(N), src[N], out], env=dict(os.environ), capture_output=True, text=True)
-        if r.returncode: print('外れ T1 格子 %d が落ちた：%s' % (N, r.stderr[-300:])); return [False]
-        R[N] = json.load(open(out))['0']; os.remove(out)
-    for N in GRIDS:
-        c = R[N]; npts = {p: {r: c[p][r]['n'] for r in ('inner', 'near', 'whole')} for p in ('L', 'H', 'all')}
-        ok = c['ndof'] > 0 and c['pad'] == 1 and c['cut_points'] == 24 and all(v > 0 for p in npts.values() for v in p.values())
-        rows.append(ok); print('%s T1 格子 %d：自由度 %d（len(y) と一致は読みの中で確認）PAD %d 切れたセルの点 %d 点の数 %s' % ('OK  ' if ok else '外れ', N, c['ndof'], c['pad'], c['cut_points'], npts))
-    V = {N: {j: R[N] for j in ('1', '2', '3')} for N in GRIDS}     # 時刻 0 だけ。3 時刻に同じ物を並べる（傾きの欄の形を使う）
-    why = unreadable_V(V); ok = not why; rows.append(ok); print('%s T5 有限・正・点あり：%s' % ('OK  ' if ok else '外れ', why[:3]))
-    t = table(V)
-    mono = all(V[24]['1'][p][r][nm] > V[36]['1'][p][r][nm] > V[48]['1'][p][r][nm] for name in ('M1', 'M2') for p, r in FIELDS[name] for nm in NORMS)
-    rows.append(mono); print('%s T5 全部の欄が格子を細かくすると単調に減る' % ('OK  ' if mono else '外れ'))
-    for name, line in (('M1', 3.0), ('M2', 1.8)):
-        s = [x for x in t[name]['all'] if x[2] == 'T×1/3']; mn = s[0]; ok = mn[0] >= line; rows.append(ok)
-        print('%s T5 %s 時刻 0 の当てはめ誤差の傾き：最小 %.3f（%s 傾き%d）≥ %.1f' % ('OK  ' if ok else '外れ', name, mn[0], mn[1], mn[3] + 1, line))
-        for x in s[:3]: print('      低い方 %s 傾き%d %.3f' % (x[1], x[3] + 1, x[0]))
-    # T6
-    for N in GRIDS:
-        sp_ = R[N]['H_split']
-        for reg in ('inner', 'whole'):
-            c = R[N]['H'][reg]; a, b = sp_[reg]['lo'], sp_[reg]['hi']
-            ok = a['n'] + b['n'] == c['n'] and abs(a['ws'] + b['ws'] - c['ws']) <= 1e-12*c['ws'] and abs((a['l2']**2*a['ws'] if a['n'] else 0) + (b['l2']**2*b['ws'] if b['n'] else 0) - c['l2']**2*c['ws']) <= 1e-12*c['l2']**2*c['ws']
-            rows.append(ok); print('%s T6 格子 %d H/%s：lo %d 点・hi %d 点・合わせ %d 点、2 乗の重み付き和が合う' % ('OK  ' if ok else '外れ', N, reg, a['n'], b['n'], c['n']))
+def tool_fit_all(save60=None):
+    """T1・T5・T6：当てはめた場（走りを使わない）。格子 24・36・48・60。"""
+    runs = os.environ.get('KS2_RUNS'); R = {}; rows = []; tmp = tempfile.mkdtemp(prefix='ks2_fit_')
+    def row(name, ok, msg): rows.append(bool(ok)); print('%s %s %s' % ('OK  ' if ok else '外れ', name, msg))
+    try:
+        for N in (24,) + GRIDS:
+            out = tmp + '/f%d.json' % N
+            r = subprocess.run([sys.executable, '-I', os.path.abspath(__file__), '--fit', str(N), tmp + '/s%d' % N, out], env=dict(os.environ), capture_output=True, text=True)
+            if r.returncode: print('外れ T1 格子 %d が落ちた：%s' % (N, r.stderr[-400:])); return [False]
+            R[N] = json.load(open(out))['0']
+        if save60: shutil.copytree(tmp + '/s60', save60)
+        if runs and os.path.exists(runs + '/kk24/s_000.npz'):
+            a = np.load(runs + '/kk24/s_000.npz'); b = np.load(tmp + '/s24/s_000.npz'); d = float(np.abs(a['y1'] - b['y1']).max()); dc = float(np.abs(a['c1'] - b['c1']).max())
+            row('T1 走りを使わない当てはめが、A の走りの始めの状態（格子 24）と合う', d <= 1e-8*max(1., float(np.abs(a['y1']).max())) and dc <= 1e-12, 'y1 の差の最大 %.1e、c1 の差の最大 %.1e' % (d, dc))
+        for N in (24,) + GRIDS:
+            c = R[N]; npts = {p: {r: c[p][r]['n'] for r in ('inner', 'near', 'whole')} for p in ('L', 'H', 'all')}
+            ok = c['ndof'] > 0 and c['pad'] == 1 and c['cut_points'] == 24 and all(v > 0 for p in npts.values() for v in p.values())
+            row('T1 格子 %d' % N, ok, '自由度 %d PAD %d 切れたセルの点 %d 合わせの点の数 %s' % (c['ndof'], c['pad'], c['cut_points'], npts['all']))
+        V = {N: {j: R[N] for j in ('1', '2', '3')} for N in GRIDS}
+        why = unreadable_V(V); row('T5 有限・正・点あり', not why, str(why[:3]))
+        mono = all(R[24][p][r][nm] > R[36][p][r][nm] > R[48][p][r][nm] > R[60][p][r][nm] for name in ('M1', 'M2') for p, r in FIELDS[name] for nm in NORMS)
+        row('T5 全部の欄が格子 24・36・48・60 で単調に減る', mono, '')
+        t = table(V); rec24 = {}
+        for name in ('M1', 'M2'):
+            line = LINE[name]; allv = sorted(t[name]['all'], key=lambda x: (x[0], x[1], x[2], x[3]))
+            print('--- %s 当てはめた場（時刻 0）の傾き：低い方から 3 つずつ' % name)
+            for idx, lab in ((0, 'p(36→48)'), (1, 'p(48→60)')):
+                sub = [x for x in allv if x[3] == idx and x[2] == 'T×1/3']      # 時刻 0 の 1 つ（3 時刻は同じ物）
+                print('    %s：%s' % (lab, '；'.join('%s %.3f' % (x[1], x[0]) for x in sub[:3])))
+                short = [x for x in sub if x[0] < line]
+                print('    %s の線 %.1f に届かない欄 %d 個%s' % (lab, line, len(short), '：' + '；'.join('%s %.3f' % (x[1], x[0]) for x in short) if short else ''))
+        # 記録：p(24→36)
+        print('--- 記録 p(24→36)：低い方から 3 つずつ')
+        for name in ('M1', 'M2'):
+            v = sorted((slope(R[24][p][r][nm], R[36][p][r][nm], 24, 36), '%s/%s/%s' % (p, r, nm)) for p, r in FIELDS[name] for nm in NORMS)
+            print('    %s：%s｜線 %.1f に届かない欄 %d 個' % (name, '；'.join('%s %.3f' % (b, a) for a, b in v[:3]), LINE[name], sum(1 for a, b in v if a < LINE[name])))
+        for N in GRIDS:
+            sp_ = R[N]['H_split']
+            for reg in ('inner', 'whole'):
+                c = R[N]['H'][reg]; a, b = sp_[reg]['lo'], sp_[reg]['hi']
+                ok = a['n'] + b['n'] == c['n'] and abs(a['ws'] + b['ws'] - c['ws']) <= 1e-12*c['ws'] and abs((a['l2']**2*a['ws'] if a['n'] else 0) + (b['l2']**2*b['ws'] if b['n'] else 0) - c['l2']**2*c['ws']) <= 1e-12*c['l2']**2*c['ws']
+                row('T6 格子 %d H/%s' % (N, reg), ok, 'lo %d 点・hi %d 点・合わせ %d 点' % (a['n'], b['n'], c['n']))
+    finally: shutil.rmtree(tmp, ignore_errors=True)
     return rows
 
 
 def main(argv):
     if argv and argv[0] == '--one': one(int(argv[1]), MSTEP[int(argv[1])], argv[2], steps(int(argv[1])), argv[3]); return 0
     if argv and argv[0] == '--fit':
-        N = int(argv[1]); M = MSTEP[N]; one(N, M, argv[2], [0], argv[3]); return 0
+        N = int(argv[1]); M = MSTEP[N]; fit_save(N, argv[2]); one(N, M, argv[2], [0], argv[3]); return 0
     if argv and argv[0] == '--tools':
         part = argv[1] if len(argv) > 1 else 'all'; rows = []
         if part in ('synthetic', 'all'): rows += [r[1] for r in tool_synthetic()]
@@ -506,11 +610,13 @@ def main(argv):
         if part in ('dist', 'all'): rows += tool_dist()
         if part in ('fit', 'all'): rows += tool_fit_all()
         print('道具の行：%d 行中 %d 行 通る' % (len(rows), sum(rows))); return 0 if all(rows) else 1
+    d24 = None
+    if '--g24' in argv: i = argv.index('--g24'); d24 = argv[i + 1]; argv = argv[:i] + argv[i + 2:]
     if argv and argv[0] == '--open':
         save = None
         if '--save' in argv: i = argv.index('--save'); save = argv[i + 1]; argv = argv[:i] + argv[i + 2:]
-        print('\n'.join(mode_open(argv[1], argv[2:5], save))); return 0
-    if len(argv) == 3: ok, lines = mode_default(argv); print('\n'.join(lines)); return 0
+        print('\n'.join(mode_open(argv[1], argv[2:5], save, d24))); return 0
+    if len(argv) == 3: ok, lines = mode_default(argv, d24); print('\n'.join(lines)); return 0
     print(__doc__); return 2
 
 
