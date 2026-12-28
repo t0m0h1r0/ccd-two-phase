@@ -1,4 +1,4 @@
-"""#1018: count, from outside, (U5) the node-without-dof marks and (U4) the dropped short intervals of the base run. No step script is edited: functions are wrapped in memory and the three drop lines are watched with sys.monitoring.
+"""#1018: count, from outside, (U5) the node-without-dof marks and (U4) the dropped short intervals and shallow crossings (cut.py) of the base run. No step script is edited: functions are wrapped in memory and the drop lines are watched with sys.monitoring.
 kazoe.py wrap OUT   : run setups/stop_tau_h4/tac.py OUT with the counters; counts in OUT/kazoe.jsonl
 kazoe.py plain OUT  : run tac.py OUT through the same front door, no counters
 kazoe.py jiken OUT  : positive controls of the counters (no run)
@@ -18,6 +18,7 @@ if MODE == "plain": run_tac(); sys.exit()
 
 import numpy as np
 import fastA, r3t as T, t4, stop                                  # the order of tac.py
+import cut
 D, T3, RM, G = T.D, T.T3, T.RM, T.G; R = T3.R; me = __file__
 CELL = np.arange(6) - 2
 STEP = 0; MARK = {}; DROP = {}; LAST_PTS = {}; LAST_EXACT = [None]; FLOW = []
@@ -105,14 +106,42 @@ for name, fun, text, thr in LINES:
     n = [l for l in used if text in src[l - 1]]; assert len(n) == 1, (name, n); WATCH[code] = (name, n[0], thr)
 CUR = []                                                           # open calls of the watched functions: [code, evaluated, dropped, longest dropped, cross calls]
 def on_line(code, line):
-    if line != WATCH[code][1]: return sys.monitoring.DISABLE
-    f = sys._getframe(1); assert f.f_code is code and CUR and CUR[-1][0] is code; d = float(f.f_locals["b"] - f.f_locals["a"]); c = CUR[-1]; c[1] += 1
+    if line != (CROSS_LINE if code is cut.crossings.__code__ else WATCH[code][1]): return sys.monitoring.DISABLE
+    f = sys._getframe(1); assert f.f_code is code and CUR and CUR[-1][0] is code
+    if code is cut.crossings.__code__: return on_cross(f.f_locals, CUR[-1])
+    d = float(f.f_locals["b"] - f.f_locals["a"]); c = CUR[-1]; c[1] += 1
     if d < WATCH[code][2]: c[2] += 1; c[3] = max(c[3], d)
+# cut.py: watched by code object (r2space binds crossings by name, so no wrapper): entry, the line, return
+_src = open(cut.__file__).read().split("\n")
+def line_of(fun, text):
+    n = [l for l in {l for *_, l in fun.__code__.co_lines() if l} if text in _src[l - 1]]; assert len(n) == 1, (text, n); return n[0]
+CROSS_LINE = line_of(cut.crossings, "if lo < g < hi and abs(g - va) > 1e-15 and abs(g - vb) > 1e-15:"); line_of(cut.crossings, "elif abs(g - va) <= 1e-15 and a == 0.0:")
+CROSS, PIECES = "cut.py crossings（浅い交点。端の値が線から 1e-15 の内）", "cut.py curve_pieces（b - a < 1e-15）"
+WATCH[cut.crossings.__code__] = (CROSS, CROSS_LINE, 1e-15); WATCH[cut.curve_pieces.__code__] = (PIECES, line_of(cut.curve_pieces, "if b - a < 1e-15: continue"), 1e-15)
+def on_cross(v, c):
+    """one (monotone piece, grid value g) of crossings. Kept: the two clauses of the step's own if / elif. Dropped: g within 1e-15 of an end value that no clause keeps:
+    an inner extremum (counted once, at the piece that starts there: a > 0), or a knot reached at b = 1 whose value in the next segment is farther than 1e-15."""
+    g, va, vb, a, b, lo, hi = (float(v[q]) for q in ("g", "va", "vb", "a", "b", "lo", "hi")); c[1] += 1
+    if lo < g < hi and abs(g - va) > 1e-15 and abs(g - vb) > 1e-15: c[4] += 1; return
+    if abs(g - va) <= 1e-15 and a == 0.0: c[4] += 1; return
+    d = None
+    if abs(g - va) <= 1e-15 and a > 0.0: d = abs(g - va); over = lo < g < hi
+    elif abs(g - vb) <= 1e-15 and b == 1.0:
+        q = cut.seg_poly(v["c"], (v["j"] + 1) % v["Nc"]); q = q.real if np.array_equal(v["comp"], v["p"].real) else q.imag
+        if abs(g - float(q[0])) > 1e-15: d = abs(g - vb); over = lo < g < hi
+    if d is not None: c[2] += 1; c[3] = max(c[3], d); c[5] += int(over)
+def on_start(code, offset):
+    CUR.append([code, 0, 0, 0.0, 0, 0])
+def on_return(code, offset, out):
+    c = CUR.pop(); assert c[0] is code
+    close(c, len(out) != (c[4] if code is cut.crossings.__code__ else c[1] - c[2]), sys._getframe(1).f_back.f_code.co_name)
 TOOL = 3; sys.monitoring.use_tool_id(TOOL, "kazoe"); sys.monitoring.register_callback(TOOL, sys.monitoring.events.LINE, on_line)
-for code in WATCH: sys.monitoring.set_local_events(TOOL, code, sys.monitoring.events.LINE)
-def close(c, broken):
-    name = WATCH[c[0]][0]; where, _ = site(skip=("points", "cell_points", "_curve_quad", "__init__", "space")); key = (STEP, where, name)
-    o = DROP.setdefault(key, dict(step=STEP, site=where, line=name, calls=0, evaluated=0, dropped=0, longest_dropped=0.0, invariant_broken=0)); o["calls"] += 1; o["evaluated"] += c[1]; o["dropped"] += c[2]; o["longest_dropped"] = max(o["longest_dropped"], c[3]); o["invariant_broken"] += int(broken)
+E = sys.monitoring.events; sys.monitoring.register_callback(TOOL, E.PY_START, on_start); sys.monitoring.register_callback(TOOL, E.PY_RETURN, on_return)
+for code in WATCH: sys.monitoring.set_local_events(TOOL, code, E.LINE | (E.PY_START | E.PY_RETURN if code.co_filename == cut.__file__ else 0))
+def close(c, broken, via=None):
+    name = WATCH[c[0]][0] + (f" ← {via}" if via else ""); where, _ = site(skip=("points", "cell_points", "_curve_quad", "crossings", "curve_pieces", "__init__", "space")); key = (STEP, where, name)
+    o = DROP.setdefault(key, dict(step=STEP, site=where, line=name, calls=0, evaluated=0, dropped=0, longest_dropped=0.0, crossed=0 if c[0] is cut.crossings.__code__ else None, invariant_broken=0)); o["calls"] += 1; o["evaluated"] += c[1]; o["dropped"] += c[2]; o["longest_dropped"] = max(o["longest_dropped"], c[3]); o["invariant_broken"] += int(broken)
+    if o["crossed"] is not None: o["crossed"] += c[5]
 def watched(fun, check):
     code = fun.__code__
     def w(*a, **k):
@@ -160,17 +189,37 @@ def jiken():
     i, k = np.floor(x*n).astype(int), np.floor(z*n).astype(int); want = int((np.isin((node[0] - i + 2) % n, range(6)) & np.isin((node[1] - k + 2) % n, range(6))).sum()); y = np.zeros(S.ndof)
     for name, call in (("ev", lambda: G.ev(S2, "L", x, z)), ("vel", lambda: T3.vel(S2, "L", y, x, z)), ("bmat", lambda: (LAST_PTS.update(L=S.pts["L"]), G.bmat(S2, "L", x, z)))):
         MARK.clear(); call(); o = next(iter(MARK.values())); ok("mark " + name, want > 0 and o["marked_points"] == want and o["mask_mismatch"] == 0 and o["zero_vel_max"] > 0, dict(want=want, got=o))
-    MARK.clear(); DROP.clear(); S3 = R.Space.__new__(R.Space); S3.__dict__.update(S.__dict__); S3.extra_sig = [0.5 + 1.2e-16]; R.Space._curve_quad(S3); o = next(iter(DROP.values()))
+    one = lambda name: next(o for o in DROP.values() if o["line"].startswith(name))
+    MARK.clear(); DROP.clear(); S3 = R.Space.__new__(R.Space); S3.__dict__.update(S.__dict__); S3.extra_sig = [0.5 + 1.2e-16]; R.Space._curve_quad(S3); o = one("r2space.py _curve_quad")
     ok("drop _curve_quad", o["dropped"] == 1 and 0 < o["longest_dropped"] < 1e-15 and not o["invariant_broken"], o)
     Curve = R.Curve
     class Near(Curve):
         def __init__(s, c, N):
             super().__init__(c, N); more = [float(np.nextafter(j/N, 1)) for j in range(1, N)]; s.xext = list(s.xext) + more; s.yext = list(s.yext) + more
-    DROP.clear(); R.cell_points(Near(c0, D.N), 4, ngc=8); o = next(iter(DROP.values())); ok("drop cell_points", o["dropped"] > 0 and 0 < o["longest_dropped"] < 1e-16 and not o["invariant_broken"], o)
+    DROP.clear(); R.cell_points(Near(c0, D.N), 4, ngc=8); o = one("r2space.py cell_points"); ok("drop cell_points", o["dropped"] > 0 and 0 < o["longest_dropped"] < 1e-16 and not o["invariant_broken"], o)
     R.Curve = Near
-    try: DROP.clear(); G.points(c0, [(0, 0)]); o = next(iter(DROP.values()))
+    try: DROP.clear(); G.points(c0, [(0, 0)]); o = one("r3g.py points")
     finally: R.Curve = Curve
     ok("drop points", o["dropped"] > 0 and 0 < o["longest_dropped"] < 1e-15 and not o["invariant_broken"], o)
+    # cut.py: two breaks one ulp apart; a curve shifted so that its largest x-extremum lies 5e-16 beyond / short of a grid line
+    orig = cut.crossings
+    def near(c, N): return np.sort(np.r_[orig(c, N), np.nextafter(np.arange(1.0, len(c)), np.inf)])
+    cut.crossings = near
+    try: DROP.clear(); cut.curve_pieces(c0, D.N); o = one(PIECES)
+    finally: cut.crossings = orig
+    ok("drop curve_pieces", o["dropped"] >= len(c0) - 1 and 0 < o["longest_dropped"] < 1e-15 and not o["invariant_broken"], o)
+    ctr = D.CTR[0] + 1j*D.CTR[1]; c1 = ctr + (c0 - ctr)*np.exp(.3j); best = None   # turned, so that the extremum is inside a segment, not at a knot
+    for j in range(len(c1)):
+        q = cut.seg_poly(c1, j).real
+        for r in np.roots(np.polyder(q[::-1])):
+            if abs(r.imag) < 1e-7 and 0 < r.real < 1:
+                v = float(np.polyval(q[::-1], r.real))
+                if best is None or v > best: best = v
+    g = np.ceil(best*D.N)/D.N
+    for name, delta, want in (("beyond", 5e-16, True), ("short", -5e-16, False)):
+        DROP.clear(); cut.crossings(c1 + (g - best + delta), D.N); o = one(CROSS)
+        ok("drop crossings " + name, o["dropped"] >= 1 and (o["crossed"] >= 1) == want and 0 < o["longest_dropped"] <= 1e-15 and not o["invariant_broken"], o)
+    DROP.clear(); cut.crossings(c1, D.N); o = one(CROSS); ok("crossings unshifted: none", o["dropped"] == 0 and not o["invariant_broken"], o)
     for r in res: print(json.dumps(r))
     json.dump(res, open(OUT + "/jiken.json", "w"), indent=1); sys.exit(0 if all(r["ok"] for r in res) else 1)
 
