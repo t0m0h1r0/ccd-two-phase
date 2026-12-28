@@ -15,6 +15,7 @@ import tsukuri_b as TS
 import tameshi_b as T1                            # 偽の門の字（NISE_MON）
 
 HAN, GS, GM = "f3e581bf41e6be8f880993bbf08a49eeed3b9954", "980-S-dan2", "980-M4abc-dan2"
+G1 = "980-S-dan1"
 OK, NG = [], []
 
 
@@ -138,8 +139,11 @@ def main(moto, kotei, hyou, oki):
         return json.load(open(d + out)), json.load(open(d + out + ".shousai.json"))
 
     TS.M0 = 4
-    yurusu(GS, GM)
+    yurusu(GS, G1, GM)
     d0, motos = okiba("moto", {})
+    for t in "lh":                               # 読んではいけない dan1 の S1。開けば記録に残る
+        os.makedirs(f"{d0}/dan1/S1_{t}_24_1")
+        open(f"{d0}/dan1/S1_{t}_24_1/log", "w").write("yomanai\n")
 
     # ---- 場合。名 -> (替え方, 期待 {走り: (外の線, 行, 語, complete)}, 紙 S, 紙 MA, 紙の note に在る字)
     B = {}
@@ -298,19 +302,26 @@ def main(moto, kotei, hyou, oki):
     miru("固定の数（歩 720）と、歩 9 の走り：全部欠け", all(not v["complete"] for v in o["runs"].values()) and all(v["word"] is None for v in o["sheets"].values()))
     mon = ops + "/kiroku.txt"
     hashiri = lambda: [(j, x) for j, x in enumerate(kiroku) if x.startswith((d0 + "/dan1", d0 + "/dan2"))]
-    for g, mise in ((GS, "S"), (GM, "MA")):
-        yurusu(g); o, _ = yomu(d0, "/o_mon.json"); a = hashiri(); i = [j for j, x in enumerate(kiroku) if x == mon]
-        mei = [x[len(d0) + 6:] for _, x in a]
-        atteru = all(x.startswith(("S0_", "S2_", "S3_")) for x in mei) if mise == "S" else all(x.startswith(("MA_", "MC_")) for x in mei) and not any(x.startswith(d0 + "/dan1") for _, x in a)
-        miru(f"許しが {g} だけ：ほかの紙の走りは開かず、門が先", len(a) > 0 and atteru and len(i) == 2 and max(i) < min(j for j, _ in a) and "許しが無い" in o["sheets"]["MA" if mise == "S" else "S"]["note"]
-             and open(mon).read().split("\n")[:2] == [f"{HAN} {GS}", f"{HAN} {GM}"])
-    yurusu("980-S-dan1", "980-M4abc-dan1")
-    try:
-        yomu(d0, "/o_nashi.json"); t = False
-    except SystemExit:
-        t = True
-    miru("段 1 の許しだけ：何も開かず、出力も無い", t and not hashiri() and not os.path.exists(d0 + "/o_nashi.json"))
-    yurusu(GS, GM)
+    d1_logs = {f"{d0}/dan1/{n}/log" for n in D.AITE}
+    for g, mise in (((GS, G1), "S"), ((GM,), "MA"), ((GS, GM), "MA"), ((G1, GM), "MA"), ((GS, G1, GM), "S MA")):
+        yurusu(*g); o, sai = yomu(d0, "/o_mon.json"); a = hashiri(); i = [j for j, x in enumerate(kiroku) if x == mon]
+        d1 = {x for _, x in a if x.startswith(d0 + "/dan1")}
+        d2 = [x[len(d0 + "/dan2/"):] for _, x in a if x.startswith(d0 + "/dan2")]
+        mae = tuple(p for k, v in (("S", ("S2_", "S3_")), ("MA", ("MA_", "MC_"))) if k in mise.split() for p in v)
+        na = set((D.S_NA if "S" in mise.split() else []) + (D.M_NA if "MA" in mise.split() else []))
+        miru("許し " + "・".join(g) + "：開くのは " + mise + " だけ。dan1 は名指した log だけで、S1 は読まない。門が先",
+             bool(d2) and all(x.startswith(mae) for x in d2) and d1 == (d1_logs if "S" in mise.split() else set()) and not any("/dan1/S1_" in x for x in kiroku)
+             and len(i) == 3 and max(i) < min(j for j, _ in a) and set(o["runs"]) == na and set(sai) == na
+             and all(("許しが無い" in o["sheets"][k]["note"]) != (k in mise.split()) for k in ("S", "MA"))
+             and open(mon).read().split("\n")[:3] == [f"{HAN} {GS}", f"{HAN} {G1}", f"{HAN} {GM}"])
+    for g in ((G1, "980-M4abc-dan1"), (GS,), ()):
+        yurusu(*g)
+        try:
+            yomu(d0, "/o_nashi.json"); t = False
+        except SystemExit:
+            t = True
+        miru("許し " + ("・".join(g) or "無し") + "：何も開かず、出力も無い", t and not hashiri() and not os.path.exists(d0 + "/o_nashi.json"))
+    yurusu(GS, G1, GM)
     c = lambda out: subprocess.run([sys.executable, "-I", doc + "/yomi_b_dan2.py", d0 + "/dan1", d0 + "/dan2", d0 + "/kotei980.json", hyou, out], capture_output=True, text=True)
     r = c(oki + "/o_cli.json")
     miru("命令で流しても同じ出力。画面は written だけ", r.returncode == 0 and r.stdout == "written\n" and json.load(open(oki + "/o_cli.json")) == json.load(open(d0 + "/out.json")), r.stderr[-300:])

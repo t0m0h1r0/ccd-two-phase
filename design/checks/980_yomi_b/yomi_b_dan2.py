@@ -2,7 +2,8 @@
 python -I yomi_b_dan2.py <dan1> <dan2> <kotei980.json> <980_LINES.md> <out.json>
 元の字：固定の表 980_LINES.md（f3e581bf）、元の紙 V_980_sen.md（90b9e078）、線 8 の補い 980_yomi_hosoku.md（5adf7ccf）、M4 の止まった走りの補い 980_hosoku_M4.md（81c87d07）、欄の名は 980_dai/（d9b645a3）。
 曲線の道具、線 1〜5・7・8 の式、床 F、走り 1 本の欠けの確かめは、段 1 の台本 yomi_b.py の物をそのまま使う（同じ所に在る yomi_b.py を道で読む）。
-紙の走りを読む前に、その紙の組で門 require_open を呼ぶ。S の紙が dan1 から読むのは、同じ滴の S0 の 2 本（線 6 の窓の床）と S2 の格子 24 の 6 本（線 6 の相手）だけで、これも S の段 2 の門の後。"""
+紙の走りを読む前に、その紙の組で門 require_open を呼ぶ。S の紙は 980-S-dan2 と 980-S-dan1 の両方がそろった時だけ読む（どちらかが無ければ S の走りは開かず、出力の runs に出さない）。M4 は 980-M4abc-dan2 だけで、dan1 は開かない。
+dan1 から開くのは、走りの名で名指した 8 本の log だけ：S0 の 2 本（時刻 .25 までの u_rho。床 F）と S2 の格子 24 の 6 本（u_rho。線 6 の傾きと、語の表の行 2）。状態・bn.json・gate.jsonl・deguchi.json と、S1 の走りは開かない。"""
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
@@ -16,7 +17,7 @@ import numpy as np
 HAN = Y.HYOU_HAN
 S_NA = [f"S2_{d}_36_{p}" for d in "lh" for p in "123"] + [f"S3_{d}_36_1" for d in "lh"]
 M_NA = [f"MA_{d}_36_{p}" for d in "lh" for p in "123"] + [f"MC_{d}_36_1" for d in "lh"]
-KAMI = {"S": ("980-S-dan2", S_NA), "MA": ("980-M4abc-dan2", M_NA)}
+KAMI = {"S": (("980-S-dan2", "980-S-dan1"), S_NA), "MA": (("980-M4abc-dan2",), M_NA)}      # 紙ごとに、要る許しの全部
 AITE = [f"S0_{d}_24_1" for d in "lh"] + [f"S2_{d}_24_{p}" for d in "lh" for p in "123"]      # dan1 から読む物
 
 
@@ -156,6 +157,33 @@ def gyou_atama(f):
 Y.gyou_atama = gyou_atama
 
 
+class Aite:
+    """dan1 の走り 1 本。log だけを開き、k と u_rho だけを持つ。S0 は時刻 .25 までの u_rho、S2 は全部の歩の u_rho"""
+    def __init__(s, dan1, name, hyou, kz, ks):
+        s.name, s.complete, s.wake, s.r = name, False, [], []
+        try:
+            L = Y.gyou(os.path.join(dan1, name, "log"))
+            if any("died" in q for q in L):
+                raise Y.Kakeru("途中で止まった")
+            if not L or not isinstance(L[0].get("head"), dict) or sum("head" in q for q in L) != 1:
+                raise Y.Kakeru("log の頭（head）が 1 つでない")
+            h = L[0]["head"]
+            atama(h, name, hyou, kz, ks)
+            s.tau, s.N, M = h["tau"], h["N"], h["M"]
+            r = [q["rec"] for q in L if "rec" in q]
+            if [a.get("k") for a in r] != list(range(M + 1)):
+                raise Y.Kakeru("歩が欠けたか、重なった")
+            if sum("done" in q for q in L) != 1 or L[-1].get("done") is not True:
+                raise Y.Kakeru("終わりの行（done）が無い")
+            for a in r:
+                if name.startswith("S0_") and not a["k"] * s.tau <= .25 * (1 + 1e-12):
+                    continue
+                s.r.append(dict(k=a["k"], u_rho=Y.toru(a, "u_rho")))
+            s.complete = True
+        except Y.Kakeru as e:
+            s.wake.append(str(e))
+
+
 def saidai25(q):
     """時刻 .25 までの u_rho の最大"""
     return max(a["u_rho"] for a in q.r if a["k"] * q.tau <= .25 * (1 + 1e-12))
@@ -283,17 +311,22 @@ def main(dan1, dan2, kotei, hyou, out):
     require_open = Y.mon()
     aku, sheets = [], {}
     for k, (kumi, _) in KAMI.items():            # 値の前に、門を全部聞く
-        try:
-            require_open(HAN, kumi)
+        dame = []
+        for g in kumi:
+            try:
+                require_open(HAN, g)
+            except SystemExit as e:
+                dame.append(str(e))
+        if dame:
+            sheets[k] = dict(row=None, word=None, note="開かない（許しが無い）：" + "／".join(dame))
+        else:
             aku.append(k)
-        except SystemExit as e:
-            sheets[k] = dict(row=None, word=None, note=f"開かない（許しが無い）：{e}")
     if not aku:
         raise SystemExit("どの紙も許しが無い：何も開かない")
     sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
     hs, ks, kz, runs, sai = sha(hyou), sha(kotei), json.load(open(kotei, encoding="utf-8")), {}, {}
     for k in aku:
-        aite = {n: Hashiri2(dan1, n, hs, kz, ks) for n in AITE} if k == "S" else {}
+        aite = {n: Aite(dan1, n, hs, kz, ks) for n in AITE} if k == "S" else {}
         H = []
         for n in KAMI[k][1]:
             q = Hashiri2(dan2, n, hs, kz, ks)
