@@ -1,0 +1,52 @@
+{
+ "hyou": {"v": null, "moto": "V 検証の固定の表の SHA-256。空の間は、格子 24 以上を流さない"},
+ "kyotsu": {
+  "mitsudohi": {"v": 1000, "moto": "V_980_sen.md 0 節"},
+  "nenseihi": {"v": 100, "moto": "V_980_sen.md 0 節（MC・S3・Pmu。1 区間 256 点）"},
+  "tau_h2": {"v": 1.8, "moto": "V_980_sen.md 0 節"},
+  "ichi": {"v": {"1": [0, 0], "2": [0.31, 0.17], "3": [0.5, 0.23]}, "moto": "V_980_sen.md 0 節"}
+ },
+ "S": {
+  "T": {"v": 1.0, "moto": "V_980_sen.md 2 節"},
+  "R": {"v": 0.26, "moto": "start145.py。V の紙に数は無い"},
+  "fukintou": {"v": [0.02, 2, 0.7], "moto": "start145.py の uneven：t + .02 sin(2t + .7)。V の紙に数は無い"},
+  "l": {"rho_omoi": {"v": 1.0, "moto": "start145.py"}, "mu": {"v": 0.01, "moto": "start145.py"}, "gamma": {"v": 0.1, "moto": "start145.py"}},
+  "h": {"rho_omoi": {"v": null, "moto": ""}, "mu": {"v": null, "moto": ""}, "gamma": {"v": null, "moto": ""}},
+  "l100": {"mu_omoi": {"v": null, "moto": ""}, "mu_karui": {"v": null, "moto": ""}},
+  "h100": {"mu_omoi": {"v": null, "moto": ""}, "mu_karui": {"v": null, "moto": ""}}
+ },
+ "M": {
+  "T": {"v": 1.0, "moto": "V_980_sen.md 1 節"},
+  "R": {"v": null, "moto": ""},
+  "katachi": {"v": null, "moto": "[[山の数 m, 大きさ a, 向き]…]"},
+  "setten": {"v": null, "moto": "kakudo（角度で等間隔）か ko（弧長で等間隔）"},
+  "uzu": {"v": null, "moto": "[[速さ B, 波の数 k, x の位相, y の位相]…]"},
+  "chikara": {"v": null, "moto": "{C, k, x の位相, y の位相, 周期, 時間の位相}"},
+  "l": {"rho_omoi": {"v": null, "moto": ""}, "mu": {"v": null, "moto": ""}, "gamma": {"v": null, "moto": ""}},
+  "h": {"rho_omoi": {"v": null, "moto": ""}, "mu": {"v": null, "moto": ""}, "gamma": {"v": null, "moto": ""}},
+  "l100": {"mu_omoi": {"v": null, "moto": ""}, "mu_karui": {"v": null, "moto": ""}},
+  "h100": {"mu_omoi": {"v": null, "moto": ""}, "mu_karui": {"v": null, "moto": ""}}
+ },
+ "P": {
+  "T": {"v": 1.0, "moto": "V_980_sen.md 3 節"},
+  "eps": {"v": 0.001, "moto": "V_980_sen.md 3 節。物差しは最大の速さ ÷ |U|（8094528055 の表の頭）"},
+  "eps2": {"v": 0.01, "moto": "V_980_sen.md 3 節（Pε）"},
+  "R": {"v": null, "moto": ""},
+  "U": {"v": null, "moto": "字だけ在る：斜め、時刻 1 までに箱を 1 回以上横切る"},
+  "PS": {"v": null, "moto": "{k}。字だけ在る：両相にまたがる 1 モード（8094528055）"},
+  "PL": {"v": null, "moto": "{d, w, m}。字だけ在る：軽い相の中、界面のすぐ隣、幅は固定（32302e8f の 9 節の 2）"},
+  "l": {"rho_omoi": {"v": null, "moto": ""}, "mu": {"v": null, "moto": ""}, "gamma": {"v": null, "moto": ""}},
+  "h": {"rho_omoi": {"v": 1000.0, "moto": "32302e8f の 8 節（前の組：軽い相 1、重い相 1000）。今の組も同じかは書いていない"}, "mu": {"v": null, "moto": ""}, "gamma": {"v": null, "moto": ""}},
+  "l100": {"mu_omoi": {"v": null, "moto": ""}, "mu_karui": {"v": null, "moto": ""}},
+  "h100": {"mu_omoi": {"v": null, "moto": ""}, "mu_karui": {"v": null, "moto": ""}}
+ },
+ "W": {
+  "T": {"v": 0.375, "moto": "V_980_sen.md 2 節（イ）"},
+  "R": {"v": 0.26, "moto": "982_tameshi.md 1 節"},
+  "eps": {"v": 0.02, "moto": "V_980_sen.md 2 節（イ）"},
+  "chi_nai": {"v": null, "moto": "[0 になる半径, 1 になる半径]。字だけ在る：界面の近くで 1、中心で 0"},
+  "chi_soto": {"v": null, "moto": "[1 の終わる半径, 0 になる半径]。字だけ在る：界面の近くで 1、箱の縁で 0"},
+  "chi_kai": {"v": 9, "moto": "982_tameshi.md 2 節の 4（9 階以上）"},
+  "l": {"rho_omoi": {"v": 1.0, "moto": "982_tameshi.md 1 節"}, "mu": {"v": 0.01, "moto": "982_tameshi.md 1 節"}, "gamma": {"v": 0.1, "moto": "982_tameshi.md 1 節"}}
+ }
+}

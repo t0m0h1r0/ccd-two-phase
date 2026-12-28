@@ -1,0 +1,45 @@
+"""#980 の問題の数。kotei980.json（固定の表の写しになる物）だけから読む。空（null）の数が要る組は、名指して止まる。
+試しの数（tameshi_kazu.json）は、格子 16 以下でだけ重ねられる。格子 24 以上は、固定の表の SHA-256（hyou）が入るまで止まる。
+kotei980.py --env 名 [--kazu FILE]：環境変数の行。--karappo：段 1・2 の組ごとに、空の数の一覧。--dan 1|2：段の組の名（安い順でなく、紙の順）。"""
+import json, os, sys; HERE = os.path.dirname(os.path.abspath(__file__)); FILE = HERE + "/kotei980.json"
+KINDS = dict(S0=("S", "S0", 1), S1=("S", "S1", 1), S2=("S", "S2", 1), S3=("S", "S2", 100), MA=("M", "MA", 1), MC=("M", "MA", 100), MD=("M", "MD", 1), W=("W", "W", 1), P0=("P", "P0", 1), PS=("P", "PS", 1), PL=("P", "PL", 1), PSe=("P", "PSe", 1), PLe=("P", "PLe", 1), P0m=("P", "P0", 100), PSm=("P", "PS", 100), PLm=("P", "PL", 100))     # 名 -> (組, 作り, 粘性比)
+def cross(ks, ds, ns, ps): return [f"{k}_{d}_{n}_{p}" for k in ks for d in ds for n in ns for p in ps]
+DAN = {1: cross(["MA"], "lh", [24], "1") + cross(["S0", "S1"], "lh", [24], "1") + cross(["S2"], "lh", [24], "123") + ["W_l_24_1"] + cross(["P0", "PS", "PL", "PSe", "PLe"], "l", [24], "1"),
+       2: cross(["MA"], "lh", [36], "123") + cross(["MC", "MD"], "lh", [36], "1") + cross(["S2"], "lh", [36], "123") + cross(["S3"], "lh", [36], "1") + ["W_l_36_1"] + cross(["P0", "PS", "PL"], "lh", [36], "1") + cross(["P0m", "PSm"], "lh", [36], "1")}
+def parse(name):
+    a = name.split("_"); assert len(a) in (4, 5) and a[0] in KINDS and a[1] in "lh", f"unknown run {name}"; return a[0], a[1], int(a[2]), a[3], int(a[4]) if len(a) == 5 else None
+class Kazu:
+    def __init__(s, extra=None):
+        j = json.load(open(FILE)); s.d = {}
+        def walk(q, p):
+            if "v" in q and "moto" in q: s.d[p] = q["v"]
+            else: [walk(v, p + (k,)) for k, v in q.items()]
+        walk(j, ()); s.extra = extra
+        def lay(q, p):
+            for k, v in q.items():
+                if p + (k,) in s.d: assert s.d[p + (k,)] is None, f"試しの数が、紙の数 {p + (k,)} を替えている"; s.d[p + (k,)] = v
+                else: lay(v, p + (k,))
+        if extra: lay(json.load(open(extra)), ())
+    def __getitem__(s, k):
+        v = s.d.get(tuple(k.split(".")))
+        if v is None: raise SystemExit(f"固定の表に要る数が空：{k}")
+        return v
+    def need(s, name):
+        """この走りに要る数の名"""
+        kind, drop, *_ = parse(name); f, b, v = KINDS[kind]; o = [f + ".T", f + ".R", f"{f}.{drop}.rho_omoi", f"{f}.{drop}.gamma"] + ([f"{f}.{drop}.mu"] if v == 1 else [f"{f}.{drop}100.mu_omoi", f"{f}.{drop}100.mu_karui"]); return o + dict(S0=[], S1=["S.fukintou"], S2=["S.fukintou"], MA=["M.katachi", "M.setten", "M.uzu"], MD=["M.katachi", "M.setten", "M.uzu", "M.chikara"], W=["W.eps", "W.chi_nai", "W.chi_soto", "W.chi_kai"], P0=["P.U"], PS=["P.U", "P.PS", "P.eps"], PL=["P.U", "P.PL", "P.eps"], PSe=["P.U", "P.PS", "P.eps2"], PLe=["P.U", "P.PL", "P.eps2"])[b]
+    def karappo(s, name): return [k for k in s.need(name) if s.d.get(tuple(k.split("."))) is None]
+    def ready(s, name):
+        n = parse(name)[2]; e = s.karappo(name)
+        if n >= 24 and s.extra: raise SystemExit("試しの数は、格子 16 以下でだけ使える")
+        if n >= 24 and s.d["hyou", ] is None: raise SystemExit("固定の表（hyou）が入っていない：格子 24 以上は流さない")
+        if e: raise SystemExit("固定の表に要る数が空：" + "、".join(e))
+    def bussei(s, name):
+        """滴 L・外 H の密度と粘性、表面張力、時刻と歩の数、Theta の点の数"""
+        kind, drop, n, pos, st = parse(name); f, b, v = KINDS[kind]; ro = s[f"{f}.{drop}.rho_omoi"]; rk = ro/s["kyotsu.mitsudohi"]; mo, mk = (s[f"{f}.{drop}.mu"],)*2 if v == 1 else (s[f"{f}.{drop}100.mu_omoi"], s[f"{f}.{drop}100.mu_karui"]); inn = drop == "l"; T = s[f + ".T"]; q = T*n*n/s["kyotsu.tau_h2"]; M = st or round(q); T = T if st or abs(q - M) < 1e-9 else M*s["kyotsu.tau_h2"]/n**2; assert v == 1 or abs(max(mo/mk, mk/mo)/s["kyotsu.nenseihi"] - 1) < 1e-12, "粘性比が 100 でない"
+        return dict(rL=rk if inn else ro, rH=ro if inn else rk, muL=mk if inn else mo, muH=mo if inn else mk, gamma=s[f"{f}.{drop}.gamma"], T=T, M=M, ten=64 if v == 1 else 256)
+def env(k, name): b = k.bussei(name); n = parse(name)[2]; return dict(RHO=repr(b["rH"]/b["rL"]), RV=repr(b["muH"]/b["muL"]), M=b["M"], NTH=b["ten"]*(2*n//3))
+if __name__ == "__main__":
+    a = sys.argv[1:]; x = a[a.index("--kazu") + 1] if "--kazu" in a else None; k = Kazu(x)
+    if "--env" in a: n = a[a.index("--env") + 1]; k.ready(n); print(" ".join(f"{p}={q}" for p, q in env(k, n).items()))
+    elif "--dan" in a: print("\n".join(DAN[int(a[a.index("--dan") + 1])]))
+    elif "--karappo" in a: [print(f"{n:12s} {'、'.join(k.karappo(n)) or '揃い'}") for d in (1, 2) for n in DAN[d]]; print({d: len(v) for d, v in DAN.items()})
