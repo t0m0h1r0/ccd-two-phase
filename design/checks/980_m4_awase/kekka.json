@@ -1,0 +1,7121 @@
+{
+ "mon": {
+  "a": {
+   "ok": true,
+   "nise": [
+    "nise cda161667c80a5208f7cf85c57c653155624541b 980-M4abc-256-dan1"
+   ],
+   "err": "どの組も開けない：nise: deny"
+  },
+  "b": {
+   "ok": true,
+   "nise": [
+    "nise cda161667c80a5208f7cf85c57c653155624541b 980-M4abc-256-dan1"
+   ],
+   "err": "どの紙も許しが無い：何も開かない"
+  }
+ },
+ "n_moto": 63,
+ "n_extra": 69,
+ "akeru": [],
+ "cases": {
+  "zenbu": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "sen1": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "1",
+      "go": "行5 未達"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "1",
+      "go": "行5 未達",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.2526065174565133e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     5,
+     "未達"
+    ],
+    "b": [
+     5,
+     "未達"
+    ]
+   }
+  },
+  "sen1a": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "1a",
+      "go": "行5 未達"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "1a",
+      "go": "行5 未達",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.2526065174565133e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     5,
+     "未達"
+    ],
+    "b": [
+     5,
+     "未達"
+    ]
+   }
+  },
+  "sen2": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "2",
+      "go": "行5 未達"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "2",
+      "go": "行5 未達",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.2526065174565133e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     5,
+     "未達"
+    ],
+    "b": [
+     5,
+     "未達"
+    ]
+   }
+  },
+  "sen3": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "3",
+      "go": "行5 未達"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "3",
+      "go": "行5 未達",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.5236570605778894e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     5,
+     "未達"
+    ],
+    "b": [
+     5,
+     "未達"
+    ]
+   }
+  },
+  "sen4": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "4",
+      "go": "行5 未達"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "4",
+      "go": "行5 未達",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.2526065174565133e-19,
+   "worst_rel": 5.24456172209353e-08,
+   "sheet": {
+    "a": [
+     5,
+     "未達"
+    ],
+    "b": [
+     5,
+     "未達"
+    ]
+   }
+  },
+  "ma_chikara": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.5236570605778894e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "gyou3_phi": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "1 2 4",
+      "go": "行3 判定不能"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "1 2 4",
+      "go": "行3 判定不能",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     3,
+     "判定不能"
+    ],
+    "b": [
+     3,
+     "判定不能"
+    ]
+   }
+  },
+  "gyou3_E": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "行3 判定不能"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "行3 判定不能",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.5236570605778894e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     3,
+     "判定不能"
+    ],
+    "b": [
+     3,
+     "判定不能"
+    ]
+   }
+  },
+  "gyou4": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "行4 判定不能"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "行4 判定不能",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.5236570605778894e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     4,
+     "判定不能"
+    ],
+    "b": [
+     4,
+     "判定不能"
+    ]
+   }
+  },
+  "kikime_2V": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "2 4",
+      "go": "行5 未達"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "2 4",
+      "go": "行5 未達",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.2526065174565133e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     5,
+     "未達"
+    ],
+    "b": [
+     5,
+     "未達"
+    ]
+   }
+  },
+  "kikime_K2": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.2526065174565133e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "kikime_1a": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "1a 2",
+      "go": "行5 未達"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "1a 2",
+      "go": "行5 未達",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.2526065174565133e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     5,
+     "未達"
+    ],
+    "b": [
+     5,
+     "未達"
+    ]
+   }
+  },
+  "sen1_uchi": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.2526065174565133e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "sen1a_uchi": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 1.477591231600162e-07,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "sen2_uchi": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.2526065174565133e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "sen3_uchi": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.5236570605778894e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "sen4_uchi": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.2526065174565133e-19,
+   "worst_rel": 5.244353617403237e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "gyou4_uchi": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.5236570605778894e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "cells": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ho_kake": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "歩が欠けたか、重なった"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ran_kake": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.dual_s"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ran_kake_M": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：E_step.before"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "nan_S": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：u_rho"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "nan_M": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.work_s）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.work_s"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "inf": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：umax_L"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "nan_hoka": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "hyou_head": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：hyou が、固定の表の SHA-256 と違う"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "tomatta": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "歩 2 で止まった（RuntimeError: stop line not reached）"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "owari_nai": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "終わりの行（done）が無い"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "E_next_nai": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：E_next"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "s_nai": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "ファイルが無い：s_002.npz"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "st_nai": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "ファイルが無い：st_003.npz"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "s_nan": {
+   "sa": [
+    "MA_h_24_1 complete: a=True b=False",
+    "MA_h_24_1 札: a=合う b=読めない（b の訳：有限でない数：s_002.npz）",
+    "MA_h_24_1 線 1 の内外: a=True b=None",
+    "MA_h_24_1 線 1 の worst の有無: a=-0.004999999007053338 b=None",
+    "MA_h_24_1 線 1a の内外: a=True b=None",
+    "MA_h_24_1 線 1a の worst の有無: a=-3.1012945495883195e-12 b=None",
+    "MA_h_24_1 線 2 の内外: a=True b=None",
+    "MA_h_24_1 線 2 の worst の有無: a=-5.03038126648827e-05 b=None",
+    "MA_h_24_1 線 3 の内外: a=True b=None",
+    "MA_h_24_1 線 3 の worst の有無: a=-0.0005030580204490687 b=None",
+    "MA_h_24_1 線 4 の内外: a=True b=None",
+    "MA_h_24_1 線 4 の worst の有無: a=-5.0302802264907204e-05 b=None",
+    "MA_h_24_1 ident_dn_max: a=4.5442655197156575e-18 b=None"
+   ],
+   "katachi": [],
+   "ki": [
+    "MA_h_24_1 a: complete=True 外='' 期待=('', None, None, False)"
+   ],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：s_002.npz"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "mon_nai": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "ファイルが無い：gate.jsonl"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "log_kae": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "log の SHA-256 が、出口の記録と違う"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "log_kire": {
+   "sa": [
+    "MA_l_24_1 hyou_ok: a=True b=False"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "log の 8 行目が読めない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "bussei": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "head の rL が、固定の数と違う"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "hosuu_320": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "head の M が、固定の数と違う"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "head の M が、固定の数と違う"
+      ]
+     }
+    }
+   },
+   "worst_abs": 0.0,
+   "worst_rel": 0.0,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "hosuu": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "head の M が、固定の数と違う"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "tau": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "head の tau が、固定の数と違う"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "T": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "head の T が、固定の数と違う"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "kotei_sha": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "head の sha256 の kotei980.json が、渡された数の紙と違う"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "kotei_sha_nai": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "head の sha256 の kotei980.json が、渡された数の紙と違う"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "area_kuichigai_S": {
+   "sa": [
+    "MA_l_24_1 complete: a=True b=False",
+    "MA_l_24_1 札: a=合う b=読めない（b の訳：歩 2 の記録の area が、状態の曲線の囲む面積と、割合 1e-9 より違う）",
+    "MA_l_24_1 線 1 の内外: a=True b=None",
+    "MA_l_24_1 線 1 の worst の有無: a=-0.004999999007053338 b=None",
+    "MA_l_24_1 線 1a の内外: a=True b=None",
+    "MA_l_24_1 線 1a の worst の有無: a=-3.1012945495883195e-12 b=None",
+    "MA_l_24_1 線 2 の内外: a=True b=None",
+    "MA_l_24_1 線 2 の worst の有無: a=-5.03038126648827e-05 b=None",
+    "MA_l_24_1 線 3 の内外: a=True b=None",
+    "MA_l_24_1 線 3 の worst の有無: a=-0.0005030580204490687 b=None",
+    "MA_l_24_1 線 4 の内外: a=True b=None",
+    "MA_l_24_1 線 4 の worst の有無: a=-5.0302802264907204e-05 b=None",
+    "MA_l_24_1 ident_dn_max: a=4.5442655197156575e-18 b=None"
+   ],
+   "katachi": [],
+   "ki": [
+    "MA_l_24_1 a: complete=True 外='' 期待=('', None, None, False)"
+   ],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "歩 2 の記録の area が、状態の曲線の囲む面積と、割合 1e-9 より違う"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "area_kuichigai_M": {
+   "sa": [
+    "MA_l_24_1 complete: a=True b=False",
+    "MA_l_24_1 札: a=合う b=読めない（b の訳：歩 0 の記録の area が、状態の曲線の囲む面積と、割合 1e-9 より違う）",
+    "MA_l_24_1 線 1 の内外: a=True b=None",
+    "MA_l_24_1 線 1 の worst の有無: a=-0.004999999007053338 b=None",
+    "MA_l_24_1 線 1a の内外: a=True b=None",
+    "MA_l_24_1 線 1a の worst の有無: a=-3.1012945495883195e-12 b=None",
+    "MA_l_24_1 線 2 の内外: a=True b=None",
+    "MA_l_24_1 線 2 の worst の有無: a=-5.030381282834756e-05 b=None",
+    "MA_l_24_1 線 3 の内外: a=True b=None",
+    "MA_l_24_1 線 3 の worst の有無: a=-0.0005030580220837173 b=None",
+    "MA_l_24_1 線 4 の内外: a=True b=None",
+    "MA_l_24_1 線 4 の worst の有無: a=-5.030280242837207e-05 b=None",
+    "MA_l_24_1 ident_dn_max: a=4.5442655197156575e-18 b=None"
+   ],
+   "katachi": [],
+   "ki": [
+    "MA_l_24_1 a: complete=True 外='' 期待=('', None, None, False)"
+   ],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "歩 0 の記録の area が、状態の曲線の囲む面積と、割合 1e-9 より違う"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "area_kuichigai_uchi": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "dir_nai": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "ファイルが無い：log"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "kake_to_FAIL": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[5, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "4",
+      "go": "行5 未達"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "4",
+      "go": "行5 未達",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "終わりの行（done）が無い"
+      ]
+     }
+    }
+   },
+   "worst_abs": 3.2526065174565133e-19,
+   "worst_rel": 5.24456172209353e-08,
+   "sheet": {
+    "a": [
+     5,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ten_64": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：頭の ten が 256 でない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ten_255": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：頭の ten が 256 でない"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ten_nai": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：頭の ten が 256 でない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ten_ji": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：頭の ten が 256 でない"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ten_shousuu": {
+   "sa": [
+    "MA_l_24_1 complete: a=True b=False",
+    "MA_l_24_1 札: a=合う b=INVALID（b の訳：INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：頭の ten が 256 でない）",
+    "MA_l_24_1 線 1 の内外: a=True b=None",
+    "MA_l_24_1 線 1 の worst の有無: a=-0.004999999007053338 b=None",
+    "MA_l_24_1 線 1a の内外: a=True b=None",
+    "MA_l_24_1 線 1a の worst の有無: a=-3.1012945495883195e-12 b=None",
+    "MA_l_24_1 線 2 の内外: a=True b=None",
+    "MA_l_24_1 線 2 の worst の有無: a=-5.03038126648827e-05 b=None",
+    "MA_l_24_1 線 3 の内外: a=True b=None",
+    "MA_l_24_1 線 3 の worst の有無: a=-0.0005030580204490687 b=None",
+    "MA_l_24_1 線 4 の内外: a=True b=None",
+    "MA_l_24_1 線 4 の worst の有無: a=-5.0302802264907204e-05 b=None",
+    "MA_l_24_1 ident_dn_max: a=4.5442655197156575e-18 b=None"
+   ],
+   "katachi": [],
+   "ki": [
+    "MA_l_24_1 a: complete=True 外='' 期待=('', None, None, False)"
+   ],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：頭の ten が 256 でない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ten_ryouhou": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：頭の ten が 256 でない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：頭の ten が 256 でない"
+      ]
+     }
+    }
+   },
+   "worst_abs": 0.0,
+   "worst_rel": 0.0,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ten_died": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：頭の ten が 256 でない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "hyou_mae": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：hyou が、固定の表の SHA-256 と違う"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "hyou_nai": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：hyou が、固定の表の SHA-256 と違う"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "hyou_died": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：hyou が、固定の表の SHA-256 と違う"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ten_hyou_died": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：hyou が、固定の表の SHA-256 と違う、頭の ten が 256 でない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ten_to_FAIL": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[5, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：頭の ten が 256 でない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "4",
+      "go": "行5 未達"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "4",
+      "go": "行5 未達",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 3.2526065174565133e-19,
+   "worst_rel": 5.24456172209353e-08,
+   "sheet": {
+    "a": [
+     5,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "ten_to_died": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：頭の ten が 256 でない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "歩 2 で止まった（RuntimeError: stop line not reached）"
+      ]
+     }
+    }
+   },
+   "worst_abs": 0.0,
+   "worst_rel": 0.0,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "hajime_died": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "歩 1 で止まった（LinAlgError: x）"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_area": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：area"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_area": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：area"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_u_rho": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：u_rho"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_u_rho": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：u_rho"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_umax_L": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：umax_L"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_umax_L": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：umax_L"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_umax_H": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：umax_H"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_umax_H": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：umax_H"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_work": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：work"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_work": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：work）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：work"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_dsurf": {
+   "sa": [
+    "MA_l_24_1 complete: a=False b=True",
+    "MA_l_24_1 札: a=読めない b=合う（b の訳：）",
+    "MA_l_24_1 線 1 の内外: a=None b=True",
+    "MA_l_24_1 線 1 の worst の有無: a=None b=-0.004999999007053338",
+    "MA_l_24_1 線 1a の内外: a=None b=True",
+    "MA_l_24_1 線 1a の worst の有無: a=None b=-3.1012943869579937e-12",
+    "MA_l_24_1 線 2 の内外: a=None b=True",
+    "MA_l_24_1 線 2 の worst の有無: a=None b=-5.0303812664882724e-05",
+    "MA_l_24_1 線 3 の内外: a=None b=True",
+    "MA_l_24_1 線 3 の worst の有無: a=None b=-0.0005030580204490685",
+    "MA_l_24_1 線 4 の内外: a=None b=True",
+    "MA_l_24_1 線 4 の worst の有無: a=None b=-5.0302802264907204e-05",
+    "MA_l_24_1 ident_dn_max: a=None b=4.706895845588483e-18"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_dsurf": {
+   "sa": [
+    "MA_l_24_1 complete: a=False b=True",
+    "MA_l_24_1 札: a=FAIL b=合う（b の訳：）",
+    "MA_l_24_1 線 1 の内外: a=None b=True",
+    "MA_l_24_1 線 1 の worst の有無: a=None b=-0.004999999007053338",
+    "MA_l_24_1 線 1a の内外: a=None b=True",
+    "MA_l_24_1 線 1a の worst の有無: a=None b=-3.1012943869579937e-12",
+    "MA_l_24_1 線 2 の内外: a=None b=True",
+    "MA_l_24_1 線 2 の worst の有無: a=None b=-5.0303812664882724e-05",
+    "MA_l_24_1 線 3 の内外: a=None b=True",
+    "MA_l_24_1 線 3 の worst の有無: a=None b=-0.0005030580204490685",
+    "MA_l_24_1 線 4 の内外: a=None b=True",
+    "MA_l_24_1 線 4 の worst の有無: a=None b=-5.0302802264907204e-05",
+    "MA_l_24_1 ident_dn_max: a=None b=4.706895845588483e-18"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_cells": {
+   "sa": [],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_before": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：E_step.before"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_before": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：E_step.before）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：E_step.before"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_after": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：E_step.after"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_after": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：E_step.after）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：E_step.after"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_visc": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：E_step.visc"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_visc": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：E_step.visc）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：E_step.visc"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_theta": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：stop.theta"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_theta": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：stop.theta"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_map": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：stop.map"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_map": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：stop.map"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_L0": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.L0"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_L0": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.L0）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.L0"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_L1": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.L1"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_L1": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.L1）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.L1"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_work_s": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.work_s"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_work_s": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.work_s）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.work_s"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_work_e": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.work_e"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_work_e": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.work_e）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.work_e"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_drop": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.drop"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_drop": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.drop"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_mu": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.mu"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_mu": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.mu）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.mu"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_dA": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.dA"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_dA": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.dA）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.dA"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_dual_s": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.dual_s"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_dual_s": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.dual_s"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_dual_e": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.dual_e"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_dual_e": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.dual_e"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_n_pts": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.n_pts"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_n_pts": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.n_pts）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.n_pts"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_n_curve": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.n_curve"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_n_curve": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.n_curve）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.n_curve"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_sg": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.sg"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_sg": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.sg）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：kn.sg"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kake_area0": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：area"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_area0": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：area）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：area"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_E_next": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：E_next）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：E_next"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_inf_E_visc": {
+   "sa": [
+    "MA_h_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：E_step.visc）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "有限でない数：E_step.visc"
+      ]
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_ji_work_s": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "欄が欠けた：kn.work_s"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_name": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "head の name か kn が違う"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_kn_false": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "head の name か kn が違う"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_done_false": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "終わりの行（done）が無い"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nashi_ryouhou": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "ファイルが無い：log"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "ファイルが無い：log"
+      ]
+     }
+    }
+   },
+   "worst_abs": 0.0,
+   "worst_rel": 0.0,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_log_nai": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "ファイルが無い：log"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_s_kowareta": {
+   "sa": [
+    "MA_l_24_1 complete: a=True b=False",
+    "MA_l_24_1 札: a=合う b=読めない（b の訳：s_002.npz が読めない（ValueError））",
+    "MA_l_24_1 線 1 の内外: a=True b=None",
+    "MA_l_24_1 線 1 の worst の有無: a=-0.004999999007053338 b=None",
+    "MA_l_24_1 線 1a の内外: a=True b=None",
+    "MA_l_24_1 線 1a の worst の有無: a=-3.1012945495883195e-12 b=None",
+    "MA_l_24_1 線 2 の内外: a=True b=None",
+    "MA_l_24_1 線 2 の worst の有無: a=-5.03038126648827e-05 b=None",
+    "MA_l_24_1 線 3 の内外: a=True b=None",
+    "MA_l_24_1 線 3 の worst の有無: a=-0.0005030580204490687 b=None",
+    "MA_l_24_1 線 4 の内外: a=True b=None",
+    "MA_l_24_1 線 4 の worst の有無: a=-5.0302802264907204e-05 b=None",
+    "MA_l_24_1 ident_dn_max: a=4.5442655197156575e-18 b=None"
+   ],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "s_002.npz が読めない（ValueError）"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_deg_nai": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "ファイルが無い：deguchi.json"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_deg_name": {
+   "sa": [
+    "MA_l_24_1 complete: a=False b=True",
+    "MA_l_24_1 札: a=読めない b=合う（b の訳：）",
+    "MA_l_24_1 線 1 の内外: a=None b=True",
+    "MA_l_24_1 線 1 の worst の有無: a=None b=-0.004999999007053338",
+    "MA_l_24_1 線 1a の内外: a=None b=True",
+    "MA_l_24_1 線 1a の worst の有無: a=None b=-3.1012943869579937e-12",
+    "MA_l_24_1 線 2 の内外: a=None b=True",
+    "MA_l_24_1 線 2 の worst の有無: a=None b=-5.0303812664882724e-05",
+    "MA_l_24_1 線 3 の内外: a=None b=True",
+    "MA_l_24_1 線 3 の worst の有無: a=None b=-0.0005030580204490685",
+    "MA_l_24_1 線 4 の内外: a=None b=True",
+    "MA_l_24_1 線 4 の worst の有無: a=None b=-5.0302802264907204e-05",
+    "MA_l_24_1 ident_dn_max: a=None b=4.706895845588483e-18"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_deg_steps": {
+   "sa": [
+    "MA_l_24_1 complete: a=False b=True",
+    "MA_l_24_1 札: a=読めない b=合う（b の訳：）",
+    "MA_l_24_1 線 1 の内外: a=None b=True",
+    "MA_l_24_1 線 1 の worst の有無: a=None b=-0.004999999007053338",
+    "MA_l_24_1 線 1a の内外: a=None b=True",
+    "MA_l_24_1 線 1a の worst の有無: a=None b=-3.1012943869579937e-12",
+    "MA_l_24_1 線 2 の内外: a=None b=True",
+    "MA_l_24_1 線 2 の worst の有無: a=None b=-5.0303812664882724e-05",
+    "MA_l_24_1 線 3 の内外: a=None b=True",
+    "MA_l_24_1 線 3 の worst の有無: a=None b=-0.0005030580204490685",
+    "MA_l_24_1 線 4 の内外: a=None b=True",
+    "MA_l_24_1 線 4 の worst の有無: a=None b=-5.0302802264907204e-05",
+    "MA_l_24_1 ident_dn_max: a=None b=4.706895845588483e-18"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_deg_log_sha_nai": {
+   "sa": [
+    "MA_l_24_1 complete: a=False b=True",
+    "MA_l_24_1 札: a=読めない b=合う（b の訳：）",
+    "MA_l_24_1 線 1 の内外: a=None b=True",
+    "MA_l_24_1 線 1 の worst の有無: a=None b=-0.004999999007053338",
+    "MA_l_24_1 線 1a の内外: a=None b=True",
+    "MA_l_24_1 線 1a の worst の有無: a=None b=-3.1012943869579937e-12",
+    "MA_l_24_1 線 2 の内外: a=None b=True",
+    "MA_l_24_1 線 2 の worst の有無: a=None b=-5.0303812664882724e-05",
+    "MA_l_24_1 線 3 の内外: a=None b=True",
+    "MA_l_24_1 線 3 の worst の有無: a=None b=-0.0005030580204490685",
+    "MA_l_24_1 線 4 の内外: a=None b=True",
+    "MA_l_24_1 線 4 の worst の有無: a=None b=-5.0302802264907204e-05",
+    "MA_l_24_1 ident_dn_max: a=None b=4.706895845588483e-18"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_mon_ho_kake": {
+   "sa": [
+    "MA_l_24_1 complete: a=True b=False",
+    "MA_l_24_1 札: a=合う b=読めない（b の訳：門（gate.jsonl）の歩が欠けた）",
+    "MA_l_24_1 線 1 の内外: a=True b=None",
+    "MA_l_24_1 線 1 の worst の有無: a=-0.004999999007053338 b=None",
+    "MA_l_24_1 線 1a の内外: a=True b=None",
+    "MA_l_24_1 線 1a の worst の有無: a=-3.1012945495883195e-12 b=None",
+    "MA_l_24_1 線 2 の内外: a=True b=None",
+    "MA_l_24_1 線 2 の worst の有無: a=-5.03038126648827e-05 b=None",
+    "MA_l_24_1 線 3 の内外: a=True b=None",
+    "MA_l_24_1 線 3 の worst の有無: a=-0.0005030580204490687 b=None",
+    "MA_l_24_1 線 4 の内外: a=True b=None",
+    "MA_l_24_1 線 4 の worst の有無: a=-5.0302802264907204e-05 b=None",
+    "MA_l_24_1 ident_dn_max: a=4.5442655197156575e-18 b=None"
+   ],
+   "katachi": [],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "門（gate.jsonl）の歩が欠けた"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_torn": {
+   "sa": [
+    "MA_l_24_1 hyou_ok: a=True b=False"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "log の 9 行目が読めない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_torn_died": {
+   "sa": [
+    "MA_l_24_1 hyou_ok: a=True b=False",
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：log の 6 行目が読めない）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "log の 6 行目が読めない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_torn_ten": {
+   "sa": [
+    "MA_l_24_1 hyou_ok: a=True b=False",
+    "MA_l_24_1 札: a=INVALID b=読めない（b の訳：log の 9 行目が読めない）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "log の 9 行目が読めない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_atama_kowarete_died": {
+   "sa": [
+    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：log の 1 行目が読めない）"
+   ],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "読めない",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "log の 1 行目が読めない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_ten_nan": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '判定不能'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "判定不能"
+     },
+     "b": {
+      "fuda": "INVALID",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：頭の ten が 256 でない"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "判定不能"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  },
+  "X_nan_died": {
+   "sa": [],
+   "katachi": [
+    "紙の語: a=[None, '未達'] b=[None, None]"
+   ],
+   "ki": [],
+   "runs": {
+    "MA_l_24_1": {
+     "a": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達"
+     },
+     "b": {
+      "fuda": "FAIL",
+      "complete": false,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": [
+       "歩 2 で止まった（x）"
+      ]
+     }
+    },
+    "MA_h_24_1": {
+     "a": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない"
+     },
+     "b": {
+      "fuda": "合う",
+      "complete": true,
+      "soto": "",
+      "go": "未達・判定不能の行に当たらない",
+      "wake": []
+     }
+    }
+   },
+   "worst_abs": 2.168404344971009e-19,
+   "worst_rel": 5.2439496885071427e-08,
+   "sheet": {
+    "a": [
+     null,
+     "未達"
+    ],
+    "b": [
+     null,
+     null
+    ]
+   }
+  }
+ }
+}
