@@ -16,7 +16,7 @@ if [ $w = hashiri ] || [ $w = zenbu ]; then    # 走りの口
   for n in MA_h MC_l S1_h S3_h PLe_l P0m_l PSm_h; do t bash "$me/go980.sh" "$o/kuchi/${n}_16_1" run --steps 1 "${kz[@]}"; done
 fi
 if [ $w = hashiri ] || [ $w = yomi ] || [ $w = zenbu ]; then    # 固定の表の無い組は、格子 24 が始まらない
-  bash "$me/go980.sh" "$o/kuchi/W_l_24_1" run --steps 1 | grep -x "NOT STARTED W_l_24_1" && [ ! -e "$o/kuchi/W_l_24_1/log" ] || { bad=1; echo "BAD 固定の表の無い格子 24 が始まった"; }; fi
+  bash "$me/go980.sh" "$o/kuchi/MD_l_36_1" run --steps 1 | grep -x "NOT STARTED MD_l_36_1" && [ ! -e "$o/kuchi/MD_l_36_1/log" ] || { bad=1; echo "BAD 固定の表の無い格子 24 が始まった"; }; fi
 if [ $w = yomi ]; then    # 在る走り（hashiri）の読み直しだけ。歩は流さない
   t nashi --te; for p in PS_l_16_1 W_l_16_1; do t "$PYTHON" "$me/tameshi980.py" --hazure "$o/$p/ari/$p" "$o/$p/nashi/$p"; done; fi
 echo "tameshi: $bad"; exit $bad

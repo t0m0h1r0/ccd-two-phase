@@ -3,7 +3,7 @@
   "SM": {"v": "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7", "moto": "固定の表 design/checks/980_LINES.md の SHA-256（版 f3e581bf41e6be8f880993bbf08a49eeed3b9954 の 1 節（S0〜S3）と 2 節（M4 の a〜c）。T 理論の「成る」8137631066）"},
   "Md": {"v": null, "moto": "M4 の d の表の SHA-256。空の間は、その組の格子 24 以上を流さない"},
   "G7": {"v": "751e6b916381969b827a81363010d22032bec4177f373a34e8df2e188a32e390", "moto": "固定の表 design/checks/980_LINES_G7.md の SHA-256（版 1d153bfaca16070163fccf5bc6de7ee43ab3f1e1。P・Pε・Pμ の 14 本。T 理論の「成る」8143947640）"},
-  "W": {"v": null, "moto": "波（W・B）の表の SHA-256。同じ"}
+  "W": {"v": "1006703c64488ebdf8b1c93542719689b80ee93a138830c292e1770425ac0745", "moto": "固定の表 design/checks/980_LINES_W.md の SHA-256（版 7ecab9630ec7ca112d382f6013d31371e576154a。中が軽い滴の W1・W2 の 14 本。T 理論の「成る」8144508463）"}
  },
  "K": {
   "shiki": {"v": ["kou", "tenkyoku", "u", "wa", "tasu"], "moto": "980_LINES.md（f3e581bf） 2.2 節。[項 kou|hiki|gyouretsu, 数 kou|ten|tenkyoku|jiyudo, 丸め u|eps, 残り wa|youso, 面積 nashi|tasu]（kumu980.py）"},
@@ -54,9 +54,9 @@
  "W": {
   "T": {"v": 0.375, "moto": "V_980_sen.md 2 節（イ）"},
   "R": {"v": 0.26, "moto": "982_tameshi.md 1 節"},
-  "eps": {"v": null, "moto": "V_980_sen.md 2 節（イ）は .02。chi が外れたので作りの直しで決め直す（8137401806 の 3）"},
-  "sou": {"v": null, "moto": "滴の外の直しの場の、界面の層の幅の逆数（作りの直しで足した数。紙には無い）"},
-  "chi_soto": {"v": null, "moto": "[1 の終わる半径, 0 になる半径]。字だけ在る：界面の近くで 1、箱の縁で 0"},
+  "eps": {"v": 0.02, "moto": "980_LINES_W.md（7ecab963） 2.4 節の規則（P 統括 8144501385）。3 つの chi の数えは W_EPS.md"},
+  "sou": {"v": 40.0, "moto": "980_LINES_W.md（7ecab963） 2.1 節（kappa）"},
+  "chi_soto": {"v": [0.33, 0.49], "moto": "980_LINES_W.md（7ecab963） 2.1 節。[1 の終わる半径, 0 になる半径]"},
   "chi_kai": {"v": 9, "moto": "982_tameshi.md 2 節の 4（9 階以上）"},
   "l": {"rho_omoi": {"v": 1.0, "moto": "982_tameshi.md 1 節"}, "mu": {"v": 0.01, "moto": "982_tameshi.md 1 節"}, "gamma": {"v": 0.1, "moto": "982_tameshi.md 1 節"}}
  }

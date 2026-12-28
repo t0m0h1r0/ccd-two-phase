@@ -40,7 +40,7 @@ if __name__ == "__main__":
     if a[0] == "--env": k = KO.Kazu(x); k.ready(a[1], "--chi" not in a); print(" ".join(f"{p}={q}" for p, q in KO.env(k, a[1]).items())); sys.exit()
     what, a = a[1], [a[0], *a[2:]]; fv = lambda f: a[a.index(f) + 1] if f in a else None; assert what == "chi3" or not (fv("--eps") or os.path.basename(a[0]).startswith("W_l")), "軽い滴の W は go980.sh で流す。--eps は chi3 だけ"; EPS = float(fv("--eps") or 0) or None; Q = tasu(); Q.KAZU = x; iv = lambda f: int(a[a.index(f) + 1]) if f in a else None
     if what == "run": sys.exit(Q.main(a[0], iv("--steps"), "--nashi" in a))
-    if what == "chi3": import chi3980; print(json.dumps(chi3980.main(a[0], x, iv("--nt") or 16, [float(q) for q in fv("--t").split(",")] if fv("--t") else None), default=float)); sys.exit()
+    if what == "chi3": import chi3980; print(json.dumps(chi3980.main(a[0], x, iv("--nt") or 16, [float(q) for q in fv("--t").split(",")] if fv("--t") else None, "--kari" in a), default=float)); sys.exit()
     if what == "chi": import chi980; assert not os.path.basename(a[0]).startswith("B"), "B の体積力と荷重は、W の物を動かしただけ：W で数える"; print(json.dumps(chi980.main(a[0], iv("--nt") or 16, x, iv("--made")), default=float)); sys.exit()
     if what in ("gate", "tameshi_wb"): sys.argv = [what + "980.py", *a]; runpy.run_path(f"{HERE}/{what}980.py", run_name="__main__"); sys.exit()
     sys.exit("run | chi | chi3 | gate | tameshi_wb")

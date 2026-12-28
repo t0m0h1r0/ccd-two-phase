@@ -1,5 +1,5 @@
 """波の流す前の条件 chi を、3 つの取り方で並べて数える（P 統括の決め：3 つとも .1 以下で、.005 刻みで一番大きい eps）。歩は流さない。軽い滴の W・重い滴の W・B のどれも。
-bash gowb980.sh DIR/W_l_24_1 chi3 --kazu FILE [--eps E] [--nt 16 | --t t1,t2,…]
+bash gowb980.sh DIR/W_l_24_1 chi3 --kazu FILE [--eps E] [--nt 16 | --t t1,t2,…] [--kari（仮 7・8・17 だけ。数秒）]
   ari（条件の定め。980_omoi_6tsu.md 1 節）：走りの右辺に入れる体積力と荷重の和（nami980.load そのもの）。直しの場の mu lap w は、軽い滴では中の分だけ、重い滴では両相とも、圧力へ入っている
   nokosu：圧力へ入れた mu lap w を、体積力に残す（界面の圧力からも外す）
   nashi ：圧力を使わない恒等式 Σ∫(rho D_t u.v + 2 mu D(u):D(v)) + gamma ∮ kappa v.n ds（980_nami_kotae.md 6ec891f2 の 5 節）
@@ -36,9 +36,15 @@ def namera(b, k):
             x, y, nx, ny, g = k; u, v = V(x, y); r[n] = s[0] + float(g[n][0] @ u + g[n][1] @ v), s[1]
         o.append(max(abs(r[n][0] - r["ari"][0]) for n in KATA)/max(v[1] for v in r.values()))
     return max(o)
-def main(out, kazu=None, nt=16, ts=None):
+def kari(Q, w0, T):
+    """仮 7・8・17（chi980.py と同じ式。空間は作らない）"""
+    from theta import Curve as FC; from curve import evalz; k, L = [], []
+    for t in T: z = FC(w0.curve(t)); p = 2*np.pi*np.arange(4096)/4096; a, b = z.ev(p, 1), z.ev(p, 2); q = (np.conj(a)*b).imag/np.abs(a)**3; k.append((q.min(), q.max())); L.append(np.abs(a).mean())
+    s = np.abs(evalz(Q.c0, np.arange(0, Q.NC, 1/64), 1))*Q.N; g = np.array(L)/L[0]; return dict(kari7_kappaR_min=float(min(q[0] for q in k)*Q.R), kari8_aida=[float(s.min()*g.min()), float(s.max()*g.max())], kari17_W_kappa=float(Q.T3.THETA*max(q[1] for q in k)))
+def main(out, kazu=None, nt=16, ts=None, dake=False):
     import run980 as Q, kotei980 as KO, mondai980 as MO, start145 as ST, nami_omoi980 as NO, scipy.linalg as sl; t0 = time.time(); name = os.path.basename(out.rstrip("/")); kind, drop, N, pos, _ = KO.parse(name)
-    Q.KAZU = kazu; Q.prepare(name, aruku=False); w0, D, RM, T3 = Q.MON.nami, Q.D, Q.RM, Q.T3; assert w0.s == w0.m.s and abs(w0.m.kL2*w0.mu/w0.rho["L"]/w0.s - 1) < 1e-14, "答えの根と場の根が違う"; B = isinstance(w0, NO.Nagare); r = {k: [] for k in (*KATA, "k", "L", "H", "j", "sa", "namera")}; T = np.linspace(0., Q.TE, nt) if ts is None else np.array(ts); W0 = {p: D.WL if p == "L" else D.WHH for p in "LH"}
+    Q.KAZU = kazu; Q.prepare(name, aruku=False); w0, D, RM, T3 = Q.MON.nami, Q.D, Q.RM, Q.T3; assert w0.s == w0.m.s and abs(w0.m.kL2*w0.mu/w0.rho["L"]/w0.s - 1) < 1e-14, "答えの根と場の根が違う"; B = isinstance(w0, NO.Nagare); r = {k: [] for k in (*KATA, "k", "L", "H", "j", "sa", "namera")}; T = np.linspace(0., Q.TE, nt) if ts is None else np.array(ts); ka = {} if B else kari(Q, w0, T); W0 = {p: D.WL if p == "L" else D.WHH for p in "LH"}
+    if dake: return dict(name=name, eps=w0.eps, jikoku=len(T), **ka, secs=round(time.time() - t0, 1))
     for t in T:
         if B: Q.CELLS[:] = np.round(w0.U*t*N).astype(int)
         w = w0.at(t) if B else w0; ctr = complex(*w.ctr); P = RM.space(ST.interp(MO.koutouka(lambda q: ctr + w.rho_(q, t)*np.exp(1j*q), Q.NC))); S, Z = P["S"], P["Z"]; M = sl.cho_factor(Z.T @ (np.where(np.arange(S.ndof) >= S.off["H"], T3.rho["H"], T3.rho["L"])[:, None]*S.M) @ Z); no = lambda v: float(np.sqrt((q := Z.T @ v) @ sl.cho_solve(M, q))); b, k = moto(w, S.pts, D, t); V = {n: np.zeros(S.ndof) for n in KATA}; add = lambda a, c, q: a.__iadd__(np.bincount(c.ravel(), q.ravel(), S.ndof))
@@ -50,4 +56,4 @@ def main(out, kazu=None, nt=16, ts=None):
                 add(V["nashi"], c, (ux*s[0][e, None] + (uy + vx)*s[1][e, None] + vy*s[2][e, None])*W[e, None])
             u, v, c, bad = D.G.ev(S, p, k[0], k[1]); [add(V[n], c, W0[p]*(u*k[4][n][0][:, None] + v*k[4][n][1][:, None])) for n in KATA]
         F = {q: w0.load(D, P, t, q) for q in "LHjk"}; h = F["L"] + F["H"] + F["j"]; [r[n].append(no(V[n])) for n in KATA]; [r[q].append(no(F[q])) for q in "LHjk"]; r["sa"].append(no(V["ari"] - h)/no(h)); r["namera"].append(namera(b, k)); del P, M
-    k = max(r["k"]); eps = w0.eps; F = .03*Q.TE/48**4/(eps*math.sqrt(8*math.pi*w0.g*w0.R)); return dict(name=name, eps=eps, jikoku=len(T), chi={n: round(max(r[n])/k, 5) for n in KATA}, zenbu_uchi=all(max(r[n])/k <= .1 for n in KATA), chi_t={n: [round(v/k, 4) for v in r[n]] for n in KATA}, wake={q: round(max(r[q])/k, 5) for q in "LHj"}, mado_48=round(D3[drop]/F, 1), F_a_48=F, load_to_sa=max(r["sa"]), namera=max(r["namera"]), secs=round(time.time() - t0, 1), GB=round(__import__("resource").getrusage(0).ru_maxrss/2**20, 2))
+    k = max(r["k"]); eps = w0.eps; F = .03*Q.TE/48**4/(eps*math.sqrt(8*math.pi*w0.g*w0.R)); return dict(name=name, eps=eps, jikoku=len(T), chi={n: round(max(r[n])/k, 5) for n in KATA}, chi_marumenai={n: max(r[n])/k for n in KATA}, **ka, zenbu_uchi=all(max(r[n])/k <= .1 for n in KATA), chi_t={n: [round(v/k, 4) for v in r[n]] for n in KATA}, wake={q: round(max(r[q])/k, 5) for q in "LHj"}, mado_48=round(D3[drop]/F, 1), F_a_48=F, load_to_sa=max(r["sa"]), namera=max(r["namera"]), secs=round(time.time() - t0, 1), GB=round(__import__("resource").getrusage(0).ru_maxrss/2**20, 2))
