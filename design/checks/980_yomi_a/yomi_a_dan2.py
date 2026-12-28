@@ -1,7 +1,7 @@
-"""#980 段 1 の読みの台本（a）。yomi_a.py <dan1> <kotei980.json> <表 980_LINES_M4_256.md> <out.json>
+"""#980 段 2（格子 36）の読みの台本（a）。yomi_a_dan2.py <dan2> <kotei980.json> <表 980_LINES_M4_256.md> <out.json>
 根拠：表 design/checks/980_LINES.md（f3e581bf）、元の紙 design/checks/V_980_sen.md（90b9e078）、補い design/checks/980_yomi_hosoku.md（5adf7ccf）。欄の名：980_dai（7b53d457）。
-M4 の流し直し（1 区間 256 点）の段 1：固定の表 design/checks/980_LINES_M4_256.md（cda16166）。欄の名と組：980_dai（242c7efd）。読むのは MA の 2 本だけで、S は開かない（下の S の式は字のまま残り、呼ばれない）。
-  頭の ten = 256 と hyou = 上の紙の SHA-256 を走りごとに照らし、違う走りは INVALID（died より先）。この 2 本は「事後」で、PASS を合格の支えに数えない。
+M4 の流し直し（1 区間 256 点）の段 2：固定の表 design/checks/980_LINES_M4_256.md（cda16166）。欄の名と組：980_dai（242c7efd）。読むのは格子 36 の MA 6 本と MC 2 本だけで、S は開かない（下の S の式は字のまま残り、呼ばれない）。
+  頭の ten = 256 と hyou = 上の紙の SHA-256 を走りごとに照らし、違う走りは INVALID（died より先）。下の字の「段 1」「0..319」「320」は格子 24 の版の物で、歩の数は走りの名の格子から数える。
 最初に tools/ops/open_gate.py の require_open を組ごとに呼ぶ。許しの無い組の走りのファイルは、在るかも見ない。
 記号：歩 n（記録 k = n+1、n = 0..319）。E+_n = その歩の E_step.before（最後の E+ は終わりの欄 E_next[0]）、E-_{n+1} = E_step.after、
   P_n = work、Phi_n = E_step.visc、g = gamma。長さは kn の L0（歩の始めの曲線）と L1（歩の終わりの曲線）：
@@ -41,9 +41,8 @@ from fractions import Fraction as Fr
 TABLE_VERSION = "cda161667c80a5208f7cf85c57c653155624541b"
 HYOU_SHA = "5079d2778f08b3798aebed0543a518ef2d6b65ffd4033310509ee12358ad7270"
 TEN = 256
-JIGO = "事後"
-GROUPS = {"MA": "980-M4abc-256-dan1"}
-NAMES = {"MA": [f"MA_{d}_24_1" for d in "lh"]}
+GROUPS = {"MA": "980-M4abc-256-dan2"}
+NAMES = {"MA": ["MA_h_36_2", "MA_l_36_1", "MA_h_36_1", "MA_l_36_2", "MA_l_36_3", "MA_h_36_3", "MC_l_36_1", "MC_h_36_1"]}
 LINES = ("1", "1a", "2", "3", "4", "5", "6", "7", "8")
 N, STEPS_PER_TIME = 24, None
 
@@ -227,14 +226,17 @@ def curve_quantities(d, C, areas):
 
 # ---------------- 走り 1 本を読む ----------------
 def consts(name, kotei):
-    kind, drop = name.split("_")[0], name.split("_")[1]
+    kind, drop, n = name.split("_")[0], name.split("_")[1], int(name.split("_")[2])
+    far = kind == "MC"                     # c：粘性比 100。線と語は MA と同じ
+    if far: kind = "MA"
     f = "M" if kind == "MA" else "S"
     v = lambda *k: _get(kotei, k)
     gamma, R, T = v(f, drop, "gamma"), v(f, "R"), v(f, "T")
-    heavy = v(f, drop, "rho_omoi"); light = heavy / v("kyotsu", "mitsudohi"); mu = v(f, drop, "mu")
-    M = round(T * N * N / v("kyotsu", "tau_h2"))
-    return dict(kind=kind, drop=drop, gamma=gamma, R=R, M=M, tau=T / M, rL=light if drop == "l" else heavy,
-                rH=heavy if drop == "l" else light, mu=mu, heavy=max(heavy, light))
+    heavy = v(f, drop, "rho_omoi"); light = heavy / v("kyotsu", "mitsudohi")
+    mo, mk = (v(f, drop + "100", "mu_omoi"), v(f, drop + "100", "mu_karui")) if far else (v(f, drop, "mu"),) * 2
+    M = round(T * n * n / v("kyotsu", "tau_h2"))
+    return dict(kind=kind, drop=drop, gamma=gamma, R=R, N=n, M=M, tau=T / M, rL=light if drop == "l" else heavy,
+                rH=heavy if drop == "l" else light, mu=mk, muL=mk if drop == "l" else mo, muH=mo if drop == "l" else mk, heavy=max(heavy, light))
 
 
 def _get(d, keys):
@@ -258,8 +260,8 @@ def read_run(d, name, C, hyou_sha, kotei_hyou, kotei_sha):
         need(head.get("ten") == TEN, "INVALID：ten の不一致")
         need(not any("died" in r for r in rows), "途中で止まった（died）：表の「止まった」の行に当たる")
         need(head.get("name") == name and head.get("kn") is True, "head の名か kn")
-        need(head.get("N") == N and head.get("M") == C["M"], "head の格子か歩の数")
-        for key, val in (("tau", C["tau"]), ("SGM", C["gamma"]), ("R", C["R"]), ("rL", C["rL"]), ("rH", C["rH"]), ("muL", C["mu"]), ("muH", C["mu"])):
+        need(head.get("N") == C["N"] and head.get("M") == C["M"], "head の格子か歩の数")
+        for key, val in (("tau", C["tau"]), ("SGM", C["gamma"]), ("R", C["R"]), ("rL", C["rL"]), ("rH", C["rH"]), ("muL", C["muL"]), ("muH", C["muH"])):
             need(math.isclose(num(head.get(key)), val, rel_tol=1e-12), f"head の {key} が数の紙と違う")
         need(head.get("sha256", {}).get("kotei980.json") == kotei_sha, "head の kotei980.json の SHA-256 が違う")
         need(any("lines" in r for r in rows), "lines の行が無い")
@@ -385,7 +387,7 @@ def sheet_word(results, incomplete, moved, split):
     return {"row": None, "word": None, "note": "語はまだ出ない（段 1 は合格の語を出さない。線 6 は読まない）。" + listing}
 
 
-def main(dan1, kotei_path, table_path, out):
+def main(dan2, kotei_path, table_path, out):
     allowed, why = gate()                      # 走りのファイルを読む前
     if not allowed: raise SystemExit("どの組も開けない：" + " / ".join(why.values()))
     with open(kotei_path, encoding="utf-8") as h: kotei = json.load(h)
@@ -396,10 +398,10 @@ def main(dan1, kotei_path, table_path, out):
         if sheet not in allowed: continue          # 許しの無い組は出力にも出さない
         loaded, incomplete, results, moved, split = {}, [], {}, {}, []
         for name in names:
-            empty = {"hyou_ok": False, "complete": False, "jigo": JIGO,"lines": {k: {"pass": None, "worst": None} for k in LINES}, "F": None, "ident_dn_max": None, "p_RA_max": None, "p_nominalR_max": None}
+            empty = {"hyou_ok": False, "complete": False, "lines": {k: {"pass": None, "worst": None} for k in LINES}, "F": None, "ident_dn_max": None, "p_RA_max": None, "p_nominalR_max": None}
             runs[name] = empty
             C = consts(name, kotei)
-            ok, data, reason = read_run(os.path.join(dan1, name), name, C, hyou_sha, kotei_hyou, kotei_sha)
+            ok, data, reason = read_run(os.path.join(dan2, name), name, C, hyou_sha, kotei_hyou, kotei_sha)
             empty["hyou_ok"] = ok
             if data is None: incomplete.append(f"{name}（{reason}）")
             else: loaded[name] = (data, C)
@@ -413,12 +415,11 @@ def main(dan1, kotei_path, table_path, out):
                 if cq["moved"]: moved[name] = f"{len(cq['moved'])} 歩、最初は {cq['moved'][0]}"
                 if (cq["p_RA"] <= 1e-6) != (cq["p_R"] <= 1e-6): split.append(f"{name}（{cq['p_RA']:.3e} / {cq['p_R']:.3e}）")
         sheets[sheet] = sheet_word(results, incomplete, moved, split)
-        sheets[sheet]["note"] += f"。格子 24 は{JIGO}：PASS を合格の支えに数えない"
     with open(out, "w", encoding="utf-8") as h:
         json.dump({"inputs": {"hyou_sha256": hyou_sha, "kotei_sha256": kotei_sha}, "runs": runs, "sheets": sheets}, h, ensure_ascii=False, indent=1, allow_nan=False)
     print("written")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 5: raise SystemExit("使い方：yomi_a.py <dan1> <kotei980.json> <表 980_LINES_M4_256.md> <out.json>")
+    if len(sys.argv) != 5: raise SystemExit("使い方：yomi_a_dan2.py <dan2> <kotei980.json> <表 980_LINES_M4_256.md> <out.json>")
     main(*sys.argv[1:])
