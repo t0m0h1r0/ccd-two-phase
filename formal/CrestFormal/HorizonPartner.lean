@@ -319,7 +319,8 @@ theorem convergence_count_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p
     all V R (Core.of_partner H P) (swRow_setT _ S) hN hh⟩
 
 /-- **系 1：`N_替 ≤ C_c h^{−2}` ⇒ 4 次**（`convergence_count_E2` の、`Core.T` を仮定に置かない形）。
-`max_n 𝓔_n ≤ K(h⁴ + τ² + R)`。仮定 `N_替 ≤ C_c h^{−2}` は (E2) の帰結（187 の 5.2 節。紙）。 -/
+`max_n 𝓔_n ≤ K(h⁴ + τ² + R)`。仮定 `N_替 ≤ C_c h^{−2}` は (E2) の帰結（187 の 5.2 節。紙。
+`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。当てる時は、先に選んだ上界の数と読む）。 -/
 theorem convergence_count_E2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
     (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (Cc : ℝ)
     (hCc : 0 ≤ Cc) (Ca : ℝ) (hCa : 0 ≤ Ca) :

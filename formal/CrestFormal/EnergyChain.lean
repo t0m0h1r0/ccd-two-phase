@@ -308,7 +308,8 @@ theorem rpow72_sq {h : ℝ} (hh : 0 < h) : (h ^ (7 / 2 : ℝ)) ^ 2 = h ^ 7 := by
   rw [← rpow_natCast (h ^ (7 / 2 : ℝ)) 2, ← rpow_mul hh.le, ← rpow_natCast h 7]; norm_num
 
 /-- **命題 E（187 の 2.1 節の E の行の 2 つめ。(E2) の帰結 `N_替 ≤ C_c h^{−2}` の下）**：
-`ΣD_num ≤ C(h⁸ + τ³ + R²)`。`C`・`h₀` は定数だけの式で、空間・走り・歩の数の全称の前。 -/
+`ΣD_num ≤ C(h⁸ + τ³ + R²)`。`C`・`h₀` は定数だけの式で、空間・走り・歩の数の全称の前。
+(E2) の帰結と言えるのは、`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。当てる時は、先に選んだ上界の数と読む。 -/
 theorem prop_E (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (e : EConsts) (he : e.Valid)
     (Cc : ℝ) (hCc : 0 ≤ Cc) :
