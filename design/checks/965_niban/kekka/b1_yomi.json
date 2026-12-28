@@ -1,0 +1,569 @@
+{
+ "hyo": "79a3a1d6ebea1d811fa49e99c4f0ca515b2229f5",
+ "grids": [
+  {
+   "N": 24,
+   "M": 24,
+   "tenth_h4": 3.0140817901234567e-07,
+   "g": 1.0282617341346314,
+   "mon_exit": 0,
+   "unreadable_steps": [],
+   "empty_theta_steps": [],
+   "rows": [
+    {
+     "row": "B-1 ω 半歩",
+     "column": "run",
+     "value": 1.1240585235497027e-15,
+     "per_lim": 3.729356407092262e-09,
+     "bound": 4.3e-14,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-1 ω 半歩",
+     "column": "hat",
+     "value": 1.1240591432703735e-15,
+     "per_lim": 3.729358463176714e-09,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-2 ω 全歩",
+     "column": "run",
+     "value": 1.127364321198275e-15,
+     "per_lim": 3.740324250298789e-09,
+     "bound": 4.3e-14,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-2 ω 全歩",
+     "column": "hat",
+     "value": 1.1273655647184946e-15,
+     "per_lim": 3.740328376000433e-09,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-3 ω Θ の中",
+     "column": "—",
+     "value": 1.806821450721837e-17,
+     "per_lim": 5.994599936346882e-11,
+     "bound": 1.9e-13,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-4 ω^Γ",
+     "column": "run",
+     "value": 2.27470541840505e-15,
+     "per_lim": 7.54692664896754e-09,
+     "bound": 9.5e-14,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-4 ω^Γ",
+     "column": "hat",
+     "value": 2.274687364941181e-15,
+     "per_lim": 7.546866751907253e-09,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-5 ω′",
+     "column": "—",
+     "value": 4.581183893966408e-17,
+     "per_lim": 1.5199268676045988e-10,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-6 ε",
+     "column": "—",
+     "value": 8.867724244973645e-15,
+     "per_lim": 2.9420980791003762e-08,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-7 (a) j_stop",
+     "column": "—",
+     "value": 1.1569915532261955e-10,
+     "per_lim": 0.00038386202956317423,
+     "bound": 2.365001988509652e-09,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-7 (b) eps_last",
+     "column": "—",
+     "value": 4.446751545607994e-15,
+     "per_lim": 1.4753254407956377e-08,
+     "bound": 9.2e-14,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-8 ϖ 法線",
+     "column": "run",
+     "value": 1.8913288824603417e-15,
+     "per_lim": 6.274975313071624e-09,
+     "bound": 1e-12,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-8 ϖ 法線",
+     "column": "hat",
+     "value": 1.891285935226615e-15,
+     "per_lim": 6.274832824457454e-09,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-9 ϖ 接線",
+     "column": "run",
+     "value": 4.947329097919424e-15,
+     "per_lim": 1.641405058791315e-08,
+     "bound": 1e-12,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-9 ϖ 接線",
+     "column": "hat",
+     "value": 4.947354789600101e-15,
+     "per_lim": 1.6414135826743634e-08,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-10 S(z)（併記。足さない）",
+     "column": "—",
+     "value": 2.586039111548861e-09,
+     "per_lim": 0.008579857122732348,
+     "bound": "公開済み 0.0096×.1h⁴",
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "和 ω（B-1＋B-2＋B-3）",
+     "column": "run",
+     "value": 2.2694910592551965e-15,
+     "per_lim": 7.529626656754521e-09,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "和 ω^Θ（B-5＋B-6）",
+     "column": "—",
+     "value": 8.91353608391331e-15,
+     "per_lim": 2.9572973477764223e-08,
+     "bound": 5.6e-13,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "和 j^止（B-7 の (a)＋(b)）",
+     "column": "—",
+     "value": 1.1570360207416515e-10,
+     "per_lim": 0.0003838767828175822,
+     "bound": null,
+     "word": "",
+     "steps": []
+    }
+   ],
+   "sha256": "5b40f773a7acfac5ceafb29fe6500a1022f04363f48a5588eed77c40986dbeff",
+   "head_sha256": {
+    "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+    "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+    "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6"
+   }
+  },
+  {
+   "N": 36,
+   "M": 54,
+   "tenth_h4": 5.953741807651273e-08,
+   "g": 1.0282670396972506,
+   "mon_exit": 0,
+   "unreadable_steps": [],
+   "empty_theta_steps": [],
+   "rows": [
+    {
+     "row": "B-1 ω 半歩",
+     "column": "run",
+     "value": 2.52939056327962e-15,
+     "per_lim": 4.248404860333462e-08,
+     "bound": 9.6e-14,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-1 ω 半歩",
+     "column": "hat",
+     "value": 2.5293917542284076e-15,
+     "per_lim": 4.248406860670101e-08,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-2 ω 全歩",
+     "column": "run",
+     "value": 2.531041664816835e-15,
+     "per_lim": 4.251178076892993e-08,
+     "bound": 9.6e-14,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-2 ω 全歩",
+     "column": "hat",
+     "value": 2.531044219508948e-15,
+     "per_lim": 4.2511823677947413e-08,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-3 ω Θ の中",
+     "column": "—",
+     "value": 9.459997653140464e-18,
+     "per_lim": 1.5889163418177173e-10,
+     "bound": 4.4e-13,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-4 ω^Γ",
+     "column": "run",
+     "value": 5.103941104009718e-15,
+     "per_lim": 8.572661141352386e-08,
+     "bound": 2.1e-13,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-4 ω^Γ",
+     "column": "hat",
+     "value": 5.104396136258556e-15,
+     "per_lim": 8.573425420798051e-08,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-5 ω′",
+     "column": "—",
+     "value": 1.3806554407120426e-17,
+     "per_lim": 2.318970968706998e-10,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-6 ε",
+     "column": "—",
+     "value": 1.5508975151708826e-14,
+     "per_lim": 2.604912280841257e-07,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-7 (a) j_stop",
+     "column": "—",
+     "value": 2.1722171067633224e-11,
+     "per_lim": 0.0003648490607993384,
+     "bound": 4.627201678637628e-10,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-7 (b) eps_last",
+     "column": "—",
+     "value": 9.914125991306825e-15,
+     "per_lim": 1.6651924641014802e-07,
+     "bound": 2.1e-13,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-8 ϖ 法線",
+     "column": "run",
+     "value": 5.67721232743104e-15,
+     "per_lim": 9.535536660550412e-08,
+     "bound": 1e-12,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-8 ϖ 法線",
+     "column": "hat",
+     "value": 5.6771051918546204e-15,
+     "per_lim": 9.535356713922089e-08,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-9 ϖ 接線",
+     "column": "run",
+     "value": 1.590595346746598e-14,
+     "per_lim": 2.671589393921134e-07,
+     "bound": 1e-12,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-9 ϖ 接線",
+     "column": "hat",
+     "value": 1.5905969597773552e-14,
+     "per_lim": 2.671592103193402e-07,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-10 S(z)（併記。足さない）",
+     "column": "—",
+     "value": 4.3764151156228566e-09,
+     "per_lim": 0.07350696850841999,
+     "bound": "公開済み 0.091×.1h⁴",
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "和 ω（B-1＋B-2＋B-3）",
+     "column": "run",
+     "value": 5.069892225749596e-15,
+     "per_lim": 8.515472100644632e-08,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "和 ω^Θ（B-5＋B-6）",
+     "column": "—",
+     "value": 1.5522781706115945e-14,
+     "per_lim": 2.6072312518099636e-07,
+     "bound": 1.3e-12,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "和 j^止（B-7 の (a)＋(b)）",
+     "column": "—",
+     "value": 2.1732085193624532e-11,
+     "per_lim": 0.0003650155800457486,
+     "bound": null,
+     "word": "",
+     "steps": []
+    }
+   ],
+   "sha256": "794248b8d3a4ac7ee8d1079e8d9e7818f291b3675f49a1ead6debe849a83c406",
+   "head_sha256": {
+    "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+    "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+    "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6"
+   }
+  },
+  {
+   "N": 48,
+   "M": 96,
+   "tenth_h4": 1.8838011188271605e-08,
+   "g": 1.0282671187169983,
+   "mon_exit": 0,
+   "unreadable_steps": [],
+   "empty_theta_steps": [],
+   "rows": [
+    {
+     "row": "B-1 ω 半歩",
+     "column": "run",
+     "value": 4.496165319637211e-15,
+     "per_lim": 2.3867515921407284e-07,
+     "bound": 1.7e-13,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-1 ω 半歩",
+     "column": "hat",
+     "value": 4.496165710271925e-15,
+     "per_lim": 2.386751799505885e-07,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-2 ω 全歩",
+     "column": "run",
+     "value": 4.496315725969446e-15,
+     "per_lim": 2.386831434078782e-07,
+     "bound": 1.7e-13,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-2 ω 全歩",
+     "column": "hat",
+     "value": 4.496317321109623e-15,
+     "per_lim": 2.386832280845546e-07,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-3 ω Θ の中",
+     "column": "—",
+     "value": 1.1625045082560852e-18,
+     "per_lim": 6.171057531698735e-11,
+     "bound": 7.8e-13,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-4 ω^Γ",
+     "column": "run",
+     "value": 9.047394415507706e-15,
+     "per_lim": 4.802733327359176e-07,
+     "bound": 3.8e-13,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-4 ω^Γ",
+     "column": "hat",
+     "value": 9.047623436138618e-15,
+     "per_lim": 4.802854901037322e-07,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-5 ω′",
+     "column": "—",
+     "value": 0.0,
+     "per_lim": 0.0,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-6 ε",
+     "column": "—",
+     "value": 1.9573824291370535e-14,
+     "per_lim": 1.039060020495e-06,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-7 (a) j_stop",
+     "column": "—",
+     "value": 3.4277806826151186e-12,
+     "per_lim": 0.00018196085820085017,
+     "bound": 1.4395739662037976e-10,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-7 (b) eps_last",
+     "column": "—",
+     "value": 1.791742811193554e-14,
+     "per_lim": 9.511316206824842e-07,
+     "bound": 3.7e-13,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-8 ϖ 法線",
+     "column": "run",
+     "value": 1.2966667073106073e-14,
+     "per_lim": 6.883246295754945e-07,
+     "bound": 1e-12,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-8 ϖ 法線",
+     "column": "hat",
+     "value": 1.2966689916263868e-14,
+     "per_lim": 6.883258421853378e-07,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-9 ϖ 接線",
+     "column": "run",
+     "value": 3.791650244948579e-14,
+     "per_lim": 2.012765682668896e-06,
+     "bound": 1e-12,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "B-9 ϖ 接線",
+     "column": "hat",
+     "value": 3.791643652750938e-14,
+     "per_lim": 2.0127621832561522e-06,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "B-10 S(z)（併記。足さない）",
+     "column": "—",
+     "value": 7.676270412046093e-09,
+     "per_lim": 0.4074883667563207,
+     "bound": "公開済み 0.41×.1h⁴",
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "和 ω（B-1＋B-2＋B-3）",
+     "column": "run",
+     "value": 8.993643550114912e-15,
+     "per_lim": 4.77420013197268e-07,
+     "bound": null,
+     "word": "",
+     "steps": []
+    },
+    {
+     "row": "和 ω^Θ（B-5＋B-6）",
+     "column": "—",
+     "value": 1.9573824291370535e-14,
+     "per_lim": 1.039060020495e-06,
+     "bound": 2.2e-12,
+     "word": "見込みの大きさの内",
+     "steps": []
+    },
+    {
+     "row": "和 j^止（B-7 の (a)＋(b)）",
+     "column": "—",
+     "value": 3.445698110727054e-12,
+     "per_lim": 0.00018291198982153266,
+     "bound": null,
+     "word": "",
+     "steps": []
+    }
+   ],
+   "sha256": "7ac6c8a476032fa036b728ab502819ff74bca1918c015b0ca5a78c4c455e5b47",
+   "head_sha256": {
+    "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+    "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+    "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6"
+   }
+  }
+ ]
+}
