@@ -8,7 +8,7 @@
   B 滴ごと：tameshi.txt（道具の走りから）。段 1 から：同じ滴の W の chi、B の置き場の chi が全部 .1 以下、同じ滴の W_*_48_1 が済み（2・5・7）。片方の足りない物で、もう片方を止めない。--kime（8）
 道具の走り：Wh は W_h_24_1 を終わりまで（無し 120 歩 ＋ 有り 120 歩）、B は B_l_24_1・B_h_24_1 を 64 歩 ＋ 64 歩。ビットで同じ、stop が lines 以下、dual_s・dual_e が全部の歩に在る。B は cells が 0 でない歩が在る事も。
 段：Wh の 1 は W_h_48_1_60 が済んでから 120・240・480 歩、2 は位置 2・3 を 60 → 120 → 240 → 480 歩（--kime が要る）。B は段 1 の 2 本だけ（順は問わない）。
-止める：Wh は、1 本でも止まった・欄が欠けた・cells が 0 でない → 新しく始めず、**流れている物は終わらせる**（語は INVALID）。B は、died → 残りを始めず、**流れている物も PID で止める**（G7 の表と同じ。語は FAIL）。OUT/TOMERU_Wh・OUT/TOMERU_B を人が置く → それぞれ同じ。OUT/HAJIMENAI_B → B を新しく始めないだけ（P の組で FAIL が読まれた時）。
+止める：Wh は、1 本でも止まった・欄が欠けた・cells が 0 でない → 新しく始めず、**流れている物は終わらせる**（語は INVALID）。B は、died → 残りを始めず、**流れている物も PID で止める**（G7 の表と同じ。語は FAIL）。OUT/TOMERU_Wh・OUT/TOMERU_B を人が置く → それぞれ同じ。OUT/HAJIMENAI_B → B を新しく始めないだけ（P の組で FAIL が読まれた時）。止まった・始まらない時は、組・止まった本（止めた本を含む）・始まらない本・渡し先の 1 行を出す（dan980.shiraseru）。
 値（a・dG・dw_*・曲線・e_n）は、画面にも出口にも出さない。符号：0 済み、4 外れ（P 統括へ）、5 続きが在る。"""
 import sys, os, re, json, math; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import wb980, w980 as WL; G, DN, KU, KO = WL.G, WL.DN, WL.KU, WL.KO; Tomeru = G.Tomeru; g7 = WL.g7      # wb980：数の紙 kotei_wb980.json と B の名を KO に足す
 KIROKU = WL.KIROKU; CHIH = ["W_h_24_1", "W_h_36_1", "W_h_48_1", "W_h_48_2", "W_h_48_3"]; T_CHI = dict(ari=.08498211, nokosu=.09167500, nashi=.09300768)      # 980_LINES_WH.md 2.3 節
@@ -30,7 +30,7 @@ class Kyotsu:
         if s.go == HERE + "/go980.sh": s.go = HERE + "/gowb980.sh"
         os.environ["GO980"] = HERE + "/gowb980.sh"      # dougu980.sh が読む
     def mit(s, name):
-        f = f"{s.out}/dougu/{name[:4]}24_1/kekka.json"; o = json.load(open(f)) if os.path.exists(f) else {}; t = 40.5*o["hi"]*KOMI if "hi" in o else BYOU48; return .9*t, .1*t, KO.Kazu().bussei(name)["M"]
+        f = f"{s.out}/dougu/{name[:4]}24_1/kekka.json"; o = json.load(open(f)) if os.path.exists(f) else {}; t = 40.5*o["hi"]*KOMI if "hi" in o else BYOU48*G.bairitsu(name); return .9*t, .1*t, KO.Kazu().bussei(name)["M"]
 class Wh(Kyotsu, WL.W):
     HY, HYOU_, SAKI = "Wh", ("8ac8341019bfb706747d916b5d6772e36c19daa9", "design/checks/980_LINES_WH.md"), "W_h_48_1_60"
     def __init__(s, o): G.G7.__init__(s, o); s.hajime()
@@ -42,6 +42,7 @@ class Wh(Kyotsu, WL.W):
     def karui(s):
         f = (s.o.karui or "") + "/deguchi_1.json"; q = json.load(open(f)) if s.o.karui and os.path.exists(f) else {}; return [] if q.get("hyou") == KO.Kazu().d["hyou", "W"] and {"W_l_24_1", "W_l_36_1"} <= set(q["sumi"]) and not q["hazure"] and not q["tometa"] else ["軽い滴の W の段 1 が、止まらずに済んだ記録が無い（--karui）"]
 class B(Kyotsu, G.G7):
+    FAIL_DIED, TOMERU_KOROSU = ("B",), True      # died は FAIL（4.2 節の行 2）→ もう片方も止める（5.4 節の 2）。止められるのは、この台本が起こした B の 2 本だけ。P の 14 本（同じ G7 の 1 枚）は g7980.py の側
     HY, HYOU_, SAKI = "B", ("2032a2a4d65e9ddea9ab43a7c0ca9e031ec6ff39", "design/checks/980_LINES_B.md"), None
     def __init__(s, o): super().__init__(o); s.hajime()
     def jouken(s, name):
@@ -54,7 +55,7 @@ class B(Kyotsu, G.G7):
         x = [q for q in w if "超えた" in q or "が外" in q or "に外れ" in q]; return [q for q in w if q not in x], x
     def tomaru(s, name):
         """始めないなら True。もう片方の滴は止めない"""
-        m, x = s.jouken(name); w = "・".join(x + m); (s.nuki if x else s.mada).update({n: w for n in (name, f"B_{name[2]}_48_1") if n in G.ZENBU} if w else {}); w and s.write(nani=s.NANI if s.o.dan else "道具の走り", name=name, kekka="始めない", wake=w); return bool(w)
+        m, x = s.jouken(name); w = "・".join(x + m); (s.nuki if x else s.mada).update({n: w for n in (name, f"B_{name[2]}_48_1") if n in G.ZENBU} if w else {}); w and s.write(nani=s.NANI if s.o.dan else "道具の走り", name=name, kekka="始めない", wake=w); w and s.shiraseru(hajimenai=[name, "道具 " + name]); return bool(w)
     def dougu(s, name): os.path.exists(f"{s.out}/dougu/{name}/kekka.json") or s.tomaru(name) or super().dougu(name)
     def ippon(s, name): name in s.nuki or name in s.mada or not os.path.exists(f"{s.out}/hon/{name}/deguchi.json") and s.tomaru(name) or super().ippon(name)
     def yomu_dougu(s, kaku=False):
@@ -74,7 +75,7 @@ def soroeru(kumi):
     """g7980 の一覧を、この組の物にする"""
     if kumi == "Wh": G.DOUGU, G.STEPS, G.H_DOUGU, n = ["W_h_24_1"], 120, 1.4, 12; G.DAN = {1: [f"W_h_48_1{q}" for q in ("_60", "_120", "_240", "")], 2: [f"W_h_48_{p}{q}" for q in ("_60", "_120", "_240", "") for p in "23"]}
     else: G.DOUGU, G.STEPS, G.H_DOUGU, n = ["B_l_24_1", "B_h_24_1"], 64, .8, 1; G.DAN = {1: ["B_l_48_1", "B_h_48_1"], 2: []}
-    G.ZENBU = G.DAN[1] + G.DAN[2]; G.OWARI = ('"paused"', '"done"'); G.BYOU = {("24", 64): (13., 1.)}; G.GB = {"24": 2, "48": 5}
+    G.ZENBU = G.DAN[1] + G.DAN[2]; G.OWARI = ('"paused"', '"done"'); G.BYOU = {("24", 1): (13., 1.)}; G.GB = {"24": 2, "48": 5}
     def g(a, b): o = g7(a, b); del o["hiyou_14"]; o["hiyou_12" if n == 12 else "hiyou_1"] = (30.4 if n == 12 else 5.4)*o["hi"]; n == 1 and o.update(cells_ugoku_ho=sum(any(x["cells"]) for x in KU.load(a)[1][1:])); return o
     def hanji(o, name):
         _, w = WL.hanji(o, name)

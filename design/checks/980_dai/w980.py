@@ -4,11 +4,11 @@
 流す前（1 本ごと。g7980 の物に足す分）：w_chi980.json に、決まった eps・16 時刻で、W_l_24_1（段 0）、W_l_24_1・36_1・48_1・48_2・48_3（段 1 から）の chi の 3 つが全部 .1 以下、仮 7・8・17 が内（5.1 節の 4・5）。OUT/nami.txt に答えの分かる例 15 行が全部合った字（5.1 節の 3）。窓が 12.3 以上（2.4 節の 4）。
 道具の走り：W_l_24_1 を足しの無し 64 歩 ＋ 有り 64 歩。ビットで同じ、stop が lines 以下、dual_s・dual_e が全部の歩に在る。外れたら 14 本の全部を流さず P 統括へ。費用は 31.7 x 比 を書くだけで、210 と比べない（5.1 節の 7）。
 段：1 は W_l_24_1 が済んでから W_l_36_1（-j に依らず 1 本ずつ）。2 は 60 → 120 → 240 → 480 歩（それぞれ位置 1〜3）。
-止める（5.4 節の 1・4）：1 本でも止まった（died）・欄が欠けた・cells が 0 でない → 新しく始めない。**流れている物は終わらせる**（G7 と違う）。OUT/TOMERU_W を人が置く → 同じ。止まった走りの語は INVALID（FAIL ではない）で、語は読みで付ける。
+止める（5.4 節の 1・4）：1 本でも止まった（died）・欄が欠けた・cells が 0 でない → 新しく始めない。**流れている物は終わらせる**（G7 と違う）。OUT/TOMERU_W を人が置く → 同じ。どちらも、組・止まった本・始まらない本・渡し先の 1 行を出す（dan980.shiraseru）。止まった走りの語は INVALID（FAIL ではない）で、語は読みで付ける。
 値（dG・dw_*・曲線・e_n・a）は、画面にも出口にも出さない。符号：0 済み、4 外れ（P 統括へ）、5 続きが在る。"""
 import sys, os, json, math; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import g7980 as G, dan980 as DN, dougu980 as DG, kumu980 as KU, kotei980 as KO
 KIROKU = HERE + "/w_chi980.json"; CHI = ["W_l_24_1", "W_l_36_1", "W_l_48_1", "W_l_48_2", "W_l_48_3"]; DN.SHIRUSHI["W"] = "W"
-G.DOUGU = ["W_l_24_1"]; G.DAN = {1: ["W_l_24_1", "W_l_36_1"], 2: [f"W_l_48_{p}{s}" for s in ("_60", "_120", "_240", "") for p in "123"]}; G.ZENBU = G.DAN[1] + G.DAN[2]; G.BYOU = {("24", 64): (7.8, .6), ("36", 64): (20., 2.), ("48", 64): (52., 5.)}; G.GB = {"24": 2, "36": 3, "48": 5}; G.H_DOUGU = .6      # 1 歩の秒：表の 5.5 節の 6・15.5・40.5（門込み）の約 1.4 倍
+G.DOUGU = ["W_l_24_1"]; G.DAN = {1: ["W_l_24_1", "W_l_36_1"], 2: [f"W_l_48_{p}{s}" for s in ("_60", "_120", "_240", "") for p in "123"]}; G.ZENBU = G.DAN[1] + G.DAN[2]; G.BYOU = {("24", 1): (7.8, .6), ("36", 1): (20., 2.), ("48", 1): (52., 5.)}; G.GB = {"24": 2, "36": 3, "48": 5}; G.H_DOUGU = .6      # 1 歩の秒：表の 5.5 節の 6・15.5・40.5（門込み）の約 1.4 倍
 def mado(eps, S0=1e-11): return 9.9e-6*eps*math.sqrt(8*math.pi*.1*.26)/(2.12e-9 + 10*S0)      # 3.3 節の式
 def chi_mae(names, eps, f=KIROKU, kari=True):
     """5.1 節の 4・5。外れの訳（空なら通る）。kari=False：仮 7・8・17 を見ない（B）"""
@@ -30,6 +30,7 @@ def hanji(o, name):
     w = [o["dame"]] if "dame" in o else [t for t, x in (("足しの有りと無しがビットで同じでない", not o["bit"]), (f"歩の数が {G.STEPS} でない", o["steps"] != G.STEPS), (f"stop が lines を超えた歩が在る {o['stop_koeta']}", any(o["stop_koeta"].values())), ("dual_s・dual_e の無い歩が在る", o["dual_nai"])) if x]; return (G.ZENBU if w else []), "・".join(w)
 G.hanji = hanji; G.DG = type("DG", (), dict(g7=staticmethod(g7)))
 class W(G.G7):
+    FAIL_DIED, TOMERU_KOROSU = (), False      # 止まった走りは INVALID で FAIL ではない（4.2 節）。流れている物は終わらせる（5.4 節の 4）。Wh も同じ（980_LINES_WH.md の 5.4 節の 2）
     HY, HYOU_ = "W", ("7ecab9630ec7ca112d382f6013d31371e576154a", "design/checks/980_LINES_W.md")
     def __init__(s, o): super().__init__(o); o.dan == 1 and setattr(o, "j", 1)
     def mae(s, first=False):
@@ -37,9 +38,6 @@ class W(G.G7):
         if o: raise G.Tomeru("流す前の chi：" + "・".join(o))
         if not mado(e) >= 12.3: raise G.Tomeru(f"窓が足りない（{mado(e):.1f}）。eps を上げ戻さず P 統括へ")
         if not os.path.exists(f) or "15 rows, 0 bad" not in open(f).read(): raise G.Tomeru("OUT/nami.txt に、答えの分かる例 15 行が合った字が無い")
-    def tomeru(s, wake):
-        """新しく始めないだけ。流れている物は終わらせる（5.4 節の 4）"""
-        with s.lock: s.stop.setdefault(s.HY, wake)
     def shirabe(s, d, name):
         o = DN.Dan.shirabe(s, d, name)
         if o and o[0].startswith("途中で止まった"): return o

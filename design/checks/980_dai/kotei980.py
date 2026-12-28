@@ -3,6 +3,7 @@
 kotei980.py --env 名 [--kazu FILE]：環境変数の行。--karappo：段 1・2 の組ごとに、空の数の一覧。--dan 1|2：段の組の名（安い順でなく、紙の順）。"""
 import json, os, re, sys; HEX = re.compile("[0-9a-f]{64}"); HERE = os.path.dirname(os.path.abspath(__file__)); FILE = HERE + "/kotei980.json"
 KINDS = dict(S0=("S", "S0", 1), S1=("S", "S1", 1), S2=("S", "S2", 1), S3=("S", "S2", 100), MA=("M", "MA", 1), MC=("M", "MA", 100), MD=("M", "MD", 1), W=("W", "W", 1), P0=("P", "P0", 1), PS=("P", "PS", 1), PL=("P", "PL", 1), PSe=("P", "PSe", 1), PLe=("P", "PLe", 1), P0m=("P", "P0", 100), PSm=("P", "PS", 100), PLm=("P", "PL", 100))     # 名 -> (組, 作り, 粘性比)
+TEN = {1: 64, 100: 256}      # 1 区間の標本の点の数（粘性比 -> 点）。S・M4・G7・W・Wh・B の全部がここを読む：替える所はここだけ。固定の表と違う数にするのは、P 統括の決めと、新しい表が出てから
 def cross(ks, ds, ns, ps): return [f"{k}_{d}_{n}_{p}" for k in ks for d in ds for n in ns for p in ps]
 # 波 W の 2 本（格子 24・36）は段 1・2 から外した（#980 の 8137401806）。作り直して固定するまで流さない。中が軽い滴の P-L は eps = 1e-2 だけ（8137598334）で、Pε の P-L（PLe_l）と同じ走りなので、PL_l の名で 1 本に数える
 DAN = {1: cross(["MA"], "lh", [24], "1") + cross(["S0", "S1"], "lh", [24], "1") + cross(["S2"], "lh", [24], "123") + cross(["P0", "PS", "PL", "PSe"], "l", [24], "1"),
@@ -41,7 +42,7 @@ class Kazu:
     def bussei(s, name):
         """滴 L・外 H の密度と粘性、表面張力、時刻と歩の数、Theta の点の数"""
         kind, drop, n, pos, st = parse(name); f, b, v = KINDS[kind]; ro = s[f"{f}.{drop}.rho_omoi"]; rk = ro/s["kyotsu.mitsudohi"]; mo, mk = (s[f"{f}.{drop}.mu"],)*2 if v == 1 else (s[f"{f}.{drop}100.mu_omoi"], s[f"{f}.{drop}100.mu_karui"]); inn = drop == "l"; T = s[f + ".T"]; q = T*n*n/s["kyotsu.tau_h2"]; M = st or round(q); T = T if st or abs(q - M) < 1e-9 else M*s["kyotsu.tau_h2"]/n**2; assert v == 1 or abs(max(mo/mk, mk/mo)/s["kyotsu.nenseihi"] - 1) < 1e-12, "粘性比が 100 でない"
-        return dict(rL=rk if inn else ro, rH=ro if inn else rk, muL=mk if inn else mo, muH=mo if inn else mk, gamma=s[f"{f}.{drop}.gamma"], T=T, M=M, ten=64 if v == 1 else 256)
+        return dict(rL=rk if inn else ro, rH=ro if inn else rk, muL=mk if inn else mo, muH=mo if inn else mk, gamma=s[f"{f}.{drop}.gamma"], T=T, M=M, ten=TEN[v])
 def env(k, name): b = k.bussei(name); n = parse(name)[2]; return dict(RHO=repr(b["rH"]/b["rL"]), RV=repr(b["muH"]/b["muL"]), M=b["M"], NTH=b["ten"]*(2*n//3))
 if __name__ == "__main__":
     a = sys.argv[1:]; x = a[a.index("--kazu") + 1] if "--kazu" in a else None; k = Kazu(x)

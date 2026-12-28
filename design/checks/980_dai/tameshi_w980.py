@@ -22,7 +22,7 @@ for k in range(K + 1): np.savez(f"{d}/s_{k:03d}.npz", y1=np.array([float(k), 1e-
 for k in range(1, K + 1) if dg else (): np.savez(f"{d}/st_{k:03d}.npz", ym=np.array([float(k)]))
 yo("run_owari"); sys.exit(2 if K == 7 else 0)
 '''
-assert not os.path.exists(T) or not os.listdir(T), "空の置き場が要る"; import w980 as W, kumu980 as KU
+assert not os.path.exists(T) or not os.listdir(T), "空の置き場が要る"; __import__("ops980").oku(T); import w980 as W, kumu980 as KU
 G = W.G; e0 = W.KO.Kazu().d["W", "eps"]; gyou = lambda n, **k: {**dict(name=n, eps=e0, jikoku=16, chi=dict(ari=.07, nokosu=.07, nashi=.08), zenbu_uchi=True, kari7_kappaR_min=.5, kari8_aida=[2.4, 3.0], kari17_W_kappa=.7), **k}
 def ba(name, chi=None, nami="15 rows, 0 bad\n", **c):
     d = f"{T}/{name}"; os.makedirs(d + "/out"); w = lambda f, s: open(f"{d}/{f}", "w").write(s); w("run980.py", FAKE); env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", NISE=d + "/nise.json", PYTHON=sys.executable); kae = lambda **c: w("nise.json", json.dumps(dict(c, kotei=HERE + "/kotei980.json"))); kae(**c); w("chi.json", json.dumps(chi or [gyou(n) for n in W.CHI])); nami and w("out/nami.txt", nami)
