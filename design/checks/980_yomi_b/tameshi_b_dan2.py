@@ -1,13 +1,13 @@
 """段 2 の読みの台本 yomi_b_dan2.py の試し。作った入力と、偽の門だけ。実の走りの物・本物の門・git・網は使わない。
 python -I tameshi_b_dan2.py <moto> <kotei980.json> <980_LINES.md> <空の置き場>
-moto：段 1 の試しと同じ（git show で取り出した ba.py・a14.py・curve.py・t4.py・bn980.py）。
+moto：段 1 の試しの 5 つ（git で取り出した ba.py・a14.py・curve.py・t4.py・bn980.py）と、980_dai/mondai980.py。
 作った走りは、格子 24 が歩 4・節点 16（dan1）、格子 36 が歩 9・節点 24（dan2）。数の紙は T だけ（場合 jikoku25 は tau_h2 も）を替えた写し。
 全部が線の内の元の置き場を 1 度だけ作り、場合ごとには、替えた走りだけを作り直して、ほかは道の別名で指す。"""
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
 os.environ["PATH"] = "/nai"                      # git も gh も見つからない形にする
-import sys, json, math, shutil, hashlib, subprocess, importlib.util
+import sys, json, math, shutil, hashlib, subprocess, importlib.util, ast
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -78,6 +78,7 @@ def main(moto, kotei, hyou, oki):
         q.h["NTH"] = q.h["ten"] * TS.NC
         if q.kata == "MA":
             q.c = [TS.marui(q.ctr, yama=a, m=2) for a in np.linspace(.05, .01, M + 1)]
+            q.c[0] = hajime_M(q.ctr, TS.NC)      # 始めの曲線は、表の形
             q.L = [TS.nagasa(c) for c in q.c]
             q.Phi, q.s = [.005] * M, [1e-9 * (-1)**i for i in range(M)]
             q.ws, q.we, q.drop = [1e-12 * (-1)**i for i in range(M)], [1e-12] * M, [1e-13] * M
@@ -96,6 +97,18 @@ def main(moto, kotei, hyou, oki):
             kae(q)
         q.write(saki)
         return q
+
+    # M4 の始めの曲線は、流す側の mondai980.py の koutouka（その関数だけを取り出す）で作り、読みの台本の式とは別にする
+    src = open(os.path.join(os.path.abspath(moto), "mondai980.py"), encoding="utf-8").read()
+    fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "koutouka")
+    ns = {"np": np}
+    exec(compile(ast.Module([fn], []), "koutouka", "exec"), ns)
+    kz0 = json.load(open(kotei, encoding="utf-8"))["M"]
+    ka, R0 = kz0["katachi"]["v"], kz0["R"]["v"]
+
+    def hajime_M(ctr, n):
+        qq = 1 / np.sqrt(1 + sum(a * a for _, a, _ in ka) / 2)
+        return TS.hokan(ns["koutouka"](lambda t: ctr + R0 * qq * (1 + sum(a * np.cos(m * (t - p)) for m, a, p in ka)) * np.exp(1j * t), n))
 
     def c36(pos):
         """同じ位置の、格子 36 の曲線（相手の速さの大きさも、格子 36 の B_N から決める）"""
@@ -200,7 +213,8 @@ def main(moto, kotei, hyou, oki):
         baai(na, {S2: g, P: g, S0: s0u}, {S2: ("", 5, HAN_, True)} if yomenai else {S2: ("6", 6, "未達", True)},
              S=(5, HAN_) if yomenai else (6, "未達"), ji=("傾き 1.0000",))
     g = u2(onaji, lambda a: 1e-11)
-    baai("gyou2", {P: g}, {S2: ("6", 2, HAN_, True)}, S=(2, HAN_))
+    baai("gyou2", {P: g}, {S2: ("", 2, HAN_, True)}, S=(2, HAN_), ji=("線 6 は当てていない：格子 24",))
+    baai("sen8_to_gyou2", {P: g, S2: lambda q, g=g: (g(q), enn(3, 1e-5)(q))}, {S2: ("8", *FS, True)}, S=FS)
 
     def ato(f):
         return lambda q: q.ato.append(f)
@@ -208,7 +222,8 @@ def main(moto, kotei, hyou, oki):
     def kw_(f):
         return lambda q: q.kowasu.append(f)
     rec = TS.rec
-    kake = lambda *n: {k: ("", None, None, False) for k in n}
+    kake = lambda *n: {k: ("", 1, HAN_, False) for k in n}
+    KK = (1, HAN_)
     shi = lambda J: J[:5] + [dict(died=3, why="RuntimeError: stop line not reached")]
     nan_ran = lambda J: rec(J, 2)["kn"].update(work_s=math.nan)
     died_na = lambda t: {t: ("", 2, "未達", False)}
@@ -217,26 +232,66 @@ def main(moto, kotei, hyou, oki):
     baai("nan_M", {A: ato(nan_ran)}, died_na(A), MA=(2, "未達"))
     baai("nan_st_M", {A: kw_(lambda d: np.savez(d + "/st_002.npz", cm=np.full(24, math.nan + 0j), ym=np.ones(5)))}, died_na(A), MA=(2, "未達"))
     baai("shinda_to_kake", {A: ato(shi), "MA_h_36_1": ato(lambda J: J[:-1])}, {**died_na(A), **kake("MA_h_36_1")}, MA=(2, "未達"))
-    baai("shinda_chigau_head", {A: lambda q: (q.ato.append(shi), q.h.update(rL=.002))}, kake(A), MA=NASHI, ji=("確かめられない",))
-    baai("shinda_S", {S2: ato(shi)}, kake(S2), ji=("語を出さない",))
-    baai("nan_S", {S3: ato(nan_ran)}, kake(S3), ji=("語を出さない",))
-    baai("kake_ho", {S2: ato(lambda J: [q for q in J if q.get("rec", {}).get("k") != 3])}, kake(S2), ji=("語を出さない",))
-    baai("kake_ran", {C: ato(lambda J: rec(J, 4)["E_step"].pop("visc") and None)}, kake(C), ji=("語を出さない",))
-    baai("kake_dir", {A: kw_(lambda d: os.rename(d, d + ".doko"))}, kake(A), ji=("語を出さない",))
-    baai("kake_owari", {S3: ato(lambda J: J[:-1])}, kake(S3), ji=("語を出さない",))
-    baai("kake_to_FAIL", {S3: ato(lambda J: J[:-1]), S2: enn(3, 1e-5)}, {**kake(S3), S2: ("8", *FS, True)}, S=FS, ji=("読めない走り",))
-    baai("kake_S0", {S0: ato(lambda J: J[:-1])}, kake(*[f"S2_h_36_{p}" for p in "123"]), ji=("語を出さない", "dan1 の読めない走り"))
-    baai("kake_aite", {P: ato(lambda J: J[:-1])}, kake(S2), ji=("語を出さない", "dan1 の読めない走り"))
-    baai("ten_S3", {S3: lambda q: q.h.update(NTH=64 * 24)}, kake(S3))
-    baai("ten_MC", {C: lambda q: q.h.update(NTH=64 * 24)}, kake(C))
-    baai("mu_S3", {S3: lambda q: q.h.update(muL=.01)}, kake(S3))
-    baai("center", {A: lambda q: q.h.update(center=[.5, .5])}, kake(A))
-    baai("force", {A: lambda q: q.h.update(force=True)}, kake(A))
-    baai("hyou", {A: lambda q: q.h.update(hyou="0" * 64)}, kake(A))
-    baai("kotei_sha", {S2: lambda q: q.h["sha256"].update({"kotei980.json": "0" * 64})}, kake(S2))
-    baai("hosuu", {A: lambda q: q.h.update(M=10, tau=q.h["T"] / 10)}, kake(A))
+    baai("shinda_chigau_head", {A: lambda q: (q.ato.append(shi), q.h.update(rL=.002))}, died_na(A), MA=(2, "未達"), ji=("頭の違い",))
 
-    zen = {n: ("", None, None, True) for n in D.S_NA + D.M_NA}
+    def kakikake(d):
+        with open(d + "/log", "a") as f:
+            f.write('{"died": 3, "wh')
+    baai("shinda_kakikake", {A: kw_(kakikake)}, died_na(A), MA=(2, "未達"))
+    nan_st = lambda d: np.savez(d + "/st_002.npz", cm=np.full(24, math.nan + 0j), ym=np.ones(5))
+    nuku = lambda J: rec(J, 4)["E_step"].pop("visc") and None
+    baai("nan_area_M", {A: ato(lambda J: rec(J, 2).update(area=math.nan))}, died_na(A), MA=(2, "未達"))
+    baai("nan_to_kake_M", {A: lambda q: q.ato.extend([nan_ran, nuku])}, kake(A), MA=KK, ji=("NaN", "ほかの欠けも在る"))
+    baai("nan_st_to_kake_M", {A: lambda q: q.kowasu.extend([nan_st, lambda d: os.remove(d + "/s_003.npz")])}, kake(A), MA=KK, ji=("NaN",))
+    baai("nan_st_S", {S2: kw_(nan_st)}, kake(S2), S=KK, ji=("NaN",))
+    baai("shinda_S", {S2: ato(shi)}, kake(S2), S=KK)
+    baai("nan_S", {S3: ato(nan_ran)}, kake(S3), S=KK, ji=("NaN",))
+    baai("kake_ho", {S2: ato(lambda J: [q for q in J if q.get("rec", {}).get("k") != 3])}, kake(S2), S=KK)
+    baai("kake_ran", {C: ato(nuku)}, kake(C), MA=KK)
+    baai("kake_dir", {A: kw_(lambda d: os.rename(d, d + ".doko"))}, kake(A), MA=KK)
+    baai("kake_owari", {S3: ato(lambda J: J[:-1])}, kake(S3), S=KK)
+    baai("kake_to_FAIL", {S3: ato(lambda J: J[:-1]), S2: enn(3, 1e-5)}, {**kake(S3), S2: ("8", *FS, True)}, S=FS, ji=("読めない走り",))
+    # ---- dan1 の相手
+    S2h = [f"S2_h_36_{p}" for p in "123"]
+    D1 = "dan1 の読めない走り"
+    baai("kake_S0", {S0: ato(lambda J: J[:-1])}, kake(*S2h), S=KK, ji=(D1,))
+    baai("S0_sha", {S0: kw_(TS.log_kaeru)}, kake(*S2h), S=KK, ji=(D1, "SHA-256"))
+    baai("aite_owari", {P: ato(lambda J: J[:-1])}, kake(S2), S=KK, ji=(D1,))
+    baai("aite_shinda", {P: ato(shi)}, kake(S2), S=KK, ji=(D1,))
+    baai("aite_nan", {P: ato(lambda J: rec(J, 3).update(u_rho=math.nan))}, kake(S2), S=KK, ji=(D1,))
+    baai("aite_head", {P: lambda q: q.h.update(load=True)}, kake(S2), S=KK, ji=(D1,))
+    baai("aite_sha", {P: kw_(TS.log_kaeru)}, kake(S2), S=KK, ji=(D1, "SHA-256"))
+    baai("aite_deguchi_nai", {P: kw_(lambda d: os.remove(d + "/deguchi.json"))}, kake(S2), S=KK, ji=(D1,))
+    baai("aite_joutai_nashi", {P: kw_(lambda d: os.remove(d + "/s_002.npz"))}, {})      # 状態は開かないので、替わらない
+    baai("aite_kake_to_FAIL", {S2: enn(3, 1e-5), P: ato(lambda J: J[:-1])}, {S2: ("8", *FS, True)}, S=FS, ji=(D1,))
+    # ---- 頭と始めの照らし
+    baai("ten_S3", {S3: lambda q: q.h.update(NTH=64 * 24)}, kake(S3), S=KK)
+    baai("ten_MC", {C: lambda q: q.h.update(NTH=64 * 24)}, kake(C), MA=KK)
+    baai("mu_S3", {S3: lambda q: q.h.update(muL=.01)}, kake(S3), S=KK)
+    baai("center", {A: lambda q: q.h.update(center=[.5, .5])}, kake(A), MA=KK)
+    baai("force", {A: lambda q: q.h.update(force=True)}, kake(A), MA=KK)
+    baai("hyou", {A: lambda q: q.h.update(hyou="0" * 64)}, kake(A), MA=KK)
+    baai("kotei_sha", {S2: lambda q: q.h["sha256"].update({"kotei980.json": "0" * 64})}, kake(S2), S=KK)
+    baai("hosuu", {A: lambda q: q.h.update(M=10, tau=q.h["T"] / 10)}, kake(A), MA=KK)
+    baai("load", {S2: lambda q: q.h.update(load=True)}, kake(S2), S=KK, ji=("load",))
+    baai("deep", {A: lambda q: q.h.update(DEEP=1)}, kake(A), MA=KK, ji=("DEEP",))
+    baai("cq", {S3: lambda q: q.h.update(CQ=.02)}, kake(S3), S=KK, ji=("CQ",))
+    baai("kazu", {C: lambda q: q.h.update(kazu={})}, kake(C), MA=KK, ji=("kazu",))
+    shigoto = lambda J: rec(J, 2).update(work=1e-9)
+    baai("work_M", {A: ato(shigoto)}, kake(A), MA=KK, ji=("work",))
+    baai("work_S", {S2: ato(shigoto)}, kake(S2), S=KK, ji=("work",))
+    baai("start_sha", {A: ato(lambda J: J[0]["head"].update(start_sha256="0" * 64))}, kake(A), MA=KK, ji=("start_sha256",))
+    baai("katachi_S", {S2: lambda q: setattr(q, "c", [TS.marui(q.ctr)] * len(q.c))}, kake(S2), S=KK, ji=("表の形",))
+    baai("katachi_M", {A: lambda q: q.c.__setitem__(0, TS.marui(q.ctr, yama=.05, m=2))}, kake(A), MA=KK, ji=("表の形",))
+    baai("cells_nai", {S3: ato(lambda J: rec(J, 2).pop("cells") and None)}, kake(S3), S=KK, ji=("cells",))
+
+    zen = {n: ("", None, None, True) if n[0] == "S" else ("", 6, "条件付き", True) for n in D.S_NA + D.M_NA}
+    # 節点の値の式は、流す側の t4.pphi の行列と照らす
+    pphi = sys.modules["t4"].pphi
+    cc = TS.marui(.5 + .5j, fukintou=True)
+    nc = len(cc)
+    node = np.stack([pphi(np.arange(nc) * 1. - m, nc) for m in range(nc)], 1)
+    miru("節点の値の式が t4.pphi と合う", np.abs(D.setten_no_atai(cc) - node @ cc).max() < 1e-14)
     for na, (kae, ki, S, MA, ji, kw) in B.items():
         d, G = okiba(na, kae, kw)
         o, sai = yomu(d); w = []
@@ -295,21 +350,21 @@ def main(moto, kotei, hyou, oki):
     # ---- 表の字の違い、まだ歩 720 でない走り、門
     h2 = oki + "/hyou2.md"; open(h2, "wb").write(open(hyou, "rb").read() + b"\n")
     o, _ = yomu(d0, "/o_hyou.json", h2)
-    miru("表の字が 1 字違う：全部欠け、語なし", all(not v["hyou_ok"] and not v["complete"] for v in o["runs"].values()) and all(v["word"] is None for v in o["sheets"].values()))
+    miru("表の字が 1 字違う：全部欠け、紙は判定不能", all(not v["hyou_ok"] and not v["complete"] for v in o["runs"].values()) and all((v["row"], v["word"]) == (1, "判定不能") for v in o["sheets"].values()))
     ks, _ = TS.kotei_utsushi(kotei, oki + "/kotei720.json", T=None)
     shutil.copy(d0 + "/kotei980.json", oki + "/kotei4.json"); shutil.copy(oki + "/kotei720.json", d0 + "/kotei980.json")
     o, _ = yomu(d0, "/o_720.json"); shutil.copy(oki + "/kotei4.json", d0 + "/kotei980.json")
-    miru("固定の数（歩 720）と、歩 9 の走り：全部欠け", all(not v["complete"] for v in o["runs"].values()) and all(v["word"] is None for v in o["sheets"].values()))
+    miru("固定の数（歩 720）と、歩 9 の走り：全部欠け", all(not v["complete"] for v in o["runs"].values()) and all(v["word"] == "判定不能" for v in o["sheets"].values()))
     mon = ops + "/kiroku.txt"
     hashiri = lambda: [(j, x) for j, x in enumerate(kiroku) if x.startswith((d0 + "/dan1", d0 + "/dan2"))]
-    d1_logs = {f"{d0}/dan1/{n}/log" for n in D.AITE}
+    d1_logs = {f"{d0}/dan1/{n}/{f}" for n in D.AITE for f in ("log", "deguchi.json")}
     for g, mise in (((GS, G1), "S"), ((GM,), "MA"), ((GS, GM), "MA"), ((G1, GM), "MA"), ((GS, G1, GM), "S MA")):
         yurusu(*g); o, sai = yomu(d0, "/o_mon.json"); a = hashiri(); i = [j for j, x in enumerate(kiroku) if x == mon]
         d1 = {x for _, x in a if x.startswith(d0 + "/dan1")}
         d2 = [x[len(d0 + "/dan2/"):] for _, x in a if x.startswith(d0 + "/dan2")]
         mae = tuple(p for k, v in (("S", ("S2_", "S3_")), ("MA", ("MA_", "MC_"))) if k in mise.split() for p in v)
         na = set((D.S_NA if "S" in mise.split() else []) + (D.M_NA if "MA" in mise.split() else []))
-        miru("許し " + "・".join(g) + "：開くのは " + mise + " だけ。dan1 は名指した log だけで、S1 は読まない。門が先",
+        miru("許し " + "・".join(g) + "：開くのは " + mise + " だけ。dan1 は名指した log と deguchi.json だけで、S1・門・状態は読まない。門が先",
              bool(d2) and all(x.startswith(mae) for x in d2) and d1 == (d1_logs if "S" in mise.split() else set()) and not any("/dan1/S1_" in x for x in kiroku)
              and len(i) == 3 and max(i) < min(j for j, _ in a) and set(o["runs"]) == na and set(sai) == na
              and all(("許しが無い" in o["sheets"][k]["note"]) != (k in mise.split()) for k in ("S", "MA"))

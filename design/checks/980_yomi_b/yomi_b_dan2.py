@@ -3,7 +3,8 @@ python -I yomi_b_dan2.py <dan1> <dan2> <kotei980.json> <980_LINES.md> <out.json>
 元の字：固定の表 980_LINES.md（f3e581bf）、元の紙 V_980_sen.md（90b9e078）、線 8 の補い 980_yomi_hosoku.md（5adf7ccf）、M4 の止まった走りの補い 980_hosoku_M4.md（81c87d07）、欄の名は 980_dai/（d9b645a3）。
 曲線の道具、線 1〜5・7・8 の式、床 F、走り 1 本の欠けの確かめは、段 1 の台本 yomi_b.py の物をそのまま使う（同じ所に在る yomi_b.py を道で読む）。
 紙の走りを読む前に、その紙の組で門 require_open を呼ぶ。S の紙は 980-S-dan2 と 980-S-dan1 の両方がそろった時だけ読む（どちらかが無ければ S の走りは開かず、出力の runs に出さない）。M4 は 980-M4abc-dan2 だけで、dan1 は開かない。
-dan1 から開くのは、走りの名で名指した 8 本の log だけ：S0 の 2 本（時刻 .25 までの u_rho。床 F）と S2 の格子 24 の 6 本（u_rho。線 6 の傾きと、語の表の行 2）。状態・bn.json・gate.jsonl・deguchi.json と、S1 の走りは開かない。"""
+dan1 から開くのは、走りの名で名指した 8 本の log と deguchi.json（log の SHA-256 の照らし）だけ：S0 の 2 本（時刻 .25 までの u_rho。床 F）と S2 の格子 24 の 6 本（u_rho。線 6 の傾きと、語の表の行 2）。状態・bn.json・gate.jsonl と、S1 の走りは開かない。
+2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（de027fd4）の 10 件の決めにそろえる。"""
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
@@ -73,6 +74,57 @@ def atama(h, name, hyou, kz, ks):
         raise Y.Kakeru("head の center が、固定の位置と違う")
     if h.get("force") is not False or h.get("U") != [0., 0.]:
         raise Y.Kakeru("head の force か U が、外力なし・並進なしでない")
+    if h.get("load") is not False or h.get("DEEP") != 0 or h.get("CQ") != .01 or h.get("kazu", "nai") is not None:
+        raise Y.Kakeru("head の load・DEEP・CQ・kazu が、本の走りの値でない")
+
+
+def setten_no_atai(c):
+    """係数 c の曲線の、節点での値"""
+    return (8 / 15) * c + (2 / 9) * (np.roll(c, 1) + np.roll(c, -1)) + (1 / 90) * (np.roll(c, 2) + np.roll(c, -2))
+
+
+def hyou_no_katachi(kz, name, n, N):
+    """表の始めの曲線の、節点の点（S2・S3 は 1.1 節、MA・MC は 2.1 節）"""
+    kata, pos = name.split("_")[0], name.split("_")[3]
+    ctr = complex(*(.5 + b / N for b in kz["kyotsu"]["ichi"]["v"][pos]))
+    t = 2 * np.pi * np.arange(n) / n
+    if kata[0] == "S":
+        a, m, p = kz["S"]["fukintou"]["v"]
+        return ctr + kz["S"]["R"]["v"] * np.exp(1j * (t + a * np.sin(m * t + p)))
+    ka = kz["M"]["katachi"]["v"]
+    if kz["M"]["setten"]["v"] != "ko":
+        raise Y.Kakeru("数の紙の節点の置き方が、弧長で等間隔でない")
+    r = lambda u: kz["M"]["R"]["v"] / np.sqrt(1 + sum(a * a for _, a, _ in ka) / 2) * (1 + sum(a * np.cos(m * (u - p)) for m, a, p in ka))
+    dr = lambda u: kz["M"]["R"]["v"] / np.sqrt(1 + sum(a * a for _, a, _ in ka) / 2) * sum(-a * m * np.sin(m * (u - p)) for m, a, p in ka)
+    x, w = np.polynomial.legendre.leggauss(16)
+
+    def nagasa(u):                               # 0 から u までの弧長（64 片 x 16 点）
+        h = u / 64
+        s = h * (np.arange(64)[:, None] + (x + 1) / 2)
+        return float((np.hypot(r(s), dr(s)) * w).sum() * h / 2)
+    L, u = nagasa(2 * np.pi), t.copy()
+    for j in range(n):
+        for _ in range(12):
+            u[j] -= (nagasa(u[j]) - L * j / n) / np.hypot(r(u[j]), dr(u[j]))
+    return ctr + r(u) * np.exp(1j * u)
+
+
+def hajime_no_terashi(h, kz, name, c0, cells0, recs):
+    """始めの曲線（start_sha256 と表の形）、cells の欄、work。c0 と work は、有限でない数が在れば比べない（NaN の側で名指す）"""
+    if len(c0) != h["Nc"]:
+        raise Y.Kakeru("曲線の点の数が、固定の数と違う")
+    if h.get("start_sha256") != hashlib.sha256(np.asarray(c0, complex).tobytes()).hexdigest():
+        raise Y.Kakeru("始めの曲線が、head の start_sha256 と違う")
+    if np.isfinite(c0).all() and not np.abs(setten_no_atai(c0) - hyou_no_katachi(kz, name, len(c0), h["N"])).max() <= 1e-10:
+        raise Y.Kakeru("始めの曲線の形が、表の形と違う")
+    if np.any(cells0):
+        raise Y.Kakeru("始めの cells が 0 でない")
+    for a in recs[1:]:
+        if not isinstance(a.get("cells"), list):
+            raise Y.Kakeru("欄が欠けた：cells")
+        w = a.get("work")
+        if isinstance(w, (int, float)) and math.isfinite(w) and w != 0:
+            raise Y.Kakeru("work が 0 でない（外力の無い走り）")
 
 
 # 線と床に使う欄
@@ -89,6 +141,8 @@ def tomatta_nan(d):
     except (OSError, UnicodeDecodeError):
         L = []
     for l in L:
+        if l.lstrip().startswith('{"died"'):     # 書きかけの行でも、止まったと読む
+            died = died or "途中で止まった（died の行）"
         try:
             q = json.loads(l)
         except ValueError:
@@ -116,21 +170,97 @@ def tomatta_nan(d):
     return died, nan
 
 
+def kake_hoka(d, name, hyou, kz, ks):
+    """有限でない数のほかに欠けが在れば、その字。無ければ None。数は有限でなくても欄が在れば在ると見る"""
+    def aru(q, *michi):
+        for k in michi:
+            if not isinstance(q, dict) or k not in q:
+                raise Y.Kakeru("欄が欠けた：" + ".".join(michi))
+            q = q[k]
+        if isinstance(q, bool) or not isinstance(q, (int, float)):
+            raise Y.Kakeru("欄が欠けた：" + ".".join(michi))
+        return q
+
+    def yomu_npz(f, *na):
+        try:
+            with np.load(f"{d}/{f}", allow_pickle=False) as q:
+                return [np.array(q[k]) for k in na]
+        except Exception as e:
+            raise Y.Kakeru(f"{f} が無いか読めない（{type(e).__name__}）")
+    try:
+        L = Y.gyou(d + "/log")
+        if not L or not isinstance(L[0].get("head"), dict) or sum("head" in q for q in L) != 1:
+            raise Y.Kakeru("log の頭（head）が 1 つでない")
+        h = L[0]["head"]
+        atama(h, name, hyou, kz, ks)
+        M = h["M"]
+        r = [q["rec"] for q in L if "rec" in q]
+        if [a.get("k") for a in r] != list(range(M + 1)):
+            raise Y.Kakeru("歩が欠けたか、重なった")
+        if sum("done" in q for q in L) != 1 or L[-1].get("done") is not True:
+            raise Y.Kakeru("終わりの行（done）が無い")
+        nx = L[-1].get("E_next")
+        if not isinstance(nx, list) or not nx or not isinstance(nx[0], (int, float)):
+            raise Y.Kakeru("欄が欠けた：E_next")
+        for a in r:
+            for m in RAN0 + (RAN if a["k"] else ()):
+                aru(a, *m)
+            if a["k"] and math.isfinite(a["kn"]["sg"]) and a["kn"]["sg"] != h["SGM"]:
+                raise Y.Kakeru("kn.sg が head の SGM と違う")
+        for k in range(M + 1):
+            c, _, ce = yomu_npz(f"s_{k:03d}.npz", "c1", "y1", "cells")
+            if c.shape != (h["Nc"],) or ce.shape != (2,):
+                raise Y.Kakeru(f"s_{k:03d}.npz の形が違う")
+            if k == 0:
+                hajime_no_terashi(h, kz, name, c.astype(complex), ce, r)
+            elif r[k]["cells"] != [int(v) if np.isfinite(v) else None for v in ce]:
+                raise Y.Kakeru(f"歩 {k} の cells が、log と状態で違う")
+            elif yomu_npz(f"st_{k:03d}.npz", "cm", "ym")[0].shape != (h["Nc"],):
+                raise Y.Kakeru(f"st_{k:03d}.npz の形が違う")
+            if np.isfinite(c).all() and math.isfinite(r[k]["area"]):
+                A = Y.menseki(c.astype(complex))
+                if not abs(r[k]["area"] - A) <= 1e-9 * abs(A):
+                    raise Y.Kakeru(f"歩 {k} の記録の area が、状態の曲線の囲む面積と、割合 1e-9 より違う")
+        g = [q.get("k") for q in Y.gyou(d + "/gate.jsonl")]
+        if not {1, *range(10, M + 1, 10)} <= set(g):
+            raise Y.Kakeru("門（gate.jsonl）の歩が欠けた")
+        try:
+            q = json.load(open(d + "/deguchi.json", encoding="utf-8"))
+        except (OSError, ValueError):
+            raise Y.Kakeru("deguchi.json が無いか読めない")
+        for k, f in (("log_sha256", "log"), ("gate_sha256", "gate.jsonl")):
+            if k in q and q[k] != hashlib.sha256(open(f"{d}/{f}", "rb").read()).hexdigest():
+                raise Y.Kakeru(f"{f} の SHA-256 が、出口の記録と違う")
+    except Y.Kakeru as e:
+        return str(e)
+    return None
+
+
 class Hashiri2(Y.Hashiri):
     def __init__(s, dan, name, hyou, kz, ks):
         s.fail = None                            # M4 だけ：止まった・NaN
         s.yomenai = s.ate = False
         s.slope = None
         super().__init__(dan, name, hyou, kz, ks)
-        if s.name[0] == "M" and not s.complete:
-            died, nan = tomatta_nan(s.d)
-            if died or nan:
-                try:
-                    q = Y.gyou_atama(s.d + "/log")
-                    atama(q, name, hyou, kz, ks)
-                    s.fail = died or "使う欄か状態に有限でない数（NaN・発散）"
-                except Y.Kakeru as e:
-                    s.wake.append(f"止まった・NaN が在るが、固定の表の走りと確かめられない：{e}")
+        if s.complete:
+            return
+        died, nan = tomatta_nan(s.d)
+        if nan:
+            s.chui.append("使う欄か状態に有限でない数（NaN・inf）が在る")
+        if s.name[0] != "M":
+            return
+        if died:                                 # 頭の設定が違っても FAIL。違いは note に書く
+            s.fail = died
+            try:
+                atama(gyou_atama(s.d + "/log"), name, hyou, kz, ks)
+            except Y.Kakeru as e:
+                s.chui.append(f"頭の違い：{e}")
+        elif nan:
+            hoka = kake_hoka(s.d, name, hyou, kz, ks)
+            if hoka is None:
+                s.fail = "使う欄か状態に有限でない数（NaN・発散）"
+            else:
+                s.wake.append(f"ほかの欠けも在る：{hoka}")
 
     def yomu(s, hyou, kz, ks):
         L = Y.gyou(s.d + "/log")
@@ -138,8 +268,7 @@ class Hashiri2(Y.Hashiri):
             s.hyou_ok = L[0]["head"].get("hyou") == hyou == kz["hyou"]["SM"]["v"]
         super().yomu(hyou, kz, ks)
         atama(s.h, s.name, hyou, kz, ks)
-        if len(s.c[0][0]) != s.h["Nc"]:
-            raise Y.Kakeru("曲線の点の数が、固定の数と違う")
+        hajime_no_terashi(s.h, kz, s.name, s.c[0][0], s.c[0][1], s.r)
         if s.kata == "S3" and not s.sai["B_N_hi_sa"] <= 1e-12:
             raise Y.Kakeru("B_N が、bn.json と、この台本の 45 桁の数えで合わない")
 
@@ -154,11 +283,8 @@ def gyou_atama(f):
     return q
 
 
-Y.gyou_atama = gyou_atama
-
-
 class Aite:
-    """dan1 の走り 1 本。log だけを開き、k と u_rho だけを持つ。S0 は時刻 .25 までの u_rho、S2 は全部の歩の u_rho"""
+    """dan1 の走り 1 本。log と deguchi.json（log の SHA-256 を照らす）だけを開き、k と u_rho だけを持つ。S0 は時刻 .25 までの u_rho、S2 は全部の歩の u_rho"""
     def __init__(s, dan1, name, hyou, kz, ks):
         s.name, s.complete, s.wake, s.r = name, False, [], []
         try:
@@ -176,9 +302,17 @@ class Aite:
             if sum("done" in q for q in L) != 1 or L[-1].get("done") is not True:
                 raise Y.Kakeru("終わりの行（done）が無い")
             for a in r:
+                u = Y.toru(a, "u_rho")           # 有限でないのは、どの歩でも欠け
                 if name.startswith("S0_") and not a["k"] * s.tau <= .25 * (1 + 1e-12):
                     continue
-                s.r.append(dict(k=a["k"], u_rho=Y.toru(a, "u_rho")))
+                s.r.append(dict(k=a["k"], u_rho=u))
+            try:
+                q = json.load(open(os.path.join(dan1, name, "deguchi.json"), encoding="utf-8"))
+                d = q["log_sha256"]
+            except (OSError, ValueError, KeyError, TypeError):
+                raise Y.Kakeru("deguchi.json が無いか、log_sha256 が取れない")
+            if d != hashlib.sha256(open(os.path.join(dan1, name, "log"), "rb").read()).hexdigest():
+                raise Y.Kakeru("log の SHA-256 が、出口の記録と違う")
             s.complete = True
         except Y.Kakeru as e:
             s.wake.append(str(e))
@@ -193,6 +327,9 @@ def sen6(q, aite, s0):
     """線 6 の、格子 24→36 の 1 組。残りの 2 組（48・60）は無いので、外れが無ければ「当てていない」"""
     if aite is None or not aite.complete:
         q.chui.append("線 6 は当てていない：格子 24 の相手が読めない")
+        return
+    if max(a["u_rho"] for a in aite.r) <= 1e-11:
+        q.chui.append("線 6 は当てていない：格子 24 の相手の全部の歩の u_rho の最大が 1e-11 以下")
         return
     c, f = saidai25(aite), saidai25(q)
     q.slope = math.log(c / f) / math.log(q.N / aite.N) if c > 0 and f > 0 else None
@@ -250,12 +387,13 @@ def ateru(q, aite):
 
 
 def go(q, aite):
-    """語の表を上から順に。下の組を待たずに決まる行だけ。全部が線の内でも、合格の語は出さない"""
+    """走り 1 本の語。M4 は全部が線の内なら行 6「条件付き」。S は、全部が内でも語を出さない（残りの組を待つ）"""
     m4 = q.name[0] == "M"
     if q.fail:
         q.row, q.word = 2, "未達"
         return
     if not q.complete:
+        q.row, q.word = 1, "判定不能"
         return
     if not q.ate:
         q.row, q.word = (8 if m4 else 10), "判定不能"
@@ -269,12 +407,14 @@ def go(q, aite):
             q.row, q.word = 4, "判定不能"
         elif soto:
             q.row, q.word = 5, "未達"
+        elif all(q.lines[k]["pass"] is True for k in ("1", "1a", "2", "3", "4")):
+            q.row, q.word = 6, "条件付き"
         return
     a = aite.get(q.name.replace("_36_", "_24_")) if q.kata == "S2" else None
-    if a is not None and a.complete and max(x["u_rho"] for x in a.r) <= 1e-11:
-        q.row, q.word = 2, "判定不能"
-    elif soto:
+    if soto:                                     # 線 7・8 の外（行 4）は、行 2 より先
         q.row, q.word = 4, "未達"
+    elif a is not None and a.complete and max(x["u_rho"] for x in a.r) <= 1e-11:
+        q.row, q.word = 2, "判定不能"
     elif q.yomenai:
         q.row, q.word = 5, "判定不能"
     elif q.lines["6"]["pass"] is False:
@@ -282,7 +422,7 @@ def go(q, aite):
 
 
 def kami_no_go(kami, H, aite):
-    """紙 1 枚。FAIL が 1 本でも在れば未達。無くて欠けが在れば語を出さない。無くて判定不能が在れば判定不能。どれも無ければ「語はまだ出ない」"""
+    """紙 1 枚。出す語は「未達」「判定不能」だけ。FAIL が 1 本でも在れば未達。無くて欠けか判定不能が在れば判定不能。どれも無ければ「語はまだ出ない」"""
     chui = [f"{q.name}：{'・'.join(q.chui)}" for q in H if q.chui]
     soto = lambda q: [k for k, v in q.lines.items() if v["pass"] is False]
     narabi = [f"{q.name} 行 {q.row} {q.word}" + (f"（{q.fail}）" if q.fail else f"（{'・'.join(q.wake)}）" if q.wake else "") + (f"（線 {'・'.join(soto(q))} の外）" if soto(q) else "") for q in H if q.word]
@@ -300,11 +440,9 @@ def kami_no_go(kami, H, aite):
         o.append("dan1 の読めない走り：" + "、".join(f"{a.name}（{'・'.join(a.wake)}）" for a in aite if not a.complete))
     for w in ("未達", "判定不能"):
         a = [q for q in H if q.word == w]
-        if a and (w == "未達" or not dame):
+        if a:
             return dict(row=min(q.row for q in a), word=w, note="。".join(o))
-    if dame:
-        return dict(row=None, word=None, note="。".join(["語を出さない"] + o))
-    return dict(row=None, word=None, note="。".join(["語はまだ出ない（合格の語は出さない）"] + o))
+    return dict(row=None, word=None, note="。".join(["語はまだ出ない（紙の合格の語は出さない）"] + o))
 
 
 def main(dan1, dan2, kotei, hyou, out):
@@ -336,8 +474,8 @@ def main(dan1, dan2, kotei, hyou, out):
             go(q, aite)
             if q.kata == "S2" and q.complete and not (aite[f"S0_{n.split('_')[1]}_24_1"].complete and aite[n.replace("_36_", "_24_")].complete):
                 q.chui.append("dan1 の相手が欠けて、線 6 と床が出ない")
-                if not q.word:
-                    q.complete = False
+                if q.word != "未達":             # 線 7・8 は相手を使わないので、外なら行 4「未達」のまま（決めの足し）。行 1 は 7・8 が内の走り
+                    q.complete, q.row, q.word = False, 1, "判定不能"
                     q.wake.append("線 6 の入力（dan1）が欠けた")
             runs[n] = dict(hyou_ok=q.hyou_ok, complete=q.complete, lines=q.lines, F=q.F if q.kata == "S2" else None, ident_dn_max=q.ident, p_RA_max=q.pA, p_nominalR_max=q.pR, slope_24_36=q.slope)
             sai[n] = dict(row=q.row, word=q.word, wake=q.wake, fail=q.fail, chui=q.chui, **q.sai)
