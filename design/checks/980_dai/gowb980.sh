@@ -7,4 +7,4 @@ e=$("$py" -B "$me/wb980.py" --env "$name" "${kz[@]}" "${c[@]}") || { echo "NOT S
 unset CQ DEEP TH SGM NG NONORMAL FQ FV LS SG MUL OFF UDIR R2SEED STIFFREC EXT FCURVE SWAP Q0 QF NST TAG PLACE CREST_STEP CREST_STOP DIAG BLK PYTHONPATH
 source "$root/crest/step/env.sh" theoremA "$N" 1 && export PYTHONPATH=$root/crest/step/setups/stop_tau_h4:$PYTHONPATH SHIFT=0 MKL_NUM_THREADS=1 $e
 g=("$py" "$root/crest/step/envgate.py" --case "${e// /,}")
-case $what in run|chi|gate|tameshi_wb) exec "${g[@]}" "$me/wb980.py" "$what" "$dir" "$@";; *) echo "run | chi | gate | tameshi_wb"; exit 2;; esac
+case $what in run|chi|gate|tameshi_wb) exec "${g[@]}" "$me/wb980.py" "$dir" "$what" "$@";; *) echo "run | chi | gate | tameshi_wb"; exit 2;; esac

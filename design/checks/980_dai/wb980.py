@@ -1,5 +1,5 @@
 """中が重い滴の波（W_h_*）と、波に流れを足した組（B_l_*・B_h_*）の入口。kotei980・mondai980・run980・gate980・chi980 は 1 字も替えず、読み込んだ後に足す：組の名 B、数の紙 kotei_wb980.json、作り（nami_omoi980 の NamiO・Nagare）、B の home。
-wb980.py --env 名 [--kazu FILE] [--chi]：環境変数の行。wb980.py run|chi|gate|bn DIR [引数]：gowb980.sh から（引数は run980・chi980・gate980 と同じ）。W_l_*・ほかの組は断る（go980.sh で）。"""
+wb980.py --env 名 [--kazu FILE] [--chi]：環境変数の行。wb980.py DIR run|chi|gate|tameshi_wb [引数]：gowb980.sh から（DIR が先：環境の門が、その横に記録を書く）（引数は run980・chi980・gate980 と同じ）。W_l_*・ほかの組は断る（go980.sh で）。"""
 import sys, os, json, hashlib, runpy, numpy as np; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import kotei980 as KO
 FILE = HERE + "/kotei_wb980.json"; KO.KINDS["B"] = ("W", "B", 1); _init, _need, _hyou = KO.Kazu.__init__, KO.Kazu.need, KO.hyou
 def init(s, extra=None):
@@ -37,7 +37,7 @@ def tasu():
 if __name__ == "__main__":
     a = sys.argv[1:]; x = os.path.abspath(a[a.index("--kazu") + 1]) if "--kazu" in a else None
     if a[0] == "--env": k = KO.Kazu(x); k.ready(a[1], "--chi" not in a); print(" ".join(f"{p}={q}" for p, q in KO.env(k, a[1]).items())); sys.exit()
-    what, a = a[0], a[1:]; Q = tasu(); Q.KAZU = x; iv = lambda f: int(a[a.index(f) + 1]) if f in a else None
+    what, a = a[1], [a[0], *a[2:]]; Q = tasu(); Q.KAZU = x; iv = lambda f: int(a[a.index(f) + 1]) if f in a else None
     if what == "run": sys.exit(Q.main(a[0], iv("--steps"), "--nashi" in a))
     if what == "chi": import chi980; assert not os.path.basename(a[0]).startswith("B"), "B の体積力と荷重は、W の物を動かしただけ：W で数える"; print(json.dumps(chi980.main(a[0], iv("--nt") or 16, x, iv("--made")), default=float)); sys.exit()
     if what in ("gate", "tameshi_wb"): sys.argv = [what + "980.py", *a]; runpy.run_path(f"{HERE}/{what}980.py", run_name="__main__"); sys.exit()
