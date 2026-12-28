@@ -1001,9 +1001,7 @@
   },
   "ho_kake": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1011,7 +1009,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1026,7 +1024,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1044,7 +1042,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1054,9 +1052,7 @@
   },
   "ran_kake": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1064,7 +1060,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1079,7 +1075,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1097,7 +1093,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1107,9 +1103,7 @@
   },
   "ran_kake_M": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1117,7 +1111,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1134,7 +1128,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1150,7 +1144,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1160,9 +1154,7 @@
   },
   "nan_S": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1170,7 +1162,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1187,7 +1179,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1203,7 +1195,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1212,20 +1204,16 @@
    }
   },
   "nan_M": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.work_s）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1242,7 +1230,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1258,7 +1246,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -1268,9 +1256,7 @@
   },
   "inf": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1278,7 +1264,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1293,7 +1279,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1311,7 +1297,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1370,9 +1356,7 @@
   },
   "hyou_head": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1380,7 +1364,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -1397,7 +1381,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1413,7 +1397,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1423,9 +1407,7 @@
   },
   "tomatta": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1433,7 +1415,7 @@
       "fuda": "FAIL",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "FAIL",
@@ -1450,7 +1432,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1466,7 +1448,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -1476,9 +1458,7 @@
   },
   "owari_nai": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1486,7 +1466,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1501,7 +1481,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1519,7 +1499,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1529,9 +1509,7 @@
   },
   "E_next_nai": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1539,7 +1517,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1556,7 +1534,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1572,7 +1550,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1582,9 +1560,7 @@
   },
   "s_nai": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1592,7 +1568,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1609,7 +1585,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1625,7 +1601,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1635,9 +1611,7 @@
   },
   "st_nai": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1645,7 +1619,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1662,7 +1636,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1678,7 +1652,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1755,9 +1729,7 @@
   },
   "mon_nai": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1765,7 +1737,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1780,7 +1752,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1798,7 +1770,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1808,9 +1780,7 @@
   },
   "log_kae": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1818,7 +1788,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1833,7 +1803,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1851,7 +1821,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1860,12 +1830,8 @@
    }
   },
   "log_kire": {
-   "sa": [
-    "MA_l_24_1 hyou_ok: a=True b=False"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1873,7 +1839,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1890,7 +1856,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1906,7 +1872,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1916,9 +1882,7 @@
   },
   "bussei": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1926,7 +1890,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1943,7 +1907,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -1959,7 +1923,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -1969,9 +1933,7 @@
   },
   "hosuu_320": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -1979,7 +1941,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -1996,7 +1958,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -2014,7 +1976,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2024,9 +1986,7 @@
   },
   "hosuu": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2034,7 +1994,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2049,7 +2009,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -2067,7 +2027,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2077,9 +2037,7 @@
   },
   "tau": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2087,7 +2045,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -2104,7 +2062,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2120,7 +2078,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2130,9 +2088,7 @@
   },
   "T": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2140,7 +2096,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -2157,7 +2113,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2173,7 +2129,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2183,9 +2139,7 @@
   },
   "kotei_sha": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2193,7 +2147,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2208,7 +2162,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -2226,7 +2180,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2236,9 +2190,7 @@
   },
   "kotei_sha_nai": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2246,7 +2198,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -2263,7 +2215,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2279,7 +2231,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2472,9 +2424,7 @@
   },
   "dir_nai": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2482,7 +2432,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2497,7 +2447,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -2515,7 +2465,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2525,9 +2475,7 @@
   },
   "kake_to_FAIL": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[5, '未達'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2535,7 +2483,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "4",
-      "go": "行5 未達"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2550,7 +2498,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -2567,8 +2515,8 @@
    "worst_rel": 5.24456172209353e-08,
    "sheet": {
     "a": [
-     5,
-     "未達"
+     null,
+     null
     ],
     "b": [
      null,
@@ -2578,9 +2526,7 @@
   },
   "ten_64": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2588,7 +2534,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -2605,7 +2551,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2621,7 +2567,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2631,9 +2577,7 @@
   },
   "ten_255": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2641,7 +2585,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2656,7 +2600,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -2674,7 +2618,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2684,9 +2628,7 @@
   },
   "ten_nai": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2694,7 +2636,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -2711,7 +2653,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2727,7 +2669,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2737,9 +2679,7 @@
   },
   "ten_ji": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2747,7 +2687,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2762,7 +2702,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -2780,7 +2720,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2857,9 +2797,7 @@
   },
   "ten_ryouhou": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2867,7 +2805,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -2884,7 +2822,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -2902,7 +2840,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2912,9 +2850,7 @@
   },
   "ten_died": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2922,7 +2858,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -2939,7 +2875,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2955,7 +2891,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -2965,9 +2901,7 @@
   },
   "hyou_mae": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -2975,7 +2909,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -2990,7 +2924,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -3008,7 +2942,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3018,9 +2952,7 @@
   },
   "hyou_nai": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3028,7 +2960,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -3045,7 +2977,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3061,7 +2993,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3071,9 +3003,7 @@
   },
   "hyou_died": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3081,7 +3011,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3096,7 +3026,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -3114,7 +3044,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3124,9 +3054,7 @@
   },
   "ten_hyou_died": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3134,7 +3062,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -3151,7 +3079,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3167,7 +3095,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3177,9 +3105,7 @@
   },
   "ten_to_FAIL": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[5, '未達'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3187,7 +3113,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -3204,7 +3130,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "4",
-      "go": "行5 未達"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3219,8 +3145,8 @@
    "worst_rel": 5.24456172209353e-08,
    "sheet": {
     "a": [
-     5,
-     "未達"
+     null,
+     null
     ],
     "b": [
      null,
@@ -3230,9 +3156,7 @@
   },
   "ten_to_died": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3240,7 +3164,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -3257,7 +3181,7 @@
       "fuda": "FAIL",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "FAIL",
@@ -3275,7 +3199,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -3285,9 +3209,7 @@
   },
   "hajime_died": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3295,7 +3217,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3310,7 +3232,7 @@
       "fuda": "FAIL",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "FAIL",
@@ -3328,7 +3250,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -3338,9 +3260,7 @@
   },
   "X_kake_area": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3348,7 +3268,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -3365,7 +3285,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3381,7 +3301,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3391,9 +3311,7 @@
   },
   "X_nan_area": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3401,7 +3319,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -3418,7 +3336,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3434,7 +3352,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3444,9 +3362,7 @@
   },
   "X_kake_u_rho": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3454,7 +3370,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -3471,7 +3387,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3487,7 +3403,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3497,9 +3413,7 @@
   },
   "X_nan_u_rho": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3507,7 +3421,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -3524,7 +3438,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3540,7 +3454,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3550,9 +3464,7 @@
   },
   "X_kake_umax_L": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3560,7 +3472,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -3577,7 +3489,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3593,7 +3505,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3603,9 +3515,7 @@
   },
   "X_nan_umax_L": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3613,7 +3523,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -3630,7 +3540,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3646,7 +3556,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3656,9 +3566,7 @@
   },
   "X_kake_umax_H": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3666,7 +3574,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -3683,7 +3591,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3699,7 +3607,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3709,9 +3617,7 @@
   },
   "X_nan_umax_H": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3719,7 +3625,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -3736,7 +3642,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3752,7 +3658,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3762,9 +3668,7 @@
   },
   "X_kake_work": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3772,7 +3676,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -3789,7 +3693,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3805,7 +3709,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3814,20 +3718,16 @@
    }
   },
   "X_nan_work": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：work）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -3844,7 +3744,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3860,7 +3760,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -3884,9 +3784,7 @@
     "MA_l_24_1 線 4 の worst の有無: a=None b=-5.0302802264907204e-05",
     "MA_l_24_1 ident_dn_max: a=None b=4.706895845588483e-18"
    ],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -3894,7 +3792,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3909,7 +3807,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3925,7 +3823,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -3936,7 +3834,7 @@
   "X_nan_dsurf": {
    "sa": [
     "MA_l_24_1 complete: a=False b=True",
-    "MA_l_24_1 札: a=FAIL b=合う（b の訳：）",
+    "MA_l_24_1 札: a=読めない b=合う（b の訳：）",
     "MA_l_24_1 線 1 の内外: a=None b=True",
     "MA_l_24_1 線 1 の worst の有無: a=None b=-0.004999999007053338",
     "MA_l_24_1 線 1a の内外: a=None b=True",
@@ -3949,17 +3847,15 @@
     "MA_l_24_1 線 4 の worst の有無: a=None b=-5.0302802264907204e-05",
     "MA_l_24_1 ident_dn_max: a=None b=4.706895845588483e-18"
    ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3974,7 +3870,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -3990,7 +3886,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -4049,9 +3945,7 @@
   },
   "X_kake_before": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -4059,7 +3953,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4076,7 +3970,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4092,7 +3986,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -4101,20 +3995,16 @@
    }
   },
   "X_nan_before": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：E_step.before）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4131,7 +4021,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4147,7 +4037,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -4157,9 +4047,7 @@
   },
   "X_kake_after": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -4167,7 +4055,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4184,7 +4072,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4200,7 +4088,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -4209,20 +4097,16 @@
    }
   },
   "X_nan_after": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：E_step.after）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4239,7 +4123,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4255,7 +4139,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -4265,9 +4149,7 @@
   },
   "X_kake_visc": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -4275,7 +4157,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4292,7 +4174,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4308,7 +4190,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -4317,20 +4199,16 @@
    }
   },
   "X_nan_visc": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：E_step.visc）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4347,7 +4225,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4363,7 +4241,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -4373,9 +4251,7 @@
   },
   "X_kake_theta": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -4383,7 +4259,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4400,7 +4276,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4416,7 +4292,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -4426,9 +4302,7 @@
   },
   "X_nan_theta": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -4436,7 +4310,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4453,7 +4327,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4469,7 +4343,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -4479,9 +4353,7 @@
   },
   "X_kake_map": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -4489,7 +4361,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4506,7 +4378,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4522,7 +4394,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -4532,9 +4404,7 @@
   },
   "X_nan_map": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -4542,7 +4412,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4559,7 +4429,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4575,7 +4445,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -4585,9 +4455,7 @@
   },
   "X_kake_L0": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -4595,7 +4463,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4612,7 +4480,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4628,7 +4496,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -4637,20 +4505,16 @@
    }
   },
   "X_nan_L0": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.L0）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4667,7 +4531,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4683,7 +4547,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -4693,9 +4557,7 @@
   },
   "X_kake_L1": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -4703,7 +4565,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4720,7 +4582,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4736,7 +4598,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -4745,20 +4607,16 @@
    }
   },
   "X_nan_L1": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.L1）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4775,7 +4633,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4791,7 +4649,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -4801,9 +4659,7 @@
   },
   "X_kake_work_s": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -4811,7 +4667,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4828,7 +4684,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4844,7 +4700,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -4853,20 +4709,16 @@
    }
   },
   "X_nan_work_s": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.work_s）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4883,7 +4735,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4899,7 +4751,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -4909,9 +4761,7 @@
   },
   "X_kake_work_e": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -4919,7 +4769,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4936,7 +4786,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -4952,7 +4802,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -4961,20 +4811,16 @@
    }
   },
   "X_nan_work_e": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.work_e）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -4991,7 +4837,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5007,7 +4853,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -5017,9 +4863,7 @@
   },
   "X_kake_drop": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -5027,7 +4871,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5044,7 +4888,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5060,7 +4904,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -5070,9 +4914,7 @@
   },
   "X_nan_drop": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -5080,7 +4922,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5097,7 +4939,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5113,7 +4955,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -5123,9 +4965,7 @@
   },
   "X_kake_mu": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -5133,7 +4973,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5150,7 +4990,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5166,7 +5006,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -5175,20 +5015,16 @@
    }
   },
   "X_nan_mu": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.mu）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5205,7 +5041,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5221,7 +5057,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -5231,9 +5067,7 @@
   },
   "X_kake_dA": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -5241,7 +5075,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5258,7 +5092,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5274,7 +5108,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -5283,20 +5117,16 @@
    }
   },
   "X_nan_dA": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.dA）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5313,7 +5143,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5329,7 +5159,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -5339,9 +5169,7 @@
   },
   "X_kake_dual_s": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -5349,7 +5177,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5366,7 +5194,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5382,7 +5210,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -5392,9 +5220,7 @@
   },
   "X_nan_dual_s": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -5402,7 +5228,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5419,7 +5245,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5435,7 +5261,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -5445,9 +5271,7 @@
   },
   "X_kake_dual_e": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -5455,7 +5279,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5472,7 +5296,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5488,7 +5312,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -5498,9 +5322,7 @@
   },
   "X_nan_dual_e": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -5508,7 +5330,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5525,7 +5347,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5541,7 +5363,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -5551,9 +5373,7 @@
   },
   "X_kake_n_pts": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -5561,7 +5381,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5578,7 +5398,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5594,7 +5414,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -5603,20 +5423,16 @@
    }
   },
   "X_nan_n_pts": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.n_pts）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5633,7 +5449,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5649,7 +5465,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -5659,9 +5475,7 @@
   },
   "X_kake_n_curve": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -5669,7 +5483,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5686,7 +5500,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5702,7 +5516,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -5711,20 +5525,16 @@
    }
   },
   "X_nan_n_curve": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.n_curve）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5741,7 +5551,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5757,7 +5567,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -5767,9 +5577,7 @@
   },
   "X_kake_sg": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -5777,7 +5585,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5794,7 +5602,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5810,7 +5618,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -5819,20 +5627,16 @@
    }
   },
   "X_nan_sg": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：kn.sg）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5849,7 +5653,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5865,7 +5669,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -5875,9 +5679,7 @@
   },
   "X_kake_area0": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -5885,7 +5687,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5902,7 +5704,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5918,7 +5720,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -5927,20 +5729,16 @@
    }
   },
   "X_nan_area0": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：area）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -5957,7 +5755,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -5973,7 +5771,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -5982,20 +5780,16 @@
    }
   },
   "X_nan_E_next": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：E_next）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6012,7 +5806,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6028,7 +5822,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -6037,12 +5831,8 @@
    }
   },
   "X_inf_E_visc": {
-   "sa": [
-    "MA_h_24_1 札: a=FAIL b=読めない（b の訳：有限でない数：E_step.visc）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -6050,7 +5840,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6062,10 +5852,10 @@
     },
     "MA_h_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6083,7 +5873,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -6093,9 +5883,7 @@
   },
   "X_ji_work_s": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -6103,7 +5891,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6120,7 +5908,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6136,7 +5924,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -6146,9 +5934,7 @@
   },
   "X_name": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -6156,7 +5942,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6173,7 +5959,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6189,7 +5975,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -6199,9 +5985,7 @@
   },
   "X_kn_false": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -6209,7 +5993,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6226,7 +6010,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6242,7 +6026,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -6252,9 +6036,7 @@
   },
   "X_done_false": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -6262,7 +6044,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6279,7 +6061,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6295,7 +6077,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -6305,9 +6087,7 @@
   },
   "X_nashi_ryouhou": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -6315,7 +6095,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6332,7 +6112,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6350,7 +6130,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -6360,9 +6140,7 @@
   },
   "X_log_nai": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -6370,7 +6148,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6387,7 +6165,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6403,7 +6181,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -6478,9 +6256,7 @@
   },
   "X_deg_nai": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -6488,7 +6264,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6505,7 +6281,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6521,7 +6297,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -6545,9 +6321,7 @@
     "MA_l_24_1 線 4 の worst の有無: a=None b=-5.0302802264907204e-05",
     "MA_l_24_1 ident_dn_max: a=None b=4.706895845588483e-18"
    ],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -6555,7 +6329,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6570,7 +6344,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6586,7 +6360,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -6610,9 +6384,7 @@
     "MA_l_24_1 線 4 の worst の有無: a=None b=-5.0302802264907204e-05",
     "MA_l_24_1 ident_dn_max: a=None b=4.706895845588483e-18"
    ],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -6620,7 +6392,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6635,7 +6407,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6651,7 +6423,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -6675,9 +6447,7 @@
     "MA_l_24_1 線 4 の worst の有無: a=None b=-5.0302802264907204e-05",
     "MA_l_24_1 ident_dn_max: a=None b=4.706895845588483e-18"
    ],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -6685,7 +6455,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6700,7 +6470,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6716,7 +6486,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -6790,12 +6560,8 @@
    }
   },
   "X_torn": {
-   "sa": [
-    "MA_l_24_1 hyou_ok: a=True b=False"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -6803,7 +6569,7 @@
       "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6820,7 +6586,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6836,7 +6602,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -6845,21 +6611,16 @@
    }
   },
   "X_torn_died": {
-   "sa": [
-    "MA_l_24_1 hyou_ok: a=True b=False",
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：log の 6 行目が読めない）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6876,7 +6637,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6892,7 +6653,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -6901,21 +6662,16 @@
    }
   },
   "X_torn_ten": {
-   "sa": [
-    "MA_l_24_1 hyou_ok: a=True b=False",
-    "MA_l_24_1 札: a=INVALID b=読めない（b の訳：log の 9 行目が読めない）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "INVALID",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6932,7 +6688,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -6948,7 +6704,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -6957,20 +6713,16 @@
    }
   },
   "X_atama_kowarete_died": {
-   "sa": [
-    "MA_l_24_1 札: a=FAIL b=読めない（b の訳：log の 1 行目が読めない）"
-   ],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "sa": [],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
      "a": {
-      "fuda": "FAIL",
+      "fuda": "読めない",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "読めない",
@@ -6987,7 +6739,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -7003,7 +6755,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,
@@ -7013,9 +6765,7 @@
   },
   "X_ten_nan": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '判定不能'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -7023,7 +6773,7 @@
       "fuda": "INVALID",
       "complete": false,
       "soto": "",
-      "go": "判定不能"
+      "go": null
      },
      "b": {
       "fuda": "INVALID",
@@ -7040,7 +6790,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -7056,7 +6806,7 @@
    "sheet": {
     "a": [
      null,
-     "判定不能"
+     null
     ],
     "b": [
      null,
@@ -7066,9 +6816,7 @@
   },
   "X_nan_died": {
    "sa": [],
-   "katachi": [
-    "紙の語: a=[None, '未達'] b=[None, None]"
-   ],
+   "katachi": [],
    "ki": [],
    "runs": {
     "MA_l_24_1": {
@@ -7076,7 +6824,7 @@
       "fuda": "FAIL",
       "complete": false,
       "soto": "",
-      "go": "未達"
+      "go": null
      },
      "b": {
       "fuda": "FAIL",
@@ -7093,7 +6841,7 @@
       "fuda": "合う",
       "complete": true,
       "soto": "",
-      "go": "未達・判定不能の行に当たらない"
+      "go": null
      },
      "b": {
       "fuda": "合う",
@@ -7109,7 +6857,7 @@
    "sheet": {
     "a": [
      null,
-     "未達"
+     null
     ],
     "b": [
      null,

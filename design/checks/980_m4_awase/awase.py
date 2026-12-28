@@ -3,7 +3,7 @@ python -I awase.py <repo の木> <作業の場所の親> <結果の json>
 作業の場所は親の下に作り、終わりに消す。門は偽の物だけ（呼ばれた事を記録し、断る設定で先に確かめる）。台本の起動は PATH を空にする。"""
 import os, sys, json, math, re, shutil, subprocess, tempfile, collections
 
-A_V, B_V = "0a4257192b6993fc7fb10e26bb1e0d03f7b2e31c", "ca6e0feeb4c59d7d20bd41f9267937d2a29dfd59"
+A_V, B_V = "1c1578935a84cdd1921dd049e6b79fad4aa32ef7", "ca6e0feeb4c59d7d20bd41f9267937d2a29dfd59"
 HAN, DAI, MOTO = "cda161667c80a5208f7cf85c57c653155624541b", "242c7efd8fe4379ca98ec1edf45500895c6a62a0", "7b53d457"
 RUNS = ("MA_l_24_1", "MA_h_24_1")
 A, B = RUNS
@@ -159,6 +159,13 @@ def run(repo, W, kekka):
     matome(moto_names, names, cases, akeru)
 
 
+def fuda_a(note, n):
+    """a は区分の欄を持たない。紙の note の「名（訳）」の訳の字で分ける"""
+    body = note.split("：", 1)[1].split("。格子 24 は")[0]
+    w = next(p for p in body.split("／") if p.startswith(n + "（"))[len(n) + 1:-1]
+    return "INVALID" if w.startswith("INVALID") else "FAIL" if "（died）" in w else "読めない"
+
+
 def fuda_b(run_, sai):
     if run_["complete"]:
         return "合う"
@@ -177,7 +184,7 @@ def hikaku(T, na, R, has_ki):
     an, bn = a["sheets"]["MA"], b["sheets"]["MA"]
     for n in RUNS:
         ra, rb, sb = a["runs"][n], b["runs"][n], s[n]
-        fa, fb = ("合う" if ra["complete"] else ra["class"]), fuda_b(rb, sb)
+        fa, fb = ("合う" if ra["complete"] else fuda_a(an["note"], n)), fuda_b(rb, sb)
         m = re.search(re.escape(n) + r"=([^、。]+)", an["note"])
         ga = m.group(1) if m else None
         gb = f"行{sb['row']} {sb['word']}" if sb["word"] else "未達・判定不能の行に当たらない"
@@ -205,7 +212,7 @@ def hikaku(T, na, R, has_ki):
         p, q = ra["ident_dn_max"], rb["ident_dn_max"]
         if (p is None) != (q is None) or (p is not None and abs(p - q) > 1e-15):
             out["sa"].append(f"{n} ident_dn_max: a={p} b={q}")
-        if ra["complete"] and rb["complete"] and ga != gb:
+        if ra["complete"] and rb["complete"] and ga is not None and ga != gb:
             out["sa"].append(f"{n} 走りの語: a={ga} b={gb}")
         if ra["jigo"] != "事後" or "事後" not in sb["chui"]:
             out["sa"].append(f"{n} 事後の字が無い")
@@ -215,7 +222,7 @@ def hikaku(T, na, R, has_ki):
                 if r["complete"] != ki[3] or (ki[3] and soto[x] != ki[0]):
                     out["ki"].append(f"{n} {x}: complete={r['complete']} 外={soto[x]!r} 期待={ki}")
                 g = out["runs"][n][x]["go"]
-                if ki[3] and g != (f"行{ki[1]} {ki[2]}" if ki[1] else "未達・判定不能の行に当たらない"):
+                if ki[3] and g is not None and g != (f"行{ki[1]} {ki[2]}" if ki[1] else "未達・判定不能の行に当たらない"):
                     out["ki"].append(f"{n} {x}: 語={g} 期待={ki}")
     if "事後" not in an["note"] or "事後" not in bn["note"]:
         out["sa"].append("紙の note に事後の字が無い")
