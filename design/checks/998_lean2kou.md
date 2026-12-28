@@ -100,4 +100,4 @@ python3 -I formal/check.py
 | --- | --- | --- |
 | n1 | `lake build` で `SwitchRows`・`StageLink`・`RemChain` | 通らない。新しい例の証明の 1 か所（`start_core` の (Rem)）だけ |
 | n2 | 同 | 通った |
-| n3 | 全体（`python3 -I formal/check.py`） | @@N3@@ |
+| n3 | 全体（`python3 -I formal/check.py`） | **通った**（`a723e7ef2c2389fa52f41d2741b09e6f7e48359b` の `formal/`。終了の値 0。定理 1407・宣言 3079、公理は許す 3 つだけ、核の確かめ直しも通った。CPU 1468.8 秒＝0.41 コア時間、メモリの最大 1.27 GB） |
