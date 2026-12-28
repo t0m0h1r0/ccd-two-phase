@@ -10,14 +10,15 @@ import sys, os, json, math; HERE = os.path.dirname(os.path.abspath(__file__)); s
 KIROKU = HERE + "/w_chi980.json"; CHI = ["W_l_24_1", "W_l_36_1", "W_l_48_1", "W_l_48_2", "W_l_48_3"]; DN.SHIRUSHI["W"] = "W"
 G.DOUGU = ["W_l_24_1"]; G.DAN = {1: ["W_l_24_1", "W_l_36_1"], 2: [f"W_l_48_{p}{s}" for s in ("_60", "_120", "_240", "") for p in "123"]}; G.ZENBU = G.DAN[1] + G.DAN[2]; G.BYOU = {("24", 64): (7.8, .6), ("36", 64): (20., 2.), ("48", 64): (52., 5.)}; G.GB = {"24": 2, "36": 3, "48": 5}; G.H_DOUGU = .6      # 1 歩の秒：表の 5.5 節の 6・15.5・40.5（門込み）の約 1.4 倍
 def mado(eps, S0=1e-11): return 9.9e-6*eps*math.sqrt(8*math.pi*.1*.26)/(2.12e-9 + 10*S0)      # 3.3 節の式
-def chi_mae(names, eps, f=KIROKU):
-    """5.1 節の 4・5。外れの訳（空なら通る）"""
+def chi_mae(names, eps, f=KIROKU, kari=True):
+    """5.1 節の 4・5。外れの訳（空なら通る）。kari=False：仮 7・8・17 を見ない（B）"""
     K = {(q["name"], q["eps"]): q for q in (json.load(open(f)) if os.path.exists(f) else [])}; o = []
     for n in names:
         q = K.get((n, eps))
         if not q or "chi" not in q or q["jikoku"] != 16: o.append(f"{n}：16 時刻の chi がまだ"); continue
         v = q.get("chi_marumenai", q["chi"])
         if not q["zenbu_uchi"] or not all(v[k] <= .1 for k in ("ari", "nokosu", "nashi")): o.append(f"{n}：chi が .1 を超えた（eps を下げ直さず P 統括へ）")
+        if not kari: continue
         if "kari8_aida" not in q: o.append(f"{n}：仮 7・8・17 がまだ")
         elif not (q["kari7_kappaR_min"] > 0 and 2.346 <= q["kari8_aida"][0] and q["kari8_aida"][1] <= 3.066 and q["kari17_W_kappa"] < 1): o.append(f"{n}：仮 7・8・17 が外")
     return o
@@ -26,7 +27,7 @@ def g7(a, b):
     h, r, e = KU.load(a); L = next(q["lines"] for q in map(json.loads, open(a + "/log")) if "lines" in q); c = DG.hiyou(a, b); q = (c["step_ari"] + .6)/6.
     return dict(steps=len(r) - 1, bit=not DG.hazure(a, b), stop_koeta={k: sum(not x["stop"][k] <= L[k] for x in r[1:]) for k in ("curve", "solve", "theta", "map")}, dual_nai=sum(not {"dual_s", "dual_e"} <= set(x.get("kn", {})) for x in r[1:]), byou_ari=c["step_ari"], byou_nashi=c["step_nashi"], GB=c["peak_ari"], hi=q, hiyou_14=31.7*q, core_h=(c["cpu_ari"] + c["cpu_nashi"])/3600)
 def hanji(o, name):
-    w = [o["dame"]] if "dame" in o else [t for t, x in (("足しの有りと無しがビットで同じでない", not o["bit"]), ("歩の数が 64 でない", o["steps"] != G.STEPS), (f"stop が lines を超えた歩が在る {o['stop_koeta']}", any(o["stop_koeta"].values())), ("dual_s・dual_e の無い歩が在る", o["dual_nai"])) if x]; return (G.ZENBU if w else []), "・".join(w)
+    w = [o["dame"]] if "dame" in o else [t for t, x in (("足しの有りと無しがビットで同じでない", not o["bit"]), (f"歩の数が {G.STEPS} でない", o["steps"] != G.STEPS), (f"stop が lines を超えた歩が在る {o['stop_koeta']}", any(o["stop_koeta"].values())), ("dual_s・dual_e の無い歩が在る", o["dual_nai"])) if x]; return (G.ZENBU if w else []), "・".join(w)
 G.hanji = hanji; G.DG = type("DG", (), dict(g7=staticmethod(g7)))
 class W(G.G7):
     HY, HYOU_ = "W", ("7ecab9630ec7ca112d382f6013d31371e576154a", "design/checks/980_LINES_W.md")

@@ -14,7 +14,7 @@ from dan980 import Tomeru, now, sha, git; DN.SHIRUSHI["P"] = "G7"
 DOUGU = ["PS_l_24_1", "PL_l_24_1", "PS_h_24_1", "PL_h_24_1"]; STEPS = 64
 DAN = {1: ["P0_l_24_1", "PS_l_24_1", "PL_l_24_1", "PSe_l_24_1"], 2: [f"{k}_{d}_36_1" for d in "hl" for k in ("P0", "PS", "PL")] + [f"{k}_{d}_36_1" for d in "lh" for k in ("P0m", "PSm")]}; ZENBU = DAN[1] + DAN[2]
 TANI = dict(PS_l=["PS_l_24_1", "PSe_l_24_1", "PS_l_36_1", "PSm_l_36_1"], PL_l=["PL_l_24_1", "PL_l_36_1"], PS_h=["PS_h_36_1", "PSm_h_36_1"], PL_h=["PL_h_36_1"])      # 外れた道具の走り -> 流さず返す物（5.1 節の表）
-BYOU = {("24", 64): (5.5, .6), ("36", 64): (15.5, 2.), ("36", 256): (23., 3.)}; H_DOUGU, GB = .45, {"24": 2, "36": 3}      # 1 歩の秒の見積もり（走り、門を 1 歩に均した分）。格子 36 は表の 5.4 節の 15.5、256 点はその 1.5 倍
+BYOU = {("24", 64): (5.5, .6), ("36", 64): (15.5, 2.), ("36", 256): (23., 3.)}; OWARI = ('"paused"',); H_DOUGU, GB = .45, {"24": 2, "36": 3}      # 1 歩の秒の見積もり（走り、門を 1 歩に均した分）。格子 36 は表の 5.4 節の 15.5、256 点はその 1.5 倍
 def hanji(o, name):
     """道具の走り 1 つの判じ：(流さない走り, 訳)。o = dougu980.g7 の戻り（か {"dame": 訳}）"""
     t = TANI[name[:4]]; w = []
@@ -26,6 +26,7 @@ def hanji(o, name):
     if not w: return [], ""
     return ([x for x in t if "_36_" in x] if all(n == "36" for n, _ in w) or not any("_24_" in x for x in t) else t), "・".join(x for _, x in w)
 class G7(DN.Dan):
+    SAKI = "P0_l_24_1"      # 段 1 で、済むまで次を始めない 1 本
     HY, HYOU_ = "G7", ("1d153bfaca16070163fccf5bc6de7ee43ab3f1e1", "design/checks/980_LINES_G7.md")
     def __init__(s, o): super().__init__(o); s.DAN = ZENBU; s.nuki, s.pp, s.kesu = {}, {}, set(); s.SUB, s.NANI = "hon", f"段 {o.dan}"
     def mae(s, first=False):
@@ -55,7 +56,7 @@ class G7(DN.Dan):
                 todo.append(c)
                 try: a = open(f"/proc/{c}/cmdline").read().split("\0")
                 except OSError: continue
-                if any(os.path.basename(x) in ("run980.py", "gate980.py") for x in a) and any(x.startswith(s.out + "/hon/") for x in a): o.append(c)
+                if any(os.path.basename(x) in ("run980.py", "gate980.py", "wb980.py") for x in a) and any(x.startswith(s.out + "/hon/") for x in a): o.append(c)
         return o
     def tomeru(s, wake):
         """FAIL：残りを始めず、流れている物も止める（5.4 節の 2）"""
@@ -79,7 +80,7 @@ class G7(DN.Dan):
             r, t = s.run(name, H_DOUGU, ["bash", s.dg, str(STEPS), d])
         except Tomeru as e: s.wait = str(e); s.write(nani="道具の走り", name=name, kekka="始めない", wake=s.wait); return
         A, B = (f"{d}/{w}/{name}" for w in ("ari", "nashi")); L = [open(x + "/log").read().splitlines()[-1][:12] if os.path.exists(x + "/log") else "" for x in (A, B)]
-        if all('"paused"' in l for l in L):
+        if all(any(w in l for w in OWARI) for l in L):
             try: o = DG.g7(A, B)
             except Exception as e: o = dict(dame="読めない：" + type(e).__name__ + ": " + str(e)[:200])
         elif any('"died"' in l for l in L): o = dict(dame="道具の走りが途中で止まった（died）")
@@ -133,7 +134,7 @@ class G7(DN.Dan):
             if o.dan == 0:
                 for n in DOUGU: print(f"道具 {n}：bash 台帳 run {n} {H_DOUGU} 2 -- bash dougu980.sh {STEPS} OUT/dougu/{n}。見積もり {2*STEPS*BYOU["24", 64][0]/3600:.2f} コア時間")
             else:
-                for n in DAN[o.dan]: a, b, M = s.mit(n); g = GB[n.split("_")[2]]; print(f"段 {o.dan} {n}：bash 台帳 run {n} {1.5*a*M/3600:.2f} {g} -- bash go980.sh OUT/hon/{n} run → gate → 機械の確かめ。見積もり {(a + b)*M/3600:.2f} コア時間")
+                for n in DAN[o.dan]: a, b, M = s.mit(n); g = GB[n.split("_")[2]]; print(f"段 {o.dan} {n}：bash 台帳 run {n} {1.5*a*M/3600:.2f} {g} -- bash {os.path.basename(s.go)} OUT/hon/{n} run → gate → 機械の確かめ。見積もり {(a + b)*M/3600:.2f} コア時間")
             return 0
         if o.dan == 0:
             with cf.ThreadPoolExecutor(o.j) as P: list(P.map(s.dougu, DOUGU))
@@ -145,7 +146,7 @@ class G7(DN.Dan):
         w = threading.Event(); m = threading.Thread(target=s.mihari, args=(w,), daemon=True); m.start(); L = list(DAN[o.dan])
         if os.path.exists(f"{s.out}/TOMERU_{s.HY}"): s.stop[s.HY] = f"TOMERU_{s.HY} が在る"
         g = f"{s.out}/deguchi_{o.dan}.json"; mae = json.load(open(g))["hazure"] if os.path.exists(g) else []; [s.ippon(L.pop(L.index(n))) for n in mae]      # 前に外れた物を先に見直す：止まった走りなら、何も始めずにまた止まる
-        if o.dan == 1 and "P0_l_24_1" in L: s.ippon(L.pop(L.index("P0_l_24_1")))
+        if o.dan == 1 and s.SAKI in L: s.ippon(L.pop(L.index(s.SAKI)))
         with cf.ThreadPoolExecutor(o.j) as P: list(P.map(s.ippon, L))
         w.set(); m.join(); return s.matome()
 def yobu(cls, hoka=lambda p: None):

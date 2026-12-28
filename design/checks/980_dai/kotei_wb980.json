@@ -1,11 +1,11 @@
 {
  "hyou": {
-  "Wh": {"v": null, "moto": "中が重い滴の波（W3・W4）の表の SHA-256。空の間は、格子 24 以上を流さない"},
-  "B": {"v": null, "moto": "波に流れを足した組（B）の表の SHA-256。同じ"}
+  "Wh": {"v": "e149fca1733fb840b16251ef8367e2bd525f66aa92dc1595a7849c238b06dbb2", "moto": "固定の表 design/checks/980_LINES_WH.md の SHA-256（版 8ac8341019bfb706747d916b5d6772e36c19daa9。中が重い滴の W3・W4 の 12 本。T 理論の「成る」8145007755）"},
+  "B": {"v": "585e8b0b4501b3778c06c47d46542c39ab85bd66db6e09be0c9b295c94c685d4", "moto": "固定の表 design/checks/980_LINES_B.md の SHA-256（版 2032a2a4d65e9ddea9ab43a7c0ca9e031ec6ff39。B の 2 本。T 理論の「成る」8145007755）"}
  },
  "W": {
-  "epsh": {"v": null, "moto": "中が重い滴の波の振幅。V_980_sen.md 2 節（イ）は .02（軽い滴と同じ字）。chi と窓だけで選ぶ（8137401806・8143668941）"},
-  "h": {"rho_omoi": {"v": null, "moto": ""}, "mu": {"v": null, "moto": ""}, "gamma": {"v": null, "moto": ""}}
+  "epsh": {"v": 0.025, "moto": "980_LINES_WH.md（8ac83410） 2.1・2.3 節（規則は P 統括 8144501385）"},
+  "h": {"rho_omoi": {"v": 1.0, "moto": "980_LINES_WH.md（8ac83410） 2.1 節。中 1、外 1/1000"}, "mu": {"v": 0.01, "moto": "980_LINES_WH.md（8ac83410） 2.1 節。両相"}, "gamma": {"v": 0.1, "moto": "980_LINES_WH.md（8ac83410） 2.1 節"}}
  },
- "B": {"U": {"v": null, "moto": "字だけ在る：直した波に、全体の流れを足す（V_980_sen.md 3 節）"}}
+ "B": {"U": {"v": [1.2, 0.6], "moto": "980_LINES_B.md（2032a2a4） 2 節"}}
 }

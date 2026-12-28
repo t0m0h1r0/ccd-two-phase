@@ -1,4 +1,4 @@
-"""W（中が重い滴）と B の走りの口の試し（格子 16 だけ）。bash gowb980.sh 置き場/B_h_16_1 tameshi_wb --kazu tameshi_wb980.json
+"""W（中が重い滴）と B の走りの口の試し（格子 16 だけ）。bash gowb980.sh 置き場/B_h_16_1 tameshi_wb
 走りの口で 1 歩流し、同じ始めをセルの整数だけずらした 1 歩と比べる（B の力・荷重・追う界面が home に付いて来るか）。答えとの差は読まない。"""
 import sys, os, json, time, numpy as np; import run980 as Q, stop, start145 as S1, nami_omoi980 as NO, tameshi980 as TA
 row = TA.row; X = lambda f: float(np.abs(np.asarray(f)).max()); d = sys.argv[1].rstrip("/"); D, T3 = Q.D, Q.T3
