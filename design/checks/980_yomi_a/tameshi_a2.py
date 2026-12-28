@@ -246,7 +246,7 @@ def main(tmp, kotei, table, keep):
     case("100F が値の少し上 → 行 5 読めない", z, lambda s: s.update(u=[edge * 1.001] * 321), is_(5, "判定不能"), b); case("100F が値の少し下 → 読める", z, lambda s: s.update(u=[edge * 0.999] * 321), ok, b)
     case("S0 の時刻 .25 より後は F に入れない", z, lambda s: put(s["u"], 81, 1e-9), ok, b)
     case("S0 が欠ける → 行 10 判定不能", z, cut(), is_(10, "判定不能"), b); case("格子 24 の S2 が欠ける → 行 10", e, rec(3, lambda q: q.pop("u_rho")), is_(10, "判定不能"), b)
-    case("自分の e_n が大きい → 行 5", b, lambda s: s.update(dual=1e-12), is_(5, "判定不能")); case("自分の 181 歩からの値は傾きに入れず、線 7 には入る", b, lambda s: put(s["u"], 181, 1.03 * B), lambda x: is_(4, "未達", lines=["7"])(x) and math.isclose(x["mado"]["u36"], e36, rel_tol=1e-12))
+    case("自分の e_n が大きい（100F = 5.4e-7）→ 行 5", b, lambda s: s.update(dual=1e-11), is_(5, "判定不能")); case("自分の 181 歩からの値は傾きに入れず、線 7 には入る", b, lambda s: put(s["u"], 181, 1.03 * B), lambda x: is_(4, "未達", lines=["7"])(x) and math.isclose(x["mado"]["u36"], e36, rel_tol=1e-12))
     case("格子 36 が 1e-11 以下 → 丸めに届いた。語はまだ", b, lambda s: s.update(u=[1e-11] * 721), lambda x: ok(x) and x["mado"]["state"] == "丸めに届いた")
     # --- 組の語 ---
     x = {n: dict(status="OK", row=6, word="条件付き") for n in Y.NAMES["M4"]}; x["MA_l_36_1"] = dict(status="NOT RUN", row=None, word="判定不能"); y = dict(x, MC_h_36_1=dict(status="OK", row=5, word="未達"))
