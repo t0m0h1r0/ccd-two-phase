@@ -16,8 +16,8 @@ import CrestFormal.ConvergenceChain
 
 **仮定に置いた物**（Lean は中を見ない）：補題 A・補題 G の大きさ、(i) の分け（`split`）、表の 1 歩の上界、
 `‖∇e_m‖` と散逸の関係（`D_coer`）、`‖Pg‖ ≤ Cτh⁴`（3.3 節。紙の 3 つめの項 `Cτ²h^{−1/2}𝓔` は、窓 `𝓔 ≤ εh^{5/2}` の下でこの内）、`n = 0` の `e_0` の行（`r0`。187 の 5.2 節の 3 の「始めの歩」）、
-残差の分の和（`res_sum`。187 の 5.2 節の 4 の末。**紙の今の字は `Ch^{4.5}R + CR²`〔後ろは拘束の外れ κ の 2 次の分〕で、欄には `CR²` が無い**：
-欄の方が強い。足しても結論の足す項は `X²` なので次数は替わらない。欄に足すのは次の仕事）。
+残差の分の和（`res_sum`。187 の 5.2 節の 4 の末の字 `Ch^{4.5}R + CR²`。後ろは拘束の外れ κ の 2 次の分で、定数は別の `C_{R2}`。
+`R ≤ X` なので足す項の `X²` に入り、`h` の小ささは要らない：`P_F` に `C_{R2}` が足されるだけ）。
 記号：`h^{4.5}` は `h⁴·√h`、`τ/h` はそのまま、行の 𝓔 は `max_{k≤n}𝓔_k`（`Run.Emx`。紙が `𝓔` と書く行も、この弱い側の形で置く）。
 `ρ_n` ＝紙の `h⁴ + τ² + S_σ`（各歩の上界でなく、時間の 2 乗平均 `Στρ_n² ≤ CX²`：`D_t³û` は各時刻では有界と限らない）。
 **継ぎ目**：紙の「歩の終わりの G と次の歩の始めの G は、点の内積が違う（和で `Ch⁹`）」は、ここの列 `Γ` が 1 本なので、
@@ -137,8 +137,10 @@ structure TabConsts where
   CI : ℝ
   /-- `ρ_n = h⁴ + τ² + S_σ` の時間の 2 乗平均 `Στρ_n² ≤ C_ρX²` -/
   Cρ : ℝ
-  /-- 残差の分の和 `≤ C_R h^{4.5}R` -/
+  /-- 残差の分の和 `≤ C_R h^{4.5}R + C_{R2}R²` の 1 項め -/
   CR : ℝ
+  /-- 同、2 項め（拘束の外れ κ の 2 次の分） -/
+  CR2 : ℝ
   /-- (iii) の表の 1 行め `2e_m` -/
   C1 : ℝ
   /-- 2 行め `r′_n` -/
@@ -171,6 +173,7 @@ structure TabConsts.Valid (t : TabConsts) : Prop where
   CI : 0 ≤ t.CI
   Cρ : 0 ≤ t.Cρ
   CR : 0 ≤ t.CR
+  CR2 : 0 ≤ t.CR2
   C1 : 0 ≤ t.C1
   C2 : 0 ≤ t.C2
   C4 : 0 ≤ t.C4
@@ -198,7 +201,7 @@ noncomputable def PF0 : ℝ :=
 
 /-- 同、`X²` に掛かる分（`ρ_n` と残差）。 -/
 noncomputable def PF1 : ℝ :=
-  (t.C2 + t.C4 + t.C9 * c.c2) * (1 / 2 * (t.Cρ + c.T)) + t.CR
+  (t.C2 + t.C4 + t.C9 * c.c2) * (1 / 2 * (t.Cρ + c.T)) + (t.CR + t.CR2)
 
 /-- 対の項の和の、足す項の定数。 -/
 noncomputable def PF : ℝ := t.PF0 c + t.PF1 c
@@ -211,25 +214,25 @@ noncomputable def PM : ℝ :=
 variable {t c}
 
 theorem CG_nonneg (hc : c.Valid) (ht : t.Valid) : 0 ≤ t.CG c := by
-  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
+  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, CR20, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
   have T0 := hc.T
   have c20 := hc.c2
   unfold CG; positivity
 
 theorem PF0_nonneg (hc : c.Valid) (ht : t.Valid) : 0 ≤ t.PF0 c := by
-  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
+  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, CR20, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
   have T0 := hc.T
   have c20 := hc.c2
   unfold PF0; positivity
 
 theorem PF_nonneg (hc : c.Valid) (ht : t.Valid) : 0 ≤ t.PF c := by
-  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
+  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, CR20, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
   have T0 := hc.T
   have c20 := hc.c2
   unfold PF PF0 PF1; positivity
 
 theorem PM_nonneg (hc : c.Valid) (ht : t.Valid) : 0 ≤ t.PM c := by
-  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
+  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, CR20, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := ht
   have T0 := hc.T
   have c20 := hc.c2
   unfold PM; positivity
@@ -287,10 +290,10 @@ structure Tab (c : Consts) (t : TabConsts) (a : Aux) (R : Run V) : Prop where
   cnt_sum : ∀ M ≤ R.N, ∑ n ∈ range M, a.cnt n ≤ R.Nsw
   /-- `Στρ_n² ≤ C_ρX²`（`h⁴ + τ²` は時間の 2 乗平均、`S_σ ≤ CR ≤ CX`） -/
   ρ_sum : ∀ M ≤ R.N, R.Win c.ε c.q M → ∑ n ∈ range M, R.τ * a.ρ M n ^ 2 ≤ t.Cρ * R.X c.p ^ 2
-  /-- 残差の分の和（187 の 5.2 節の 4 の末：1 歩 `Ch^{4.5}η_n + Ch^{5.5}(m_n + ‖q′_n‖) + Ch^{4.5}(‖ω_n‖ + ‖ω_n^Γ‖)`）：
-  `≤ C_R h^{4.5}·R` -/
+  /-- 残差の分の和（187 の 5.2 節の 4 の末：1 歩 `Ch^{4.5}η_n + Ch^{5.5}(m_n + ‖q′_n‖) + Ch^{4.5}(‖ω_n‖ + …)` と、
+  拘束の外れの `C(κ_nh^{4.5} + κ_n²)`）：`≤ C_R h^{4.5}·R + C_{R2}·R²` -/
   res_sum : ∀ M ≤ R.N, R.Win c.ε c.q M →
-    ∑ n ∈ range M, a.res M n ≤ t.CR * (R.h ^ 4 * √R.h) * R.R
+    ∑ n ∈ range M, a.res M n ≤ t.CR * (R.h ^ 4 * √R.h) * R.R + t.CR2 * R.R ^ 2
   /-- 粘性の散逸：`ν‖∇e_m‖² ≤ a(e_m, e_m)`（186 の定理 K の、後ろの項なしの形） -/
   D_coer : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M, t.ν * a.D M n ^ 2 ≤ R.Ar M n
   /-- `‖∇e_m‖ ≥ 0` -/
@@ -415,7 +418,7 @@ theorem lemmaG_sum8 {c : Consts} (hc : c.Valid) {t : TabConsts} (ht : t.Valid) {
     {R : Run V} (H : Core c R) (h1 : R.h ≤ 1) (Tb : Tab c t a R) {M : ℕ} (hM : M ≤ R.N)
     (win : R.Win c.ε c.q M) :
     ∑ n ∈ range M, ‖R.Γ M (n + 1) - R.Γ M n‖ ^ 2 ≤ t.CG c * (R.h ^ 8 + R.Nsw * R.h ^ 10) := by
-  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := id ht
+  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, CR20, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := id ht
   have hh := H.h_pos
   have T0 := hc.T
   have c20 := hc.c2
@@ -440,7 +443,7 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) (hp4 : c.p = 4) {t : TabConsts}
         + t.PF c * R.X c.p ^ 2 + t.PM c * (R.h ^ 4 + √R.Nsw * R.h ^ 5) * m := by
   have PF0 := TabConsts.PF_nonneg hc ht
   have PM0 := TabConsts.PM_nonneg hc ht
-  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := id ht
+  obtain ⟨νp, KA0, CGl0, CS0, CA0, Cg0, CP0, Cii0, CI0, Cρ0, CR0, CR20, C10', C20, C40, C50, C60, C70, C80, C90, C100⟩ := id ht
   have hh := H.h_pos
   have h0 := hh.le
   have τ0 := τ_nonneg hc H
@@ -534,13 +537,16 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) (hp4 : c.p = 4) {t : TabConsts}
     have a4 := mul_le_mul_of_nonneg_left x8 (show 0 ≤ 1 / 2 * c.T by positivity)
     linarith
   -- 残差の分
-  have Bres : ∑ n ∈ range (K + 1), a.res (K + 1) n ≤ t.CR * R.X c.p ^ 2 := by
+  have Bres : ∑ n ∈ range (K + 1), a.res (K + 1) n ≤ (t.CR + t.CR2) * R.X c.p ^ 2 := by
     have s := Tb.res_sum _ hM win
     have y1 : R.h ^ 4 * √R.h ≤ R.X c.p := by
       have := mul_le_mul_of_nonneg_left s1 h40
       linarith
-    have y2 := mul_le_mul y1 (by linarith : R.R ≤ R.X c.p) R0 hX0
+    have rX : R.R ≤ R.X c.p := by linarith
+    have y2 := mul_le_mul y1 rX R0 hX0
     have := mul_le_mul_of_nonneg_left y2 CR0
+    -- `R² ≤ X²`（拘束の外れの 2 次の分）
+    have := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ R0 rX 2) CR20
     linarith
   -- (ii)
   have Bsw : ∑ n ∈ range (K + 1), a.sw (K + 1) n
@@ -809,38 +815,124 @@ theorem JRow_of_tab {c : Consts} (hc : c.Valid) (hp : c.p = 4) {t : TabConsts} (
     (H : Core c R) (h1 : R.h ≤ 1) (Tb : Tab c t a R) : JRow c R :=
   JRow_of_SwRow hc hp (TabConsts.swValid hc ht) hJF hJM H h1 (swRow_of_tab hc hp ht H h1 Tb)
 
-/-! ## 7. 仮定が空でない事の例 -/
+/-! ## 7. 仮定が空でない事の例
 
-/-- 例の表の定数（`ν = 1`、ほかは 0）。 -/
+`ConvergenceChain.exRun`（`p = 4`、`G = 0`・`N_替 = 0`）の残差の和だけを `R = h⁴` に替えた走り。表の量は、残差の分のほかは 0。
+残差の分は歩 0 で `R² = h⁸`（正）、`C_R = 0`・`C_{R2} = 1`：足した `R²` の項だけで受ける。CREST の走りではない。 -/
+
+/-- 例の表の定数（`ν = 1`、残差の 2 次の項 `C_{R2} = 1`、ほかは 0）。 -/
 noncomputable def exTab : TabConsts :=
   { ν := 1, KA := 0, CGl := 0, CS := 0, CA := 0, Cg := 0, CP := 0, Cii := 0, CI := 0, Cρ := 0,
-    CR := 0, C1 := 0,
+    CR := 0, CR2 := 1, C1 := 0,
     C2 := 0, C4 := 0, C5 := 0, C6 := 0, C7 := 0, C8 := 0, C9 := 0, C10 := 0 }
 
 theorem exTab_valid : exTab.Valid := by
   constructor <;> simp [exTab]
 
-/-- 例の歩ごとの量（`ConvergenceChain.exRun` の上。`G = 0` なので、表の量は全部 0）。 -/
-def exAux : Aux :=
-  { D := fun _ _ => 0, ρ := fun _ _ => 0, res := fun _ _ => 0, cnt := fun _ => 0, sl := fun _ _ => 0, locG := fun _ _ => 0,
+/-- 例の歩ごとの量（`G = 0` なので表の量は 0。残差の分だけ、歩 0 で `(h⁴)²`）。 -/
+noncomputable def exAux (h : ℝ) : Aux :=
+  { D := fun _ _ => 0, ρ := fun _ _ => 0, res := fun _ n => if n = 0 then (h ^ 4) ^ 2 else 0,
+    cnt := fun _ => 0, sl := fun _ _ => 0, locG := fun _ _ => 0,
     locg := fun _ _ => 0, sw := fun _ _ => 0, p1 := fun _ _ => 0, p2 := fun _ _ => 0,
     pe0 := fun _ => 0, p4 := fun _ _ => 0, p5 := fun _ _ => 0, p6 := fun _ _ => 0,
     p7 := fun _ _ => 0, p8 := fun _ _ => 0, p9 := fun _ _ => 0, p10 := fun _ _ => 0 }
 
+/-- 例の収束の鎖の定数（`exConsts 4` に、残差の線 `c₀ = 1` と `J_F = 1`）。 -/
+noncomputable def exC : Consts := { exConsts 4 with c0 := 1, JF := 1 }
+
+theorem exC_valid : exC.Valid := by
+  constructor <;> simp only [exC, exConsts] <;> norm_num
+
+/-- 例の走り（`exRun` の残差の和を `R = h⁴` に）。 -/
+noncomputable def exRunR (h : ℝ) (N : ℕ) : Run ℝ := { exRun h 4 N with R := h ^ 4 }
+
 section Example
 
-variable {h p : ℝ} {N : ℕ}
+variable {h : ℝ} {N : ℕ}
 
-theorem ex_pair (M n : ℕ) : pair (exRun h p N) M n = 0 := by
-  unfold pair; rw [ex_G, inner_zero_right, mul_zero]
+theorem exR_X : (exRun h 4 N).X 4 ≤ (exRunR h N).X 4 := by
+  show h ^ (4:ℝ) + (h ^ 2) ^ 2 + 0 + √(0:ℝ) * h ^ 5 ≤ h ^ (4:ℝ) + (h ^ 2) ^ 2 + h ^ 4 + √(0:ℝ) * h ^ 5
+  have : 0 ≤ h ^ 4 := by positivity
+  linarith
+
+/-- 残差を足した例も `Core` を満たす（`R` の線は `h⁴ ≤ h^{7/2}`、ほかの行は右辺の `X` が増えるだけ）。 -/
+theorem exR_core (hh : 0 < h) (h1 : h ≤ 1) (hN : (N:ℝ) * h ^ 2 ≤ 1) : Core exC (exRunR h N) := by
+  have H := ex_core (p := 4) hh h1 hN
+  have X0 : 0 ≤ (exRun h 4 N).X 4 := by
+    rw [ex_X]; have := rpow_pos_of_pos hh (4:ℝ); positivity
+  have X1 : (exRun h 4 N).X 4 ≤ (exRunR h N).X 4 := exR_X
+  exact
+    { h_pos := hh
+      S_lo := H.S_lo
+      S_hi := H.S_hi
+      horizon := H.horizon
+      R_nonneg := (pow_pos hh 4).le
+      R_small := by
+        show h ^ 4 ≤ 1 * h ^ ((5 / 2 : ℝ) + 1)
+        have e4 : h ^ (4:ℝ) = h ^ 4 := by exact_mod_cast Real.rpow_natCast h 4
+        rw [one_mul, ← e4]
+        exact Real.rpow_le_rpow_of_exponent_ge hh h1 (by norm_num)
+      Nsw_nonneg := H.Nsw_nonneg
+      Nsw_small := H.Nsw_small
+      b_nonneg := H.b_nonneg
+      b_sum := H.b_sum
+      Φ_nonneg := H.Φ_nonneg
+      a_nonneg := H.a_nonneg
+      step_eq := H.step_eq
+      stage_eq := H.stage_eq
+      ym_mem := H.ym_mem
+      cm_mem := H.cm_mem
+      init := by
+        have a : (exRun h 4 N).Ed 0 ≤ 1 * (exRun h 4 N).X 4 := H.init
+        show (exRun h 4 N).Ed 0 ≤ 1 * (exRunR h N).X 4
+        linarith
+      T := fun M _ _ n _ => by
+        show ‖(0:ℝ) - 0‖ ≤ 0 * _
+        simp
+      Rem := fun M hM win m Em => by
+        have a := H.Rem M hM win m Em
+        have b := pow_le_pow_left₀ X0 X1 2
+        have e1 : (exConsts 4).CF = 8 := rfl
+        have e2 : (exConsts 4).CM = 0 := rfl
+        have e3 : (exConsts 4).p = 4 := rfl
+        rw [e1, e2, e3, zero_mul, zero_mul] at a
+        have e4 : exC.CM * (exRunR h N).X exC.p * m = 0 := by
+          show 0 * (exRunR h N).X 4 * m = 0
+          rw [zero_mul, zero_mul]
+        rw [e4]
+        refine a.trans ?_
+        have c8 : 8 * (exRun h 4 N).X 4 ^ 2 ≤ exC.CF * (exRunR h N).X exC.p ^ 2 := by
+          show 8 * (exRun h 4 N).X 4 ^ 2 ≤ 8 * (exRunR h N).X 4 ^ 2
+          linarith
+        exact add_le_add (add_le_add (add_le_add (add_le_add le_rfl c8) le_rfl) le_rfl) le_rfl }
+
+theorem ex_pair (M n : ℕ) : pair (exRunR h N) M n = 0 := by
+  have g : (exRunR h N).G M n = 0 := ex_G (h := h) (p := 4) (N := N) M n
+  unfold pair; rw [g, inner_zero_right, mul_zero]
+
+theorem exAux_res_nonneg (M n : ℕ) : 0 ≤ (exAux h).res M n := by
+  show 0 ≤ if n = 0 then (h ^ 4) ^ 2 else 0
+  split_ifs <;> positivity
+
+/-- 例の残差の分の和：歩が 1 つでも在れば `R² = (h⁴)²`。 -/
+theorem exAux_res_sum {M : ℕ} (hM : 0 < M) : ∑ n ∈ range M, (exAux h).res M n = (h ^ 4) ^ 2 := by
+  show ∑ n ∈ range M, (if n = 0 then (h ^ 4) ^ 2 else 0) = _
+  simp [hM]
 
 /-- 例は表の行を全部満たす。 -/
-theorem ex_tab : Tab (exConsts p) exTab (exAux) (exRun h p N) := by
+theorem ex_tab : Tab exC exTab (exAux h) (exRunR h N) := by
+  have eΓ : ∀ M n, (exRunR h N).Γ M n = 0 := fun M n => by
+    cases n with
+    | zero => rfl
+    | succ k => exact ex_G (h := h) (p := 4) (N := N) M k
+  have eζ : ∀ M n, (exRunR h N).ζ M n = 0 := fun M n => ex_ζ (h := h) (p := 4) (N := N) M n
+  have eAr : ∀ M n, (exRunR h N).Ar M n = exYm h 4 n * exYm h 4 n :=
+    fun M n => ex_Ar (h := h) (p := 4) (N := N) M n
   refine
     { cnt_nonneg := fun _ => le_rfl
       cnt_sum := fun M _ => ?_
       ρ_sum := fun M _ _ => by simp [exAux, exTab]
-      res_sum := fun M _ _ => by simp [exAux, exTab]
+      res_sum := fun M _ _ => ?_
       D_coer := fun M _ _ n _ => ?_
       D_nonneg := fun _ _ _ _ _ => le_rfl
       layerA := fun M _ _ n _ => ?_
@@ -862,17 +954,25 @@ theorem ex_tab : Tab (exConsts p) exTab (exAux) (exRun h p N) := by
       r8 := fun M _ _ k _ => ?_
       r9 := fun M _ _ k _ => ?_
       r10 := fun M _ _ k _ => ?_ }
-  · simp [exAux, exRun]
-  · rw [ex_Ar]; simp only [exAux, exTab]; nlinarith [mul_self_nonneg (exYm h p n)]
-  · rw [ex_Γ]; simp [exTab]
-  · simp only [ex_Γ]; simp [exTab]
+  · simp [exAux, exRunR, exRun]
+  · show _ ≤ 0 * _ * h ^ 4 + 1 * (h ^ 4) ^ 2
+    rcases Nat.eq_zero_or_pos M with rfl | hM
+    · rw [range_zero, sum_empty, zero_mul, zero_mul]; positivity
+    · rw [exAux_res_sum hM]; linarith
+  · rw [eAr]; simp only [exAux, exTab]; nlinarith [mul_self_nonneg (exYm h 4 n)]
+  · rw [eΓ]; simp [exTab]
+  · simp only [eΓ]; simp [exTab]
   · simp [exAux, exTab]
   · simp [exAux, exTab]
   · simp [exAux, exTab]
-  · simp [exTab, exRun]
-  · rw [ex_pair]; simp [exAux]
-  · rw [ex_pair]; simp [exAux]
-  · rw [ex_ζ]; simp [exAux, exTab]
+  · simp [exTab, exRunR, exRun]
+  · rw [ex_pair]
+    have := exAux_res_nonneg (h := h) M 0
+    simp only [exAux] at this ⊢; linarith
+  · rw [ex_pair]
+    have := exAux_res_nonneg (h := h) M (k + 1)
+    simp only [exAux] at this ⊢; linarith
+  · rw [eζ]; simp [exAux, exTab]
   · simp [exAux, exTab]
   · simp [exAux, exTab]
   · simp [exAux, exTab]
@@ -887,14 +987,16 @@ theorem ex_tab : Tab (exConsts p) exTab (exAux) (exRun h p N) := by
 end Example
 
 /-- **空でない事**：`JRow_of_tab`・`swRow_of_tab` の仮定（表の行・`Core`・`h ≤ 1`・定数の条件）を全部満たし、
-歩の数が 1 以上、誤差 `𝓔_n` がどの時刻でも正、散逸の和が正の走りが在る（`G = 0`・`N_替 = 0` の例。表の量は 0）。 -/
+歩の数が 1 以上、誤差 `𝓔_n` がどの時刻でも正、散逸の和が正の走りが在る（`G = 0`・`N_替 = 0` の例）。
+**残差の分の和は正で、`R²` の項だけで受けている**（`C_R = 0`。和 `= R² > 0`）。ほかの表の量は 0。 -/
 theorem nonvacuous : ∃ (h : ℝ) (N : ℕ) (a : Aux) (R : Run ℝ), 0 < h ∧ 0 < N ∧ R.N = N ∧ R.h = h
-    ∧ exTab.Valid ∧ exTab.KA + exTab.CG (exConsts 4) + exTab.PF (exConsts 4) ≤ (exConsts 4).JF
-    ∧ exTab.PM (exConsts 4) ≤ (exConsts 4).JM
-    ∧ Core (exConsts 4) R ∧ Tab (exConsts 4) exTab a R
-    ∧ R.h ≤ (exConsts 4).h0 ∧ (∀ n, 0 < R.Ed n) ∧ 0 < R.Dis N := by
-  have va := exConsts_valid (p := 4) (by norm_num)
-  obtain ⟨h, hh⟩ : ∃ h, h = (exConsts 4).h0 := ⟨_, rfl⟩
+    ∧ exTab.Valid ∧ exTab.KA + exTab.CG exC + exTab.PF exC ≤ exC.JF
+    ∧ exTab.PM exC ≤ exC.JM
+    ∧ Core exC R ∧ Tab exC exTab a R
+    ∧ R.h ≤ exC.h0 ∧ (∀ n, 0 < R.Ed n) ∧ 0 < R.Dis N
+    ∧ exTab.CR = 0 ∧ 0 < R.R ∧ ∑ n ∈ range N, a.res N n = R.R ^ 2 := by
+  have va := exC_valid
+  obtain ⟨h, hh⟩ : ∃ h, h = exC.h0 := ⟨_, rfl⟩
   have hpos : 0 < h := by rw [hh]; exact Consts.h0_pos va
   have h1 : h ≤ 1 := by rw [hh]; exact Consts.h0_le_one
   have h2 : 0 < h ^ 2 := pow_pos hpos 2
@@ -905,10 +1007,13 @@ theorem nonvacuous : ∃ (h : ℝ) (N : ℕ) (a : Aux) (R : Run ℝ), 0 < h ∧ 
       _ = 1 := by field_simp
   have h21 : h ^ 2 ≤ 1 := pow_le_one₀ hpos.le h1
   have Np : 0 < ⌊1 / h ^ 2⌋₊ := Nat.floor_pos.mpr (by rw [le_div_iff₀ h2]; linarith)
-  refine ⟨h, ⌊1 / h ^ 2⌋₊, exAux, exRun h 4 _, hpos, Np, rfl, rfl, exTab_valid, ?_, ?_,
-    ex_core hpos h1 hN, ex_tab, hh.le, fun n => ?_, ex_Dis_pos hpos h1 Np⟩
-  · simp [exTab, TabConsts.CG, TabConsts.PF, TabConsts.PF0, TabConsts.PF1, exConsts]
-  · simp [exTab, TabConsts.PM, exConsts]
-  · rw [ex_Ed hpos h1]; exact ex_Y_pos hpos h1 n
+  refine ⟨h, ⌊1 / h ^ 2⌋₊, exAux h, exRunR h _, hpos, Np, rfl, rfl, exTab_valid, ?_, ?_,
+    exR_core hpos h1 hN, ex_tab, hh.le, fun n => ?_, ex_Dis_pos (p := 4) hpos h1 Np, rfl,
+    pow_pos hpos 4, exAux_res_sum Np⟩
+  · simp [exTab, TabConsts.CG, TabConsts.PF, TabConsts.PF0, TabConsts.PF1, exC, exConsts]
+  · simp [exTab, TabConsts.PM, exC, exConsts]
+  · have e : (exRunR h ⌊1 / h ^ 2⌋₊).Ed n = exY h 4 n :=
+      ex_Ed (p := 4) (N := ⌊1 / h ^ 2⌋₊) hpos h1 n
+    exact (ex_Y_pos hpos h1 n).trans_eq e.symm
 
 end CrestFormal.SwitchRows

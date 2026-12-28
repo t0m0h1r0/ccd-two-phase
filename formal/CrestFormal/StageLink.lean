@@ -14,16 +14,20 @@ import CrestFormal.ConvergenceChain
 | `A`・`E`・`U` の定め、`Phase.w` | 192 の 1 節の表：`A_n = ‖∇e_m‖_{L²(α)} + w_β‖∇e_m‖_{L²(β)}`、`E_n` は同じ重みで L²、`U_n = ‖u_n‖_{L²(α)}`、`w_β = ρ_β/(ρ_L + ρ_H)` |
 | `Rows.rho` | 密度の重みつきのノルムの定め `‖v‖²_ρ = Σ_相 ρ‖v‖²_{L²(相)}`（187 の 2 節の `𝓔² = ½‖y − c‖²_ρ + …`。`c_ρ` は `½` の正規化の数） |
 | `Rows.K` | 186 の定理 K：`Σμ_α‖∇v_α‖² ≤ C[Σμ_α‖D(v_α)‖² + (ν_内/R²)‖v‖²_ρ]`（187 の 5.1 節の証明①の形 `‖∇v‖² ≤ C(a(v,v) + ‖v‖²)`）。`v ∈ Z_m` |
-| `Rows.row4` | 187 の 6 節の 4′ 行の、部分積分の読み（`h⁵`。本文の太字は `h^{4.5}`）：`‖e_m‖ ≤ C(𝓔_n + h⁵ + r_n)`、`r_n ≤ CR`（相手は 4′ 行の相手 `c4`）。**紙の `h·max_{k<n}𝓔_k` は、この欄に無い**（欄は紙の行より強い） |
+| `Rows.row4` | 187 の 6 節の 4′ 行の太字：`‖e_m‖ ≤ C(𝓔_n + h·max_{k<n}𝓔_k + h^{4.5} + r_n + h·S_σ)`、`r_n ≤ CR`・`S_σ ≤ CR`（相手は 4′ 行の相手 `c4`）。`h^{4.5}` は接線の力の粗い読み（`h^{1/2}·τ²`）の数で、部分積分の読み（`h⁵`）はこの内（`h ≤ 1`）。`max_{k<n}` は `Epre`（自分の歩 `n` を含まない） |
 | `Rows.row4c` | 同じ行の「相手の違いは `C(h⁵ + h^{3/2}𝓔_n + h^{−1/2}S_n²)` の内」（窓の下で `C(h⁵ + 𝓔_n)`）（視野 N の段の相手と、4′ 行の相手の差）。欄は弱い形 `C_c(𝓔_n + X)` |
 | `Core.T`（在る欄を使う） | 187 の 6 節の 6′ 行の (T)：`‖c^{(N)}_n − c^{(n)}_n‖ ≤ C_T(X + 𝓔_n)` |
 | 結論の 3 欄 | 192 の 9 節の表：(N1) は 187 の散逸、(N2) の `E_n` は 4′ 行、`U_n` は `max𝓔` |
+
+**自分の歩と前の歩の区別**：`em_le`・`stage_row`・`korn_row` は `𝓔_n` と `h·max_{k<n}𝓔_k` を別の項のまま運ぶ。`link_of_rows` だけが、
+前の歩の最大を**収束の結論** `𝓔_k ≤ K·X`（`convergence_run`。`Core`・`JRow`・`h ≤ h₀` から出て、`Rows` を使わない）で `h·K·X ≤ K·X` と読み、
+`Link` の形 `𝓔_n + X` に入れる（定数に `1 + K` が掛かる。`K` は `c` だけの数で、走りの前に決まる）。
 
 段 1 の相手は、**視野 N（走りの全部の和）の相手**に取る（段 1 は走り 1 本に相手 1 列。`Link.Korn` の `R.Ar R.N n` と同じ）。
 
 密度の比べ（`E_le`）：`w_β/√ρ_β = √ρ_β/(ρ_α + ρ_β) ≤ 1/(2√ρ_α)`（相加相乗）なので
 `E_n ≤ (3/2)·√(c_ρ/ρ_α)·‖e_m‖`：定数は `ρ_α` だけで、密度比が出ない（重み `w_β` の役目）。
-勾配の側（`A_sq_le`）の定数は `2(1/μ_α + w_β²/μ_β)·C_K·(1 + κC_e²)`：**粘性比に一様とは言っていない**。
+勾配の側（`A_sq_le`）の定数は `2(1/μ_α + w_β²/μ_β)·C_K·(1 + κC_e²)`（`Link` ではこれに `(1 + K)²`）：**粘性比に一様とは言っていない**。
 
 - 1 節：相ごとの量・定数・段 1 の量の定め。 2 節：仮定。 3 節：密度の比べ。 4 節：行ごとの補題。
 - 5 節：定理（`Link` を組む）と系（(N1)(N2)）。 6 節：空でない事。 -/
@@ -76,7 +80,7 @@ structure RowConsts where
   κ : ℝ
   /-- 4′ 行の定数 -/
   C4 : ℝ
-  /-- 4′ 行の「相手の違いは `h⁵` の内」の定数 -/
+  /-- 4′ 行の「相手の違い」の定数（`Rows.row4c`） -/
   Cc : ℝ
 
 /-- 定数の符号。 -/
@@ -87,8 +91,13 @@ structure RowConsts.Valid (k : RowConsts) : Prop where
   C4 : 0 ≤ k.C4
   Cc : 0 ≤ k.Cc
 
-/-- 段の誤差の L² の定数 `C_e = 2C₄ + C_c`（`‖e_m‖ ≤ C_e(𝓔_n + X)`）。 -/
+/-- 段の誤差の L² の定数 `C_e = 2C₄ + C_c`（`‖e_m‖ ≤ C_e(𝓔_n + h·max_{k<n}𝓔_k + X)`）。 -/
 def RowConsts.Ce (k : RowConsts) : ℝ := 2 * k.C4 + k.Cc
+
+/-- **`max_{k<n}𝓔_k`**（自分の歩 `n` を含まない、前の歩だけの最大。`n = 0` は前の歩が無いので 0）。`n + 1` では `Run.Edm n`。 -/
+noncomputable def Epre (R : Run V) : ℕ → ℝ
+  | 0 => 0
+  | n + 1 => R.Edm n
 
 /-- **`A_n`**（192 の 1 節）：`‖∇e_m‖_{L²(α)} + w_β‖∇e_m‖_{L²(β)}`。相手は視野 N。 -/
 noncomputable def A (P : Phase V) (R : Run V) (n : ℕ) : ℝ :=
@@ -101,28 +110,30 @@ noncomputable def E (P : Phase V) (R : Run V) (n : ℕ) : ℝ :=
 /-- **`U_n`**（192 の 1 節）：`‖u_n‖_{L²(α)}`。 -/
 def U (P : Phase V) (R : Run V) (n : ℕ) : ℝ := P.nα (R.u R.N n)
 
-/-- つなぎの定数（元の定数だけの式。`cR` は `Link` が使わない欄で、そのまま渡す）。 -/
+/-- つなぎの定数（元の定数だけの式。`cR` は `Link` が使わない欄で、そのまま渡す）。`1 + K`（`K = c.K` は収束の誤差の定数）は、
+4′ 行の `h·max_{k<n}𝓔_k` を `K·X` で読んだ分。 -/
 noncomputable def linkConsts (c : Consts) (k : RowConsts) (P : Phase V) (cR : ℝ) : LinkConsts :=
   { cR := cR,
-    CK := 2 * (1 / P.μα + P.w ^ 2 / P.μβ) * k.CK * (1 + k.κ * k.Ce ^ 2),
-    CE := 3 / 2 * √(k.cρ / P.ρα) * k.Ce,
+    CK := 2 * (1 / P.μα + P.w ^ 2 / P.μβ) * k.CK * (1 + k.κ * k.Ce ^ 2) * (1 + c.K) ^ 2,
+    CE := 3 / 2 * √(k.cρ / P.ρα) * k.Ce * (1 + c.K),
     CU := √(k.cρ / P.ρα) * (1 + c.CT) }
 
 /-! ## 2. 仮定（元の名前つきの行） -/
 
 /-- **元の仮定**。`c4 n` ＝ 4′ 行が歩 `n` の段で使う相手（配置 n・配置 m の 1 つずつの表の準補間）。 -/
 structure Rows (c : Consts) (k : RowConsts) (P : Phase V) (R : Run V) (c4 : ℕ → V) : Prop where
-  /-- 入力の次数は 5 以下（`h⁵ ≤ h^p`。紙の `p` は 4 か 3.5） -/
-  p_le : c.p ≤ 5
+  /-- 入力の次数は 4.5 以下（`h^{4.5} ≤ h^p`。紙の `p` は 4 か 3.5） -/
+  p_le : c.p ≤ 9 / 2
   /-- **密度の重みつきのノルムの定め**：`ρ_α‖v‖²_{L²(α)} + ρ_β‖v‖²_{L²(β)} ≤ c_ρ‖v‖²`（定めでは等号） -/
   rho : ∀ v, P.ρα * P.nα v ^ 2 + P.ρβ * P.nβ v ^ 2 ≤ k.cρ * ‖v‖ ^ 2
   /-- **定理 K（186。今の空間の離散 Korn）**：`v ∈ Z_m` で
   `μ_α‖∇v_α‖² + μ_β‖∇v_β‖² ≤ C_K(a(v,v) + κ‖v‖²)` -/
   K : R.Win c.ε c.q R.N → ∀ n < R.N, ∀ v ∈ R.Zm n,
     P.μα * P.gα v ^ 2 + P.μβ * P.gβ v ^ 2 ≤ k.CK * (R.a n v v + k.κ * ‖v‖ ^ 2)
-  /-- **187 の 6 節の 4′ 行**（残差つき。部分積分の読みの `h⁵`。本文の太字は `h^{4.5}`）：窓の下で
-  `‖y_m − c4‖ ≤ C₄(𝓔_n + h⁵ + R)`。紙の右辺に在る `h·max_{k<n}𝓔_k` は、この欄に無い（欄は紙の行より強い） -/
-  row4 : R.Win c.ε c.q R.N → ∀ n < R.N, ‖R.ym n - c4 n‖ ≤ k.C4 * (R.Ed n + R.h ^ 5 + R.R)
+  /-- **187 の 6 節の 4′ 行**（残差つき。本文の太字の字）：窓の下で
+  `‖y_m − c4‖ ≤ C₄(𝓔_n + h·max_{k<n}𝓔_k + h^{4.5} + R)`（`r_n + h·S_σ ≤ CR`。`max_{k<n}` は `Epre`、`h^{4.5}` は `h⁴·√h`） -/
+  row4 : R.Win c.ε c.q R.N → ∀ n < R.N,
+    ‖R.ym n - c4 n‖ ≤ k.C4 * (R.Ed n + R.h * Epre R n + R.h ^ 4 * √R.h + R.R)
   /-- **4′ 行の相手と、視野 N の段の相手の差**：窓の下で `‖c_m^{(N)} − c4‖ ≤ C_c(𝓔_n + X)`。
   187 の 4′ 行の字は「相手の違いは `C(h⁵ + h^{3/2}𝓔_n + h^{−1/2}S_n²)` の内」（窓の下で `C(h⁵ + 𝓔_n)`。`h⁵ ≤ X` なので、その字からこの欄が出る）。6′ 行の (T) の型
   `C_T(X + 𝓔_n)` でも成るように、弱い形で置く（(T) の字は歩の端の相手 `c_n` の行で、段の相手 `c_m` の行は 187 に無い） -/
@@ -213,12 +224,22 @@ variable {c : Consts} {k : RowConsts} {P : Phase V} {R : Run V} {c4 : ℕ → V}
 
 theorem Ed_nonneg (R : Run V) (n : ℕ) : 0 ≤ R.Ed n := Real.sqrt_nonneg _
 
-/-- `h⁵ ≤ X`（`h ≤ 1`・`p ≤ 5`）。 -/
-theorem h5_le_X (H : Core c R) (h1 : R.h ≤ 1) (p5 : c.p ≤ 5) : R.h ^ 5 ≤ R.X c.p := by
+theorem Epre_nonneg (R : Run V) : ∀ n, 0 ≤ Epre R n
+  | 0 => le_rfl
+  | n + 1 => R.Edm_nonneg n
+
+/-- 前の歩が全部 `≤ m` なら、`max_{k<n}𝓔_k ≤ m`（自分の歩 `n` は問わない）。 -/
+theorem Epre_le (R : Run V) {m : ℝ} (m0 : 0 ≤ m) : ∀ n, (∀ k < n, R.Ed k ≤ m) → Epre R n ≤ m
+  | 0, _ => m0
+  | _ + 1, H => partialSups_le _ _ _ fun k hk => H k (Nat.lt_succ_of_le hk)
+
+/-- `h^{4.5} ≤ X`（`h ≤ 1`・`p ≤ 4.5`）。 -/
+theorem h45_le_X (H : Core c R) (h1 : R.h ≤ 1) (p45 : c.p ≤ 9 / 2) : R.h ^ 4 * √R.h ≤ R.X c.p := by
   have hh := H.h_pos
-  have e5 : R.h ^ (5:ℝ) = R.h ^ 5 := by exact_mod_cast Real.rpow_natCast R.h 5
-  have a : R.h ^ (5:ℝ) ≤ R.h ^ c.p := Real.rpow_le_rpow_of_exponent_ge hh h1 p5
-  rw [e5] at a
+  have e : R.h ^ (9 / 2 : ℝ) = R.h ^ 4 * √R.h := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast R.h 4, ← Real.rpow_add hh]; norm_num
+  have a : R.h ^ (9 / 2 : ℝ) ≤ R.h ^ c.p := Real.rpow_le_rpow_of_exponent_ge hh h1 p45
+  rw [e] at a
   have t : 0 ≤ R.τ ^ 2 := sq_nonneg _
   have s : 0 ≤ √R.Nsw * R.h ^ 5 := mul_nonneg (Real.sqrt_nonneg _) (pow_nonneg hh.le 5)
   have r := H.R_nonneg
@@ -232,27 +253,32 @@ theorem R_le_X (H : Core c R) : R.R ≤ R.X c.p := by
   have s : 0 ≤ √R.Nsw * R.h ^ 5 := mul_nonneg (Real.sqrt_nonneg _) (pow_nonneg hh.le 5)
   unfold Run.X; linarith
 
-/-- **段の誤差（視野 N の相手）**：4′ 行と相手の近さから `‖e_m‖ ≤ C_e(𝓔_n + X)`。 -/
+/-- **段の誤差（視野 N の相手）**：4′ 行と相手の近さから
+`‖e_m‖ ≤ C_e(𝓔_n + h·max_{k<n}𝓔_k + X)`。 -/
 theorem em_le (hk : k.Valid) (H : Core c R) (h1 : R.h ≤ 1) (win : R.Win c.ε c.q R.N)
-    (Rw : Rows c k P R c4) {n : ℕ} (hn : n < R.N) : ‖R.em R.N n‖ ≤ k.Ce * (R.Ed n + R.X c.p) := by
+    (Rw : Rows c k P R c4) {n : ℕ} (hn : n < R.N) :
+    ‖R.em R.N n‖ ≤ k.Ce * (R.Ed n + R.h * Epre R n + R.X c.p) := by
   have X0 := X_nonneg H
   have E0 := Ed_nonneg R n
-  have h5 := h5_le_X H h1 Rw.p_le
+  have P0 := mul_nonneg H.h_pos.le (Epre_nonneg R n)
+  have h45 := h45_le_X H h1 Rw.p_le
   have rX := R_le_X H
   have e : R.em R.N n = (R.ym n - c4 n) - (R.cm R.N n - c4 n) := by simp only [Run.em]; abel
   have tri : ‖R.em R.N n‖ ≤ ‖R.ym n - c4 n‖ + ‖R.cm R.N n - c4 n‖ := by
     rw [e]; exact norm_sub_le _ _
-  have r1 : k.C4 * (R.Ed n + R.h ^ 5 + R.R) ≤ k.C4 * (2 * (R.Ed n + R.X c.p)) :=
+  have r1 : k.C4 * (R.Ed n + R.h * Epre R n + R.h ^ 4 * √R.h + R.R)
+      ≤ k.C4 * (2 * (R.Ed n + R.h * Epre R n + R.X c.p)) :=
     mul_le_mul_of_nonneg_left (by linarith) hk.C4
+  have r2 := mul_nonneg hk.Cc P0
   have a := Rw.row4 win n hn
   have b := Rw.row4c win n hn
   unfold RowConsts.Ce
   linarith
 
-/-- **(N2) の `E_n` の行**：`E_n ≤ (3/2)√(c_ρ/ρ_α)·C_e·(𝓔_n + X)`。 -/
+/-- **(N2) の `E_n` の行**：`E_n ≤ (3/2)√(c_ρ/ρ_α)·C_e·(𝓔_n + h·max_{k<n}𝓔_k + X)`。 -/
 theorem stage_row (hk : k.Valid) (hP : P.Valid) (H : Core c R) (h1 : R.h ≤ 1)
     (win : R.Win c.ε c.q R.N) (Rw : Rows c k P R c4) {n : ℕ} (hn : n < R.N) :
-    E P R n ≤ 3 / 2 * √(k.cρ / P.ρα) * k.Ce * (R.Ed n + R.X c.p) := by
+    E P R n ≤ 3 / 2 * √(k.cρ / P.ρα) * k.Ce * (R.Ed n + R.h * Epre R n + R.X c.p) := by
   have a := E_le hP hk.cρ (Rw.rho (R.em R.N n))
   have b := em_le hk H h1 win Rw hn
   have s0 : 0 ≤ 3 / 2 * √(k.cρ / P.ρα) := mul_nonneg (by norm_num) (Real.sqrt_nonneg _)
@@ -260,15 +286,15 @@ theorem stage_row (hk : k.Valid) (hP : P.Valid) (H : Core c R) (h1 : R.h ≤ 1)
   unfold E
   calc P.nα (R.em R.N n) + P.w * P.nβ (R.em R.N n)
       ≤ 3 / 2 * √(k.cρ / P.ρα) * ‖R.em R.N n‖ := a
-    _ ≤ 3 / 2 * √(k.cρ / P.ρα) * (k.Ce * (R.Ed n + R.X c.p)) := this
+    _ ≤ 3 / 2 * √(k.cρ / P.ρα) * (k.Ce * (R.Ed n + R.h * Epre R n + R.X c.p)) := this
     _ = _ := by ring
 
 /-- **(N1) の行（1 歩）**：定理 K と 4′ 行から
-`A_n² ≤ 2(1/μ_α + w_β²/μ_β)C_K(1 + κC_e²)·(a(e_m,e_m) + (𝓔_n + X)²)`。 -/
+`A_n² ≤ 2(1/μ_α + w_β²/μ_β)C_K(1 + κC_e²)·(a(e_m,e_m) + (𝓔_n + h·max_{k<n}𝓔_k + X)²)`。 -/
 theorem korn_row (hk : k.Valid) (hP : P.Valid) (H : Core c R) (h1 : R.h ≤ 1)
     (win : R.Win c.ε c.q R.N) (Rw : Rows c k P R c4) {n : ℕ} (hn : n < R.N) :
     A P R n ^ 2 ≤ 2 * (1 / P.μα + P.w ^ 2 / P.μβ) * k.CK * (1 + k.κ * k.Ce ^ 2)
-      * (R.Ar R.N n + (R.Ed n + R.X c.p) ^ 2) := by
+      * (R.Ar R.N n + (R.Ed n + R.h * Epre R n + R.X c.p) ^ 2) := by
   have X0 := X_nonneg H
   have E0 := Ed_nonneg R n
   have mem : R.em R.N n ∈ R.Zm n :=
@@ -276,14 +302,14 @@ theorem korn_row (hk : k.Valid) (hP : P.Valid) (H : Core c R) (h1 : R.h ≤ 1)
   have kk := Rw.K win n hn _ mem
   have b := em_le hk H h1 win Rw hn
   have Ce0 : 0 ≤ k.Ce := by have := hk.C4; have := hk.Cc; unfold RowConsts.Ce; linarith
-  have b2 : ‖R.em R.N n‖ ^ 2 ≤ k.Ce ^ 2 * (R.Ed n + R.X c.p) ^ 2 := by
+  have b2 : ‖R.em R.N n‖ ^ 2 ≤ k.Ce ^ 2 * (R.Ed n + R.h * Epre R n + R.X c.p) ^ 2 := by
     have := pow_le_pow_left₀ (norm_nonneg _) b 2
     rwa [mul_pow] at this
   have a0 : 0 ≤ R.Ar R.N n := H.a_nonneg n _
-  have q0 : 0 ≤ (R.Ed n + R.X c.p) ^ 2 := sq_nonneg _
+  have q0 : 0 ≤ (R.Ed n + R.h * Epre R n + R.X c.p) ^ 2 := sq_nonneg _
   have κc : 0 ≤ k.κ * k.Ce ^ 2 := mul_nonneg hk.κ (sq_nonneg _)
   have inner : R.a n (R.em R.N n) (R.em R.N n) + k.κ * ‖R.em R.N n‖ ^ 2
-      ≤ (1 + k.κ * k.Ce ^ 2) * (R.Ar R.N n + (R.Ed n + R.X c.p) ^ 2) := by
+      ≤ (1 + k.κ * k.Ce ^ 2) * (R.Ar R.N n + (R.Ed n + R.h * Epre R n + R.X c.p) ^ 2) := by
     have t1 := mul_le_mul_of_nonneg_left b2 hk.κ
     have e : R.a n (R.em R.N n) (R.em R.N n) = R.Ar R.N n := rfl
     have t2 := mul_nonneg κc a0
@@ -297,7 +323,7 @@ theorem korn_row (hk : k.Valid) (hP : P.Valid) (H : Core c R) (h1 : R.h ≤ 1)
       ≤ 2 * (1 / P.μα + P.w ^ 2 / P.μβ)
           * (P.μα * P.gα (R.em R.N n) ^ 2 + P.μβ * P.gβ (R.em R.N n) ^ 2) := s1
     _ ≤ 2 * (1 / P.μα + P.w ^ 2 / P.μβ)
-          * (k.CK * ((1 + k.κ * k.Ce ^ 2) * (R.Ar R.N n + (R.Ed n + R.X c.p) ^ 2))) := s2
+          * (k.CK * ((1 + k.κ * k.Ce ^ 2) * (R.Ar R.N n + (R.Ed n + R.h * Epre R n + R.X c.p) ^ 2))) := s2
     _ = _ := by ring
 
 /-- `‖u‖ ≤ 𝓔`（`Φ ≥ 0`）。 -/
@@ -345,15 +371,16 @@ omit [NormedAddCommGroup V] [InnerProductSpace ℝ V] in
 theorem linkConsts_valid {c : Consts} (hc : c.Valid) {k : RowConsts} (hk : k.Valid)
     {P : Phase V} (hP : P.Valid) {cR : ℝ} (hR : 0 ≤ cR) : (linkConsts c k P cR).Valid := by
   have m1 := hP.μα; have m2 := hP.μβ; have k1 := hk.CK; have k2 := hk.κ; have k3 := hc.CT
+  have K0 := Consts.K_nonneg hc
   have Ce0 : 0 ≤ k.Ce := by have := hk.C4; have := hk.Cc; unfold RowConsts.Ce; linarith
   exact
     { cR := hR
-      CK := by show 0 ≤ 2 * (1 / P.μα + P.w ^ 2 / P.μβ) * k.CK * (1 + k.κ * k.Ce ^ 2); positivity
-      CE := by show 0 ≤ 3 / 2 * √(k.cρ / P.ρα) * k.Ce; positivity
+      CK := by show 0 ≤ 2 * (1 / P.μα + P.w ^ 2 / P.μβ) * k.CK * (1 + k.κ * k.Ce ^ 2) * (1 + c.K) ^ 2; positivity
+      CE := by show 0 ≤ 3 / 2 * √(k.cρ / P.ρα) * k.Ce * (1 + c.K); positivity
       CU := by show 0 ≤ √(k.cρ / P.ρα) * (1 + c.CT); positivity }
 
 /-- **定理（11 番）**：収束の鎖の仮定（`Core`・`JRow`・`h ≤ h₀`）と、元の名前つきの仮定（`Rows`：ノルムの定め・定理 K・
-4′ 行・相手の近さ。後ろの 3 つは窓の下の形で足りる。窓は収束の結論から出す）から、`Link` の 3 欄（`Korn`・`stageL2`・`endL2`）が出る。段 1 の走り `Rb` は、同じ `h`・`τ`・`N` で、
+4′ 行・相手の近さ。後ろの 3 つは窓の下の形で足りる。窓と、4′ 行の前の歩の最大の上界は、収束の結論から出す）から、`Link` の 3 欄（`Korn`・`stageL2`・`endL2`）が出る。段 1 の走り `Rb` は、同じ `h`・`τ`・`N` で、
 `A_n`・`E_n`・`U_n` が 192 の 1 節の定め（`A`・`E`・`U`）の物。 -/
 theorem link_of_rows {ι : Type*} (c : Consts) (hc : c.Valid) (k : RowConsts) (hk : k.Valid)
     (P : Phase V) (hP : P.Valid) (R : Run V) (c4 : ℕ → V) (H : Core c R) (J : JRow c R)
@@ -366,10 +393,49 @@ theorem link_of_rows {ι : Type*} (c : Consts) (hc : c.Valid) (k : RowConsts) (h
   obtain ⟨bound, -⟩ := convergence_run c hc R H J hh0
   have win : R.Win c.ε c.q R.N := fun j hj =>
     (bound j hj.le).trans (window_of_bound hc H hh0)
+  have X0 := X_nonneg H
+  have K0 := Consts.K_nonneg hc
+  -- 前の歩の最大を、収束の結論 `𝓔_k ≤ K·X`（`Rows` を使わない）で読む
+  have tot : ∀ n < R.N, R.Ed n + R.h * Epre R n + R.X c.p ≤ (1 + c.K) * (R.Ed n + R.X c.p) :=
+    fun n hn => by
+      have KX0 := mul_nonneg K0 X0
+      have pre := Epre_le R KX0 n fun k hk => bound k (hk.trans hn).le
+      have a := mul_le_mul h1 pre (Epre_nonneg R n) zero_le_one
+      have b := mul_nonneg K0 (Ed_nonneg R n)
+      linarith
+  have tot0 : ∀ n, 0 ≤ R.Ed n + R.h * Epre R n + R.X c.p := fun n =>
+    add_nonneg (add_nonneg (Ed_nonneg R n) (mul_nonneg H.h_pos.le (Epre_nonneg R n))) X0
+  have Ce0 : 0 ≤ k.Ce := by have := hk.C4; have := hk.Cc; unfold RowConsts.Ce; linarith
   exact
     { h := eh, τ := eτ, N := eN, p := ep
-      Korn := fun n hn => by rw [eA n hn]; exact korn_row hk hP H h1 win Rw hn
-      stageL2 := fun n hn => by rw [eE n hn]; exact stage_row hk hP H h1 win Rw hn
+      Korn := fun n hn => by
+        rw [eA n hn]
+        refine (korn_row hk hP H h1 win Rw hn).trans ?_
+        have m1 := hP.μα; have m2 := hP.μβ; have k1 := hk.CK; have k2 := hk.κ
+        have q0 : 0 ≤ 2 * (1 / P.μα + P.w ^ 2 / P.μβ) * k.CK * (1 + k.κ * k.Ce ^ 2) := by positivity
+        have sq := pow_le_pow_left₀ (tot0 n) (tot n hn) 2
+        have a0 : 0 ≤ R.Ar R.N n := H.a_nonneg n _
+        have K1 : 1 ≤ (1 + c.K) ^ 2 := by nlinarith
+        have a1 := mul_le_mul_of_nonneg_right K1 a0
+        have inner : R.Ar R.N n + (R.Ed n + R.h * Epre R n + R.X c.p) ^ 2
+            ≤ (1 + c.K) ^ 2 * (R.Ar R.N n + (R.Ed n + R.X c.p) ^ 2) := by
+          rw [mul_pow] at sq; linarith
+        calc _ ≤ 2 * (1 / P.μα + P.w ^ 2 / P.μβ) * k.CK * (1 + k.κ * k.Ce ^ 2)
+              * ((1 + c.K) ^ 2 * (R.Ar R.N n + (R.Ed n + R.X c.p) ^ 2)) :=
+              mul_le_mul_of_nonneg_left inner q0
+          _ = (linkConsts c k P cR).CK * (R.Ar R.N n + (R.Ed n + R.X c.p) ^ 2) := by
+              show _ = 2 * (1 / P.μα + P.w ^ 2 / P.μβ) * k.CK * (1 + k.κ * k.Ce ^ 2) * (1 + c.K) ^ 2
+                * (R.Ar R.N n + (R.Ed n + R.X c.p) ^ 2)
+              ring
+      stageL2 := fun n hn => by
+        rw [eE n hn]
+        refine (stage_row hk hP H h1 win Rw hn).trans ?_
+        have q0 : 0 ≤ 3 / 2 * √(k.cρ / P.ρα) * k.Ce := by positivity
+        calc _ ≤ 3 / 2 * √(k.cρ / P.ρα) * k.Ce * ((1 + c.K) * (R.Ed n + R.X c.p)) :=
+              mul_le_mul_of_nonneg_left (tot n hn) q0
+          _ = (linkConsts c k P cR).CE * (R.Ed n + R.X c.p) := by
+              show _ = 3 / 2 * √(k.cρ / P.ρα) * k.Ce * (1 + c.K) * (R.Ed n + R.X c.p)
+              ring
       endL2 := fun n hn => by rw [eU n hn]; exact end_row hc hk hP H win Rw hn }
 
 /-- **系：段 1 の入力 (N1)(N2)**（192 の 2 節）を、元の仮定から。`link_of_rows` を `ConvergenceChain.link_inputs` に渡す：
@@ -393,7 +459,8 @@ theorem inputs_of_rows {ι : Type*} (c : Consts) (hc : c.Valid) (k : RowConsts) 
 
 `ConvergenceChain` の例（`V = ℝ`、整合の残り `τh^p` を持つ中点の歩）に、2 つの相を「同じ値を半分ずつ持つ」形で置く：
 `ρ_α = ρ_β = μ_α = μ_β = ½`、相ごとのノルム・勾配はどちらも `|v|`。ノルムの定めと定理 K は**等号**（`c_ρ = C_K = 1`・`κ = 0`）。
-4′ 行は `C₄ = 1`、相手は視野の相手と同じ（`C_c = 0`）。(T) は例の `Core` の内（`C_T = 0`）。CREST の走りではない。 -/
+4′ 行は `C₄ = 1`、4′ 行の相手 `c4` は、視野の相手から `h·max_{k<n}𝓔_k` だけずらした物（`C_c = 2`）：
+**足した項 `h·max_{k<n}𝓔_k` は `n ≥ 1` で正で、4′ 行の左辺もその分だけ大きい**。(T) は例の `Core` の内（`C_T = 0`）。CREST の走りではない。 -/
 
 /-- 例の相。 -/
 noncomputable def exPhase : Phase ℝ :=
@@ -401,7 +468,7 @@ noncomputable def exPhase : Phase ℝ :=
     nα := fun v => |v|, nβ := fun v => |v|, gα := fun v => |v|, gβ := fun v => |v| }
 
 /-- 例の定数。 -/
-def exK : RowConsts := { cρ := 1, CK := 1, κ := 0, C4 := 1, Cc := 0 }
+def exK : RowConsts := { cρ := 1, CK := 1, κ := 0, C4 := 1, Cc := 2 }
 
 theorem exPhase_valid : exPhase.Valid := by
   constructor <;> simp only [exPhase] <;> norm_num
@@ -413,11 +480,39 @@ theorem exK_valid : exK.Valid := by
 theorem exPhase_w : exPhase.w = 1 / 2 := by
   simp only [Phase.w, exPhase]; norm_num
 
+/-- 例の誤差の上界 `𝓔_n ≤ 2h⁴`（`2h^p` が歩の式の止まる値）。 -/
+theorem ex_Y_le {h : ℝ} (hh : 0 < h) (h1 : h ≤ 1) (n : ℕ) : exY h 4 n ≤ 2 * h ^ (4:ℝ) := by
+  have H0 : 0 < h ^ (4:ℝ) := rpow_pos_of_pos hh 4
+  have t1 : h ^ 2 ≤ 1 := pow_le_one₀ hh.le h1
+  induction n with
+  | zero => show h ^ (4:ℝ) ≤ _; linarith
+  | succ n ih =>
+    show 2 * ((exY h 4 n + h ^ 2 * h ^ (4:ℝ)) / (1 + h ^ 2 / 2)) - exY h 4 n ≤ _
+    have d : 0 < 1 + h ^ 2 / 2 := by positivity
+    have e : 2 * ((exY h 4 n + h ^ 2 * h ^ (4:ℝ)) / (1 + h ^ 2 / 2)) - exY h 4 n
+        = (exY h 4 n * (1 - h ^ 2 / 2) + 2 * (h ^ 2 * h ^ (4:ℝ))) / (1 + h ^ 2 / 2) := by
+      field_simp; ring
+    rw [e, div_le_iff₀ d]
+    have := mul_le_mul_of_nonneg_right ih (by linarith : 0 ≤ 1 - h ^ 2 / 2)
+    linarith
+
+/-- 例の 4′ 行の相手：視野の相手（0）から、足した項の分だけずらした物。 -/
+noncomputable def exC4 (h : ℝ) (N : ℕ) (n : ℕ) : ℝ := -(h * Epre (exRun h 4 N) n)
+
+/-- 例の足した項は、前の歩が在れば正。 -/
+theorem ex_pre_pos {h : ℝ} {N : ℕ} (hh : 0 < h) (h1 : h ≤ 1) {n : ℕ} (hn : 0 < n) :
+    0 < (exRun h 4 N).h * Epre (exRun h 4 N) n := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  have a : 0 < (exRun h 4 N).Ed 0 := by rw [ex_Ed hh h1]; exact ex_Y_pos hh h1 0
+  exact mul_pos hh (a.trans_le ((exRun h 4 N).Ed_le_Edm (Nat.zero_le k)))
+
 /-- 例は元の仮定を満たす（`0 < h ≤ 1`、`p = 4`）。 -/
 theorem ex_rows {h : ℝ} {N : ℕ} (hh : 0 < h) (h1 : h ≤ 1) :
-    Rows (exConsts 4) exK exPhase (exRun h 4 N) (fun _ => 0) := by
+    Rows (exConsts 4) exK exPhase (exRun h 4 N) (exC4 h N) := by
+  have H0 : 0 < h ^ (4:ℝ) := rpow_pos_of_pos hh 4
+  have P0 : ∀ n, 0 ≤ h * Epre (exRun h 4 N) n := fun n => mul_nonneg hh.le (Epre_nonneg _ n)
   refine
-    { p_le := by show (4:ℝ) ≤ 5; norm_num
+    { p_le := by show (4:ℝ) ≤ 9 / 2; norm_num
       rho := fun v => ?_
       K := fun _ n _ v _ => ?_
       row4 := fun _ n _ => ?_
@@ -428,7 +523,6 @@ theorem ex_rows {h : ℝ} {N : ℕ} (hh : 0 < h) (h1 : h ≤ 1) :
     rw [sq_abs]; nlinarith
   · have y0 := ex_Y_pos (p := 4) hh h1 n
     have ym0 := ex_Ym_pos (p := 4) hh h1 n
-    have H0 : 0 < h ^ (4:ℝ) := rpow_pos_of_pos hh 4
     have e4 : h ^ (4:ℝ) = h ^ 4 := by exact_mod_cast Real.rpow_natCast h 4
     have h2 : 0 < h ^ 2 := pow_pos hh 2
     have h4 : h ^ 4 ≤ h ^ 3 := pow_le_pow_of_le_one hh.le h1 (by norm_num)
@@ -442,11 +536,23 @@ theorem ex_rows {h : ℝ} {N : ℕ} (hh : 0 < h) (h1 : h ≤ 1) :
       have t3 := mul_nonneg y0.le h2.le
       have t4 := mul_nonneg t2 h2.le
       nlinarith
-    show ‖exYm h 4 n - 0‖ ≤ 1 * ((exRun h 4 N).Ed n + h ^ 5 + 0)
-    rw [ex_Ed hh h1, sub_zero, Real.norm_of_nonneg ym0.le]
+    have s5 : h ^ 5 ≤ h ^ 4 * √h := by
+      have : h ≤ √h := Real.le_sqrt_of_sq_le (by nlinarith)
+      calc h ^ 5 = h ^ 4 * h := by ring
+        _ ≤ h ^ 4 * √h := mul_le_mul_of_nonneg_left this (by positivity)
+    show ‖exYm h 4 n - -(h * Epre (exRun h 4 N) n)‖
+      ≤ 1 * ((exRun h 4 N).Ed n + h * Epre (exRun h 4 N) n + h ^ 4 * √h + 0)
+    rw [ex_Ed hh h1, sub_neg_eq_add, Real.norm_of_nonneg (add_nonneg ym0.le (P0 n))]
     linarith
-  · show ‖(0:ℝ) - 0‖ ≤ 0 * ((exRun h 4 N).Ed n + (exRun h 4 N).X 4)
-    simp
+  · have y0 := ex_Y_pos (p := 4) hh h1 n
+    have pre : Epre (exRun h 4 N) n ≤ 2 * h ^ (4:ℝ) :=
+      Epre_le _ (by linarith) n fun j _ => by rw [ex_Ed hh h1]; exact ex_Y_le hh h1 j
+    have a := mul_le_mul h1 pre (Epre_nonneg _ n) zero_le_one
+    show ‖(0:ℝ) - -(h * Epre (exRun h 4 N) n)‖ ≤ 2 * ((exRun h 4 N).Ed n + (exRun h 4 N).X 4)
+    rw [ex_Ed hh h1, ex_X, sub_neg_eq_add, zero_add, Real.norm_of_nonneg (P0 n)]
+    have b : h ^ (4:ℝ) ≤ exY h 4 n + (h ^ (4:ℝ) + (h ^ 2) ^ 2) :=
+      (le_add_of_nonneg_right (sq_nonneg _)).trans (le_add_of_nonneg_left y0.le)
+    exact (a.trans_eq (one_mul _)).trans (mul_le_mul_of_nonneg_left b zero_le_two)
 
 /-- 例の `A_n` は正（`(3/2)·y_m`）。 -/
 theorem ex_A_pos {h : ℝ} {N : ℕ} (hh : 0 < h) (h1 : h ≤ 1) (n : ℕ) :
@@ -455,13 +561,14 @@ theorem ex_A_pos {h : ℝ} {N : ℕ} (hh : 0 < h) (h1 : h ≤ 1) (n : ℕ) :
   show 0 < |(exRun h 4 N).em N n| + exPhase.w * |(exRun h 4 N).em N n|
   rw [ex_em, exPhase_w, abs_of_pos ym0]; linarith
 
-/-- **空でない事**：`Core`・`JRow`・`Rows` を全部満たし、`h ≤ h₀`、歩の数が 1 以上、`A_n > 0` の走りが在る
-（だから `link_of_rows` の仮定は同時に成り得る）。 -/
+/-- **空でない事**：`Core`・`JRow`・`Rows` を全部満たし、`h ≤ h₀`、歩の数が 1 以上、`A_n > 0`、足した項
+`h·max_{k<n}𝓔_k` が `n ≥ 1` で正の走りが在る（だから `link_of_rows` の仮定は同時に成り得る）。 -/
 theorem nonvacuous : ∃ (h : ℝ) (N : ℕ), 0 < h ∧ 0 < N
     ∧ Core (exConsts 4) (exRun h 4 N) ∧ JRow (exConsts 4) (exRun h 4 N)
     ∧ (exRun h 4 N).h ≤ (exConsts 4).h0
-    ∧ Rows (exConsts 4) exK exPhase (exRun h 4 N) (fun _ => 0)
-    ∧ exPhase.Valid ∧ exK.Valid ∧ (∀ n, 0 < A exPhase (exRun h 4 N) n) := by
+    ∧ Rows (exConsts 4) exK exPhase (exRun h 4 N) (exC4 h N)
+    ∧ exPhase.Valid ∧ exK.Valid ∧ (∀ n, 0 < A exPhase (exRun h 4 N) n)
+    ∧ (∀ n, 0 < n → 0 < (exRun h 4 N).h * Epre (exRun h 4 N) n) := by
   have va := exConsts_valid (p := 4) (by norm_num)
   have hpos : 0 < (exConsts 4).h0 := Consts.h0_pos va
   have h1 : (exConsts 4).h0 ≤ 1 := Consts.h0_le_one
@@ -475,6 +582,7 @@ theorem nonvacuous : ∃ (h : ℝ) (N : ℕ), 0 < h ∧ 0 < N
   have Np : 0 < ⌊1 / (exConsts 4).h0 ^ 2⌋₊ :=
     Nat.floor_pos.mpr (by rw [le_div_iff₀ h2]; linarith)
   exact ⟨(exConsts 4).h0, ⌊1 / (exConsts 4).h0 ^ 2⌋₊, hpos, Np, ex_core hpos h1 hN, ex_JRow,
-    le_rfl, ex_rows hpos h1, exPhase_valid, exK_valid, fun n => ex_A_pos hpos h1 n⟩
+    le_rfl, ex_rows hpos h1, exPhase_valid, exK_valid, fun n => ex_A_pos hpos h1 n,
+    fun _ hn => ex_pre_pos hpos h1 hn⟩
 
 end CrestFormal.StageLink
