@@ -48,7 +48,7 @@
   *判定*：③、ただし定数を除けば結論と同値（`G = 0` で引いた。`G ≠ 0` は見ていない）。降ろした行は②のまま、`q_row` は紙より強い。だから**今の字の主な文は「1 歩の行の和が閉じれば、誤差が閉じる」という推論の鎖**で、1 歩の行の正しさは紙に在る。
 - `Core.T`：2 つの相手の差で、数値解を含まない。`HorizonPartner.T_of_partner`・`Core.of_fine` が、相手 1 つずつの近似から出す。
 - `JRow`・`SwRow`：相手の層 G と `ζ′` の対の量で、誤差の大きさの結論ではない。`JRow` は `SwRow` か `GRow`（`G = 0` なら自明）から、`SwRow` は `SwitchRows.swRow_of_tab` が 25 欄の表から出す。
-- `Link`：段 1 と段 2 の量の読み替え。`StageLink.link_of_rows` が、定理 K・4′ 行と収束の結論から出す。4 欄は「同じ走り」と次数の選び。
+- `Link`：段 1（局所の収支 `BudgetChain`）と段 2（収束の鎖 `ConvergenceChain`）の量の読み替え。`StageLink.link_of_rows` が、定理 K・4′ 行と収束の結論から出す。4 欄は「同じ走り」と次数の選び。
 - (R1)〜(R7)：1 歩・1 部品の上界で、右辺に誤差の量が残る。`BoxCount.allBoxes_of_oneBox` が数えを出し、1 箱の上界は紙。(N1)(N2) は引数に無く、収束の結論から出る。収支の結論は、これらの三角不等式と和（反対の読み：7 行を認めれば、残りの推論は短い）。
 - `N3`・`Z1`・`Z2`：順に `crest_N3_now`・`Z1_of_line`・`Z2all_of_parts` が出す（限りは G9 の表）。
 - `b_sum`・`Nsw_small`：前の循環の恐れ（#996 の 2・3）は、`d3a145fa` では**一部だけ塞がった**。(E2) あり（κ = 2）は、`core_of_win_E2` が 2 つとも窓の中だけの限りから出し、下流の `*_E2` の仮定まで届く。(E2) なしと定理 A は、`b_sum` を `core_of_bWin` が窓の中だけの限りから出すが、(E2) なしの数え `N_替 ≤ C_ch^{−3}` は窓なしの仮定のまま（8146163318 の Major 2。G4 の行）。
@@ -157,11 +157,11 @@ P 統括の手がかり 2 つ（格子 24・36 の破れ、`(τ/2)L` は未確�
 | `StageLink.nonvacuous` | `Core`、`JRow`、`Rows` | `A_n`、`h·max_{k<n}𝓔_k`（`n ≥ 1`） | `G`、`N_替`。`Link` の形の走り `Rb` は出していない |
 | `EnergyChain.nonvacuous`・`EqualFluids.nonvacuous`・`HorizonPartner.nonvacuous` の (a) | 順に `prop_E`、`theorem_A`（`NoSlip`）、`CoreRest` と相手の行 | 後の 2 つは `𝓔_n` | `G`、`N_替`、`R`（E は `D_num = 0`） |
 | `HorizonPartner.nonvacuous` の (b) | 相手の行 (P) だけ（`Core` は見ていない） | 視野ごとの相手の差 | ― |
-| `BudgetChain.nonvacuous` | 段 2 だけ：`AllBoxes`・`Band`・`MaxBox` | `A_n`、(R3)、付け替え | `E`・`U`・`Ξ`・`s`・`J`・`Ω` |
-| `BudgetNow.nonvacuous_now`・`BudgetTotal.nonvacuous_total` | 段 2 だけ：前は `Base`・`MaxRows`・`Z2MaxParts`・`Z2AllParts`、後は `Base`・`TotalRows`・`Z2AllParts` | `J_n`、曲線の誤差 `G.Ξ`、(R6)（後は `t_n` と付け替えも） | `A`・`E`・`U`・`Ω` |
-| `BudgetNow.nonvacuous_Ω`・`BudgetTotal.nonvacuous_total_Ω` | 段 2 だけ：前は `AllBoxesΩ`・`MaxRowsEUΩ`・`BandΩ`、後は `Base`・`TotalRows`・`Z2AllParts` | `Ω_n`、(R7)（後は付け替えも） | `A`・`E`・`U`・`Ξ`・`J` |
+| `BudgetChain.nonvacuous` | 段 1 だけ：`AllBoxes`・`Band`・`MaxBox` | `A_n`、(R3)、付け替え | `E`・`U`・`Ξ`・`s`・`J`・`Ω` |
+| `BudgetNow.nonvacuous_now`・`BudgetTotal.nonvacuous_total` | 段 1 だけ：前は `Base`・`MaxRows`・`Z2MaxParts`・`Z2AllParts`、後は `Base`・`TotalRows`・`Z2AllParts` | `J_n`、曲線の誤差 `G.Ξ`、(R6)（後は `t_n` と付け替えも） | `A`・`E`・`U`・`Ω` |
+| `BudgetNow.nonvacuous_Ω`・`BudgetTotal.nonvacuous_total_Ω` | 段 1 だけ：前は `AllBoxesΩ`・`MaxRowsEUΩ`・`BandΩ`、後は `Base`・`TotalRows`・`Z2AllParts` | `Ω_n`、(R7)（後は付け替えも） | `A`・`E`・`U`・`Ξ`・`J` |
 
-  *残る穴*（同じ所を、走りの定義と、`LocalAllΩ` ほかの名で全部引いて見た）：①`G ≠ 0` と `N_替 > 0` が**同時**の例は無い（`G ≠ 0` は `startRun` だけで、そこは `N_替 = 0`）。②`Link` を満たす例と、`LocalAllΩ`・`LocalMaxΩ`・`TotalLinkΩ`（と `LocalBase`）を段 1 の走りとつないだ例は無い（段 2 だけの `AllBoxesΩ` ほかの例は在る）。③`RemChain` の和の行 `sumrow` を試す例（名前の型が空でない例）と、187 の行の名前（`Row187`・`Sum187`）での例は無い。④どれも `V = ℝ` か数の列で、CREST の走りではない。
+  *残る穴*（同じ所を、走りの定義と、`LocalAllΩ` ほかの名で全部引いて見た）：①`G ≠ 0` と `N_替 > 0` が**同時**の例は無い（`G ≠ 0` は `startRun` だけで、そこは `N_替 = 0`）。②`Link` を満たす例と、`LocalAllΩ`・`LocalMaxΩ`・`TotalLinkΩ`（と `LocalBase`）を段 2 の走りとつないだ例は無い（段 1 だけの `AllBoxesΩ` ほかの例は在る）。③`RemChain` の和の行 `sumrow` を試す例（名前の型が空でない例）と、187 の行の名前（`Row187`・`Sum187`）での例は無い。④どれも `V = ℝ` か数の列で、CREST の走りではない。
 - 拘束の外れ κ の分を、補助の場から走りの場へ戻す 1 行が紙に在るか（未確認。187 の【量 3】は「κ_n の分を除く」、5.1 節の会う所の表は κ の行を R の内で受ける、まで見た）。
 - (H1) が、どの走りで成ったか。言えるのは、列 T の格子 24・36 の終わりで Θ1 が破れた事と、Θ4・Θ5 はちょうどには成らない事まで。
 - 4 節の「要る道具」「手戻り」は見立てで、試していない。
