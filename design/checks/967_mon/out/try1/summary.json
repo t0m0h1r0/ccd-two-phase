@@ -1,253 +1,437 @@
 {
  "sheet": "ca02b64dbfa08350f9534c4fd3ea8ea2efa500fc",
  "tool": true,
- "used_before_s": 0.04,
- "wall_stop_s": 29.96,
- "row": 0,
- "word": "外れる",
+ "used_before_s": 7.47,
+ "wall_stop_s": 22.53,
+ "row": 1,
+ "word": "通る",
  "why": "all rows hold",
  "stages": {
-  "check": {
-   "S1": {
-    "value": 0,
-    "line": 0,
-    "ok": true,
-    "files": 60,
-    "differ": [],
-    "count_changes": [
-     "-192:     G_[\"E1\"] = row(float(abs(lam[-1]/lam_ref - 1)), L[\"e1_rel\"])",
-     "+:     if lam_ref is not None: G_[\"E1\"] = row(float(abs(lam[-1]/lam_ref - 1)), L[\"e1_rel\"])",
-     "-222:     if failed and not go_on: return dict(gates=G_, failed=failed, info=info, values=None, E10=None, notes=[])",
-     "-223:     # values",
-     "-224:     rhoL = E[\"G\"].rho[\"L\"]; s_i = light_share(E, m)",
-     "-225:     def bound(z):",
-     "-226:         n = float(np.linalg.norm(z)); return dict(norm_c_rho=n, two_norm_c=2*n, B=2*n/rhoL**.5)",
-     "-227:     a12 = Y.T @ load_of(m, \"step\", values(E, m, \"step\", lambda x_, y_: E[\"K\"].uref(x_, y_, 0.0)))  # record only",
-     "-228:     vals = dict(lam=lam.tolist(), c=c.tolist(), light_share=s_i.tolist(), n_modes=m[\"nz\"], n_excluded=int((~use).sum()), n_hard=int(hard.sum()),",
-     "-229:                 D=D, bound=dict(all=bound(c), hard=bound(c*hard)),",
-     "-230:                 light=dict(hard_modes_with_share_over_half=int((hard & (s_i > .5)).sum()), c2_weighted_share_hard=float((c[hard]**2 @ s_i[hard])/(c[hard]**2).sum())),",
-     "-231:                 surf_ratio=G_[\"surf\"][\"value\"], record_a_at_step_points=dict(norm_of_change_of_c=float(np.linalg.norm((a12 - a)[use])), rel=float(np.linalg.norm((a12 - a)[use])/nc)))",
-     "-232:     notes = []",
-     "-233:     try:                                               # E10: a note row; its failure or exception never stops the count",
-     "-234:         diff = aq_load(E, m, y0); cj = np.zeros_like(lam); cj[use] = -(Y.T @ diff)[use]/lam[use]",
-     "-235:         v10 = float(np.linalg.norm((cj - c)[hard])/np.linalg.norm(c[hard])); e10 = row(v10, L[\"e10\"])",
-     "-236:         if not np.isfinite(v10): notes.append(\"E10: NaN / Inf\")",
-     "-237:         elif not e10[\"ok\"]: notes.append(f\"E10 {v10:.3g}: \" + E10_NOTE)",
-     "-238:     except Exception as ex:",
-     "-239:         e10 = None; notes.append(f\"E10 failed: {type(ex).__name__}: {ex}\")",
-     "-240:     return dict(gates=G_, failed=failed, info=info, values=vals, E10=e10, notes=notes)",
-     "+:     info.update(lam_max=float(lam[-1]), n_hard=int(hard.sum()), n_excluded=int((~use).sum()))",
-     "+:     return dict(gates=G_, failed=failed, info=info, norm={k_: D[k_][\"Delta3\"][\"2T/3\"][\"L\"] for k_ in (\"all\", \"hard\")}, m=m, c=c, masks=dict(all=use, hard=hard))"
-    ]
-   },
-   "S2": {
-    "value": 2.498001805406602e-16,
-    "line": 1e-14,
-    "ok": true,
-    "differ": {
-     "plus": [],
-     "minus": []
+  "rows": {
+   "gates": {
+    "E5": {
+     "value": 1.500792129523242e-12,
+     "line": 1e-10,
+     "ok": true
     },
-    "X0_is_centre": true,
-    "curve_nodes": {
-     "plus": 2.498001805406602e-16,
-     "minus": 2.498001805406602e-16
+    "E6": {
+     "value": 1.4698547349752755e-07,
+     "line": 1e-06,
+     "ok": true
     },
-    "record_curve_coefficients": {
-     "plus": 2.7755575615628914e-17,
-     "minus": 2.7755575615628914e-17
+    "E8a": {
+     "value": 4.426311751908879e-15,
+     "line": 1e-10,
+     "ok": true,
+     "precondition": 0.9999999999999959
+    },
+    "E8b": {
+     "value": 8.208668485125132e-10,
+     "line": 1e-05,
+     "ok": true,
+     "control_sign": 1.999999999179133,
+     "control_zero": 1.0
+    },
+    "E8c_tool_circle": {
+     "value": 1.546295859442847e-16,
+     "line": 1e-12,
+     "ok": true
     }
    },
-   "centres": {
-    "base": [
+   "failed": [],
+   "secs": 2.6363749504089355,
+   "peak_rss_GB": 0.35451507568359375,
+   "peak_virtual_GB": 0.5761299133300781
+  },
+  "base": {
+   "placement": "base",
+   "centre": [
+    0.5,
+    0.5
+   ],
+   "X0": [
+    0.5,
+    0.5
+   ],
+   "S3": {
+    "ok": true,
+    "failed": [],
+    "gates": {
+     "E2_1": {
+      "value": 1.8540853433397244e-13,
+      "line": 1e-08,
+      "ok": true
+     },
+     "E2_2": {
+      "value": 2.3218111829100444e-16,
+      "line": 1e-12,
+      "ok": true
+     },
+     "E2_3": {
+      "value": 1.4804557604604522e-15,
+      "line": 1e-08,
+      "ok": true
+     },
+     "E3": {
+      "value": 1.1094901553918773e-13,
+      "line": 1e-08,
+      "ok": true
+     },
+     "E4": {
+      "value": 5.412643013978751e-14,
+      "line": 1e-10,
+      "ok": true
+     },
+     "E7": {
+      "value": 5.060620592195713e-05,
+      "line": 0.1,
+      "ok": true,
+      "r_w": 5.647742425586732e-05,
+      "control_sign": 4.463029301258255,
+      "control_no_aq": 1.116017753691406
+     },
+     "E8c": {
+      "value": 1.546295859442847e-16,
+      "line": 1e-12,
+      "ok": true
+     },
+     "E9": {
+      "value": 9.579487195497242e-07,
+      "line": 0.01,
+      "ok": true
+     },
+     "residual": {
+      "value": 4.465867170354047e-11,
+      "line": 1e-08,
+      "ok": true
+     },
+     "orth": {
+      "value": 2.5160006023039472e-11,
+      "line": 1e-08,
+      "ok": true
+     },
+     "recon": {
+      "value": 7.297163001179634e-14,
+      "line": 1e-10,
+      "ok": true
+     },
+     "cond": {
+      "value": 9882717.716392603,
+      "line": 1000000000000.0,
+      "ok": true
+     },
+     "smin_rel": {
+      "value": 0.05633361536653831,
+      "line": 1e-10,
+      "ok": true
+     },
+     "sat": {
+      "value": 4.3590496426928656e-14,
+      "line": 1e-10,
+      "ok": true
+     },
+     "zero_modes": {
+      "value": 2,
+      "line": 2,
+      "ok": true
+     },
+     "dim": {
+      "value": 477,
+      "line": 477,
+      "ok": true
+     },
+     "cut_cells": {
+      "value": 44,
+      "line": 0,
+      "ok": true
+     },
+     "hard_modes": {
+      "value": 39,
+      "line": 0,
+      "ok": true
+     },
+     "outside": {
+      "value": 0,
+      "line": 0,
+      "ok": true
+     },
+     "nothing": {
+      "value": 0.0191386292594325,
+      "line": 1e-10,
+      "ok": true
+     },
+     "surf": {
+      "value": 1.3758931444195824e-15,
+      "line": 1e-10,
+      "ok": true
+     },
+     "finite": {
+      "value": 0,
+      "line": 0,
+      "ok": true
+     }
+    }
+   },
+   "S2_again": {
+    "ok": true
+   },
+   "info": {
+    "nz": 477,
+    "ndof": 637,
+    "ncut": 44,
+    "X0": [
      0.5,
      0.5
     ],
-    "plus": [
-     0.5555555555555556,
+    "centre": [
+     0.5,
      0.5
     ],
-    "minus": [
-     0.5555555555555556,
-     0.5
-    ]
-   },
-   "settings": {
-    "grid": 18,
-    "Nc": 12,
-    "module": [
-     18,
-     12
-    ],
-    "env": {
-     "N": "18",
-     "NC": "12",
-     "M": "96",
-     "RHO": "1000",
-     "RV": "100",
-     "CASE": "tgs",
-     "WT": "mass",
-     "PAD": "1",
-     "NGQ": "12",
-     "NGCT": "24",
-     "XCROSS": "1",
-     "R2DROPN": "1",
-     "FINALPROJ": "ne",
-     "R2ETA": "0",
-     "SHIFT": "0",
-     "THS_": "256",
-     "NTH": "3072",
-     "NG": null,
-     "R2SEED": null,
-     "OFF": null,
-     "OMP_NUM_THREADS": "1",
-     "OPENBLAS_NUM_THREADS": "1",
-     "MKL_NUM_THREADS": "1"
-    },
-    "radius": 0.3,
-    "rho": {
-     "L": 0.001,
-     "H": 1.0
-    },
-    "rho_T3": {
-     "L": 0.001,
-     "H": 1.0
-    },
-    "MU": {
-     "L": 0.0001,
-     "H": 0.01
-    },
     "SG": 0.1,
-    "SGM": 0.1,
-    "CASE": "tgs",
-    "WT": "mass",
-    "WL": 0.0009990009990009992,
-    "curve_ops": "curve_ops_w",
-    "quadrature": {
-     "space": [
-      8,
-      16
-     ],
-     "step": 12,
-     "points": [
-      6,
-      24
-     ],
-     "PAD": 1,
-     "curve": [
-      28,
-      6,
-      55,
-      16
-     ]
-    },
-    "TE": [
-     0.075,
-     0.075,
-     0.075
-    ],
-    "M0": 48,
-    "j": 2,
-    "kink": {
-     "R": 0.3,
-     "R2": 0.36,
-     "R1": 0.45,
-     "W": 4.0,
-     "LAM": 4.0,
-     "UV": [
-      0.6,
-      0.8
-     ],
-     "bL": 44.44444444444444,
-     "MU": {
-      "L": 0.0001,
-      "H": 0.01
+    "lam_max": 4331.073999056252,
+    "n_hard": 39,
+    "n_excluded": 2
+   },
+   "norm": {
+    "all": 7.132334804298172e-07,
+    "hard": 1.6878057449958265e-12
+   },
+   "S4": {
+    "value": 7.743542322174569,
+    "line": 0.0001,
+    "modes": 477,
+    "hard": 39,
+    "norm": 7.132334804298172e-07,
+    "ok": false
+   },
+   "secs": 2.997958183288574,
+   "peak_rss_GB": 0.42420196533203125,
+   "peak_virtual_GB": 0.6445503234863281
+  },
+  "plus": {
+   "placement": "plus",
+   "centre": [
+    0.5555555555555556,
+    0.5
+   ],
+   "X0": [
+    0.5555555555555556,
+    0.5
+   ],
+   "S3": {
+    "ok": true,
+    "failed": [],
+    "gates": {
+     "E2_1": {
+      "value": 1.2692794173993215e-13,
+      "line": 1e-08,
+      "ok": true
      },
-     "RHO": {
-      "L": 0.001,
-      "H": 1.0
+     "E2_2": {
+      "value": 4.64362236582009e-16,
+      "line": 1e-12,
+      "ok": true
      },
-     "NOH": false
-    },
-    "lines_955": {
-     "fixed_at": "2aa5a58161a69d5a4a00eb462cbb5c01187f97b9",
-     "paper": "design/checks/955_sen.md (version 6)",
-     "zero_rel": 1e-08,
-     "e1_rel": 1e-06,
-     "e1_base": 32535.208,
-     "e1_half": 33127.857,
-     "e2_proj": 1e-08,
-     "e2_mass": 1e-12,
-     "e2_a": 1e-08,
-     "e3": 1e-08,
-     "e4": 1e-10,
-     "e5": 1e-10,
-     "e6": 1e-06,
-     "e7": 0.1,
-     "e8a": 1e-10,
-     "e8a_pre": 0.001,
-     "e8b": 1e-05,
-     "e8c": 1e-12,
-     "e9": 0.01,
-     "e10": 0.1,
-     "residual": 1e-08,
-     "orth": 1e-08,
-     "recon": 1e-10,
-     "cond": 1000000000000.0,
-     "smin": 1e-10,
-     "sat": 1e-10,
-     "nothing": 1e-10,
-     "surf": 1e-10,
-     "s_small": 0.1,
-     "s_reach": 0.5,
-     "s_over": 2.0
+     "E2_3": {
+      "value": 2.1138966678050076e-15,
+      "line": 1e-08,
+      "ok": true
+     },
+     "E3": {
+      "value": 1.058165165859949e-13,
+      "line": 1e-08,
+      "ok": true
+     },
+     "E4": {
+      "value": 5.974337815665559e-14,
+      "line": 1e-10,
+      "ok": true
+     },
+     "E7": {
+      "value": 5.060620617182371e-05,
+      "line": 0.1,
+      "ok": true,
+      "r_w": 5.6477424534722706e-05,
+      "control_sign": 4.4630293012589535,
+      "control_no_aq": 1.1160177536914029
+     },
+     "E8c": {
+      "value": 1.5127434463393146e-16,
+      "line": 1e-12,
+      "ok": true
+     },
+     "E9": {
+      "value": 9.579487202072837e-07,
+      "line": 0.01,
+      "ok": true
+     },
+     "residual": {
+      "value": 5.309548735485813e-11,
+      "line": 1e-08,
+      "ok": true
+     },
+     "orth": {
+      "value": 3.665356906878969e-11,
+      "line": 1e-08,
+      "ok": true
+     },
+     "recon": {
+      "value": 6.753311359516994e-14,
+      "line": 1e-10,
+      "ok": true
+     },
+     "cond": {
+      "value": 9882717.715785788,
+      "line": 1000000000000.0,
+      "ok": true
+     },
+     "smin_rel": {
+      "value": 0.056333615366538387,
+      "line": 1e-10,
+      "ok": true
+     },
+     "sat": {
+      "value": 4.511722327423852e-14,
+      "line": 1e-10,
+      "ok": true
+     },
+     "zero_modes": {
+      "value": 2,
+      "line": 2,
+      "ok": true
+     },
+     "dim": {
+      "value": 477,
+      "line": 477,
+      "ok": true
+     },
+     "cut_cells": {
+      "value": 44,
+      "line": 0,
+      "ok": true
+     },
+     "hard_modes": {
+      "value": 39,
+      "line": 0,
+      "ok": true
+     },
+     "outside": {
+      "value": 0,
+      "line": 0,
+      "ok": true
+     },
+     "nothing": {
+      "value": 0.01913862925943255,
+      "line": 1e-10,
+      "ok": true
+     },
+     "surf": {
+      "value": 1.3120980795936575e-15,
+      "line": 1e-10,
+      "ok": true
+     },
+     "finite": {
+      "value": 0,
+      "line": 0,
+      "ok": true
+     }
     }
    },
-   "versions": {
-    "python": "3.13.5",
-    "numpy": "2.5.5",
-    "scipy": "1.18.1"
+   "S2_again": {
+    "ok": true
    },
-   "threads": {
-    "blas": {
-     "libscipy_openblas64_-4b78795a.so": 1,
-     "libscipy_openblas-5f890258.so": 1
-    },
-    "tasks": 1
-   },
-   "secs": 1.7407605648040771,
-   "peak_rss_GB": 0.1053924560546875,
-   "peak_virtual_GB": 0.3293304443359375
-  },
-  "s56": {
-   "S5": {
-    "value": 2.6497472057321683e-10,
-    "line": 0.001,
-    "ok": true,
-    "outside": 0
-   },
-   "S6": {
-    "value": 1.0780728040319643,
-    "line": 0.1,
-    "ok": true,
-    "outside": 0
-   },
-   "record_tool_circle": {
-    "rows_of_955_failed": [
-     [],
-     []
+   "info": {
+    "nz": 477,
+    "ndof": 637,
+    "ncut": 44,
+    "X0": [
+     0.5555555555555556,
+     0.5
     ],
-    "norms": [
-     2.8954785977703897e-07,
-     2.89547859759381e-07
-    ]
+    "centre": [
+     0.5555555555555556,
+     0.5
+    ],
+    "SG": 0.1,
+    "lam_max": 4331.073999047205,
+    "n_hard": 39,
+    "n_excluded": 2
    },
-   "secs": 5.4630653858184814,
-   "peak_rss_GB": 0.7090568542480469,
-   "peak_virtual_GB": 0.9278450012207031
+   "norm": {
+    "all": 7.132334804354041e-07,
+    "hard": 1.6878057452831437e-12
+   },
+   "secs": 3.028327226638794,
+   "peak_rss_GB": 0.4273567199707031,
+   "peak_virtual_GB": 0.6468963623046875
+  },
+  "diff": {
+   "S7": {
+    "plus": {
+     "value": 4.640035158004901e-23,
+     "line": 1.4e-09,
+     "ok": true,
+     "on_moved_points": 5.974522327558617e-17
+    },
+    "minus": {
+     "value": 4.640035158004901e-23,
+     "line": 1.4e-09,
+     "ok": true,
+     "on_moved_points": 5.974522327558617e-17
+    },
+    "ok": true
+   },
+   "record": {
+    "plus": {
+     "difference_hard_only": 2.555403944050057e-21,
+     "corners": 22,
+     "ties_differ": {
+      "L": 106,
+      "H": 32
+     },
+     "of_them_only_in_one": {
+      "L": 10,
+      "H": 0
+     },
+     "cut_cells_differ": 44
+    },
+    "minus": {
+     "difference_hard_only": 2.555403944050057e-21,
+     "corners": 22,
+     "ties_differ": {
+      "L": 106,
+      "H": 32
+     },
+     "of_them_only_in_one": {
+      "L": 10,
+      "H": 0
+     },
+     "cut_cells_differ": 44
+    }
+   },
+   "record_points_rebuilt": {
+    "base": true,
+    "plus": true,
+    "minus": true
+   },
+   "outside": 0,
+   "plus": 5.974517687523459e-17,
+   "minus": 5.974517687523459e-17,
+   "secs": 2.8621909618377686,
+   "peak_rss_GB": 0.3714752197265625,
+   "peak_virtual_GB": 0.5951004028320312
   }
  },
- "sign": null,
- "secs": 7.426484107971191,
- "cpu_secs": 7.327145
+ "difference": {
+  "plus": 5.974517687523459e-17,
+  "minus": 5.974517687523459e-17
+ },
+ "over_base": {
+  "plus": 8.376664656744695e-11,
+  "minus": 8.376664656744695e-11
+ },
+ "line": 1.4390615e-07,
+ "sign": "+δ",
+ "secs": 11.967736005783081,
+ "cpu_secs": 11.983374
 }

@@ -1,0 +1,72 @@
+{
+ "B1": {
+  "value": "d398ae30315bb99c6014e0929636ccedc4f7837e",
+  "line": "d398ae30315bb99c6014e0929636ccedc4f7837e",
+  "at_revision": "d398ae30315bb99c6014e0929636ccedc4f7837e",
+  "ok": true
+ },
+ "formula": {
+  "same": true,
+  "turn": true,
+  "jump": true,
+  "one_pair": true,
+  "decide": true,
+  "notes": true,
+  "limits": true
+ },
+ "interfaces_of_the_54_starts": {
+  "pairs": [
+   48,
+   50
+  ],
+  "as_by_hand": true
+ },
+ "B3_grid24": {
+  "value": 1.771290544415612e-05,
+  "line": 0.001,
+  "ok": true,
+  "each": {
+   "U=1": 2.836532634327154e-07,
+   "U=0": 1.771290544415612e-05
+  }
+ },
+ "B2_grid24": {
+  "value": 0,
+  "line": 0,
+  "ok": true,
+  "off": [],
+  "runs": 8,
+  "end_time_rel": 0.0,
+  "settings": {
+   "grid": 24,
+   "call": "{'quad': 'scheme', 't_end': 0.049999999999999996, 'read': 'L'}",
+   "constants_R_RHO_MU_W_LAM_R2_R1_TE": "(0.26, {'L': 0.001, 'H': 1.0}, {'L': 0.0001, 'H': 0.01}, 4.0, 4.0, 0.32, 0.45, 0.075)"
+  }
+ },
+ "secs_grid24": 5.899280786514282,
+ "B4_grid48": true,
+ "B2_grid48": {
+  "value": 0,
+  "line": 0,
+  "ok": true,
+  "off": [],
+  "runs": 8,
+  "end_time_rel": 0.0,
+  "settings": {
+   "grid": 48,
+   "call": "{'quad': 'scheme', 't_end': 0.049999999999999996, 'read': 'L'}",
+   "constants_R_RHO_MU_W_LAM_R2_R1_TE": "(0.26, {'L': 0.001, 'H': 1.0}, {'L': 0.0001, 'H': 0.01}, 4.0, 4.0, 0.32, 0.45, 0.075)"
+  }
+ },
+ "secs_grid48_4_of_the_calls": 6.4412829875946045,
+ "time_expected_s": 173.91464066505432,
+ "fake_flow": {
+  "row_2": true,
+  "row_0": true,
+  "row_1": true,
+  "numbers": true
+ },
+ "alarm": true,
+ "ok": true,
+ "secs": 12.602241039276123
+}

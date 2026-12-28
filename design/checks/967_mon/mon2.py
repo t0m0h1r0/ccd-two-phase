@@ -89,6 +89,19 @@ def the_count(out, used, budget):
     finally: signal.setitimer(signal.ITIMER_REAL, 0); save()
     return S
 
+def fake_flow(out):
+    """the whole start with a made-up slab (F turns by a known angle per placement; no value of the model): rows 2, 0 and 1 of section 3.7."""
+    import types, karui as real, numpy as np
+    def fake(good):
+        def slab(M, N, Un=1., c0=0., quad="", t_end=0., read=""):
+            a = 2*math.pi*N*c0*(10 if Un else 1); end = np.array([math.cos(a), math.sin(a)])*(M == 32); return [(k*t_end/M, end if k == M else np.array([c0, 0.])) for k in range(M + good)], np.ones(2), dict(x=np.arange(2.))
+        return types.SimpleNamespace(slab=slab, **{k: getattr(real, k) for k in ("R", "RHO", "MU", "W", "LAM", "R2", "R1", "TE")})
+    o = {}
+    for name, good, used in (("passes", 1, 0.), ("no_time", 1, 1601.), ("steps_off", 0, 0.)):
+        sys.modules["karui"] = fake(good); d = f"{out}/fake_{name}"; os.makedirs(d, exist_ok=True); S = the_count(d, used, 30); o[name] = (S["row"], S["word"])
+        if name == "passes": o["numbers"] = abs(S["U1"]["Q"] - 2*math.sin(math.pi*.1875)) < 1e-9 and abs(S["U0"]["Q"] - 2*math.sin(math.pi*.01875)) < 1e-9 and len(S["U1"]["q"]) == 53 and len(S["U0"]["norms"]) == 54 and S["B2"]["runs"] == 8 + 216 and S["notes"] == []
+    sys.modules["karui"] = real; return dict(row_2=o["passes"] == (2, "通る"), row_0=o["no_time"] == (0, "流していない"), row_1=o["steps_off"] == (1, "外れる"), numbers=o["numbers"])
+
 def tool_run():
     t0 = time.time(); o = dict(B1=b1()); import karui as K, numpy as np
     out = HERE + "/out/try2"; os.makedirs(out, exist_ok=True)
@@ -99,9 +112,10 @@ def tool_run():
     o["interfaces_of_the_54_starts"] = {k: v for k, v in crossings(K, [L2["c0"] + j*L2["delta"] for j in range(L2["n_place"])], L2["grid"]).items() if k != "cells"}
     r = Runs(K, 24); t = time.time(); o["B3_grid24"] = b3(r, 24); o["B2_grid24"] = r.b2(); o["secs_grid24"] = time.time() - t
     r = Runs(K, L2["grid"]); t = time.time(); F = [r.F(U, c) for c in (.5, .5063) for U in (1., 0.)]; o["B4_grid48"] = all(np.isfinite(f).all() and norm(f, w_) > 0 for f, w_ in F); o["B2_grid48"] = r.b2(); o["secs_grid48_4_of_the_calls"] = time.time() - t; o["time_expected_s"] = L2["scale"]*o["secs_grid48_4_of_the_calls"]
+    o["fake_flow"] = fake_flow(HERE + "/_work/try2")
     try: alarm(.2); time.sleep(2); o["alarm"] = False
     except Off: o["alarm"] = True
-    o["ok"] = all(v["ok"] if isinstance(v, dict) and "ok" in v else all(v.values()) if k == "formula" else v for k, v in o.items() if k in ("B1", "formula", "B3_grid24", "B2_grid24", "B4_grid48", "B2_grid48", "alarm")); o["secs"] = time.time() - t0; write(out + "/summary.json", o); print(json.dumps(o, ensure_ascii=False)); return o
+    o["ok"] = all(v["ok"] if isinstance(v, dict) and "ok" in v else all(v.values()) if k in ("formula", "fake_flow") else v for k, v in o.items() if k in ("B1", "formula", "B3_grid24", "B2_grid24", "B4_grid48", "B2_grid48", "fake_flow", "alarm")); o["secs"] = time.time() - t0; write(out + "/summary.json", o); print(json.dumps(o, ensure_ascii=False)); return o
 
 def main():
     a = sys.argv[1:]

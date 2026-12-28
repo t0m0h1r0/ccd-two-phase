@@ -57,11 +57,14 @@ def write(path, o):
     with open(path + ".tmp", "w") as f: json.dump(o, f, indent=1, ensure_ascii=False, default=float)
     os.replace(path + ".tmp", path)
 
+def is_ticket(cfg, prob): return (cfg["grid"], cfg["radius"], cfg["centre"]) == (48, prob.RADIUS, list(prob.CTR)) and cfg["shift"] == dict(plus=[2.34375e-4, 3.125e-4], minus=[-2.34375e-4, -3.125e-4])
+def ticket(): return json.loads(json.dumps(dict(tool=False, grid=L1["grid"], radius=L1["radius"], centre=L1["centre"], shift=dict(plus=L1["delta"], minus=[-v for v in L1["delta"]]), work=HERE + "/_work/mon1")))
+
 # ---------- one stage ----------
 def run_stage(kind, cfg):
     t0 = time.time(); sys.path.insert(0, D954); sys.path.insert(0, D955)
     import kcore, prob
-    TICK = (cfg["grid"], cfg["radius"], cfg["centre"]) == (48, prob.RADIUS, list(prob.CTR)) and cfg["shift"]["plus"] == L1["delta"] and cfg["shift"]["minus"] == [-v for v in L1["delta"]]
+    TICK = is_ticket(cfg, prob)
     if cfg["tool"]: assert cfg["grid"] in (18, 21) and cfg["radius"] != prob.RADIUS and cfg["centre"] != list(prob.CTR), "tool runs: grids 18, 21 and the tool circle only"
     else: assert TICK, "not the settings of the sheet"
     W = cfg["work"]; L9 = json.load(open(D955 + "/lines.json")); N, R = cfg["grid"], cfg["radius"]
@@ -151,6 +154,7 @@ def self_test():
     ok["limits"] = limits(0, L1) == (180, 175) and limits(30, L1) == (150, 145); ok["line"] = abs(.05*2.878123e-6/ln - 1) < 1e-12 and abs(math.hypot(*L1["delta"])/(.01875/48) - 1) < 1e-12
     ok["scrub"] = scrub("File /a/b-c/d.py: no /x/y") == "File d.py: no y"; ok["corners"] = corners(20, .3, (.5, .5), (.55, .5)) > 0 == corners(20, .3, (.5, .5), (.5, .5))
     sys.path.insert(0, D955); sys.path.insert(1, D954); ch = changed_lines(); ok["changes"] = len(ch) > 3; compile(new_source(__import__("inspect").getsource(__import__("kcore").count)), "x", "exec")
+    import prob; t = ticket(); ok["ticket"] = is_ticket(t, prob) and not is_ticket(dict(t, grid=18), prob)
     print("\n".join(ch)); print(json.dumps(ok)); return all(ok.values())
 
 def main():
@@ -168,7 +172,7 @@ def main():
     if a not in ([], ["967_mon1"]): raise SystemExit("STOP: unknown arguments")
     left, budget = limits(used, L1)
     if left < L1["enter_s"]: raise SystemExit(f"流していない: {left:.1f} s of the ticket are left, below {L1['enter_s']}")
-    cfg = dict(tool=False, grid=L1["grid"], radius=L1["radius"], centre=L1["centre"], shift=dict(plus=L1["delta"], minus=[-v for v in L1["delta"]]), work=HERE + "/_work/mon1"); out = HERE + "/out/mon1"
+    cfg = ticket(); out = HERE + "/out/mon1"
     try: os.makedirs(out, exist_ok=False)
     except FileExistsError: raise SystemExit("STOP(once): out/mon1 exists; the count runs once")
     os.makedirs(cfg["work"], exist_ok=True); flow(cfg, ["check", "rows", "s56", "base", "plus", "minus", "diff"], budget, out)
