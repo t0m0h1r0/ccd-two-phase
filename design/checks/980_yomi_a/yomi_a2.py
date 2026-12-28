@@ -6,7 +6,7 @@ S の紙は、行 5・線 6 の窓に段 1 の S0・S2（格子 24）の値が�
 線 1〜4・7・8・K_n・e_n・B_N・3 つの曲線の量の式は、yomi_a.py（段 1 の台本）の物をそのまま呼ぶ。ここに在るのは、組・設定の照らし・語。
 
 走りの札（上から）：
-（主の決め：980_awase/KETTEI_dan2.md、4374fe38 の決め 1〜35）
+（主の決め：980_awase/KETTEI_dan2.md、4374fe38 の決め 1〜37）
   記録が無い、終わりの行（done・died）が無い → NOT RUN → 判定不能（行 1）
   died が在る（書きかけの行も） → M4 は FAIL → 未達（行 2。訳も、頭の設定の違いも問わない）。S は INVALID → 判定不能（行 1）
   log の欄の欠け（頭の欄、歩の E・dsurf、歩 0 の E、長さの足りない欄、並びでない center・U も）・歩の欠け、歩の cells が 3 つ以上、done より前の読めない行 → INVALID（行 1）
@@ -22,7 +22,7 @@ S の語：行 4（線 7・8 の外：未達）→ S2 だけ：行 1（段 1 の
 窓（S2、時刻 .25 まで＝格子 36 は 180 歩、24 は 80 歩）：F = Σe_n + 10 ×（同じ滴の S0、格子 24 の |u|_rho の最大）。"""
 import os, sys
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"): os.environ[_v] = "1"
-import hashlib, importlib.util, json, math, zipfile
+import hashlib, importlib.util, json, math, re, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -122,7 +122,7 @@ def head_miru(h, C, kotei_sha):
             if not su(a): lack.append(n)
             elif not math.isfinite(a): nan.append(n)
             elif abs(a - b) > haba: chigai.append(n)
-    if aru("start_sha256") and not (isinstance(h["start_sha256"], str) and len(h["start_sha256"]) == 64): chigai.append("head.start_sha256")          # 段 2 は s_000.npz とも照らす
+    if aru("start_sha256") and not (isinstance(h["start_sha256"], str) and re.fullmatch("[0-9a-fA-F]{64}", h["start_sha256"])): chigai.append("head.start_sha256")          # 64 字の 16 進（決め 36）。段 2 は s_000.npz とも照らす
     if aru("sha256"):
         v = h["sha256"]
         if not isinstance(v, dict): chigai.append("head.sha256")
@@ -285,7 +285,8 @@ def read_dan1(d, name, kotei_sha):
     """窓の入力（段 1）。開くのは log と deguchi.json だけ。取る値は k と u_rho だけ（ほかは head と終わりの行の確かめ）"""
     C = consts(name); r = _read_dan1(d, C, kotei_sha)
     note, nan = yuugen_de_nai(d, C, True)
-    return dict(r, why=r["why"] + note, u_nan="u_rho" in nan)          # u_nan：使う段 2 の走りの note にも書く（決め 25）
+    return dict(r, why=r["why"] + note, u_nan="u_rho" in nan,          # u_nan・head_nan：使う段 2 の走りの note にも書く（決め 25・37）
+                head_nan=sorted({n for n in nan if n.startswith("head.")}))
 
 
 def _read_dan1(d, C, kotei_sha):
@@ -470,9 +471,10 @@ def load(sheet, dan1, dan2, kotei_sha):
 def judge_run(name, reads):
     """(出力の 1 本, 毎歩の並びか None)"""
     o, h = _judge_run(name, reads); C = reads[name]["C"]
-    if C["kind"] == "S2":          # 決め 25：段 2 の走りの読みが OK でなくても書く
+    if C["kind"] == "S2":          # 決め 25・37：段 2 の走りの読みが OK でなくても書く
         for n in (f"S0_{C['drop']}_24_1", f"S2_{C['drop']}_24_{C['pos']}"):
             if reads.get(n, {}).get("u_nan"): o["note"] += f"。段 1 の相手 {n} の u_rho に有限でない数"
+            if reads.get(n, {}).get("head_nan"): o["note"] += f"。段 1 の相手 {n} の head に有限でない数（{'・'.join(reads[n]['head_nan'])}）"
     return o, h
 
 

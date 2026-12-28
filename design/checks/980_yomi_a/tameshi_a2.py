@@ -425,6 +425,21 @@ def main(tmp, kotei, table, keep, bun):
                 x = Y.judge_run(b, dict(reads["S"], **{b: own, q_: pr}))[0]
                 check(f"決め 25：相手（{n}）の u_rho が{vl}、走りは{label} → 走りの note に書く", exp(x) and f"段 1 の相手 {q_} の u_rho に有限でない数" in x["note"], x)
     x = Y.judge_run(b, reads["S"])[0]; check("決め 25：相手が有限なら書かない", "段 1 の相手" not in x["note"], x)
+    # --- 主の決め 36・37（KETTEI_dan2.md、4374fe38） ---
+    katachi = [("64 字の 16 進でない字", "g" * 64), ("1 字だけ 16 進でない", "0" * 63 + "z"), ("63 字", "0" * 63), ("65 字", "0" * 65), ("数", 1)]
+    for q_, n in ((z, "S0"), (e, "S2 の格子 24")):
+        for label, v in katachi:
+            case(f"決め 36：相手（{n}）の start_sha256 が{label} → 行 1", q_, lambda s: s["head"].update(start_sha256=v), aite, b)
+    case("決め 36：S の start_sha256 が 64 字の 16 進でない → 行 1", b3, lambda s: s["head"].update(start_sha256="g" * 64), words_("start_sha256"))
+    case("決め 36・22：M4 の log の NaN と 16 進でない start_sha256 → 行 2、note", a, both_(("sp", lambda s: s["head"].update(start_sha256="g" * 64))), fails("欠けと違い", "start_sha256"))
+    for q_, n in (() if bun == "mae" else ((z, "S0"), (e, "S2 の格子 24"))):
+        for v, vl in ((nanv, "NaN"), (float("inf"), "無限")):
+            sp = copy.copy(base[q_]); sp["head"] = dict(muL=v); mk.write(dan1, q_, sp); pr = Y.read_dan1(f"{dan1}/{q_}", q_, ksha); mk.write(dan1, q_, base[q_])
+            for label, g, exp in owns:
+                sp = copy.copy(base[b]); sp["u"] = list(sp["u"]); g(sp); mk.write(dan2, b, sp); own = Y.read_run(f"{dan2}/{b}", b, ksha); mk.write(dan2, b, base[b])
+                x = Y.judge_run(b, dict(reads["S"], **{b: own, q_: pr}))[0]
+                check(f"決め 37：相手（{n}）の head の muL が{vl}、走りは{label} → 走りの note に書く", exp(x) and f"段 1 の相手 {q_} の head に有限でない数（head.muL）" in x["note"], x)
+    x = Y.judge_run(b, reads["S"])[0]; check("決め 37：相手の head が有限なら書かない", "の head に有限でない数" not in x["note"], x)
     # --- 主の決め 34・35（KETTEI_dan2.md、4374fe38） ---
     nagai = lambda q: q[2 + 9]["rec"].update(cells=[0, 0, 0])
     for q_, label in ((a, "M4"), (b3, "S")):
