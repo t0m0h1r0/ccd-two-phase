@@ -2,7 +2,7 @@
 曲線は厳密な円（CREST はスプライン）。配置は、切れたセルの集まりが替わる瞬間に止める。点の運び・K*・表面張力・Theta は無い。
 空間：相ごとに curl(phi x phi)、外の節点の結び（190 の 4 節の規則を書き直した物）、跳びの積率 2Nc-1 行。前の表 Z_-、後の表 Z_+ を同じ円の上で作る。
 量：kappa = r_+(P_+ y) - P_+ r_-(y)、r_+-(y) は rho の内積の下の弱い加速度。線形の分 K = -(A_+ G - G A_-)、G = P_+|Z_-。
-使い方：V_1029_model.py scan N rho_L mu_L 件数 [向き 1|-1] ／ V_1029_model.py time N rho_L mu_L 件数 [向き]（向き -1 は、同じ替わりを逆に通る）"""
+使い方：V_1029_model.py scan N rho_L mu_L 件数 [向き 1|-1] ／ V_1029_model.py time N rho_L mu_L 件数 [向き]（向き -1 は、同じ替わりを逆に通る） ／ V_1029_model.py h3 N rho_L mu_L 件数"""
 import sys, json, numpy as np
 MODE = sys.argv[1]; N = int(sys.argv[2]); RL = float(sys.argv[3]); ML = float(sys.argv[4]); NEV = int(sys.argv[5]) if len(sys.argv) > 5 else 1; SGN = float(sys.argv[6]) if len(sys.argv) > 6 else 1.0
 H = 1.0/N; R = 0.26; NC = 2*N//3; RHO = (RL, 1.0); MU = (ML, 0.01); K2 = 2*np.pi
@@ -143,7 +143,21 @@ def timetest(d):
         z = cn(e1, V1, y1, f1, m1); sg = th if th < .5 else th - 1; ys = fl(e0, V0, y0, f0, ts); kp = f1 - A1 @ (G @ ys) - G @ (f0 - A0 @ ys); pred = V1 @ (np.exp(-e1*(T - ts))*(V1.T @ (tau*sg*kp)))
         r.append(dict(M=M, theta=float(th), sigma=float(sg), tau_lam=float(tau*e1[-1]), err=float(np.linalg.norm(z - ex)/un), err_minus_first=float(np.linalg.norm(z - ex - pred)/un), kappa=float(np.linalg.norm(kp)/un)))
     return r
+def h3(c, dr, eps=1e-10):
+    """段 B：書き手の (H3)（跳びの行の階数が S_- と S_+ の交わりの上でも 2Nc-1）と補題 A（角を外へ越えると Z_+ は Z_- に入らない）を直に数える。"""
+    (c0, i0), (c1, i1) = cutset(c - eps*dr), cutset(c + eps*dr); P = points(c, c0, i0); M, *_ = matrices(P); C = rows(c); Q = []; q = []
+    g = np.arange(N + 1)*H; X, Y = np.meshgrid(g, g, indexing="ij"); d = np.abs(np.hypot(X - c[0], Y - c[1]) - R); j = np.unravel_index(d.argmin(), d.shape); n = (np.array([X[j], Y[j]]) - c)/R
+    if d[j] > 1e-9*H: return dict(N=N, kind="接点（角ではない）")
+    for cu, ii in ((c0, i0), (c1, i1)):
+        E, _, cols = ties(cu, ii); dg = np.diag(E.T @ M @ E).copy(); n1 = sum(z < N*N for z in cols); keep = np.ones(E.shape[1], bool); keep[int(np.argmax(dg[:n1]))] = False; keep[n1 + int(np.argmax(dg[n1:-2]))] = False
+        Er = E[:, keep]/np.sqrt(dg[keep]); Q.append(np.linalg.solve(np.linalg.cholesky(Er.T @ M @ Er), Er.T).T); q.append(space(E, cols, C, M)[0])
+    def meet(a, b): G = b.T @ M @ a; _, _, Vt = np.linalg.svd(G); D = (a - b @ G) @ Vt.T; sn = np.sqrt(np.maximum(np.diag(D.T @ M @ D), 0)); return a @ Vt[sn < 1e-6].T, int((sn >= 1e-6).sum())
+    I, _ = meet(Q[0], Q[1]); f = lambda B: (lambda A: np.linalg.svd(A/np.linalg.norm(C @ Q[0], axis=1, keepdims=True), compute_uv=False))(C @ B); s0, s1 = f(Q[0]), f(I); _, out = meet(q[1], q[0])
+    return dict(N=N, kind="外へ" if n @ dr > 0 else "内へ", n_min_over_h2R=float(np.abs(n).min()/(H/2/R)), rows=C.shape[0], rank_meet=int((s1 > 1e-8*s1[0]).sum()), smin_Sminus=float(s0[-1]/s0[0]), smin_meet=float(s1[-1]/s1[0]), out_p=out)
 ev, dr = find(NEV)
+if MODE == "h3":
+    for c in ev: print(json.dumps(h3(c, dr), ensure_ascii=False), flush=True)
+    sys.exit()
 for c in ev:
     o, d = event(c, SGN*dr); print(json.dumps(o), flush=True)
     if MODE == "time":
