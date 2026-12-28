@@ -1,0 +1,107 @@
+{
+ "inputs": {
+  "hyou_sha256": "5079d2778f08b3798aebed0543a518ef2d6b65ffd4033310509ee12358ad7270",
+  "kotei_sha256": "964b0f7843788716170960b2e7d3603d0d2ad8eb871ca645efddb924a32945af"
+ },
+ "runs": {
+  "MA_l_24_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": true,
+     "worst": -9.74154686414565e-06
+    },
+    "1a": {
+     "pass": true,
+     "worst": -1.5636520519439647e-11
+    },
+    "2": {
+     "pass": true,
+     "worst": -1.8849990194075086e-05
+    },
+    "3": {
+     "pass": true,
+     "worst": -0.00018849765075610762
+    },
+    "4": {
+     "pass": true,
+     "worst": -1.8849870611384467e-05
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": null,
+     "worst": null
+    },
+    "8": {
+     "pass": null,
+     "worst": null
+    }
+   },
+   "F": null,
+   "ident_dn_max": 1.0301797494620069e-16,
+   "p_RA_max": null,
+   "p_nominalR_max": null
+  },
+  "MA_h_24_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": true,
+     "worst": -2.384848845177484e-06
+    },
+    "1a": {
+     "pass": true,
+     "worst": -1.5501687360830526e-11
+    },
+    "2": {
+     "pass": true,
+     "worst": -6.0860612097602056e-06
+    },
+    "3": {
+     "pass": true,
+     "worst": -6.085698496281342e-05
+    },
+    "4": {
+     "pass": true,
+     "worst": -6.085926265243382e-06
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": null,
+     "worst": null
+    },
+    "8": {
+     "pass": null,
+     "worst": null
+    }
+   },
+   "F": null,
+   "ident_dn_max": 8.033778192943588e-17,
+   "p_RA_max": null,
+   "p_nominalR_max": null
+  }
+ },
+ "sheets": {
+  "MA": {
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない。段 1 の 2 本だけの読み。当てた線は全部内。MA_l_24_1：事後。MA_h_24_1：事後。「事後」：格子 24 の a・b の 2 本は、64 点の値を見た後の流し直し。PASS を合格の支えに数えない。FAIL・INVALID・NOT RUN・読めないは、ほかの 10 本と同じに M4 の a〜c の語に数える"
+  }
+ }
+}
