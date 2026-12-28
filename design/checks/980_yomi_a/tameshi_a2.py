@@ -425,6 +425,30 @@ def main(tmp, kotei, table, keep, bun):
                 x = Y.judge_run(b, dict(reads["S"], **{b: own, q_: pr}))[0]
                 check(f"決め 25：相手（{n}）の u_rho が{vl}、走りは{label} → 走りの note に書く", exp(x) and f"段 1 の相手 {q_} の u_rho に有限でない数" in x["note"], x)
     x = Y.judge_run(b, reads["S"])[0]; check("決め 25：相手が有限なら書かない", "段 1 の相手" not in x["note"], x)
+    # --- 主の決め 38（KETTEI_dan2.md、d4eb9572） ---
+    atai = lambda n: hashlib.sha256(mk.start[n][0].tobytes()).hexdigest()          # 始めの曲線の SHA-256（合う値）
+    start = lambda v: (lambda s: s["head"].update(start_sha256=v))
+    mazeru = lambda h: "".join(c.upper() if i % 2 else c for i, c in enumerate(h))
+    chigau = "A" * 64
+    same = lambda x: ok(x) and "head の始めと違う" not in x["note"]
+    for label, f in (("大文字", str.upper), ("大文字と小文字の混ぜ", mazeru)):
+        case(f"決め 38：M4 の start_sha256 が合う値の{label} → 内", a, start(f(atai(a))), lambda x: is_(6, "条件付き")(x) and "head の始めと違う" not in x["note"])
+        case(f"決め 38：S の start_sha256 が合う値の{label} → 内", b3, start(f(atai(b3))), same)
+    case("決め 38：M4 の start_sha256 が合わない大文字 → 行 1", a, start(chigau), words_("head の始めと違う"))
+    case("決め 38：S の start_sha256 が合わない大文字 → 行 1", b3, start(chigau), words_("head の始めと違う"))
+    case("決め 38：M4 の log の NaN と合う値の大文字 → 行 2、違いに書かない", a, both_(("sp", start(atai(a).upper()))), lambda x: fails()(x) and "head の始めと違う" not in x["note"])
+    case("決め 38・22：M4 の log の NaN と合わない大文字 → 行 2、note", a, both_(("sp", start(chigau))), fails("head の始めと違う"))
+    case("決め 38：S の合う値の大文字と線 7 の外 → 行 4", b3, lambda s: (start(atai(b3).upper())(s), put(s["u"], 720, 1.03 * B3)), is_(4, "未達", lines=["7"]))
+    case("決め 38・19：S の合わない大文字と線 7 の外 → 走り自身の違いで行 1", b3, lambda s: (start(chigau)(s), put(s["u"], 720, 1.03 * B3)), words_("head の始めと違う"))
+    for q_, n in ((z, "S0"), (e, "S2 の格子 24")):
+        for label, v in (("合う値の大文字", atai(q_).upper()), ("合わない大文字", chigau)):          # 相手は状態を開かないので、値は照らさない
+            case(f"決め 38：相手（{n}）の start_sha256 が{label} → 使える", q_, start(v), ok, b)
+    for q_, n in (() if bun == "mae" else ((z, "S0"), (e, "S2 の格子 24"))):
+        for label, v in (("合う値の大文字", atai(q_).upper()), ("合わない大文字", chigau), ("16 進でない字", "G" * 64)):
+            sp = copy.copy(base[q_]); sp["head"] = dict(start_sha256=v); mk.write(dan1, q_, sp); pr = Y.read_dan1(f"{dan1}/{q_}", q_, ksha); mk.write(dan1, q_, base[q_])
+            sp = copy.copy(base[b]); sp["u"] = list(sp["u"]); put(sp["u"], 720, 1.03 * B); mk.write(dan2, b, sp); own = Y.read_run(f"{dan2}/{b}", b, ksha); mk.write(dan2, b, base[b])
+            x = Y.judge_run(b, dict(reads["S"], **{b: own, q_: pr}))[0]
+            check(f"決め 38：相手（{n}）の start_sha256 が{label}、走りは線 7 の外 → 行 4", is_(4, "未達", lines=["7"])(x) and x["complete"] is (v != "G" * 64), x)
     # --- 主の決め 36・37（KETTEI_dan2.md、4374fe38） ---
     katachi = [("64 字の 16 進でない字", "g" * 64), ("1 字だけ 16 進でない", "0" * 63 + "z"), ("63 字", "0" * 63), ("65 字", "0" * 65), ("数", 1)]
     for q_, n in ((z, "S0"), (e, "S2 の格子 24")):
