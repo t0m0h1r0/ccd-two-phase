@@ -10,7 +10,12 @@ M2 散り：替わり J 個、theta_j は独立で一様（置き）、2 次の�
    (直) は J を増やすと比が 2 に寄り、(揃) は寄らない。
 """
 import numpy as np
-from scipy.linalg import expm
+
+
+def expm(S):                                            # S は対称（環境に scipy が無いので固有値で）
+    w, v = np.linalg.eigh(S)
+    return (v * np.exp(w)) @ v.T
+
 
 rng = np.random.default_rng(1035)
 
