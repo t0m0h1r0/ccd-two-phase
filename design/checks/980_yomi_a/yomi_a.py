@@ -1,5 +1,9 @@
-"""#980 段 1 の読みの台本（a）。yomi_a.py <dan1> <kotei980.json> <表 980_LINES.md> <out.json>
+"""#980 段 1 の読みの台本（a）。yomi_a.py <dan1> <kotei980.json> <表 980_LINES_M4_256.md> <out.json>
 根拠：表 design/checks/980_LINES.md（f3e581bf）、元の紙 design/checks/V_980_sen.md（90b9e078）、補い design/checks/980_yomi_hosoku.md（5adf7ccf）。欄の名：980_dai（7b53d457）。
+M4 の流し直し（1 区間 256 点）の段 1：固定の表 design/checks/980_LINES_M4_256.md（cda16166）。欄の名と組：980_dai（242c7efd）。読むのは MA の 2 本だけで、S は開かない（下の S の式は字のまま残り、呼ばれない）。
+  頭の ten = 256 と hyou = 上の紙の SHA-256 を走りごとに照らし、違う走りは INVALID（died が在っても INVALID が先）。
+  この 2 本は「事後」：PASS を合格の支えに数えない。FAIL・INVALID・NOT RUN・読めないは語に数える（未達が先、次に判定不能）。
+  FAIL は、線の外れのほか、died と、線 1〜4 に使う欄の有限でない数。
 最初に tools/ops/open_gate.py の require_open を組ごとに呼ぶ。許しの無い組の走りのファイルは、在るかも見ない。
 記号：歩 n（記録 k = n+1、n = 0..319）。E+_n = その歩の E_step.before（最後の E+ は終わりの欄 E_next[0]）、E-_{n+1} = E_step.after、
   P_n = work、Phi_n = E_step.visc、g = gamma。長さは kn の L0（歩の始めの曲線）と L1（歩の終わりの曲線）：
@@ -29,17 +33,19 @@
   ident_dn_max：|d_n - (-2 work_s - work_e - drop + g mu dA)| の最大（合否の線は無い）。
 語（段 1）：走り 1 本ごとに表を上から当てる。未達か判定不能の行だけを語にする（組は、未達が先、次に判定不能）。
 どれにも当たらなければ「語はまだ出ない」（row・word は null）。合格の語は出さない。
-組の中に complete でない走りが 1 本でも在れば、語を出さず、走りを名指す。
+complete でない走りは名指し、FAIL は未達、INVALID・NOT RUN・読めないは判定不能として組の語に数える。
 許しの無い組は、出力の runs にも sheets にも出さない。"""
 import os, sys
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"): os.environ[_v] = "1"
 import json, math, hashlib, importlib.util
 from fractions import Fraction as Fr
 
-TABLE_VERSION = "f3e581bf41e6be8f880993bbf08a49eeed3b9954"
-GROUPS = {"S": "980-S-dan1", "MA": "980-M4abc-dan1"}
-NAMES = {"S": [f"S{i}_{d}_24_1" for i in (0, 1) for d in "lh"] + [f"S2_{d}_24_{p}" for d in "lh" for p in "123"],
-         "MA": [f"MA_{d}_24_1" for d in "lh"]}
+TABLE_VERSION = "cda161667c80a5208f7cf85c57c653155624541b"
+HYOU_SHA = "5079d2778f08b3798aebed0543a518ef2d6b65ffd4033310509ee12358ad7270"
+TEN = 256
+JIGO = "事後"
+GROUPS = {"MA": "980-M4abc-256-dan1"}
+NAMES = {"MA": [f"MA_{d}_24_1" for d in "lh"]}
 LINES = ("1", "1a", "2", "3", "4", "5", "6", "7", "8")
 N, STEPS_PER_TIME = 24, None
 
@@ -63,7 +69,33 @@ def sha_file(f):
 
 
 class Bad(Exception):
-    pass
+    kind = "読めない"          # NOT RUN を含む
+
+
+class Invalid(Bad):
+    kind = "INVALID"
+
+
+class Fail(Bad):
+    kind = "FAIL"
+
+
+def not_finite(rows):
+    """線 1〜4 に使う欄（記録 0 の area、歩ごとの欄、E_next）に有限でない数が在るか。ほかの欄は見ない"""
+    def vals():
+        for r in rows:
+            if not isinstance(r, dict): continue
+            q = r.get("rec")
+            if isinstance(q, dict):
+                if q.get("k") == 0: yield q.get("area")
+                else:
+                    for k in ("work", "dsurf"): yield q.get(k)
+                    for box, keys in (("E_step", ("before", "after", "visc")),
+                                      ("kn", ("L0", "L1", "work_s", "work_e", "mu", "dA", "n_pts", "n_curve", "sg"))):
+                        if isinstance(q.get(box), dict):
+                            for k in keys: yield q[box].get(k)
+            if isinstance(r.get("E_next"), list) and r["E_next"]: yield r["E_next"][0]
+    return any(isinstance(v, float) and not math.isfinite(v) for v in vals())
 
 
 def num(x):
@@ -239,19 +271,23 @@ def _get(d, keys):
 
 
 def read_run(d, name, C, hyou_sha, kotei_hyou, kotei_sha):
-    """(hyou_ok, data | None, 理由)。data は complete な走りだけ"""
+    """(hyou_ok, data | None, 理由)。data は complete な走りだけ。data が無い時の理由は Bad（kind が区分）"""
     hyou_ok = False
     try:
         with open(os.path.join(d, "log")) as h: raw = h.read().splitlines()
-        rows = []
+        rows, torn = [], False
         for line in raw:
             try: rows.append(json.loads(line))
-            except ValueError: raise Bad("log に読めない行")
-        need(rows and "head" in rows[0], "head が無い")
-        head = rows[0]["head"]
-        hyou_ok = head.get("hyou") == hyou_sha == kotei_hyou
-        need(hyou_ok, "hyou の不一致")
-        need(not any("died" in r for r in rows), "途中で止まった（died）：表の「止まった」の行に当たる")
+            except ValueError: torn = True
+        head = rows[0].get("head") if rows and isinstance(rows[0], dict) else None
+        if isinstance(head, dict):          # 頭の照らしが先：違う走りは、died が在っても INVALID
+            hyou_ok = head.get("hyou") == hyou_sha == kotei_hyou
+            if not hyou_ok: raise Invalid("hyou の不一致")
+            if head.get("ten") != TEN: raise Invalid("ten の不一致")
+        if any(isinstance(r, dict) and "died" in r for r in rows): raise Fail("途中で止まった（died）：表の「止まった」の行に当たる")
+        if not_finite(rows): raise Fail("線に使う欄に有限でない数：表の「止まった」の行に当たる")
+        need(not torn, "log に読めない行")
+        need(isinstance(head, dict), "head が無い")
         need(head.get("name") == name and head.get("kn") is True, "head の名か kn")
         need(head.get("N") == N and head.get("M") == C["M"], "head の格子か歩の数")
         for key, val in (("tau", C["tau"]), ("SGM", C["gamma"]), ("R", C["R"]), ("rL", C["rL"]), ("rH", C["rH"]), ("muL", C["mu"]), ("muH", C["mu"])):
@@ -298,9 +334,9 @@ def read_run(d, name, C, hyou_sha, kotei_hyou, kotei_sha):
             need(bname == name and math.isclose(other, data["B_N"], rel_tol=1e-12), "B_N が 2 本の台本で合わない")
         return hyou_ok, data, ""
     except Bad as e:
-        return hyou_ok, None, str(e)
+        return hyou_ok, None, e
     except (OSError, UnicodeDecodeError, AttributeError, TypeError) as e:
-        return hyou_ok, None, "読めない：" + type(e).__name__
+        return hyou_ok, None, Bad("読めない：" + type(e).__name__)
 
 
 def line(worst):
@@ -369,14 +405,14 @@ def evaluate(name, data, C, s0):
 
 
 def sheet_word(results, incomplete, moved, split):
-    if incomplete:
-        return {"row": None, "word": None, "note": "complete でない走りが在るので語を出さない：" + "／".join(incomplete)}
-    listing = "、".join(f"{n}={'未達・判定不能の行に当たらない' if r is None else f'行{r[0]} {r[1]}'}" for n, r in results.items())
+    listing = "、".join(f"{n}={'未達・判定不能の行に当たらない' if r is None else f'行{r[0]} {r[1]}' if r[0] else r[1]}" for n, r in results.items())
+    if incomplete: listing += "。complete でない走り（P 統括へ）：" + "／".join(incomplete)
     if moved: listing += "。cells が替わった歩：" + "、".join(f"{n}（{v}）" for n, v in moved.items())
     if split: listing += "。圧力の 2 つの式が割れた走り（p_RA_max / p_nominalR_max）：" + "、".join(split)
+    listing += f"。格子 24 は{JIGO}：PASS を合格の支えに数えない"
     for word in ("未達", "判定不能"):
         hit = [r[0] for r in results.values() if r is not None and r[1] == word]
-        if hit: return {"row": min(hit), "word": word, "note": listing}
+        if hit: return {"row": min((q for q in hit if q), default=None), "word": word, "note": listing}
     return {"row": None, "word": None, "note": "語はまだ出ない（段 1 は合格の語を出さない。線 6 は読まない）。" + listing}
 
 
@@ -384,18 +420,22 @@ def main(dan1, kotei_path, table_path, out):
     allowed, why = gate()                      # 走りのファイルを読む前
     if not allowed: raise SystemExit("どの組も開けない：" + " / ".join(why.values()))
     with open(kotei_path, encoding="utf-8") as h: kotei = json.load(h)
-    hyou_sha, kotei_sha, kotei_hyou = sha_file(table_path), sha_file(kotei_path), _get(kotei, ("hyou", "SM"))
+    hyou_sha, kotei_sha, kotei_hyou = sha_file(table_path), sha_file(kotei_path), _get(kotei, ("hyou", "M4"))
+    if not hyou_sha == kotei_hyou == HYOU_SHA: raise SystemExit("渡した表か kotei980.json の hyou.M4 が、固定の表の SHA-256 と違う：走りを読まずに止まる")
     runs, sheets = {}, {}
     for sheet, names in NAMES.items():
         if sheet not in allowed: continue          # 許しの無い組は出力にも出さない
         loaded, incomplete, results, moved, split = {}, [], {}, {}, []
         for name in names:
-            empty = {"hyou_ok": False, "complete": False, "lines": {k: {"pass": None, "worst": None} for k in LINES}, "F": None, "ident_dn_max": None, "p_RA_max": None, "p_nominalR_max": None}
+            empty = {"hyou_ok": False, "complete": False, "class": None, "jigo": JIGO, "lines": {k: {"pass": None, "worst": None} for k in LINES}, "F": None, "ident_dn_max": None, "p_RA_max": None, "p_nominalR_max": None}
             runs[name] = empty
             C = consts(name, kotei)
             ok, data, reason = read_run(os.path.join(dan1, name), name, C, hyou_sha, kotei_hyou, kotei_sha)
             empty["hyou_ok"] = ok
-            if data is None: incomplete.append(f"{name}（{reason}）")
+            if data is None:
+                empty["class"] = reason.kind
+                incomplete.append(f"{name}（{reason.kind}：{reason}）")
+                results[name] = (None, "未達" if reason.kind == "FAIL" else "判定不能")
             else: loaded[name] = (data, C)
         for name, (data, C) in loaded.items():
             s0 = loaded.get(f"S0_{C['drop']}_24_1", (None, None))[0]
@@ -413,5 +453,5 @@ def main(dan1, kotei_path, table_path, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 5: raise SystemExit("使い方：yomi_a.py <dan1> <kotei980.json> <表 980_LINES.md> <out.json>")
+    if len(sys.argv) != 5: raise SystemExit("使い方：yomi_a.py <dan1> <kotei980.json> <表 980_LINES_M4_256.md> <out.json>")
     main(*sys.argv[1:])

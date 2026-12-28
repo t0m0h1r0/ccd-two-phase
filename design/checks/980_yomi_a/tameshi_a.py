@@ -1,9 +1,10 @@
-"""yomi_a.py を、作った入力と偽の門で確かめる。tameshi_a.py <一時の場所（無いこと）> <kotei980.json> <表 980_LINES.md> [--nokosu]
+"""yomi_a.py（M4 の流し直しの段 1）を、作った入力と偽の門で確かめる。
+tameshi_a.py <一時の場所（無いこと）> <kotei980.json> <表 980_LINES_M4_256.md> [--nokosu]
 一時の場所に木を作り、yomi_a.py の写しと偽の tools/ops/open_gate.py を置く。偽の門が使われる事を先に確かめ、外れたら何も試さない。
-実の走りは読まない。偽の置き場は段 1 の 12 本（320 歩。MA を含めて全部の状態が在り、gate.jsonl は歩 1・10・20…320）。"""
+実の走りは読まない。偽の置き場は MA の 2 本（320 歩。全部の状態のファイルが在り、gate.jsonl は歩 1・10・20…320）。"""
 import os, sys
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"): os.environ[_v] = "1"
-import copy, hashlib, importlib.util, json, math, shutil, subprocess
+import copy, hashlib, json, math, shutil, subprocess
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,119 +17,65 @@ def require_open(table_version, group, repo=None):
     if group not in ok: raise SystemExit("FAKE-GATE: not permitted " + group)
     return "0" * 40
 '''
-NAMES = [f"S{i}_{d}_24_1" for i in (0, 1) for d in "lh"] + [f"S2_{d}_24_{p}" for d in "lh" for p in "123"] + [f"MA_{d}_24_1" for d in "lh"]
+VER, GROUP = "cda161667c80a5208f7cf85c57c653155624541b", "980-M4abc-256-dan1"
+NAMES = ["MA_l_24_1", "MA_h_24_1"]
+A, B = NAMES
 M, TAU, GAMMA, R, NC = 320, 1.0 / 320, 0.1, 0.26, 16
 DELTA, E0, LEN = 0.001 / 320, 0.002, 1.6
 AREA_M = ((LEN - 0.01) / 2) ** 2 / math.pi      # gamma (L - 2 sqrt(pi A)) = .001、V = .003
-
-
-def load(path, name):
-    spec = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+NAN = float("nan")
 
 
 def sha(f):
     with open(f, "rb") as h: return hashlib.sha256(h.read()).hexdigest()
 
 
-def curve(Y, uneven):
-    """節点の円（中心はずらさない）を通る 5 次の曲線の係数"""
-    F0 = [float(v) for v in Y.basis()[0]]
-    A = np.zeros((NC, NC))
-    for j in range(NC):
-        for a in range(6): A[j, (j + a - 2) % NC] += F0[a]
-    t = 2 * np.pi * np.arange(NC) / NC
-    if uneven: t = t + 0.02 * np.sin(2 * t + 0.7)
-    z = 0.5 + 0.5j + R * np.exp(1j * t)
-    return np.linalg.solve(A, z.real) + 1j * np.linalg.solve(A, z.imag)
+def spec_base():
+    return dict(phi=[DELTA] * M, d=[0.0] * M, seam=[0.0] * M, u=[0.01] * (M + 1), n_pts=1000, L0=[LEN] * M, L1=[LEN] * M)
 
 
-class States:
-    """偽の状態。半径 R の面積にそろえた、節点の円の曲線"""
-    def __init__(s, Y):
-        s.Y = Y
-        s.even = s.fit(curve(Y, False), math.pi * R * R)
-
-    def fit(s, c, area):
-        """中心 .5+.5i のまわりに伸び縮みして面積を area にする"""
-        z0 = 0.5 + 0.5j
-        for _ in range(2): c = z0 + (c - z0) * math.sqrt(area / s.Y.Curve(c).A)
-        return c
-
-    def bumped(s, eps):
-        """山 2 つのゆがみ（面積は同じ）"""
-        F0 = [float(v) for v in s.Y.basis()[0]]
-        A = np.zeros((NC, NC))
-        for j in range(NC):
-            for a in range(6): A[j, (j + a - 2) % NC] += F0[a]
-        t = 2 * np.pi * np.arange(NC) / NC
-        z = 0.5 + 0.5j + R * (1 + eps * np.cos(2 * t)) * np.exp(1j * t)
-        return s.fit(np.linalg.solve(A, z.real) + 1j * np.linalg.solve(A, z.imag), math.pi * R * R)
-
-    def scaled(s, factor):
-        z0 = 0.5 + 0.5j
-        return z0 + (s.even - z0) * factor
-
-
-def spec_base(name, bn):
-    kind = name.split("_")[0]
-    if kind == "MA":
-        return dict(phi=[DELTA] * M, d=[0.0] * M, seam=[0.0] * M, u=[0.01] * (M + 1), spd=[0.02] * (M + 1), area=[AREA_M] * (M + 1),
-                    dual=1e-18, n_pts=1000, L0=[LEN] * M, L1=[LEN] * M)
-    u =1e-13 if kind in ("S0", "S1") else 0.5 * bn[name]
-    return dict(phi=[1e-24] * M, d=[0.0] * M, seam=[0.0] * M, u=[u] * (M + 1), spd=[1e-12 if kind != "S2" else 1e-5] * (M + 1),
-                area=None, dual=1e-16, n_pts=1000, curves={}, mids={}, cells_from=None, scale=1.0, area_add={}, L0=[LEN] * M, L1=[LEN] * M)
-
-
-def write_states(d, sp, st):
-    """S の状態を書き、記録の面積の列を返す。st_{k} の cm は、何も言わなければ s_{k} と同じ曲線"""
-    base = st.scaled(sp["scale"]); areas = []
-    for k in range(M + 1):
-        c = sp["curves"].get(k, base)
-        cells = np.array([1, 0] if sp["cells_from"] is not None and k >= sp["cells_from"] else [0, 0])
-        move = complex(*cells) / 24
-        areas.append(st.Y.Curve(c - move).A + sp["area_add"].get(k, 0.0))
-        np.savez(f"{d}/s_{k:03d}.npz", c1=c - move, y1=np.zeros(1), cells=cells)
-        if k: np.savez(f"{d}/st_{k:03d}.npz", cm=sp["mids"].get(k, c) - move, ym=np.zeros(1))
-    return areas, sp["curves"].get(0, base)
-
-
-def write_run(dan1, name, sp, meta, head_edit=None, rows_edit=None, bn_scale=1.0):
+def write_run(dan1, name, sp, meta, head_edit=None, rows_edit=None):
     d = os.path.join(dan1, name); os.makedirs(d, exist_ok=True)
-    kind, drop = name.split("_")[0], name.split("_")[1]
-    if kind[0] == "S":
-        areas, c = write_states(d, sp, meta["states"])
-        sp = dict(sp, area=areas)
-        b = meta["states"].Y.bn_value(c, GAMMA) if kind == "S2" else 0.0
-    else:          # MA にも状態が在る（台本は在る事だけを見る）
-        c = meta["states"].fit(meta["states"].even, AREA_M)
-        for k in range(M + 1):
+    drop = name.split("_")[1]
+    c = np.exp(2j * np.pi * np.arange(NC) / NC) * R + 0.5 + 0.5j
+    for k in range(M + 1):
+        if not os.path.exists(f"{d}/s_{k:03d}.npz"):
             np.savez(f"{d}/s_{k:03d}.npz", c1=c, y1=np.zeros(1), cells=np.zeros(2, int))
             if k: np.savez(f"{d}/st_{k:03d}.npz", cm=c, ym=np.zeros(1))
-    head =dict(name=name, hyou=meta["hyou"], kn=True, N=24, M=M, tau=TAU, SGM=GAMMA, R=R, rL=0.001 if drop == "l" else 1.0,
+    head = dict(name=name, hyou=meta["hyou"], ten=256, kn=True, N=24, M=M, tau=TAU, SGM=GAMMA, R=R, rL=0.001 if drop == "l" else 1.0,
                 rH=1.0 if drop == "l" else 0.001, muL=0.01, muH=0.01, start_sha256=hashlib.sha256(c.tobytes()).hexdigest(),
                 sha256={"kotei980.json": meta["kotei"]})
     if head_edit: head.update(head_edit)
     rows = [dict(head=head), dict(lines=dict(curve=1.0, solve=1.0, theta=1.0, map=1.0), CQ=0.01)]
-    E = E0 if kind == "MA" else 0.0
-    rec = lambda k: dict(k=k, cells=[0, 0], u_rho=sp["u"][k], umax_L=sp["spd"][k], umax_H=sp["spd"][k] / 2, area=sp["area"][k], e_L=float("nan"))
+    E = E0
+    rec = lambda k: dict(k=k, cells=[0, 0], u_rho=sp["u"][k], umax_L=0.02, umax_H=0.01, area=AREA_M, e_L=NAN)
     rows.append(dict(rec=rec(0)))
     for n in range(M):
         after = E + sp["d"][n] - sp["phi"][n]
-        kn = dict(L0=sp["L0"][n], L1=sp["L1"][n],work_s=0.0, work_e=0.0, drop=0.0, mu=0.0, dA=0.0, dual_s=sp["dual"], dual_e=sp["dual"],
+        kn = dict(L0=sp["L0"][n], L1=sp["L1"][n], work_s=0.0, work_e=0.0, drop=0.0, mu=0.0, dA=0.0, dual_s=1e-18, dual_e=1e-18,
                   n_pts=sp["n_pts"], n_curve=800, sg=GAMMA)
-        r = rec(n + 1); r.update(E_step=dict(before=E, after=after, visc=sp["phi"][n]), kn=kn, work=0.0, dsurf=GAMMA * (sp["L1"][n] - sp["L0"][n]), stop=dict(curve=1e-18, solve=1e-18, theta=1e-18, map=1e-18))
+        r = rec(n + 1); r.update(E_step=dict(before=E, after=after, visc=sp["phi"][n]), kn=kn, work=0.0, dsurf=GAMMA * (sp["L1"][n] - sp["L0"][n]),
+                                 stop=dict(curve=1e-18, solve=1e-18, theta=1e-18, map=1e-18))
         rows.append(dict(rec=r)); E = after + sp["seam"][n]
     rows.append(dict(done=True, secs=1.0, cpu=1.0, peak_GB=0.5, E_next=[E, 0.0]))
     if rows_edit: rows = rows_edit(rows)
-    with open(d + "/log", "w") as f: f.writelines(json.dumps(q) + "\n" for q in rows)
+    with open(d + "/log", "w") as f: f.writelines((q if isinstance(q, str) else json.dumps(q)) + "\n" for q in rows)
     with open(d + "/gate.jsonl", "w") as f: f.writelines(json.dumps(dict(k=k)) + "\n" for k in [1, *range(10, M + 1, 10)])
     with open(d + "/deguchi.json", "w") as f: json.dump(dict(name=name, steps=M, log_sha256=sha(d + "/log"), gate_sha256=sha(d + "/gate.jsonl")), f)
-    if kind[0] == "S":
-        with open(d + "/bn.json", "w") as f: json.dump(dict(name=name, B_N=repr(b * bn_scale)), f)
 
 
 def at(lst, i, v):
     lst[i] = v
+
+
+def edit_rec(k, f):
+    def g(rows):
+        f(rows[2 + k]["rec"]); return rows
+    return g
+
+
+def died(rows):
+    return rows[:40] + [dict(died=38, why="x")]
 
 
 def main(tmp, kotei, table, keep):
@@ -137,168 +84,116 @@ def main(tmp, kotei, table, keep):
     os.makedirs(tool); os.makedirs(ops)
     shutil.copy(HERE + "/yomi_a.py", tool + "/yomi_a.py")
     with open(ops + "/open_gate.py", "w") as f: f.write(FAKE)
-    allow = lambda *g: open(ops + "/allow.txt", "w").write(" ".join(g))
+
+    def allow(*g):
+        with open(ops + "/allow.txt", "w") as f: f.write(" ".join(g))
     results = []
 
-    def run(label, out="out.json", dan=None):
-        o = f"{tmp}/{out}"
+    def run(dan=None, tbl=None, kt=None):
+        o = f"{tmp}/out.json"
         if os.path.exists(o): os.remove(o)
-        p = subprocess.run([sys.executable, "-I", tool + "/yomi_a.py", dan or dan1, kotei, table, o], capture_output=True, text=True)
+        p = subprocess.run([sys.executable, "-I", tool + "/yomi_a.py", dan or dan1, kt or kotei, tbl or table, o], capture_output=True, text=True)
         return p, (json.load(open(o)) if os.path.exists(o) else None)
 
     def check(label, cond, info=""):
         results.append(bool(cond)); print(("OK " if cond else "NG ") + label + ("" if cond else " : " + str(info)[:600]))
 
+    def calls():
+        return open(ops + "/calls.txt").read().splitlines() if os.path.exists(ops + "/calls.txt") else []
+
     # --- 偽の門が使われる事（走りの置き場が無いまま、全部断る） ---
     allow()
-    p, q = run("deny", dan=tmp + "/nai")
-    called = os.path.exists(ops + "/calls.txt") and open(ops + "/calls.txt").read().count("FAKE ") == 2
-    check("偽の門が使われ、全部断ると出力が無い", p.returncode == 1 and q is None and called and "FAKE-GATE" in p.stderr, p.stderr)
+    p, q = run(dan=tmp + "/nai")
+    check("偽の門が使われ、表の版と組の名で 1 回呼ばれ、断ると出力が無い",
+          p.returncode == 1 and q is None and calls() == [f"FAKE {VER} {GROUP}"] and "FAKE-GATE" in p.stderr, (calls(), p.stderr))
     if not results[-1]: raise SystemExit("偽の門が使われていない：止める")
+    allow("980-S-dan1", "980-S-dan2", "980-M4abc-dan1")
+    p, q = run(dan=tmp + "/nai")
+    check("前の版の組の許しでは開かない", p.returncode == 1 and q is None and "FAKE-GATE" in p.stderr, p.stderr)
+    allow(GROUP)
 
-    Y = load(tool + "/yomi_a.py", "yomi_copy")
-    st = States(Y)
-    check("等間隔の円の B_N が 980_dai の README の値 2.203e-7 と合う", math.isclose(Y.bn_value(curve(Y, False), GAMMA), 2.203e-7, rel_tol=5e-4))
-    bn = {n: Y.bn_value(st.even, GAMMA) for n in NAMES if n[0] == "S"}
-    o, b = Y.Curve(st.even), Y.Curve(st.bumped(3e-5))
-    check("形の量の手の値（円はほぼ 0、ゆがみ 3e-5 は約 3e-5）", Y.shape(o, R) < 1e-6 and math.isclose(Y.shape(b, R), 3e-5, rel_tol=0.05), (Y.shape(o, R), Y.shape(b, R)))
-    check("圧力の量の手の値（円では q R = 1）", abs(Y.pressure_q(o, o, o, o) * R - 1) < 1e-6, Y.pressure_q(o, o, o, o) * R - 1)
-    meta = dict(states=st, hyou=sha(table), kotei=sha(kotei))
-    base = {n: spec_base(n, bn) for n in NAMES}
+    meta = dict(hyou=sha(table), kotei=sha(kotei))
+    base = {n: spec_base() for n in NAMES}
     for n in NAMES: write_run(dan1, n, base[n], meta)
+    os.makedirs(dan1 + "/S0_l_24_1"); os.mkfifo(dan1 + "/S0_l_24_1/log")      # 開けば止まらなくなる物
 
-    for group, sheet in (("980-M4abc-dan1", "MA"), ("980-S-dan1", "S")):
-        allow(group)
-        p, q = run("one group " + sheet)
-        want = {n for n in NAMES if n.startswith("MA") == (sheet == "MA")}
-        ok = q and set(q["runs"]) == want and set(q["sheets"]) == {sheet} and all(x["complete"] for x in q["runs"].values())
-        check(f"片方の組だけの許し（{sheet}）：ほかの組は runs にも sheets にも出ない", ok, p.stderr or q)
-    allow("980-S-dan1", "980-M4abc-dan1")
-
-    p, q = run("all pass")
+    p, q = run()
     r = q["runs"] if q else {}
-    good = q and all(x["complete"] and x["hyou_ok"] for x in r.values()) and not any(v["pass"] is False for x in r.values() for v in x["lines"].values())
-    good = good and all(r[n]["lines"][k]["pass"] for n in r if n.startswith("MA") for k in ("1", "1a", "2", "3", "4"))
-    good = good and r["S0_l_24_1"]["lines"]["5"]["pass"] and r["S2_l_24_1"]["lines"]["7"]["pass"] and r["S2_l_24_1"]["lines"]["8"]["pass"] is True
-    good = good and all((r[n]["p_RA_max"] is None) == n.startswith("MA") and (r[n]["p_nominalR_max"] is None) == n.startswith("MA") for n in r)
-    good = good and all(r[n]["lines"]["8"]["pass"] is None for n in r if n.startswith("MA"))
-    check("全部通る：MA も S も語はまだ出ない", good and all(s["word"] is None and s["row"] is None and s["note"].startswith("語はまだ出ない") for s in q["sheets"].values()), p.stderr or q["sheets"])
-    F2 = 80 * (3e-16 + math.sqrt(1e-24 / (TAU * 0.01)) * 2e-18) + 10 * 1e-13
-    check("F の手の数（S0 と S2）", math.isclose(r["S0_l_24_1"]["F"], 320 *(3e-16 + math.sqrt(1e-24 / (TAU * 0.01)) * 2e-18), rel_tol=1e-9)
-          and math.isclose(r["S2_h_24_3"]["F"], F2, rel_tol=1e-9) and r["MA_l_24_1"]["F"] is None, (r["S0_l_24_1"]["F"], r["S2_h_24_3"]["F"]))
+    good = q and set(r) == set(NAMES) and set(q["sheets"]) == {"MA"} and all(x["complete"] and x["hyou_ok"] and x["class"] is None and x["jigo"] == "事後" for x in r.values())
+    good = good and all(r[n]["lines"][k]["pass"] is True for n in r for k in ("1", "1a", "2", "3", "4"))
+    s = q["sheets"]["MA"] if q else {}
+    check("2 本とも内：S は出ず、語はまだ出ない、事後の字", good and s["word"] is None and s["row"] is None and s["note"].startswith("語はまだ出ない") and "事後" in s["note"], p.stderr or q)
 
-    def case(label, name, edit, expect, **kw):
-        """1 本だけ替えて読み、戻す。expect(run, q) -> bool"""
-        sp = copy.deepcopy(base[name]); edit(sp); write_run(dan1, name, sp, meta, **kw)
-        p, q = run(label)
-        x = q["runs"][name] if q else None
-        check(label, q is not None and expect(x, q), p.stderr or (x, q["sheets"]))
-        write_run(dan1, name, base[name], meta)
+    p, q = run(tbl=kotei)
+    check("渡した表の SHA-256 が違う：走りを読まずに止まる", p.returncode == 1 and q is None and "SHA-256" in p.stderr, p.stderr)
+    bad = json.load(open(kotei)); bad["hyou"]["M4"]["v"] = "0" * 64
+    with open(tmp + "/kotei_bad.json", "w") as f: json.dump(bad, f)
+    p, q = run(kt=tmp + "/kotei_bad.json")
+    check("kotei の hyou.M4 が違う：走りを読まずに止まる", p.returncode == 1 and q is None and "SHA-256" in p.stderr, p.stderr)
+
+    def case(label, edits, expect):
+        """edits：名 -> dict(spec=…, head_edit=…, rows_edit=…)。読んで、戻す。expect(runs, sheet) -> bool"""
+        for n, kw in edits.items():
+            kw = dict(kw); sp = copy.deepcopy(base[n]); kw.pop("spec", lambda s: None)(sp); write_run(dan1, n, sp, meta, **kw)
+        p, q = run()
+        check(label, q is not None and expect(q["runs"], q["sheets"]["MA"]), p.stderr or q)
+        for n in edits: write_run(dan1, n, base[n], meta)
 
     failed = lambda x: sorted(k for k, v in x["lines"].items() if v["pass"] is False)
-    fail_only = lambda lines, sheet, row: (lambda x, q: x["complete"] and failed(x) == lines and q["sheets"][sheet]["word"] == "未達" and q["sheets"][sheet]["row"] == row)
-    ma = "MA_l_24_1"
-    case("線 1 だけ外れる", ma, lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, 1e-9)), fail_only(["1"], "MA", 5))
-    case("線 1a だけ外れる", ma, lambda s: (at(s["d"], 9, DELTA / 2), at(s["seam"], 9, -DELTA / 2)), fail_only(["1a"], "MA", 5))
-    case("線 2 と 4 が外れる（線 2 だけは作れない）", ma, lambda s: (at(s["phi"], 9, 5e-6), at(s["seam"], 9, 5e-6)), fail_only(["2", "4"], "MA", 5))
-    case("線 3 だけ外れる", ma, lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, -5e-5)), fail_only(["3"], "MA", 5))
-    case("線 4 だけ外れる", ma, lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, -5e-6), at(s["phi"], 19, 5e-6), at(s["seam"], 19, 5e-6)), fail_only(["4"], "MA", 5))
-    # --- L+_{n+1} は次の歩の L0（最後の歩は自分の L1） ---
-    case("次の歩の L0 がずれる（g dL = 1e-9）：線 1 だけ外れる", ma, lambda s: (at(s["phi"], 9, 0.0), at(s["L0"], 10, LEN + 1e-8)), fail_only(["1"], "MA", 5))
-    case("次の歩の L0 がずれる（g dL = 5e-6）：線 1・2・4 が外れる", ma, lambda s: at(s["L0"], 10, LEN + 5e-5), fail_only(["1", "2", "4"], "MA", 5))
-    case("最後の歩は自分の L1：線 1・1a・2 が外れ、4 は内", ma, lambda s: at(s["L1"], M - 1, LEN + 5e-5), fail_only(["1", "1a", "2"], "MA", 5))
-    # --- visc が負でも欠けにしない（F の平方根の中だけ 0 で切る） ---
-    F1 = 3e-16 + math.sqrt(1e-24 / (TAU * 0.01)) * 2e-18
-    case("visc が負：complete のまま、F はその歩の g の項が 0", "S0_l_24_1", lambda s: at(s["phi"], 5, -1e-24),
-         lambda x, q: x["complete"] and math.isclose(x["F"], 319 * F1 + 3e-16, rel_tol=1e-12))
-    case("線 5 だけ外れる（u_rho）", "S1_h_24_1", lambda s: at(s["u"], 320, 2e-11), fail_only(["5"], "S", 4))
-    case("線 5 だけ外れる（速さ）", "S0_l_24_1", lambda s: at(s["spd"], 3, 2e-9), fail_only(["5"], "S", 4))
-    case("線 7 だけ外れる（u_rho）", "S2_l_24_2", lambda s: at(s["u"], 200, 1.03 * bn["S2_l_24_2"]), fail_only(["7"], "S", 4))
-    case("線 7 の内（1.01 B_N）", "S2_l_24_2", lambda s: at(s["u"], 200, 1.01 * bn["S2_l_24_2"]), lambda x, q: x["lines"]["7"]["pass"] is True)
-    case("線 7 だけ外れる（速さ）", "S2_h_24_1", lambda s: at(s["spd"], 1, 7e-4), fail_only(["7"], "S", 4))
-    def only8(area=False, shp=False, ra=False, nom=False):
-        """線 8 だけが外れ、圧力の 2 つの欄が期待の側に在る（面積と形は worst の大きさで見分ける）"""
-        def f(x, q):
-            ok = x["complete"] and failed(x) == ["8"] and q["sheets"]["S"]["word"] == "未達" and q["sheets"]["S"]["row"] == 4
-            ok = ok and (x["p_RA_max"] > 1e-6) is ra and (x["p_nominalR_max"] > 1e-6) is nom
-            w = x["lines"]["8"]["worst"]
-            if area: ok = ok and 0 < w < 1e-9
-            if shp: ok = ok and math.isclose(w, 2e-5, rel_tol=0.1)
-            return ok
-        return f
+    no_lines = lambda x: not x["complete"] and all(v["pass"] is None for v in x["lines"].values())
+    word = lambda s, w, row: s["word"] == w and s["row"] == row
+    out = lambda lines: (lambda r, s: r[A]["complete"] and failed(r[A]) == lines and word(s, "未達", 5))
+    kind = lambda c, w: (lambda r, s: no_lines(r[A]) and r[A]["class"] == c and word(s, w, None) and A in s["note"] and c in s["note"])
 
-    case("線 8：面積だけ（状態の曲線の面積）", "S2_h_24_2", lambda s: s["curves"].update({100: st.scaled(1 + 5e-12)}), only8(area=True))
-    case("線 8：記録の area だけのずれ（1e-11）は面積に数えない", "S2_h_24_2", lambda s: s["area_add"].update({100: 1e-11}),
-         lambda x, q: x["complete"] and x["lines"]["8"]["pass"] is True)
-    case("線 8：形だけ", "S2_h_24_2", lambda s: s["curves"].update({100: st.bumped(3e-5)}), only8(shp=True))
-    case("線 8：圧力の名目の R だけが外", "S1_l_24_1", lambda s: s.update(scale=1 + 5e-6), only8(nom=True))
-    case("線 8：圧力の R_A だけが外（面積も外れる）", "S1_l_24_1",
-         lambda s: s["curves"].update({99: st.scaled(1 + 1.5e-6), 100: st.scaled(1 - 1.5e-6)}), only8(ra=True))     # R_A の式は 1.5e-6、名目の式は 7.5e-7
-    case("線 8：圧力の 2 つとも外", "S0_h_24_1", lambda s: s["curves"].update({50: st.scaled(1 + 2e-5)}),
-         lambda x, q: failed(x) == ["8"] and x["p_RA_max"] > 1e-6 and x["p_nominalR_max"] > 1e-6)
-    case("cells が替わる歩：枠をそろえて内、note に書く", "S1_h_24_1", lambda s: s.update(cells_from=100),
-         lambda x, q: x["complete"] and x["lines"]["8"]["pass"] is True and "cells が替わった歩" in q["sheets"]["S"]["note"])
-    case("線 5 の外で F > 1e-11：行 3、組の語は出さない", "S1_l_24_1", lambda s: (at(s["u"], 5, 2e-11), s.update(dual=1e-13)),
-         lambda x, q: failed(x) == ["5"] and "S1_l_24_1=行3 判定不能" in q["sheets"]["S"]["note"] and q["sheets"]["S"]["word"] == "判定不能" and q["sheets"]["S"]["row"] == 3)
-    case("S2 の u_rho が 1e-11 以下：行 2", "S2_l_24_1", lambda s: s.update(u=[1e-12] * 321),
-         lambda x, q: "S2_l_24_1=行2 判定不能" in q["sheets"]["S"]["note"])
-    case("MA の散逸が小さい：行 3", ma, lambda s: s.update(phi=[DELTA / 100] * M),
-         lambda x, q: q["sheets"]["MA"]["word"] == "判定不能" and q["sheets"]["MA"]["row"] == 3)
-    case("MA の許しが線に近い：行 4", ma, lambda s: s.update(n_pts=10 ** 9),
-         lambda x, q: q["sheets"]["MA"]["word"] == "判定不能" and q["sheets"]["MA"]["row"] == 4)
+    # --- 線の内と外 ---
+    case("線 1 だけ外", {A: dict(spec=lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, 1e-9)))}, out(["1"]))
+    case("線 1a だけ外", {A: dict(spec=lambda s: (at(s["d"], 9, DELTA / 2), at(s["seam"], 9, -DELTA / 2)))}, out(["1a"]))
+    case("線 2 と 4 が外", {A: dict(spec=lambda s: (at(s["phi"], 9, 5e-6), at(s["seam"], 9, 5e-6)))}, out(["2", "4"]))
+    case("線 3 だけ外", {A: dict(spec=lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, -5e-5)))}, out(["3"]))
+    case("線 4 だけ外", {A: dict(spec=lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, -5e-6), at(s["phi"], 19, 5e-6), at(s["seam"], 19, 5e-6)))}, out(["4"]))
+    case("散逸が小さい：行 3 判定不能", {A: dict(spec=lambda s: s.update(phi=[DELTA / 100] * M))}, lambda r, s: word(s, "判定不能", 3))
+    case("許しが線に近い：行 4 判定不能", {A: dict(spec=lambda s: s.update(n_pts=10 ** 9))}, lambda r, s: word(s, "判定不能", 4))
 
-    # --- cells が替わる歩で、前の歩の終わりの曲線が同じ枠にそろってから圧力の式へ渡る事 ---
-    # 圧力の式は曲線の微分と面積だけを使い、平行移動で値が変わらない。値では見分けられないので、渡る曲線そのものを見る
-    d = f"{tmp}/waku"; os.makedirs(d)
-    sp = copy.deepcopy(base["S1_h_24_1"]); sp["cells_from"] = 100
-    areas, _ = write_states(d, sp, st)
-    real, seen = Y.pressure_q, []
+    # --- ten と hyou ---
+    for label, v in (("64", 64), ("512", 512), ("字の 256", "256"), ("無し", None)):
+        case(f"ten が {label}：INVALID、語は判定不能", {A: dict(head_edit=dict(ten=v))},
+             lambda r, s: kind("INVALID", "判定不能")(r, s) and r[A]["hyou_ok"] and r[B]["complete"])
+    for label, v in (("でたらめ", "0" * 64), ("前の表の物", "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7")):
+        case(f"hyou が{label}：INVALID", {A: dict(head_edit=dict(hyou=v))}, lambda r, s: kind("INVALID", "判定不能")(r, s) and not r[A]["hyou_ok"])
+    case("ten 違い ＋ died：INVALID が先", {A: dict(head_edit=dict(ten=64), rows_edit=died)}, kind("INVALID", "判定不能"))
+    case("hyou 違い ＋ died：INVALID が先", {A: dict(head_edit=dict(hyou="0" * 64), rows_edit=died)}, kind("INVALID", "判定不能"))
+    case("ten 違い ＋ NaN：INVALID が先", {A: dict(head_edit=dict(ten=64), rows_edit=edit_rec(3, lambda r: r["E_step"].update(visc=NAN)))}, kind("INVALID", "判定不能"))
+    case("INVALID ともう 1 本の線の外れ：未達が先", {A: dict(head_edit=dict(ten=64)), B: dict(spec=lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, 1e-9)))},
+         lambda r, s: word(s, "未達", 5) and r[A]["class"] == "INVALID")
 
-    def spy(o, m, a, e):
-        seen.append((float(abs(o.c - a.c).max()), float(abs(m.c - a.c).max()), float(abs(e.c - a.c).max())))
-        return real(o, m, a, e)
+    # --- died と有限でない数 ---
+    case("died：FAIL、語は未達（事後でも数える）", {A: dict(rows_edit=died)}, kind("FAIL", "未達"))
+    case("died ＋ 壊れた行：FAIL", {A: dict(rows_edit=lambda rows: died(rows) + ['{"rec": '])}, kind("FAIL", "未達"))
+    case("died ＋ もう 1 本が INVALID：未達", {A: dict(rows_edit=died), B: dict(head_edit=dict(ten=64))}, lambda r, s: word(s, "未達", None))
+    for label, fn in (("E_step.visc が inf", edit_rec(3, lambda r: r["E_step"].update(visc=float("inf")))),
+                      ("kn.L1 が NaN", edit_rec(7, lambda r: r["kn"].update(L1=NAN))),
+                      ("work が NaN", edit_rec(7, lambda r: r.update(work=NAN))),
+                      ("記録 0 の area が NaN", edit_rec(0, lambda r: r.update(area=NAN)))):
+        case(f"線に使う欄：{label}：FAIL", {A: dict(rows_edit=fn)}, kind("FAIL", "未達"))
+    for label, fn in (("u_rho が NaN", edit_rec(3, lambda r: r.update(u_rho=NAN))),
+                      ("dual_s が NaN", edit_rec(3, lambda r: r["kn"].update(dual_s=NAN)))):
+        case(f"線に使わない欄：{label}：未達にしない（判定不能）", {A: dict(rows_edit=fn)}, kind("読めない", "判定不能"))
 
-    Y.pressure_q = spy
-    cq = Y.curve_quantities(d, dict(M=M, R=R), areas)
-    Y.pressure_q = real
-    with np.load(f"{d}/s_099.npz") as z0, np.load(f"{d}/s_100.npz") as z1: raw = float(abs(z0["c1"] - z1["c1"]).max())
-    check("cells が替わる歩（100）：ファイルの枠は 1/24 ずれ、式へ渡る 3 つの曲線は同じ枠",
-          cq["moved"] == [100] and math.isclose(raw, 1 / 24, rel_tol=1e-12) and max(seen[99]) < 1e-14 and len(seen) == M, (cq["moved"], raw, seen[99]))
+    # --- 記録の欠け ---
+    for label, fn in (("歩の欠け", lambda rows: rows[:50] + rows[51:]),
+                      ("欄の欠け（dual_s）", edit_rec(7, lambda r: r["kn"].pop("dual_s"))),
+                      ("終わりの行が無い", lambda rows: rows[:-1]),
+                      ("壊れた行", lambda rows: rows + ["{"]),
+                      ("head が無い", lambda rows: rows[1:])):
+        case(f"{label}：読めない、語は判定不能", {A: dict(rows_edit=fn)}, kind("読めない", "判定不能"))
+    case("head の物性が違う：読めない", {A: dict(head_edit=dict(muL=0.02))}, kind("読めない", "判定不能"))
 
-    def rows_case(label, name, fn, hyou_ok=True, **kw):
-        sheet = "MA" if name.startswith("MA") else "S"
-        case(label, name, lambda s: None, lambda x, q: x["complete"] is False and x["hyou_ok"] is hyou_ok and q["sheets"][sheet]["word"] is None
-             and q["sheets"][sheet]["row"] is None and all(v["pass"] is None for v in x["lines"].values()), rows_edit=fn, **kw)
-
-    def edit_rec(k, f):
-        def g(rows):
-            f(rows[2 + k]["rec"]); return rows
-        return g
-
-    rows_case("歩の欠け", ma, lambda rows: rows[:50] + rows[51:])
-    rows_case("欄の欠け（dual_s）", ma, edit_rec(7, lambda r: r["kn"].pop("dual_s")))
-    rows_case("欄の欠け（stop.theta）", "S0_h_24_1", edit_rec(7, lambda r: r["stop"].pop("theta")))
-    rows_case("NaN", "S0_l_24_1", edit_rec(3, lambda r: r.update(u_rho=float("nan"))))
-    rows_case("非有限（inf）", ma, edit_rec(3, lambda r: r["E_step"].update(visc=float("inf"))))
-    rows_case("終わりの行が無い", ma, lambda rows: rows[:-1])
-    rows_case("途中で止まった", ma, lambda rows: rows[:40] + [dict(died=38, why="x")])
-    rows_case("hyou の違い", "S2_l_24_3", None, hyou_ok=False, head_edit=dict(hyou="0" * 64))
-    rows_case("B_N が合わない", "S2_l_24_3", None, bn_scale=1 + 1e-9)
-    rows_case("head の物性が違う", ma, None, head_edit=dict(muL=0.02))
-
-    def file_case(label, path, sheet):
-        full = f"{dan1}/{path}"; os.rename(full, full + ".aside")
-        p, q = run(label)
-        check(label, q and q["runs"][path.split("/")[0]]["complete"] is False and q["sheets"][sheet]["word"] is None, p.stderr)
+    for label, path in (("状態のファイルの欠け", "s_200.npz"), ("deguchi.json の欠け", "deguchi.json"), ("log の欠け（NOT RUN）", "log")):
+        full = f"{dan1}/{B}/{path}"; os.rename(full, full + ".aside")
+        p, q = run()
+        check(f"{label}：読めない、語は判定不能", q and no_lines(q["runs"][B]) and q["runs"][B]["class"] == "読めない" and word(q["sheets"]["MA"], "判定不能", None), p.stderr or q)
         os.rename(full + ".aside", full)
 
-    file_case("状態のファイルの欠け", "MA_h_24_1/s_200.npz", "MA")
-    file_case("deguchi.json の欠け", "MA_h_24_1/deguchi.json", "MA")
-    file_case("S の状態のファイルの欠け", "S0_l_24_1/s_200.npz", "S")
-    rows_case("記録の面積と状態の曲線が合わない", "S0_h_24_1", edit_rec(5, lambda r: r.update(area=r["area"] * (1 + 1e-6))))
-    case("恒等式の外れが ident_dn_max に出る", ma, lambda s: None,
-         lambda x, q: math.isclose(x["ident_dn_max"], 1e-7, rel_tol=1e-6),
-         rows_edit=edit_rec(4, lambda r: r["kn"].update(drop=1e-7)))
     print(f"{sum(results)}/{len(results)} 期待どおり")
     if not keep: shutil.rmtree(tmp)
     return 0 if all(results) else 1
