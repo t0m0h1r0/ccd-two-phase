@@ -3,8 +3,8 @@
 import sys, os, json, subprocess, shutil; HERE = os.path.dirname(os.path.abspath(__file__)); T = os.path.abspath(sys.argv[1]); BAD = []; NO = [0]
 def row(n, ok, more=""): NO[0] += 1; print("ok  " if ok else "BAD ", f"{NO[0]:2d}", n, more); ok or BAD.append(n)
 FAKE = r'''import sys, json, os, numpy as np
-d, what = sys.argv[1], sys.argv[2]; n = os.path.basename(d); C = json.load(open(os.environ["NISE"])); dg = "/dougu/" in d; ari = "--nashi" not in sys.argv; M = 320; K = 64 if dg else M; os.makedirs(d, exist_ok=True)
-open(os.environ["NISE"] + ".yobi", "a").write(f"{what} {'dougu' if dg else 'dan1'} {n}\n"); kz = json.load(open(C["kotei"]))["hyou"]["SM"]["v"]
+d, what = sys.argv[1], sys.argv[2]; n = os.path.basename(d); C = json.load(open(os.environ["NISE"])); dg = "/dougu/" in d; ari = "--nashi" not in sys.argv; N = int(n.split("_")[2]); M = round(N*N/1.8); K = 64 if dg else M; os.makedirs(d, exist_ok=True)
+open(os.environ["NISE"] + ".yobi", "a").write(f"{what} {'dougu' if dg else d.split('/')[-2]} {n}\n"); kz = json.load(open(C["kotei"]))["hyou"]["SM"]["v"]
 if what == "bn": print(json.dumps(dict(name=n, B_N="1e-4"))); sys.exit(0)
 if what == "gate": open(d + "/gate.jsonl", "w").writelines(json.dumps(dict(k=k)) + "\n" for k in [1, *range(10, M + 1, 10)]); sys.exit(0)
 if C.get("shinu") == n and not dg: K = 7
@@ -12,16 +12,16 @@ kn = dict(dual_s=1e-15, dual_e=1e-16, work_s=1e-18, work_e=1e-19, abs_work_s=1e-
 if C.get("okii") and dg: kn["work_s"] = 1e-6
 def rec(k):
     a = dict(k=k, E=.005, kin_U=0., surf_U=0., umax_L=1e-9, umax_H=1e-9, mass_L=.2, mass_H=.8, sat=float("nan"), area=.2124, cells=[0, 0], u_rho=1e-9, e_L=float("inf"), q_mid=1e-15)
-    if k: a.update(work=0., dsurf=0., q_mid=1e-15, q_end=1e-16, resid=1e-16, stop=dict(theta=1e-12, map=2e-16, solve=1e-15, curve=1e-16), E_step=dict(before=.005, after=.005, visc=1e-5), step_secs=C["byou"], step_cpu=C["byou"])
+    if k: a.update(work=0., dsurf=0., q_mid=1e-15, q_end=1e-16, resid=1e-16, stop=dict(theta=1e-12, map=2e-16, solve=1e-15, curve=1e-16), E_step=dict(before=.005, after=.005, visc=1e-5), step_secs=C["byou"], step_cpu=C["byou"], rss_GB=C.get("gb", 1.))
     if k and ari: a["kn"] = dict(kn, **({"dual_s": float("nan")} if C.get("nan") == n and not dg and k == 5 else {}))
     if C.get("kakeru") == n and k == 9 and not dg: del a["kn"]
     return a
-h = dict(name=n, kn=ari, hyou=kz, M=M, N=24, U=[0., 0.], force=False, SGM=.1, tau=1/320, rL=1e-3, rH=1., muL=.01, muH=.01)
+h = dict(name=n, kn=ari, hyou=kz, M=M, N=N, U=[0., 0.], force=False, SGM=.1, tau=1/M, rL=1e-3, rH=1., muL=.01, muH=.01)
 with open(d + "/log", "w") as f:
     for q in [dict(head=h), *(dict(rec=rec(k)) for k in range(K + 1))]: f.write(json.dumps(q) + "\n")
     f.write(json.dumps(dict(died=K, why="nise") if K == 7 else dict(paused=K, secs=1., cpu=900., peak_GB=1., E_next=[0, 0]) if dg else dict(done=True, secs=1., cpu=1800., peak_GB=1., E_next=[0, 0])) + "\n")
 for k in range(K + 1): np.savez(f"{d}/s_{k:03d}.npz", y1=np.array([float(k), 1e-3 if C.get("bit") == n and ari else 0.]))
-for k in range(1, K + 1): np.savez(f"{d}/st_{k:03d}.npz", ym=np.array([float(k)]))
+for k in range(1, K + 1) if dg else (): np.savez(f"{d}/st_{k:03d}.npz", ym=np.array([float(k)]))
 sys.exit(2 if K == 7 else 0)
 '''
 def ba(name, **c):
@@ -42,4 +42,22 @@ for k, t in (("nan", "有限でない数"), ("kakeru", "欄が欠けた")): d, g
 d, go = ba("daicho", kotowaru=5); p = go(); q, y = yomu(d); a = p.returncode == 5 and "台帳が断った" in q["matsu"] and 0 < len(q["sumi"]) < 12; os.remove(d + "/kotowaru"); p = go(); q, y = yomu(d); D = [n for w, g, n in y if g == "dan1" and w == "run"]; row("台帳が断る → 新しく始めない。後で続けると、済んだ物を飛ばして全部済む", a and p.returncode == 0 and len(q["sumi"]) == 12 and len(D) == 12 == len(set(D)))
 d, go = ba("sanbon"); p = go("-j", "3"); q, y = yomu(d); row("同時 3 本でも、12 本を 1 度ずつ", p.returncode == 0 and len(q["sumi"]) == 12); p = go("--yotei"); row("--yotei は何も流さない", p.returncode == 0 and len(yomu(d)[1]) == len(y) and p.stdout.count("\n") == 15)
 p = subprocess.run([sys.executable, HERE + "/dan980.py", T + "/x", "--ledger", "x", "--go", "/bin/true"], capture_output=True, text=True); row("外れる例：偽の走りは --shiken でしか使えない", p.returncode != 0 and not os.path.exists(T + "/x"))
+# ---- 段 2：段 1 の出口は、上の「全部通る」の物を使う
+import dan980 as DN, argparse, contextlib, io
+def ba2(name, d1=T + "/yoi/out", **c): d, _ = ba(name, **c); return d, lambda *a: subprocess.run([sys.executable, HERE + "/dan980.py", d + "/out", "--dan", "2", "--dan1", d1, "--ledger", d + "/daicho.sh", "--go", d + "/go.sh", "--shiken", *a], env=dict(os.environ, NISE=d + "/nise.json", PYTHON=sys.executable), capture_output=True, text=True)
+def hashiri(y): return [n for w, g, n in y if w == "run"]
+JU6 = ["MA", "MC", "S2", "S3"]; d, go = ba2("2yoi"); p = go(); q, y = yomu(d); D = hashiri(y); row("段 2：全部通る：符号 0、16 本（MA 6・MC 2・S2 6・S3 2。全部格子 36）を 1 度ずつ", p.returncode == 0 and len(q["sumi"]) == 16 == len(set(D)) == len(D) and [sum(n[:2] == k for n in D) for k in JU6] == [6, 2, 6, 2] and all("_36_" in n for n in D) and all(g == "dan2" for w, g, n in y), p.stdout[-200:] + p.stderr[-400:] if p.returncode else ""); row("  B_N は S の 8 本、門は 16 本、全部が台帳を通った。道具の走りは流し直さない", sum(w == "bn" for w, *_ in y) == 8 and sum(w == "gate" for w, *_ in y) == 16 and len(open(d + "/daicho.txt").readlines()) == 40)
+row("  出口と画面に、段 2 の値が出ない", not any(k in open(d + "/out/deguchi.jsonl").read() + open(d + "/out/deguchi.json").read() + p.stdout for k in ("u_rho", "dual_s", "B_N"))); n = len(y); p = go(); row("  もう 1 度流しても、何も流し直さない", p.returncode == 0 and len(yomu(d)[1]) == n)
+p = go("--yosou"); v = json.loads(p.stdout); w = 12*1800/3600 + 12*320*.6/3600 + 2*.5 + 16*1.; w2 = 5/20.8*(2*4.56*1.1 + 3.2 + 6*4.56) + 5/31*4*6.8; row("  見込みが手の数と同じ（段 1 6 ＋ 門 .64 ＋ 道具 1 ＋ 済み 16 本 ＋ まだ流せない組）", abs(v["dan12"] - w - w2) < .05, f"{v['dan12']:.2f} {w + w2:.2f}")
+d, go = ba2("2hiyou", byou=60.); p = go(); q, y = yomu(d); row("段 2 の外れる例：1 歩が見積もりの 3 倍 → 1 本めの後に 210 を超える見込みで止まる", p.returncode == 4 and hashiri(y) == ["MA_l_36_1"] and len(q["NOT_RUN"]) == 15 and "210" in q["tometa_kami"]["S"])
+d, go = ba2("2shinu", shinu="MA_h_36_1"); p = go(); q, y = yomu(d); row("段 2 の外れる例：1 本が途中で止まる → M4 の残りを始めない、S は 8 本とも続ける", p.returncode == 4 and q["hazure"] == ["MA_h_36_1"] and q["sumi"][0] == "MA_l_36_1" and len(q["sumi"]) == 9 and len(q["NOT_RUN"]) == 6)
+d, go = ba2("2tomeru"); os.makedirs(d + "/out"); open(d + "/out/TOMERU_S", "w"); p = go("-j", "3"); q, y = yomu(d); row("段 2：TOMERU_S を置く → S を始めず、M4 の 8 本だけ（同時 3 本）", p.returncode == 4 and sorted(q["sumi"]) == sorted(set(hashiri(y))) and len(q["sumi"]) == 8 and all(n[0] == "M" for n in q["sumi"]))
+def d1ho(name, f, g): x = f"{T}/{name}"; shutil.copytree(T + "/yoi/out", x, ignore=shutil.ignore_patterns("dan1", "*.npz")); k = json.load(open(f"{x}/{f}")); g(k); json.dump(k, open(f"{x}/{f}", "w")); return x
+for name, f, g, t in (("a", "deguchi.json", lambda k: k["hazure"].append("S0_l_24_1"), "段 1 の 12 本"), ("b", "deguchi.json", lambda k: k["sumi"].pop(), "段 1 の 12 本"), ("c", "dougu/MA_l_24_1/kekka.json", lambda k: k.update(sumK_320=1.), "道具の走り"), ("d", "dougu/S2_l_24_1/kekka.json", lambda k: k.update(bit=False), "道具の走り")):
+    d, go = ba2("2mae" + name, d1ho("d1" + name, f, g)); p = go(); q, y = yomu(d); row(f"段 2 の外れる例：段 1 の出口が外れ（{name}）→ 1 本も始めない", p.returncode == 5 and not y and t in q["matsu"])
+d, go = ba2("2yotei"); p = go("--yotei"); row("段 2：--yotei は何も流さない（16 本 ＋ 見積もり 1 行）", p.returncode == 0 and p.stdout.count("\n") == 17 and not os.path.exists(d + "/nise.json.yobi"), p.stdout.splitlines()[-1])
+o = argparse.Namespace(out=d + "/kigen", dan1=T + "/yoi/out", ledger=d + "/daicho.sh", go=d + "/go.sh", dougu="", shiken=True, yosou=False, yotei=False, j=1); K0 = DN.KIGEN; DN.KIGEN = "2020-01-01T00:00:00Z"
+with contextlib.redirect_stdout(io.StringIO()): e = DN.Dan2(o).main()
+DN.KIGEN = K0; row("段 2 の外れる例：枠の終わりを過ぎる見込み → 始めない", e == 5 and not os.path.exists(d + "/nise.json.yobi")); a = DN.Dan2(o); row("計算に使うファイルの照らし：段 1 の版とは同じ、その前の版とは違う、無い版は違う", a.onaji("7b53d4572e6d6eeab5b2afc6b66b8a6938dfadb9") and not a.onaji("d2281aa4e68a594115c37a3f4a1c1c8e6e091a35") and not a.onaji("0"*40) and not a.onaji(None))
+p = subprocess.run([sys.executable, HERE + "/dan980.py", T + "/y", "--dan", "2", "--ledger", "x"], capture_output=True, text=True); row("外れる例：--dan 2 は --dan1 が無いと始まらない", p.returncode != 0 and not os.path.exists(T + "/y"))
 print(f"{NO[0]} rows, {len(BAD)} bad" + (": " + "; ".join(BAD) if BAD else "")); sys.exit(bool(BAD))
