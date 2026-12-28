@@ -1,0 +1,11 @@
+--- main/crest/step/cut.py
++++ flown/scratch-r2/cut.py
+@@ -2,7 +2,7 @@
+ Pieces: per cell, the curve pieces inside the cell (sigma ranges split at all grid-line crossings) and the cell-edge pieces (split at crossings).
+ Assumes the curve lies inside the box away from its boundary (no periodic wrap of the curve)."""
+ import sys, math, numpy as np
+-pass
++sys.path.insert(0, "${A}/scratch-ba")
+ from ba import F
+ from curve import evalz
+ def seg_poly(c, j):

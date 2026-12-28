@@ -1,0 +1,16 @@
+--- main/crest/step/fastpy.py
++++ flown/perf/fastpy.py
+@@ -1,6 +1,6 @@
+ """B の見積もり用の差し替え（正式な候補ではない）。数式は同じ：(1) t4.Op の節点だけに依る基底の表を Nc ごとに 1 回だけ作る。(2) gradA は表だけを使う。(3) theta.Curve.ev を、4 倍の FFT の格子＋近くの 16 点の核（非一様 FFT の 2 型）で評価する。"""
+ import sys, numpy as np
+-pass; pass
++sys.path.insert(0,"${A}/scratch-r2"); sys.path.insert(0,"${A}/scratch-ba")
+ import t4, theta, curve
+ _pp=t4.pphi; TAB={}
+ def pphi(t,Nc,d=0):
+@@ -37,4 +37,4 @@
+     return g
+ import r3g; r3g.RM.gradA=gradA
+ if __name__=="__main__":
+-    import runpy, os; sys.argv=["r3t.py"]; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "r3t.py"),run_name="__main__")
++    import runpy; sys.argv=["r3t.py"]; runpy.run_path("${A}/scratch-r2/r3t.py",run_name="__main__")

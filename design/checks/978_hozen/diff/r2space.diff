@@ -1,0 +1,11 @@
+--- main/crest/step/r2space.py
++++ flown/scratch-r2/r2space.py
+@@ -9,7 +9,7 @@
+ DROPN = os.environ.get("R2DROPN", "1") == "1"
+ def rows_for_kernel(C, Nc):
+     return np.delete(C, Nc - 1, axis=0) if DROPN else C
+-pass; pass
++sys.path.insert(0, "${A}/scratch-ba"); sys.path.insert(0, "${A}/scratch-r2")
+ from ba import S1, F as FMAT
+ from curve import evalz, area_quad
+ from cut import seg_poly, crossings, _roots_monotone

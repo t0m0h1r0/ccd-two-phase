@@ -1,0 +1,9 @@
+--- main/crest/step/a14.py
++++ flown/scratch-ba/a14.py
+@@ -38,5 +38,5 @@
+ bern = B5.inv() * F
+ print("min Bernstein coeff:", min(bern), " sum of basis on cell = 1:", sp.simplify(sum((F[:, i].T * sp.Matrix(mons))[0] for i in range(6))))
+ import pickle
+-pickle.dump({"G": [[Fr(str(G[a, b])) for b in range(6)] for a in range(6)]}, open("G.pkl", "wb"))
++pickle.dump({"G": [[Fr(str(G[a, b])) for b in range(6)] for a in range(6)]}, open("${A}/scratch-n180/G.pkl", "wb"))
+ print("G_e (x 1/... ) row sums:", [str(sum(G[a, b] for b in range(6))) for a in range(6)])

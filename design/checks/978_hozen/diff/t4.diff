@@ -1,0 +1,11 @@
+--- main/crest/step/t4.py
++++ flown/scratch-r2/t4.py
+@@ -1,7 +1,7 @@
+ """R2 tool row T4 (balance), definition #482 7896038773. All double precision.
+ Usage: t4.py --tools | t4.py"""
+ import sys, math, json, numpy as np
+-pass; pass
++sys.path.insert(0, "${A}/scratch-ba"); sys.path.insert(0, "${A}/scratch-r2")
+ from ba import S1
+ from curve import evalz, phihat, area_quad
+ R0 = 0.25; NG = 25

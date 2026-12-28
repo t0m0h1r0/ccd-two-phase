@@ -1,0 +1,11 @@
+--- main/crest/step/r2step.py
++++ flown/scratch-r2/r2step.py
+@@ -6,7 +6,7 @@
+ d = M_Gamma^-1 grad A, Pi = I - d n^T/(n.d), n = grad A(c0). All double precision (the static step needs no reduction beyond Z^T A Z).
+ Usage: r2step.py --tools | r2step.py"""
+ import sys, os, math, json, time, numpy as np
+-pass; pass
++sys.path.insert(0, "${A}/scratch-ba"); sys.path.insert(0, "${A}/scratch-r2")
+ import r2space as R
+ from t4 import make_c, pphi, Op
+ from curve import area_quad, evalz
