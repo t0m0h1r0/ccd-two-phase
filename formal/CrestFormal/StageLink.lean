@@ -547,28 +547,30 @@ theorem ex_A_pos {h : ℝ} {N : ℕ} (hh : 0 < h) (h1 : h ≤ 1) (n : ℕ) :
   show 0 < |(exRun h 4 N).em N n| + exPhase.w * |(exRun h 4 N).em N n|
   rw [ex_em, exPhase_w, abs_of_pos ym0]; linarith
 
-/-- **空でない事**：`Core`・`JRow`・`Rows` を全部満たし、`h ≤ h₀`、歩の数が 1 以上、`A_n > 0`、足した項
-`h·max_{k<n}𝓔_k` が `n ≥ 1` で正の走りが在る（だから `link_of_rows` の仮定は同時に成り得る）。 -/
-theorem nonvacuous : ∃ (h : ℝ) (N : ℕ), 0 < h ∧ 0 < N
+/-- **空でない事**：`Core`・`JRow`・`Rows` を全部満たし、`h ≤ h₀`、歩の数が 2 以上、`A_n > 0`、足した項
+`h·max_{k<n}𝓔_k` が `n ≥ 1` で正の走りが在る（`2 ≤ N` なので、その歩 `n = 1` は走りの中に在る。だから `link_of_rows` の仮定は同時に成り得る）。 -/
+theorem nonvacuous : ∃ (h : ℝ) (N : ℕ), 0 < h ∧ 2 ≤ N
     ∧ Core (exConsts 4) (exRun h 4 N) ∧ JRow (exConsts 4) (exRun h 4 N)
     ∧ (exRun h 4 N).h ≤ (exConsts 4).h0
     ∧ Rows (exConsts 4) exK exPhase (exRun h 4 N) (exC4 h N)
     ∧ exPhase.Valid ∧ exK.Valid ∧ (∀ n, 0 < A exPhase (exRun h 4 N) n)
     ∧ (∀ n, 0 < n → 0 < (exRun h 4 N).h * prevMax (exRun h 4 N).Ed n) := by
   have va := exConsts_valid (p := 4) (by norm_num)
-  have hpos : 0 < (exConsts 4).h0 := Consts.h0_pos va
-  have h1 : (exConsts 4).h0 ≤ 1 := Consts.h0_le_one
-  have h2 : 0 < (exConsts 4).h0 ^ 2 := pow_pos hpos 2
-  have h21 : (exConsts 4).h0 ^ 2 ≤ 1 := pow_le_one₀ hpos.le h1
-  have hN : ((⌊1 / (exConsts 4).h0 ^ 2⌋₊ : ℕ) : ℝ) * (exConsts 4).h0 ^ 2 ≤ 1 := by
-    have := Nat.floor_le (div_nonneg zero_le_one h2.le : (0:ℝ) ≤ 1 / (exConsts 4).h0 ^ 2)
-    calc ((⌊1 / (exConsts 4).h0 ^ 2⌋₊ : ℕ) : ℝ) * (exConsts 4).h0 ^ 2
-        ≤ 1 / (exConsts 4).h0 ^ 2 * (exConsts 4).h0 ^ 2 := mul_le_mul_of_nonneg_right this h2.le
+  obtain ⟨h, hh⟩ : ∃ h, h = min (exConsts 4).h0 (1 / 2) := ⟨_, rfl⟩
+  have hpos : 0 < h := by rw [hh]; exact lt_min (Consts.h0_pos va) (by norm_num)
+  have h0le : h ≤ (exConsts 4).h0 := by rw [hh]; exact min_le_left _ _
+  have h12 : h ≤ 1 / 2 := by rw [hh]; exact min_le_right _ _
+  have h1 : h ≤ 1 := by linarith
+  have h2 : 0 < h ^ 2 := pow_pos hpos 2
+  have hN : ((⌊1 / h ^ 2⌋₊ : ℕ) : ℝ) * h ^ 2 ≤ 1 := by
+    have := Nat.floor_le (div_nonneg zero_le_one h2.le : (0:ℝ) ≤ 1 / h ^ 2)
+    calc ((⌊1 / h ^ 2⌋₊ : ℕ) : ℝ) * h ^ 2
+        ≤ 1 / h ^ 2 * h ^ 2 := mul_le_mul_of_nonneg_right this h2.le
       _ = 1 := by field_simp
-  have Np : 0 < ⌊1 / (exConsts 4).h0 ^ 2⌋₊ :=
-    Nat.floor_pos.mpr (by rw [le_div_iff₀ h2]; linarith)
-  exact ⟨(exConsts 4).h0, ⌊1 / (exConsts 4).h0 ^ 2⌋₊, hpos, Np, ex_core hpos h1 hN, ex_JRow,
-    le_rfl, ex_rows hpos h1, exPhase_valid, exK_valid, fun n => ex_A_pos hpos h1 n,
+  have Np : 2 ≤ ⌊1 / h ^ 2⌋₊ :=
+    Nat.le_floor (by rw [le_div_iff₀ h2]; push_cast; nlinarith)
+  exact ⟨h, ⌊1 / h ^ 2⌋₊, hpos, Np, ex_core hpos h1 hN, ex_JRow,
+    h0le, ex_rows hpos h1, exPhase_valid, exK_valid, fun n => ex_A_pos hpos h1 n,
     fun _ hn => ex_pre_pos hpos h1 hn⟩
 
 end CrestFormal.StageLink
