@@ -2,8 +2,10 @@
 根拠：表 design/checks/980_LINES.md（f3e581bf）、元の紙 design/checks/V_980_sen.md（90b9e078）、補い design/checks/980_yomi_hosoku.md（5adf7ccf）。欄の名：980_dai（7b53d457）。
 最初に tools/ops/open_gate.py の require_open を組ごとに呼ぶ。許しの無い組の走りのファイルは、在るかも見ない。
 記号：歩 n（記録 k = n+1、n = 0..319）。E+_n = その歩の E_step.before（最後の E+ は終わりの欄 E_next[0]）、E-_{n+1} = E_step.after、
-  P_n = work、Phi_n = E_step.visc、gamma(L1 - L0) = dsurf、W_n = -dsurf、r_n = E+_{n+1} - E+_n - P_n - W_n + Phi_n、
-  d_n = E-_{n+1} - E+_n + dsurf - P_n + Phi_n、s_{n+1} = E+_{n+1} - E-_{n+1}、
+  P_n = work、Phi_n = E_step.visc、g = gamma。長さは kn の L0（歩の始めの曲線）と L1（歩の終わりの曲線）：
+  L+_n = その歩の L0、L-_{n+1} = その歩の L1、L+_{n+1} = 次の歩の L0（最後の歩は自分の L1）。
+  W_n = -g (L+_{n+1} - L+_n)、r_n = E+_{n+1} - E+_n - P_n - W_n + Phi_n、
+  d_n = E-_{n+1} - E+_n + dsurf - P_n + Phi_n（dsurf = g (L1 - L0)）、s_{n+1} = (E+_{n+1} - E-_{n+1}) + g (L+_{n+1} - L-_{n+1})、
   K_n = (before + after + g L0 + g L1 + |P| + |Phi|)(n_pts + 2 n_curve) 2^-53 + 2|work_s| + |work_e| + |g mu dA|（g = gamma）、
   V_k = E+_0 + g(L0_0 - 2 sqrt(pi A_0)) + sum_{n<=k} max(P_n, 0)、V = V の終わりの値。
 各線の worst（左辺 - 右辺の最大。0 以下なら通り）に入れた物：
@@ -17,17 +19,18 @@
   線 7 ：max(u_rho - 1.02 B_N, max(umax_L, umax_H) - U_sigma/1000)、k = 0..320。U_sigma = sqrt(g/(rho_重 R))。B_N はこの台本が 50 桁で数え、bn.json と合わせる。S2 だけ。
   線 8 ：S だけ。3 つの量（定義は 1d9f1128 の design/checks/145_teki_run/read145.py の area・shape・pressure。
          補いの紙が名指す 855620a0 の木にこのファイルは無い。歩の範囲は補いのとおり）：
-         面積 |A_n/A_0 - 1|（A は記録の area、n = 1..320）<= 1e-12。
+         面積 |A_n/A_0 - 1|（A は状態の曲線の囲む面積、n = 1..320）<= 1e-12。記録の area は、状態との一致（相対 1e-9）の確かめにだけ使う。
          形  曲線の面積の重心から測った半径と R_A = sqrt(A_n/pi) の差の最大（節点の区間ごとに 64 点）/ R、n = 0..320 <= 1e-5。
          圧力 q_n = (d . g)/(n . d)（c_{n-1}, cm_n, c_n）。|q_n R_A - 1|（R_A は c_{n-1}）と |q_n R - 1|（R = .26）、n = 1..320。
               両方の最大が 1e-6 以下の時だけ内（p_RA_max・p_nominalR_max）。
          c_{n-1} は、cells が替わる歩では c_n の枠へ (cells_n - cells_{n-1})/N だけずらす。worst は 4 つの（量 - 線）の最大（単位は違う）。
   F     ：S0・S1 は全部の歩の e_n の和。S2 は歩 1..80 の和 + 10 x（同じ滴の S0 の k = 0..80 の u_rho の最大）。MA は null。
-         e_n = 2 dual_s + dual_e + sqrt(rho_重 Phi_n/(tau mu_小)) (stop.theta + stop.map)。
+         e_n = 2 dual_s + dual_e + sqrt(rho_重 max(Phi_n, 0)/(tau mu_小)) (stop.theta + stop.map)。
   ident_dn_max：|d_n - (-2 work_s - work_e - drop + g mu dA)| の最大（合否の線は無い）。
 語（段 1）：走り 1 本ごとに表を上から当てる。未達か判定不能の行だけを語にする（組は、未達が先、次に判定不能）。
 どれにも当たらなければ「語はまだ出ない」（row・word は null）。合格の語は出さない。
-組の中に complete でない走りが 1 本でも在れば、語を出さず、走りを名指す。"""
+組の中に complete でない走りが 1 本でも在れば、語を出さず、走りを名指す。
+許しの無い組は、出力の runs にも sheets にも出さない。"""
 import os, sys
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"): os.environ[_v] = "1"
 import json, math, hashlib, importlib.util
@@ -200,6 +203,7 @@ def curve_quantities(d, C, areas):
     c, cells = read(f"{d}/s_000.npz", "c1")
     prev = Curve(c); same_area(prev, 0)
     worst_shape, p_ra, p_r, moved = shape(prev, C["R"]), 0.0, 0.0, []
+    A0, worst_area = prev.A, 0.0
     for k in range(1, C["M"] + 1):
         c1, cells1 = read(f"{d}/s_{k:03d}.npz", "c1"); cm, _ = read(f"{d}/st_{k:03d}.npz", "cm")
         shift = cells1 - cells
@@ -211,9 +215,10 @@ def curve_quantities(d, C, areas):
         need(math.isfinite(q), "圧力の量が有限でない")
         p_ra = max(p_ra, abs(q * math.sqrt(prev.A / math.pi) - 1)); p_r = max(p_r, abs(q * C["R"] - 1))
         worst_shape = max(worst_shape, shape(new, C["R"]))
+        worst_area = max(worst_area, abs(new.A / A0 - 1))
         prev, cells = new, cells1
     need(math.isfinite(worst_shape), "形の量が有限でない")
-    return dict(shape=worst_shape, p_RA=p_ra, p_R=p_r, moved=moved)
+    return dict(area=worst_area, shape=worst_shape, p_RA=p_ra, p_R=p_r, moved=moved)
 
 
 # ---------------- 走り 1 本を読む ----------------
@@ -265,7 +270,7 @@ def read_run(d, name, C, hyou_sha, kotei_hyou, kotei_sha):
                 s = {q: num(k[q]) for q in ("L0", "L1", "work_s", "work_e", "drop", "mu", "dA", "dual_s", "dual_e", "n_pts", "n_curve", "sg")}
                 s.update(before=num(e["before"]), after=num(e["after"]), visc=num(e["visc"]), work=num(r["work"]), dsurf=num(r["dsurf"]),
                          theta=num(r["stop"]["theta"]), map=num(r["stop"]["map"]))
-                need(s["visc"] >= 0 and math.isclose(s["sg"], C["gamma"], rel_tol=1e-12), "visc が負か sg が違う")
+                need(math.isclose(s["sg"], C["gamma"], rel_tol=1e-12), "sg が違う")
                 steps.append(s)
         except (KeyError, IndexError, TypeError):
             raise Bad("欄の欠け")
@@ -309,11 +314,12 @@ def energy_lines(data, C):
     w = {k: -math.inf for k in ("1", "1a", "2", "3", "4")}
     Vk, sr, sp, sK = V0, 0.0, 0.0, 0.0
     for n, s in enumerate(st):
-        P, Phi, W = s["work"], s["visc"], -s["dsurf"]
+        L_next = st[n + 1]["L0"] if n + 1 < len(st) else s["L1"]          # L+_{n+1}
+        P, Phi, W = s["work"], s["visc"], -g * (L_next - s["L0"])
         K = (abs(s["before"]) + abs(s["after"]) + g * (s["L0"] + s["L1"]) + abs(P) + abs(Phi)) * (s["n_pts"] + 2 * s["n_curve"]) * 2.0 ** -53 \
             + 2 * abs(s["work_s"]) + abs(s["work_e"]) + abs(s["sg"] * s["mu"] * s["dA"])
         d = s["after"] - Ep[n] + s["dsurf"] - P + Phi
-        seam = Ep[n + 1] - s["after"]
+        seam = (Ep[n + 1] - s["after"]) + g * (L_next - s["L1"])
         r = Ep[n + 1] - Ep[n] - P - W + Phi
         Vk += max(P, 0.0); sr += r; sp += max(seam, 0.0); sK += K
         for key, val in (("1", (Ep[n + 1] - Ep[n]) - (P + W + K)), ("1a", d - K), ("2", sr - Vk / 1000), ("3", -Vk / 100 - sr), ("4", sp - Vk / 1000)):
@@ -328,7 +334,7 @@ def identity(data):
 
 
 def residual_sum(data, C, upto):
-    return math.fsum(2 * s["dual_s"] + s["dual_e"] + math.sqrt(C["heavy"] * s["visc"] / (C["tau"] * C["mu"])) * (s["theta"] + s["map"])
+    return math.fsum(2 * s["dual_s"] + s["dual_e"] + math.sqrt(C["heavy"] * max(s["visc"], 0.0) / (C["tau"] * C["mu"])) * (s["theta"] + s["map"])
                      for s in data["steps"][:upto])
 
 
@@ -353,9 +359,8 @@ def evaluate(name, data, C, s0):
         quarter = C["M"] // 4
         if s0 is not None: F = residual_sum(data, C, quarter) + 10 * max(q["u"] for q in s0["state"][:quarter + 1])
         applied = ("7", "8")
-    A0 = st[0]["area"]; cq = data["curve"]
-    dA = max(abs(q["area"] / A0 - 1) for q in st[1:])
-    L["8"] = line(max(dA - 1e-12, cq["shape"] - 1e-5, cq["p_RA"] - 1e-6, cq["p_R"] - 1e-6))
+    cq = data["curve"]
+    L["8"] = line(max(cq["area"] - 1e-12,cq["shape"] - 1e-5, cq["p_RA"] - 1e-6, cq["p_R"] - 1e-6))
     if kind == "S2" and u <= 1e-11: res = (2, "判定不能")
     elif kind in ("S0", "S1") and L["5"]["pass"] is False and F > 1e-11: res = (3, "判定不能")
     elif any(L[k]["pass"] is False for k in applied): res = (4, "未達")
@@ -382,11 +387,11 @@ def main(dan1, kotei_path, table_path, out):
     hyou_sha, kotei_sha, kotei_hyou = sha_file(table_path), sha_file(kotei_path), _get(kotei, ("hyou", "SM"))
     runs, sheets = {}, {}
     for sheet, names in NAMES.items():
+        if sheet not in allowed: continue          # 許しの無い組は出力にも出さない
         loaded, incomplete, results, moved, split = {}, [], {}, {}, []
         for name in names:
             empty = {"hyou_ok": False, "complete": False, "lines": {k: {"pass": None, "worst": None} for k in LINES}, "F": None, "ident_dn_max": None, "p_RA_max": None, "p_nominalR_max": None}
             runs[name] = empty
-            if sheet not in allowed: continue
             C = consts(name, kotei)
             ok, data, reason = read_run(os.path.join(dan1, name), name, C, hyou_sha, kotei_hyou, kotei_sha)
             empty["hyou_ok"] = ok
@@ -401,7 +406,7 @@ def main(dan1, kotei_path, table_path, out):
                 runs[name].update(p_RA_max=cq["p_RA"], p_nominalR_max=cq["p_R"])
                 if cq["moved"]: moved[name] = f"{len(cq['moved'])} 歩、最初は {cq['moved'][0]}"
                 if (cq["p_RA"] <= 1e-6) != (cq["p_R"] <= 1e-6): split.append(f"{name}（{cq['p_RA']:.3e} / {cq['p_R']:.3e}）")
-        sheets[sheet] = sheet_word(results, incomplete, moved, split) if sheet in allowed else {"row": None, "word": None, "note": "許しが無いので開いていない：" + why[sheet]}
+        sheets[sheet] = sheet_word(results, incomplete, moved, split)
     with open(out, "w", encoding="utf-8") as h:
         json.dump({"inputs": {"hyou_sha256": hyou_sha, "kotei_sha256": kotei_sha}, "runs": runs, "sheets": sheets}, h, ensure_ascii=False, indent=1, allow_nan=False)
     print("written")

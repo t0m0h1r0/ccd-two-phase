@@ -1,6 +1,6 @@
 """yomi_a.py を、作った入力と偽の門で確かめる。tameshi_a.py <一時の場所（無いこと）> <kotei980.json> <表 980_LINES.md> [--nokosu]
 一時の場所に木を作り、yomi_a.py の写しと偽の tools/ops/open_gate.py を置く。偽の門が使われる事を先に確かめ、外れたら何も試さない。
-実の走りは読まない。偽の置き場は段 1 の 12 本（320 歩、状態のファイルは s_000 のほか空）。"""
+実の走りは読まない。偽の置き場は段 1 の 12 本（320 歩。MA を含めて全部の状態が在り、gate.jsonl は歩 1・10・20…320）。"""
 import os, sys
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"): os.environ[_v] = "1"
 import copy, hashlib, importlib.util, json, math, shutil, subprocess
@@ -73,10 +73,10 @@ def spec_base(name, bn):
     kind = name.split("_")[0]
     if kind == "MA":
         return dict(phi=[DELTA] * M, d=[0.0] * M, seam=[0.0] * M, u=[0.01] * (M + 1), spd=[0.02] * (M + 1), area=[AREA_M] * (M + 1),
-                    dual=1e-18, n_pts=1000)
-    u = 1e-13 if kind in ("S0", "S1") else 0.5 * bn[name]
+                    dual=1e-18, n_pts=1000, L0=[LEN] * M, L1=[LEN] * M)
+    u =1e-13 if kind in ("S0", "S1") else 0.5 * bn[name]
     return dict(phi=[1e-24] * M, d=[0.0] * M, seam=[0.0] * M, u=[u] * (M + 1), spd=[1e-12 if kind != "S2" else 1e-5] * (M + 1),
-                area=None, dual=1e-16, n_pts=1000, curves={}, mids={}, cells_from=None, scale=1.0, area_add={})
+                area=None, dual=1e-16, n_pts=1000, curves={}, mids={}, cells_from=None, scale=1.0, area_add={}, L0=[LEN] * M, L1=[LEN] * M)
 
 
 def write_states(d, sp, st):
@@ -92,40 +92,39 @@ def write_states(d, sp, st):
     return areas, sp["curves"].get(0, base)
 
 
-def write_run(dan1, name, sp, meta, head_edit=None, rows_edit=None, bn_scale=1.0, touch_states=False):
+def write_run(dan1, name, sp, meta, head_edit=None, rows_edit=None, bn_scale=1.0):
     d = os.path.join(dan1, name); os.makedirs(d, exist_ok=True)
     kind, drop = name.split("_")[0], name.split("_")[1]
     if kind[0] == "S":
         areas, c = write_states(d, sp, meta["states"])
         sp = dict(sp, area=areas)
         b = meta["states"].Y.bn_value(c, GAMMA) if kind == "S2" else 0.0
-    else:
-        c = meta["states"].even
-    head = dict(name=name, hyou=meta["hyou"], kn=True, N=24, M=M, tau=TAU, SGM=GAMMA, R=R, rL=0.001 if drop == "l" else 1.0,
+    else:          # MA にも状態が在る（台本は在る事だけを見る）
+        c = meta["states"].fit(meta["states"].even, AREA_M)
+        for k in range(M + 1):
+            np.savez(f"{d}/s_{k:03d}.npz", c1=c, y1=np.zeros(1), cells=np.zeros(2, int))
+            if k: np.savez(f"{d}/st_{k:03d}.npz", cm=c, ym=np.zeros(1))
+    head =dict(name=name, hyou=meta["hyou"], kn=True, N=24, M=M, tau=TAU, SGM=GAMMA, R=R, rL=0.001 if drop == "l" else 1.0,
                 rH=1.0 if drop == "l" else 0.001, muL=0.01, muH=0.01, start_sha256=hashlib.sha256(c.tobytes()).hexdigest(),
                 sha256={"kotei980.json": meta["kotei"]})
     if head_edit: head.update(head_edit)
-    rows = [dict(head=head), dict(lines=dict(curve=1.0))]
+    rows = [dict(head=head), dict(lines=dict(curve=1.0, solve=1.0, theta=1.0, map=1.0), CQ=0.01)]
     E = E0 if kind == "MA" else 0.0
-    rec = lambda k: dict(k=k, u_rho=sp["u"][k], umax_L=sp["spd"][k], umax_H=sp["spd"][k] / 2, area=sp["area"][k], e_L=float("nan"))
+    rec = lambda k: dict(k=k, cells=[0, 0], u_rho=sp["u"][k], umax_L=sp["spd"][k], umax_H=sp["spd"][k] / 2, area=sp["area"][k], e_L=float("nan"))
     rows.append(dict(rec=rec(0)))
     for n in range(M):
         after = E + sp["d"][n] - sp["phi"][n]
-        kn = dict(L0=LEN, L1=LEN, work_s=0.0, work_e=0.0, drop=0.0, mu=0.0, dA=0.0, dual_s=sp["dual"], dual_e=sp["dual"],
+        kn = dict(L0=sp["L0"][n], L1=sp["L1"][n],work_s=0.0, work_e=0.0, drop=0.0, mu=0.0, dA=0.0, dual_s=sp["dual"], dual_e=sp["dual"],
                   n_pts=sp["n_pts"], n_curve=800, sg=GAMMA)
-        r = rec(n + 1); r.update(E_step=dict(before=E, after=after, visc=sp["phi"][n]), kn=kn, work=0.0, dsurf=0.0, stop=dict(theta=1e-18, map=1e-18))
+        r = rec(n + 1); r.update(E_step=dict(before=E, after=after, visc=sp["phi"][n]), kn=kn, work=0.0, dsurf=GAMMA * (sp["L1"][n] - sp["L0"][n]), stop=dict(curve=1e-18, solve=1e-18, theta=1e-18, map=1e-18))
         rows.append(dict(rec=r)); E = after + sp["seam"][n]
-    rows.append(dict(done=True, E_next=[E, 0.0]))
+    rows.append(dict(done=True, secs=1.0, cpu=1.0, peak_GB=0.5, E_next=[E, 0.0]))
     if rows_edit: rows = rows_edit(rows)
     with open(d + "/log", "w") as f: f.writelines(json.dumps(q) + "\n" for q in rows)
-    with open(d + "/gate.jsonl", "w") as f: f.write(json.dumps(dict(k=1)) + "\n")
+    with open(d + "/gate.jsonl", "w") as f: f.writelines(json.dumps(dict(k=k)) + "\n" for k in [1, *range(10, M + 1, 10)])
     with open(d + "/deguchi.json", "w") as f: json.dump(dict(name=name, steps=M, log_sha256=sha(d + "/log"), gate_sha256=sha(d + "/gate.jsonl")), f)
     if kind[0] == "S":
         with open(d + "/bn.json", "w") as f: json.dump(dict(name=name, B_N=repr(b * bn_scale)), f)
-    elif touch_states:
-        np.savez(d + "/s_000.npz", c1=c, y1=np.zeros(1), cells=np.zeros(2, int))
-        for i in range(1, M + 1):
-            open(f"{d}/s_{i:03d}.npz", "w").close(); open(f"{d}/st_{i:03d}.npz", "w").close()
 
 
 def at(lst, i, v):
@@ -166,12 +165,14 @@ def main(tmp, kotei, table, keep):
     check("圧力の量の手の値（円では q R = 1）", abs(Y.pressure_q(o, o, o, o) * R - 1) < 1e-6, Y.pressure_q(o, o, o, o) * R - 1)
     meta = dict(states=st, hyou=sha(table), kotei=sha(kotei))
     base = {n: spec_base(n, bn) for n in NAMES}
-    for n in NAMES: write_run(dan1, n, base[n], meta, touch_states=True)
+    for n in NAMES: write_run(dan1, n, base[n], meta)
 
-    allow("980-M4abc-dan1")
-    p, q = run("M only")
-    ok = q and not any(q["runs"][n]["complete"] for n in NAMES if n[0] == "S") and q["sheets"]["S"]["word"] is None and q["sheets"]["MA"]["word"] is None and q["runs"]["MA_l_24_1"]["complete"]
-    check("片方の組だけの許し：S は開かない、MA は読む", ok, p.stderr or q["sheets"])
+    for group, sheet in (("980-M4abc-dan1", "MA"), ("980-S-dan1", "S")):
+        allow(group)
+        p, q = run("one group " + sheet)
+        want = {n for n in NAMES if n.startswith("MA") == (sheet == "MA")}
+        ok = q and set(q["runs"]) == want and set(q["sheets"]) == {sheet} and all(x["complete"] for x in q["runs"].values())
+        check(f"片方の組だけの許し（{sheet}）：ほかの組は runs にも sheets にも出ない", ok, p.stderr or q)
     allow("980-S-dan1", "980-M4abc-dan1")
 
     p, q = run("all pass")
@@ -202,6 +203,14 @@ def main(tmp, kotei, table, keep):
     case("線 2 と 4 が外れる（線 2 だけは作れない）", ma, lambda s: (at(s["phi"], 9, 5e-6), at(s["seam"], 9, 5e-6)), fail_only(["2", "4"], "MA", 5))
     case("線 3 だけ外れる", ma, lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, -5e-5)), fail_only(["3"], "MA", 5))
     case("線 4 だけ外れる", ma, lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, -5e-6), at(s["phi"], 19, 5e-6), at(s["seam"], 19, 5e-6)), fail_only(["4"], "MA", 5))
+    # --- L+_{n+1} は次の歩の L0（最後の歩は自分の L1） ---
+    case("次の歩の L0 がずれる（g dL = 1e-9）：線 1 だけ外れる", ma, lambda s: (at(s["phi"], 9, 0.0), at(s["L0"], 10, LEN + 1e-8)), fail_only(["1"], "MA", 5))
+    case("次の歩の L0 がずれる（g dL = 5e-6）：線 1・2・4 が外れる", ma, lambda s: at(s["L0"], 10, LEN + 5e-5), fail_only(["1", "2", "4"], "MA", 5))
+    case("最後の歩は自分の L1：線 1・1a・2 が外れ、4 は内", ma, lambda s: at(s["L1"], M - 1, LEN + 5e-5), fail_only(["1", "1a", "2"], "MA", 5))
+    # --- visc が負でも欠けにしない（F の平方根の中だけ 0 で切る） ---
+    F1 = 3e-16 + math.sqrt(1e-24 / (TAU * 0.01)) * 2e-18
+    case("visc が負：complete のまま、F はその歩の g の項が 0", "S0_l_24_1", lambda s: at(s["phi"], 5, -1e-24),
+         lambda x, q: x["complete"] and math.isclose(x["F"], 319 * F1 + 3e-16, rel_tol=1e-12))
     case("線 5 だけ外れる（u_rho）", "S1_h_24_1", lambda s: at(s["u"], 320, 2e-11), fail_only(["5"], "S", 4))
     case("線 5 だけ外れる（速さ）", "S0_l_24_1", lambda s: at(s["spd"], 3, 2e-9), fail_only(["5"], "S", 4))
     case("線 7 だけ外れる（u_rho）", "S2_l_24_2", lambda s: at(s["u"], 200, 1.03 * bn["S2_l_24_2"]), fail_only(["7"], "S", 4))
@@ -218,7 +227,9 @@ def main(tmp, kotei, table, keep):
             return ok
         return f
 
-    case("線 8：面積だけ", "S2_h_24_2", lambda s: s["area_add"].update({100: 1e-11}), only8(area=True))
+    case("線 8：面積だけ（状態の曲線の面積）", "S2_h_24_2", lambda s: s["curves"].update({100: st.scaled(1 + 5e-12)}), only8(area=True))
+    case("線 8：記録の area だけのずれ（1e-11）は面積に数えない", "S2_h_24_2", lambda s: s["area_add"].update({100: 1e-11}),
+         lambda x, q: x["complete"] and x["lines"]["8"]["pass"] is True)
     case("線 8：形だけ", "S2_h_24_2", lambda s: s["curves"].update({100: st.bumped(3e-5)}), only8(shp=True))
     case("線 8：圧力の名目の R だけが外", "S1_l_24_1", lambda s: s.update(scale=1 + 5e-6), only8(nom=True))
     case("線 8：圧力の R_A だけが外（面積も外れる）", "S1_l_24_1",
