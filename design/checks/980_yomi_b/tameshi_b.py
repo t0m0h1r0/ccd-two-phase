@@ -116,14 +116,14 @@ def main(moto, kotei, hyou, oki):
     sys.addaudithook(hook)
     def yomu(dan1, out, hy=hyou):
         hiraita.clear(); kiku[0] = True
-        try: Y.main(dan1, kotei, hy, out)
+        try: Y.main(dan1, os.path.dirname(dan1) + "/kotei980.json", hy, out)
         finally: kiku[0] = False
         return json.load(open(out)), json.load(open(out + ".shousai.json"))
     # ---- 場合ごと
     yurusu(GS, GM); kake = lambda d: all(v == {"pass": None, "worst": None} for v in d["lines"].values()) and d["F"] is d["ident_dn_max"] is d["p_RA_max"] is d["p_nominalR_max"] is None
     aru = {"S0": {"5", "8"}, "S1": {"5", "8"}, "S2": {"7", "8"}, "MA": {"1", "1a", "2", "3", "4"}}
     for na, (_, kitai, ka) in TS.BAAI.items():
-        G = TS.tsukuru(na, hs, oki); o, sai = yomu(f"{oki}/{na}/dan1", f"{oki}/{na}/out.json"); w = []
+        G = TS.tsukuru(na, hs, kotei, oki); o, sai = yomu(f"{oki}/{na}/dan1", f"{oki}/{na}/out.json"); w = []
         if set(o["runs"]) != set(TS.NA_S + TS.NA_M): w.append("走りの名")
         for n, q in o["runs"].items():
             soto, gy, go, comp = kitai.get(n, ("", None, None, True)); k = n.split("_")[0]; L = q["lines"]
@@ -150,6 +150,8 @@ def main(moto, kotei, hyou, oki):
         if na.startswith("sen8_") and na.endswith("dake"):
             b = {x: v["hidari"] <= v["migi"] for x, v in sai["S0_l_24_1"]["sen"]["8"].items()}; t = "名目" if "meimoku" in na else "R_A"
             if b["圧力 R_A"] != (t == "名目") or b["圧力 名目の R"] != (t == "R_A") or not b["形"] or b["面積"] != (t == "名目") or "割れた" not in o["sheets"]["S"]["note"]: w.append(f"分の割れ方 {b}")
+        riyuu = {"hosuu_320": "head の M ","hosuu": "head の M ", "tau": "head の tau ", "T": "head の T ", "kotei_sha": "sha256", "kotei_sha_nai": "sha256", "area_kuichigai_S": "歩 2 の記録の area", "area_kuichigai_M": "歩 0 の記録の area", "log_kae": "log の SHA-256", "bussei": "head の rL "}.get(na)
+        if riyuu and not all(riyuu in sai[n]["wake"][0] for n in kitai): w.append(f"欠けの訳 {[sai[n]['wake'] for n in kitai]}")
         if na == "cells":
             if max(waku) > .021 or "替わった歩：3" not in o["sheets"]["S"]["note"]: w.append(f"枠 {max(waku)}")
         miru("場合 " + na, not w, "／".join(w)); waku.clear()
@@ -165,7 +167,7 @@ def main(moto, kotei, hyou, oki):
     try: yomu(d[:-1], p); t = False
     except SystemExit: t = True
     miru("許しが無い：何も開かず、出力も無い", t and not any(x.startswith(d[:-1]) for x in hiraita) and not os.path.exists(p))
-    yurusu(GS, GM); c = lambda *a: subprocess.run([sys.executable, "-I", doc + "/yomi_b.py", *a], capture_output=True, text=True); q = c(d[:-1], kotei, hyou, oki + "/o_cli.json")
+    yurusu(GS, GM); kotei = oki + "/zenbu/kotei980.json"; c = lambda *a: subprocess.run([sys.executable, "-I", doc + "/yomi_b.py", *a], capture_output=True, text=True); q = c(d[:-1], kotei, hyou, oki + "/o_cli.json")
     miru("命令で流しても同じ出力。画面は written だけ", q.returncode == 0 and q.stdout == "written\n" and json.load(open(oki + "/o_cli.json")) == json.load(open(oki + "/zenbu/out.json")))
     yurusu(); q = c(d[:-1], kotei, hyou, oki + "/o_cli2.json"); miru("命令、許し無し：符号 1", q.returncode == 1 and not os.path.exists(oki + "/o_cli2.json"))
     print(f"合う {len(OK)}・外れ {len(NG)}（場合 {len(TS.BAAI)}）"); return 1 if NG else 0

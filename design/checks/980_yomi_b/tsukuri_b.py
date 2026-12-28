@@ -1,7 +1,8 @@
 """作った入力（偽の置き場）を書く。実の走りの物は 1 つも読まない。
-python -I tsukuri_b.py <moto> <980_LINES.md> <書き先> [場合の名 ...]
+python -I tsukuri_b.py <moto> <980_LINES.md> <kotei980.json> <書き先> [場合の名 ...]
 moto：git show 7b53d457:… で取り出した ba.py・a14.py・curve.py・t4.py（crest/step/）と bn980.py（980_dai/）を置いた所。曲線の値・長さ・B_N は、読みの台本でなく、この元の台本の側で数える。
 書き先/<場合の名>/dan1/<走りの名>/ に、実の置き場と同じ形の log・gate.jsonl・deguchi.json・s_*.npz・st_*.npz・bn.json。歩は 4、節点は 16。
+書き先/<場合の名>/kotei980.json は、歩の数が 4 になるように T だけを替えた数の紙の写しで、読みの台本にはこれを渡す（head の sha256 の kotei980.json は、この写しの SHA-256）。
 場合の名と、期待する読みは BAAI。"""
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
@@ -54,18 +55,34 @@ def nagasa(c):
     return float(o.W @ o.sp)
 
 
-def head(name, hyou):
+DAIHON = "run980.py start145.py kotei980.py mondai980.py nami980.py kn980.py stop.py fastA.py fastpy.py r3t.py r3o2.py r3r_d.py r2space.py r2move.py r3g.py theta.py".split()      # run980.py の files の名
+
+
+def kotei_utsushi(kotei, saki, T=M * TAU, tau_h2=1.8):
+    """数の紙の写し。歩の数 T N^2/tau_h2 が、作った入力の歩の数（4）になるように、T（と tau_h2）だけを替える。(SHA-256, T)"""
+    q = json.load(open(kotei, encoding="utf-8"))
+    if T is not None:
+        q["S"]["T"]["v"] = q["M"]["T"]["v"] = T
+        q["kyotsu"]["tau_h2"]["v"] = tau_h2
+    with open(saki, "w", encoding="utf-8") as f:
+        json.dump(q, f, ensure_ascii=False, indent=1)
+    return hashlib.sha256(open(saki, "rb").read()).hexdigest(), q["S"]["T"]["v"]
+
+
+def head(name, hyou, ks, T):
+    """run980.py（7b53d457）の head と同じ欄"""
     k, d, _, p = name.split("_")
     lo, hi = 1. / 1000, 1.
     ctr = .5 + np.array(ICHI[p]) / N
     return dict(name=name, kind=k, drop=d, pos=p, kazu=None, hyou=hyou, notes={}, ten=64, kn=True, U=[0., 0.], N=N, Nc=NC, M=M, r=1e3 if d == "l" else 1e-3, rL=lo if d == "l" else hi, rH=hi if d == "l" else lo,
-                muL=.01, muH=.01, theta=.08, SGM=GA, R=R, center=ctr.tolist(), T=M * TAU, tau=TAU, force=False, load=False)
+                muL=.01, muH=.01, theta=.08, SGM=GA, R=R, center=ctr.tolist(), T=T, tau=T / M, force=False, load=False,
+                NTH=64 * NC, WT="mass", WL=lo / (lo + hi) if d == "l" else hi / (lo + hi), CQ=.01, DEEP=0, sha256={**{f: "0" * 64 for f in DAIHON}, "kotei980.json": ks})
 
 
 class Moto:
     """走り 1 本の元の数。write で log などにする"""
-    def __init__(s, name, hyou):
-        s.name, s.h, s.kata = name, head(name, hyou), name.split("_")[0]
+    def __init__(s, name, hyou, ks, T):
+        s.name, s.h, s.kata = name, head(name, hyou, ks, T), name.split("_")[0]
         s.ctr = complex(*s.h["center"])
         s.cells = [[0, 0]] * (M + 1)
         s.P, s.yohaku = [0.] * M, [0.] * M       # yohaku：手の式に無い d の増え（恒等式をわざと壊す）
@@ -198,8 +215,9 @@ baai("sen8_meimoku_dake", {S0: oku(c=enn(*[2e-6] * 5))}, {S0: ("8", *FAIL_S, Tru
 baai("sen8_RA_dake", {S0: oku(c=enn(1.5e-6, -1.5e-6, 1.5e-6, -1.5e-6, 1.5e-6))}, {S0: ("8", *FAIL_S, True)}, S=FAIL_S)
 baai("sen8_nagare", {S0: oku(c=lambda q: [marui(q.ctr + v * 2e-5) for v in range(5)])}, {})      # 中心だけ動く。形は重心から測るので内
 baai("cells", {S2: oku(c=lambda q: [marui(q.ctr + v * .02, fukintou=True) for v in range(5)], cells=[[0, 0], [0, 0], [0, 0], [3, 0], [3, 0]])}, {})
-baai("jikoku25", {n: lambda q: q.h.update(tau=.1) for n in ("S0_l_24_1", "S2_l_24_1")}, {})
-kake = lambda *n: {k: ("", None, None, False) for k in n}
+baai("jikoku25", {}, {})                         # 数の紙の写しを T = .4・tau_h2 = 57.6 にして、tau = .1（時刻 .25 までは歩 2 まで）
+KOTEI = {"jikoku25": dict(T=.4, tau_h2=57.6), "hosuu_320": dict(T=None)}      # 書かない場合は、4 歩に合わせた写し。T=None は、数を替えない写し（320 歩）
+kake =lambda *n: {k: ("", None, None, False) for k in n}
 
 
 def jk(f):
@@ -241,16 +259,28 @@ def log_kaeru(d):
 baai("log_kae", {S0: kw(log_kaeru)}, kake(S0))
 baai("log_kire", {A: kw(lambda d: open(d + "/log", "r+").truncate(os.path.getsize(d + "/log") - 9))}, kake(A))
 baai("bussei", {A: lambda q: q.h.update(rL=.002)}, kake(A))
+baai("hosuu_320", {}, kake(*NA_S, *NA_M))        # 固定の数は 320 歩、走りは 4 歩
+baai("hosuu", {S0: lambda q: q.h.update(M=5, tau=q.h["T"] / 5)}, kake(S0))
+baai("tau", {S2: lambda q: q.h.update(tau=q.h["tau"] * 1.01)}, kake(S2))
+baai("T", {A: lambda q: q.h.update(T=1., tau=.25)}, kake(A))
+baai("kotei_sha", {S1: lambda q: q.h["sha256"].update({"kotei980.json": "0" * 64})}, kake(S1))
+baai("kotei_sha_nai", {A: lambda q: q.h.pop("sha256")}, kake(A))
+menseki_kae = lambda k, e: jk(lambda J: rec(J, k).update(area=rec(J, k)["area"] * (1 + e)))
+baai("area_kuichigai_S", {S2: menseki_kae(2, 2e-9)}, kake(S2))
+baai("area_kuichigai_M", {A: menseki_kae(0, -2e-9)}, kake(A))
+baai("area_kuichigai_uchi", {S2: menseki_kae(2, 5e-10)}, {})      # 線 8 の面積は曲線から取るので、記録の 5e-10 は効かない
 baai("dir_nai", {S1: kw(lambda d: os.rename(d, d + ".doko"))}, kake(S1))
 baai("kake_to_FAIL", {S0: jk(lambda J: J[:-1]), S2: oku(um=[0, 1e-3, 0, 0, 0])}, {**kake(S0), S2: ("7", *FAIL_S, True)})
 
 
-def tsukuru(na, hyou, saki):
-    """場合 na の置き場を書く。{走り: 元の数}"""
+def tsukuru(na, hyou, kotei, saki):
+    """場合 na の置き場と、読みに渡す数の紙の写し（saki/na/kotei980.json）を書く。{走り: 元の数}"""
     kae, *_ = BAAI[na]
     o = {}
+    os.makedirs(f"{saki}/{na}")
+    ks, T = kotei_utsushi(kotei, f"{saki}/{na}/kotei980.json", **KOTEI.get(na, {}))
     for n in NA_S + NA_M:
-        q = o[n] = Moto(n, hyou)
+        q = o[n] = Moto(n, hyou, ks, T)
         if n in kae:
             kae[n](q)
         q.write(f"{saki}/{na}/dan1/{n}")
@@ -260,6 +290,6 @@ def tsukuru(na, hyou, saki):
 if __name__ == "__main__":
     moto(os.path.abspath(sys.argv[1]))
     h = hashlib.sha256(open(sys.argv[2], "rb").read()).hexdigest()
-    for na in sys.argv[4:] or BAAI:
-        tsukuru(na, h, sys.argv[3])
-    print("written", len(sys.argv[4:] or BAAI))
+    for na in sys.argv[5:] or BAAI:
+        tsukuru(na, h, sys.argv[3], sys.argv[4])
+    print("written", len(sys.argv[5:] or BAAI))

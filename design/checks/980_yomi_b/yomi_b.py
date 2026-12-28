@@ -251,11 +251,12 @@ def kitei_no_kazu(kz, name):
     ro, mu, ga = (g[drop][k]["v"] for k in ("rho_omoi", "mu", "gamma"))
     rk = ro / kz["kyotsu"]["mitsudohi"]["v"]
     n = int(name.split("_")[2])
-    return dict(rL=rk if drop == "l" else ro, rH=ro if drop == "l" else rk, muL=mu, muH=mu, SGM=ga, R=g["R"]["v"], N=n), round(g["T"]["v"] * n * n / kz["kyotsu"]["tau_h2"]["v"])
+    M = round(g["T"]["v"] * n * n / kz["kyotsu"]["tau_h2"]["v"])
+    return dict(rL=rk if drop == "l" else ro, rH=ro if drop == "l" else rk, muL=mu, muH=mu, SGM=ga, R=g["R"]["v"], N=n, T=g["T"]["v"], M=M, tau=g["T"]["v"] / M)
 
 
 class Hashiri:
-    def __init__(s, dan1, name, hyou, kz):
+    def __init__(s, dan1, name, hyou, kz, ks):
         s.name, s.d, s.kata = name, os.path.join(dan1, name), name.split("_")[0]
         s.hyou_ok, s.complete, s.wake, s.chui, s.sai = False, False, [], [], {}
         s.lines = {k: dict(**{"pass": None}, worst=None) for k in SEN}
@@ -263,12 +264,12 @@ class Hashiri:
         s.row = s.word = None
         s.died = None
         try:
-            s.yomu(hyou, kz)
+            s.yomu(hyou, kz, ks)
             s.complete = True
         except Kakeru as e:
             s.wake.append(str(e))
 
-    def yomu(s, hyou, kz):
+    def yomu(s, hyou, kz, ks):
         L = gyou(s.d + "/log")
         hd = [q["head"] for q in L if "head" in q]
         if len(hd) != 1 or not isinstance(hd[0], dict) or "head" not in L[0]:
@@ -284,16 +285,15 @@ class Hashiri:
             raise Kakeru(s.died)
         if h.get("name") != s.name or h.get("kn") is not True:
             raise Kakeru("head の name か kn が違う")
-        want, M0 = kitei_no_kazu(kz, s.name)
-        for k, v in want.items():
+        if not isinstance(h.get("sha256"), dict) or h["sha256"].get("kotei980.json") != ks:
+            raise Kakeru("head の sha256 の kotei980.json が、渡された数の紙と違う")
+        for k, v in kitei_no_kazu(kz, s.name).items():      # 歩の数 M、T、tau = T/M も
             if not math.isclose(toru(h, k), v, rel_tol=1e-12):
                 raise Kakeru(f"head の {k} が、固定の数と違う")
-        M, s.tau, s.N = toru(h, "M"), toru(h, "tau"), h["N"]
-        if not isinstance(M, int) or M < 1 or not s.tau > 0:
-            raise Kakeru("head の M か tau の形が違う")
+        M, s.tau, s.N = h["M"], h["tau"], h["N"]
+        if not isinstance(M, int):
+            raise Kakeru("head の M の形が違う")
         s.M = M
-        if M != M0:
-            s.chui.append(f"歩の数 {M} が、固定の数の {M0} と違う（作った入力でなければ、読みに使えない）")
         r = s.r = [q["rec"] for q in L if "rec" in q]
         if [a.get("k") for a in r] != list(range(M + 1)):
             raise Kakeru("歩が欠けたか、重なった")
@@ -329,6 +329,10 @@ class Hashiri:
                 if cm.shape != c.shape or c.shape != s.c[0][0].shape:
                     raise Kakeru(f"歩 {k} の曲線の点の数が違う")
                 s.cm.append(cm.astype(complex))
+        s.A = [menseki(c) for c, _ in s.c]
+        for k, (a, b) in enumerate(zip(r, s.A)):
+            if not abs(a["area"] - b) <= 1e-9 * abs(b):
+                raise Kakeru(f"歩 {k} の記録の area が、状態の曲線の囲む面積と、割合 1e-9 より違う")
         if any(ce.any() for _, ce in s.c):
             s.chui.append("箱の真ん中へ戻した（cells が 0 でない）。替わった歩：" + "・".join(str(k) for k in range(1, M + 1) if (s.c[k][1] != s.c[k - 1][1]).any()))
         g = [q.get("k") for q in gyou(s.d + "/gate.jsonl")]
@@ -442,8 +446,7 @@ class Hashiri:
             s.sai["U_sigma"] = math.sqrt(h["SGM"] / (max(h["rL"], h["rH"]) * h["R"]))
             s.oku("7", {"u_rho": (u, float(mp.mpf("1.02") * s.B)), "速さ": (um, s.sai["U_sigma"] / 1000)})
         R, C = h["R"], [c for c, _ in s.c]
-        A = [menseki(c) for c in C]
-        p = []
+        A, p = s.A, []
         for k in range(1, s.M + 1):              # 歩の始めに home でずらした時は、前の曲線も同じ数だけずらす
             p.append(atsuryoku(C[k - 1] - complex(*(s.c[k][1] - s.c[k - 1][1])) / s.N, s.cm[k - 1], C[k]))
         s.pA = max(abs(q * math.sqrt(a / math.pi) - 1) for q, a in zip(p, A))
@@ -507,11 +510,11 @@ def main(dan1, kotei, hyou, out):
     if not aku:
         raise SystemExit("どの紙も許しが無い：何も開かない")
     sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
-    hs, kz, runs, sai = sha(hyou), json.load(open(kotei, encoding="utf-8")), {}, {}
+    hs, ks, kz, runs, sai = sha(hyou), sha(kotei), json.load(open(kotei, encoding="utf-8")), {}, {}
     for k in aku:
         H = {}
         for n in KAMI[k][1]:                     # S0 が先。S2 の床に要る
-            q = H[n] = Hashiri(dan1, n, hs, kz)
+            q = H[n] = Hashiri(dan1, n, hs, kz, ks)
             if q.complete:
                 try:
                     q.ateru(H.get(f"S0_{n.split('_')[1]}_24_1"))
@@ -523,7 +526,7 @@ def main(dan1, kotei, hyou, out):
             runs[n] = dict(hyou_ok=q.hyou_ok, complete=q.complete, lines=q.lines, F=q.F, ident_dn_max=q.ident, p_RA_max=q.pA, p_nominalR_max=q.pR)
             sai[n] = dict(row=q.row, word=q.word, wake=q.wake, chui=q.chui, **q.sai)
         sheets[k] = kami_no_go(k, list(H.values()))
-    o = dict(inputs=dict(hyou_sha256=hs, kotei_sha256=sha(kotei)), runs=runs, sheets={k: sheets[k] for k in KAMI})
+    o = dict(inputs=dict(hyou_sha256=hs, kotei_sha256=ks), runs=runs, sheets={k: sheets[k] for k in KAMI})
     for f, v in ((out, o), (out + ".shousai.json", sai)):
         with open(f + ".tmp", "w", encoding="utf-8") as w:
             json.dump(v, w, ensure_ascii=False, indent=1, allow_nan=f == out + ".shousai.json")
