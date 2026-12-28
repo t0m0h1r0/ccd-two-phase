@@ -1,18 +1,19 @@
 """読みの台本 a・b の突き合わせ（作った入力だけ。実の走りの物・本物の門は使わない）。
 python -I awase.py <空の置き場（無いこと）>
 台本の字は git の版から取り出したまま使う。偽の門を置いた隔離の木で、両方の main を同じ入力に当てる（中で呼ぶ。純な関数の結果だけを覚えて速くする）。
-組：A-nama（a の試しの入力のまま）、A-soroe（同じ入力の gate.jsonl と MA の状態を実の形に足した物）、
-    B-nama（b の作った入力のまま）、B-soroe（head に kotei の SHA-256、時刻 1・4 歩の kotei の写し）、P（実の形の探り）。"""
+組：A-nama（a の試しの入力のまま）、A-soroe（a の試しの入力の head に T = 1 を足し、cells が替わる場合は記録の cells を状態に合わせた物）、
+    B-nama（b の作った入力と、場合ごとの kotei の写しのまま）、B-soroe（kotei の写しを T = 1・4 歩にした物。自分の T を持つ場合はそのまま）、P（実の形の探り）。"""
 import os, sys
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
 sys.dont_write_bytecode = True
-import io, json, math, hashlib, shutil, subprocess, importlib.util, contextlib, types, collections
+import io, re, json, math, hashlib, shutil, subprocess, importlib.util, contextlib, types, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(HERE + "/../../..")
-VA, VB = "d2a15fffd4c99cc49b5492738999bc0dc6e6dc96", "8bc2a50cfa26fbf10ddb031efb4ab355e878510e"
+VA, VB = "f56d3ff802846e91084b896635ebd846f49450b2", "42d2ca3d0b50361d56b5ea9a0351bcf2f631309c"
 VT, VD = "f3e581bf41e6be8f880993bbf08a49eeed3b9954", "7b53d4572e6d6eeab5b2afc6b66b8a6938dfadb9"
+SHEETS = ("S", "MA")
 
 
 def take(rev, path, to):
@@ -57,24 +58,24 @@ def main(oki):
     take(VD, "design/checks/980_dai/bn980.py", moto + "/bn980.py")
     take(VD, "design/checks/980_dai/kotei980.json", ins + "/kotei980.json")
     take(VT, "design/checks/980_LINES.md", ins + "/980_LINES.md")
-    main_kotei = subprocess.run(["git", "-C", REPO, "show", "origin/main:design/checks/980_dai/kotei980.json"], capture_output=True).stdout
     os.environ["PATH"] = "/nai"                    # この先は git も gh も見つからない
     kotei, table = ins + "/kotei980.json", ins + "/980_LINES.md"
-    print("版の照らし：hyou.SM と表の SHA-256", json.load(open(kotei))["hyou"]["SM"]["v"] == sha(table), "／main に kotei980.json が在る", bool(main_kotei))
+    print("版の照らし：hyou.SM と表の SHA-256", json.load(open(kotei))["hyou"]["SM"]["v"] == sha(table))
 
-    TA = load(src + "/a/tameshi_a.py", "tameshi_a")
-    wa = oki + "/wa"                               # a の試しが作る木
-    tree = wa + "/tree"
-    mods, tally, diffs, cases = {}, collections.Counter(), [], collections.Counter()
+    mods, memo, tally, diffs, cases = {}, {}, collections.Counter(), [], collections.Counter()
+    cur = dict(tree=None, checked=False)
+    zettai = {}                                    # 絶対 1e-12 だけで合うとした欄：(組, 欄の種) -> [件, 相対の差の最大, 場合]
 
     def modules():
-        if mods:
+        """今の木の 2 本を読む"""
+        tree = cur["tree"]
+        if mods.get("tree") == tree:
             return
         os.makedirs(tree + "/design/checks/980_yomi_b", exist_ok=True)
         shutil.copy(src + "/b/yomi_b.py", tree + "/design/checks/980_yomi_b/yomi_b.py")
         A = load(tree + "/design/checks/980_yomi_a/yomi_a.py", "yomi_a_awase")
         B = load(tree + "/design/checks/980_yomi_b/yomi_b.py", "yomi_b_awase")
-        cq0, bn0, memo = A.curve_quantities, A.bn_value, {}
+        cq0, bn0 = A.curve_quantities, A.bn_value
 
         def stamp(d):
             return tuple(sorted((e.name, e.stat().st_size, e.stat().st_mtime_ns) for e in os.scandir(d) if e.name.endswith(".npz")))
@@ -86,7 +87,7 @@ def main(oki):
             return memo[k]
 
         def bn(c, g):
-            k = ("bn", c.tobytes(), g)
+            k = ("bnA", c.tobytes(), g)
             if k not in memo:
                 memo[k] = bn0(c, g)
             return memo[k]
@@ -114,7 +115,7 @@ def main(oki):
                 memo[k] = npz0(f, *na)
             return memo[k]
         B.npz = npz
-        mods.update(A=A, B=B)
+        mods.update(tree=tree, A=A, B=B)
 
     def call(which, dan, kz, out):
         """台本の main を中で呼ぶ。(符号, 出力 | None, 断りの字)"""
@@ -129,7 +130,7 @@ def main(oki):
                 err, code = str(e), 1
             except Exception as e:                  # 台本が落ちる形も違いに数える
                 err, code = "落ちた：" + type(e).__name__ + ": " + str(e)[:200], 2
-        return code, (json.load(open(out)) if os.path.exists(out) else None), err
+        return code, json.load(open(out)) if os.path.exists(out) else None, err
 
     def compare(group, label, oa, ob, out_b):
         cases[group] += 1
@@ -144,6 +145,11 @@ def main(oki):
                     diff(where, field, a, b, wake)
             elif not math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-12):
                 diff(where, field, a, b, wake)
+            elif not math.isclose(a, b, rel_tol=1e-6):
+                z = zettai.setdefault((group, field), [0, 0.0, set()])
+                z[0] += 1
+                z[1] = max(z[1], abs(a - b) / max(abs(a), abs(b)))
+                z[2].add(label)
         if oa is None or ob is None:
             tally[group] += 1
             if (oa is None) != (ob is None):
@@ -154,6 +160,8 @@ def main(oki):
             same("inputs", k, oa["inputs"][k], ob["inputs"][k])
         if set(oa["runs"]) != set(ob["runs"]):
             diff("runs", "走りの名", sorted(oa["runs"]), sorted(ob["runs"]))
+        if set(oa["sheets"]) != set(ob["sheets"]):
+            diff("sheets", "紙の名", sorted(oa["sheets"]), sorted(ob["sheets"]))
         for n in sorted(set(oa["runs"]) & set(ob["runs"])):
             x, y = oa["runs"][n], ob["runs"][n]
             sheet = "MA" if n.startswith("MA") else "S"
@@ -168,9 +176,10 @@ def main(oki):
                 same(n, f"線{k}.worst", x["lines"][k]["worst"], y["lines"][k]["worst"], wake, exact=False)
             for k in ("F", "ident_dn_max", "p_RA_max", "p_nominalR_max"):
                 same(n, k, x[k], y[k], wake, exact=False)
-        for s in ("S", "MA"):
-            for k in ("row", "word"):
-                same("sheet " + s, k, oa["sheets"][s][k], ob["sheets"][s][k], f"a[{oa['sheets'][s]['note'][:160]}] b[{ob['sheets'][s]['note'][:160]}]")
+        for s in SHEETS:
+            if s in oa["sheets"] and s in ob["sheets"]:
+                for k in ("row", "word"):
+                    same("sheet " + s, k, oa["sheets"][s][k], ob["sheets"][s][k], f"a[{oa['sheets'][s]['note'][:160]}] b[{ob['sheets'][s]['note'][:160]}]")
 
     def both(group, label, dan, kz):
         ca, oa, ea = call("A", dan, kz, oki + "/out_a.json")
@@ -181,11 +190,9 @@ def main(oki):
                 diffs.append(dict(group=group, case=label, where="-", field="落ちた " + w, a=e if w == "a" else "", b=e if w == "b" else "", wake=""))
         return ca, oa, ea
 
-    # ---- 偽の門が使われる事を、先に確かめる
-    checked = []
-
     def check_fake():
-        ops = tree + "/tools/ops"
+        """偽の門が使われる事を、比べる前に確かめる（木ごと）"""
+        ops = cur["tree"] + "/tools/ops"
         allow = read(ops + "/allow.txt")
         put(ops + "/allow.txt", b"")
         calls = ops + "/calls.txt"
@@ -201,98 +208,75 @@ def main(oki):
                 raise SystemExit("偽の門が使われていない：止める " + err)
         os.remove(calls)
         put(ops + "/allow.txt", allow)
-        checked.append(True)
+        cur["checked"] = True
 
     # ---- A の試しの入力
-    def soroeru(dan):
-        """gate.jsonl を実の形（歩 1・10…320）に、MA の空の状態を中身のある物に。戻す物を返す"""
-        import numpy as np
-        back = []
-        if not os.path.isdir(dan):
-            return back
-        for n in sorted(os.listdir(dan)):
-            d = f"{dan}/{n}"
-            g, dg = d + "/gate.jsonl", d + "/deguchi.json"
-            if os.path.exists(g):
-                old = read(g)
-                back.append((g, old))
-                before = hashlib.sha256(old).hexdigest()
-                put(g, "".join(json.dumps(dict(k=k)) + "\n" for k in [1, *range(10, TA.M + 1, 10)]).encode())
-                if os.path.exists(dg):
-                    q = json.loads(read(dg))
-                    back.append((dg, read(dg)))
-                    if q.get("gate_sha256") == before:
-                        q["gate_sha256"] = sha(g)
-                        put(dg, json.dumps(q).encode())
-            if n.startswith("MA") and os.path.exists(d + "/s_001.npz") and os.path.getsize(d + "/s_001.npz") == 0:
-                c = np.load(d + "/s_000.npz")["c1"]
-                for k in range(1, TA.M + 1):
-                    np.savez(f"{d}/s_{k:03d}.npz", c1=c, y1=np.zeros(1), cells=np.zeros(2, int))
-                    np.savez(f"{d}/st_{k:03d}.npz", cm=c, ym=np.zeros(1))
-        return back
+    for group in ("A-nama", "A-soroe"):
+        TA = load(src + "/a/tameshi_a.py", "tameshi_a_" + group)
+        wa = f"{oki}/w-{group}"
+        cur.update(tree=wa + "/tree", checked=False)
+        if group == "A-soroe":
+            def soroe_write(dan1, name, sp, meta, head_edit=None, rows_edit=None, _w=TA.write_run, **kw):
+                start = sp.get("cells_from")
 
-    def fake_run(cmd, **kw):
-        label = sys._getframe(1).f_locals.get("label", "?")
-        dan, kz, out = cmd[3], cmd[4], cmd[6]
-        modules()
-        if not checked:
-            check_fake()
-        calls = tree + "/tools/ops/calls.txt"
-        had = read(calls) if os.path.exists(calls) else b""
-        code, o, err = call("A", dan, kz, out)
-        after = read(calls) if os.path.exists(calls) else had
-        cb, ob, eb = call("B", dan, kz, oki + "/out_b.json")
-        compare("A-nama", label, o, ob, oki + "/out_b.json")
-        back = soroeru(dan)
-        both("A-soroe", label, dan, kz)
-        for f, b in back:
-            put(f, b)
-        put(calls, after)
-        return types.SimpleNamespace(returncode=code, stderr=err, stdout="")
+                def rows(r, start=start, rows_edit=rows_edit):
+                    if start is not None:
+                        for q in r:
+                            if "rec" in q and q["rec"]["k"] >= start:
+                                q["rec"]["cells"] = [1, 0]
+                    return rows_edit(r) if rows_edit else r
+                return _w(dan1, name, sp, meta, head_edit={"T": 1.0, **(head_edit or {})}, rows_edit=rows, **kw)
+            TA.write_run = soroe_write
 
-    TA.subprocess = types.SimpleNamespace(run=fake_run)
-    rc = TA.main(wa, kotei, table, True)
-    print("a の試しの入力を流し終えた。a の試しの符号", rc)
+        def fake_run(cmd, _g=group, **kw):
+            label = sys._getframe(1).f_locals.get("label", "?")
+            dan, kz, out = cmd[3], cmd[4], cmd[6]
+            modules()
+            if not cur["checked"]:
+                check_fake()
+            calls = cur["tree"] + "/tools/ops/calls.txt"
+            had = read(calls) if os.path.exists(calls) else b""
+            code, o, err = call("A", dan, kz, out)
+            after = read(calls) if os.path.exists(calls) else had
+            cb, ob, eb = call("B", dan, kz, oki + "/out_b.json")
+            compare(_g, label, o, ob, oki + "/out_b.json")
+            if cb == 2:
+                diffs.append(dict(group=_g, case=label, where="-", field="落ちた b", a="", b=eb, wake=""))
+            put(calls, after)
+            return types.SimpleNamespace(returncode=code, stderr=err, stdout="")
+
+        TA.subprocess = types.SimpleNamespace(run=fake_run)
+        rc = TA.main(wa, kotei, table, True)
+        print(group, "：a の試しの符号", rc)
 
     # ---- B の作った入力
-    ops = tree + "/tools/ops"
-    put(ops + "/allow.txt", b"980-S-dan1 980-M4abc-dan1")
+    put(cur["tree"] + "/tools/ops/allow.txt", b"980-S-dan1 980-M4abc-dan1")
     sys.path.insert(0, src + "/b")
     TS = load(src + "/b/tsukuri_b.py", "tsukuri_b_awase")
     TS.moto(moto)
     hs = sha(table)
-    bn0, bnm = TS.MO["bn"], {}
-    kz4 = json.loads(read(kotei))
-    kz4["kyotsu"]["tau_h2"]["v"] = 144              # T = 1・格子 24 で 4 歩、τ = .25（時刻 .25 の切りは a・b とも歩 1）
-    kotei4 = ins + "/soroe/kotei980.json"
-    os.makedirs(os.path.dirname(kotei4))
-    put(kotei4, json.dumps(kz4, ensure_ascii=False).encode())
-    head0, tau0 = TS.head, TS.TAU
+    utsushi = TS.kotei_utsushi
 
-    def head4(name, hyou):
-        return dict(head0(name, hyou), sha256={"kotei980.json": sha(kotei4)})
+    def utsushi1(k, saki, **kw):
+        return utsushi(k, saki, **(kw or dict(T=1.0, tau_h2=144)))
 
-    for group, kz, h, tau in (("B-nama", kotei, head0, tau0), ("B-soroe", kotei4, head4, .25)):
-        TS.head, TS.TAU = h, tau
+    for group, fn in (("B-nama", utsushi), ("B-soroe", utsushi1)):
+        TS.kotei_utsushi = fn
         for na in TS.BAAI:
-            TS.tsukuru(na, hs, f"{oki}/{group}")
-            both(group, na, f"{oki}/{group}/{na}/dan1", kz)
+            TS.tsukuru(na, hs, kotei, f"{oki}/{group}")
+            both(group, na, f"{oki}/{group}/{na}/dan1", f"{oki}/{group}/{na}/kotei980.json")
             shutil.rmtree(f"{oki}/{group}/{na}")
         print(group, "場合", len(TS.BAAI))
 
     # ---- 実の形の探り（run980・kn980・gate980・dan980 の字から）
-    TS.head, TS.TAU = head4, .25
+    TS.kotei_utsushi = utsushi1
     A_ = "MA_l_24_1"
 
     def rec(J, k):
         return next(q["rec"] for q in J if q.get("rec", {}).get("k") == k)
 
-    def tsuika(name, fn):
-        TS.BAAI["p"] = ({name: lambda q: q.ato.append(fn)}, {}, {})
-        TS.tsukuru("p", hs, oki + "/P")
-
     def extras(J):
-        J[0]["head"].update(kazu=None, notes={"uzu_heikin": [0., 0.]}, CQ=.01, DEEP=0)
+        J[0]["head"].update(kazu=None, notes={"uzu_heikin": [0., 0.]})
         for q in J:
             if "rec" in q and q["rec"]["k"]:
                 q["rec"]["stop"].update(curve_it=[1e-3, 1e-14], theta_it=[[1e-12, 1e-17]])
@@ -308,31 +292,38 @@ def main(oki):
         r["kn"]["L1"] += 1e-4
         r["dsurf"] = r["kn"]["sg"] * (r["kn"]["L1"] - r["kn"]["L0"])
 
+    def t_dake(J):
+        J[0]["head"]["T"] = 2.0
+
     probes = [("tomete-tsuzuketa", "S0_l_24_1", extras), ("tomete-tsuzuketa-M", A_, extras),
-              ("visc-fu-S", "S0_l_24_1", visc_neg), ("visc-fu-M", A_, visc_neg), ("L-tobi-M", A_, l_jump)]
-    for label, name, fn in probes:
-        tsuika(name, fn)
-        both("P", label, oki + "/P/p/dan1", kotei4)
+              ("visc-fu-S", "S0_l_24_1", visc_neg), ("visc-fu-M", A_, visc_neg), ("L-tobi-M", A_, l_jump), ("head-T-dake", "S0_l_24_1", t_dake)]
+    for label, name, f in probes:
+        TS.BAAI["p"] = ({name: lambda q, f=f: q.ato.append(f)}, {}, {})
+        TS.tsukuru("p", hs, kotei, oki + "/P")
+        both("P", label, oki + "/P/p/dan1", oki + "/P/p/kotei980.json")
         a, b = json.load(open(oki + "/out_a.json")), json.load(open(oki + "/out_b.json"))
-        x, y = a["runs"][name], b["runs"][name]
-        print("探り", label, "complete", x["complete"], y["complete"], "／線1a・2・4 の worst", [(x["lines"][k]["worst"], y["lines"][k]["worst"]) for k in ("1a", "2", "4")] if name == A_ else "-")
+        print("探り", label, "complete", a["runs"][name]["complete"], b["runs"][name]["complete"])
         shutil.rmtree(oki + "/P")
 
     put(oki + "/kekka.json", json.dumps(dict(tally=tally, cases=cases, diffs=diffs), ensure_ascii=False).encode())
-    print("呼んだ組の数", dict(cases))
+    print("絶対 1e-12 だけで合うとした欄（組・欄：件、相対の差の最大、場合の数、例の場合）")
+    for (group, field), (c, m, ls) in sorted(zettai.items()):
+        print(f"  {group} | {field} | {c} 件 | {m:.2e} | {len(ls)} 場合 | {sorted(ls)[:4]}")
+    print("呼んだ組の数", dict(cases), "計", sum(cases.values()))
     print("比べた欄の数", dict(tally), "計", sum(tally.values()))
     n = collections.Counter(d["group"] for d in diffs)
     print("違いの数", dict(n), "計", len(diffs))
     agg = collections.defaultdict(list)
     for d in diffs:
-        field = d["field"]
-        import re
         wake = re.sub(r"(S[0-2]|MA)_[lh]_24_[123]", "@", d["wake"]) if d["field"] in ("hyou_ok", "complete") else ""
-        agg[(d["group"], field, wake[:170])].append(d)
+        agg[(d["group"], d["field"], wake[:170])].append(d)
     print("--- まとめ（組・欄・訳：件、場合の数、例）")
     for (group, field, wake), v in sorted(agg.items()):
         e = v[0]
         print(f"{group} | {field} | {len(v)} 件 {len({d['case'] for d in v})} 場合 | {wake} | 例 {e['case']} {e['where']} a={str(e['a'])[:90]} b={str(e['b'])[:90]}")
+        if group.endswith("soroe") or group == "P":
+            for d in v:
+                print("    ", d["case"], "|", d["where"], "|", d["field"], "| a", str(d["a"])[:40], "| b", str(d["b"])[:40])
 
 
 if __name__ == "__main__":
