@@ -450,7 +450,31 @@ def main(moto, kotei, hyou, oki, *ONLY):
     baai("k31_E_next", {A: e1, S3: e1}, {})
     baai("k31_E_next_nan", {A: tsunagu(NAN_, e1)}, died_na(A), MA=nashi2)
     c3 = ran(3, cells=[0, 0, 0])
-    baai("k31_cells3", {A: tsunagu(NAN_, c3), C: c3, S3: c3}, {**died_na(A), **kake(C, S3)}, S=KK, MA=nashi2, ji=("cells が、log と状態で違う",))
+    # 決め 34：cells が 3 つ以上は、log の NaN が在っても行 1
+    baai("k34", {A: tsunagu(NAN_, c3), C: c3, S3: c3, A3: tsunagu(c3, kw_(nan_st))}, kake(A, C, S3, A3), S=KK, MA=KK, ji=("cells が 3 つ以上", "ほかの欠けも在る"))
+    # 決め 35：center・U が並びでないのは、欄の欠け
+    for na, f in (("center", atm(center=.5)), ("U", atm(U=0.)), ("center_ji", atm(center="x")), ("U_nan", atm(U=math.nan))):
+        j = "head の " + na.split("_")[0]
+        baai("k35_" + na, {A: tsunagu(NAN_, f), C: f, S3: f}, kake(A, C, S3), S=KK, MA=KK, ji=(j, "ほかの欠けも在る"))
+    baai("k35_aite", {P: atm(U=0.)}, kake(S2), S=KK, ji=(D1, "欄が欠けた：head の U"))
+    # 決め 36：start_sha256 が 64 字の 16 進でない
+    BAD = "64 字の 16 進でない"
+    for na, v in (("mijikai", "0" * 63), ("nagai", "0" * 65), ("moji", "g" * 64), ("kazu", 5), ("null", None), ("narabi", ["0" * 64])):
+        f = atm(start_sha256=v)
+        baai("k36_aite_" + na, {P: f}, kake(S2), S=KK, ji=(D1, BAD))
+        baai("k36_jibun_" + na, {A: f, C: tsunagu(NAN_, f), S3: f}, {**kake(A, S3), **died_na(C)}, S=KK, MA=nashi2, ji=(BAD, "頭の違い"))
+    baai("k36_aite_S0", {S0: atm(start_sha256="0" * 63)}, kake(*S2h), S=KK, ji=(D1, BAD))
+    baai("k36_aite_to_FAIL", {P: atm(start_sha256="g" * 64), S2: enn(3, 1e-5)}, {S2: ("8", *FS, False)}, S=FS, ji=(D1, BAD))
+    oomoji = J_(lambda J: J[0]["head"].update(start_sha256=J[0]["head"]["start_sha256"].upper()))
+    baai("k36_oomoji", {A: oomoji, C: oomoji, S3: oomoji, S2: oomoji, P: oomoji, S0: oomoji}, {}, ji=("!start_sha256",))
+    baai("k36_oomoji_chigau", {A: atm(start_sha256="A" * 64), S3: atm(start_sha256="A" * 64)}, kake(A, S3), S=KK, MA=KK, ji=("start_sha256 と違う",))
+    # 決め 37：相手の head の非有限の数は、段 2 の走りが died・NOT RUN・欠けでも note に
+    AH = "dan1 の相手 {} の head に有限でない数"
+    hn = atm(muL=math.nan)
+    baai("k37_P_shinda", {P: hn, S2: ato(shi)}, kake(S2), S=KK, ji=(S2 + "：" + AH.format(P),))
+    baai("k37_S0_kake", {S0: atm(rL=math.inf), S2h[0]: kw_(lambda d: os.rename(d, d + ".doko")), S2h[2]: ato(lambda J: J[:-1])}, kake(*S2h), S=KK,
+         ji=tuple(n + "：" + AH.format(S0) for n in S2h))
+    baai("k37_P_to_FAIL", {P: hn, S2: enn(3, 1e-5)}, {S2: ("8", *FS, False)}, S=FS, ji=(S2 + "：" + AH.format(P),))
     # 決め 32：相手の gate_sha256 は見ない
     g0 = kw_(jkae("deguchi.json", lambda q: q.pop("gate_sha256")))
     baai("k32", {P: g0, S0: g0}, {})
@@ -503,7 +527,8 @@ def main(moto, kotei, hyou, oki, *ONLY):
             if (q["row"], q["word"]) != tuple(kitai):
                 w.append(f"紙 {x}：行 {q['row']} 語 {q['word']}")
         notes = o["sheets"]["S"]["note"] + o["sheets"]["MA"]["note"]
-        w += [f"note に「{t}」が無い" for t in ji if t not in notes]
+        w += [f"note に「{t}」が無い" for t in ji if t[0] != "!" and t not in notes]
+        w += [f"note に「{t[1:]}」が在る" for t in ji if t[0] == "!" and t[1:] in notes]
         miru("場合 " + na, not w, "／".join(w))
         if na != "zenbu":
             shutil.rmtree(d)

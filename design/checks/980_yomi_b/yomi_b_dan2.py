@@ -4,7 +4,7 @@ python -I yomi_b_dan2.py <dan1> <dan2> <kotei980.json> <980_LINES.md> <out.json>
 曲線の道具、線 1〜5・7・8 の式、床 F、走り 1 本の欠けの確かめは、段 1 の台本 yomi_b.py の物をそのまま使う（同じ所に在る yomi_b.py を道で読む）。
 紙の走りを読む前に、その紙の組で門 require_open を呼ぶ。S の紙は 980-S-dan2 と 980-S-dan1 の両方がそろった時だけ読む（どちらかが無ければ S の走りは開かず、出力の runs に出さない）。M4 は 980-M4abc-dan2 だけで、dan1 は開かない。
 dan1 から開くのは、走りの名で名指した 8 本の log と deguchi.json（log の SHA-256 の照らし）だけ：S0 の 2 本（時刻 .25 までの u_rho。床 F）と S2 の格子 24 の 6 本（u_rho。線 6 の傾きと、語の表の行 2）。状態・bn.json・gate.jsonl と、S1 の走りは開かない。
-2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（0bbd13c9）の決め 1〜33 と足しにそろえる。"""
+2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（4374fe38）の決め 1〜37 と足しにそろえる。"""
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
@@ -87,6 +87,9 @@ def atama(h, name, hyou, kz, ks):
         raise Y.Kakeru("hyou が、固定の表の SHA-256 と違う")
     if h.get("name") != name or h.get("kn") is not True:
         raise Y.Kakeru("head の name か kn が違う")
+    v = h.get("start_sha256", "0" * 64)          # 欄が無いのは、欠けの側で名指す
+    if not (isinstance(v, str) and len(v) == 64 and set(v) <= set("0123456789abcdefABCDEF")):
+        raise Y.Kakeru("head の start_sha256 が、64 字の 16 進でない")
     if not isinstance(h.get("sha256"), dict) or h["sha256"].get("kotei980.json") != ks:
         raise Y.Kakeru("head の sha256 の kotei980.json が、渡された数の紙と違う")
     for k, v in kazu_no_hyou(kz, name).items():
@@ -140,7 +143,7 @@ def hajime_no_terashi(h, kz, name, c0, cells0, recs):
     if "start_sha256" not in h:
         raise Y.Kakeru("欄が欠けた：head の start_sha256")
     if np.isfinite(c0).all():
-        if h["start_sha256"] != hashlib.sha256(np.asarray(c0, complex).tobytes()).hexdigest():
+        if h["start_sha256"].lower() != hashlib.sha256(np.asarray(c0, complex).tobytes()).hexdigest():
             raise Y.Kakeru("始めの曲線が、head の start_sha256 と違う")
         if not np.abs(setten_no_atai(c0) - hyou_no_katachi(kz, name, len(c0), h["N"])).max() <= 1e-10:
             raise Y.Kakeru("始めの曲線の形が、表の形と違う")
@@ -257,6 +260,8 @@ def log_no_kake(d, name, kz):
     for a in r:                                  # 余りの歩の行も見る
         if not kazu_ka(a.get("k")):
             return "欄が欠けた：k"
+        if a["k"] and isinstance(a.get("cells"), list) and len(a["cells"]) > 2:
+            return "歩の cells が 3 つ以上"            # 決め 34：欄の欠けと同じ行 1
         for m in RAN0 + (RAN + (("cells",),) if a["k"] else ()):
             if not aru(a, m):
                 return "欄が欠けた：" + ".".join(m)
@@ -443,6 +448,8 @@ class Hashiri2(Y.Hashiri):
         if L and isinstance(L[0].get("head"), dict):
             s.hyou_ok = L[0]["head"].get("hyou") == hyou == kz["hyou"]["SM"]["v"]
         super().yomu(hyou, kz, ks)
+        # 段 1 の台本の note は大文字の 16 進を違いと書く。違いは、下の hajime_no_terashi が大小を問わずに落とす
+        s.chui = [c for c in s.chui if c != "始めの曲線が、head の start_sha256 と違う"]
         atama(s.h, s.name, hyou, kz, ks)
         hajime_no_terashi(s.h, kz, s.name, s.c[0][0], s.c[0][1], s.r)
         deguchi_no_terashi(s.d, s.name, s.M, L)
@@ -490,7 +497,8 @@ class Aite:
         except OSError:
             G = []
         s.u_nan = any(isinstance(q.get("rec"), dict) and warui(q["rec"].get("u_rho")) for q in G)
-        if s.u_nan or any(isinstance(q.get("head"), dict) and any(warui(q["head"].get(k)) for k in ATAMA_KAZU) for q in G):
+        s.head_nan = any(isinstance(q.get("head"), dict) and any(warui(q["head"].get(k)) for k in ATAMA_KAZU) for q in G)
+        if s.u_nan or s.head_nan:
             s.wake.append("有限でない数（NaN・inf）が在る")     # ほかの欠けで止まる前に書く
         try:
             L = Y.gyou(os.path.join(dan1, name, "log"))
@@ -683,8 +691,9 @@ def main(dan1, dan2, kotei, hyou, out):
             go(q, aite)
             if q.kata == "S2":
                 for a in (aite[f"S0_{n.split('_')[1]}_24_1"], aite[n.replace("_36_", "_24_")]):
-                    if a.u_nan:
-                        q.chui.append(f"dan1 の相手 {a.name} の u_rho に有限でない数（NaN・inf）が在る")
+                    for aru, na in ((a.u_nan, "u_rho"), (a.head_nan, "head")):     # 走りの読みが欠けでも書く
+                        if aru:
+                            q.chui.append(f"dan1 の相手 {a.name} の {na} に有限でない数（NaN・inf）が在る")
             aite_dame = q.kata == "S2" and not (aite[f"S0_{n.split('_')[1]}_24_1"].complete and aite[n.replace("_36_", "_24_")].complete)
             if q.complete and aite_dame:
                 q.chui.append("dan1 の相手が欠けて、線 6 と床が出ない")
