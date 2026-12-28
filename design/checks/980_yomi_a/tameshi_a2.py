@@ -94,7 +94,7 @@ class Make:
         rows.append(dict(done=True, secs=1.0, E_next=[E, 0.0]))
         if sp["rows"]: rows = sp["rows"](rows)
         with open(d + "/log", "w") as f: f.writelines((q if isinstance(q, str) else json.dumps(q)) + "\n" for q in rows)
-        with open(d + "/gate.jsonl", "w") as f: f.write('{"k": 1}\n')
+        with open(d + "/gate.jsonl", "w") as f: f.writelines('{"k": %d}\n' % k for k in [1, *range(10, M + 1, 10)])
         with open(d + "/deguchi.json", "w") as f: json.dump(dict(name=name, steps=M, log_sha256=sha(d + "/log"), gate_sha256=sha(d + "/gate.jsonl")), f)
         if kind[0] == "S":
             with open(d + "/bn.json", "w") as f: json.dump(dict(name=name, B_N=repr(s.bn.get(name, 0.0) * sp["bn"])), f)
@@ -279,6 +279,78 @@ def main(tmp, kotei, table, keep):
     sp = dict(base[b], u=list(base[b]["u"])); put(sp["u"], 200, 1.03 * B); mk.write(dan2, b, sp); r2 = dict(reads["S"]); r2[b] = Y.read_run(f"{dan2}/{b}", b, ksha); mk.write(dan2, b, base[b])
     low = dict(r2[e], data=dict(state=[dict(u=1e-11)] * 321)); x = Y.judge_run(b, dict(r2, **{e: low}))[0]; check("決め 7：線 7 の外と、相手が 1e-11 以下 → 行 4 が先、線 6 は null", is_(4, "未達", lines=["7"])(x) and x["lines"]["6"]["pass"] is None, x)
     gone = dict(r2[e], status="NOT RUN", why="x", data=None); x = Y.judge_run(b, dict(r2, **{e: gone}))[0]; check("線 7 の外と、相手の欠け → 行 4 が先、欠けは note に書く", is_(4, "未達", lines=["7"])(x) and "窓も当てられない" in x["note"], x)
+    # --- 主の決め 11〜15（KETTEI_dan2.md、887a2780） ---
+    def edit_json(key, value=None):
+        """deguchi.json の欄を替える（value が None なら欄を消す）"""
+        def go(d):
+            with open(d + "/deguchi.json") as h: j = json.load(h)
+            if value is None: del j[key]
+            else: j[key] = value
+            with open(d + "/deguchi.json", "w") as h: json.dump(j, h)
+        return go
+
+    def gate_short(d):
+        """gate.jsonl の歩を 1 つ落とし、deguchi.json の SHA-256 は合わせる"""
+        with open(d + "/gate.jsonl") as h: l = h.readlines()
+        with open(d + "/gate.jsonl", "w") as h: h.writelines(l[:-1])
+        edit_json("gate_sha256", sha(d + "/gate.jsonl"))(d)
+    gone = lambda n: (lambda d: os.remove(f"{d}/{n}"))
+    lognan = rec(7, lambda q: q["E_step"].update(after=float("nan")))          # rows を替える
+    nolines = lambda q: [r for r in q if "lines" not in r]
+
+    def both_(*edits):
+        """log の NaN と、ほかの替え（rows の関数は重ねる）"""
+        def go(s):
+            lognan(s); first = s["rows"]
+            for kind, v in edits:
+                if kind == "rows": first = (lambda a, b: lambda q: b(a(q)))(first, v)
+                elif kind == "more": s["more"] = v
+                elif kind == "sp": v(s)
+            s["rows"] = first
+        return go
+
+    def each(f):
+        return lambda q: (f(q[2 + 9]["rec"]), q)[1]
+    fails = lambda *words: (lambda x: fail(x) and "log の欄" in x["note"] and "E_step.after" in x["note"] and all(w in x["note"] for w in words))
+    case("決め 11：log の NaN と状態のファイルの欠け → 行 2、欠けは note", a, both_(("more", gone("st_500.npz"))), fails("状態のファイルの欠け", "st_500.npz"))
+    case("決め 11：log の NaN と deguchi.json の欠け → 行 2", a, both_(("more", gone("deguchi.json"))), fails("欠けと違い", "FileNotFoundError"))
+    case("決め 11：log の NaN と gate.jsonl の欠け → 行 2", a, both_(("more", gone("gate.jsonl"))), fails("欠けと違い", "FileNotFoundError"))
+    case("決め 11：log の NaN と記録の area の違い → 行 2", a, both_(("rows", each(lambda q: q.update(area=q["area"] * (1 + 1e-6))))), fails("記録の area"))
+    case("決め 11：log の NaN と cells の違い → 行 2", a, both_(("rows", each(lambda q: q.update(cells=[1, 0])))), fails("cells が合わない"))
+    case("決め 11：log の NaN と work の違い → 行 2", a, both_(("rows", each(lambda q: q.update(work=1e-9)))), fails("外力の仕事"))
+    case("決め 11・13：log の NaN と lines の行の欠け → 行 2", a, both_(("rows", nolines)), fails("lines の行が無い"))
+    case("決め 11・13：log の NaN と gate.jsonl の歩の欠け → 行 2", a, both_(("more", gate_short)), fails("gate.jsonl の歩"))
+    case("決め 11・13：log の NaN と deguchi.json の log_sha256 の欄の欠け → 行 2", a, both_(("more", edit_json("log_sha256"))), fails("SHA-256 が log と違う"))
+    case("決め 11：log の欄の欠けが在れば行 1（ファイルの欠けと一緒でも）、NaN は note", a, both_(("rows", each(lambda q: q["kn"].pop("dA"))), ("more", gone("deguchi.json"))), lambda x: bad(x) and "欄の欠け：kn.dA" in x["note"] and "E_step.after" in x["note"])
+    nan0 = nan_in("s_000.npz", "c1")          # 書いた後に状態だけを NaN にする（log の area は有限のまま）
+    case("決め 12：始めの曲線の NaN → 行 2（start_sha256 の違いは欠けに数えない）", a, nan0, lambda x: fail(x) and "s_000.npz" in x["note"] and "head の始めと違う" not in x["note"])
+    case("決め 12・11：始めの曲線の NaN と log の NaN → 行 2、start_sha256 の違いを書かない", a, both_(("sp", nan0)), lambda x: fails("s_000.npz")(x) and "head の始めと違う" not in x["note"])
+    case("決め 13：M4 の gate.jsonl の歩が欠ける（SHA-256 は合う）→ 行 1", a, lambda s: s.update(more=gate_short), lambda x: bad(x) and "gate.jsonl の歩" in x["note"])
+    case("決め 13：S の gate.jsonl の歩が欠ける → 行 1", b3, lambda s: s.update(more=gate_short), bad)
+    case("決め 13：M4 の lines の行が無い → 行 1", a, lambda s: s.update(rows=nolines), bad)
+    for k, v in (("name", "x"), ("steps", 1), ("log_sha256", None)):
+        case(f"決め 13：M4 の deguchi.json の {k} → 行 1", a, lambda s: s.update(more=edit_json(k, v)), bad)
+
+    def bn_name(d):
+        with open(d + "/bn.json") as h: j = json.load(h)
+        j["name"] = "x"
+        with open(d + "/bn.json", "w") as h: json.dump(j, h)
+    case("決め 13：S の bn.json の name → 行 1", b3, lambda s: s.update(more=bn_name), bad)
+    for q, n in ((z, "S0"), (e, "S2 の格子 24")):
+        for k, v in (("name", "x"), ("steps", 1)):
+            case(f"決め 13：相手（{n}）の deguchi.json の {k} → 行 1", q, lambda s: s.update(more=edit_json(k, v)), aite, b)
+        case(f"決め 13：相手（{n}）の lines の行が無い → 行 1", q, lambda s: s.update(rows=nolines), aite, b)
+        case(f"決め 13：相手（{n}）の head の start_sha256 が無い → 行 1", q, lambda s: s["head"].update(start_sha256=None), aite, b)
+    case("決め 14：died の走りの状態の NaN も note", a, lambda s: (cut(dict(died=298, why="x"))(s), nan_in("s_100.npz", "y1")(s)), lambda x: fail(x) and "s_100.npz" in x["note"])
+    case("決め 14：S の died と log の NaN → 行 1、note", b3, cut(dict(rec=dict(k=298, u_rho=float("nan"))), dict(died=298, why="x")), lambda x: bad(x) and "u_rho" in x["note"])
+    case("決め 14：終わりの行が無い走りの状態の NaN も note", a, lambda s: (cut()(s), nan_in("s_100.npz", "y1")(s)), lambda x: is_(1, "判定不能", "NOT RUN")(x) and "s_100.npz" in x["note"])
+    case("決め 14：頭が違って止まる前にも状態の NaN を note", a, lambda s: (s["head"].update(muL=0.02), nan_in("s_100.npz", "y1")(s)), lambda x: bad(x) and "s_100.npz" in x["note"])
+    case("決め 14：欄の欠けで止まる時も状態の NaN を note", a, lambda s: (rec(7, lambda q: q["kn"].pop("dA"))(s), nan_in("s_100.npz", "y1")(s)), lambda x: bad(x) and "s_100.npz" in x["note"])
+    case("決め 14：使わない欄の NaN（e_L）は語も note も替えない", a, rec(7, lambda q: q.update(e_L=float("nan"))), lambda x: is_(6, "条件付き")(x) and "NaN" not in x["note"])
+    case("決め 14：相手の u_rho の NaN は S2 の note に出る", z, rec(200, lambda r: r.update(u_rho=float("nan"))), lambda x: aite(x) and "NaN" in x["note"] and "u_rho" in x["note"], b)
+    case("決め 15：相手が使えない S2 の complete は false", z, cut(), lambda x: aite(x) and x["complete"] is False, b)
+    x = Y.judge_run(b, dict(r2, **{e: dict(r2[e], status="NOT RUN", why="x", data=None)}))[0]; check("決め 15：線 7 の外（行 4）でも相手が使えなければ complete は false", is_(4, "未達", lines=["7"])(x) and x["complete"] is False, x)
+    x = Y.judge_run(b, r2)[0]; check("決め 15：相手が使える S2 の complete は true", x["complete"] is True, x)
     # --- 組の語 ---
     x = {n: dict(status="OK", row=6, word="条件付き") for n in Y.NAMES["M4"]}; x["MA_l_36_1"] = dict(status="NOT RUN", row=1, word="判定不能"); y = dict(x, MC_h_36_1=dict(status="OK", row=5, word="未達"))
     check("組の語：判定不能が 1 本 → 判定不能、未達も在れば未達が先", Y.sheet_word("M4", x)["word"] == "判定不能" and Y.sheet_word("M4", y)["word"] == "未達")
