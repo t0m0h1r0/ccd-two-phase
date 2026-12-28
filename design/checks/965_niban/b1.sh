@@ -35,7 +35,9 @@ K=$T/design/checks/943_keiki
 
 # step NAME N CORE_HOURS LEDGER_GB ULIMIT_GB -- script args ...   1 本を台帳に通す。出力は全部 logs/NAME.txt へ。CODE と STARTED を残す
 step() {
-  local name=N-965-b1-$1 log=$BASE/logs/$1.txt short=$1 n=$2 ch=$3 gb=$4 as=$5
+  local log=$BASE/logs/$1.txt short=$1 n=$2 ch=$3 gb=$4 as=$5 name=b$2
+  # 台帳は、名が子の引数の末尾の部分に在る時だけ CPU をその予約に数える：出力の置き場の名（a24・bN）を予約の名にする
+  [ "$1" = a24 ] && name=a24
   shift 6
   (
     set +u
