@@ -257,7 +257,9 @@ def run(repo, W, kekka, only):
     T.tsukuru("zenbu", hs, f"{W}/in/kotei980.json", f"{W}/case")
     both = [G2, G3]
     yurushi = {}
-    for label, allow in (("nashi", []), ("dan1", [G1]), ("both", both), ("dan2", [G2]), ("dan3", [G3])):
+    tsuzuki = only == ["@nokori"]          # 結果の json に無い場合だけを流して足す。許しは、門の確かめの 2 通りだけ
+    kumiawase = (("nashi", []), ("dan1", [G1]), ("both", both), ("dan2", [G2]), ("dan3", [G3]))
+    for label, allow in (kumiawase[:2] if tsuzuki else kumiawase):
         R = {x: yomu(x, "zenbu", allow) for x in "ab"}
         if label in ("nashi", "dan1"):
             ok = {x: R[x]["rc"] != 0 and R[x]["o"] is None and R[x]["seen"] == 0 for x in "ab"}
@@ -278,7 +280,8 @@ def run(repo, W, kekka, only):
         yurushi[label] = dict(allow=allow, **c)
     print("nise gate ok")
     # 2. 場合
-    todo = only or names
+    mae = json.load(open(kekka)) if tsuzuki else None
+    todo = [n for n in names if n not in mae["cases"]] if tsuzuki else (only or names)
     cases, nokori = {}, []
     for na in todo:
         if cpu() > BUDGET:
@@ -290,6 +293,11 @@ def run(repo, W, kekka, only):
         ki_of = (lambda n, na=na: T.BAAI[na][1].get(n, ("", None, None, True))) if na in moto_names else (lambda n: None)
         cases[na] = hikaku(T, R, KUMI, ki_of)
         shutil.rmtree(f"{W}/case/{na}")
+    if tsuzuki:
+        print("new:", len(cases), "of", len(todo))
+        cases = {**mae["cases"], **cases}
+        yurushi = mae["yurushi"]
+        akeru = mae["akeru"] + akeru
     with open(kekka, "w") as f:
         json.dump(dict(n_moto=len(moto_names), n_extra=len(names) - len(moto_names), akeru=akeru, nokori=nokori, yurushi=yurushi, cases=cases), f, ensure_ascii=False, indent=1)
     print(f"cases: tsukuri {len(moto_names)} + extra {len(names) - len(moto_names)} = {len(names)}, run {len(cases)}, not run {nokori}")
