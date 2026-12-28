@@ -6,7 +6,7 @@ S の紙は、行 5・線 6 の窓に段 1 の S0・S2（格子 24）の値が�
 線 1〜4・7・8・K_n・e_n・B_N・3 つの曲線の量の式は、yomi_a.py（段 1 の台本）の物をそのまま呼ぶ。ここに在るのは、組・設定の照らし・語。
 
 走りの札（上から）：
-（主の決め：980_awase/KETTEI_dan2.md、d4eb9572 の決め 1〜38）
+（主の決め：980_awase/KETTEI_dan2.md、e49c1b57 の決め 1〜41）
   記録が無い、終わりの行（done・died）が無い → NOT RUN → 判定不能（行 1）
   died が在る（書きかけの行も） → M4 は FAIL → 未達（行 2。訳も、頭の設定の違いも問わない）。S は INVALID → 判定不能（行 1）
   log の欄の欠け（頭の欄、歩の E・dsurf、歩 0 の E、長さの足りない欄、並びでない center・U も）・歩の欠け、歩の cells が 3 つ以上、done より前の読めない行 → INVALID（行 1）
@@ -304,17 +304,22 @@ def _read_dan1(d, C, kotei_sha):
 
 
 def read_states(d, C, f):
-    """段 2 の状態の全部。曲線（s の c1）と cells を返す。有限でない数の在るファイルの名は f.nan に足す"""
+    """段 2 の状態の全部。曲線（s の c1）と cells と、長さ・形が記録の形と違う配列の名を返す。有限でない数の在るファイルの名は f.nan に足す。
+    形を照らすのは c1・cm（節点の数の複素の並び）と cells（2 つ）。y1・ym は表に長さが無く、有限かだけを見る"""
     import numpy as np
-    curves, cells = [], []
+    curves, cells, katachi = [], [], []
     for k in range(C["M"] + 1):
         for name, keys in ((f"s_{k:03d}.npz", ("c1", "y1", "cells")),) + (((f"st_{k:03d}.npz", ("cm", "ym")),) if k else ()):
             with np.load(f"{d}/{name}") as z:
                 q = {i: np.array(z[i]) for i in z.files}
             need(set(keys) <= set(q), "状態の欄の欠け：" + name); need(all(v.dtype.kind in "iufc" for v in q.values()), "状態の数でない欄：" + name)
             if not all(np.isfinite(v).all() for v in q.values()): f.nan.append(name)
-            if "c1" in keys: curves.append(q["c1"]); cells.append(q["cells"].tolist())
-    return curves, cells
+            c = "c1" if "c1" in keys else "cm"
+            if q[c].shape != (C["NC"],) or q[c].dtype.kind != "c": katachi.append(f"{name} の {c}")
+            if "c1" in keys:
+                if q["cells"].shape != (2,): katachi.append(name + " の cells")
+                curves.append(q["c1"]); cells.append(q["cells"].tolist())
+    return curves, cells, katachi
 
 
 def read_run(d, name, kotei_sha):
@@ -358,13 +363,17 @@ def _read_run(d, C, kotei_sha):
             need(check_deguchi(d, C).get("gate_sha256") == A1.sha_file(d + "/gate.jsonl"), "deguchi.json の SHA-256 が gate と違う")
 
         def katachi():
-            need(all(c.shape == (C["NC"],) and c.dtype.kind == "c" for c in curves), "状態の曲線の形")
+            need(not bad, "状態の配列の長さ・形が記録の形と違う（欠け）：" + f.ji(bad))
 
-        def masu():
-            need(scells == [[0, 0]] + cells, "log の cells と状態の cells が合わない")
+        def yuugen(v):
+            import numpy as np
+            return bool(np.isfinite(v).all())
+
+        def masu():          # 有限でない状態の値は、違いに数えない
+            need(len(scells) == len(cells) + 1 and all(a == b or not yuugen(a) for a, b in zip(scells, [[0, 0]] + cells)), "log の cells と状態の cells が合わない")
 
         def menseki():
-            need(all(abs(A1.Curve(c).A - q["area"]) <= 1e-9 * abs(q["area"]) for c, q in zip(curves, state)), "記録の area と状態の曲線が合わない")
+            need(all(abs(A1.Curve(c).A - q["area"]) <= 1e-9 * abs(q["area"]) for c, q in zip(curves, state) if yuugen(c)), "記録の area と状態の曲線が合わない")
 
         def hajime():
             import numpy as np
@@ -372,16 +381,18 @@ def _read_run(d, C, kotei_sha):
             if not np.isfinite(c).all(): return          # 始めの曲線の NaN は欠けに数えない（決め 12）
             need(hashlib.sha256(c.tobytes()).hexdigest() == str(head["start_sha256"]).lower(), "s_000.npz の曲線が head の始めと違う"); check_start(c, C)          # 16 進の大文字・小文字は区別しない（決め 38）
 
+        chigai = []
+
+        def miru(g):
+            try: g()
+            except Bad as e: chigai.append(str(e))
+            except YOMENAI as e: chigai.append("読めないか欠け：" + type(e).__name__)
+
         if f.nan:
             if not m4: return nan()
-            chigai = list(ijou)
-
-            def miru(g):
-                try: g()
-                except Bad as e: chigai.append(str(e))
-                except YOMENAI as e: chigai.append("読めないか欠け：" + type(e).__name__)
+            chigai += ijou
             for g in (lambda: check_lines(rows), gaiyoku, sg, aru, deguchi, lambda: check_gate(d, C)): miru(g)
-            try: curves, scells = read_states(d, C, Fields())
+            try: curves, scells, bad = read_states(d, C, Fields())
             except (Bad,) + YOMENAI as e: chigai.append("状態が読めない：" + (str(e) if isinstance(e, Bad) else type(e).__name__))
             else:
                 for g in (katachi, masu, menseki, hajime): miru(g)
@@ -389,9 +400,15 @@ def _read_run(d, C, kotei_sha):
             if chigai: r["why"] += "。欠けと違い（語は替えない）：" + "／".join(chigai)
             return r
         need(not ijou, "記録の形の異常か頭の違い：" + "／".join(ijou)); check_lines(rows); gaiyoku(); sg(); aru()
-        curves, scells = read_states(d, C, f); deguchi(); check_gate(d, C)
-        if f.nan: return nan()
-        katachi(); masu(); menseki(); hajime(); c = curves[0]
+        curves, scells, bad = read_states(d, C, f); deguchi(); check_gate(d, C)
+        katachi()          # 状態の NaN より先（行 1。決め 40）
+        if f.nan:
+            r = nan()
+            if m4:          # 状態と記録の照らしの違いは、語を替えず note に書く（決め 39・41）
+                for g in (masu, menseki, hajime): miru(g)
+                if chigai: r["why"] += "。状態と記録の違い（語は替えない）：" + "／".join(chigai)
+            return r
+        masu(); menseki(); hajime(); c = curves[0]
         data = dict(state=state, steps=steps, E_next=E_next, cells=[k + 1 for k, v in enumerate(cells) if v != [0.0, 0.0]])
         if not m4:
             A1.N = C["N"]          # yomi_a.py の曲線の量は、格子の数をその名から取る

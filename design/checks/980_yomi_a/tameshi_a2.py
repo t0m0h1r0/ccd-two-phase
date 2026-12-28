@@ -449,6 +449,42 @@ def main(tmp, kotei, table, keep, bun):
             sp = copy.copy(base[b]); sp["u"] = list(sp["u"]); put(sp["u"], 720, 1.03 * B); mk.write(dan2, b, sp); own = Y.read_run(f"{dan2}/{b}", b, ksha); mk.write(dan2, b, base[b])
             x = Y.judge_run(b, dict(reads["S"], **{b: own, q_: pr}))[0]
             check(f"決め 38：相手（{n}）の start_sha256 が{label}、走りは線 7 の外 → 行 4", is_(4, "未達", lines=["7"])(x) and x["complete"] is (v != "G" * 64), x)
+    # --- 主の決め 40・41（KETTEI_dan2.md、e49c1b57） ---
+    def reshape(name, key, how):
+        """状態の 1 つの配列を、1 つ短く・長くする"""
+        def go(d):
+            with np.load(f"{d}/{name}") as h: q = {i: np.array(h[i]) for i in h.files}
+            q[key] = q[key][:-1] if how < 0 else np.concatenate([q[key], q[key][:1]])
+            os.remove(f"{d}/{name}"); np.savez(f"{d}/{name}", **q)          # 先に消す（hard link の相手を替えない）
+        return go
+
+    def mono(*gos):
+        return lambda s: s.update(more=lambda d: [g(d) for g in gos])
+
+    def nan_d(name, key):
+        def go(d):
+            s = {}; nan_in(name, key)(s); s["more"](d)
+        return go
+    katachi_ng = words_("長さ・形が記録の形と違う")
+    for how, hl in ((-1, "短い"), (1, "長い")):
+        for name, key in (("s_400.npz", "c1"), ("st_400.npz", "cm"), ("s_400.npz", "cells")):
+            case(f"決め 40：M4 の {name} の {key} が{hl} → 行 1", a, mono(reshape(name, key, how)), katachi_ng)
+            case(f"決め 40：S の {name} の {key} が{hl} → 行 1", b3, mono(reshape(name, key, how)), katachi_ng)
+            case(f"決め 40：M4 の {name} の {key} が{hl}、別の状態に NaN → 行 1", a, mono(reshape(name, key, how), nan_d("s_100.npz", "y1")), lambda x: katachi_ng(x) and "s_100.npz" in x["note"])
+        case(f"決め 40：M4 の始めの曲線が{hl} → 行 1", a, mono(reshape("s_000.npz", "c1", how)), katachi_ng)
+        for name, key in (("s_400.npz", "y1"), ("st_400.npz", "ym")):          # 表に長さが無い：有限かだけを見る
+            case(f"y1・ym は長さを照らさない：M4 の {key} が{hl} → 内", a, mono(reshape(name, key, how)), is_(6, "条件付き"))
+            case(f"y1・ym は長さを照らさない：S の {key} が{hl} → 語はまだ", b3, mono(reshape(name, key, how)), ok)
+    case("決め 40・22：M4 の log の NaN と cm が短い → 行 2、note", a, both_(("more", reshape("st_400.npz", "cm", -1))), fails("長さ・形が記録の形と違う"))
+    # 決め 39・41
+    nanst = nan_d("s_100.npz", "y1")
+    chigau39 = lambda *w: (lambda x: fail(x) and "状態と記録の違い" in x["note"] and all(v in x["note"] for v in w))
+    case("決め 41：状態の NaN と start_sha256 の値の違い → 行 2、note", a, lambda s: (mono(nanst)(s), s["head"].update(start_sha256="0" * 64)), chigau39("head の始めと違う"))
+    case("決め 41：状態の NaN と記録の area の違い → 行 2、note", a, lambda s: (rec(9, lambda q: q.update(area=q["area"] * (1 + 1e-6)))(s), mono(nanst)(s)), chigau39("記録の area"))
+    case("決め 41：状態の NaN と cells の違い → 行 2、note", a, lambda s: (rec(9, lambda q: q.update(cells=[1, 0]))(s), mono(nanst)(s)), chigau39("cells が合わない"))
+    c_a, z_a = mk.start[a]; mawashi = z_a + (c_a - z_a) * np.exp(1e-6j)
+    case("決め 41：状態の NaN と始めの曲線の形の違い → 行 2、note", a, lambda s: (s["curves"].update({0: mawashi}), s["head"].update(start_sha256=hashlib.sha256(mawashi.tobytes()).hexdigest()), mono(nanst)(s)), chigau39("表のゆがめた滴"))
+    case("決め 41：状態の曲線の NaN だけ → 違いを書かない", a, mono(nan_d("s_400.npz", "c1")), lambda x: fail(x) and "状態と記録の違い" not in x["note"])
     # --- 主の決め 36・37（KETTEI_dan2.md、4374fe38） ---
     katachi = [("64 字の 16 進でない字", "g" * 64), ("1 字だけ 16 進でない", "0" * 63 + "z"), ("63 字", "0" * 63), ("65 字", "0" * 65), ("数", 1)]
     for q_, n in ((z, "S0"), (e, "S2 の格子 24")):
