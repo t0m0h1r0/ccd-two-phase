@@ -1,0 +1,324 @@
+"""段 2 の読みの台本 yomi_b_dan2.py の試し。作った入力と、偽の門だけ。実の走りの物・本物の門・git・網は使わない。
+python -I tameshi_b_dan2.py <moto> <kotei980.json> <980_LINES.md> <空の置き場>
+moto：段 1 の試しと同じ（git show で取り出した ba.py・a14.py・curve.py・t4.py・bn980.py）。
+作った走りは、格子 24 が歩 4・節点 16（dan1）、格子 36 が歩 9・節点 24（dan2）。数の紙は T だけ（場合 jikoku25 は tau_h2 も）を替えた写し。
+全部が線の内の元の置き場を 1 度だけ作り、場合ごとには、替えた走りだけを作り直して、ほかは道の別名で指す。"""
+import os
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ[_v] = "1"
+os.environ["PATH"] = "/nai"                      # git も gh も見つからない形にする
+import sys, json, math, shutil, hashlib, subprocess, importlib.util
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import tsukuri_b as TS
+import tameshi_b as T1                            # 偽の門の字（NISE_MON）
+
+HAN, GS, GM = "f3e581bf41e6be8f880993bbf08a49eeed3b9954", "980-S-dan2", "980-M4abc-dan2"
+OK, NG = [], []
+
+
+def miru(na, t, to=""):
+    (OK if t else NG).append(na)
+    print(("合う  " if t else "外れ  ") + na + (f"  {to}" if to else ""), flush=True)
+
+
+def load(na, f):
+    s = importlib.util.spec_from_file_location(na, f)
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+def main(moto, kotei, hyou, oki):
+    oki = os.path.abspath(oki); kotei, hyou = map(os.path.abspath, (kotei, hyou))
+    assert not os.path.exists(oki), "空の置き場を渡す"
+    ki = oki + "/ki"; ops = ki + "/tools/ops"; doc = ki + "/design/checks/980_yomi_b"
+    os.makedirs(ops); os.makedirs(doc); shutil.copy(HERE + "/yomi_b.py", doc); shutil.copy(HERE + "/yomi_b_dan2.py", doc)
+    open(ops + "/open_gate.py", "w").write(T1.NISE_MON)
+
+    def yurusu(*g):
+        json.dump([[HAN, x] for x in g], open(ops + "/yurushi.json", "w")); open(ops + "/kiroku.txt", "w").close()
+
+    D = load("yomi_b_dan2_utsushi", doc + "/yomi_b_dan2.py"); Y = D.Y
+    yurusu(); f = Y.mon()
+    ok = f.__code__.co_filename == ops + "/open_gate.py" and f.__globals__.get("NISE") is True and Y.ROOT == ki
+    try:
+        subprocess.run(["git", "--version"]); ok = False
+    except OSError:
+        pass
+    miru("偽の門が使われ、git は呼べない", ok)
+    if not ok:
+        sys.exit("本物の門に届き得る：流さない")
+    TS.moto(os.path.abspath(moto)); hs = hashlib.sha256(open(hyou, "rb").read()).hexdigest()
+    BN0, memo = Y.BN, {}
+
+    def bn(c, g):
+        k = (c.tobytes(), g)
+        if k not in memo:
+            memo[k] = BN0(c, g)
+        return memo[k]
+    Y.BN = bn
+
+    def b_n(c):
+        return float(TS.MO["bn"](c, TS.GA)[0])
+
+    # ---- 走り 1 本を作る。替え方は write の前に元の数へ当てる
+    def tsukuru_1(name, saki, ks, T, tau_h2, kae=None):
+        kata, drop, n, pos = name.split("_"); n = int(n)
+        TS.N, TS.NC, TS.M = n, 2 * n // 3, round(T * n * n / tau_h2)
+        M = TS.M
+        q = TS.Moto(name.replace("MC", "MA"), hs, ks, T)
+        q.name = q.h["name"] = name
+        q.h.update(kind=kata, tau=T / M)
+        if kata in ("S3", "MC"):
+            mu = dict(muL=1e-4, muH=.01) if drop == "l" else dict(muL=.01, muH=1e-4)
+            q.h.update(mu, ten=256)
+        q.h["NTH"] = q.h["ten"] * TS.NC
+        if q.kata == "MA":
+            q.c = [TS.marui(q.ctr, yama=a, m=2) for a in np.linspace(.05, .01, M + 1)]
+            q.L = [TS.nagasa(c) for c in q.c]
+            q.Phi, q.s = [.005] * M, [1e-9 * (-1)**i for i in range(M)]
+            q.ws, q.we, q.drop = [1e-12 * (-1)**i for i in range(M)], [1e-12] * M, [1e-13] * M
+        else:
+            if kata == "S3":
+                q.c = [TS.marui(q.ctr, fukintou=True)] * (M + 1)
+            a = 1e-13
+            if kata == "S2":                     # 格子 36 の最大は B_N/4、格子 24 の相手は、傾き 2
+                a = b_n(c36(pos)) / 4
+                if n == 24:
+                    a *= 1.5**2
+            q.u = [a * min(1., .5 * k) for k in range(M + 1)]
+            q.um = [10 * v for v in q.u]
+            q.ws, q.we, q.drop, q.s = [a * 1e-16] * M, [a * 1e-16] * M, [1e-33] * M, [0.] * M
+        if kae:
+            kae(q)
+        q.write(saki)
+        return q
+
+    def c36(pos):
+        """同じ位置の、格子 36 の曲線（相手の速さの大きさも、格子 36 の B_N から決める）"""
+        nc, TS.NC = TS.NC, 24
+        c = TS.marui(complex(*(.5 + np.array(TS.ICHI[pos]) / 36)), fukintou=True)
+        TS.NC = nc
+        return c
+
+    NA = [("dan1", n) for n in D.AITE] + [("dan2", n) for n in D.S_NA + D.M_NA]
+    motos = {}
+
+    def okiba(na, kae, kw=None):
+        """場合の置き場を作る。kw を渡すと、数の紙の写しを替え、全部の走りを作り直す"""
+        d = f"{oki}/{na}"
+        os.makedirs(d + "/dan1"); os.makedirs(d + "/dan2")
+        kw = kw or {}
+        T, th = kw.get("T", TS.M0 * 1.8 / 576), kw.get("tau_h2", 1.8)
+        ks, _ = TS.kotei_utsushi(kotei, d + "/kotei980.json", T=T, tau_h2=th)
+        o = {}
+        for dan, n in NA:
+            if na == "moto" or kw or n in kae:
+                o[n] = tsukuru_1(n, f"{d}/{dan}/{n}", ks, T, th, kae.get(n))
+            else:
+                os.symlink(f"{oki}/moto/{dan}/{n}", f"{d}/{dan}/{n}")
+                o[n] = motos[n]
+        return d, o
+
+    kiroku, kiku = [], [False]
+
+    def hook(ev, a):
+        if kiku[0] and ev in ("open", "os.listdir", "os.scandir") and a and isinstance(a[0], (str, bytes)):
+            kiroku.append(os.fsdecode(a[0]))
+    sys.addaudithook(hook)
+
+    def yomu(d, out="/out.json", hy=hyou):
+        kiroku.clear(); kiku[0] = True
+        try:
+            D.main(d + "/dan1", d + "/dan2", d + "/kotei980.json", hy, d + out)
+        finally:
+            kiku[0] = False
+        return json.load(open(d + out)), json.load(open(d + out + ".shousai.json"))
+
+    TS.M0 = 4
+    yurusu(GS, GM)
+    d0, motos = okiba("moto", {})
+
+    # ---- 場合。名 -> (替え方, 期待 {走り: (外の線, 行, 語, complete)}, 紙 S, 紙 MA, 紙の note に在る字)
+    B = {}
+    NASHI = (None, None)
+
+    def baai(na, kae, ki, S=NASHI, MA=NASHI, ji=(), kw=None):
+        B[na] = (kae, ki, S, MA, ji, kw)
+
+    kae1 = lambda x, i, v: [v if j == i else w for j, w in enumerate(x)]
+    oku = lambda **k: lambda q: [setattr(q, a, v(q) if callable(v) else v) for a, v in k.items()]
+    V = lambda q: q.mae(len(q.Phi))
+    nm = lambda q: len(q.Phi)
+    FM, FS, HAN_ = (5, "未達"), (4, "未達"), "判定不能"
+    A, C = "MA_l_36_2", "MC_h_36_1"
+    baai("zenbu", {}, {}, ji=("合格の語は出さない", "当てていない"))
+    for t in (A, C):
+        k = t[:2]
+        baai("sen1_" + k, {t: oku(s=lambda q: kae1(q.s, 1, 5e-4 * V(q)), Phi=lambda q: kae1(q.Phi, 1, 0.))}, {t: ("1", *FM, True)}, MA=FM)
+    baai("sen1a", {A: oku(yohaku=lambda q: kae1(q.yohaku, 1, 5e-4 * V(q)), Phi=lambda q: kae1(q.Phi, 1, 1e-3 * V(q)))}, {A: ("1a", *FM, True)}, MA=FM)
+    baai("sen2", {A: oku(ws=lambda q: [-4.5e-5 * V(q) / nm(q)] * nm(q), s=lambda q: [9.8e-4 * V(q) / nm(q)] * nm(q))}, {A: ("2", *FM, True)}, MA=FM)
+    baai("sen3", {C: oku(drop=lambda q: kae1(q.drop, 2, .02 * V(q)))}, {C: ("3", *FM, True)}, MA=FM)
+    baai("sen4", {A: oku(s=lambda q: [-1.5e-3 * V(q), 1.5e-3 * V(q)] + [0.] * (nm(q) - 2))}, {A: ("4", *FM, True)}, MA=FM)
+    baai("sen4_uchi", {A: oku(s=lambda q: [-.99e-3 * V(q), .99e-3 * V(q)] + [0.] * (nm(q) - 2))}, {})
+    baai("gyou3", {A: oku(Phi=lambda q: [1e-4] * nm(q))}, {A: ("", 3, HAN_, True)}, MA=(3, HAN_))
+    baai("gyou4", {C: oku(we=lambda q: [6e-5 * V(q)] * nm(q))}, {C: ("", 4, HAN_, True)}, MA=(4, HAN_))
+
+    S2, P, S3, S0 = "S2_h_36_2", "S2_h_24_2", "S3_l_36_1", "S0_h_24_1"
+    bnn = lambda x: lambda q: setattr(q, "u", kae1(q.u, 2, x * b_n(q.c[0])))
+    baai("sen7_u", {S3: bnn(1.03)}, {S3: ("7", *FS, True)}, S=FS)
+    baai("sen7_uchi", {S3: bnn(1.01)}, {})
+    baai("sen7_haya_S3", {S3: oku(um=lambda q: kae1(q.um, 3, 6.21e-4))}, {S3: ("7", *FS, True)}, S=FS)
+    baai("sen7_haya_uchi", {S3: oku(um=lambda q: kae1(q.um, 3, 6.19e-4))}, {})
+    enn = lambda i, e: oku(c=lambda q: kae1(q.c, i, TS.marui(q.ctr, TS.R * (1 + e), fukintou=True)))
+    baai("sen8_S3", {S3: enn(3, 1e-5)}, {S3: ("8", *FS, True)}, S=FS)
+    baai("sen8_S2", {S2: enn(3, 1e-5)}, {S2: ("8", *FS, True)}, S=FS)
+
+    def u2(fine, coarse):
+        """格子 36 の最大を fine、格子 24 の相手の最大を coarse に。fine・coarse は、格子 36 の B_N/4 を a とした値"""
+        def f(q):
+            a = max(q.u) / (1.5**2 if q.h["N"] == 24 else 1.)
+            top = fine(a) if q.h["N"] == 36 else coarse(a)
+            q.u = [top * min(1., .5 * k) for k in range(len(q.u))]
+            q.um = [10 * v for v in q.u]
+        return f
+    onaji = lambda a: a
+    for na, p, gai in (("sen6_181", 1.81, False), ("sen6_179", 1.79, True)):
+        g = u2(onaji, lambda a, p=p: a * 1.5**p)
+        baai(na, {S2: g, P: g}, {S2: ("6", 6, "未達", True)} if gai else {}, S=(6, "未達") if gai else NASHI)
+    g = u2(lambda a: 1e-11, lambda a: 1.2e-11)
+    baai("sen6_marume", {S2: g, P: g}, {}, ji=("丸めに届いた",))
+    s0u = oku(u=lambda q: [0, 0, 2e-12, 0, 0], um=lambda q: [0.] * 5, Phi=lambda q: [1e-30] * 4)
+    for na, x, yomenai in (("sen6_100F_shita", 1.9e-9, True), ("sen6_100F_ue", 2.2e-9, False)):
+        g = u2(lambda a, x=x: x, lambda a, x=x: x * 1.5)     # 傾き 1：読めれば外
+        baai(na, {S2: g, P: g, S0: s0u}, {S2: ("", 5, HAN_, True)} if yomenai else {S2: ("6", 6, "未達", True)},
+             S=(5, HAN_) if yomenai else (6, "未達"), ji=("傾き 1.0000",))
+    g = u2(onaji, lambda a: 1e-11)
+    baai("gyou2", {P: g}, {S2: ("6", 2, HAN_, True)}, S=(2, HAN_))
+
+    def ato(f):
+        return lambda q: q.ato.append(f)
+
+    def kw_(f):
+        return lambda q: q.kowasu.append(f)
+    rec = TS.rec
+    kake = lambda *n: {k: ("", None, None, False) for k in n}
+    shi = lambda J: J[:5] + [dict(died=3, why="RuntimeError: stop line not reached")]
+    nan_ran = lambda J: rec(J, 2)["kn"].update(work_s=math.nan)
+    died_na = lambda t: {t: ("", 2, "未達", False)}
+    baai("shinda_M", {A: ato(shi)}, died_na(A), MA=(2, "未達"))
+    baai("shinda_MC", {C: ato(shi)}, died_na(C), MA=(2, "未達"))
+    baai("nan_M", {A: ato(nan_ran)}, died_na(A), MA=(2, "未達"))
+    baai("nan_st_M", {A: kw_(lambda d: np.savez(d + "/st_002.npz", cm=np.full(24, math.nan + 0j), ym=np.ones(5)))}, died_na(A), MA=(2, "未達"))
+    baai("shinda_to_kake", {A: ato(shi), "MA_h_36_1": ato(lambda J: J[:-1])}, {**died_na(A), **kake("MA_h_36_1")}, MA=(2, "未達"))
+    baai("shinda_chigau_head", {A: lambda q: (q.ato.append(shi), q.h.update(rL=.002))}, kake(A), MA=NASHI, ji=("確かめられない",))
+    baai("shinda_S", {S2: ato(shi)}, kake(S2), ji=("語を出さない",))
+    baai("nan_S", {S3: ato(nan_ran)}, kake(S3), ji=("語を出さない",))
+    baai("kake_ho", {S2: ato(lambda J: [q for q in J if q.get("rec", {}).get("k") != 3])}, kake(S2), ji=("語を出さない",))
+    baai("kake_ran", {C: ato(lambda J: rec(J, 4)["E_step"].pop("visc") and None)}, kake(C), ji=("語を出さない",))
+    baai("kake_dir", {A: kw_(lambda d: os.rename(d, d + ".doko"))}, kake(A), ji=("語を出さない",))
+    baai("kake_owari", {S3: ato(lambda J: J[:-1])}, kake(S3), ji=("語を出さない",))
+    baai("kake_to_FAIL", {S3: ato(lambda J: J[:-1]), S2: enn(3, 1e-5)}, {**kake(S3), S2: ("8", *FS, True)}, S=FS, ji=("読めない走り",))
+    baai("kake_S0", {S0: ato(lambda J: J[:-1])}, kake(*[f"S2_h_36_{p}" for p in "123"]), ji=("語を出さない", "dan1 の読めない走り"))
+    baai("kake_aite", {P: ato(lambda J: J[:-1])}, kake(S2), ji=("語を出さない", "dan1 の読めない走り"))
+    baai("ten_S3", {S3: lambda q: q.h.update(NTH=64 * 24)}, kake(S3))
+    baai("ten_MC", {C: lambda q: q.h.update(NTH=64 * 24)}, kake(C))
+    baai("mu_S3", {S3: lambda q: q.h.update(muL=.01)}, kake(S3))
+    baai("center", {A: lambda q: q.h.update(center=[.5, .5])}, kake(A))
+    baai("force", {A: lambda q: q.h.update(force=True)}, kake(A))
+    baai("hyou", {A: lambda q: q.h.update(hyou="0" * 64)}, kake(A))
+    baai("kotei_sha", {S2: lambda q: q.h["sha256"].update({"kotei980.json": "0" * 64})}, kake(S2))
+    baai("hosuu", {A: lambda q: q.h.update(M=10, tau=q.h["T"] / 10)}, kake(A))
+
+    zen = {n: ("", None, None, True) for n in D.S_NA + D.M_NA}
+    for na, (kae, ki, S, MA, ji, kw) in B.items():
+        d, G = okiba(na, kae, kw)
+        o, sai = yomu(d); w = []
+        for n in D.S_NA + D.M_NA:
+            soto, gy, go, comp = ki.get(n, zen[n]); q = o["runs"][n]; L = q["lines"]
+            if q["complete"] != comp or (sai[n]["row"], sai[n]["word"]) != (gy, go):
+                w.append(f"{n}：complete {q['complete']} 行 {sai[n]['row']} 語 {sai[n]['word']} {sai[n]['wake']}")
+            gaisen = {x for x, v in L.items() if v["pass"] is False}
+            if gaisen != set(soto.split()):
+                w.append(f"{n}：外の線 {sorted(gaisen)}")
+            if comp:
+                aru = {"S2": {"7", "8"}, "S3": {"7", "8"}, "MA": {"1", "1a", "2", "3", "4"}, "MC": {"1", "1a", "2", "3", "4"}}[n[:2]]
+                if {x for x, v in L.items() if v["pass"] is not None} != aru | (gaisen & {"6"}):
+                    w.append(f"{n}：当てた線")
+        for x, kitai in (("S", S), ("MA", MA)):
+            q = o["sheets"][x]
+            if (q["row"], q["word"]) != tuple(kitai):
+                w.append(f"紙 {x}：行 {q['row']} 語 {q['word']}")
+        notes = o["sheets"]["S"]["note"] + o["sheets"]["MA"]["note"]
+        w += [f"note に「{t}」が無い" for t in ji if t not in notes]
+        miru("場合 " + na, not w, "／".join(w))
+        if na != "zenbu":
+            shutil.rmtree(d)
+
+    # ---- 床 F と傾きの手の数（時刻 .25 で切る）。数の紙の T = .4・tau_h2 = 57.6：格子 24 は tau .1（歩 2 まで）、格子 36 は歩 9（歩 5 まで）
+    def ato25(m, oo):
+        def f(q):
+            top = max(q.u)
+            q.u = [top * min(1., .5 * k) if k <= m else oo * top for k in range(len(q.u))]
+            q.um = [10 * v for v in q.u]
+        return f
+    d, G = okiba("jikoku25", {S2: ato25(5, 2.), P: ato25(2, 7.), S0: oku(u=[0, 1e-13, 2e-13, 9e-13, 9e-13], um=[0.] * 5)}, dict(T=.4, tau_h2=57.6))
+    o, sai = yomu(d)
+    q = G[S2]; t = q.h["tau"]
+    te = sum(2 * q.ds[k] + q.de[k] + (q.Phi[k] / (t * .01))**.5 * (q.th[k] + q.mp_[k]) for k in range(5)) + 10 * 2e-13
+    k_te = math.log(max(G[P].u[:3]) / max(q.u[:6])) / math.log(1.5)
+    r = o["runs"][S2]
+    miru("時刻 .25 で切る床 F と傾き", abs(r["F"] / te - 1) < 1e-12 and abs(r["slope_24_36"] - k_te) < 1e-12 and abs(k_te - 2) < 1e-9, f"F {r['F']:.6e} {te:.6e} 傾き {r['slope_24_36']:.6f}")
+    shutil.rmtree(d)
+    # ---- MA の線の値と、手の数
+    q = motos[A]; o, sai = yomu(d0)
+    def K(q, n):
+        Ep, Em, L = q.tsumu()
+        return (Ep[n] + Em[n] + TS.GA * L[n] + TS.GA * L[n + 1] + q.Phi[n]) * (q.npts + 2 * q.ncur) / 2**53 + 2 * abs(q.ws[n]) + abs(q.we[n]) + abs(TS.GA * q.mu[n] * q.dA[n])
+    M = len(q.Phi); R = S = 0.; w = {k: -1e9 for k in ("1", "1a", "2", "3", "4")}
+    for n in range(M):
+        dn, v = q.d(n), q.mae(n + 1); R += dn + q.s[n]; S += max(q.s[n], 0)
+        for k, x in (("1", dn + q.s[n] - q.Phi[n] - K(q, n)), ("1a", dn - K(q, n)), ("2", R - v / 1000), ("3", -v / 100 - R), ("4", S - v / 1000)):
+            w[k] = max(w[k], x)
+    miru("線 1〜4 の worst が手の数と合う", all(abs(w[k] - o["runs"][A]["lines"][k]["worst"]) <= 2e-16 for k in w))
+    # ---- 測りが数を出せない：表の「それ以外」の行
+    ka = Y.katachi
+    Y.katachi = D.yuugen(lambda c, R_: math.nan)
+    o, sai = yomu(d0, "/o_nan.json"); Y.katachi = ka
+    miru("形の値が NaN：S は行 10 判定不能で、合格にしない", all((sai[n]["row"], sai[n]["word"]) == (10, "判定不能") and o["runs"][n]["lines"]["8"]["pass"] is None for n in D.S_NA) and o["sheets"]["S"]["word"] == "判定不能")
+    # ---- 表の字の違い、まだ歩 720 でない走り、門
+    h2 = oki + "/hyou2.md"; open(h2, "wb").write(open(hyou, "rb").read() + b"\n")
+    o, _ = yomu(d0, "/o_hyou.json", h2)
+    miru("表の字が 1 字違う：全部欠け、語なし", all(not v["hyou_ok"] and not v["complete"] for v in o["runs"].values()) and all(v["word"] is None for v in o["sheets"].values()))
+    ks, _ = TS.kotei_utsushi(kotei, oki + "/kotei720.json", T=None)
+    shutil.copy(d0 + "/kotei980.json", oki + "/kotei4.json"); shutil.copy(oki + "/kotei720.json", d0 + "/kotei980.json")
+    o, _ = yomu(d0, "/o_720.json"); shutil.copy(oki + "/kotei4.json", d0 + "/kotei980.json")
+    miru("固定の数（歩 720）と、歩 9 の走り：全部欠け", all(not v["complete"] for v in o["runs"].values()) and all(v["word"] is None for v in o["sheets"].values()))
+    mon = ops + "/kiroku.txt"
+    hashiri = lambda: [(j, x) for j, x in enumerate(kiroku) if x.startswith((d0 + "/dan1", d0 + "/dan2"))]
+    for g, mise in ((GS, "S"), (GM, "MA")):
+        yurusu(g); o, _ = yomu(d0, "/o_mon.json"); a = hashiri(); i = [j for j, x in enumerate(kiroku) if x == mon]
+        mei = [x[len(d0) + 6:] for _, x in a]
+        atteru = all(x.startswith(("S0_", "S2_", "S3_")) for x in mei) if mise == "S" else all(x.startswith(("MA_", "MC_")) for x in mei) and not any(x.startswith(d0 + "/dan1") for _, x in a)
+        miru(f"許しが {g} だけ：ほかの紙の走りは開かず、門が先", len(a) > 0 and atteru and len(i) == 2 and max(i) < min(j for j, _ in a) and "許しが無い" in o["sheets"]["MA" if mise == "S" else "S"]["note"]
+             and open(mon).read().split("\n")[:2] == [f"{HAN} {GS}", f"{HAN} {GM}"])
+    yurusu("980-S-dan1", "980-M4abc-dan1")
+    try:
+        yomu(d0, "/o_nashi.json"); t = False
+    except SystemExit:
+        t = True
+    miru("段 1 の許しだけ：何も開かず、出力も無い", t and not hashiri() and not os.path.exists(d0 + "/o_nashi.json"))
+    yurusu(GS, GM)
+    c = lambda out: subprocess.run([sys.executable, "-I", doc + "/yomi_b_dan2.py", d0 + "/dan1", d0 + "/dan2", d0 + "/kotei980.json", hyou, out], capture_output=True, text=True)
+    r = c(oki + "/o_cli.json")
+    miru("命令で流しても同じ出力。画面は written だけ", r.returncode == 0 and r.stdout == "written\n" and json.load(open(oki + "/o_cli.json")) == json.load(open(d0 + "/out.json")), r.stderr[-300:])
+    yurusu(); r = c(oki + "/o_cli2.json")
+    miru("命令、許し無し：符号 1", r.returncode == 1 and not os.path.exists(oki + "/o_cli2.json"))
+    print(f"合う {len(OK)}・外れ {len(NG)}（場合 {len(B) + 1}）")
+    return 1 if NG else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(*sys.argv[1:]))
