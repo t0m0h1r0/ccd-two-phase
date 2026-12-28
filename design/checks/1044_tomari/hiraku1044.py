@@ -65,7 +65,8 @@ def dougu(E, L, D, tree):
     c = {D[n].get("commit") for n in (B, C)}; print(f"木の commit（{B}・{C} の出口の記録）：{sorted(map(str, c))}。{A} の行には、作りから無い"); o += ["commit"] if len(c) != 1 else []
     return o
 def wake(L, o, fuse):
-    """②〜⑤：線は ICHIRAN.md 3 節。隣の歩からの推しで、止まった歩の列そのものは記録に無い"""
+    """①〜⑤：線は ICHIRAN.md 3 節。隣の歩からの推しで、止まった歩の列そのものは記録に無い"""
+    if o: return "① 外れが在る（止まった訳かは、別の試験）：" + "・".join(o)      # 一番先。止まった行や列の形を見る前
     d = L[A]["died"]
     if not d or not isinstance(d["why"], dict) or not all(math.isfinite(d["why"][k]) for k in ("atai", "sen")): return "⑤ 分けられない（止まった行が無いか、型に合わないか、有限でない）"
     if d["why"]["koumoku"] != "theta": return "⑤ 分けられない（止まった項目が theta でない：この線は theta の物）"
@@ -77,7 +78,6 @@ def wake(L, o, fuse):
     s2 = "在る" if any(len(a) - 1 >= 4 and all(y <= x/2 for x, y in zip(a, a[1:])) for a in last) else "否" if n2 <= 2 else "決まらない"
     s3 = "否" if m <= v/10 else "決まらない"
     print(f"止まった値 ÷ 線 = {v/t:.2f}。② {s2}（v の高さを過ぎるまでの回数の最大 {n2}）／③ の「丸めの底」 {s3}（同じ格子の終わりの値の最小 ÷ v = {m/v:.2e}）／④ {s4}")
-    if o: return "① 外れが在る（止まった訳かは、別の試験）：" + "・".join(o)
     if s4 == "在る": return "④"
     if s2 == "在る" and s4 == "否": return "②"
     if (s2, s3, s4) == ("否",)*3: return "⑤ ほか（①は記録に在る欄では否、②③④は隣の歩からの推しで否。残るのは、丸めより上の底に張り付いたか、1 度下がってから増えたか。どちらかと、その訳は分けられない）"
