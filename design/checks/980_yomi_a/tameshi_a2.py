@@ -425,8 +425,19 @@ def main(tmp, kotei, table, keep, bun):
                 x = Y.judge_run(b, dict(reads["S"], **{b: own, q_: pr}))[0]
                 check(f"決め 25：相手（{n}）の u_rho が{vl}、走りは{label} → 走りの note に書く", exp(x) and f"段 1 の相手 {q_} の u_rho に有限でない数" in x["note"], x)
     x = Y.judge_run(b, reads["S"])[0]; check("決め 25：相手が有限なら書かない", "段 1 の相手" not in x["note"], x)
+    # --- 主の決め 34・35（KETTEI_dan2.md、4374fe38） ---
+    nagai = lambda q: q[2 + 9]["rec"].update(cells=[0, 0, 0])
+    for q_, label in ((a, "M4"), (b3, "S")):
+        case(f"決め 34：{label} の歩の cells が 3 つ → 行 1", q_, rows_(nagai), words_("cells が 3 つ以上"))
+    case("決め 34：M4 の log の NaN と歩の cells が 3 つ → 行 1、NaN は note", a, both_(("rows", lambda q: (nagai(q), q)[1])), words_("cells が 3 つ以上", "NaN"))
+    for key in ("center", "U"):
+        for v, vl in ((0.5, "数"), (None, "null"), ("x", "字"), ({"0": 0.0}, "組")):
+            case(f"決め 35：M4 の head の {key} が{vl} → 行 1", a, lambda s: s["head"].update({key: v}), lack("head." + key))
+        case(f"決め 35：S の head の {key} が並びでない → 行 1", b3, lambda s: s["head"].update({key: 0.5}), lack("head." + key))
+        case(f"決め 35：M4 の log の NaN と head の {key} が並びでない → 行 1、NaN は note", a, both_(("sp", lambda s: s["head"].update({key: 0.5}))), lack("head." + key, "NaN"))
+        case(f"決め 35：相手（S0）の head の {key} が並びでない → 行 1", z, lambda s: s["head"].update({key: 0.5}), aite, b)
     # --- 組の語 ---
-    x ={n: dict(status="OK", row=6, word="条件付き") for n in Y.NAMES["M4"]}; x["MA_l_36_1"] = dict(status="NOT RUN", row=1, word="判定不能"); y = dict(x, MC_h_36_1=dict(status="OK", row=5, word="未達"))
+    x = {n: dict(status="OK", row=6, word="条件付き") for n in Y.NAMES["M4"]}; x["MA_l_36_1"] = dict(status="NOT RUN", row=1, word="判定不能"); y = dict(x, MC_h_36_1=dict(status="OK", row=5, word="未達"))
     check("組の語：判定不能が 1 本 → 判定不能、未達も在れば未達が先", Y.sheet_word("M4", x)["word"] == "判定不能" and Y.sheet_word("M4", y)["word"] == "未達")
     # --- 戻した置き場が、始めと同じ答えか ---
     s = {n: Y.judge_run(n, Y.load("M4", dan1, dan2, ksha))[0]["word"] for n in ("MA_h_36_2",)}; check("戻した後も同じ", s["MA_h_36_2"] == "条件付き", s)

@@ -6,10 +6,10 @@ S の紙は、行 5・線 6 の窓に段 1 の S0・S2（格子 24）の値が�
 線 1〜4・7・8・K_n・e_n・B_N・3 つの曲線の量の式は、yomi_a.py（段 1 の台本）の物をそのまま呼ぶ。ここに在るのは、組・設定の照らし・語。
 
 走りの札（上から）：
-（主の決め：980_awase/KETTEI_dan2.md、f765570c の決め 1〜25）
+（主の決め：980_awase/KETTEI_dan2.md、4374fe38 の決め 1〜35）
   記録が無い、終わりの行（done・died）が無い → NOT RUN → 判定不能（行 1）
   died が在る（書きかけの行も） → M4 は FAIL → 未達（行 2。訳も、頭の設定の違いも問わない）。S は INVALID → 判定不能（行 1）
-  log の欄の欠け（頭の欄、歩の E・dsurf、歩 0 の E、長さの足りない欄も）・歩の欠け、done より前の読めない行 → INVALID（行 1）
+  log の欄の欠け（頭の欄、歩の E・dsurf、歩 0 の E、長さの足りない欄、並びでない center・U も）・歩の欠け、歩の cells が 3 つ以上、done より前の読めない行 → INVALID（行 1）
   log の頭と使う欄に NaN・無限が在り、欄がそろう → M4 は FAIL → 未達（行 2。頭の値の違い、記録の形の異常、ファイルの欠けや照らしの違いが一緒でも。note に書く）。S は INVALID（行 1）
   頭の値の違い、記録の形の異常（done の行が 1 本でない・done の後の行・歩の行の重なりや余り・gate.jsonl の歩の並び）→ INVALID（行 1）
   ファイル・照らし（deguchi.json と gate_sha256 の欄、SHA-256、lines の行ほか）の欠けか違い → INVALID（行 1）
@@ -114,7 +114,7 @@ def head_miru(h, C, kotei_sha):
     for key, val, haba in (("U", [0.0, 0.0], 0.0), ("center", C["ctr"], 1e-12)):
         if not aru(key): continue
         v = h[key]
-        if not isinstance(v, list): chigai.append("head." + key); continue
+        if not isinstance(v, list): lack.append("head." + key); continue          # 並びでないのは欄の欠け（決め 35）
         if len(v) < 2: lack.append("head." + key)
         elif len(v) > 2: chigai.append("head." + key)
         for i, (a, b) in enumerate(zip(v, val)):
@@ -253,6 +253,11 @@ def read_log(d, C, kotei_sha, o):
     return rows, head, hnan, chigai, ijou          # lines の行も呼ぶ側で見る（決め 11・13）
 
 
+def cells_ran(recs):
+    """歩の行の cells の並び（欄の欠けを先に見てから呼ぶ）"""
+    return [r["cells"] for r in recs if r.get("k") != 0]
+
+
 def check_lines(rows):
     need(any("lines" in r for r in rows), "lines の行が無い")
 
@@ -332,6 +337,7 @@ def _read_run(d, C, kotei_sha):
             if r.get("k") == 0: continue          # 歩 0 には歩の欄が無い（重なった歩 0 の行も）
             s, ce = ayumi_ran(f, r); cells.append(ce); steps.append(s)
         need(not f.lack, "欄の欠け：" + f.ji(f.lack)); need(not nai, "歩の欠け：" + f.ji(map(str, nai)))          # 欠けが NaN より先（行 1。決め 5・20）
+        need(all(len(v) <= 2 for v in cells_ran(recs)), "歩の cells が 3 つ以上")          # log の NaN より先（行 1。決め 34）
         f.nan += hnan
         if not ok: ijou = ijou + ["歩の行の重なり・余り・順の違い"]
         if hchigai: ijou = [head_chigai(hchigai)] + ijou
