@@ -4,7 +4,7 @@ python -I yomi_b_dan2.py <dan1> <dan2> <kotei980.json> <980_LINES.md> <out.json>
 曲線の道具、線 1〜5・7・8 の式、床 F、走り 1 本の欠けの確かめは、段 1 の台本 yomi_b.py の物をそのまま使う（同じ所に在る yomi_b.py を道で読む）。
 紙の走りを読む前に、その紙の組で門 require_open を呼ぶ。S の紙は 980-S-dan2 と 980-S-dan1 の両方がそろった時だけ読む（どちらかが無ければ S の走りは開かず、出力の runs に出さない）。M4 は 980-M4abc-dan2 だけで、dan1 は開かない。
 dan1 から開くのは、走りの名で名指した 8 本の log と deguchi.json（log の SHA-256 の照らし）だけ：S0 の 2 本（時刻 .25 までの u_rho。床 F）と S2 の格子 24 の 6 本（u_rho。線 6 の傾きと、語の表の行 2）。状態・bn.json・gate.jsonl と、S1 の走りは開かない。
-2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（4374fe38）の決め 1〜37 と足しにそろえる。"""
+2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（dc3f2c59）の決め 1〜39 と足しにそろえる。"""
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
@@ -136,7 +136,14 @@ def hyou_no_katachi(kz, name, n, N):
     return ctr + r(u) * np.exp(1j * u)
 
 
-def hajime_no_terashi(h, kz, name, c0, cells0, recs):
+def chigau(chigai, shurui, ji):
+    """状態と記録の照らしの違い（決め 39 の 4 つ）。chigai（dict）が在れば、落とさずに種類ごとの 1 つめを貯める"""
+    if chigai is None:
+        raise Y.Kakeru(ji)
+    chigai.setdefault(shurui, ji)
+
+
+def hajime_no_terashi(h, kz, name, c0, cells0, recs, chigai=None):
     """始めの曲線（start_sha256 と表の形）、cells の欄、work。c0・cells・work は、有限でない数が在れば比べない（NaN の側で名指す）"""
     if len(c0) != h["Nc"]:
         raise Y.Kakeru("曲線の点の数が、固定の数と違う")
@@ -144,11 +151,11 @@ def hajime_no_terashi(h, kz, name, c0, cells0, recs):
         raise Y.Kakeru("欄が欠けた：head の start_sha256")
     if np.isfinite(c0).all():
         if h["start_sha256"].lower() != hashlib.sha256(np.asarray(c0, complex).tobytes()).hexdigest():
-            raise Y.Kakeru("始めの曲線が、head の start_sha256 と違う")
+            chigau(chigai, "sha", "始めの曲線が、head の start_sha256 と違う")
         if not np.abs(setten_no_atai(c0) - hyou_no_katachi(kz, name, len(c0), h["N"])).max() <= 1e-10:
-            raise Y.Kakeru("始めの曲線の形が、表の形と違う")
+            chigau(chigai, "katachi", "始めの曲線の形が、表の形と違う")
     if np.any(cells0[np.isfinite(cells0)]):
-        raise Y.Kakeru("始めの cells が 0 でない")
+        chigau(chigai, "cells0", "始めの cells が 0 でない")
     for a in recs[1:]:
         if not isinstance(a.get("cells"), list):
             raise Y.Kakeru("欄が欠けた：cells")
@@ -328,8 +335,9 @@ def deguchi_no_terashi(d, name, M, L):
         raise Y.Kakeru("deguchi.json の name か steps が違う")
 
 
-def kake_hoka(d, name, hyou, kz, ks):
-    """有限でない数のほかに欠けが在れば、その字。無ければ None。数は有限でなくても欄が在れば在ると見る"""
+def kake_hoka(d, name, hyou, kz, ks, chigai=None):
+    """有限でない数のほかに欠けが在れば、その字。無ければ None。数は有限でなくても欄が在れば在ると見る
+    chigai（dict）を渡すと、状態と記録の照らしの違い（決め 39）は落とさずに貯め、ほかの照らしを続ける"""
     def aru(q, *michi):
         for k in michi:
             if not isinstance(q, dict) or k not in q:
@@ -373,15 +381,16 @@ def kake_hoka(d, name, hyou, kz, ks):
             if c.shape != (h["Nc"],) or ce.shape != (2,):
                 raise Y.Kakeru(f"s_{k:03d}.npz の形が違う")
             if k == 0:
-                hajime_no_terashi(h, kz, name, c.astype(complex), ce, r)
-            elif len(r[k]["cells"]) != 2 or any(np.isfinite(v) and a != int(v) for a, v in zip(r[k]["cells"], ce)):
-                raise Y.Kakeru(f"歩 {k} の cells が、log と状態で違う")
-            elif yomu_npz(f"st_{k:03d}.npz", "cm", "ym")[0].shape != (h["Nc"],):
-                raise Y.Kakeru(f"st_{k:03d}.npz の形が違う")
+                hajime_no_terashi(h, kz, name, c.astype(complex), ce, r, chigai)
+            else:
+                if len(r[k]["cells"]) != 2 or any(np.isfinite(v) and a != int(v) for a, v in zip(r[k]["cells"], ce)):
+                    chigau(chigai, "cells", f"歩 {k} の cells が、log と状態で違う")
+                if yomu_npz(f"st_{k:03d}.npz", "cm", "ym")[0].shape != (h["Nc"],):
+                    raise Y.Kakeru(f"st_{k:03d}.npz の形が違う")
             if np.isfinite(c).all() and math.isfinite(r[k]["area"]):
                 A = Y.menseki(c.astype(complex))
                 if not abs(r[k]["area"] - A) <= 1e-9 * abs(A):
-                    raise Y.Kakeru(f"歩 {k} の記録の area が、状態の曲線の囲む面積と、割合 1e-9 より違う")
+                    chigau(chigai, "area", f"歩 {k} の記録の area が、状態の曲線の囲む面積と、割合 1e-9 より違う")
         Y.gyou(d + "/gate.jsonl")
         ij = katachi_no_ijou(d, name, kz)
         if ij:
@@ -436,8 +445,10 @@ class Hashiri2(Y.Hashiri):
                     s.chui.append(f"ほかの欠けか違い：{hoka}")
             else:
                 s.wake.append(f"ほかの欠けも在る：{kake}")
-        elif joutai:                             # 状態だけの NaN は、ほかの欠けが無ければ FAIL
-            hoka = kake_hoka(s.d, name, hyou, kz, ks)
+        elif joutai:                             # 状態だけの NaN は、ほかの欠けが無ければ FAIL。状態と記録の違いは note（決め 39）
+            chigai = {}
+            hoka = kake_hoka(s.d, name, hyou, kz, ks, chigai)
+            s.chui += [f"状態と記録の違い：{v}" for v in chigai.values()]
             if hoka is None:
                 s.fail = "状態に有限でない数（NaN・発散）"
             else:

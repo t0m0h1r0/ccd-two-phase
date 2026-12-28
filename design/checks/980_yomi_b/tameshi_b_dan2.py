@@ -485,6 +485,24 @@ def main(moto, kotei, hyou, oki, *ONLY):
     baai("k33_b", {A: tsunagu(st, kw_(jkae("deguchi.json", lambda q: q.pop("gate_sha256")))), C: tsunagu(gyaku, st), B2: tsunagu(false_ato, st),
                    A3: tsunagu(st, kw_(sashi(b'{"abc', None)))}, kake(A, C, B2, A3), MA=KK, ji=("NaN", "ほかの欠けも在る"))
 
+    # ---- 決め 39：状態の NaN と、状態と記録の照らしの違いだけが一緒の M4 は行 2（違いは note）
+    chigai = dict(
+        sha=(atm(start_sha256="0" * 64), "start_sha256 と違う"),
+        area=(J_(lambda J: rec(J, 3).update(area=rec(J, 3)["area"] * 1.01) and None), "記録の area"),
+        cells=(ran(3, cells=[1, 0]), "cells が、log と状態で違う"),
+        cells0=(kw_(nkae("s_000.npz", cells=lambda v: v + 1)), "始めの cells が 0 でない"),
+        katachi=(lambda q: q.c.__setitem__(0, TS.marui(q.ctr, yama=.05, m=2)), "表の形"))
+    DJ = "状態と記録の違い："
+    for na, (f, j) in chigai.items():
+        baai("k39_" + na, {A: tsunagu(f, st), C: tsunagu(f, st)}, {**died_na(A), **died_na(C)}, MA=nashi2, ji=(A + "@" + DJ, C + "@" + DJ, j))
+    subete = tsunagu(*[f for f, _ in chigai.values()])
+    baai("k39_subete", {A: tsunagu(subete, st)}, died_na(A), MA=nashi2, ji=tuple(j for _, j in chigai.values()))
+    # 決め 33 の形は行 1 のまま：head の欄の値の違い・形の異常・欄の欠け・ファイルの欠けが一緒
+    baai("k39_to_33", {A: tsunagu(subete, atm(load=True), st), C: tsunagu(subete, done2, st), B2: tsunagu(subete, ran_nuki(3, "E"), st),
+                       A3: tsunagu(subete, st, kw_(s003))}, kake(A, C, B2, A3), MA=KK, ji=("ほかの欠けも在る", "load", "終わりの行（done）が無い", "欄が欠けた：E", "s_003.npz"))
+    baai("k39_nan_nashi", {A: chigai["sha"][0], C: chigai["area"][0]}, kake(A, C), MA=KK)
+    baai("k39_S", {S2: tsunagu(chigai["area"][0], st)}, kake(S2), S=KK, ji=("NaN",))
+
     zen = {n: ("", None, None, True) if n[0] == "S" else ("", 6, "条件付き", True) for n in D.S_NA + D.M_NA}
     # 節点の値の式は、流す側の t4.pphi の行列と照らす
     pphi = sys.modules["t4"].pphi
