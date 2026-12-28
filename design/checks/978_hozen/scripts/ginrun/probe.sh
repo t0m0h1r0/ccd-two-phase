@@ -1,0 +1,2 @@
+#!/bin/bash
+cd ${A}/ginrun; W=${A}/wt-gate/crest/step; X=${A}/venv-sci/lib/python3.13/site-packages; rm -rf pr; for n in ${@:-24}; do env -i PATH=/usr/bin:/bin HOME=${H} LANG=C.UTF-8 bash -c "source $W/env.sh theoremA $n 1; export RHO=1000 PYTHONPATH=\$PYTHONPATH:$X SHIFT=0 CREST_STOP=tau_h4 CREST_STEP=sparse; ${PY} run_gate.py pr$n 1" 2>&1 | grep -E "File .*gate_run|line [0-9]+, in|Singular|finished" | tail -5; rm -rf pr$n; done

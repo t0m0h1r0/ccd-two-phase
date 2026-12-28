@@ -1,0 +1,10 @@
+--- main/crest/step/curve.py
++++ flown/scratch-r2/curve.py
+@@ -1,6 +1,6 @@
+ """R2 shape curve: X(sigma) = sum_k c_k phi~(sigma - k), periodic with Nc coefficients (complex z = x + i y). phi~ = CCD reconstruction basis (ba.S1)."""
+ import sys, math, numpy as np
+-pass
++sys.path.insert(0, "${A}/scratch-ba")
+ from ba import S1
+ OFF = np.arange(-2, 4)                    # S1(xi)[:, a] = phi~(xi - OFF[a])
+ def evalz(c, sig, d=0):

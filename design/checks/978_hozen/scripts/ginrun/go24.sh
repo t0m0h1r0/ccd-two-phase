@@ -1,0 +1,2 @@
+#!/bin/bash
+cd ${A}/ginrun; until ../budget/ledger.sh ask A-ginrun .2 1.3; do sleep 60; done; W=${A}/wt-gate/crest/step; X=${A}/venv-sci/lib/python3.13/site-packages; rm -rf r24; env -i PATH=/usr/bin:/bin HOME=${H} LANG=C.UTF-8 bash -c "source $W/env.sh theoremA 24 1; export PYTHONPATH=\$PYTHONPATH:$X SHIFT=0 CREST_STOP=tau_h4 CREST_STEP=sparse; P=${PY}; \$P run_gate.py r24 2>&1 | tail -12 && \$P cmpg.py r24 ../all757/runs/sparse"; ../budget/ledger.sh done A-ginrun > /dev/null

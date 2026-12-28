@@ -1,0 +1,11 @@
+--- main/crest/step/r2move.py
++++ flown/scratch-r2/r2move.py
+@@ -9,7 +9,7 @@
+ (delta): reductions and right-hand sides in longdouble, double LU with 12 longdouble residual refinements.
+ Usage: r2move.py --tools | r2move.py   (env: N, NC, RV, OFF, UDIR = '1,0' | '2,1', M, NG (cut-cell Gauss), TAG)"""
+ import sys, os, math, json, time, numpy as np, scipy.sparse as sps, scipy.linalg
+-pass; pass
++sys.path.insert(0, "${A}/scratch-ba"); sys.path.insert(0, "${A}/scratch-r2")
+ import r2space as R
+ from r2space import gauss, local
+ from t4 import make_c, Op

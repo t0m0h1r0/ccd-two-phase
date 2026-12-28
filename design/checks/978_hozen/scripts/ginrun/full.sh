@@ -1,0 +1,6 @@
+#!/bin/bash
+# E fe0fb974: grid 24 (density ratio 100, all steps) is r24; grid 48, density ratio 1000, all steps with and without the gate; the present gate on the saved states; control 5 at both grids
+cd ${A}/ginrun; L=../budget/ledger.sh; W=${A}/wt-gate/crest/step; X=${A}/venv-sci/lib/python3.13/site-packages
+E() { env -i PATH=/usr/bin:/bin HOME=${H} LANG=C.UTF-8 bash -c "source $W/env.sh theoremA $1 1; export RHO=$2 PYTHONPATH=$W/setups/stop_tau_h4:\$PYTHONPATH:$X SHIFT=0 CREST_STOP=tau_h4 CREST_STEP=sparse; P=${PY}; G=$W/setups/stop_tau_h4/$4; $3" 2>&1 | tail -4 | cut -c1-300; }
+until $L ask A-gc .1 3.4 > /dev/null; do sleep 60; done; rm -rf p24_* p48_*; for n in 24 48; do for e in 0 1e-9; do E $n 100 "\$P pert.py p${n}_$e $e && \$P \$G p${n}_$e 1" gate.py; done; done; $L done A-gc > /dev/null
+until $L ask A-r48g 4.2 3.6 > /dev/null; do sleep 60; done; rm -rf f48 f48n; (E 48 1000 "NOGATE=1 \$P run_gate.py f48n" ts_gate.py; echo "without gate done $(date -u +%H:%M)") & E 48 1000 "\$P run_gate.py f48" ts_gate.py; echo "with gate done $(date -u +%H:%M)"; wait; for a in 1 49; do E 48 1000 "\$P \$G f48 $(seq -s' ' $a $((a+47)))" ts_gate.py & done; wait; cat f48/gate_*.jsonl | sort -t: -k2 -n > f48/gate.jsonl; $L done A-r48g > /dev/null; echo FULL ENDED $(date -u +%H:%M)
