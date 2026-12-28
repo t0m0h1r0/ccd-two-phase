@@ -6,7 +6,7 @@ import CrestFormal.BudgetChain
 #842 の D1 8087528056・8087765330、C 8087545466・8087773166。
 
 直しの要点（紙）：Θ の残りの隙間の標本の間に、曲線の誤差 `ξ_n` に比例する項が在る。
-- (Z2) の最大の列 `Σ_n J_n^∞ ≤ K_J h^p` は**仮定のまま**で、今の入力から出るのは `C h^{p−1/2}` まで（4 つの分）。
+- (Z2) の最大の列 `Σ_n J_n^∞ ≤ K_J h^p` は**仮定のまま**で、今の入力から出るのは `C h^{p−1/2}` まで（`Z2MaxParts`）。
   その形では、最大の箱は `h^{p−3/2}`（主 `p = 4` で `h^{2.5}`、系 `p = 3.5` で `h²`）。
 - (Z2) の全部の列 `Σ_n J_n ≤ K_J h^p` は、3′ の式に `ξ_n` の項を足した形から出る（`p ≤ 4`。系では余り 0）。
 - 界面が動かない時の帯の箱：帯の列の (Z2)(Z3) は、全部の列と (G3) から半次下の `p − 1/2` でだけ出るので、
@@ -32,7 +32,7 @@ import CrestFormal.BudgetChain
   2〜4 節は、同じ次数を、読みごとの列（(R) の最大・帯の列と (Z) の出どころ）から出す別の道。
 - 1c 節：(R4) の最大の列に `h^{−1/2}(E_n + U_n)` が在る形（192 の今の字。`L_max_direct_EU`・`order_direct_EU`）。
 - 2 節：最大の箱・今の入力の形（`MaxRows`・`L_max_now`・`order_max_now`、今の字の `MaxRowsEU`・`L_max_EU`・`L_max_now_EU`）。
-- 3 節：(Z2) の出どころ（最大の列の 4 つの分、全部の列の 3′ の式＋`ξ_n` の項）。
+- 3 節：(Z2) の出どころ（最大の列の分け、全部の列の 3′ の式＋`ξ_n` の項。どちらにも、残差が 0 でも在る `β_n^Θ` の分〔187 の (ω4)〕が在る）。
 - 4 節：帯の箱・界面が動かない時（`BandRowsStatic`・`L_band_static`・`order_band_static`）。
 - 5 節：空でない事（(R6) と (Z2) が等号、滑りの項が 0 でない例。丸めの項が 0 でない例 `nonvacuous_Ω`）。 -/
 
@@ -746,10 +746,17 @@ structure GapRun where
   /-- `ρ_n`：Θ の止めた残り（標本の上の隙間の最大） -/
   ρ : ℕ → ℝ
   /-- `‖ξ_{θ,n}‖_{H¹(Γ)}`：数値の曲線と、番号を定数だけ付け替えた相手との差のベクトル
-  （段 1 の `Run.Ξ` ＝ `‖∂_s²ν_θ‖ + ‖ξ_θ‖_{H¹}` より 1 階低い量） -/
+  （段 1 の `Run.Ξ` ＝ `‖∂_s²ν_θ‖ + ‖ξ_θ‖_{H¹} + G_n` の 2 つめの項だけ。1 歩ごとに抑わる量） -/
   Ξ : ℕ → ℝ
-  /-- `C‖ω_n^Γ‖_{L²(Γ)}`：像の曲線の標本の反復の残り（187 の補題 ω の (ω3)） -/
+  /-- `C(‖ω_n^Γ‖_{L²(Γ)} + ‖ω_n^Θ‖)`：像の曲線の標本の反復の残りと、写しの中の残り（187 の補題 ω の (ω3)・補題 ω′） -/
   ω : ℕ → ℝ
+  /-- `C·β_n^Θ`：標本の点の食い違いの分 `j_n^頂` と、写しが面積を保たない分 `c_n`（192 の 9 節の (Z2)。187 の (ω4)）。
+  `β_n^Θ = τ(h^{1/2}‖∇e_m‖ + max_{k≤n}𝓔_k + h⁴ + τ² + S_σ) + s_n + |α_n| + κ_n`。残差が 0 の列でも在る。
+  標本の間の、曲線の式の残差の分 `C(h/m_s)(s_n + |α_n|)` も、この内。`C` は 2 つの列（全部・最大）の定数の大きい方。和だけが抑わる
+  （滑らかな分の、時間の 2 乗平均でしか読めない所も、和が `Ch^p` なのでこの列に入れて読める） -/
+  β : ℕ → ℝ
+  /-- `G_n = (1 + log M)(h⁴g_n + τ^{−1}β_n^Θ)`：曲線の誤差 `Ξ_n` の中の、**1 歩ごとには抑えられない分**（192 の 1 節）。和だけが抑わる -/
+  Gn : ℕ → ℝ
 
 /-- (Z2) の出どころの定数（h・τ・歩の数に依らない数）。 -/
 structure GapConsts where
@@ -771,8 +778,12 @@ structure GapConsts where
   KΞ : ℝ
   /-- `Λ_M h^{1/2}` の上界 -/
   LΛ : ℝ
-  /-- 像の曲線の標本の反復の残りの和の定数 `Σ_nC‖ω_n^Γ‖_{L²(Γ)} ≤ K_ωh^p`（`≤ CR` と `R ≤ c_Rh^p`） -/
+  /-- 像の曲線の標本の反復の残りの和の定数 `Σ_nC(‖ω_n^Γ‖_{L²(Γ)} + ‖ω_n^Θ‖) ≤ K_ωh^p`（`≤ CR` と `R ≤ c_Rh^p`） -/
   Kω : ℝ
+  /-- 標本の点の食い違いの分の和の定数 `Σ_nCβ_n^Θ ≤ K_βh^p`（192 の 9 節の (Z2) 全部の行） -/
+  Kβ : ℝ
+  /-- `G_n` の和の定数 `Σ_nτG_n ≤ K_Gh^{p−1}`（192 の 1 節の上界は `Ch^{p−1/2}` で、この内） -/
+  KG : ℝ
 
 /-- 定数の符号。 -/
 structure GapConsts.Valid (g : GapConsts) : Prop where
@@ -786,17 +797,21 @@ structure GapConsts.Valid (g : GapConsts) : Prop where
   KΞ : 0 ≤ g.KΞ
   LΛ : 0 ≤ g.LΛ
   Kω : 0 ≤ g.Kω
+  Kβ : 0 ≤ g.Kβ
+  KG : 0 ≤ g.KG
 
-/-- **(Z2) の最大の列の 4 つの分**（192 の 9 節の (Z2) 最大の行。D1 #842 8087528056 の式）。 -/
+/-- **(Z2) の最大の列の分け**（192 の 9 節の (Z2) 最大の行。初めの 4 つは D1 #842 8087528056 の式、`β` の分は 187 の (ω4)）。 -/
 structure Z2MaxParts (g : GapConsts) (R : Run ι) (G : GapRun) : Prop where
-  /-- 4 つの分：`J_n^∞ ≤ Λ_Mρ_n`（止めた残り）`+ C_eτ(A_n + E_n)`（誤差の分。補題 Z）
+  /-- 分け：`J_n^∞ ≤ Λ_Mρ_n`（止めた残り）`+ C_eτ(A_n + E_n)`（誤差の分。補題 Z）
   `+ C_ξτh^{−1/2}‖ξ_{θ,n}‖_{H¹}`（滑りの項。紙では見込み）`+ C_sτh⁴`（滑らかな分。残りは紙でも仮定）、
-  それに像の曲線の標本の反復の残り `h^{−1/2}·C‖ω_n^Γ‖` -/
+  それに像の曲線の標本の反復の残り `h^{−1/2}·C(‖ω_n^Γ‖ + ‖ω_n^Θ‖)` と、標本の点の食い違いの分 `CM^{1/2}β_n^Θ`（`M^{1/2} ≍ h^{−1/2}`） -/
   parts : ∀ n < R.N, R.Jinf n ≤ G.Λ * G.ρ n + g.Ce * R.τ * (R.A n + R.E n)
       + g.Cξ * R.τ * R.h ^ (-(1 / 2) : ℝ) * G.Ξ n + g.Cs * R.τ * R.h ^ (4:ℝ)
-      + R.h ^ (-(1 / 2) : ℝ) * G.ω n
+      + R.h ^ (-(1 / 2) : ℝ) * G.ω n + R.h ^ (-(1 / 2) : ℝ) * G.β n
   /-- 標本の反復の残りの和（`R ≤ c_Rh^p` の内） -/
   ω_sum : ∑ n ∈ range R.N, G.ω n ≤ g.Kω * R.h ^ R.p
+  /-- 標本の点の食い違いの分の和（1 歩ごとの限りではない） -/
+  β_sum : ∑ n ∈ range R.N, G.β n ≤ g.Kβ * R.h ^ R.p
   /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴`（線が `τh⁴` に比例） -/
   stop : ∑ n ∈ range R.N, G.ρ n ≤ g.Kρ * R.h ^ (4:ℝ)
   /-- `Λ_M ≥ 0` -/
@@ -808,19 +823,20 @@ structure Z2MaxParts (g : GapConsts) (R : Run ι) (G : GapRun) : Prop where
   /-- `p ≤ 4`（止めた残りと滑らかな分は `h⁴` より上がらない） -/
   p_le : R.p ≤ 4
 
-/-- 4 つの分から出る (Z2) の最大の列の定数：`L_ΛK_ρ + C_e(T^{1/2}K_A + TK_E) + C_ξTK_Ξ + C_sT + K_ω`。 -/
+/-- 分けから出る (Z2) の最大の列の定数：`L_ΛK_ρ + C_e(T^{1/2}K_A + TK_E) + C_ξTK_Ξ + C_sT + K_ω + K_β`。 -/
 noncomputable def GapConsts.KJmax (g : GapConsts) (c : Consts) : ℝ :=
   g.LΛ * g.Kρ + g.Ce * (√c.T * c.KA + c.T * c.KE) + g.Cξ * c.T * g.KΞ + g.Cs * c.T + g.Kω
+    + g.Kβ
 
 theorem GapConsts.KJmax_nonneg {g : GapConsts} (hg : g.Valid) {c : Consts} (hc : c.Valid) :
     0 ≤ g.KJmax c := by
-  have := hg.Kω; have := hg.LΛ; have := hg.Kρ; have := hg.Ce; have := hg.Cξ; have := hg.KΞ; have := hg.Cs
+  have := hg.Kβ; have := hg.Kω; have := hg.LΛ; have := hg.Kρ; have := hg.Ce; have := hg.Cξ; have := hg.KΞ; have := hg.Cs
   have := hc.T; have := hc.KA; have := hc.KE
   unfold GapConsts.KJmax
   positivity
 
-/-- **(Z2) の最大の列・今の入力から出る形**：4 つの分と (N1)(N2) から `Σ_n J_n^∞ ≤ K·h^{p−1/2}`。
-冪を決めるのは滑りの項（余り 0）。`h^p` には上がらない（誤差の分だけなら `h^p`）。 -/
+/-- **(Z2) の最大の列・今の入力から出る形**：分けと (N1)(N2) から `Σ_n J_n^∞ ≤ K·h^{p−1/2}`。
+冪を決めるのは滑りの項と `ω`・`β` の分（どれも余り 0）。`h^p` には上がらない（誤差の分だけなら `h^p`）。 -/
 theorem Z2max_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid) {R : Run ι}
     {G : GapRun} (H : Base c R) (P : Z2MaxParts g R G) :
     ∑ n ∈ range R.N, R.Jinf n ≤ g.KJmax c * R.h ^ (R.p - 1 / 2) := by
@@ -835,7 +851,8 @@ theorem Z2max_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
   have split : ∑ n ∈ range R.N, R.Jinf n
       ≤ G.Λ * ∑ n ∈ range R.N, G.ρ n + g.Ce * ∑ n ∈ range R.N, R.τ * (R.A n + R.E n)
         + g.Cξ * R.h ^ (-(1 / 2) : ℝ) * ∑ n ∈ range R.N, R.τ * G.Ξ n
-        + (R.N * R.τ) * (g.Cs * R.h ^ (4:ℝ)) + R.h ^ (-(1 / 2) : ℝ) * ∑ n ∈ range R.N, G.ω n := by
+        + (R.N * R.τ) * (g.Cs * R.h ^ (4:ℝ)) + R.h ^ (-(1 / 2) : ℝ) * ∑ n ∈ range R.N, G.ω n
+        + R.h ^ (-(1 / 2) : ℝ) * ∑ n ∈ range R.N, G.β n := by
     refine (sum_le_sum fun n hn => P.parts n (mem_range.mp hn)).trans (le_of_eq ?_)
     have e1 : ∑ n ∈ range R.N, G.Λ * G.ρ n = G.Λ * ∑ n ∈ range R.N, G.ρ n := by rw [mul_sum]
     have e2 : ∑ n ∈ range R.N, g.Ce * R.τ * (R.A n + R.E n)
@@ -849,7 +866,10 @@ theorem Z2max_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
       rw [sum_const, card_range, nsmul_eq_mul]; ring
     have e5 : ∑ n ∈ range R.N, R.h ^ (-(1 / 2) : ℝ) * G.ω n
         = R.h ^ (-(1 / 2) : ℝ) * ∑ n ∈ range R.N, G.ω n := by rw [mul_sum]
-    rw [sum_add_distrib, sum_add_distrib, sum_add_distrib, sum_add_distrib, e1, e2, e3, e4, e5]
+    have e6 : ∑ n ∈ range R.N, R.h ^ (-(1 / 2) : ℝ) * G.β n
+        = R.h ^ (-(1 / 2) : ℝ) * ∑ n ∈ range R.N, G.β n := by rw [mul_sum]
+    rw [sum_add_distrib, sum_add_distrib, sum_add_distrib, sum_add_distrib, sum_add_distrib,
+      e1, e2, e3, e4, e5, e6]
   -- 止めた残り
   have b1 : G.Λ * ∑ n ∈ range R.N, G.ρ n ≤ g.LΛ * g.Kρ * R.h ^ (R.p - 1 / 2) := by
     have e4 : R.h ^ (4:ℝ) = R.h ^ (1 / 2 : ℝ) * R.h ^ (7 / 2 : ℝ) := by
@@ -911,10 +931,18 @@ theorem Z2max_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
           mul_le_mul_of_nonneg_left P.ω_sum (hp _).le
       _ = g.Kω * (R.h ^ (-(1 / 2) : ℝ) * R.h ^ R.p) := by ring
       _ = _ := by rw [e]
+  -- 標本の点の食い違いの分
+  have b6 : R.h ^ (-(1 / 2) : ℝ) * ∑ n ∈ range R.N, G.β n ≤ g.Kβ * R.h ^ (R.p - 1 / 2) := by
+    have e : R.h ^ (-(1 / 2) : ℝ) * R.h ^ R.p = R.h ^ (R.p - 1 / 2) := by
+      rw [← rpow_add hh]; congr 1; ring
+    calc _ ≤ R.h ^ (-(1 / 2) : ℝ) * (g.Kβ * R.h ^ R.p) :=
+          mul_le_mul_of_nonneg_left P.β_sum (hp _).le
+      _ = g.Kβ * (R.h ^ (-(1 / 2) : ℝ) * R.h ^ R.p) := by ring
+      _ = _ := by rw [e]
   have e : g.KJmax c * R.h ^ (R.p - 1 / 2) = g.LΛ * g.Kρ * R.h ^ (R.p - 1 / 2)
       + g.Ce * (√c.T * c.KA + c.T * c.KE) * R.h ^ (R.p - 1 / 2)
       + g.Cξ * c.T * g.KΞ * R.h ^ (R.p - 1 / 2) + g.Cs * c.T * R.h ^ (R.p - 1 / 2)
-      + g.Kω * R.h ^ (R.p - 1 / 2) := by
+      + g.Kω * R.h ^ (R.p - 1 / 2) + g.Kβ * R.h ^ (R.p - 1 / 2) := by
     unfold GapConsts.KJmax; ring
   rw [e]
   linarith
@@ -922,7 +950,7 @@ theorem Z2max_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
 /-- 定数の組の (Z2) の定数 `K_J` を取り替えた物。 -/
 @[reducible] def Consts.withKJ (c : Consts) (K : ℝ) : Consts := { c with KJ := K }
 
-/-- **最大の箱・4 つの分から（丸めの和の仮定つき）**：`Base`（(N1)(N2) を含む）・最大の行（(Z3) つき）・(Z2) の最大の列の 4 つの分 ⇒
+/-- **最大の箱・(Z2) の分けから（丸めの和の仮定つき）**：`Base`（(N1)(N2) を含む）・最大の行（(Z3) つき）・(Z2) の最大の列の分け（`Z2MaxParts`）⇒
 どの箱でも `|Q_e| ≤ C·h^{p−3/2}`（`p ≤ 4`）。`C` は、`K_J` に `GapConsts.KJmax` を入れた定理 L の式。 -/
 theorem L_max_parts (c : Consts) (hc : c.Valid) (g : GapConsts) (hg : g.Valid) (R : Run ι)
     (G : GapRun) (H : Base c R) (M : MaxRows c R) (P : Z2MaxParts g R G) (e : ι) :
@@ -942,12 +970,15 @@ theorem L_max_parts (c : Consts) (hc : c.Valid) (g : GapConsts) (hg : g.Valid) (
 標本の間の D2 の 3′ の式に **`ξ_n` の項を足した形**（直し 2）。 -/
 structure Z2AllParts (g : GapConsts) (R : Run ι) (G : GapRun) : Prop where
   /-- `J_n ≤ C_ρρ_n`（止めた残り）`+ C_{3′}τh^{1/2}(h^{4.5} + A_n)`（3′ の式）
-  `+ c_ξτ‖ξ_{θ,n}‖_{H¹}`（直し 2 で足した項。h の冪が付かない）`+ C‖ω_n^Γ‖`（像の曲線の標本の反復の残り） -/
+  `+ c_ξτ‖ξ_{θ,n}‖_{H¹}`（直し 2 で足した項。h の冪が付かない）`+ C(‖ω_n^Γ‖ + ‖ω_n^Θ‖)`（像の曲線の標本の反復の残りと写しの中の残り）
+  `+ Cβ_n^Θ`（標本の点の食い違いの分 `j_n^頂` と、写しが面積を保たない分 `c_n`） -/
   parts : ∀ n < R.N, R.J n ≤ g.Cρ * G.ρ n
       + g.C3p * R.τ * R.h ^ (1 / 2 : ℝ) * (R.h ^ (9 / 2 : ℝ) + R.A n) + g.cξ * R.τ * G.Ξ n
-      + G.ω n
+      + G.ω n + G.β n
   /-- 標本の反復の残りの和（`R ≤ c_Rh^p` の内。余り 0） -/
   ω_sum : ∑ n ∈ range R.N, G.ω n ≤ g.Kω * R.h ^ R.p
+  /-- 標本の点の食い違いの分の和（187 の結論と `R ≤ Ch^p` から：192 の 9 節。1 歩ごとの限りではない。余り 0） -/
+  β_sum : ∑ n ∈ range R.N, G.β n ≤ g.Kβ * R.h ^ R.p
   /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴` -/
   stop : ∑ n ∈ range R.N, G.ρ n ≤ g.Kρ * R.h ^ (4:ℝ)
   /-- 曲線の傾きの誤差：`‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p` -/
@@ -958,8 +989,9 @@ structure Z2AllParts (g : GapConsts) (R : Run ι) (G : GapRun) : Prop where
 /-- 3′ の式＋`ξ_n` の項から出る (Z2) の全部の列の定数。 -/
 noncomputable def GapConsts.KJall (g : GapConsts) (c : Consts) : ℝ :=
   g.Cρ * g.Kρ + g.C3p * (c.T + (√c.T * c.KA + c.T * c.KE)) + g.cξ * c.T * g.KΞ + g.Kω
+    + g.Kβ
 
-/-- **(Z2) の全部の列**：`Σ_n J_n ≤ K·h^p`（`p ≤ 4`）。`ξ_n` の項は `c_ξTK_Ξh^p` ちょうどで、余りが無い
+/-- **(Z2) の全部の列**：`Σ_n J_n ≤ K·h^p`（`p ≤ 4`）。`ξ_n` の項は `c_ξTK_Ξh^p`、`ω`・`β` の分は `K_ωh^p`・`K_βh^p` で、余りが無い
 （直しの前の形〔`ξ_n` の項なし〕では、標本の間の分は `h^{p+1/2}` だった）。 -/
 theorem Z2all_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid) {R : Run ι}
     {G : GapRun} (H : Base c R) (P : Z2AllParts g R G) :
@@ -976,7 +1008,8 @@ theorem Z2all_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
       ≤ g.Cρ * ∑ n ∈ range R.N, G.ρ n
         + g.C3p * ((R.N * R.τ) * (R.h ^ (1 / 2 : ℝ) * R.h ^ (9 / 2 : ℝ))
           + R.h ^ (1 / 2 : ℝ) * ∑ n ∈ range R.N, R.τ * R.A n)
-        + g.cξ * ∑ n ∈ range R.N, R.τ * G.Ξ n + ∑ n ∈ range R.N, G.ω n := by
+        + g.cξ * ∑ n ∈ range R.N, R.τ * G.Ξ n + ∑ n ∈ range R.N, G.ω n
+        + ∑ n ∈ range R.N, G.β n := by
     refine (sum_le_sum fun n hn => P.parts n (mem_range.mp hn)).trans (le_of_eq ?_)
     have e1 : ∑ n ∈ range R.N, g.Cρ * G.ρ n = g.Cρ * ∑ n ∈ range R.N, G.ρ n := by rw [mul_sum]
     have e2 : ∑ n ∈ range R.N, g.C3p * R.τ * R.h ^ (1 / 2 : ℝ) * (R.h ^ (9 / 2 : ℝ) + R.A n)
@@ -989,7 +1022,7 @@ theorem Z2all_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
       rw [sum_add_distrib, sum_const, card_range, nsmul_eq_mul, ← mul_sum]; ring
     have e3 : ∑ n ∈ range R.N, g.cξ * R.τ * G.Ξ n = g.cξ * ∑ n ∈ range R.N, R.τ * G.Ξ n := by
       rw [mul_sum]; exact sum_congr rfl fun n _ => by ring
-    rw [sum_add_distrib, sum_add_distrib, sum_add_distrib, e1, e2, e3]
+    rw [sum_add_distrib, sum_add_distrib, sum_add_distrib, sum_add_distrib, e1, e2, e3]
   have b1 : g.Cρ * ∑ n ∈ range R.N, G.ρ n ≤ g.Cρ * g.Kρ * R.h ^ R.p := by
     have m := mono (show R.p ≤ (4:ℝ) from P.p_le)
     calc g.Cρ * ∑ n ∈ range R.N, G.ρ n ≤ g.Cρ * (g.Kρ * R.h ^ (4:ℝ)) :=
@@ -1036,10 +1069,11 @@ theorem Z2all_of_parts {c : Consts} (hc : c.Valid) {g : GapConsts} (hg : g.Valid
       _ = _ := by ring
   have e : g.KJall c * R.h ^ R.p = g.Cρ * g.Kρ * R.h ^ R.p
       + g.C3p * (c.T + (√c.T * c.KA + c.T * c.KE)) * R.h ^ R.p
-      + g.cξ * c.T * g.KΞ * R.h ^ R.p + g.Kω * R.h ^ R.p := by
+      + g.cξ * c.T * g.KΞ * R.h ^ R.p + g.Kω * R.h ^ R.p + g.Kβ * R.h ^ R.p := by
     unfold GapConsts.KJall; ring
   rw [e]
   have := P.ω_sum
+  have := P.β_sum
   linarith
 
 /-! ## 4. 帯の箱・界面が動かない時（192 の 3 節「帯の箱（界面が動かない時）」・9 節の帯の読みの注） -/
@@ -1574,7 +1608,7 @@ theorem exΩ_band (hh : 0 < h) (hh1 : h ≤ 1) (hN : (N:ℝ) * h ^ 2 = 1) (hp : 
 end ExampleJ
 
 /-- 例の定数（(Z2) の出どころ）：全部 1。 -/
-noncomputable def exGap : GapConsts := ⟨1, 1, 1, 1, 1, 1, 1, 1, 1, 1⟩
+noncomputable def exGap : GapConsts := ⟨1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1⟩
 
 theorem exGap_valid : exGap.Valid := by
   constructor <;> norm_num [exGap]
@@ -1585,7 +1619,7 @@ theorem sqrt_rpow_neg_one {h : ℝ} (hh : 0 < h) : √(h ^ (-1:ℝ)) = h ^ (-(1 
   rw [e, Real.sqrt_sq (rpow_pos_of_pos hh _).le]
 
 /-- **空でない事（まとめ）**：どの `k` でも、`h = 1/(k+1)` の格子・箱 `k+1` 個で、
-`Base`・最大の行・(Z2) の最大の 4 つの分・(Z2) の全部の出どころ・動かない界面の帯の行を全部満たす走りが在る。
+`Base`・最大の行・(Z2) の最大の列の分け・(Z2) の全部の出どころ・動かない界面の帯の行を全部満たす走りが在る。
 `p = 3.5`、滑りの項 `Ξ_n = h^{3.5} > 0`、`Σ_n J_n^∞ = h³`（今の形の (Z2) が等号。前の形 `h^{3.5}` は満たさない大きさ）、
 読みは最大の箱 `h²`・帯の箱 `h^{2.5}` ちょうど。 -/
 theorem nonvacuous_now (k : ℕ) : ∃ (h : ℝ) (R : Run (Fin (k + 1))) (G : GapRun),
@@ -1618,24 +1652,26 @@ theorem nonvacuous_now (k : ℕ) : ∃ (h : ℝ) (R : Run (Fin (k + 1))) (G : Ga
     rw [sum_const, card_range, nsmul_eq_mul, ← mul_assoc, hN, one_mul]
   refine ⟨h, exRunJ 0 univ (fun _ => 0) h ((k + 1) ^ 2) (7 / 2) (h ^ 2 * h ^ (7 / 2 : ℝ))
       (h ^ 2 * h ^ ((7:ℝ) / 2 - 1 / 2)) (h ^ (-1:ℝ) * (h ^ 2 * h ^ ((7:ℝ) / 2 - 1 / 2))),
-    ⟨0, fun _ => 0, fun _ => h ^ (7 / 2 : ℝ), fun _ => 0⟩, rfl, hh, rfl, rfl,
+    ⟨0, fun _ => 0, fun _ => h ^ (7 / 2 : ℝ), fun _ => 0, fun _ => 0, fun _ => 0⟩, rfl, hh, rfl, rfl,
     exJ_base hh hh1 hN hp, exJ_max hh ji0 rfl, ?_, ?_,
     exJ_band hh (mem_univ _) hcard j0 hd (by rw [← mul_assoc, hN, one_mul]) le_rfl,
     fun _ => rfl, ?_, sumc _, ?_, ?_⟩
-  · -- (Z2) の最大の 4 つの分
+  · -- (Z2) の最大の列の分け
     refine ⟨?_, (by
+      show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (7 / 2 : ℝ)
+      rw [sum_const_zero]; positivity), (by
       show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (7 / 2 : ℝ)
       rw [sum_const_zero]; positivity), ?_, le_rfl, ?_, fun n _ => ?_, ?_⟩
     · intro n _
       show h ^ 2 * h ^ ((7:ℝ) / 2 - 1 / 2) ≤ (0:ℝ) * 0 + 1 * h ^ 2 * (0 + 0)
         + 1 * h ^ 2 * h ^ (-(1 / 2) : ℝ) * h ^ (7 / 2 : ℝ) + 1 * h ^ 2 * h ^ (4:ℝ)
-        + h ^ (-(1 / 2) : ℝ) * 0
+        + h ^ (-(1 / 2) : ℝ) * 0 + h ^ (-(1 / 2) : ℝ) * 0
       have e : h ^ (-(1 / 2) : ℝ) * h ^ (7 / 2 : ℝ) = h ^ ((7:ℝ) / 2 - 1 / 2) := by
         rw [← rpow_add hh]; congr 1; ring
       have k4 : 0 ≤ h ^ 2 * h ^ (4:ℝ) := by positivity
       have e' : (0:ℝ) * 0 + 1 * h ^ 2 * (0 + 0)
           + 1 * h ^ 2 * h ^ (-(1 / 2) : ℝ) * h ^ (7 / 2 : ℝ) + 1 * h ^ 2 * h ^ (4:ℝ)
-          + h ^ (-(1 / 2) : ℝ) * 0
+          + h ^ (-(1 / 2) : ℝ) * 0 + h ^ (-(1 / 2) : ℝ) * 0
           = h ^ 2 * (h ^ (-(1 / 2) : ℝ) * h ^ (7 / 2 : ℝ)) + h ^ 2 * h ^ (4:ℝ) := by ring
       rw [e', e]; linarith
     · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (4:ℝ)
@@ -1649,13 +1685,15 @@ theorem nonvacuous_now (k : ℕ) : ∃ (h : ℝ) (R : Run (Fin (k + 1))) (G : Ga
   · -- (Z2) の全部の出どころ
     refine ⟨?_, (by
       show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (7 / 2 : ℝ)
+      rw [sum_const_zero]; positivity), (by
+      show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (7 / 2 : ℝ)
       rw [sum_const_zero]; positivity), ?_, fun n _ => ?_, ?_⟩
     · intro n _
       show h ^ 2 * h ^ (7 / 2 : ℝ) ≤ (1:ℝ) * 0
-        + 1 * h ^ 2 * h ^ (1 / 2 : ℝ) * (h ^ (9 / 2 : ℝ) + 0) + 1 * h ^ 2 * h ^ (7 / 2 : ℝ) + 0
+        + 1 * h ^ 2 * h ^ (1 / 2 : ℝ) * (h ^ (9 / 2 : ℝ) + 0) + 1 * h ^ 2 * h ^ (7 / 2 : ℝ) + 0 + 0
       have k4 : 0 ≤ h ^ 2 * h ^ (1 / 2 : ℝ) * h ^ (9 / 2 : ℝ) := by positivity
       have e' : (1:ℝ) * 0 + 1 * h ^ 2 * h ^ (1 / 2 : ℝ) * (h ^ (9 / 2 : ℝ) + 0)
-          + 1 * h ^ 2 * h ^ (7 / 2 : ℝ) + 0
+          + 1 * h ^ 2 * h ^ (7 / 2 : ℝ) + 0 + 0
           = h ^ 2 * h ^ (1 / 2 : ℝ) * h ^ (9 / 2 : ℝ) + h ^ 2 * h ^ (7 / 2 : ℝ) := by ring
       rw [e']; linarith
     · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (4:ℝ)

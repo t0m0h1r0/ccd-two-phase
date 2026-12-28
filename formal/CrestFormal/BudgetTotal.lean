@@ -11,9 +11,10 @@ import CrestFormal.BudgetNow
 **Lean が確かめるのは鎖だけ**。10 節の表の 7 行（1 歩の、全部の箱の和の上界）・入力 (N1)(N2)・残差の線 (Z1)（系②は (Z3) も）・
 (Z2) の出どころの 1 歩の分け・曲線の誤差の大きさは、名前つきの仮定で、紙の札のまま。今の CREST がこの仮定を満たす事は Lean の外。
 
-**(R4) の行**：192 の今の字は `Cτ(hX_n + hΞ_n + h^{3/2}A_n)`（`Ξ_n = ‖∂_s²ν_θ‖ + ‖ξ_θ‖_{H¹}`）。ここは、逆不等式
-`hΞ_n ≤ C‖ξ_{θ,n}‖_{H¹}` の後の形 `CτhX_n + C_ξτ‖ξ_{θ,n}‖_{H¹} + Cτh^{3/2}A_n` で受ける。次数は主 4・系 3.5 で、
-今の仮定だけで言え、(β₂)（Issue #892）は要らない（192 の 10 節）。(R4) の曲線の誤差の項と (R6) は余り 0。
+**(R4) の行**：192 の今の字は `Cτ(hX_n + hΞ_n + h^{3/2}A_n)`（`Ξ_n = ‖∂_s²ν_θ‖ + ‖ξ_θ‖_{H¹} + G_n`）。ここは、初めの 2 項に逆不等式
+`h(‖∂_s²ν_θ‖ + ‖ξ_θ‖_{H¹}) ≤ C‖ξ_{θ,n}‖_{H¹}` を当てた後の形 `CτhX_n + C_ξτ‖ξ_{θ,n}‖_{H¹} + CτhG_n + Cτh^{3/2}A_n` で受ける。
+**`G_n` は 1 歩ごとには抑えられない分**（192 の 1 節）なので、仮定に置くのは和 `Σ_nτG_n ≤ K_Gh^{p−1}` だけ（紙の上界 `Ch^{p−1/2}` はこの内）。
+次数は主 4・系 3.5 で、今の仮定だけで言え、(β₂)（Issue #892）は要らない（192 の 10 節）。(R4) の曲線の誤差の項（`G_n` の分も、和の仮定をこの弱い側で置くと）と (R6) は余り 0。
 
 1 歩・1 箱の上界（定理 L の (R4) を含む `AllBoxes`）は、どの文も使わない。 -/
 
@@ -30,9 +31,9 @@ noncomputable def Run.Stot [Fintype ι] (R : Run ι) : ℝ :=
   R.h ^ 2 * |∑ n ∈ range R.N, ∑ e, R.defect e n|
 
 /-- **10 節の表**の「1 歩の、全部の箱の和（`h²` × 和の絶対値）」の列。`t` ＝接線の残差 `t_n = ‖σ_n·t‖_{H¹(Γ)}`、
-`Ξ` ＝数値の曲線の誤差 `‖ξ_{θ,n}‖_{H¹}`。欄の名 `S1`〜`S7` は、紙の行 (R1)〜(R7)。
-**(R4) の行の `C_ξτ‖ξ_{θ,n}‖_{H¹}`** は、紙の `CτhΞ_n` に逆不等式 `h‖∂_s²ν_θ‖ ≤ C‖ξ_θ‖_{H¹}` を当てた形。 -/
-structure TotalRows [Fintype ι] (c : Consts) (Cx : ℝ) (R : Run ι) (t Ξ : ℕ → ℝ) : Prop where
+`Ξ` ＝数値の曲線の誤差 `‖ξ_{θ,n}‖_{H¹}`、`Gn` ＝1 歩ごとには抑えられない分 `G_n`。欄の名 `S1`〜`S7` は、紙の行 (R1)〜(R7)。
+**(R4) の行の `C_ξτ‖ξ_{θ,n}‖_{H¹} + CτhG_n`** は、紙の `CτhΞ_n`（`Ξ_n = ‖∂_s²ν_θ‖ + ‖ξ_θ‖_{H¹} + G_n`）に逆不等式 `h‖∂_s²ν_θ‖ ≤ C‖ξ_θ‖_{H¹}` を当てた形。 -/
+structure TotalRows [Fintype ι] (c : Consts) (Cx : ℝ) (R : Run ι) (t Ξ Gn : ℕ → ℝ) : Prop where
   /-- **(R1)** `Ch⁷` -/
   S1 : ∀ n < R.N, R.h ^ 2 * |∑ e, R.d1 e n| ≤ c.C1 * R.h ^ (7:ℝ)
   /-- **(R2)** `Ch³U_{n+1}` -/
@@ -40,10 +41,10 @@ structure TotalRows [Fintype ι] (c : Consts) (Cx : ℝ) (R : Run ι) (t Ξ : �
   /-- **(R3)** `Cτh^{1/2}(A_n + E_n)` -/
   S3 : ∀ n < R.N,
     R.h ^ 2 * |∑ e, R.d3 e n| ≤ c.C3 * R.τ * R.h ^ (1 / 2 : ℝ) * (R.A n + R.E n)
-  /-- **(R4)** `CτhX_n + C_ξτ‖ξ_{θ,n}‖_{H¹} + Cτh^{3/2}A_n` -/
+  /-- **(R4)** `CτhX_n + C_ξτ‖ξ_{θ,n}‖_{H¹} + CτhG_n + Cτh^{3/2}A_n` -/
   S4 : ∀ n < R.N,
     R.h ^ 2 * |∑ e, R.d4 e n| ≤ c.C4 * R.τ * R.h * R.X n + Cx * R.τ * Ξ n
-      + c.C4 * R.τ * R.h ^ (3 / 2 : ℝ) * R.A n
+      + c.C4 * R.τ * R.h * Gn n + c.C4 * R.τ * R.h ^ (3 / 2 : ℝ) * R.A n
   /-- **(R5)** `Ch(s_n + t_n)` -/
   S5 : ∀ n < R.N, R.h ^ 2 * |∑ e, R.d5 e n| ≤ c.C5 * R.h * (R.s n + t n)
   /-- **(R6)** `C·J_n` -/
@@ -56,13 +57,13 @@ noncomputable def Consts.CSa (c : Consts) : ℝ :=
   c.T / c.c1 * (c.C1 + c.C2 * c.KU) + c.C3 * (√c.T * c.KA + c.T * c.KE)
     + c.C4 * c.T * (c.KE + 2 * c.KU + c.KE * c.KU + 1) + c.C4 * (√c.T * c.KA + c.T * c.KE)
 
-/-- (Z1)(Z2) と `‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p` を入れた後の定数・丸めの項なし。`KJ` は (Z2) の全部の列の定数。 -/
-noncomputable def Consts.CS0 (c : Consts) (Kt KJ Cx KΞ : ℝ) : ℝ :=
-  c.CSa + c.C5 * (c.Ks + Kt) + c.C6 * KJ + Cx * c.T * KΞ
+/-- (Z1)(Z2) と `‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p`・`Σ_nτG_n ≤ K_Gh^{p−1}` を入れた後の定数・丸めの項なし。`KJ` は (Z2) の全部の列の定数。 -/
+noncomputable def Consts.CS0 (c : Consts) (Kt KJ Cx KΞ KG : ℝ) : ℝ :=
+  c.CSa + c.C5 * (c.Ks + Kt) + c.C6 * KJ + Cx * c.T * KΞ + c.C4 * KG
 
-/-- (Z1)〜(Z3) と `‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p` を入れた後の定数（丸めの和の仮定つきの系。`CS0 + C₇K_Ω`）。 -/
-noncomputable def Consts.CS (c : Consts) (Kt KJ Cx KΞ : ℝ) : ℝ :=
-  c.CSa + c.C5 * (c.Ks + Kt) + c.C6 * KJ + c.C7 * c.KΩ + Cx * c.T * KΞ
+/-- (Z1)〜(Z3) と `‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p`・`Σ_nτG_n ≤ K_Gh^{p−1}` を入れた後の定数（丸めの和の仮定つきの系。`CS0 + C₇K_Ω`）。 -/
+noncomputable def Consts.CS (c : Consts) (Kt KJ Cx KΞ KG : ℝ) : ℝ :=
+  c.CSa + c.C5 * (c.Ks + Kt) + c.C6 * KJ + c.C7 * c.KΩ + Cx * c.T * KΞ + c.C4 * KG
 
 theorem Consts.Valid.CSa_nonneg {c : Consts} (hc : c.Valid) : 0 ≤ c.CSa := by
   have := hc.T; have := hc.c1; have := hc.C1; have := hc.C2; have := hc.C3; have := hc.C4
@@ -70,20 +71,21 @@ theorem Consts.Valid.CSa_nonneg {c : Consts} (hc : c.Valid) : 0 ≤ c.CSa := by
   unfold Consts.CSa
   positivity
 
-theorem Consts.CS_eq (c : Consts) (Kt KJ Cx KΞ : ℝ) :
-    c.CS Kt KJ Cx KΞ = c.CS0 Kt KJ Cx KΞ + c.C7 * c.KΩ := by
+theorem Consts.CS_eq (c : Consts) (Kt KJ Cx KΞ KG : ℝ) :
+    c.CS Kt KJ Cx KΞ KG = c.CS0 Kt KJ Cx KΞ KG + c.C7 * c.KΩ := by
   unfold Consts.CS Consts.CS0; ring
 
-theorem Consts.Valid.CS_nonneg {c : Consts} (hc : c.Valid) {Kt KJ Cx KΞ : ℝ}
-    (hKt : 0 ≤ Kt) (hKJ : 0 ≤ KJ) (hCx : 0 ≤ Cx) (hKΞ : 0 ≤ KΞ) : 0 ≤ c.CS Kt KJ Cx KΞ := by
-  have := hc.CSa_nonneg; have := hc.C5; have := hc.C6; have := hc.C7; have := hc.Ks
+theorem Consts.Valid.CS_nonneg {c : Consts} (hc : c.Valid) {Kt KJ Cx KΞ KG : ℝ}
+    (hKt : 0 ≤ Kt) (hKJ : 0 ≤ KJ) (hCx : 0 ≤ Cx) (hKΞ : 0 ≤ KΞ) (hKG : 0 ≤ KG) :
+    0 ≤ c.CS Kt KJ Cx KΞ KG := by
+  have := hc.CSa_nonneg; have := hc.C4; have := hc.C5; have := hc.C6; have := hc.C7; have := hc.Ks
   have := hc.KΩ; have := hc.T
   unfold Consts.CS
   positivity
 
 theorem GapConsts.KJall_nonneg {g : GapConsts} (hg : g.Valid) {c : Consts} (hc : c.Valid) :
     0 ≤ g.KJall c := by
-  have := hg.Kω; have := hg.Cρ; have := hg.Kρ; have := hg.C3p; have := hg.cξ; have := hg.KΞ
+  have := hg.Kβ; have := hg.Kω; have := hg.Cρ; have := hg.Kρ; have := hg.C3p; have := hg.cξ; have := hg.KΞ
   have := hc.T; have := hc.KA; have := hc.KE
   unfold GapConsts.KJall
   positivity
@@ -99,11 +101,11 @@ theorem abs_add7 (a b c d e f g : ℝ) :
   linarith
 
 /-- **10 節の結論の式（相ごと）**。 -/
-theorem total_chain [Fintype ι] {c : Consts} (hc : c.Valid) {Cx : ℝ} {R : Run ι} {t Ξ : ℕ → ℝ}
-    (H : Base c R) (S : TotalRows c Cx R t Ξ) :
+theorem total_chain [Fintype ι] {c : Consts} (hc : c.Valid) {Cx : ℝ} {R : Run ι} {t Ξ Gn : ℕ → ℝ}
+    (H : Base c R) (S : TotalRows c Cx R t Ξ Gn) :
     R.Stot ≤ c.CSa * R.h ^ (R.p + 1 / 2) + c.C5 * (R.h * ∑ n ∈ range R.N, (R.s n + t n))
       + c.C6 * ∑ n ∈ range R.N, R.J n + c.C7 * ∑ n ∈ range R.N, R.Ω n
-      + Cx * ∑ n ∈ range R.N, R.τ * Ξ n := by
+      + Cx * ∑ n ∈ range R.N, R.τ * Ξ n + c.C4 * (R.h * ∑ n ∈ range R.N, R.τ * Gn n) := by
   have hh := H.h_pos
   have hh1 := H.h_le_one
   have hN := H.horizon
@@ -131,7 +133,7 @@ theorem total_chain [Fintype ι] {c : Consts} (hc : c.Valid) {Cx : ℝ} {R : Run
   have stepn : ∀ n < R.N, R.h ^ 2 * |∑ e, R.defect e n|
       ≤ c.C1 * R.h ^ (7:ℝ) + c.C2 * R.h ^ (3:ℝ) * R.U (n + 1)
         + c.C3 * R.τ * R.h ^ (1 / 2 : ℝ) * (R.A n + R.E n) + (c.C4 * R.τ * R.h * R.X n + Cx * R.τ * Ξ n
-          + c.C4 * R.τ * R.h ^ (3 / 2 : ℝ) * R.A n)
+          + c.C4 * R.τ * R.h * Gn n + c.C4 * R.τ * R.h ^ (3 / 2 : ℝ) * R.A n)
         + c.C5 * R.h * (R.s n + t n) + c.C6 * R.J n + c.C7 * R.Ω n := by
     intro n hn
     have e : ∑ e, R.defect e n = ∑ e, R.d1 e n + ∑ e, R.d2 e n + ∑ e, R.d3 e n
@@ -155,7 +157,7 @@ theorem total_chain [Fintype ι] {c : Consts} (hc : c.Valid) {Cx : ℝ} {R : Run
   have main : R.Stot ≤ ∑ n ∈ range R.N,
       (c.C1 * R.h ^ (7:ℝ) + c.C2 * R.h ^ (3:ℝ) * R.U (n + 1)
         + c.C3 * R.τ * R.h ^ (1 / 2 : ℝ) * (R.A n + R.E n) + (c.C4 * R.τ * R.h * R.X n + Cx * R.τ * Ξ n
-          + c.C4 * R.τ * R.h ^ (3 / 2 : ℝ) * R.A n)
+          + c.C4 * R.τ * R.h * Gn n + c.C4 * R.τ * R.h ^ (3 / 2 : ℝ) * R.A n)
         + c.C5 * R.h * (R.s n + t n) + c.C6 * R.J n + c.C7 * R.Ω n) := by
     calc R.Stot ≤ R.h ^ 2 * ∑ n ∈ range R.N, |∑ e, R.defect e n| :=
           mul_le_mul_of_nonneg_left (abs_sum_le_sum_abs _ _) h2
@@ -272,9 +274,12 @@ theorem total_chain [Fintype ι] {c : Consts} (hc : c.Valid) {Cx : ℝ} {R : Run
   have s6 : ∑ n ∈ range R.N, c.C6 * R.J n = c.C6 * ∑ n ∈ range R.N, R.J n := by rw [mul_sum]
   have s8 : ∑ n ∈ range R.N, Cx * R.τ * Ξ n = Cx * ∑ n ∈ range R.N, R.τ * Ξ n := by
     rw [mul_sum]; exact sum_congr rfl fun n _ => by ring
+  have s9 : ∑ n ∈ range R.N, c.C4 * R.τ * R.h * Gn n
+      = c.C4 * (R.h * ∑ n ∈ range R.N, R.τ * Gn n) := by
+    rw [mul_sum, mul_sum]; exact sum_congr rfl fun n _ => by ring
   have s7 : ∑ n ∈ range R.N, c.C7 * R.Ω n = c.C7 * ∑ n ∈ range R.N, R.Ω n := by rw [mul_sum]
   simp only [sum_add_distrib] at main
-  rw [s5, s6, s7, s8] at main
+  rw [s5, s6, s7, s8, s9] at main
   have e : c.CSa * R.h ^ (R.p + 1 / 2) = c.T / c.c1 * c.C1 * R.h ^ (R.p + 1 / 2)
       + c.T / c.c1 * (c.C2 * c.KU) * R.h ^ (R.p + 1 / 2)
       + c.C3 * (√c.T * c.KA + c.T * c.KE) * R.h ^ (R.p + 1 / 2)
@@ -284,16 +289,17 @@ theorem total_chain [Fintype ι] {c : Consts} (hc : c.Valid) {Cx : ℝ} {R : Run
   rw [e]
   linarith
 
-/-- 相ごとの次数・丸めの項を右辺に残した形：`Σ_nJ_n ≤ K_Jh^p` と `‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p` を入れると `C·h^p + C₇Σ_nΩ_n`。
-余りが 0 の行は (R6) と、(R4) の曲線の誤差の項の 2 つ（ほかは 1/2 以上）。 -/
-theorem total_order_Ω [Fintype ι] {c : Consts} (hc : c.Valid) {Kt KJ Cx KΞ : ℝ} (hKt : 0 ≤ Kt)
-    (hCx : 0 ≤ Cx) (hKΞ : 0 ≤ KΞ) {R : Run ι} {t Ξ : ℕ → ℝ} (H : Base c R)
-    (S : TotalRows c Cx R t Ξ)
+/-- 相ごとの次数・丸めの項を右辺に残した形：`Σ_nJ_n ≤ K_Jh^p`・`‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p`・`Σ_nτG_n ≤ K_Gh^{p−1}` を入れると `C·h^p + C₇Σ_nΩ_n`。
+余りが 0 の行は (R6) と、(R4) の曲線の誤差の項（`G_n` の分も）の 2 つ（ほかは 1/2 以上）。 -/
+theorem total_order_Ω [Fintype ι] {c : Consts} (hc : c.Valid) {Kt KJ Cx KΞ KG : ℝ} (hKt : 0 ≤ Kt)
+    (hCx : 0 ≤ Cx) (hKΞ : 0 ≤ KΞ) {R : Run ι} {t Ξ Gn : ℕ → ℝ} (H : Base c R)
+    (S : TotalRows c Cx R t Ξ Gn)
     (Z1 : ∑ n ∈ range R.N, R.s n ≤ c.Ks * R.h ^ (R.p - 1 / 2))
     (Z1t : ∑ n ∈ range R.N, t n ≤ Kt * R.h ^ (R.p - 1 / 2))
     (Z2 : ∑ n ∈ range R.N, R.J n ≤ KJ * R.h ^ R.p)
-    (slope : ∀ n < R.N, Ξ n ≤ KΞ * R.h ^ R.p) :
-    R.Stot ≤ c.CS0 Kt KJ Cx KΞ * R.h ^ R.p + c.C7 * ∑ n ∈ range R.N, R.Ω n := by
+    (slope : ∀ n < R.N, Ξ n ≤ KΞ * R.h ^ R.p)
+    (G_sum : ∑ n ∈ range R.N, R.τ * Gn n ≤ KG * R.h ^ (R.p - 1)) :
+    R.Stot ≤ c.CS0 Kt KJ Cx KΞ KG * R.h ^ R.p + c.C7 * ∑ n ∈ range R.N, R.Ω n := by
   have hh := H.h_pos
   have hp : ∀ x : ℝ, 0 < R.h ^ x := fun x => rpow_pos_of_pos hh x
   have m : R.h ^ (R.p + 1 / 2) ≤ R.h ^ R.p :=
@@ -332,23 +338,33 @@ theorem total_order_Ω [Fintype ι] {c : Consts} (hc : c.Valid) {Kt KJ Cx KΞ : 
     calc Cx * ∑ n ∈ range R.N, R.τ * Ξ n ≤ Cx * (c.T * (KΞ * R.h ^ R.p)) :=
           mul_le_mul_of_nonneg_left sum hCx
       _ = _ := by ring
-  have e : c.CS0 Kt KJ Cx KΞ * R.h ^ R.p = c.CSa * R.h ^ R.p + c.C5 * (c.Ks + Kt) * R.h ^ R.p
-      + c.C6 * KJ * R.h ^ R.p + Cx * c.T * KΞ * R.h ^ R.p := by
+  have b9 : c.C4 * (R.h * ∑ n ∈ range R.N, R.τ * Gn n) ≤ c.C4 * KG * R.h ^ R.p := by
+    have e : R.h * R.h ^ (R.p - 1) = R.h ^ R.p := by
+      calc R.h * R.h ^ (R.p - 1) = R.h ^ (1:ℝ) * R.h ^ (R.p - 1) := by rw [rpow_one]
+        _ = _ := by rw [← rpow_add hh]; congr 1; ring
+    calc c.C4 * (R.h * ∑ n ∈ range R.N, R.τ * Gn n)
+        ≤ c.C4 * (R.h * (KG * R.h ^ (R.p - 1))) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left G_sum hh.le) hc.C4
+      _ = c.C4 * KG * (R.h * R.h ^ (R.p - 1)) := by ring
+      _ = _ := by rw [e]
+  have e : c.CS0 Kt KJ Cx KΞ KG * R.h ^ R.p = c.CSa * R.h ^ R.p + c.C5 * (c.Ks + Kt) * R.h ^ R.p
+      + c.C6 * KJ * R.h ^ R.p + Cx * c.T * KΞ * R.h ^ R.p + c.C4 * KG * R.h ^ R.p := by
     unfold Consts.CS0; ring
   rw [e]
   linarith
 
 /-- 相ごとの次数・丸めの和の仮定つきの系：(Z3) `Σ_nΩ_n ≤ K_Ωh^{p+1/2}` を足すと `h^p`（丸めの項の余りは 1/2。`Σ_nΩ_n ≤ Kh^p` でも足りる）。 -/
-theorem total_order [Fintype ι] {c : Consts} (hc : c.Valid) {Kt KJ Cx KΞ : ℝ} (hKt : 0 ≤ Kt)
-    (hCx : 0 ≤ Cx) (hKΞ : 0 ≤ KΞ) {R : Run ι} {t Ξ : ℕ → ℝ} (H : Base c R)
-    (S : TotalRows c Cx R t Ξ)
+theorem total_order [Fintype ι] {c : Consts} (hc : c.Valid) {Kt KJ Cx KΞ KG : ℝ} (hKt : 0 ≤ Kt)
+    (hCx : 0 ≤ Cx) (hKΞ : 0 ≤ KΞ) {R : Run ι} {t Ξ Gn : ℕ → ℝ} (H : Base c R)
+    (S : TotalRows c Cx R t Ξ Gn)
     (Z1 : ∑ n ∈ range R.N, R.s n ≤ c.Ks * R.h ^ (R.p - 1 / 2))
     (Z1t : ∑ n ∈ range R.N, t n ≤ Kt * R.h ^ (R.p - 1 / 2))
     (Z2 : ∑ n ∈ range R.N, R.J n ≤ KJ * R.h ^ R.p)
     (Z3 : ∑ n ∈ range R.N, R.Ω n ≤ c.KΩ * R.h ^ (R.p + 1 / 2))
-    (slope : ∀ n < R.N, Ξ n ≤ KΞ * R.h ^ R.p) :
-    R.Stot ≤ c.CS Kt KJ Cx KΞ * R.h ^ R.p := by
-  have t1 := total_order_Ω hc hKt hCx hKΞ H S Z1 Z1t Z2 slope
+    (slope : ∀ n < R.N, Ξ n ≤ KΞ * R.h ^ R.p)
+    (G_sum : ∑ n ∈ range R.N, R.τ * Gn n ≤ KG * R.h ^ (R.p - 1)) :
+    R.Stot ≤ c.CS Kt KJ Cx KΞ KG * R.h ^ R.p := by
+  have t1 := total_order_Ω hc hKt hCx hKΞ H S Z1 Z1t Z2 slope G_sum
   have o := omega_le (a := 0) (θ := R.p) H.h_pos H.h_le_one hc.C7 hc.KΩ Z3 (by linarith)
   rw [rpow_zero, mul_one] at o
   rw [Consts.CS_eq, add_mul]
@@ -405,25 +421,27 @@ theorem totalDefect_le {P : Type*} [Fintype P] [Nonempty P] [Fintype ι] (R : P 
     _ = B / am * (am * ∑ α, (R α).ρ) := by field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_left mass (div_nonneg B0 ham.le)
 
-/-- **10 節の結論の式**：`S(T) ≤ C(h^{p+1/2} + ΣJ_n + ΣΩ_n + hΣ(s_n + t_n) + Στ‖ξ_{θ,n}‖_{H¹})`
-（最後の項は、192 の今の字の `hΣτΞ_n` に逆不等式を当てた形。`σ, j, ω, x` ＝相に共通の、和の上界）。 -/
+/-- **10 節の結論の式**：`S(T) ≤ C(h^{p+1/2} + ΣJ_n + ΣΩ_n + hΣ(s_n + t_n) + Στ‖ξ_{θ,n}‖_{H¹} + hΣτG_n)`
+（最後の 2 項は、192 の今の字の `hΣτΞ_n` に逆不等式を当てた形。`σ, j, ω, x, y` ＝相に共通の、和の上界）。 -/
 theorem total_conclusion {c : Consts} (hc : c.Valid) {Cx : ℝ} (hCx : 0 ≤ Cx) {am : ℝ}
     (ham : 0 < am) :
     ∃ C : ℝ, ∀ (P ι : Type) [Fintype P] [Nonempty P] [Fintype ι] (R : P → Run ι)
-      (t Ξ : P → ℕ → ℝ) (a : P → ℝ) (h p σ j ω x : ℝ),
-      (∀ α, Base c (R α) ∧ TotalRows c Cx (R α) (t α) (Ξ α) ∧ (R α).h = h ∧ (R α).p = p
+      (t Ξ Gn : P → ℕ → ℝ) (a : P → ℝ) (h p σ j ω x y : ℝ),
+      (∀ α, Base c (R α) ∧ TotalRows c Cx (R α) (t α) (Ξ α) (Gn α) ∧ (R α).h = h ∧ (R α).p = p
         ∧ 0 < (R α).ρ ∧ am ≤ a α ∧ (∀ n < (R α).N, ∑ e, (R α).M e n = 0)
         ∧ 0 ≤ σ ∧ ∑ n ∈ range (R α).N, ((R α).s n + t α n) ≤ σ
         ∧ 0 ≤ j ∧ ∑ n ∈ range (R α).N, (R α).J n ≤ j
         ∧ 0 ≤ ω ∧ ∑ n ∈ range (R α).N, (R α).Ω n ≤ ω
-        ∧ 0 ≤ x ∧ ∑ n ∈ range (R α).N, (R α).τ * Ξ α n ≤ x) →
-      totalDefect R a ≤ C * (h ^ (p + 1 / 2) + j + ω + h * σ + x) := by
+        ∧ 0 ≤ x ∧ ∑ n ∈ range (R α).N, (R α).τ * Ξ α n ≤ x
+        ∧ 0 ≤ y ∧ ∑ n ∈ range (R α).N, (R α).τ * Gn α n ≤ y) →
+      totalDefect R a ≤ C * (h ^ (p + 1 / 2) + j + ω + h * σ + x + h * y) := by
   have CSa0 := hc.CSa_nonneg
+  have C4p := hc.C4
   have C5p := hc.C5
   have C6p := hc.C6
   have C7p := hc.C7
-  refine ⟨(c.CSa + c.C5 + c.C6 + c.C7 + Cx) / am,
-    fun P ι _ _ _ R t Ξ a h p σ j ω x H => ?_⟩
+  refine ⟨(c.CSa + c.C5 + c.C6 + c.C7 + Cx + c.C4) / am,
+    fun P ι _ _ _ R t Ξ Gn a h p σ j ω x y H => ?_⟩
   obtain ⟨α0⟩ := ‹Nonempty P›
   have hpos : 0 < h := by rw [← (H α0).2.2.1]; exact (H α0).1.h_pos
   have X0 : 0 ≤ h ^ (p + 1 / 2) := (rpow_pos_of_pos hpos _).le
@@ -431,24 +449,30 @@ theorem total_conclusion {c : Consts} (hc : c.Valid) {Cx : ℝ} (hCx : 0 ≤ Cx)
   have j0 : 0 ≤ j := (H α0).2.2.2.2.2.2.2.2.2.1
   have ω0 : 0 ≤ ω := (H α0).2.2.2.2.2.2.2.2.2.2.2.1
   have x0 : 0 ≤ x := (H α0).2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have y0 : 0 ≤ y := (H α0).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hσ0 : 0 ≤ h * σ := mul_nonneg hpos.le σ0
+  have hy0 : 0 ≤ h * y := mul_nonneg hpos.le y0
   have per : ∀ α, (R α).Stot
-      ≤ (c.CSa + c.C5 + c.C6 + c.C7 + Cx) * (h ^ (p + 1 / 2) + j + ω + h * σ + x) := by
+      ≤ (c.CSa + c.C5 + c.C6 + c.C7 + Cx + c.C4)
+        * (h ^ (p + 1 / 2) + j + ω + h * σ + x + h * y) := by
     intro α
-    obtain ⟨Hb, S, eh, ep, -, -, -, -, sσ, -, sj, -, sω, -, sx⟩ := H α
+    obtain ⟨Hb, S, eh, ep, -, -, -, -, sσ, -, sj, -, sω, -, sx, -, sy⟩ := H α
     have t1 := total_chain hc Hb S
     rw [eh, ep] at t1
     have b5 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left sσ hpos.le) C5p
     have b6 := mul_le_mul_of_nonneg_left sj C6p
     have b7 := mul_le_mul_of_nonneg_left sω C7p
     have b8 := mul_le_mul_of_nonneg_left sx hCx
+    have b9 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left sy hpos.le) C4p
     have k : c.CSa * h ^ (p + 1 / 2) + c.C5 * (h * σ) + c.C6 * j + c.C7 * ω + Cx * x
-        ≤ (c.CSa + c.C5 + c.C6 + c.C7 + Cx) * (h ^ (p + 1 / 2) + j + ω + h * σ + x) := by
-      have a1 := mul_nonneg CSa0 (add_nonneg (add_nonneg (add_nonneg j0 ω0) hσ0) x0)
-      have a2 := mul_nonneg C5p (add_nonneg (add_nonneg (add_nonneg X0 j0) ω0) x0)
-      have a3 := mul_nonneg C6p (add_nonneg (add_nonneg (add_nonneg X0 ω0) hσ0) x0)
-      have a4 := mul_nonneg C7p (add_nonneg (add_nonneg (add_nonneg X0 j0) hσ0) x0)
-      have a5 := mul_nonneg hCx (add_nonneg (add_nonneg (add_nonneg X0 j0) ω0) hσ0)
+        + c.C4 * (h * y) ≤ (c.CSa + c.C5 + c.C6 + c.C7 + Cx + c.C4)
+          * (h ^ (p + 1 / 2) + j + ω + h * σ + x + h * y) := by
+      have a1 := mul_nonneg CSa0 (add_nonneg (add_nonneg (add_nonneg (add_nonneg j0 ω0) hσ0) x0) hy0)
+      have a2 := mul_nonneg C5p (add_nonneg (add_nonneg (add_nonneg (add_nonneg X0 j0) ω0) x0) hy0)
+      have a3 := mul_nonneg C6p (add_nonneg (add_nonneg (add_nonneg (add_nonneg X0 ω0) hσ0) x0) hy0)
+      have a4 := mul_nonneg C7p (add_nonneg (add_nonneg (add_nonneg (add_nonneg X0 j0) hσ0) x0) hy0)
+      have a5 := mul_nonneg hCx (add_nonneg (add_nonneg (add_nonneg (add_nonneg X0 j0) ω0) hσ0) hy0)
+      have a6 := mul_nonneg C4p (add_nonneg (add_nonneg (add_nonneg (add_nonneg X0 j0) ω0) hσ0) x0)
       linarith
     linarith
   have := totalDefect_le R a ham (fun α => (H α).2.2.2.2.2.1) (fun α => (H α).1.h_pos)
@@ -469,28 +493,30 @@ theorem Ωmax_le {P : Type*} [Fintype P] [Nonempty P] {R : P → Run ι} {b : �
 
 /-- **全運動量の欠け・主な文（192 の 10 節・0 節の 2 つめの表）**：`S(T) ≤ C·h^p + (C₇/a_min)·max_αΣ_nΩ_n^α`。丸めの項は条件なしで右辺に残す。
 (Z2) の全部の列は仮定に置かず、
-止めた残り（和 `K_ρh⁴`）・3′ の式・標本の間の `ξ` の項（`Z2AllParts`。その `Ξ_n` は、192 の今の字の `‖ξ_{θ,n}‖_{H¹}` と
-読む）から出す。(R4) の曲線の誤差の項も、同じ `Ξ_n` で受ける。2 相の粘性が同じ時の行。 -/
+止めた残り（和 `K_ρh⁴`）・3′ の式・標本の間の `ξ` の項・標本の反復の残り・標本の点の食い違いの分 `Cβ_n^Θ`（`Z2AllParts`。その `Ξ_n` は、
+192 の今の字の `‖ξ_{θ,n}‖_{H¹}` と読む）から出す。(R4) の曲線の誤差の項も、同じ `Ξ_n` で受け、1 歩ごとには抑えられない `G_n` は、
+最後の仮定の和 `Σ_nτG_n ≤ K_Gh^{p−1}` で受ける。2 相の粘性が同じ時の行。 -/
 theorem order_total_Ω {c : Consts} (hc : c.Valid) {Kt : ℝ} (hKt : 0 ≤ Kt) {g : GapConsts}
     (hg : g.Valid) {Cx : ℝ} (hCx : 0 ≤ Cx) {am : ℝ} (ham : 0 < am) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (P ι : Type) [Fintype P] [Nonempty P] [Fintype ι] (R : P → Run ι)
       (t : P → ℕ → ℝ) (G : P → GapRun) (a : P → ℝ) (h p : ℝ),
-      (∀ α, Base c (R α) ∧ TotalRows c Cx (R α) (t α) (G α).Ξ ∧ (R α).h = h ∧ (R α).p = p
+      (∀ α, Base c (R α) ∧ TotalRows c Cx (R α) (t α) (G α).Ξ (G α).Gn ∧ (R α).h = h ∧ (R α).p = p
         ∧ 0 < (R α).ρ ∧ am ≤ a α ∧ (∀ n < (R α).N, ∑ e, (R α).M e n = 0)
         ∧ ∑ n ∈ range (R α).N, (R α).s n ≤ c.Ks * (R α).h ^ ((R α).p - 1 / 2)
         ∧ ∑ n ∈ range (R α).N, t α n ≤ Kt * (R α).h ^ ((R α).p - 1 / 2)
-        ∧ Z2AllParts g (R α) (G α)) →
+        ∧ Z2AllParts g (R α) (G α)
+        ∧ ∑ n ∈ range (R α).N, (R α).τ * (G α).Gn n ≤ g.KG * (R α).h ^ ((R α).p - 1)) →
       totalDefect R a ≤ C * h ^ p + c.C7 / am * Ωmax R := by
-  have C0 : 0 ≤ c.CS0 Kt (g.KJall c) Cx g.KΞ := by
+  have C0 : 0 ≤ c.CS0 Kt (g.KJall c) Cx g.KΞ g.KG := by
     have := hc.CSa_nonneg; have := hc.C5; have := hc.C6; have := hc.Ks
-    have := hc.T; have := hg.KΞ; have := GapConsts.KJall_nonneg hg hc
+    have := hc.T; have := hg.KΞ; have := GapConsts.KJall_nonneg hg hc; have := hc.C4; have := hg.KG
     unfold Consts.CS0
     positivity
-  refine ⟨c.CS0 Kt (g.KJall c) Cx g.KΞ / am, div_nonneg C0 ham.le, fun P ι _ _ _ R t G a h p H => ?_⟩
-  have per : ∀ α, (R α).Stot ≤ c.CS0 Kt (g.KJall c) Cx g.KΞ * h ^ p + c.C7 * Ωmax R := by
+  refine ⟨c.CS0 Kt (g.KJall c) Cx g.KΞ g.KG / am, div_nonneg C0 ham.le, fun P ι _ _ _ R t G a h p H => ?_⟩
+  have per : ∀ α, (R α).Stot ≤ c.CS0 Kt (g.KJall c) Cx g.KΞ g.KG * h ^ p + c.C7 * Ωmax R := by
     intro α
-    obtain ⟨Hb, S, eh, ep, -, -, -, Z1, Z1t, Zp⟩ := H α
-    have t1 := total_order_Ω hc hKt hCx hg.KΞ Hb S Z1 Z1t (Z2all_of_parts hc hg Hb Zp) Zp.slope
+    obtain ⟨Hb, S, eh, ep, -, -, -, Z1, Z1t, Zp, Gs⟩ := H α
+    have t1 := total_order_Ω hc hKt hCx hg.KΞ Hb S Z1 Z1t (Z2all_of_parts hc hg Hb Zp) Zp.slope Gs
     have o := mul_le_mul_of_nonneg_left (le_Ωmax R α) hc.C7
     rw [eh, ep] at t1
     linarith
@@ -505,11 +531,12 @@ theorem order_total_R {c : Consts} (hc : c.Valid) {Kt : ℝ} (hKt : 0 ≤ Kt) {g
     (hg : g.Valid) {Cx : ℝ} (hCx : 0 ≤ Cx) {am : ℝ} (ham : 0 < am) (K : ℝ) :
     ∃ C : ℝ, ∀ (P ι : Type) [Fintype P] [Nonempty P] [Fintype ι] (R : P → Run ι)
       (t : P → ℕ → ℝ) (G : P → GapRun) (a : P → ℝ) (h p : ℝ),
-      (∀ α, Base c (R α) ∧ TotalRows c Cx (R α) (t α) (G α).Ξ ∧ (R α).h = h ∧ (R α).p = p
+      (∀ α, Base c (R α) ∧ TotalRows c Cx (R α) (t α) (G α).Ξ (G α).Gn ∧ (R α).h = h ∧ (R α).p = p
         ∧ 0 < (R α).ρ ∧ am ≤ a α ∧ (∀ n < (R α).N, ∑ e, (R α).M e n = 0)
         ∧ ∑ n ∈ range (R α).N, (R α).s n ≤ c.Ks * (R α).h ^ ((R α).p - 1 / 2)
         ∧ ∑ n ∈ range (R α).N, t α n ≤ Kt * (R α).h ^ ((R α).p - 1 / 2)
-        ∧ Z2AllParts g (R α) (G α)) →
+        ∧ Z2AllParts g (R α) (G α)
+        ∧ ∑ n ∈ range (R α).N, (R α).τ * (G α).Gn n ≤ g.KG * (R α).h ^ ((R α).p - 1)) →
       (∀ α, ∑ n ∈ range (R α).N, (R α).Ω n ≤ K * h ^ p) →
       (p = 4 → totalDefect R a ≤ C * h ^ (4:ℝ))
       ∧ (p = 7 / 2 → totalDefect R a ≤ C * h ^ (7 / 2 : ℝ)) := by
@@ -527,19 +554,20 @@ theorem order_total {c : Consts} (hc : c.Valid) {Kt : ℝ} (hKt : 0 ≤ Kt) {g :
     (hg : g.Valid) {Cx : ℝ} (hCx : 0 ≤ Cx) {am : ℝ} (ham : 0 < am) :
     ∃ C : ℝ, ∀ (P ι : Type) [Fintype P] [Nonempty P] [Fintype ι] (R : P → Run ι)
       (t : P → ℕ → ℝ) (G : P → GapRun) (a : P → ℝ) (h p : ℝ),
-      (∀ α, Base c (R α) ∧ TotalRows c Cx (R α) (t α) (G α).Ξ ∧ (R α).h = h ∧ (R α).p = p
+      (∀ α, Base c (R α) ∧ TotalRows c Cx (R α) (t α) (G α).Ξ (G α).Gn ∧ (R α).h = h ∧ (R α).p = p
         ∧ 0 < (R α).ρ ∧ am ≤ a α ∧ (∀ n < (R α).N, ∑ e, (R α).M e n = 0)
         ∧ ∑ n ∈ range (R α).N, (R α).s n ≤ c.Ks * (R α).h ^ ((R α).p - 1 / 2)
         ∧ ∑ n ∈ range (R α).N, t α n ≤ Kt * (R α).h ^ ((R α).p - 1 / 2)
         ∧ Z2AllParts g (R α) (G α)
+        ∧ ∑ n ∈ range (R α).N, (R α).τ * (G α).Gn n ≤ g.KG * (R α).h ^ ((R α).p - 1)
         ∧ ∑ n ∈ range (R α).N, (R α).Ω n ≤ c.KΩ * (R α).h ^ ((R α).p + 1 / 2)) →
       (p = 4 → totalDefect R a ≤ C * h ^ (4:ℝ))
       ∧ (p = 7 / 2 → totalDefect R a ≤ C * h ^ (7 / 2 : ℝ)) := by
   obtain ⟨C, key⟩ := order_total_R hc hKt hg hCx ham c.KΩ
   refine ⟨C, fun P ι _ _ _ R t G a h p H => key P ι R t G a h p (fun α => ?_) fun α => ?_⟩
-  · obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, -⟩ := H α
-    exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10⟩
-  · obtain ⟨B, -, eh, ep, -, -, -, -, -, -, Z3⟩ := H α
+  · obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, -⟩ := H α
+    exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11⟩
+  · obtain ⟨B, -, eh, ep, -, -, -, -, -, -, -, Z3⟩ := H α
     rw [← eh, ← ep]
     exact Z3.trans (mul_le_mul_of_nonneg_left
       (rpow_le_rpow_of_exponent_ge B.h_pos B.h_le_one (by linarith)) hc.KΩ)
@@ -554,9 +582,9 @@ theorem exJ_sum_single [Fintype ι] (x : ℝ) : ∑ e : ι, (if e = e0 then x el
   simp
 
 /-- 例は全運動量の行を満たす（(R6) が等号：`h²·d = J`）。 -/
-theorem exJ_total [Fintype ι] (hh : 0 < h) (hd : 0 ≤ d) (hj : h ^ 2 * d = j) {t Ξ : ℕ → ℝ}
-    (ht : ∀ n, 0 ≤ t n) (hΞ : ∀ n, 0 ≤ Ξ n) :
-    TotalRows exConsts 1 (exRunJ e0 band M h N p j jinf d) t Ξ := by
+theorem exJ_total [Fintype ι] (hh : 0 < h) (hd : 0 ≤ d) (hj : h ^ 2 * d = j) {t Ξ Gn : ℕ → ℝ}
+    (ht : ∀ n, 0 ≤ t n) (hΞ : ∀ n, 0 ≤ Ξ n) (hG : ∀ n, 0 ≤ Gn n) :
+    TotalRows exConsts 1 (exRunJ e0 band M h N p j jinf d) t Ξ Gn := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro n _
     show h ^ 2 * |∑ _e : ι, (0:ℝ)| ≤ 1 * h ^ (7:ℝ)
@@ -569,11 +597,12 @@ theorem exJ_total [Fintype ι] (hh : 0 < h) (hd : 0 ≤ d) (hj : h ^ 2 * d = j) 
     rw [sum_const_zero, abs_zero, mul_zero, add_zero, mul_zero]
   · intro n _
     show h ^ 2 * |∑ _e : ι, (0:ℝ)| ≤ 1 * h ^ 2 * h * (exRunJ e0 band M h N p j jinf d).X n
-      + 1 * h ^ 2 * Ξ n + 1 * h ^ 2 * h ^ (3 / 2 : ℝ) * 0
+      + 1 * h ^ 2 * Ξ n + 1 * h ^ 2 * h * Gn n + 1 * h ^ 2 * h ^ (3 / 2 : ℝ) * 0
     rw [sum_const_zero, abs_zero, mul_zero]
     have := exJ_X_nonneg (e0 := e0) (band := band) (M := M) (N := N) (p := p) (j := j)
       (jinf := jinf) (d := d) hh n
     have := hΞ n
+    have := hG n
     positivity
   · intro n _
     show h ^ 2 * |∑ _e : ι, (0:ℝ)| ≤ 1 * h * (0 + t n)
@@ -590,17 +619,20 @@ theorem exJ_total [Fintype ι] (hh : 0 < h) (hd : 0 ≤ d) (hj : h ^ 2 * d = j) 
 end ExampleTotal
 
 /-- 全運動量：相 2 つ・箱 2 つ・`h = 1/(k+1)`、付け替えは `(1, −1)`（0 でない）、
-`‖ξ_{θ,n}‖_{H¹} = h^{3.5}`・`t_n > 0`、欠けは (R6) の分だけ（(R4) の `ξ` の項は左辺 0 で成る）。
+`‖ξ_{θ,n}‖_{H¹} = h^{3.5}`・`t_n > 0`、**`G_n = h^{p−1} > 0`（和 `Σ_nτG_n = h^{p−1}` ちょうど）・`β_n = h²·h^p > 0`（和 `h^p` ちょうど）**、
+欠けは (R6) の分だけ（(R4) の `ξ`・`G_n` の項は左辺 0 で成る）。
 仮定が全部成り、`S(T) = h^{3.5}` ちょうど（`p = 3.5`。冪は落とせない）。 -/
 theorem nonvacuous_total (k : ℕ) : ∃ (h : ℝ) (R : Bool → Run Bool) (t : Bool → ℕ → ℝ)
     (G : Bool → GapRun) (a : Bool → ℝ), h = 1 / (k + 1) ∧ 0 < h
-    ∧ (∀ α, Base exConsts (R α) ∧ TotalRows exConsts 1 (R α) (t α) (G α).Ξ ∧ (R α).h = h ∧ (R α).p = 7 / 2
+    ∧ (∀ α, Base exConsts (R α) ∧ TotalRows exConsts 1 (R α) (t α) (G α).Ξ (G α).Gn ∧ (R α).h = h ∧ (R α).p = 7 / 2
       ∧ 0 < (R α).ρ ∧ 1 ≤ a α ∧ (∀ n < (R α).N, ∑ e, (R α).M e n = 0)
       ∧ ∑ n ∈ range (R α).N, (R α).s n ≤ exConsts.Ks * (R α).h ^ ((R α).p - 1 / 2)
       ∧ ∑ n ∈ range (R α).N, t α n ≤ 1 * (R α).h ^ ((R α).p - 1 / 2)
       ∧ Z2AllParts exGap (R α) (G α)
+      ∧ ∑ n ∈ range (R α).N, (R α).τ * (G α).Gn n ≤ exGap.KG * (R α).h ^ ((R α).p - 1)
       ∧ ∑ n ∈ range (R α).N, (R α).Ω n ≤ exConsts.KΩ * (R α).h ^ ((R α).p + 1 / 2)
-      ∧ (R α).M true 0 = 1 ∧ (∀ n, 0 < t α n) ∧ (∀ n, 0 < (G α).Ξ n))
+      ∧ (R α).M true 0 = 1 ∧ (∀ n, 0 < t α n) ∧ (∀ n, 0 < (G α).Ξ n)
+      ∧ (∀ n, 0 < (G α).β n) ∧ (∀ n, 0 < (G α).Gn n))
     ∧ totalDefect R a = h ^ (7 / 2 : ℝ) := by
   obtain ⟨hh, hh1, hN⟩ := ex_grid k
   obtain ⟨h, hdef⟩ : ∃ h : ℝ, h = 1 / (k + 1) := ⟨_, rfl⟩
@@ -612,10 +644,13 @@ theorem nonvacuous_total (k : ℕ) : ∃ (h : ℝ) (R : Bool → Run Bool) (t : 
     exSliver.sum_M 1 univ exSliver_facts.1 exSliver_facts.2.1
   refine ⟨h, fun _ => exRunJ true {true} (exSliver.M 1) h ((k + 1) ^ 2) (7 / 2)
       (h ^ 2 * h ^ (7 / 2 : ℝ)) 0 (h ^ (7 / 2 : ℝ)), fun _ _ => h ^ 2 * h ^ (3:ℝ),
-    fun _ => ⟨0, fun _ => 0, fun _ => h ^ (7 / 2 : ℝ), fun _ => 0⟩, fun _ => 1, hdef, hh,
-    fun α => ⟨exJ_base hh hh1 hN hp, exJ_total hh d1.le rfl (fun _ => t0.le) fun _ => d1.le, rfl, rfl,
-      by show (0:ℝ) < 1; norm_num, le_rfl, P2, ?_, ?_, ⟨?_, ?_, ?_, ?_, ?_⟩, ?_,
-      exSliver_facts.2.2.1, fun _ => t0, fun _ => d1⟩, ?_⟩
+    fun _ => ⟨0, fun _ => 0, fun _ => h ^ (7 / 2 : ℝ), fun _ => 0, fun _ => h ^ 2 * h ^ (7 / 2 : ℝ),
+      fun _ => h ^ ((7:ℝ) / 2 - 1)⟩, fun _ => 1, hdef, hh,
+    fun α => ⟨exJ_base hh hh1 hN hp,
+      exJ_total hh d1.le rfl (fun _ => t0.le) (fun _ => d1.le) fun _ => (rpow_pos_of_pos hh _).le, rfl, rfl,
+      by show (0:ℝ) < 1; norm_num, le_rfl, P2, ?_, ?_, ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_,
+      exSliver_facts.2.2.1, fun _ => t0, fun _ => d1, fun _ => mul_pos (pow_pos hh 2) d1,
+      fun _ => rpow_pos_of_pos hh _⟩, ?_⟩
   · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ ((7:ℝ) / 2 - 1 / 2)
     rw [sum_const_zero]; positivity
   · show ∑ _n ∈ range ((k + 1) ^ 2), h ^ 2 * h ^ (3:ℝ) ≤ 1 * h ^ ((7:ℝ) / 2 - 1 / 2)
@@ -623,11 +658,14 @@ theorem nonvacuous_total (k : ℕ) : ∃ (h : ℝ) (R : Bool → Run Bool) (t : 
     exact le_of_eq (by norm_num)
   · intro n _
     show h ^ 2 * h ^ (7 / 2 : ℝ) ≤ 1 * 0 + 1 * h ^ 2 * h ^ (1 / 2 : ℝ) * (h ^ (9 / 2 : ℝ) + 0)
-      + 1 * h ^ 2 * h ^ (7 / 2 : ℝ) + 0
+      + 1 * h ^ 2 * h ^ (7 / 2 : ℝ) + 0 + h ^ 2 * h ^ (7 / 2 : ℝ)
     have : 0 ≤ 1 * h ^ 2 * h ^ (1 / 2 : ℝ) * (h ^ (9 / 2 : ℝ) + 0) := by positivity
+    have : 0 ≤ h ^ 2 * h ^ (7 / 2 : ℝ) := by positivity
     linarith
   · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (7 / 2 : ℝ)
     rw [sum_const_zero]; positivity
+  · show ∑ _n ∈ range ((k + 1) ^ 2), h ^ 2 * h ^ (7 / 2 : ℝ) ≤ 1 * h ^ (7 / 2 : ℝ)
+    rw [sum_const, card_range, nsmul_eq_mul, ← mul_assoc, hN]
   · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (4:ℝ)
     rw [sum_const_zero]; positivity
   · intro n _
@@ -635,6 +673,8 @@ theorem nonvacuous_total (k : ℕ) : ∃ (h : ℝ) (R : Bool → Run Bool) (t : 
     rw [one_mul]
   · show (7 / 2 : ℝ) ≤ 4
     norm_num
+  · show ∑ _n ∈ range ((k + 1) ^ 2), h ^ 2 * h ^ ((7:ℝ) / 2 - 1) ≤ 1 * h ^ ((7:ℝ) / 2 - 1)
+    rw [sum_const, card_range, nsmul_eq_mul, ← mul_assoc, hN]
   · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ ((7:ℝ) / 2 + 1 / 2)
     rw [sum_const_zero]; positivity
   · have D : ∑ _n ∈ range ((k + 1) ^ 2), ∑ e : Bool,
@@ -654,11 +694,12 @@ theorem nonvacuous_total (k : ℕ) : ∃ (h : ℝ) (R : Bool → Run Bool) (t : 
 `order_total_Ω` の仮定を全部満たし、`Σ_nΩ_n = h^p > 0`（(Z3) は `h → 0` で破れる：`exΩ_not_Z3`）、`S(T) = Σ_nΩ_n` ちょうど。 -/
 theorem nonvacuous_total_Ω (k : ℕ) (p : ℝ) (hp : 3 ≤ p ∧ p ≤ 4) :
     ∃ (h : ℝ) (R : Unit → Run Bool), h = 1 / (k + 1) ∧ 0 < h
-      ∧ (∀ α, Base exConsts (R α) ∧ TotalRows exConsts 1 (R α) (fun _ => 0) (fun _ => 0)
+      ∧ (∀ α, Base exConsts (R α) ∧ TotalRows exConsts 1 (R α) (fun _ => 0) (fun _ => 0) (fun _ => 0)
         ∧ (R α).h = h ∧ (R α).p = p ∧ 0 < (R α).ρ ∧ (1:ℝ) ≤ 1 ∧ (∀ n < (R α).N, ∑ e, (R α).M e n = 0)
         ∧ ∑ n ∈ range (R α).N, (R α).s n ≤ exConsts.Ks * (R α).h ^ ((R α).p - 1 / 2)
         ∧ ∑ _n ∈ range (R α).N, (0:ℝ) ≤ 1 * (R α).h ^ ((R α).p - 1 / 2)
-        ∧ Z2AllParts exGap (R α) ⟨0, fun _ => 0, fun _ => 0, fun _ => 0⟩)
+        ∧ Z2AllParts exGap (R α) ⟨0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0⟩
+        ∧ ∑ _n ∈ range (R α).N, (R α).τ * (0:ℝ) ≤ exGap.KG * (R α).h ^ ((R α).p - 1))
       ∧ (R ()).M true 0 = 1 ∧ (∀ n, 0 < (R ()).Ω n)
       ∧ ∑ n ∈ range (R ()).N, (R ()).Ω n = h ^ p
       ∧ totalDefect R (fun _ => 1) = ∑ n ∈ range (R ()).N, (R ()).Ω n := by
@@ -678,7 +719,7 @@ theorem nonvacuous_total_Ω (k : ℕ) (p : ℝ) (hp : 3 ≤ p ∧ p ≤ 4) :
   have P2 : ∑ e : Bool, exSliver.M 1 e = 0 :=
     exSliver.sum_M 1 univ exSliver_facts.1 exSliver_facts.2.1
   have rows : TotalRows exConsts 1 (exRunΩ true {true} (exSliver.M 1) h ((k + 1) ^ 2) p w)
-      (fun _ => 0) (fun _ => 0) := by
+      (fun _ => 0) (fun _ => 0) (fun _ => 0) := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro n _
       show h ^ 2 * |∑ _e : Bool, (0:ℝ)| ≤ 1 * h ^ (7:ℝ)
@@ -692,7 +733,7 @@ theorem nonvacuous_total_Ω (k : ℕ) (p : ℝ) (hp : 3 ≤ p ∧ p ≤ 4) :
     · intro n _
       show h ^ 2 * |∑ _e : Bool, (0:ℝ)|
         ≤ 1 * h ^ 2 * h * (exRunΩ true {true} (exSliver.M 1) h ((k + 1) ^ 2) p w).X n
-          + 1 * h ^ 2 * 0 + 1 * h ^ 2 * h ^ (3 / 2 : ℝ) * 0
+          + 1 * h ^ 2 * 0 + 1 * h ^ 2 * h * 0 + 1 * h ^ 2 * h ^ (3 / 2 : ℝ) * 0
       rw [sum_const_zero, abs_zero, mul_zero]
       have := exΩ_X_nonneg (e0 := true) (band := {true}) (M := exSliver.M 1) (N := (k + 1) ^ 2)
         (p := p) (w := w) hh n
@@ -708,14 +749,16 @@ theorem nonvacuous_total_Ω (k : ℕ) (p : ℝ) (hp : 3 ≤ p ∧ p ≤ 4) :
       rw [exJ_sum_single, abs_of_nonneg x0, e2, one_mul]
   refine ⟨h, fun _ => exRunΩ true {true} (exSliver.M 1) h ((k + 1) ^ 2) p w, hdef, hh,
     fun _ => ⟨exΩ_base hh hh1 hN hp', rows, rfl, rfl, by show (0:ℝ) < 1; norm_num, le_rfl,
-      fun _ _ => P2, ?_, ?_, ⟨?_, ?_, ?_, ?_, hp.2⟩⟩, exSliver_facts.2.2.1, fun _ => w0, sΩ, ?_⟩
+      fun _ _ => P2, ?_, ?_, ⟨?_, ?_, ?_, ?_, ?_, hp.2⟩, ?_⟩, exSliver_facts.2.2.1, fun _ => w0, sΩ, ?_⟩
   · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (p - 1 / 2)
     rw [sum_const_zero]; positivity
   · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (p - 1 / 2)
     rw [sum_const_zero]; positivity
   · intro n _
-    show (0:ℝ) ≤ 1 * 0 + 1 * h ^ 2 * h ^ (1 / 2 : ℝ) * (h ^ (9 / 2 : ℝ) + 0) + 1 * h ^ 2 * 0 + 0
+    show (0:ℝ) ≤ 1 * 0 + 1 * h ^ 2 * h ^ (1 / 2 : ℝ) * (h ^ (9 / 2 : ℝ) + 0) + 1 * h ^ 2 * 0 + 0 + 0
     positivity
+  · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ p
+    rw [sum_const_zero]; positivity
   · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ p
     rw [sum_const_zero]; positivity
   · show ∑ _n ∈ range ((k + 1) ^ 2), (0:ℝ) ≤ 1 * h ^ (4:ℝ)
@@ -723,6 +766,8 @@ theorem nonvacuous_total_Ω (k : ℕ) (p : ℝ) (hp : 3 ≤ p ∧ p ≤ 4) :
   · intro n _
     show (0:ℝ) ≤ 1 * h ^ p
     positivity
+  · show ∑ _n ∈ range ((k + 1) ^ 2), h ^ 2 * (0:ℝ) ≤ 1 * h ^ (p - 1)
+    simp only [mul_zero, sum_const_zero]; positivity
   · show |∑ _α : Unit, ∑ _n ∈ range ((k + 1) ^ 2), ∑ e : Bool,
         (exSliver.M 1 e + h ^ 2 * (if e = true then h ^ (-2:ℝ) * w else 0))|
         / ∑ _α : Unit, (1:ℝ) * 1 = ∑ _n ∈ range ((k + 1) ^ 2), w
