@@ -46,3 +46,8 @@ def yuka(r, h, k=None, s0=None):
 def V(r, h):
     """物差し V = E(0) + gamma (L(0) - 2 sqrt(pi A))（力の無い組。E(0) は古い点の求積）"""
     assert not h["force"]; return r[1]["E_step"]["before"] + h["SGM"]*(r[1]["kn"]["L0"] - 2*math.sqrt(math.pi*r[0]["area"]))
+def Vk(r, h):
+    """歩ごとの物差し [V_0, V_1, …]：V_k = E(0) + gamma (L(0) - 2 sqrt(pi A)) + 歩 1〜k の max(P_n, 0) の和、P_n は歩の欄 work（M4 の d の表の 2.1 節）。力の無い組では、どの k も V と同じ"""
+    o = [r[1]["E_step"]["before"] + h["SGM"]*(r[1]["kn"]["L0"] - 2*math.sqrt(math.pi*r[0]["area"]))]
+    for a in r[1:]: o.append(o[-1] + max(a["work"], 0.))
+    return o

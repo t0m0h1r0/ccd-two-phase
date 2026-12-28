@@ -3,7 +3,7 @@
 kotei980.py --env 名 [--kazu FILE]：環境変数の行。--karappo：段 1・2 の組ごとに、空の数の一覧。--dan 1|2：段の組の名（安い順でなく、紙の順）。"""
 import json, os, re, sys; HEX = re.compile("[0-9a-f]{64}"); HERE = os.path.dirname(os.path.abspath(__file__)); FILE = HERE + "/kotei980.json"
 KINDS = dict(S0=("S", "S0", 1), S1=("S", "S1", 1), S2=("S", "S2", 1), S3=("S", "S2", 100), MA=("M", "MA", 1), MC=("M", "MA", 100), MD=("M", "MD", 1), W=("W", "W", 1), P0=("P", "P0", 1), PS=("P", "PS", 1), PL=("P", "PL", 1), PSe=("P", "PSe", 1), PLe=("P", "PLe", 1), P0m=("P", "P0", 100), PSm=("P", "PS", 100), PLm=("P", "PL", 100))     # 名 -> (組, 作り, 粘性比)
-TEN = dict(MA="M4", MC="M4")      # 点の数を kotei980.json の ten の欄から読む組（名 -> 欄）。ほかは 64、粘性比 100 は 256 のまま
+TEN = dict(MA="M4", MC="M4", MD="M4")      # 点の数を kotei980.json の ten の欄から読む組（名 -> 欄）。ほかは 64、粘性比 100 は 256 のまま
 def cross(ks, ds, ns, ps): return [f"{k}_{d}_{n}_{p}" for k in ks for d in ds for n in ns for p in ps]
 # 波 W の 2 本（格子 24・36）は段 1・2 から外した（#980 の 8137401806）。作り直して固定するまで流さない。中が軽い滴の P-L は eps = 1e-2 だけ（8137598334）で、Pε の P-L（PLe_l）と同じ走りなので、PL_l の名で 1 本に数える
 DAN = {1: cross(["MA"], "lh", [24], "1") + cross(["S0", "S1"], "lh", [24], "1") + cross(["S2"], "lh", [24], "123") + cross(["P0", "PS", "PL", "PSe"], "l", [24], "1"),
