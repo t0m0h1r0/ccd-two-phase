@@ -20,9 +20,10 @@ def count(a): k = a["kn"]; return dict(kou=6, ten=k["n_pts"], tenkyoku=k["n_pts"
 def res(a, U=False):
     """反復の残りがする仕事の上界の候補。wa：内積の絶対値。youso：成分ごとの絶対値の和（U の時は wa だけ）"""
     k = a["kn"]; return dict(wa=2*abs(k["work_s_U"]) + abs(k["work_e_U"])) if U else dict(wa=2*abs(k["work_s"]) + abs(k["work_e"]), youso=2*k["abs_work_s"] + k["abs_work_e"])
+def men(a): k = a["kn"]; return dict(nashi=0., tasu=abs(k["sg"]*k["mu"]*k["dA"]))       # 面積の残り sg mu (A1 - A0) を足すか（980_LINES.md の K5）
 def K(a, sg, U=False):
-    """{(項, 数, 丸め, 残り): K_n}"""
-    t, n, r = (terms_U if U else terms)(a, sg), count(a), res(a, U); return {(i, j, e, w): t[i]*n[j]*EPS[e] + r[w] for i, j, e, w in itertools.product(t, n, EPS, r)}
+    """{(項, 数, 丸め, 残り, 面積): K_n}"""
+    t, n, r, m = (terms_U if U else terms)(a, sg), count(a), res(a, U), men(a); return {(i, j, e, w, b): t[i]*n[j]*EPS[e] + r[w] + m[b] for i, j, e, w, b in itertools.product(t, n, EPS, r, m)}
 def shiki(a, U=False):
     """手の式の右辺（反復の残り、終わりの射影の落ち、面積の残り）"""
     k = a["kn"]; s, e = (k["work_s_U"], k["work_e_U"]) if U else (k["work_s"], k["work_e"]); return -2*s - e - k["drop"] + k["sg"]*k["mu"]*k["dA"]

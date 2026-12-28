@@ -1,5 +1,10 @@
 {
  "hyou": {"v": null, "moto": "V 検証の固定の表の SHA-256。空の間は、格子 24 以上を流さない"},
+ "K": {
+  "shiki": {"v": null, "moto": "[項 kou|hiki|gyouretsu, 数 kou|ten|tenkyoku|jiyudo, 丸め u|eps, 残り wa|youso, 面積 nashi|tasu]（kumu980.py）"},
+  "shiki_U": {"v": null, "moto": "線 12 の形。[項 kou|gyouretsu, 数, 丸め, 残り wa, 面積]"},
+  "Ep": {"v": null, "moto": "furui（次の歩が古い点で積む E）か jibun（自分の点の E）"}
+ },
  "kyotsu": {
   "mitsudohi": {"v": 1000, "moto": "V_980_sen.md 0 節"},
   "nenseihi": {"v": 100, "moto": "V_980_sen.md 0 節（MC・S3・Pmu。1 区間 256 点）"},
@@ -34,9 +39,9 @@
   "R": {"v": null, "moto": ""},
   "U": {"v": null, "moto": "字だけ在る：斜め、時刻 1 までに箱を 1 回以上横切る"},
   "PS": {"v": null, "moto": "{k}。字だけ在る：両相にまたがる 1 モード（8094528055）"},
-  "PL": {"v": null, "moto": "{d, w, m}。字だけ在る：軽い相の中、界面のすぐ隣、幅は固定（32302e8f の 9 節の 2）"},
+  "PL": {"v": null, "moto": "{d, w, m}。字だけ在る：軽い相の中の、界面のすぐ隣、幅は物理の長さで固定・格子 24 で表せる幅（#980 の 8137226640 の 1）"},
   "l": {"rho_omoi": {"v": null, "moto": ""}, "mu": {"v": null, "moto": ""}, "gamma": {"v": null, "moto": ""}},
-  "h": {"rho_omoi": {"v": 1000.0, "moto": "32302e8f の 8 節（前の組：軽い相 1、重い相 1000）。今の組も同じかは書いていない"}, "mu": {"v": null, "moto": ""}, "gamma": {"v": null, "moto": ""}},
+  "h": {"rho_omoi": {"v": null, "moto": "前の組は軽い相 1・重い相 1000（32302e8f の 8 節）。今の組の物差しは決まっていない（980_LINES.md の 6 節の 6）"}, "mu": {"v": null, "moto": ""}, "gamma": {"v": null, "moto": ""}},
   "l100": {"mu_omoi": {"v": null, "moto": ""}, "mu_karui": {"v": null, "moto": ""}},
   "h100": {"mu_omoi": {"v": null, "moto": ""}, "mu_karui": {"v": null, "moto": ""}}
  },
