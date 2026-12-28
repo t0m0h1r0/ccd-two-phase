@@ -1,6 +1,7 @@
-"""道具の走りの照らし：dougu980.py ARI NASHI [--kn]。状態（s_*・st_*）と、時間のほかの全部の欄がビットで同じかと、1 歩の秒・メモリを出す。違えば外れ（符号 1）。
+"""道具の走りの照らし：dougu980.py ARI NASHI [--kn | --g7]。状態（s_*・st_*）と、時間のほかの全部の欄がビットで同じかと、1 歩の秒・メモリを出す。違えば外れ（符号 1）。
+--g7：G7 の道具の走りの判じ（980_LINES_G7.md 5.1 節の 3〜7）。ΣK_n を丸めの分 a と残り・面積の分 b に分け、格子 24・36 へ延ばす。
 --kn：ΣK_n を全歩へ歩の比で延ばす。固定の表の式（kotei980.json の K.shiki・K.shiki_U）が入っていればその 1 つだけを出し、流れの在る組は U を引いた形を E'(0)/10000（古い点の求積）と、流れも力も無い組は V/10000 と比べ、内か外かを書く。空なら候補の全部を並べる（語は付けない）。"""
-import sys, json, glob, os, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import kumu980 as KU, kotei980 as KO
+import sys, json, glob, os, math, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import kumu980 as KU, kotei980 as KO
 TIME = {"secs", "step_secs", "step_cpu", "rss_GB", "kn"}
 def hazure(a, b):
     """違う所の一覧（空なら、ビットで同じ）"""
@@ -18,6 +19,13 @@ def hazure(a, b):
     return o
 def hiyou(a, b):
     (h, r, e), (_, s, d) = KU.load(a), KU.load(b); m = lambda v: float(np.median(v)); q = lambda f, R: [f(x) for x in R[1:]]; x, y, k = m(q(lambda z: z["step_secs"], r)), m(q(lambda z: z["step_secs"], s)), m(q(lambda z: z["kn"]["secs"], r)); return dict(steps=len(r) - 1, step_ari=x, step_nashi=y, kn=k, kn_max=max(q(lambda z: z["kn"]["secs"], r)), ratio=x/y, kn_over_step=k/y, all_ari=e["secs"], all_nashi=d["secs"], cpu_ari=e["cpu"], cpu_nashi=d["cpu"], peak_ari=e["peak_GB"], peak_nashi=d["peak_GB"], rss_up=sum(q(lambda z: z["kn"]["rss_up_GB"], r)))
+def g7(a, b):
+    """G7 の流す前の条件（980_LINES_G7.md の 5.1 節の 3〜7）。a：足し有り、b：無し。読むのは、秒・メモリ・ビット一致・stop と lines・E'(0)・ΣK_n だけ（E' の列は出さない）。
+    a：1 歩の平均の丸めの分 (K1〜K3)、b：残りと面積の分 (K4・K5)。格子 24 は 320 (a + b)、36 は 720 (2.25 a + b)。E'(0) = rec[1].kn.before_U + rec[0].surf_U（道具の走りの値を 36 にも使う）"""
+    h, r, e = KU.load(a); sh = tuple(KO.Kazu().d["K", "shiki_U"]); assert sh == ("kou", "tenkyoku", "u", "wa", "tasu") and h["N"] == 24, "式か格子が、表と違う"; L = next(q["lines"] for q in map(json.loads, open(a + "/log")) if "lines" in q); n = len(r) - 1
+    A = [KU.terms_U(q, h["SGM"])[sh[0]]*KU.count(q)[sh[1]]*KU.EPS[sh[2]] for q in r[1:]]; B = [KU.res(q, True)[sh[3]] + KU.men(q)[sh[4]] for q in r[1:]]; assert all(abs(x + y - KU.K(q, h["SGM"], True)[sh]) <= 1e-12*(x + y) for x, y, q in zip(A, B, r[1:])); x, y = sum(A)/n, sum(B)/n; E0 = r[1]["kn"]["before_U"] + r[0]["surf_U"]; c = hiyou(a, b); K = {24: 320*(x + y), 36: 720*(2.25*x + y)}; M = {24: 320, 36: 720}
+    over = {k: sum(not q["stop"][k] <= L[k] for q in r[1:]) for k in ("curve", "solve", "theta", "map")}; q = (c["step_ari"] + .6)/6.
+    return dict(steps=n, bit=not hazure(a, b), stop_koeta=over, stop_saidai={k: max(q["stop"][k] for q in r[1:]) for k in over}, lines=L, E0=E0, a=x, b=y, b_nokori=sum(KU.res(q, True)[sh[3]] for q in r[1:])/n, b_men=sum(KU.men(q)[sh[4]] for q in r[1:])/n, sumK={str(k): v for k, v in K.items()}, hi_yure={str(k): E0/(1e4*M[k]*3.6e-17) for k in M}, hi_K={str(k): E0/1e4/K[k] if K[k] else math.inf for k in K}, byou_ari=c["step_ari"], byou_nashi=c["step_nashi"], GB=c["peak_ari"], hi=q, hiyou_dan12=98.4*q, core_h=(c["cpu_ari"] + c["cpu_nashi"])/3600)
 def main(a, b, kn=False, shiki=None):
     o = hazure(a, b); print("状態と記録：" + ("ビットで同じ" if not o else "外れ：" + "・".join(o[:8]))); c = hiyou(a, b); print(" ".join(f"{k}={v:.4g}" for k, v in c.items()))
     if KU.load(a)[0]["N"] == 24: q = (c["step_ari"] + .6)/6.; print(f"費用の比（足し有りの 1 歩の秒 + 門の分 .6）/6.0 = {q:.2f}。段 1 + 段 2 の見積もり 98 コア時間に掛けると {98.4*q:.0f}（続ける条件は 210 以下）")
@@ -29,4 +37,4 @@ def main(a, b, kn=False, shiki=None):
             one = shiki[U] and tuple(shiki[U])
             for k, v in S.items() if not one else [(one, S[one])]: v = v*h["M"]/(len(r) - 1); print("  " + "/".join(k), f"{v:.3e}", "" if not one or ref is None else "内" if v <= ref else "外（本の組を流さず P 統括へ）")
     return bool(o)
-if __name__ == "__main__": z = [x for x in sys.argv[1:] if x != "--kn"]; sys.exit(main(*z, "--kn" in sys.argv))
+if __name__ == "__main__": z = [x for x in sys.argv[1:] if x[:2] != "--"]; sys.exit(print(json.dumps(g7(*z), ensure_ascii=False, indent=1)) if "--g7" in sys.argv else main(*z, "--kn" in sys.argv))

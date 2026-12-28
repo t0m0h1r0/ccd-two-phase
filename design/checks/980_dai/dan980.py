@@ -17,7 +17,7 @@ sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest(); now = lambda: 
 def git(*a): return subprocess.run(["git", "-C", ROOT, *a], capture_output=True)
 class Tomeru(Exception): pass
 class Dan:
-    DAN, SUB, NANI = DAN1, "dan1", "段 1"
+    DAN, SUB, NANI = DAN1, "dan1", "段 1"; HY, HYOU_ = "SM", HYOU      # HY：kotei980.json の hyou の欄の名、HYOU_：固定の表の版と道（G7 は g7980.py が替える）
     def __init__(s, o):
         s.o, s.out, s.go, s.dg = o, os.path.abspath(o.out), o.go, o.dougu; s.stop, s.wait, s.lock, s.rec = {}, None, threading.Lock(), {}; os.makedirs(s.out, exist_ok=True); s.commit = None
     def write(s, **k):
@@ -29,8 +29,8 @@ class Dan:
         if git("status", "--porcelain", "--", "design/checks/980_dai", "crest/step").stdout.strip() and not s.o.shiken: raise Tomeru("木に、commit していない替えが在る")
         c = git("rev-parse", "HEAD").stdout.decode().strip()
         if s.commit not in (None, c): raise Tomeru("木の commit が替わった")
-        s.commit = c; k = KO.Kazu(); q = git("show", ":".join(HYOU)).stdout
-        if k.d["hyou", "SM"] != hashlib.sha256(q).hexdigest(): raise Tomeru("hyou.SM が、固定の表の SHA-256 と違う（か、表の版が手元に無い：git fetch）")
+        s.commit = c; k = KO.Kazu(); q = git("show", ":".join(s.HYOU_)).stdout
+        if k.d["hyou", s.HY] != hashlib.sha256(q).hexdigest(): raise Tomeru(f"hyou.{s.HY} が、固定の表の SHA-256 と違う（か、表の版が手元に無い：git fetch）")
         bad = [n for n in s.DAN if k.karappo(n)]
         if bad: raise Tomeru("空の数が在る組：" + "・".join(bad))
         m = next(int(l.split()[1]) for l in open("/proc/meminfo") if l.startswith("MemAvailable"))/2**20
@@ -70,7 +70,7 @@ class Dan:
         h, r, e = KU.load(d); o = []; L = open(d + "/log").read().splitlines(); need = {"dual_s", "dual_e", "work_s", "work_e", "L0", "L1", "mu", "dA", "n_pts", "n_curve"}
         if any('"died"' in l[:12] for l in L): return ["途中で止まった：" + json.loads(L[-1]).get("why", "")]
         if "done" not in e or r[-1]["k"] != h["M"] or len(r) != h["M"] + 1: o.append("予定の歩を終えていない")
-        if h["hyou"] != KO.Kazu().d["hyou", "SM"] or h["name"] != name or not h["kn"]: o.append("head（固定の表・名・足し）")
+        if h["hyou"] != KO.Kazu().d["hyou", s.HY] or h["name"] != name or not h["kn"]: o.append("head（固定の表・名・足し）")
         if not all(need <= set(a.get("kn", {})) and {"theta", "map", "solve", "curve"} <= set(a["stop"]) and "visc" in a["E_step"] for a in r[1:]): o.append("欄が欠けた")
         fin = lambda v: all(map(fin, v.values())) if isinstance(v, dict) else all(map(fin, v)) if isinstance(v, list) else not isinstance(v, float) or math.isfinite(v)
         if not all(all(k in a for k in s.YO) and fin({k: a[k] for k in s.YO}) for a in r) or not all(fin({k: a.get(k) for k in s.YO1}) for a in r[1:]): o.append("有限でない数")      # 線と床に使う欄だけ。ほかの比の欄は、速度 0 の始めなどで inf・nan になる（名を出口に書く）
@@ -107,7 +107,7 @@ class Dan:
         return s.matome(.53, "段 2 は流さない：V 検証の読みと、P 統括の決めの後")
     def matome(s, hyoujun, tsugi, **more):
         rest = {n: s.stop.get(kami(n)) or s.wait for n in s.DAN if n not in s.rec}; done = [json.load(open(f"{s.out}/{s.SUB}/{n}/deguchi.json")) for n in s.DAN if s.rec.get(n) == "済み"]; c = sum(q["core_h"] for q in done)
-        q = dict(utc=now(), commit=s.commit, hyou=KO.Kazu().d["hyou", "SM"], sumi=[q["name"] for q in done], hazure=[n for n in s.DAN if s.rec.get(n) == "外れ"], NOT_RUN=rest, tometa_kami=s.stop, matsu=s.wait, core_h_run=c, core_h_mon=sum(q.get("mon_h", 0.) for q in done), mitsumori_ni_taisuru_hi=c/(hyoujun*len(done)) if done and hyoujun else None, tsugi=tsugi, **more); json.dump(q, open(s.out + "/deguchi.json", "w"), ensure_ascii=False, indent=1)
+        q = dict(utc=now(), commit=s.commit, hyou=KO.Kazu().d["hyou", s.HY], sumi=[q["name"] for q in done], hazure=[n for n in s.DAN if s.rec.get(n) == "外れ"], NOT_RUN=rest, tometa_kami=s.stop, matsu=s.wait, core_h_run=c, core_h_mon=sum(q.get("mon_h", 0.) for q in done), mitsumori_ni_taisuru_hi=c/(hyoujun*len(done)) if done and hyoujun else None, tsugi=tsugi, **more); json.dump(q, open(s.out + "/deguchi.json", "w"), ensure_ascii=False, indent=1)
         print(f"済み {len(done)}・外れ {len(q['hazure'])}・流していない {len(rest)}", *(f"止めた紙 {a}：{b}" for a, b in s.stop.items()), *([f"待ち：{s.wait}"] if s.wait else []), sep="\n"); return 4 if s.stop else 5 if s.wait or rest else 0
 DAN2 = [f"MA_{d}_36_{p}" for p in "1" for d in "lh"] + ["S2_l_36_1", "S2_h_36_1"] + [f"MA_{d}_36_{p}" for p in "23" for d in "lh"] + ["MC_l_36_1", "MC_h_36_1", "S3_l_36_1", "S3_h_36_1"] + [f"S2_{d}_36_{p}" for p in "23" for d in "lh"]
 MADO = ("2ce70ecf799ae91258b96ebecd49f52327789481", "design/checks/980_mado36.md", "4ea1eeadc8b2ce49cf9ae4ae1a75f0e0f8fdb273a292599ef6b8706a3c53ff04")      # S2 の格子 36 の窓（V 検証。上界 2.5e-12、線 約 1.5e-10）

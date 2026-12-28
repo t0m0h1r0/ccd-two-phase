@@ -2,12 +2,12 @@
  "hyou": {
   "SM": {"v": "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7", "moto": "固定の表 design/checks/980_LINES.md の SHA-256（版 f3e581bf41e6be8f880993bbf08a49eeed3b9954 の 1 節（S0〜S3）と 2 節（M4 の a〜c）。T 理論の「成る」8137631066）"},
   "Md": {"v": null, "moto": "M4 の d の表の SHA-256。空の間は、その組の格子 24 以上を流さない"},
-  "G7": {"v": null, "moto": "G7 の表の SHA-256。同じ"},
+  "G7": {"v": "751e6b916381969b827a81363010d22032bec4177f373a34e8df2e188a32e390", "moto": "固定の表 design/checks/980_LINES_G7.md の SHA-256（版 1d153bfaca16070163fccf5bc6de7ee43ab3f1e1。P・Pε・Pμ の 14 本。T 理論の「成る」8143947640）"},
   "W": {"v": null, "moto": "波（W・B）の表の SHA-256。同じ"}
  },
  "K": {
   "shiki": {"v": ["kou", "tenkyoku", "u", "wa", "tasu"], "moto": "980_LINES.md（f3e581bf） 2.2 節。[項 kou|hiki|gyouretsu, 数 kou|ten|tenkyoku|jiyudo, 丸め u|eps, 残り wa|youso, 面積 nashi|tasu]（kumu980.py）"},
-  "shiki_U": {"v": null, "moto": "線 12 の形。[項 kou|gyouretsu, 数, 丸め, 残り wa, 面積]"},
+  "shiki_U": {"v": ["kou", "tenkyoku", "u", "wa", "tasu"], "moto": "980_LINES_G7.md（1d153bfa） 3.1 節。線 12 の形。[項 kou|gyouretsu, 数, 丸め, 残り wa, 面積]"},
   "Ep": {"v": "furui", "moto": "980_LINES.md（f3e581bf） 2.2 節。furui（次の歩が古い点で積む E）か jibun（自分の点の E）"}
  },
  "kyotsu": {
@@ -39,17 +39,17 @@
  },
  "P": {
   "T": {"v": 1.0, "moto": "V_980_sen.md 3 節"},
-  "eps": {"v": 0.001, "moto": "V_980_sen.md 3 節。物差しは最大の速さ ÷ |U|（8094528055 の表の頭）"},
-  "eps2": {"v": 0.01, "moto": "V_980_sen.md 3 節（Pε）"},
-  "epsPLl": {"v": 0.01, "moto": "#980 の 8137598334：中が軽い滴の P-L だけ 1e-2（Pε の P-L と同じ走りになる）"},
-  "R": {"v": null, "moto": ""},
-  "U": {"v": null, "moto": "字だけ在る：斜め、時刻 1 までに箱を 1 回以上横切る"},
-  "PS": {"v": null, "moto": "{k}。字だけ在る：両相にまたがる 1 モード（8094528055）"},
-  "PL": {"v": null, "moto": "{d, w, m}。字だけ在る：軽い相の中の、界面のすぐ隣、幅は物理の長さで固定・格子 24 で表せる幅（#980 の 8137226640 の 1）"},
-  "l": {"rho_omoi": {"v": null, "moto": ""}, "mu": {"v": null, "moto": ""}, "gamma": {"v": null, "moto": ""}},
-  "h": {"rho_omoi": {"v": null, "moto": "T 理論の答えは中 1000・外 1（15dfe9cf の 12.4 節）。G7 の表はまだ固定でない"}, "mu": {"v": null, "moto": ""}, "gamma": {"v": null, "moto": ""}},
-  "l100": {"mu_omoi": {"v": null, "moto": ""}, "mu_karui": {"v": null, "moto": ""}},
-  "h100": {"mu_omoi": {"v": null, "moto": ""}, "mu_karui": {"v": null, "moto": ""}}
+  "eps": {"v": 0.001, "moto": "980_LINES_G7.md（1d153bfa） 1 節。物差しは最大の速さ ÷ |U|、射影の前（2.2 節）"},
+  "eps2": {"v": 0.01, "moto": "980_LINES_G7.md（1d153bfa） 1 節（PSe）"},
+  "epsPLl": {"v": 0.01, "moto": "980_LINES_G7.md（1d153bfa） 1 節（#980 の 8137598334）：中が軽い滴の P-L だけ 1e-2（Pε の P-L と同じ走りになる）"},
+  "R": {"v": 0.26, "moto": "980_LINES_G7.md（1d153bfa） 2.1 節"},
+  "U": {"v": [1.2, 0.6], "moto": "980_LINES_G7.md（1d153bfa） 2.2 節"},
+  "PS": {"v": {"k": 6}, "moto": "980_LINES_G7.md（1d153bfa） 2.2 節（位相 0、両相にまたがる）"},
+  "PL": {"v": {"d": 0.05, "w": 0.045, "m": 6}, "moto": "980_LINES_G7.md（1d153bfa） 2.2 節（軽い相の中だけ）"},
+  "l": {"rho_omoi": {"v": 1.0, "moto": "980_LINES_G7.md（1d153bfa） 2.1 節"}, "mu": {"v": 0.01, "moto": "980_LINES_G7.md（1d153bfa） 2.1 節"}, "gamma": {"v": 0.1, "moto": "980_LINES_G7.md（1d153bfa） 2.1 節"}},
+  "h": {"rho_omoi": {"v": 1000.0, "moto": "980_LINES_G7.md（1d153bfa） 2.1 節"}, "mu": {"v": 0.01, "moto": "980_LINES_G7.md（1d153bfa） 2.1 節"}, "gamma": {"v": 0.1, "moto": "980_LINES_G7.md（1d153bfa） 2.1 節"}},
+  "l100": {"mu_omoi": {"v": 0.01, "moto": "980_LINES_G7.md（1d153bfa） 2.1 節"}, "mu_karui": {"v": 0.0001, "moto": "980_LINES_G7.md（1d153bfa） 2.1 節"}},
+  "h100": {"mu_omoi": {"v": 1.0, "moto": "980_LINES_G7.md（1d153bfa） 2.1 節"}, "mu_karui": {"v": 0.01, "moto": "980_LINES_G7.md（1d153bfa） 2.1 節"}}
  },
  "W": {
   "T": {"v": 0.375, "moto": "V_980_sen.md 2 節（イ）"},

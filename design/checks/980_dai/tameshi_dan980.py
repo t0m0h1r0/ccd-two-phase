@@ -1,6 +1,6 @@
 """dan980.py の試し：偽の台帳・偽の走りだけで、順・止まる条件・出口の記録を見る（本物の台帳も、方式の 1 歩も呼ばない）。python tameshi_dan980.py 空の置き場
 偽の走りは、作った記録（値は意味の無い数）を書く。場合ごとに、わざと 1 つだけ外す。"""
-import sys, os, json, subprocess, shutil; HERE = os.path.dirname(os.path.abspath(__file__)); T = os.path.abspath(sys.argv[1]); BAD = []; NO = [0]
+import sys, os, json, subprocess, shutil; os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1"); HERE = os.path.dirname(os.path.abspath(__file__)); T = os.path.abspath(sys.argv[1]); BAD = []; NO = [0]
 def row(n, ok, more=""): NO[0] += 1; print("ok  " if ok else "BAD ", f"{NO[0]:2d}", n, more); ok or BAD.append(n)
 FAKE = r'''import sys, json, os, numpy as np
 d, what = sys.argv[1], sys.argv[2]; n = os.path.basename(d); C = json.load(open(os.environ["NISE"])); dg = "/dougu/" in d; ari = "--nashi" not in sys.argv; N = int(n.split("_")[2]); M = round(N*N/1.8); K = 64 if dg else M; os.makedirs(d, exist_ok=True)
