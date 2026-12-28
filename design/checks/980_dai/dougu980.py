@@ -1,5 +1,5 @@
 """道具の走りの照らし：dougu980.py ARI NASHI [--kn]。状態（s_*・st_*）と、時間のほかの全部の欄がビットで同じかと、1 歩の秒・メモリを出す。違えば外れ（符号 1）。
---kn：ΣK_n を全歩へ歩の比で延ばす。固定の表の式（kotei980.json の K.shiki・K.shiki_U）が入っていればその 1 つだけを出し、U を引いた形は E'(0)/10000 の内か外かを書く。空なら候補の全部を並べる（語は付けない）。"""
+--kn：ΣK_n を全歩へ歩の比で延ばす。固定の表の式（kotei980.json の K.shiki・K.shiki_U）が入っていればその 1 つだけを出し、流れの在る組は U を引いた形を E'(0)/10000（古い点の求積）と、流れも力も無い組は V/10000 と比べ、内か外かを書く。空なら候補の全部を並べる（語は付けない）。"""
 import sys, json, glob, os, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import kumu980 as KU, kotei980 as KO
 TIME = {"secs", "step_secs", "step_cpu", "rss_GB", "kn"}
 def hazure(a, b):
@@ -25,7 +25,7 @@ def main(a, b, kn=False, shiki=None):
         shiki = shiki or {U: KO.Kazu().d["K", "shiki_U" if U else "shiki"] for U in (False, True)}
         h, r, e = KU.load(a)
         for U in (False, *([True] if h["U"] != [0., 0.] else [])):
-            S = {}; [S.__setitem__(k, S.get(k, 0.) + v) for q in r[1:] for k, v in KU.K(q, h["SGM"], U).items()]; ref = (r[0]["kin_U"] + r[0]["surf_U"])/1e4 if U else None; print("u' - U の形" if U else "u のままの形", f"（{len(r) - 1} 歩を {h['M']} 歩へ延ばす）", "" if ref is None else f"E'(0)/10000 = {ref:.3e}")
+            S = {}; [S.__setitem__(k, S.get(k, 0.) + v) for q in r[1:] for k, v in KU.K(q, h["SGM"], U).items()]; ref = (r[1]["kn"]["before_U"] + r[0]["surf_U"])/1e4 if U else KU.V(r, h)/1e4 if h["U"] == [0., 0.] and not h["force"] else None; print("u' - U の形" if U else "u のままの形", f"（{len(r) - 1} 歩を {h['M']} 歩へ延ばす）", "" if ref is None else ("E'(0)" if U else "V") + f"/10000 = {ref:.3e}")
             one = shiki[U] and tuple(shiki[U])
             for k, v in S.items() if not one else [(one, S[one])]: v = v*h["M"]/(len(r) - 1); print("  " + "/".join(k), f"{v:.3e}", "" if not one or ref is None else "内" if v <= ref else "外（本の組を流さず P 統括へ）")
     return bool(o)

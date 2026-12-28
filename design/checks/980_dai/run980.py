@@ -6,9 +6,9 @@ import fastA, r3t as T, t4
 from curve import evalz, area_quad
 import stop, start145, kotei980 as KO, mondai980 as MO, kn980 as KN
 D, RM, G, T3 = T.D, T.RM, T.G, T.D.T3; N, NC = D.N, D.NC; KAZU = None; CELLS = np.zeros(2, int)
-def prepare(name):
+def prepare(name, aruku=True):
     global KIND, DROP, POS, M, TE, TAU, CTR, R, c0, z0, A0, L0, FIELD, U, MON
-    kz = KO.Kazu(KAZU); kz.ready(name); KIND, DROP, n, POS, _ = KO.parse(name); B = kz.bussei(name); M, TE = B["M"], B["T"]; same = lambda a, b: abs(a/b - 1) < 1e-12
+    kz = KO.Kazu(KAZU); kz.ready(name, aruku); KIND, DROP, n, POS, _ = KO.parse(name); B = kz.bussei(name); M, TE = B["M"], B["T"]; same = lambda a, b: abs(a/b - 1) < 1e-12
     assert n == N and D.M == M and NC == 2*N//3 and T3.NTH == B["ten"]*NC and T3.NGQ == 12 and same(D.r, B["rH"]/B["rL"]) and same(D.mm, B["muH"]/B["muL"]) and same(D.WL, B["rL"]/(B["rL"] + B["rH"])) and D.CASE == "tgs" and D.WT == "mass" and T3.R.Space.PAD == 1, "environment and run do not agree"
     D.rL, D.rH, D.muL, D.muH, D.SGM = B["rL"], B["rH"], B["muL"], B["muH"], B["gamma"]; G.rho.update(L=D.rL, H=D.rH); MON = MO.make(name, kz, G); CTR, c0, U, FIELD, R = MON.ctr, MON.c, MON.U, MON.field, MON.R; uc = complex(*U); w = MON.nami; CELLS[:] = 0
     D.force = (lambda Pm, t: w.load(D, Pm, t)) if w else (lambda Pm, t: MON.force(Pm, t, CELLS)) if MON.force else (lambda Pm, t: np.zeros(Pm["S"].ndof)); D.uref = lambda x, y, t: (0*x + U[0], 0*x + U[1]); D.trace = (lambda z, a, b: w.curve(b)) if w else (lambda z, a, b: z + (b - a)*uc)
@@ -57,7 +57,7 @@ def main(out, steps=None, nashi=False):
     with open(lg + ".tmp", "w") as f: f.writelines(keep)
     os.replace(lg + ".tmp", lg); log = open(lg, "a"); w = lambda d: print(json.dumps(d, default=float), file=log, flush=True)
     files = {os.path.basename(m if isinstance(m, str) else m.__file__): sha(m if isinstance(m, str) else m.__file__) for m in (os.path.abspath(__file__), KO.FILE, start145, KO, MO, HERE + "/nami980.py", KN, stop, fastA, fastA.fastpy, T, D, T3, T3.R, RM, G, T.theta)}
-    head = dict(name=name, kind=KIND, drop=DROP, pos=POS, kazu=KAZU and dict(file=os.path.basename(KAZU), sha256=sha(KAZU)), hyou=KO.Kazu(KAZU).d["hyou", ], notes=MON.notes, ten=T3.NTH//NC, kn=not nashi, U=U.tolist(), N=N, Nc=NC, M=M, r=D.r, rL=D.rL, rH=D.rH, muL=D.muL, muH=D.muH, theta=T3.THETA, NTH=T3.NTH, WT=D.WT, WL=D.WL, SGM=D.SGM, R=R, center=CTR.tolist(), T=TE, tau=TAU, force=bool(MON.force or MON.nami), load=bool(MON.nami), CQ=stop.CQ, DEEP=stop.DEEP, start_sha256=hashlib.sha256(np.asarray(c0).tobytes()).hexdigest(), sha256=files); np.seterr(divide="ignore", invalid="ignore"); s0 = np.arange(0, NC, 1/32); s1 = np.arange(0, NC, 1/64); at = lambda z, k, cells: MON.nami.curve(k*TAU) if MON.nami else z + k*TAU*complex(*U) - complex(*cells)/N; cells = np.zeros(2, int)
+    head = dict(name=name, kind=KIND, drop=DROP, pos=POS, kazu=KAZU and dict(file=os.path.basename(KAZU), sha256=sha(KAZU)), hyou=KO.Kazu(KAZU).d["hyou", KO.hyou(name)], notes=MON.notes, ten=T3.NTH//NC, kn=not nashi, U=U.tolist(), N=N, Nc=NC, M=M, r=D.r, rL=D.rL, rH=D.rH, muL=D.muL, muH=D.muH, theta=T3.THETA, NTH=T3.NTH, WT=D.WT, WL=D.WL, SGM=D.SGM, R=R, center=CTR.tolist(), T=TE, tau=TAU, force=bool(MON.force or MON.nami), load=bool(MON.nami), CQ=stop.CQ, DEEP=stop.DEEP, start_sha256=hashlib.sha256(np.asarray(c0).tobytes()).hexdigest(), sha256=files); np.seterr(divide="ignore", invalid="ignore"); s0 = np.arange(0, NC, 1/32); s1 = np.arange(0, NC, 1/64); at = lambda z, k, cells: MON.nami.curve(k*TAU) if MON.nami else z + k*TAU*complex(*U) - complex(*cells)/N; cells = np.zeros(2, int)
     if last < 0:
         P, y = first(); m = D.meas(P, y, 0., evalz(c0, s0)); w(dict(head=head)); w(dict(lines={q: stop.line(q) for q in ("curve", "solve", "theta", "map")}, CQ=stop.CQ)); save(out + "/s_000.npz", c1=c0, y1=y, cells=cells); w(dict(rec=dict(k=0, **m, **more(P, y, 0.)))); last = 0
     else:

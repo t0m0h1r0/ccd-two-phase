@@ -19,7 +19,7 @@ def make(name, kz, G=None):
     if f == "S": 
         a, m, p = kz["S.fukintou"] if b != "S0" else (0., 1, 0.); t = 2*np.pi*np.arange(n)/n; c = ST.interp(ST.Z0 + R*np.exp(1j*(t + a*np.sin(m*t + p)))) if a else circle(); o.c = ST.equil(c) if b == "S1" else c
     elif f == "P":
-        o.U = np.array(kz["P.U"], float); o.c = circle(); e = 0. if b == "P0" else kz["P.eps2" if b[-1] == "e" else "P.eps"]*float(np.hypot(*o.U)); light = {"l": "L", "h": "H"}[drop]
+        o.U = np.array(kz["P.U"], float); o.c = circle(); e = 0. if b == "P0" else kz["P.epsPLl" if kind == "PL" and drop == "l" else "P.eps2" if b[-1] == "e" else "P.eps"]*float(np.hypot(*o.U)); light = {"l": "L", "h": "H"}[drop]
         def field(ph, x, y):
             X, Y = rel(x, y); u = w = 0*X
             if b[:2] == "PS": u, w = ps(X, Y, **kz["P.PS"])
@@ -42,5 +42,5 @@ def make(name, kz, G=None):
                 S = Pm["S"]; F = lambda x, y: tuple(g(t)*a for a in cell(*rel(x + cells[0]/N, y + cells[1]/N), K["k"], K["a"], K["b"])); m = mean(F, S.pts); return G.own_load(S, lambda p, x, y: tuple(rho[p]*(a - q) for a, q in zip(F(x, y), m)))      # 単位の質量あたりの力。全運動量を替えない
             o.force = force
     else:
-        import nami980; w = o.nami = nami980.Nami(N, R, kz["W.eps"], B["rL"], B["rH"], B["muL"], B["gamma"], kz["W.chi_nai"], kz["W.chi_soto"], kz["W.chi_kai"], ctr); o.c = ST.interp(koutouka(lambda t: complex(*ctr) + w.rho_(t, 0.)*np.exp(1j*t), n)); o.field = lambda p, x, y: tuple(w.velocity(p, x, y, 0.))
+        import nami980; w = o.nami = nami980.Nami(N, R, kz["W.eps"], B["rL"], B["rH"], B["muL"], B["gamma"], kz["W.sou"], kz["W.chi_soto"], kz["W.chi_kai"], ctr); o.c = ST.interp(koutouka(lambda t: complex(*ctr) + w.rho_(t, 0.)*np.exp(1j*t), n)); o.field = lambda p, x, y: tuple(w.velocity(p, x, y, 0.))
     return o

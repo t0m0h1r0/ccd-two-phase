@@ -35,3 +35,14 @@ def narabi(r, end, U=False):
         dA, dB = f(a) - b(a) + w, f(a) - own(r[n - 1]) + w; sA, sB = nx - f(a), own(a) - f(a)
         o.append(dict(k=n, d=dict(furui=dA, jibun=dB), s=dict(furui=sA, jibun=sB), r=dict(furui=dA + sA, jibun=dB + sB), sa=b(a) - own(r[n - 1]), shiki=shiki(a, U) if "kn" in a else math.nan))
     return o
+def zan(a, h):
+    """1 歩の残り e_n = 2 dual_s + dual_e + g (theta + map)、g = sqrt(rho_重 Phi_n/(tau mu_小))（980_tashikame.md 12.3 節、980_LINES.md 1.3 節）"""
+    k = a["kn"]; return 2*k["dual_s"] + k["dual_e"] + math.sqrt(max(h["rL"], h["rH"])*max(a["E_step"]["visc"], 0.)/(h["tau"]*min(h["muL"], h["muH"])))*(a["stop"]["theta"] + a["stop"]["map"])
+def yuka(r, h, k=None, s0=None):
+    """床 F = 歩 1〜k の e_n の和。s0（同じ滴の S0 の記録の並び）が在れば、同じ時刻までの |u|_rho の最大の 10 倍を足す（S2）。S0・S1 は足さない"""
+    k = k or len(r) - 1; F = sum(zan(q, h) for q in r[1:k + 1])
+    if s0: g, w = s0; F += 10*max(q["u_rho"] for q in w if q["k"]*g["tau"] <= k*h["tau"]*(1 + 1e-12))
+    return F
+def V(r, h):
+    """物差し V = E(0) + gamma (L(0) - 2 sqrt(pi A))（力の無い組。E(0) は古い点の求積）"""
+    assert not h["force"]; return r[1]["E_step"]["before"] + h["SGM"]*(r[1]["kn"]["L0"] - 2*math.sqrt(math.pi*r[0]["area"]))

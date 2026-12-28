@@ -15,8 +15,8 @@ if [ $w = hashiri ] || [ $w = zenbu ]; then    # 走りの口
   k=$(sed -n 's/.*"rec": {"k": \([0-9]*\), "cells": \[[1-9].*/\1/p' "$o/$p/log" | head -1); t bash "$me/go980.sh" "$o/$p" gate 1 "$k" "${kz[@]}"; t bash "$me/go980.sh" "$o/W_l_16_1/ari/W_l_16_1" gate 1 "${kz[@]}"
   for n in MA_h MC_l S1_h S3_h PLe_l P0m_l PSm_h; do t bash "$me/go980.sh" "$o/kuchi/${n}_16_1" run --steps 1 "${kz[@]}"; done
 fi
-if [ $w = hashiri ] || [ $w = yomi ] || [ $w = zenbu ]; then    # 固定の表の無い間は、格子 24 が始まらない
-  if [ -n "$(sed -n 's/.*"hyou": {"v": null.*/kara/p' "$me/kotei980.json")" ]; then bash "$me/go980.sh" "$o/kuchi/MA_l_24_1" run --steps 1 | grep -x "NOT STARTED MA_l_24_1" && [ ! -e "$o/kuchi/MA_l_24_1/log" ] || { bad=1; echo "BAD 固定の表の無い格子 24 が始まった"; }; fi; fi
+if [ $w = hashiri ] || [ $w = yomi ] || [ $w = zenbu ]; then    # 固定の表の無い組は、格子 24 が始まらない
+  bash "$me/go980.sh" "$o/kuchi/PS_l_24_1" run --steps 1 | grep -x "NOT STARTED PS_l_24_1" && [ ! -e "$o/kuchi/PS_l_24_1/log" ] || { bad=1; echo "BAD 固定の表の無い格子 24 が始まった"; }; fi
 if [ $w = yomi ]; then    # 在る走り（hashiri）の読み直しだけ。歩は流さない
   t nashi --te; for p in PS_l_16_1 W_l_16_1; do t "$PYTHON" "$me/tameshi980.py" --hazure "$o/$p/ari/$p" "$o/$p/nashi/$p"; done; fi
 echo "tameshi: $bad"; exit $bad
