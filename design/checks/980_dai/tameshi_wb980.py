@@ -1,0 +1,9 @@
+"""W（中が重い滴）と B の走りの口の試し（格子 16 だけ）。bash gowb980.sh 置き場/B_h_16_1 tameshi_wb --kazu tameshi_wb980.json
+走りの口で 1 歩流し、同じ始めをセルの整数だけずらした 1 歩と比べる（B の力・荷重・追う界面が home に付いて来るか）。答えとの差は読まない。"""
+import sys, os, json, time, numpy as np; import run980 as Q, stop, start145 as S1, nami_omoi980 as NO, tameshi980 as TA
+row = TA.row; X = lambda f: float(np.abs(np.asarray(f)).max()); d = sys.argv[1].rstrip("/"); D, T3 = Q.D, Q.T3
+r = np.random.default_rng(7); q = np.exp(7j*r.random(40))*S1.R; u = r.random(40); z = dict(L=q*(.4 + .62*u), H=q*(.98 + .6*u)); m, M0 = NO.ModeO(sv=S1.S_BOX*1.01), S1.Mode(); e = {p: X(m.field(p, z[p])[1:] - M0.field(p, z[p])[1:])/X(M0.field(p, z[p])[1:]) for p in "LH"}; row("固有の形：中が軽い滴の物性なら start145.Mode と同じ（自分の相の側の点で）", max(e.values()) < 1e-9, str({k: f"{v:.0e}" for k, v in e.items()}))
+t0 = time.process_time(); k = Q.main(d, 1); t1 = time.process_time(); L = [json.loads(l) for l in open(d + "/log")]; R = [l["rec"] for l in L if "rec" in l]; row("走りの口：1 歩が終わる。頭に U と、足したファイルの SHA-256", k == 0 and len(R) == 2 and L[0]["head"]["U"] == Q.U.tolist() and len(L[0]["head"]["notes"]["wb980"]) == 3, f"1 歩 {R[1]['step_secs']:.1f} 秒、全部で {t1 - t0:.0f} 秒、{R[1]['rss_GB']:.2f} GB")
+s = np.load(d + "/s_001.npz"); P, y = Q.first(); c = (-2, 1); Q.CELLS[:] = 0; P2, y2 = Q.shift(P, y, c); Q.CELLS[:] = c; stop.LOG.clear(); D.RESID.clear(); a = Q.MON.nami.curve(0.); D.ZEX.update(z=a, t=0.); D.STAGE.update(t=Q.TAU/2, z=a, save=""); P3, y3, i = T3.step(P2, y2, Q.A0, 0.); g = X(P3["c"] + complex(*c)/Q.N - s["c1"]); f = X(s["c1"] - P["c"]); row("(-2, 1) セルずらした 1 歩の界面が同じ", g < 1e-12 and f > 1e-4, f"差 {g:.0e}、1 歩の動き {f:.0e}")
+P4, y4, n = Q.home(P2, y2, np.array(c)); row("home：N/8 = 2 セル動いた所から真ん中へ戻す", tuple(n) == (0, 0) and X(P4["c"] - P["c"]) < 1e-15 and X(y4 - y) == 0)
+print(f"{TA.N_[0]} rows, {len(TA.BAD)} bad", *TA.BAD); sys.exit(bool(TA.BAD))

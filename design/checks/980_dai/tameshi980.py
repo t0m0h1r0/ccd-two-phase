@@ -1,6 +1,6 @@
 """小さい試し（格子 16 以下。答えの分かる例と、外れる例）。go980.sh OUT/名 tameshi [--shiki|--zurashi] --kazu FILE：台本の 1 歩を使う。python tameshi980.py --te：手の数だけ、--nami：直した波の答えの分かる例（どちらも 1 歩を流さない）。
 出すのは ok/BAD と、丸めの大きさの差だけ。"""
-import sys, os, json, math, shutil, numpy as np; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); N_, BAD = [0], []; KAZU = HERE + "/tameshi_kazu.json"
+import sys, os, json, math, shutil, numpy as np; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); N_, BAD = [0], []; KAZU = HERE + "/tameshi_kazu.json"; HS = 2e-3, 1e-3      # 波の差分の幅
 def row(what, ok, show=""): N_[0] += 1; ok = bool(ok); BAD.append(what) if not ok else None; print(f"{'ok ' if ok else 'BAD'} {N_[0]:2d} {what}  {show}", flush=True)
 def shiki():
     """d_n の手の式。解いた後の ym・y1 を、拘束の中でわざとずらす：残りの仕事が丸めよりずっと大きくなり、両辺が合う事が試しになる"""
@@ -65,14 +65,14 @@ def nami():
     P = {"L": (.02 + .24*r.random(400))*np.exp(1j*p[0]*np.arange(400)), "H": (.262 + .22*r.random(400))*np.exp(1j*p[1]*np.arange(400))}
     for q, z in P.items():
         x, y = .5 + z.real, .5 + z.imag; F, f = w.full(q, x, y, t); e = []; row(f"相 {q}：発散 0", X(F[3] + F[6])/X(F[3:]) < 1e-11, f"{X(F[3] + F[6])/X(F[3:]):.0e}")
-        for h in (2e-3, 1e-3):
+        for h in HS:
             g = lambda a, b, c=0.: w.full(q, x + a*h, y + b*h, t + c)[0][:3]; d = lambda u: (8*(u(1) - u(-1)) - (u(2) - u(-2)))/(12*h); gx, gy = d(lambda s: g(s, 0)), d(lambda s: g(0, s)); lap = sum(16*(g(a, b) + g(-a, -b)) - (g(2*a, 2*b) + g(-2*a, -2*b)) - 30*F[:3] for a, b in ((1, 0), (0, 1)))/(12*h*h); k = 1e-3; ut = (8*(g(0, 0, k) - g(0, 0, -k)) - (g(0, 0, 2*k) - g(0, 0, -2*k)))/(12*k); b = [w.rho[q]*(ut[i] + F[1]*gx[i] + F[2]*gy[i]) + (gx[0], gy[0])[i - 1] - w.mu*lap[i] for i in (1, 2)]; e.append((max(X(gx[1] - F[3]), X(gy[1] - F[4]), X(gx[2] - F[5]), X(gy[2] - F[6]))/X(F[3:]), X(np.array(b) - f)/X(f)))
         row(f"相 {q}：速度の勾配と、運動の式の残りが体積力（差分は 4 次で落ちるか、もう丸めの 1e-6 以下）", e[1][0] < 1e-4 and e[1][1] < 1e-2 and all(a/b > 8 or b < 1e-6 for a, b in zip(*e)), " ".join(f"{a:.1e}" for v in e for a in v))
     s = 2*np.pi*(np.arange(500) + .3)/500; c = w.rho_(s, t); h = 1e-4; dr = (w.rho_(s + h, t) - w.rho_(s - h, t))/(2*h); rt = (w.rho_(s, t + h) - w.rho_(s, t - h))/(2*h); x, y = .5 + c*np.cos(s), .5 + c*np.sin(s); uL, uH = (w.velocity(q, x, y, t) for q in "LH"); un = (uL[0]*np.cos(s) + uL[1]*np.sin(s))*c - (uL[1]*np.cos(s) - uL[0]*np.sin(s))*dr; row("界面：速度が両相で同じ", X(uL - uH)/X(uL) < 1e-10, f"{X(uL - uH)/X(uL):.0e}"); row("界面：流れに乗って動く", X(un - c*rt)/X(un) < 1e-6, f"{X(un - c*rt)/X(un):.0e}"); a, b = ((w.a(t)*w.fast(q, x - .5 + 1j*(y - .5)))[1:3].real for q in "LH"); row("  外れる例：直しの分を入れないと、速度がそろわない", X(a - b)/X(a) > 1e-4, f"{X(a - b)/X(a):.0e}"); z = w.curve(t); row("面積が pi R^2", abs(.5*np.mean((np.conj(z - .5 - .5j)*np.fft.ifft(1j*np.fft.fftfreq(1024, 1/1024)*np.fft.fft(z))).imag)*2*np.pi/np.pi/w.R**2 - 1) < 1e-13)
     os.environ.setdefault("CASE", "tgs"); import r3o2 as D; o = []; ff = []
     for v in (w, mk(.01)): x, y, nx, ny, kp = D.exact_quad(v.curve(t)); j = v.jump(x, y, nx, ny, kp, t); ds = np.hypot(nx, ny); o.append((X((j[0]*nx + j[1]*ny)/ds**2), X((j[1]*nx - j[0]*ny)/ds**2))); ff.append([X(v.full(q, .5 + z.real, .5 + z.imag, t)[1]) for q, z in P.items()])
     row("界面の荷重：接線の分 0、法線の分は振幅の 2 乗", o[0][1]/o[0][0] < 1e-8 and 3.6 < o[0][0]/o[1][0] < 4.4, f"接線/法線 {o[0][1]/o[0][0]:.0e} 比 {o[0][0]/o[1][0]:.2f}"); row("体積力は振幅の 2 乗", all(3.5 < a/b < 4.5 for a, b in zip(*ff)), " ".join(f"{a/b:.2f}" for a, b in zip(*ff)))
-    T = np.arange(1, 16)/40; d = X([w.answer(q) - ST.amp(q) for q in T]); row("a_答 と線形の a(t) の差は 0 でなく、eps^2 の桁", 1e-6 < d < 5e-4, f"{d:.1e}"); z = NA.Step9(9); x = np.linspace(.05, .95, 50); h = 1e-4; row("つなぎの関数の微分", all(X((z(x + h)[i] - z(x - h)[i])/(2*h) - z(x)[i + 1])/X(z(x)[i + 1]) < 1e-5 for i in range(3)) and z(np.array([0., 1.]))[0].tolist() == [0., 1.])
+    T = np.arange(1, 16)/40; d = X([w.answer(q) - np.exp(1j*ST.PHI + w.s*q).real for q in T]); row("a_答 と線形の a(t) の差は 0 でなく、eps^2 の桁", 1e-6 < d < 5e-4, f"{d:.1e}"); z = NA.Step9(9); x = np.linspace(.05, .95, 50); h = 1e-4; row("つなぎの関数の微分", all(X((z(x + h)[i] - z(x - h)[i])/(2*h) - z(x)[i + 1])/X(z(x)[i + 1]) < 1e-5 for i in range(3)) and z(np.array([0., 1.]))[0].tolist() == [0., 1.])
 def hazure(a, b):
     """足しの有り・無しの組（流した物）で：同じ、1 ビット替えると外れ、記録を替えると外れ、足しの有り同士は外れ"""
     import dougu980 as DG, glob; row("足しの有りと無しで、状態と記録がビットで同じ", not DG.hazure(a, b), "・".join(DG.hazure(a, b)[:5])); t = a + "_hazure"; shutil.rmtree(t, ignore_errors=True); shutil.copytree(a, t); f = sorted(glob.glob(t + "/s_*.npz"))[-1]; q = dict(np.load(f)); j = int(np.abs(q["y1"]).argmax()); q["y1"][j] = np.nextafter(q["y1"][j], 9); np.savez(f, **q); o = DG.hazure(t, b); row("外れる例：状態の 1 つを 1 ビット替えると外れ", o == [os.path.basename(f)], str(o)); shutil.rmtree(t); shutil.copytree(a, t)
