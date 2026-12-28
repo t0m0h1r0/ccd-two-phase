@@ -3,7 +3,7 @@
 
 台本の側：
     n = run_names.Namae(OUT + "/namae.jsonl", {"M4": [本の名, ...], "S": [...]}, "P 統括")   # 組ごとの始まるはずの本と、止まった時の渡し先。どれも空にできない
-    n.hajime(name) ／ n.sumi(name)          # hajime の行には書いたプロセス（PID・始まりの刻み・boot_id・PID の名前空間）を残す。
+    n.hajime(name) ／ n.sumi(name)          # hajime の行には書いたプロセス（PID・始まりの刻み・起動の印・PID の名前空間）を残す。
                                             # 居なくなった本は「止まった」に数える。居るか確かめられない本は「分からない」と出して鳴る
     n.tome(組の名の並び, tomatta=[止まった本])   # 組を止めた時。まだ始まっていないその組の本を「始めない」にし、渡す 1 行を出す
     n.hajimenai([本の名], tori=[])               # 台帳・メモリ・木の待ちで、始まらないと分かった時（後で hajime が来れば走行中に戻る）。
@@ -47,18 +47,26 @@ def _ns():
         return None
 
 
+def _init():
+    """起動の印の片方：/proc/1 の始まりの刻み（入れ物の再起動で替わる。もう片方の boot_id は、機械の再起動で替わる）。読めなければ None"""
+    return _start(1)[1]
+
+
 def _watashi():
-    """行に残す、書くプロセスの欄"""
-    return dict(pid=os.getpid(), start=_start(os.getpid())[1], boot=_boot(), ns=_ns())
+    """行に残す、書くプロセスの欄。boot・init（起動の印）と ns は環境の識別：手元の記録だけに置き、画面や報告に出さない"""
+    return dict(pid=os.getpid(), start=_start(os.getpid())[1], boot=_boot(), init=_init(), ns=_ns())
 
 
 def ikiteru(e):
     """行を書いたプロセスが、True：居る／False：居ない／None：分からない。
-    boot_id が違えば居ない。欄が欠ける・PID の名前空間が違う・/proc が読めない（無い、以外）は分からない。同じ PID でも刻みが違えば居ない"""
-    boot = _boot()
-    if e.get("boot") and boot and e["boot"] != boot:
+    まず起動の印（boot・init）を見る：どちらかが今と違えば居ない。印が行に無い・今の印が読めない時は分からない。印が同じで、ほかの欄が欠ける・
+    PID の名前空間が違う・/proc が読めない（無い、以外）時も分からない。同じ PID でも刻みが違えば居ない"""
+    boot, init = _boot(), _init()
+    if any(e.get(k) and now and e[k] != now for k, now in (("boot", boot), ("init", init))):
         return False
-    if not (e.get("pid") and e.get("start") and e.get("boot") and e.get("ns")) or not boot or e["ns"] != _ns():
+    if not (e.get("boot") and e.get("init") and boot and init):
+        return None
+    if not (e.get("pid") and e.get("start") and e.get("ns")) or e["ns"] != _ns():
         return None
     iru, start = _start(e["pid"])
     if not iru:
