@@ -142,7 +142,7 @@ theorem crest_budget_direct_R_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s :
     (by norm_num) hcB hCΩ
   rwa [show ((4:ℝ) - 2) = 2 by norm_num, show ((4:ℝ) - 3 / 2) = 5 / 2 by norm_num] at t
 
-/-- **系①・条件なしの数え（`N_替 ≤ C h^{−3}`）⇒ 最大の箱 `|Q_e| ≤ C h^{1.5}`、動かない帯 `F^帯 ≤ C h²`**。(Z3) は仮定しない。 -/
+/-- **系①・(E2) なしの数え（`N_替 ≤ C h^{−3}`。窓の下の文で、橋 `core_of_win_noE2` を通して実の総数で当てる）⇒ 最大の箱 `|Q_e| ≤ C h^{1.5}`、動かない帯 `F^帯 ≤ C h²`**。(Z3) は仮定しない。 -/
 theorem crest_budget_direct_R_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) {cB : ℝ} (hcB : 0 < cB)
@@ -252,7 +252,7 @@ theorem crest_budget_direct_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : S
           Rb.FBand ≤ C * R.h ^ ((4:ℝ) - 1)) :=
   crest_budget_direct c hc hp s hs hJF hJM l hl cb hcb Cc hCc 2 4 (le_refl _) (by norm_num) hcB
 
-/-- **系②・条件なしの数え（丸めの和の仮定つき：欄 (Z3)）：`N_替 ≤ C h^{−3}` ⇒ 最大の箱 `|Q_e| ≤ C h²`、動かない界面の帯の箱 `F^帯 ≤ C h^{2.5}`**。 -/
+/-- **系②・(E2) なしの数え（丸めの和の仮定つき：欄 (Z3)。数えは橋 `core_of_win_noE2` を通して実の総数で当てる）：`N_替 ≤ C h^{−3}` ⇒ 最大の箱 `|Q_e| ≤ C h²`、動かない界面の帯の箱 `F^帯 ≤ C h^{2.5}`**。 -/
 theorem crest_budget_direct_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) {cB : ℝ}

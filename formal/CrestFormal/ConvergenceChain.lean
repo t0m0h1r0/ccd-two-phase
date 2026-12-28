@@ -18,12 +18,14 @@ import CrestFormal.L2.Bootstrap
 6. 名前つきの仮定 `N_替 ≤ C h^{−2}`（**(E2) の帰結**：187 の 5.2 節。`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る。
    (E2) そのものから出る所は紙）。`N_替` で書いた紙の行（`SwRow`：端の層・補題 G の和・対の項の和）から、
    5.2 節の 3 の等式（`Run.pair_identity`・`Run.J_sum_identity`）で (J) の行を導く。**1 本の定理 `convergence_count`**
-   （数え `N_替 ≤ C h^{−κ}` ⇒ `h^{5−κ/2}`）の 2 つの系が、(E2)（κ = 2）の 4 次と、条件なし（κ = 3）の 3.5 次。
+   （数え `N_替 ≤ C h^{−κ}` ⇒ `h^{5−κ/2}`）の 2 つの系が、(E2)（κ = 2）の 4 次と、(E2) なし（κ = 3）の 3.5 次。
+   どちらの数えも、紙では帰納の窓の下の文（(E2) なしの側は 187 の【出 5】）。窓の中だけで仮定する形は 6c 節で、窓の字の無い数えを置く文は、
+   橋 `core_of_win_E2`・`core_of_win_noE2` を通して実の総数で当てる。
    紙の 5.2 節の 4 の「(E2) なし」の道（`−2⟨ζ′,G⟩ − ‖ζ′‖² ≤ −½‖ζ′‖² + 2‖G‖²`）は `convergence_noE2`。
 7. 段 1（`BudgetChain`）の入力 (N1)(N2) へのつなぎ。**主な文は `crest_budget_Ω`**（#1009）：点の写しの残りの和 `Σ_nΩ_n` に条件を置かず、
    全部の箱 `F ≤ C h^q + C₇h^{−1}Σ_nΩ_n`、最大の箱 `|Q_e| ≤ C h^{q−1/2} + C₇h^{−1}Σ_nΩ_n^∞`。系は、①`Σ_nΩ_n ≤ C_Ω·R`（R は残差の和）だけで読む
    `crest_budget_R`（全部の箱 3 次・2.5 次）、②(Z3) を足した**丸めの和の仮定つき**の `crest_budget`・`crest_budget_E2`・`crest_budget_noE2`。
-   `q` ＝曲線の誤差の入力 (N3) の次数。**今の仮定で言えるのは `q = p_b − 1`（(E2) ⇒ 全部の箱 3 次、条件なし ⇒ 2.5 次）**で、
+   `q` ＝曲線の誤差の入力 (N3) の次数。**今の仮定で言えるのは `q = p_b − 1`（(E2) ⇒ 全部の箱 3 次、(E2) なし ⇒ 2.5 次）**で、
    その (N3) は段 2 の結論から出す（`crest_N3_now`）。`q = p_b − 1/2`（3.5 次・3 次）は、証明の無い仮定 (β₂)（192 の 14 節、Issue #892）の下。
    主な文と系①は、(Z3) を仮定しない。系②は、欄 (Z3) `Σ_nΩ_n ≤ K_Ωh^{p_b+1/2}` を仮定する（3 次・2.5 次には余分に強い。(β₂) の下の
    3.5 次・3 次には要る）。192 の行は 2 相の粘性が同じ時の物。
@@ -36,7 +38,7 @@ import CrestFormal.L2.Bootstrap
 
 - 1 節：1 歩の恒等式。 2 節：定数・走りの量。 3 節：1 歩と歩の和（等式）。 4 節：仮定。
 - 5 節：窓と、視野ごとの不等式。 6 節：定理（帰納）と系。 6b 節：`N_替` の形の 1 本の定理と 2 つの系。
-  6c 節：`N_替` と `Σb_n` の限りを、窓の中だけで仮定する形（`core_of_win_E2` が、`convergence_count_E2` とその下流の仮定を、輪なしに出す）。
+  6c 節：`N_替` と `Σb_n` の限りを、窓の中だけで仮定する形（`core_of_win_E2`・`core_of_win_noE2` が、`convergence_count_E2`・`convergence_count_noE2` とその下流の仮定を、輪なしに出す）。
 - 7 節：段 1 へのつなぎ。 8 節：空でない事。 -/
 
 namespace CrestFormal.ConvergenceChain
@@ -548,7 +550,8 @@ structure Core (c : Consts) (R : Run V) : Prop where
   /-- `N_替 ≥ 0`（数） -/
   Nsw_nonneg : 0 ≤ R.Nsw
   /-- **結びの表が替わる数の、窓の線** `√N_替·h⁵ ≤ c_N h^{q+μ}`（帰納の窓を閉じるのに要る。
-  条件なしの数え `N_替 ≤ C h^{−3}` から `q + μ ≤ 7/2` で出る：`Nsw_small_of_count`） -/
+  (E2) なしの数え `N_替 ≤ C h^{−3}` から `q + μ ≤ 7/2` で出る：`Nsw_small_of_count`。その数えも紙では窓の下の文で、走りの全部では
+  `core_of_win_noE2` から出る） -/
   Nsw_small : √R.Nsw * R.h ^ 5 ≤ c.cN * R.h ^ (c.q + c.μ)
   /-- Grönwall の重みの足しは 0 以上 -/
   b_nonneg : ∀ n, 0 ≤ R.b n
@@ -564,7 +567,8 @@ structure Core (c : Consts) (R : Run V) : Prop where
   /-- **段の式**：`Z_m` の試しで `⟨y_m − y_n, v⟩ + (τ/2)a_n(y_m, v) + L_n(v) = 0`（方式。残差 `ρ_n` は `L_n` の中） -/
   stage_eq : ∀ n < R.N, ∀ v ∈ R.Zm n,
     ⟪R.ym n - R.y n, v⟫_ℝ + R.τ / 2 * R.a n (R.ym n) v + R.L n v = 0
-  /-- `y_m ∈ Z_m`（方式） -/
+  /-- `y_m ∈ Z_m`（方式。結びの残差が 0 でない時は、走りの場 `y` でなく、紙の補助の場 `ȳ = y − z`（187 の【量 3】・補題 Z。`z` ＝結びの外れの分）で
+  読む。その時の `z` の分は、残差の和 `R` の内） -/
   ym_mem : ∀ n < R.N, R.ym n ∈ R.Zm n
   /-- **段の相手は段の空間の元** `c_m ∈ Z_m`（3.1 節：跳びの積率を 0 に指定） -/
   cm_mem : ∀ M ≤ R.N, ∀ n < M, R.cm M n ∈ R.Zm n
@@ -1071,7 +1075,7 @@ theorem sw_term_le {h N C κ : ℝ} (hh : 0 < h) (hC : 0 ≤ C) (hN : N ≤ C * 
         mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hN) h5
     _ = √C * h ^ (5 - κ / 2) := by rw [Real.sqrt_mul hC, e1, e5, e2]; ring
 
-/-- 条件なしの数え（κ ≤ … で `q + μ ≤ 5 − κ/2`）から、窓の線 `Core.Nsw_small` の形が出る。 -/
+/-- 数え（κ ≤ … で `q + μ ≤ 5 − κ/2`）から、窓の線 `Core.Nsw_small` の形が出る。 -/
 theorem Nsw_small_of_count {h N C κ r : ℝ} (hh : 0 < h) (h1 : h ≤ 1) (hC : 0 ≤ C)
     (hN : N ≤ C * h ^ (-κ)) (hr : r ≤ 5 - κ / 2) : √N * h ^ 5 ≤ √C * h ^ r :=
   (sw_term_le hh hC hN).trans
@@ -1176,7 +1180,9 @@ theorem convergence_count_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwC
             ≤ KD * (R.h ^ (4:ℝ) + R.τ ^ 2 + R.R) ^ 2 :=
   convergence_count c hc hp s hs hJF hJM Cc hCc 2 4 (le_refl _) (by norm_num)
 
-/-- **系 2：条件なし（`N_替 ≤ C h^{−3}`）⇒ 3.5 次**。`max_n 𝓔_n ≤ K(h^{3.5} + τ² + R)`。 -/
+/-- **系 2：(E2) なし（`N_替 ≤ C h^{−3}`）⇒ 3.5 次**。`max_n 𝓔_n ≤ K(h^{3.5} + τ² + R)`。
+数え `N_替 ≤ C h^{−3}`（187 の【出 5】の `N_n ≤ C/h` の和）は (E2) を使わないが、帰納の窓の下の文。走りの全部でのこの限りは、
+窓の中だけの限りから橋 `core_of_win_noE2` で出し、実の総数で当てる。限りを窓の中だけで仮定する形は `convergence_win_noE2`。 -/
 theorem convergence_count_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts)
     (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (Cc : ℝ) (hCc : 0 ≤ Cc) :
     ∃ K KD h0 : ℝ, 0 < h0 ∧ ∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] (R : Run V),
@@ -1188,7 +1194,7 @@ theorem convergence_count_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : S
 
 /-! ## 6c. 限りを窓の中だけで仮定する形（187 の 5.2 節の「循環しない訳」）
 
-`N_替` と `Σb_n` の限りを、走りの全部でなく「前の歩が全部 `𝓔_k ≤ w·h^r` の間」だけ仮定する。順は
+`N_替` と `Σb_n` の限りを、走りの全部でなく「前の歩が全部 `𝓔_k ≤ w·h^r` の間」だけ仮定する（(E2) ありは `r = 4`、(E2) なしは `r = q + μ ≤ 7/2`）。順は
 定数の束・`C_*`・`c_R` → `K` → `C_w`（`K`・`c₂`・`c_R` の式）→ `h₀`（`C_w` に依ってよい）→ 走り。
 証明は、歩を `M` に切った走りに今の定理を当て、`M` を 1 つずつ増やす帰納（`win_closes`）。 -/
 
@@ -1413,41 +1419,91 @@ theorem core_of_bWin {c : Consts} (hc : c.Valid) {R : Run V} (H : CoreRows c R)
     exact mul_le_mul_of_nonneg_left (X_le hc H' (hh.trans Consts.h0_le_one)) (Consts.K_nonneg hc)
   exact H.core (hb _ hw _ le_rfl fun k hk => all k hk.le) hN
 
-/-- **系 2（(E2) なし、`Σb_n` だけ窓つき）⇒ 3.5 次**。数え `N_替 ≤ C_ch^{−3}` は条件なしの数えなので窓は要らず、
-`Σb_n ≤ B` は、前の歩が全部 `𝓔_k ≤ w·h^{q+μ}` の間だけ。残差の線は今の定理と同じ（`CoreRows` の `R ≤ c₀h^{q+μ}`）。
-`q + μ ≤ 7/2` は、窓の線 `√N_替·h⁵ ≤ c_Nh^{q+μ}`（前は `Core` の仮定の欄）を数えから出すため。 -/
+/-- (E2) なしの窓の定数 `C_w = K(1 + c₂² + c₀ + √C_c)`（`K = Consts.K`・残差の線の `c₀`・数えの `C_c` だけの式。`h₀`・走りの前に決まる）。 -/
+noncomputable def Consts.Cwin3 (c : Consts) (Cc : ℝ) : ℝ := c.K * (1 + c.c2 ^ 2 + c.c0 + √Cc)
+
+/-- **窓の中だけの限りから、走りの全部での `Core`・`SwRow`・数えへの橋**（(E2) なし。`core_of_win_E2` と同じ形）。
+行は、歩を `M` に切り、`N_替` の欄に実の数 `cnt M` を置いて読む。数え `cnt M ≤ C_ch^{−3}`（187 の【出 5】の `N_n ≤ C/h` の和。
+**(E2) は要らないが、数値の曲線の正則を使うので、紙でも帰納の窓の下の文**）と `Σ_{n<M}b_n ≤ B` は、前の歩が全部 `𝓔_k ≤ w·h^{q+μ}` の間だけ。
+窓 `h^{q+μ}`（`q + μ ≤ 7/2`）は、187 の 6 節の窓（(E2) なしの `𝓔 ≤ Kh^{3.5}`。残差つきは `R ≤ c₀h^{5/2+δ}`）を含む。残差の線 `R ≤ c₀h^{q+μ}` は `CoreRows` の欄。
+
+**使い道**：結論の初めの 3 つは、`convergence_count_noE2`・`crest_budget*_noE2`・`crest_budget_direct*_noE2`・`crest_total*_noE2`・
+`EnergyChain.prop_E_noE2`・`HorizonPartner` の `*_noE2_*` が走りに置く仮定「`Core`・`SwRow`・`N_替 ≤ C_ch^{−3}`」そのもの
+（定数は `{ c with cN := √C_c }`、走りは `N_替` の欄に実の総数 `cnt N` を置いた `R.upto R.N (cnt R.N)`）。だから下流の、窓の字の無い数えは、
+この橋を通して実の総数で当てる（全部の歩の誤差の大きさを先に使わない）。 -/
+theorem core_of_win_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (hqμ : c.q + c.μ ≤ 7 / 2)
+    (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM)
+    (Cc : ℝ) (hCc : 0 ≤ Cc) (h₁ : ℝ → ℝ) (R : Run V) (cnt : ℕ → ℝ)
+    (rows : ∀ M ≤ R.N, CoreRows c (R.upto M (cnt M)) ∧ SwRow c s (R.upto M (cnt M)))
+    (hcnt : InWin (c.q + c.μ) h₁ R (fun M => cnt M ≤ Cc * R.h ^ (-(3:ℝ))))
+    (hb : InWin (c.q + c.μ) h₁ R (fun M => ∑ n ∈ range M, R.b n ≤ c.B))
+    (hh : R.h ≤ Consts.h0 { c with cN := √Cc }) (hw : R.h ≤ h₁ (c.Cwin3 Cc)) :
+    Core { c with cN := √Cc } (R.upto R.N (cnt R.N))
+    ∧ SwRow { c with cN := √Cc } s (R.upto R.N (cnt R.N))
+    ∧ cnt R.N ≤ Cc * R.h ^ (-(3:ℝ))
+    ∧ (∀ n ≤ R.N, R.Ed n ≤ c.Kwin Cc * (R.h ^ (7 / 2 : ℝ) + R.τ ^ 2 + R.R))
+    ∧ (∀ n ≤ R.N, R.Ed n ≤ c.Cwin3 Cc * R.h ^ (c.q + c.μ)) := by
+  have hc' : Consts.Valid { c with cN := √Cc } := { hc with cN := Real.sqrt_nonneg Cc }
+  have h1 : R.h ≤ 1 := hh.trans Consts.h0_le_one
+  have hpos : 0 < R.h := by
+    obtain ⟨⟨_, _, H⟩, _⟩ := rows 0 (Nat.zero_le _)
+    exact H.h_pos
+  -- 窓の中の `M` では、切った走りに今の定理が当たる
+  have at_M : ∀ M ≤ R.N, R.Win (c.Cwin3 Cc) (c.q + c.μ) M →
+      Core { c with cN := √Cc } (R.upto M (cnt M))
+      ∧ SwRow { c with cN := √Cc } s (R.upto M (cnt M)) := by
+    intro M hM win
+    obtain ⟨H, S⟩ := rows M hM
+    exact ⟨H.core (hb _ hw M hM win) (Nsw_small_of_count hpos h1 hCc (hcnt _ hw M hM win)
+      (by linarith)), S.layer_end, S.lemmaG, S.pairs⟩
+  have bound : ∀ M ≤ R.N, R.Win (c.Cwin3 Cc) (c.q + c.μ) M →
+      ∀ n ≤ M, R.Ed n ≤ c.Kwin Cc * (R.h ^ (7 / 2 : ℝ) + R.τ ^ 2 + R.R)
+        ∧ R.Ed n ≤ c.Cwin3 Cc * R.h ^ (c.q + c.μ) := by
+    intro M hM win n hn
+    obtain ⟨H, S⟩ := at_M M hM win
+    have b := (convergence_run _ hc' _ H (JRow_of_SwRow hc' hp hs hJF hJM H h1 S) hh).1 n hn
+    have X := X_le_count (c := { c with cN := √Cc }) (κ := 3) (pb := 7 / 2) hp H h1 hCc (by norm_num)
+      (by norm_num) (hcnt _ hw M hM win)
+    refine ⟨(b.trans (mul_le_mul_of_nonneg_left X (Consts.K_nonneg hc'))).trans (le_of_eq ?_),
+      (b.trans (mul_le_mul_of_nonneg_left (X_le hc' H h1) (Consts.K_nonneg hc'))).trans (le_of_eq ?_)⟩
+    · exact (mul_assoc _ _ _).symm
+    · exact (mul_assoc _ _ _).symm
+  have all : ∀ n ≤ R.N, R.Ed n ≤ c.Cwin3 Cc * R.h ^ (c.q + c.μ) :=
+    win_closes fun M hM win => (bound M hM win M le_rfl).2
+  have win : R.Win (c.Cwin3 Cc) (c.q + c.μ) R.N := fun k hk => all k hk.le
+  obtain ⟨H, S⟩ := at_M R.N le_rfl win
+  exact ⟨H, S, hcnt _ hw _ le_rfl win, fun n hn => (bound _ le_rfl win n hn).1, all⟩
+
+/-- **系 2（(E2) なし、窓つき）⇒ 3.5 次**。量化の順：定数の束 `c`・`s`、数えの定数 `C_c` → `K`・`K_D` →
+`C_w = Consts.K·(1 + c₂² + c₀ + √C_c)` → 窓の線 `h₁`（`C_w` に依ってよい）→ `h₀` → 走り。`K`・`K_D`・`C_w` は `h₁`・`h₀`・走りに依らない。
+
+走りごとの仮定は `convergence_win_E2` と同じ形：行は、歩を `M` に切って `N_替` の欄に実の数 `cnt M` を置いて読む。
+**実の数の限り `cnt M ≤ C_ch^{−3}`（187 の【出 5】。(E2) は要らないが、窓の下の文）**と `Σ_{n<M}b_n ≤ B` は、前の歩が全部 `𝓔_k ≤ w·h^{q+μ}` の間だけ。
+残差の線は `CoreRows` の `R ≤ c₀h^{q+μ}`。`q + μ ≤ 7/2` は、窓の線 `√N_替·h⁵ ≤ c_Nh^{q+μ}` を数えから出すため。
+結論の終わりの 2 つは、走りの全部での実の数と `Σb_n` の限り（仮定でなく結論）。 -/
 theorem convergence_win_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (hqμ : c.q + c.μ ≤ 7 / 2)
     (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM)
     (Cc : ℝ) (hCc : 0 ≤ Cc) :
-    ∃ K KD Cw : ℝ, ∀ h₁ : ℝ → ℝ, (∀ w, 0 < h₁ w) → ∃ h0 : ℝ, 0 < h0 ∧ h0 ≤ h₁ Cw ∧
-      ∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] (R : Run V),
-        CoreRows c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-(3:ℝ)) →
-        InWin (c.q + c.μ) h₁ R (fun M => ∑ n ∈ range M, R.b n ≤ c.B) → R.h ≤ h0 →
-          (∀ n ≤ R.N, R.Ed n ≤ K * (R.h ^ (7 / 2 : ℝ) + R.τ ^ 2 + R.R))
-          ∧ R.τ * ∑ n ∈ range R.N, R.Ar R.N n + 1 / 4 * ∑ n ∈ range R.N, ‖R.ζ R.N n‖ ^ 2
-              ≤ KD * (R.h ^ (7 / 2 : ℝ) + R.τ ^ 2 + R.R) ^ 2 := by
-  obtain ⟨c', hc'e⟩ : ∃ c' : Consts, c' = { c with cN := √Cc } := ⟨_, rfl⟩
-  have hc' : c'.Valid := by rw [hc'e]; exact { hc with cN := Real.sqrt_nonneg Cc }
-  have hp' : c'.p = 4 := by rw [hc'e]; exact hp
-  have hJF' : s.KA + s.CG + s.PF ≤ c'.JF := by rw [hc'e]; exact hJF
-  have hJM' : s.PM ≤ c'.JM := by rw [hc'e]; exact hJM
-  obtain ⟨K, KD, h0, h0p, key⟩ := convergence_count_noE2 c' hc' hp' s hs hJF' hJM' Cc hCc
-  refine ⟨K, KD, c'.K * c'.s, fun h₁ h₁p => ⟨min (min h0 c'.h0) (h₁ _),
-    lt_min (lt_min h0p (Consts.h0_pos hc')) (h₁p _), min_le_right _ _,
-    fun V _ _ R H S hN hb hh => ?_⟩⟩
-  have hh0 : R.h ≤ h0 := hh.trans ((min_le_left _ _).trans (min_le_left _ _))
-  have hhc : R.h ≤ c'.h0 := hh.trans ((min_le_left _ _).trans (min_le_right _ _))
-  have hpos : 0 < R.h := by obtain ⟨_, _, H⟩ := H; exact H.h_pos
-  have H' : CoreRows c' R := by rw [hc'e]; exact H
-  have S' : SwRow c' s R := by rw [hc'e]; exact ⟨S.layer_end, S.lemmaG, S.pairs⟩
-  have small : √R.Nsw * R.h ^ 5 ≤ c'.cN * R.h ^ (c'.q + c'.μ) := by
-    rw [hc'e]
-    exact Nsw_small_of_count hpos (hhc.trans Consts.h0_le_one) hCc hN (by show c.q + c.μ ≤ _; linarith)
-  have hb' : InWin (c'.q + c'.μ) h₁ R (fun M => ∑ n ∈ range M, R.b n ≤ c'.B) := by
-    rw [hc'e]; exact hb
-  have C := core_of_bWin hc' H' (fun M hM H'' => JRow_of_SwRow hc' hp' hs hJF' hJM' H''
-    (hhc.trans Consts.h0_le_one) (S'.upto hM)) small hb' hhc (hh.trans (min_le_right _ _))
-  exact key V R C S' hN hh0
+    ∃ K KD Cw : ℝ, 0 ≤ K ∧ Cw = c.K * (1 + c.c2 ^ 2 + c.c0 + √Cc) ∧
+      ∀ h₁ : ℝ → ℝ, (∀ w, 0 < h₁ w) → ∃ h0 : ℝ, 0 < h0 ∧ h0 ≤ h₁ Cw ∧
+        ∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] (R : Run V) (cnt : ℕ → ℝ),
+          (∀ M ≤ R.N, CoreRows c (R.upto M (cnt M)) ∧ SwRow c s (R.upto M (cnt M))) →
+          InWin (c.q + c.μ) h₁ R (fun M => cnt M ≤ Cc * R.h ^ (-(3:ℝ))) →
+          InWin (c.q + c.μ) h₁ R (fun M => ∑ n ∈ range M, R.b n ≤ c.B) → R.h ≤ h0 →
+            (∀ n ≤ R.N, R.Ed n ≤ K * (R.h ^ (7 / 2 : ℝ) + R.τ ^ 2 + R.R))
+            ∧ (∀ n ≤ R.N, R.Ed n ≤ Cw * R.h ^ (c.q + c.μ))
+            ∧ R.τ * ∑ n ∈ range R.N, R.Ar R.N n + 1 / 4 * ∑ n ∈ range R.N, ‖R.ζ R.N n‖ ^ 2
+                ≤ KD * (R.h ^ (7 / 2 : ℝ) + R.τ ^ 2 + R.R) ^ 2
+            ∧ cnt R.N ≤ Cc * R.h ^ (-(3:ℝ)) ∧ ∑ n ∈ range R.N, R.b n ≤ c.B := by
+  have hc' : Consts.Valid { c with cN := √Cc } := { hc with cN := Real.sqrt_nonneg Cc }
+  obtain ⟨_, KD, h0, h0p, key⟩ := convergence_count_noE2 { c with cN := √Cc } hc' hp s hs hJF hJM Cc hCc
+  refine ⟨c.Kwin Cc, KD, c.Cwin3 Cc, mul_nonneg (Consts.K_nonneg hc) (by positivity), rfl,
+    fun h₁ h₁p => ⟨min (min h0 (Consts.h0 { c with cN := √Cc })) (h₁ _),
+      lt_min (lt_min h0p (Consts.h0_pos hc')) (h₁p _), min_le_right _ _,
+      fun V _ _ R cnt rows hcnt hb hh => ?_⟩⟩
+  obtain ⟨H, S, hN, b, w⟩ := core_of_win_noE2 c hc hp hqμ s hs hJF hJM Cc hCc h₁ R cnt rows hcnt hb
+    (hh.trans ((min_le_left _ _).trans (min_le_right _ _))) (hh.trans (min_le_right _ _))
+  exact ⟨b, w, (key V _ H S hN (hh.trans ((min_le_left _ _).trans (min_le_left _ _)))).2, hN, H.b_sum⟩
 
 /-! ## 7. 段 1（局所の収支の整合）へのつなぎ -/
 
@@ -1780,38 +1836,41 @@ theorem crest_X (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : 
         mul_le_mul_of_nonneg_left inner (by linarith)
     _ = _ := by rw [hsx]; ring
 
-/-- **(N3) を、`q = p_b − 1` で段 2 の結論から出す**（仮定に置かない）：曲線の誤差の行
-`Ξ_n ≤ C_Ξh^{−1}(max_{k≤n}𝓔_k + X)`（187 の 5 節の (2.5) と、曲線の空間の逆不等式 `‖∂_s²ν_θ‖ ≤ Ch^{−1}‖ξ_θ‖_{H¹}`）から
+/-- **(N3) を、`q = p_b − 1` で段 2 の結論と、`G_n` の和から出す**：`Ξ_n = ‖∂_s²ν_θ‖ + ‖ξ_θ‖_{H¹} + G_n`（192 の 1 節）の 1 歩の行
+`Ξ_n ≤ C_Ξh^{−1}(max_{k≤n}𝓔_k + X) + G_n`（初めの 2 項は 187 の 5 節の (2.5) と、曲線の空間の逆不等式 `‖∂_s²ν_θ‖ ≤ Ch^{−1}‖ξ_θ‖_{H¹}`）と、
+**1 歩ごとには抑えられない分の和** `Σ_nτG_n ≤ K_Gh^{p_b−1}`（192 の 1 節の上界は `p ≤ 4` で `Ch^{p−1/2}`、この内。(2.5) からは出ない）から
 `Σ_nτΞ_n ≤ K·h^{p_b − 1}`。**今の証明で言えるのはここまで**（192 の 2 節の (N3)）。`K` は走りの全称の前。 -/
 theorem crest_N3_now (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (κ pb : ℝ) (hκ : 2 ≤ κ)
-    (hpb : pb = 5 - κ / 2) {CΞ : ℝ} (hCΞ : 0 ≤ CΞ) :
+    (hpb : pb = 5 - κ / 2) {CΞ : ℝ} (hCΞ : 0 ≤ CΞ) {KG : ℝ} (hKG : 0 ≤ KG) :
     ∃ K h0 : ℝ, 0 ≤ K ∧ 0 < h0 ∧ ∀ (V ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-      (R : Run V) (Rb : BudgetChain.Run ι),
+      (R : Run V) (Rb : BudgetChain.Run ι) (G : ℕ → ℝ),
       Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-κ) → R.R ≤ l.cR * R.h ^ pb →
       Link c l pb R Rb → R.h ≤ h0 →
-      (∀ n < R.N, Rb.Ξ n ≤ CΞ * R.h ^ (-1:ℝ) * (R.Edm n + R.X c.p)) →
+      (∀ n < R.N, Rb.Ξ n ≤ CΞ * R.h ^ (-1:ℝ) * (R.Edm n + R.X c.p) + G n) →
+      ∑ n ∈ range R.N, R.τ * G n ≤ KG * R.h ^ (pb - 1) →
         ∑ n ∈ range Rb.N, Rb.τ * Rb.Ξ n ≤ K * Rb.h ^ (pb - 1) := by
   obtain ⟨sx, h0, sx0, -, h0p, key⟩ :=
     crest_X c hc hp s hs hJF hJM l hl cb hcb Cc hCc κ pb hκ hpb
   have K0 := Consts.K_nonneg hc
   have T0 := hc.T
-  refine ⟨c.T * (CΞ * ((c.K + 1) * sx)), h0, by positivity, h0p,
-    fun V ι _ _ R Rb H S hN hR Li hh curve => ?_⟩
+  refine ⟨c.T * (CΞ * ((c.K + 1) * sx)) + KG, h0, by positivity, h0p,
+    fun V ι _ _ R Rb G H S hN hR Li hh curve Gs => ?_⟩
   obtain ⟨J, hh0, Xle⟩ := key V R H S hN hR hh
   have hhp := H.h_pos
   have τ0 := τ_nonneg hc H
   have hm := (rpow_pos_of_pos hhp (-1:ℝ)).le
   have bound := (convergence_run c hc R H J hh0).1
   have per : ∀ n ∈ range R.N, R.τ * Rb.Ξ n
-      ≤ R.τ * (CΞ * ((c.K + 1) * sx) * R.h ^ (pb - 1)) := fun n hn => by
+      ≤ R.τ * (CΞ * ((c.K + 1) * sx) * R.h ^ (pb - 1)) + R.τ * G n := fun n hn => by
     have hn' := mem_range.mp hn
     have b : R.Edm n ≤ c.K * R.X c.p := partialSups_le _ _ _ fun k hk =>
       bound k (hk.trans hn'.le)
     have e : R.h ^ (-1:ℝ) * R.h ^ pb = R.h ^ (pb - 1) := by
       rw [← rpow_add hhp]; congr 1; ring
-    refine mul_le_mul_of_nonneg_left ((curve n hn').trans ?_) τ0
+    rw [← mul_add]
+    refine mul_le_mul_of_nonneg_left ((curve n hn').trans (add_le_add_left ?_ _)) τ0
     calc CΞ * R.h ^ (-1:ℝ) * (R.Edm n + R.X c.p)
         ≤ CΞ * R.h ^ (-1:ℝ) * ((c.K + 1) * (sx * R.h ^ pb)) := by
           refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hCΞ hm)
@@ -1820,15 +1879,12 @@ theorem crest_N3_now (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (
       _ = CΞ * ((c.K + 1) * sx) * (R.h ^ (-1:ℝ) * R.h ^ pb) := by ring
       _ = _ := by rw [e]
   have s1 := sum_le_sum per
-  rw [sum_const, card_range, nsmul_eq_mul] at s1
-  rw [Li.N, Li.τ, Li.h]
+  rw [sum_add_distrib, sum_const, card_range, nsmul_eq_mul] at s1
+  rw [Li.N, Li.τ, Li.h, add_mul]
   have k : 0 ≤ CΞ * ((c.K + 1) * sx) * R.h ^ (pb - 1) :=
     mul_nonneg (by positivity) (rpow_pos_of_pos hhp _).le
   have := mul_le_mul_of_nonneg_right H.horizon k
-  calc _ ≤ _ := s1
-    _ = (R.N * R.τ) * (CΞ * ((c.K + 1) * sx) * R.h ^ (pb - 1)) := by ring
-    _ ≤ c.T * (CΞ * ((c.K + 1) * sx) * R.h ^ (pb - 1)) := this
-    _ = _ := by ring
+  linarith
 
 /-- **段 1 と段 2 をつないだ 1 本の定理・主な文（`N_替` の形）**：収束の仮定（`Core`・`SwRow`）＋数え `N_替 ≤ C_c h^{−κ}`（κ ≥ 2）＋
 残差 `R ≤ c_R h^{p_b}` ＋つなぎ（`Link`）⇒ 局所の収支の仮定の下で、全部の箱 `F ≤ C h^q + C₇h^{−1}Σ_nΩ_n`、
@@ -1904,7 +1960,7 @@ theorem crest_budget_R_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwCons
   have t := crest_budget_R c hc hp s hs hJF hJM l hl cb hcb Cc hCc 2 4 (le_refl _) (by norm_num) hCΩ
   rwa [show ((4:ℝ) - 1) = 3 by norm_num] at t
 
-/-- **系①・条件なしの数え（`N_替 ≤ C h^{−3}`）⇒ 全部の箱 `F ≤ C h^{2.5}`**。(Z3) は仮定しない（`Σ_nΩ_n ≤ C_Ω·R` だけ）。 -/
+/-- **系①・(E2) なしの数え（`N_替 ≤ C h^{−3}`。窓の下の文で、橋 `core_of_win_noE2` を通して実の総数で当てる）⇒ 全部の箱 `F ≤ C h^{2.5}`**。(Z3) は仮定しない（`Σ_nΩ_n ≤ C_Ω·R` だけ）。 -/
 theorem crest_budget_R_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc)
@@ -1979,7 +2035,7 @@ theorem crest_budget_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts
   · have t := k.2 Lm e
     rwa [hq, show (7 / 2 : ℝ) - 1 / 2 = 3 by norm_num] at t
 
-/-- **系②・条件なしの数え（丸めの和の仮定つき：同）：`N_替 ≤ C h^{−3}` ⇒ 入力 3.5 次**。`q = 2.5`（今の仮定）で全部の箱 `F ≤ C h^{2.5}`、最大の箱 `|Q_e| ≤ C h²`。
+/-- **系②・(E2) なしの数え（丸めの和の仮定つき：同。数えは橋 `core_of_win_noE2` を通して実の総数で当てる）：`N_替 ≤ C h^{−3}` ⇒ 入力 3.5 次**。`q = 2.5`（今の仮定）で全部の箱 `F ≤ C h^{2.5}`、最大の箱 `|Q_e| ≤ C h²`。
 `q = 3`（**(β₂) と、欄 (Z3) の下**）で全部の箱 `F ≤ C h³`、最大の箱 `|Q_e| ≤ C h^{2.5}`。最大の箱は仮定つきの読み。 -/
 theorem crest_budget_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
@@ -2319,15 +2375,17 @@ theorem exW_rows {h : ℝ} {N : ℕ} (hh : 0 < h) (h1 : h ≤ 1) (hN : (N:ℝ) *
   exact ⟨CoreRows.mono hc ⟨_, _, H0⟩ (Nat.cast_nonneg M),
     S0.mono ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩ hh (X_nonneg H0) (Nat.cast_nonneg M)⟩
 
-/-- **空でない事（窓つきの系 1）**：どの `h₀ > 0`・どの窓の線 `h₁` にも、`convergence_win_E2` の仮定を全部満たし、
+/-- **空でない事（窓つきの系 1・系 2）**：どの `h₀ > 0`・どの窓の線 `h₁` にも、`convergence_win_E2` の仮定（窓 `r = 4`、`cnt ≤ h^{−2}`）と
+`convergence_win_noE2` の仮定（窓 `r = q + μ`、`cnt ≤ h^{−3}`。この定数は `q + μ = 7/2`）を全部満たし、
 替わった実の数 `cnt M = M`（1 歩に 1 か所。`C_* = 1`）と `Σb_n` が 0 でない走りが在る。
 窓の限りは、この例では窓が無くても成る。`G = 0`・`R = 0` で、CREST の走りではない。 -/
 theorem nonvacuous_win (h0 : ℝ) (h0p : 0 < h0) (h₁ : ℝ → ℝ) : ∃ (R : Run ℝ) (cnt : ℕ → ℝ),
     0 < R.h ∧ R.h ≤ h0 ∧
     (∀ M ≤ R.N, CoreRows exConstsW (R.upto M (cnt M)) ∧
       SwRow exConstsW ⟨0, 0, 0, 0⟩ (R.upto M (cnt M))) ∧
-    InWin 4 h₁ R (fun M => cnt M ≤ 1 * R.h ^ (-(2:ℝ))) ∧
-    InWin 4 h₁ R (fun M => ∑ n ∈ range M, R.b n ≤ exConstsW.B) ∧ R.R ≤ 0 * R.h ^ 4 ∧
+    (∀ r, InWin r h₁ R (fun M => cnt M ≤ 1 * R.h ^ (-(2:ℝ)))) ∧
+    (∀ r, InWin r h₁ R (fun M => cnt M ≤ 1 * R.h ^ (-(3:ℝ)))) ∧
+    (∀ r, InWin r h₁ R (fun M => ∑ n ∈ range M, R.b n ≤ exConstsW.B)) ∧ R.R ≤ 0 * R.h ^ 4 ∧
     0 < cnt R.N ∧ 0 < ∑ n ∈ range R.N, R.b n ∧ ∀ n, 0 < R.Ed n := by
   obtain ⟨h, hh⟩ : ∃ h, h = min h0 1 := ⟨_, rfl⟩
   have hpos : 0 < h := by rw [hh]; exact lt_min h0p one_pos
@@ -2340,10 +2398,15 @@ theorem nonvacuous_win (h0 : ℝ) (h0p : 0 < h0) (h₁ : ℝ → ℝ) : ∃ (R :
   have en : (1:ℝ) * h ^ (-(2:ℝ)) = 1 / h ^ 2 := by
     rw [rpow_neg hpos.le, one_mul, one_div]; congr 1; exact_mod_cast rpow_natCast h 2
   refine ⟨exRunW h ⌊1 / h ^ 2⌋₊, fun M => M, hpos, by rw [hh]; exact min_le_left _ _,
-    fun M hM => exW_rows hpos h1 hN hM, fun _ _ M hM _ => ?_, fun _ _ M hM _ => ?_, ?_,
+    fun M hM => exW_rows hpos h1 hN hM, fun _ _ _ M hM _ => ?_, fun _ _ _ M hM _ => ?_,
+    fun _ _ _ M hM _ => ?_, ?_,
     Nat.cast_pos.mpr Np, ?_, fun n => ?_⟩
   · show (M:ℝ) ≤ 1 * h ^ (-(2:ℝ))
     rw [en]; exact (Nat.cast_le.mpr hM).trans fl
+  · show (M:ℝ) ≤ 1 * h ^ (-(3:ℝ))
+    have e3 : (1:ℝ) * h ^ (-(2:ℝ)) ≤ 1 * h ^ (-(3:ℝ)) :=
+      mul_le_mul_of_nonneg_left (rpow_le_rpow_of_exponent_ge hpos h1 (by norm_num)) zero_le_one
+    exact ((Nat.cast_le.mpr hM).trans (fl.trans (le_of_eq en.symm))).trans e3
   · show ∑ _n ∈ range M, h ^ 2 ≤ 1
     rw [sum_const, card_range, nsmul_eq_mul]
     exact (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hM) h2.le).trans hN

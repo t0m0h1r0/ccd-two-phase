@@ -332,7 +332,7 @@ theorem convergence_count_E2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : 
             ≤ KD * (R.h ^ (4:ℝ) + R.τ ^ 2 + R.R) ^ 2 :=
   convergence_count_partner c hc hp s hs hJF hJM Cc hCc 2 4 (le_refl _) (by norm_num) Ca hCa
 
-/-- **系 2：条件なし（`N_替 ≤ C h^{−3}`）⇒ 3.5 次**（`convergence_count_noE2` の、`Core.T` を仮定に置かない形）。 -/
+/-- **系 2：(E2) なし（`N_替 ≤ C h^{−3}`。窓の下の文で、橋 `core_of_win_noE2` を通して実の総数で当てる）⇒ 3.5 次**（`convergence_count_noE2` の、`Core.T` を仮定に置かない形）。 -/
 theorem convergence_count_noE2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
     (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (Cc : ℝ)
     (hCc : 0 ≤ Cc) (Ca : ℝ) (hCa : 0 ≤ Ca) :
@@ -376,7 +376,7 @@ theorem convergence_count_E2_fine (c : Consts) (hc : (setT c 0).Valid) (hp : c.p
             ≤ KD * (R.h ^ (4:ℝ) + R.τ ^ 2 + R.R) ^ 2 :=
   convergence_count_fine c hc hp hq s hs hJF hJM Cc hCc 2 4 (le_refl _) (by norm_num) Ca hCa
 
-/-- **(F) の道の系 2：条件なし（`N_替 ≤ C h^{−3}`）⇒ 3.5 次**。 -/
+/-- **(F) の道の系 2：(E2) なし（`N_替 ≤ C h^{−3}`。数えは橋 `core_of_win_noE2` を通して実の総数で当てる）⇒ 3.5 次**。 -/
 theorem convergence_count_noE2_fine (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
     (hq : 1 / 2 ≤ c.q) (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF)
     (hJM : s.PM ≤ c.JM) (Cc : ℝ) (hCc : 0 ≤ Cc) (Ca : ℝ) (hCa : 0 ≤ Ca) :
@@ -438,7 +438,7 @@ theorem crest_budget_E2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p =
   exact ⟨C, h0, h0p, fun V ι _ _ _ R Rb w H P S hN hR L hh =>
     all V ι R Rb (Core.of_partner H P) (swRow_setT _ S) hN hR (link_setT _ L) hh⟩
 
-/-- 系・丸めの和の仮定つき（欄 (Z3)）：条件なしの数え（`N_替 ≤ C h^{−3}`）⇒ 全部の箱 `F ≤ C h^{2.5}`（`q = 2.5`：今の仮定）・`F ≤ C h³`（`q = 3`：(β₂) の下）。
+/-- 系・丸めの和の仮定つき（欄 (Z3)）：(E2) なしの数え（`N_替 ≤ C h^{−3}`。橋 `core_of_win_noE2` を通して実の総数で当てる）⇒ 全部の箱 `F ≤ C h^{2.5}`（`q = 2.5`：今の仮定）・`F ≤ C h³`（`q = 3`：(β₂) の下）。
 最大の箱は (Z2) の最大の列を仮定した読み（`crest_budget_noE2` の形）。 -/
 theorem crest_budget_noE2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
     (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM)

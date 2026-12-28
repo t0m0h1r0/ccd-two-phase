@@ -8,9 +8,12 @@ import CrestFormal.BudgetTotal
 ⇒ `S(T) ≤ Ch^{p_b} + (C₇/a_min)·max_αΣ_nΩ_n^α`（`p_b = 5 − κ/2`）。点の写しの残りの和 `Σ_nΩ_n` に条件を置かず、右辺に残す。
 系①`Σ_nΩ_n ≤ C_Ω·R` だけなら `S(T) ≤ Ch^{p_b}`（`crest_total_R`）。系②`crest_total`・`crest_total_E2`・`crest_total_noE2` は、欄 (Z3) を仮定する
 **丸めの和の仮定つき**の形（次数は①と同じで、(Z3) は余分に強い）。192 の行は 2 相の粘性が同じ時の物。
-(E2) の帰結 `N_替 ≤ C_ch^{−2}` で 4 次、条件なし（`N_替 ≤ Ch^{−3}`）で 3.5 次。
+(E2) の帰結 `N_替 ≤ C_ch^{−2}` で 4 次、(E2) なし（`N_替 ≤ Ch^{−3}`）で 3.5 次。
+どちらの数えも紙では帰納の窓の下の文で、橋 `core_of_win_E2`・`core_of_win_noE2` を通して実の総数で当てる。
 (E2) の帰結と言えるのは、`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る。
 (N1)(N2) と、曲線の誤差 `‖ξ_{θ,n}‖_{H¹}` の大きさは、段 2 の結論から出す（仮定に置かない）。
+**1 歩ごとには抑えられない 2 つの分**（192 の 1・9 節）は、和だけを仮定する：曲線の誤差 `Ξ_n` の中の `G_n`（`Σ_nτG_n ≤ K_Gh^{p_b−1}`）と、
+残りの隙間の中の標本の点の食い違いの分 `Cβ_n^Θ`（`Σ_n ≤ K_βh^{p_b}`）。
 
 **Lean が確かめるのは鎖だけ**。項ごとの上界は名前つきの仮定で、今の CREST がそれを満たす事は Lean の外。
 定理 L の (R4) の全部の箱の列（`LocalAll`・`AllBoxes`）は使わない。 -/
@@ -43,8 +46,8 @@ structure TotalLinkΩ {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (c
   link : Link c l pb R Rb
   /-- 段 1 の共通の仮定（(N1)(N2) のほか） -/
   base : LocalBase cb Rb
-  /-- 10 節の表の 7 行（(R4) は曲線の誤差の項を `‖ξ_θ‖_{H¹}` で読む形） -/
-  rows : BudgetChain.TotalRows cb Cx Rb t G.Ξ
+  /-- 10 節の表の 7 行（(R4) は曲線の誤差の項を `‖ξ_θ‖_{H¹}` と `G_n` で読む形） -/
+  rows : BudgetChain.TotalRows cb Cx Rb t G.Ξ G.Gn
   /-- (P2) -/
   P2 : ∀ n < Rb.N, ∑ e, Rb.M e n = 0
   /-- `ρ_α > 0` -/
@@ -55,11 +58,17 @@ structure TotalLinkΩ {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (c
   Z1 : ∑ n ∈ range Rb.N, Rb.s n ≤ cb.Ks * Rb.h ^ (Rb.p - 1 / 2)
   /-- **(Z1)** 接線 -/
   Z1t : ∑ n ∈ range Rb.N, t n ≤ Kt * Rb.h ^ (Rb.p - 1 / 2)
-  /-- **(Z2)** 全部の列の 1 歩の分け（`BudgetChain.Z2AllParts.parts`）：止めた残り・3′ の式・`ξ` の項・標本の反復の残り -/
+  /-- **(Z2)** 全部の列の 1 歩の分け（`BudgetChain.Z2AllParts.parts`）：止めた残り・3′ の式・`ξ` の項・標本の反復の残り・
+  標本の点の食い違いの分 `Cβ_n^Θ`（187 の (ω4)） -/
   gap : ∀ n < Rb.N, Rb.J n ≤ g.Cρ * G.ρ n
       + g.C3p * Rb.τ * Rb.h ^ (1 / 2 : ℝ) * (Rb.h ^ (9 / 2 : ℝ) + Rb.A n) + g.cξ * Rb.τ * G.Ξ n + G.ω n
+      + G.β n
   /-- 像の曲線の標本の反復の残りの和（`Σ_nC‖ω_n^Γ‖ ≤ CR`、`R ≤ c_Rh^{p_b}` の内） -/
   ω_sum : ∑ n ∈ range Rb.N, G.ω n ≤ g.Kω * Rb.h ^ Rb.p
+  /-- 標本の点の食い違いの分の和（187 の結論と `R ≤ Ch^{p_b}` から：192 の 9 節の (Z2) 全部の行。1 歩ごとの限りではない） -/
+  β_sum : ∑ n ∈ range Rb.N, G.β n ≤ g.Kβ * Rb.h ^ Rb.p
+  /-- 曲線の誤差の、1 歩ごとには抑えられない分の和（192 の 1 節の `G_n` の行。`p ≤ 4` で `Ch^{p−1/2}`、この内） -/
+  G_sum : ∑ n ∈ range Rb.N, Rb.τ * G.Gn n ≤ g.KG * Rb.h ^ (Rb.p - 1)
   /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴` -/
   stop : ∑ n ∈ range Rb.N, G.ρ n ≤ g.Kρ * Rb.h ^ (4:ℝ)
   /-- 曲線の誤差：`‖ξ_{θ,n}‖_{H¹} ≤ C_Ξ(max_{k≤n}𝓔_k + X)`（187 の 5 節の (2.5)：
@@ -153,11 +162,11 @@ theorem crest_total_Ω (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts)
     ⟨_, rfl⟩
   have gv : g'.Valid := by
     rw [hg']
-    exact ⟨hg.Ce, hg.Cξ, hg.Cs, hg.Cρ, hg.C3p, hg.cξ, hg.Kρ, KΞ0, hg.LΛ, hg.Kω⟩
-  refine ⟨(bridge c sx l cb).CS0 Kt (g'.KJall (bridge c sx l cb)) Cx g'.KΞ / am, h0, h0p,
+    exact ⟨hg.Ce, hg.Cξ, hg.Cs, hg.Cρ, hg.C3p, hg.cξ, hg.Kρ, KΞ0, hg.LΛ, hg.Kω, hg.Kβ, hg.KG⟩
+  refine ⟨(bridge c sx l cb).CS0 Kt (g'.KJall (bridge c sx l cb)) Cx g'.KΞ g'.KG / am, h0, h0p,
     fun V P ι _ _ _ _ _ R Rb t G a H S hN hR hh W => ?_⟩
   have per : ∀ α, (Rb α).Stot
-      ≤ (bridge c sx l cb).CS0 Kt (g'.KJall (bridge c sx l cb)) Cx g'.KΞ * R.h ^ pb
+      ≤ (bridge c sx l cb).CS0 Kt (g'.KJall (bridge c sx l cb)) Cx g'.KΞ g'.KG * R.h ^ pb
         + cb.C7 * BudgetChain.Ωmax Rb := by
     intro α
     have w := W α
@@ -170,17 +179,19 @@ theorem crest_total_Ω (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts)
         _ ≤ CΞ * ((c.K + 1) * sx * R.h ^ pb) := mul_le_mul_of_nonneg_left (big n hn.le) hCΞ
         _ = _ := by ring
     have parts : BudgetChain.Z2AllParts g' (Rb α) (G α) := by
-      refine ⟨?_, ?_, ?_, slope, ?_⟩
+      refine ⟨?_, ?_, ?_, ?_, slope, ?_⟩
       · rw [hg']; exact w.gap
       · rw [hg']; exact w.ω_sum
+      · rw [hg']; exact w.β_sum
       · rw [hg']; exact w.stop
       · rw [w.link.p, hpb]; linarith
     have r : (Rb α).Stot
-        ≤ (bridge c sx l cb).CS0 Kt (g'.KJall (bridge c sx l cb)) Cx g'.KΞ * (Rb α).h ^ (Rb α).p
+        ≤ (bridge c sx l cb).CS0 Kt (g'.KJall (bridge c sx l cb)) Cx g'.KΞ g'.KG * (Rb α).h ^ (Rb α).p
           + cb.C7 * ∑ n ∈ range (Rb α).N, (Rb α).Ω n :=
       BudgetChain.total_order_Ω hv hKt hCx gv.KΞ B
         ⟨w.rows.S1, w.rows.S2, w.rows.S3, w.rows.S4, w.rows.S5, w.rows.S6, w.rows.S7⟩ w.Z1 w.Z1t
         (BudgetChain.Z2all_of_parts hv gv B parts) slope
+        (by rw [hg']; exact w.G_sum)
     have o := mul_le_mul_of_nonneg_left (BudgetChain.le_Ωmax Rb α) hcb.C7
     rw [w.link.h, w.link.p] at r
     linarith
@@ -230,7 +241,7 @@ theorem crest_total_R_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConst
   exact crest_total_R c hc hp s hs hJF hJM l hl cb hcb Cc hCc 2 4 (le_refl _) (by norm_num) hKt hCx
     hCΞ hg ham hCΩ
 
-/-- **系①・条件なしの数え（`N_替 ≤ Ch^{−3}`）⇒ `S(T) ≤ Ch^{3.5}`**。(Z3) は仮定しない。 -/
+/-- **系①・(E2) なしの数え（`N_替 ≤ Ch^{−3}`。窓の下の文で、橋 `core_of_win_noE2` を通して実の総数で当てる）⇒ `S(T) ≤ Ch^{3.5}`**。(Z3) は仮定しない。 -/
 theorem crest_total_R_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) {Kt : ℝ} (hKt : 0 ≤ Kt)
@@ -293,7 +304,7 @@ theorem crest_total_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts)
   crest_total c hc hp s hs hJF hJM l hl cb hcb Cc hCc 2 4 (le_refl _) (by norm_num) hKt hCx hCΞ
     hg ham
 
-/-- **系②・条件なしの数え（丸めの和の仮定つき：欄 (Z3)）：`N_替 ≤ Ch^{−3}` ⇒ `S(T) ≤ Ch^{3.5}`**。 -/
+/-- **系②・(E2) なしの数え（丸めの和の仮定つき：欄 (Z3)。数えは橋 `core_of_win_noE2` を通して実の総数で当てる）：`N_替 ≤ Ch^{−3}` ⇒ `S(T) ≤ Ch^{3.5}`**。 -/
 theorem crest_total_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc)

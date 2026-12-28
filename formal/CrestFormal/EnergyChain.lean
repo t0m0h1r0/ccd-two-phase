@@ -344,7 +344,7 @@ theorem prop_E_win (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs
     (hh.trans ((min_le_left _ _).trans (min_le_right _ _))) (hh.trans (min_le_right _ _))
   exact key V (R.upto R.N (cnt R.N)) H S ⟨E.layer, E.grad⟩ hN (hh.trans ((min_le_left _ _).trans (min_le_left _ _)))
 
-/-- **(E2) なし（条件なしの数え `N_替 ≤ C_c h^{−3}`）でも同じ形**：`ΣD_num ≤ C(τ³ + R²)`
+/-- **(E2) なし（数え `N_替 ≤ C_c h^{−3}`。窓の下の文で、橋 `ConvergenceChain.core_of_win_noE2` を通して実の総数で当てる）でも同じ形**：`ΣD_num ≤ C(τ³ + R²)`
 （`(h^{3.5})² = h⁷ ≤ τ³/c₁³`。187 の「`ΣD_num` は、どの場合も `τ³`」の上界の側）。 -/
 theorem prop_E_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (e : EConsts) (he : e.Valid)
