@@ -6,17 +6,19 @@ S の紙は、行 5・線 6 の窓に段 1 の S0・S2（格子 24）の値が�
 線 1〜4・7・8・K_n・e_n・B_N・3 つの曲線の量の式は、yomi_a.py（段 1 の台本）の物をそのまま呼ぶ。ここに在るのは、組・設定の照らし・語。
 
 走りの札（上から）：
-  記録が無い、終わりの行（done・died）が無い → NOT RUN → 判定不能
-  died が在る → M4 は FAIL → 未達（行 2。訳も、頭の設定の違いも問わない）。S は INVALID → 判定不能（行 1）
-  欄・歩・設定・ファイルの欠けか違い → INVALID → 判定不能（行 1）
-  欄はそろうが、使う欄に NaN・無限が在る → M4 は FAIL → 未達（行 2）。S は INVALID（行 1）
+（主の決め：980_awase/KETTEI_dan2.md、de027fd4）
+  記録が無い、終わりの行（done・died）が無い → NOT RUN → 判定不能（行 1）
+  died が在る（書きかけの行も） → M4 は FAIL → 未達（行 2。訳も、頭の設定の違いも問わない）。S は INVALID → 判定不能（行 1）
+  欄・歩・設定・ファイルの欠けか違い → INVALID → 判定不能（行 1。NaN も在れば note に書く）
+  欄はそろうが、使う欄か状態のファイルに NaN・無限が在る → M4 は FAIL → 未達（行 2）。S は INVALID（行 1）
+段 1 で開くのは、名指した 8 本（S0 2、S2 の格子 24 6）の log と deguchi.json だけ。取る値は k と u_rho。
 M4 の語：行 3（測りが何もしなかった）→ 4（ΣK_n）→ 5（線 1・1a・2・3・4 の外）→ 6（全部が内：条件付き）→ 8（それ以外：判定不能）。行 7（達成済み）は出さない。
-S の語：行 4（線 7・8 の外：未達）→ S2 だけ：行 10（窓の入力が無い）・2（格子 24 が 1e-11 以下）・5（読めない）・6（24→36 の傾きが 1.8 より小さい：未達）→ 語はまだ出ない。
+S の語：行 4（線 7・8 の外：未達）→ S2 だけ：行 1（段 1 の相手が欠ける・止まる・NaN・頭や SHA-256 が違う）・2（格子 24 が 1e-11 以下）・5（読めない）・6（24→36 の傾きが 1.8 より小さい：未達）→ 語はまだ出ない。
   線 6 は、隣の格子 3 組のうち 36→48・48→60 が無いので「当てていない」（pass は null）。24→36 が読めて 1.8 より小さい時だけ false。S に合格の語（条件付き・達成済み）は出さない。
 窓（S2、時刻 .25 まで＝格子 36 は 180 歩、24 は 80 歩）：F = Σe_n + 10 ×（同じ滴の S0、格子 24 の |u|_rho の最大）。"""
 import os, sys
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"): os.environ[_v] = "1"
-import hashlib, importlib.util, json, math
+import hashlib, importlib.util, json, math, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -81,11 +83,12 @@ def consts(name):
 
 def check_head(h, C, kotei_sha):
     need(h.get("hyou") == HYOU_SHA, "head の hyou が固定の表と違う")
-    for key, val in dict(name=C["name"], kind=C["kind"], drop=C["drop"], pos=C["pos"], N=C["N"], Nc=C["NC"], M=C["M"], ten=C["ten"], kazu=None, DEEP=0, U=[0.0, 0.0]).items():
+    for key, val in dict(name=C["name"], kind=C["kind"], drop=C["drop"], pos=C["pos"], N=C["N"], Nc=C["NC"], M=C["M"], ten=C["ten"], NTH=C["ten"] * C["NC"], kazu=None, DEEP=0, U=[0.0, 0.0]).items():
         need(key in h and h[key] == val, f"head の {key} が表と違う")
     need(h.get("kn") is True and h.get("force") is False and h.get("load") is False, "head の kn・force・load")
     for key, val in dict(tau=C["tau"], T=C["T"], SGM=C["gamma"], R=C["R"], rL=C["rL"], rH=C["rH"], muL=C["muL"], muH=C["muH"], CQ=0.01).items():
         need(math.isclose(A1.num(h.get(key)), val, rel_tol=1e-12), f"head の {key} が表と違う")
+    c = h.get("start_sha256"); need(isinstance(c, str) and len(c) == 64, "head の start_sha256 が無い")          # 段 2 は s_000.npz とも照らす
     c = h.get("center")
     need(isinstance(c, list) and len(c) == 2 and all(abs(A1.num(a) - b) <= 1e-12 for a, b in zip(c, C["ctr"])), "head の center が表と違う")
     need(isinstance(h.get("sha256"), dict) and h["sha256"].get("kotei980.json") == kotei_sha, "head の kotei980.json の SHA-256 が違う")
@@ -112,67 +115,129 @@ def check_start(c, C):
 KN = ("L0", "L1", "work_s", "work_e", "drop", "mu", "dA", "dual_s", "dual_e", "n_pts", "n_curve", "sg")
 
 
+YOMENAI = (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, ArithmeticError, EOFError, zipfile.BadZipFile)
+
+
 class Fields:
-    """欄を取る。無いか数でなければ Bad、NaN・無限は名を控えて先へ行く"""
-    def __init__(s): s.nan = []
+    """欄を取る。欠け（無い・数でない）と NaN・無限の名を控えて、どちらも先へ行く"""
+    def __init__(s): s.nan, s.lack = [], []
 
     def __call__(s, d, *keys):
+        n = ".".join(map(str, keys))
         for k in keys:
-            need(isinstance(d, (dict, list)) and (k in d if isinstance(d, dict) else len(d) > k), "欄の欠け：" + ".".join(map(str, keys))); d = d[k]
-        need(isinstance(d, (int, float)) and not isinstance(d, bool), "数でない欄：" + ".".join(map(str, keys)))
-        if not math.isfinite(d): s.nan.append(".".join(map(str, keys)))
+            if not (isinstance(d, dict) and k in d or isinstance(d, list) and isinstance(k, int) and len(d) > k): s.lack.append(n); return math.nan
+            d = d[k]
+        if isinstance(d, bool) or not isinstance(d, (int, float)): s.lack.append(n); return math.nan
+        if not math.isfinite(d): s.nan.append(n)
         return float(d)
 
+    def ji(s, q): return "・".join(sorted(set(q))[:8])
 
-def read_run(d, name, kotei_sha, full=True):
-    """dict(status, why, hyou_ok, data)。status：OK・NOT RUN・INVALID・FAIL（M4 の行 2 だけ）。full=False：窓の入力（段 1）。曲線の量と B_N は数えない"""
-    C = consts(name); m4 = C["kind"][0] == "M"; o = dict(status="INVALID", why="", hyou_ok=False, data=None, C=C)
+    def nan_ji(s): return "。NaN か無限の数も在る（" + s.ji(s.nan) + "）" if s.nan else ""
+
+
+def read_log(d, C, kotei_sha, o):
+    """記録の行。(rows, head) か、語の決まった dict（NOT RUN・died）"""
+    m4 = C["kind"][0] == "M"
+    if not os.path.isfile(d + "/log"): return dict(o, status="NOT RUN", why="記録が無い（流していない）")
+    with open(d + "/log", encoding="utf-8", errors="replace") as h: raw = h.read().splitlines()
+    rows, torn = [], []
+    for i, l in enumerate(raw):
+        try: q = json.loads(l)
+        except ValueError: q = None
+        rows.append(q) if isinstance(q, dict) else torn.append(i)
+    head = next((r["head"] for r in rows if isinstance(r.get("head"), dict)), {}); o["hyou_ok"] = head.get("hyou") == HYOU_SHA
+    dead = [r for r in rows if "died" in r]
+    if dead or any(l.lstrip().startswith('{"died"') for l in raw):
+        why = "途中で止まった（died" + (f"、歩 {dead[0]['died']}：{str(dead[0].get('why', ''))[:200]}" if dead else "") + "）"
+        try: check_head(head, C, kotei_sha)
+        except Bad as e: why += f"。頭の設定も合わない（{e}）"
+        return dict(o, status="FAIL" if m4 else "INVALID", why=why)
+    if not any("done" in r for r in rows): return dict(o, status="NOT RUN", why="終わりの行が無い（時間切れ・メモリ切れ・人が止めた、か、まだ流れている）")
+    need(not torn, "log に読めない行"); need(head and "head" in rows[0], "head が無い"); check_head(head, C, kotei_sha)
+    need(any("lines" in r for r in rows), "lines の行が無い"); need(rows[-1].get("done") is True, "終わりの行が最後でない")
+    return rows, head
+
+
+def check_steps(rows, C):
+    recs = [r["rec"] if isinstance(r["rec"], dict) else {} for r in rows if "rec" in r]
+    return recs, [r.get("k") for r in recs] == list(range(C["M"] + 1))
+
+
+def check_deguchi(d, C):
+    with open(d + "/deguchi.json", encoding="utf-8") as h: dg = json.load(h)
+    need(dg.get("name") == C["name"] and dg.get("steps") == C["M"], "deguchi.json の名か歩の数")
+    need(dg.get("log_sha256") == A1.sha_file(d + "/log"), "deguchi.json の SHA-256 が log と違う"); return dg
+
+
+def read_dan1(d, name, kotei_sha):
+    """窓の入力（段 1）。開くのは log と deguchi.json だけ。取る値は k と u_rho だけ（ほかは head と終わりの行の確かめ）"""
+    C = consts(name); o = dict(status="INVALID", why="", hyou_ok=False, data=None, C=C); f = Fields()
     try:
-        if not os.path.isfile(d + "/log"): return dict(o, status="NOT RUN", why="記録が無い（流していない）")
-        with open(d + "/log", encoding="utf-8", errors="replace") as h: raw = h.read().splitlines()
-        rows, torn = [], []
-        for i, l in enumerate(raw):
-            try: q = json.loads(l)
-            except ValueError: q = None
-            rows.append(q) if isinstance(q, dict) else torn.append(i)
-        head = next((r["head"] for r in rows if isinstance(r.get("head"), dict)), {}); o["hyou_ok"] = head.get("hyou") == HYOU_SHA
-        dead = [r for r in rows if "died" in r]
-        if dead or any(l.lstrip().startswith('{"died"') for l in raw):
-            why = "途中で止まった（died" + (f"、歩 {dead[0]['died']}：{str(dead[0].get('why', ''))[:200]}" if dead else "") + "）"
-            try: check_head(head, C, kotei_sha)
-            except Bad as e: why += f"。頭の設定も合わない（{e}）"
-            return dict(o, status="FAIL" if m4 else "INVALID", why=why)
-        if not any("done" in r for r in rows): return dict(o, status="NOT RUN", why="終わりの行が無い（時間切れ・メモリ切れ・人が止めた、か、まだ流れている）")
-        need(not torn, "log に読めない行"); need(head and "head" in rows[0], "head が無い"); check_head(head, C, kotei_sha)
-        need(any("lines" in r for r in rows), "lines の行が無い"); need(rows[-1].get("done") is True, "終わりの行が最後でない")
-        recs = [r["rec"] for r in rows if "rec" in r]
-        need(all(isinstance(r, dict) for r in recs) and [r.get("k") for r in recs] == list(range(C["M"] + 1)), "歩の欠けか重なり、か、歩の数が表と違う")
-        f = Fields(); E_next = f(rows[-1], "E_next", 0)
+        q = read_log(d, C, kotei_sha, o)
+        if isinstance(q, dict): return q
+        recs, ok = check_steps(q[0], C); u = [f(r, "u_rho") for r in recs]
+        need(not f.lack, "欄の欠け：" + f.ji(f.lack)); need(ok, "歩の欠けか重なり、か、歩の数が表と違う"); need(not f.nan, "NaN か無限の数"); check_deguchi(d, C)
+        return dict(o, status="OK", data=dict(state=[dict(u=v) for v in u]))
+    except Bad as e: return dict(o, why=str(e) + f.nan_ji())
+    except YOMENAI as e: return dict(o, why="読めないか欠け：" + type(e).__name__ + f.nan_ji())
+
+
+def read_states(d, C, f):
+    """段 2 の状態の全部。曲線（s の c1）と cells を返す。有限でない数の在るファイルの名は f.nan に足す"""
+    import numpy as np
+    curves, cells = [], []
+    for k in range(C["M"] + 1):
+        for name, keys in ((f"s_{k:03d}.npz", ("c1", "y1", "cells")),) + (((f"st_{k:03d}.npz", ("cm", "ym")),) if k else ()):
+            with np.load(f"{d}/{name}") as z:
+                q = {i: np.array(z[i]) for i in z.files}
+            need(set(keys) <= set(q), "状態の欄の欠け：" + name); need(all(v.dtype.kind in "iufc" for v in q.values()), "状態の数でない欄：" + name)
+            if not all(np.isfinite(v).all() for v in q.values()): f.nan.append(name)
+            if "c1" in keys: curves.append(q["c1"]); cells.append(q["cells"].tolist())
+    return curves, cells
+
+
+def read_run(d, name, kotei_sha):
+    """段 2 の 1 本。dict(status, why, hyou_ok, data)。status：OK・NOT RUN・INVALID・FAIL（M4 の行 2 だけ）"""
+    C = consts(name); m4 = C["kind"][0] == "M"; o = dict(status="INVALID", why="", hyou_ok=False, data=None, C=C); f = Fields()
+    nan = lambda: dict(o, status="FAIL" if m4 else "INVALID", why="NaN か無限の数：" + f.ji(f.nan))
+    try:
+        q = read_log(d, C, kotei_sha, o)
+        if isinstance(q, dict): return q
+        rows, head = q; recs, ok = check_steps(rows, C); E_next = f(rows[-1], "E_next", 0)
         state = [dict(u=f(r, "u_rho"), spd=max(f(r, "umax_L"), f(r, "umax_H")), area=f(r, "area"), E=f(r, "E")) for r in recs]; steps = []; cells = []
         for r in recs[1:]:
             s = {q: f(r, "kn", q) for q in KN}
             s.update(before=f(r, "E_step", "before"), after=f(r, "E_step", "after"), visc=f(r, "E_step", "visc"), work=f(r, "work"), dsurf=f(r, "dsurf"), theta=f(r, "stop", "theta"), map=f(r, "stop", "map"))
             cells.append([f(r, "cells", 0), f(r, "cells", 1)]); steps.append(s)
-        if f.nan: return dict(o, status="FAIL" if m4 else "INVALID", why="NaN か無限の数：" + "・".join(sorted(set(f.nan))[:8]))
+        need(not f.lack, "欄の欠け：" + f.ji(f.lack)); need(ok, "歩の欠けか重なり、か、歩の数が表と違う")          # 欠けが NaN より先（行 1）
+        if f.nan: return nan()
         need(all(s["work"] == 0 for s in steps), "外力の仕事が 0 でない（表は外力なし）")
         need(all(math.isclose(s["sg"], C["gamma"], rel_tol=1e-12) for s in steps), "sg が表と違う")
-        need(all(os.path.isfile(f"{d}/s_{i:03d}.npz") and (i == 0 or os.path.isfile(f"{d}/st_{i:03d}.npz")) for i in range(C["M"] + 1)), "状態のファイルの欠け")
-        with open(d + "/deguchi.json", encoding="utf-8") as h: dg = json.load(h)
-        need(dg.get("name") == name and dg.get("steps") == C["M"], "deguchi.json の名か歩の数")
-        need(dg.get("log_sha256") == A1.sha_file(d + "/log") and dg.get("gate_sha256") == A1.sha_file(d + "/gate.jsonl"), "deguchi.json の SHA-256 が log・gate と違う")
-        import numpy as np
-        with np.load(d + "/s_000.npz") as q: c = np.array(q["c1"])
-        need(hashlib.sha256(c.tobytes()).hexdigest() == head.get("start_sha256"), "s_000.npz の曲線が head の始めと違う"); check_start(c, C)
+        files = [f"s_{i:03d}.npz" for i in range(C["M"] + 1)] + [f"st_{i:03d}.npz" for i in range(1, C["M"] + 1)]; gone = [n for n in files if not os.path.isfile(f"{d}/{n}")]
+        if gone:          # 欠けが先。在るファイルの NaN は note に書く
+            import numpy as np
+            for n in files:
+                if n not in gone:
+                    with np.load(f"{d}/{n}") as z:
+                        if not all(np.isfinite(z[i]).all() for i in z.files): f.nan.append(n)
+            raise Bad("状態のファイルの欠け：" + f.ji(gone))
+        curves, scells = read_states(d, C, f); dg = check_deguchi(d, C); need(dg.get("gate_sha256") == A1.sha_file(d + "/gate.jsonl"), "deguchi.json の SHA-256 が gate と違う")
+        if f.nan: return nan()
+        need(all(c.shape == (C["NC"],) and c.dtype.kind == "c" for c in curves), "状態の曲線の形")
+        need(scells == [[0, 0]] + cells, "log の cells と状態の cells が合わない")
+        need(all(abs(A1.Curve(c).A - q["area"]) <= 1e-9 * abs(q["area"]) for c, q in zip(curves, state)), "記録の area と状態の曲線が合わない")
+        c = curves[0]; need(hashlib.sha256(c.tobytes()).hexdigest() == head["start_sha256"], "s_000.npz の曲線が head の始めと違う"); check_start(c, C)
         data = dict(state=state, steps=steps, E_next=E_next, cells=[k + 1 for k, v in enumerate(cells) if v != [0.0, 0.0]])
-        if full and not m4:
+        if not m4:
             A1.N = C["N"]          # yomi_a.py の曲線の量は、格子の数をその名から取る
             data["curve"] = A1.curve_quantities(d, C, [q["area"] for q in state])
             with open(d + "/bn.json", encoding="utf-8") as h: b = json.load(h)
             data["B_N"] = A1.bn_value(c, C["gamma"])
             need(b.get("name") == name and math.isclose(float(b["B_N"]), data["B_N"], rel_tol=1e-12), "B_N が 2 本の台本で合わない")
         return dict(o, status="OK", data=data)
-    except Bad as e: return dict(o, why=str(e))
-    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, ArithmeticError) as e: return dict(o, why="読めないか欠け：" + type(e).__name__)
+    except Bad as e: return dict(o, why=str(e) + f.nan_ji())
+    except YOMENAI as e: return dict(o, why="読めないか欠け：" + type(e).__name__ + f.nan_ji())
 
 
 # ---------------- M4 ----------------
@@ -216,14 +281,14 @@ def window(data, C, s0, s2):
 
 
 def s_word(kind, lines, w):
-    """元の紙 2 節の語の表の行 2・4〜6・10（行 1 は read_run）。合格の語は出さない"""
+    """元の紙 2 節の語の表の行 2・4〜6・10 と、段 1 の相手が使えない時の行 1（自分の行 1 は read_run）。線 7・8 の外（未達）が先。合格の語は出さない"""
     out = [k for k in ("7", "8") if lines[k]["pass"] is False]
-    if out: return 4, "未達", "線 " + "・".join(out) + " の外"
+    if out: return 4, "未達", "線 " + "・".join(out) + " の外" + ("。窓も当てられない：" + w["why"] if w and w["state"] == "入力が無い" else "")
     if not all(lines[k]["pass"] is True for k in ("7", "8")): return 10, "判定不能", "それ以外（線の内とも外とも決まらない）"
     inside = "大きさの線（7・8）は内。"
     if kind == "S2":
         s = w["state"]
-        if s == "入力が無い": return 10, "判定不能", inside + "窓を当てられない：" + w["why"]
+        if s == "入力が無い": return 1,"判定不能", inside + "窓を当てられない：" + w["why"]
         if s == "試しにならない": return 2, "判定不能", inside + "同じ滴・位置の格子 24 の |u|_rho が 1e-11 以下（不等間隔の円が試しになっていない）"
         if s == "読めない": return 5, "判定不能", inside + "次数は読めない（格子 36 の値が 1e-11 より大きく 100F より小さい）"
         if s == "1.8 より小さい": return 6, "未達", inside + "線 6 の外：24→36 の傾きが 1.8 より小さい。2 次以上と合わない"
@@ -235,7 +300,7 @@ def s_word(kind, lines, w):
 # ---------------- 組み立て ----------------
 def load(sheet, dan1, dan2, kotei_sha):
     r = {n: read_run(os.path.join(dan2, n), n, kotei_sha) for n in NAMES[sheet]}
-    if sheet == "S": r.update({n: read_run(os.path.join(dan1, n), n, kotei_sha, full=False) for n in DAN1})
+    if sheet == "S": r.update({n: read_dan1(os.path.join(dan1, n), n, kotei_sha) for n in DAN1})
     return r
 
 
@@ -244,7 +309,7 @@ def judge_run(name, reads):
     r = reads[name]; C, data = r["C"], r["data"]; m4 = C["kind"][0] == "M"
     o = dict(status=r["status"], hyou_ok=r["hyou_ok"], complete=r["status"] == "OK", row=None, word=None, note=r["why"], lines={k: {"pass": None, "worst": None} for k in LINES}, F=None, ident_dn_max=None, p_RA_max=None, p_nominalR_max=None)
     if r["status"] != "OK":
-        o["row"], o["word"] = {"FAIL": (2, "未達"), "INVALID": (1, "判定不能"), "NOT RUN": (None, "判定不能")}[r["status"]]; return o, None
+        o["row"], o["word"] = {"FAIL": (2, "未達"), "INVALID": (1, "判定不能"), "NOT RUN": (1, "判定不能")}[r["status"]]; return o, None
     o["ident_dn_max"] = A1.identity(data); o["cells_ga_0_de_nai_ho"] = data["cells"]
     if m4:
         lines, x = A1.energy_lines(data, C); o["lines"].update(lines); o["row"], o["word"], o["note"] = m4_word(x, o["lines"]); h = per_step(data, C); V = x["V"]
