@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ccd-two-phase#1037 段 2 を流す 1 枚（紙 1037_p0_kotei.md の 9 節）。計算の台帳が通した時だけ、台帳の入口から流す。python は、計算の仮想環境の物が先に見つかる事。
-#   bash design/checks/1037_p0.sh shiken 出力の場所    格子 24 の門と対照だけ（timeout 100）
-#   bash design/checks/1037_p0.sh honban 出力の場所    格子 24（timeout 180）→ 36（timeout 420）→ 語。24 が 0 でない符号で終わったら 36 は流さない
+#   bash design/checks/1037_p0.sh shiken 出力の場所    格子 24 の門と対照と、一定の速度での通しの試し（timeout 100）
+#   bash design/checks/1037_p0.sh honban 出力の場所    格子 24（timeout 180）→ 36（timeout 420）→ 語。24 が 0 でない符号（「読めない」は 4）で終わったら 36 は流さない
 if [ $# -ne 2 ]; then echo "使い方：1037_p0.sh shiken|honban 出力の場所"; exit 2; fi
 ugoki=$1; basho=$(realpath -m -- "$2") || exit 2
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 2

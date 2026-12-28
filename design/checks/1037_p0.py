@@ -1,12 +1,14 @@
 """ccd-two-phase#1037（13Y の P0）段 2：始めの状態 (c0, y0) で q = K*(c0) P((theta(c0, y0).grad) y0) を数える。
-固定の紙：design/checks/1037_p0_kotei.md の版 2（7287580c10850c38e41f7f6bf934a9470192cc83）。足した決め s1〜s7：票の投稿 8156438824（紙と食い違えば投稿が正しい）。
+固定の紙：design/checks/1037_p0_kotei.md の版 2（7287580c10850c38e41f7f6bf934a9470192cc83）。足した決め：票の投稿 8156438824（s1〜s7）と 8156816831（終了の符号、通しの試し、読み方）。紙と食い違えば投稿が正しい。
 「n 節」は紙の節。crest/step は読むだけ。
 
 使い方（格子ごとに 1 プロセス。流す 1 枚は 1037_p0.sh。動きに既定は無い）
   source crest/step/env.sh theoremA 24 1; python crest/step/envgate.py design/checks/1037_p0.py 出力の場所/24 shiken|honban
   python design/checks/1037_p0.py 出力の場所 verdict          （計算なし。格子 24・36 の JSON から語を出す）
-  shiken ：格子 24 だけ。門と対照 I・IIa〜IId だけ（本番の q・Q・Q_n・ε・ε_n を計算しない。max|γ|・|θ| も書かない）
+  shiken ：格子 24 だけ。門 → 対照 I・IIa〜IId → 通しの試し（本番と同じ関数 tooshi を、y0 の代わりに一定の速度 y_U で 1 回。数は記録だけで、線も語も無い）。
+           本番の q・Q・Q_n・ε・ε_n を計算しない。y0 から作った γ・θ・q の数も書かない
   honban ：門 → 対照 → ε → Q の順。Q の側が外れたら、そこで「読めない」と外れた行だけを書いて終わる（ε も Q も q の列も置かない）
+  「読めない」で終わった時の終了の符号は 4（格子 24 で外れたら 36 は流れない）
 
 語の表（7 節。s1：「読めない」を先に見る。その決めのどれか 1 つに当たれば、ほかの 2 行は当てない。Q_n も同じ）
   Q  読めない       ：門か対照がどちらかの格子で外れた／台本が止まった／測りが動いていない／Q か ε が有限の数でない／ほかの全部
@@ -26,6 +28,7 @@ SEN_II = .02                    # 5 節 IIb・IIc・IId（Q(差) <= .02 Q(自分
 SEN_OMOMI, SEN_KOUSOKU, SEN_RYUURYOU = 1e-9, 1e-10, 1e-10      # 6 節の門：相 L の重み／S.C@y0／曲線を通る流量
 SEN_MENSEKI, SEN_CHUUSHIN, SEN_KU = 1e-3, 1e-3, 1e-10          # 6 節の門：面積／中心、s3：K*y_U - U
 SEN_KYORI = 1e-6                # 6 節：表の替わる面までの距離 / h
+FUGO = 4                        # 「読めない」で終わった時の終了の符号（投稿 8156816831 の決め 1。片方が「読めない」なら語は決まるので、36 の使えない値を開かない）
 # ---- 設定（紙の 3〜6 節） ----
 R0, CTR0, TE, W = .26, (.5473, .5119), .075, .08
 NG, NGC, NG2, NGC2 = 12, 24, 16, 32         # 点の則：基と、ε_求 の細かい方
@@ -37,8 +40,6 @@ GATE_SHA = {"envgate.py": "ed536f4f27b118f6be9a6cc5a4420e3d5bd277289cfb118c35ea4
             "env.sh": "efc9e6bf347fc16921d448583f522812ae055d90a870a170e1c9f5b14d1fff09",
             "MANIFEST.json": "51aed34054ee28013c95e3eebf6415726947fe343aa9bb371d512dd131920f6c"}
 KORE = "ba curve cut fastA fastpy r2move r2space r2step r3fast r3g r3o2 r3r_d r3t t4 theta".split()      # 必ず crest/step から読み込まれている物
-# ---- 紙と票の字で決まらない所。None の間は、計算の動きは始まらない（主が票で固定してから入れる） ----
-KIME = {"門か対照が外れて「読めない」と書いて終わった時の、終了の符号": None}      # 0：格子 36 も流れる／0 でない数：36 は流れない（1037_p0.sh）
 HERE = os.path.dirname(os.path.abspath(__file__)); STEP = os.path.normpath(os.path.join(HERE, "..", "..", "crest", "step"))
 KOU = ("ε_丸", "ε_反", "ε_求", "ε_切", "Q_Ⅰ")
 
@@ -60,8 +61,6 @@ def kiri(n): return [slice(a, a + KIRI) for a in range(0, n, KIRI)]
 
 
 def hakaru(out, mode):
-    kimetenai = [k for k, v in KIME.items() if v is None]
-    if kimetenai: sys.exit("始めない。まだ決めていない所：" + "／".join(kimetenai))
     path = f"{out}.{mode}.json"
     if os.path.exists(path): sys.exit("始めない。この出力はもう在る")
     t0 = time.time()
@@ -73,14 +72,14 @@ def hakaru(out, mode):
     gyou, kiroku = [], {}
     def iu(dan, na, atai, sen, naru, gawa="Q", **k): gyou.append(dict(段=dan, 名=na, 値=kazu(atai), 線=sen, 成=bool(naru), 側=gawa, **{a: kazu(b) for a, b in k.items()}))
     def matome(joutai, **k):
-        kaku(path, dict(票="ccd-two-phase#1037", 紙="7287580c10850c38e41f7f6bf934a9470192cc83", 決め="8156438824", 固定の行=KOTEI, 動き=mode, N=N, 状態=joutai, 台本=sha(os.path.abspath(__file__)), 照らした版=shas,
+        kaku(path, dict(票="ccd-two-phase#1037", 紙="7287580c10850c38e41f7f6bf934a9470192cc83", 決め=["8156438824", "8156816831"], 固定の行=KOTEI, 動き=mode, N=N, 状態=joutai, 台本=sha(os.path.abspath(__file__)), 照らした版=shas,
                         版=dict(python=sys.version.split()[0], numpy=np.__version__, scipy=scipy.__version__), 外れた行=[g for g in gyou if not g["成"]], 門と対照=gyou, **kiroku, **k,
                         秒=time.time() - t0, 最大メモリ_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/2**20))
         print("\n".join(KOTEI)); print(f"格子 {N} {mode}：{joutai}")
     def kugiri():
         """Q の側の行が 1 つでも外れていれば、ここで終わる"""
         bad = [g["名"] for g in gyou if not g["成"] and g["側"] == "Q"]
-        if bad: matome("読めない"); print("外れた行：" + "／".join(bad)); sys.exit(KIME["門か対照が外れて「読めない」と書いて終わった時の、終了の符号"])
+        if bad: matome("読めない"); print("外れた行：" + "／".join(bad)); sys.exit(FUGO)
 
     # ==== 照らし（9 節。計算の前） ====
     with open(os.path.join(STEP, "MANIFEST.json"), encoding="utf-8") as f: man = json.load(f)
@@ -218,39 +217,48 @@ def hakaru(out, mode):
         for a, (x, y, w) in p1.items(): X = x + 1j*y; Xh, _ = theta.fit(z - dl*c3*nn, c0, W, [X[i] for i in kiri(len(X))], tol=0., nmax=3); thd[-1][a] = (np.concatenate(Xh) - X)/dl
     kuraberu("Ⅱc", shaei(k1, idou(p1, {a: 2*thd[1][a] - thd[0][a] for a in p1}))[0] - qII, qII); del thd
     bad_iu("対照"); kugiri()
-    if mode == "shiken": matome("門と対照が成った（Q の側）"); return
 
-    # ==== 本番：ε（6 節） ====
-    sen0 = .01*h**4/2.556; zero = tuple(a for a in "LH" if np.abs(g0[a]).max() <= sen0)      # 4 節の読みの注 2（道 A の全部の読みで同じ相。道 B は 4 節の字のまま）
-    q, inf = michi_A(k1, C1, ft1, y0, y0, zero); eps = {}; ugoki = {}
-    eps["ε_丸"] = Qs(michi_A(k1, C1, ft1, yR, yR, zero)[0] - q)
-    q10, m10 = shaei(k1, inf["f"], NAOSHI2); eps["ε_反"] = Qs(q10 - q); ugoki["解きの直しの回数"] = (inf["m"], m10)
-    e2 = Qs(michi_A(k1, C2, ashi(C2, p1), y0, y0, zero)[0] - q); ugoki["n_s"] = (C1[0].n, C2[0].n)
-    taus = [1.8*h*h/j for j in TAU_WARI]; ugoki["道 B の τ"] = tuple(taus); fB = []
-    for tau in taus:                                                                          # 道 B（4 節）
-        ct = cfrom(cvec(c0) + tau*(Kst @ y0)); fB.append({})
-        for a, (x, y, w) in p1.items():
-            gx, gy, _, _, b = T3.flow(S, a, y0, z.real, z.imag, tau); BAD[1] += int(b.sum()); Xs = []
-            for i in kiri(len(x)): xx, yy, _, _, b = T3.flow(S, a, y0, x[i], y[i], tau); BAD[0] = max(BAD[0], float(w[i][b].sum())); Xs.append(xx + 1j*yy)
-            Xh, _ = theta.fit(gx + 1j*gy, ct, W, Xs, tol=0., nmax=3); f = (hayasa(a, y0, np.concatenate(Xh), w) - hayasa(a, y0, np.concatenate(Xs), w))/tau; fB[-1][a] = np.concatenate([f.real, f.imag])
-    eps["ε_切"] = Qs(shaei(k1, {a: 2*fB[1][a] - fB[0][a] for a in p1})[0] - q); del fB, k1
-    k2 = kumi(p2); e1 = Qs(michi_A(k2, C1, ashi(C1, p2), y0, y0, zero)[0] - q); del k2; ugoki["点の総数"] = tuple(sum(len(p[a][0]) for a in p) for p in (p1, p2))
-    eps["ε_求"] = [a + b for a, b in zip(e1, e2)]; eps["Q_Ⅰ"] = QI
-    for na, (a, b) in ugoki.items(): iu("測りが動いた事", na, a, "替えた値と違い、0 でない", a != b and min(a, b) > 0, 替えた値=b)
-    bad_iu("ε")
-    # ==== Q（6・7 節） ====
-    Qv = Qs(q); es = [sum(eps[k][j] for k in KOU) for j in (0, 1)]
+    # ==== ε・Q・記録（6・7 節）。本番は y0、試験は y_U で、同じ関数を通す ====
+    def tooshi(y, dan, chuu2):
+        """始めの速度 y での q と ε の 5 項と記録。替えた設定の行と、印の付いた点の行だけを足す。chuu2：4 節の読みの注 2 を当てるか"""
+        nonlocal k1
+        g = gamma(C1, y); sen0 = .01*h**4/2.556; chiisai = tuple(a for a in "LH" if np.abs(g[a]).max() <= sen0); zero = chiisai if chuu2 else ()      # 道 A の全部の読みで同じ相。道 B は 4 節の字のまま
+        q, inf = michi_A(k1, C1, ft1, y, y, zero); eps = {}; ugoki = {}
+        eps["ε_丸"] = Qs(michi_A(k1, C1, ft1, y + yU, y + yU, zero)[0] - q)
+        q10, m10 = shaei(k1, inf["f"], NAOSHI2); eps["ε_反"] = Qs(q10 - q); ugoki["解きの直しの回数"] = (inf["m"], m10)
+        e2 = Qs(michi_A(k1, C2, ashi(C2, p1), y, y, zero)[0] - q); ugoki["n_s"] = (C1[0].n, C2[0].n)
+        taus = [1.8*h*h/j for j in TAU_WARI]; ugoki["道 B の τ"] = tuple(taus); fB = []
+        for tau in taus:                                                                      # 道 B（4 節）
+            ct = cfrom(cvec(c0) + tau*(Kst @ y)); fB.append({})
+            for a, (x, z2, w) in p1.items():
+                gx, gy, _, _, b = T3.flow(S, a, y, z.real, z.imag, tau); BAD[1] += int(b.sum()); Xs = []
+                for i in kiri(len(x)): X1, X2, _, _, b = T3.flow(S, a, y, x[i], z2[i], tau); BAD[0] = max(BAD[0], float(w[i][b].sum())); Xs.append(X1 + 1j*X2)
+                Xh, _ = theta.fit(gx + 1j*gy, ct, W, Xs, tol=0., nmax=3); f = (hayasa(a, y, np.concatenate(Xh), w) - hayasa(a, y, np.concatenate(Xs), w))/tau; fB[-1][a] = np.concatenate([f.real, f.imag])
+        eps["ε_切"] = Qs(shaei(k1, {a: 2*fB[1][a] - fB[0][a] for a in p1})[0] - q); del fB; k1 = None      # 基の点の組は、ここで捨てる（メモリ）
+        k2 = kumi(p2); e1 = Qs(michi_A(k2, C1, ashi(C1, p2), y, y, zero)[0] - q); del k2; ugoki["点の総数"] = tuple(sum(len(p[a][0]) for a in p) for p in (p1, p2))
+        eps["ε_求"] = [a + b for a, b in zip(e1, e2)]; eps["Q_Ⅰ"] = QI
+        for na, (a, b) in ugoki.items(): iu(dan, na, a, "替えた値と違い、0 でない", a != b and min(a, b) > 0, 替えた値=b)
+        bad_iu(dan)
+        Qv = Qs(q); es = [sum(eps[k][j] for k in KOU) for j in (0, 1)]; sp = np.abs(C1[0].d1); obi = {a: np.abs(ft1[a][1]) < W for a in p1}
+        ji = lambda a, v2: float(np.sqrt((p1[a][2]*v2)[obi[a]].sum()/p1[a][2][obi[a]].sum()))
+        ki = {f"相 {a}": {"max|γ|": float(np.abs(g[a]).max()), "γ の弧の 2 乗平均": float(np.sqrt((g[a]**2*sp).sum()/sp.sum())), "θ の帯の 2 乗平均": ji(a, np.abs(inf["th"][a])**2),
+                          "(θ·∇)y の帯の 2 乗平均": ji(a, inf["f"][a][:len(p1[a][0])]**2 + inf["f"][a][len(p1[a][0]):]**2)} for a in "LH"}
+        d = {"Q": Qv[0], "ε": es[0], "ε の項": {k: eps[k][0] for k in KOU}, "ε_求 の内訳": {"点": e1[0], "標本": e2[0]}, "q": q.tolist()}
+        dn = {"Q_n": Qv[1], "ε_n": es[1], "ε_n の項": {k: eps[k][1] for k in KOU}, "ε_n の内訳（求）": {"点": e1[1], "標本": e2[1]}, "Q_n/Q": Qv[1]/Qv[0] if Qv[0] else None}
+        return dict(Qv=Qv, es=es, eps=eps, d=d, dn=dn, 記録=ki, 相=list(zero))
+    if mode == "shiken":
+        # 通しの試し（投稿 8156816831 の決め 2）。y_U では γ が丸めだけなので、注 2 は当てない（当てると θ がちょうど 0 になり、通したい行を飛ばす）
+        o = tooshi(yU, "通しの試し", False); kazu5 = {k: dict(zip(("2 乗平均", "法線の 2 乗平均"), o["eps"][k])) for k in KOU}
+        miru = [*o["Qv"], *o["es"], *o["d"]["q"], *(v for t in kazu5.values() for v in t.values()), *(v for t in o["記録"].values() for v in t.values())]; naru = all(math.isfinite(v) for v in miru)
+        iu("通しの試し", "数でない値が無い", "無い" if naru else "在る", "無い", naru); kugiri()
+        matome("門と対照が成り、通しの試しが終わった（Q の側）", **{"通しの試し（一定の速度。記録だけ。線も語も無い）": kazu5}); return
+    o = tooshi(y0, "測りが動いた事", True); Qv, es = o["Qv"], o["es"]
     def nani(v): return "数でない" if not math.isfinite(v) else "0" if v == 0 else "0 でない有限の数"
     iu("測りが動いた事", "Q", nani(Qv[0]), "0 でない有限の数", math.isfinite(Qv[0]) and Qv[0] != 0); iu("測りが動いた事", "ε", nani(es[0]), "有限の数", math.isfinite(es[0]))
     for na, v in (("Q_n", Qv[1]), ("ε_n", es[1])): iu("測りが動いた事", na, nani(v), "0 でない有限の数", math.isfinite(v) and v != 0, "Qn")
     kugiri()
-    sp = np.abs(C1[0].d1); obi = {a: np.abs(ft1[a][1]) < W for a in p1}; ji = lambda a, v2: float(np.sqrt((p1[a][2]*v2)[obi[a]].sum()/p1[a][2][obi[a]].sum()))
-    kiroku["記録だけ"] = {f"相 {a}": {k: kazu(v) for k, v in {"max|γ|": np.abs(g0[a]).max(), "γ の弧の 2 乗平均": np.sqrt((g0[a]**2*sp).sum()/sp.sum()), "θ の帯の 2 乗平均": ji(a, np.abs(inf["th"][a])**2),
-                               "(θ·∇)y の帯の 2 乗平均": ji(a, inf["f"][a][:len(p1[a][0])]**2 + inf["f"][a][len(p1[a][0]):]**2)}.items()} for a in "LH"}
-    kiroku["θ を 0 に置いた相（4 節の注 2）"] = list(zero)
-    d = {"Q": Qv[0], "ε": es[0], "ε の項": {k: eps[k][0] for k in KOU}, "ε_求 の内訳": {"点": e1[0], "標本": e2[0]}, "q": q.tolist()}
-    if all(g["成"] for g in gyou if g["側"] == "Qn"): d.update({"Q_n": Qv[1], "ε_n": es[1], "ε_n の項": {k: eps[k][1] for k in KOU}, "ε_n の内訳（求）": {"点": e1[1], "標本": e2[1]}, "Q_n/Q": Qv[1]/Qv[0]})
-    matome("読めた", 本番=d)
+    kiroku["記録だけ"] = {a: {k: kazu(v) for k, v in t.items()} for a, t in o["記録"].items()}; kiroku["θ を 0 に置いた相（4 節の注 2）"] = o["相"]
+    matome("読めた", 本番={**o["d"], **(o["dn"] if all(g["成"] for g in gyou if g["側"] == "Qn") else {})})
 
 
 def verdict(out):
