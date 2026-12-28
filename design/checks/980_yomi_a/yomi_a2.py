@@ -6,7 +6,7 @@ S の紙は、行 5・線 6 の窓に段 1 の S0・S2（格子 24）の値が�
 線 1〜4・7・8・K_n・e_n・B_N・3 つの曲線の量の式は、yomi_a.py（段 1 の台本）の物をそのまま呼ぶ。ここに在るのは、組・設定の照らし・語。
 
 走りの札（上から）：
-（主の決め：980_awase/KETTEI_dan2.md、592d7154 の決め 1〜45）
+（主の決め：980_awase/KETTEI_dan2.md、880f4b48 の決め 1〜46）
   記録が無い、終わりの行（done・died）が無い → NOT RUN → 判定不能（行 1）
   died が在る（書きかけの行も） → M4 は FAIL → 未達（行 2。訳も、頭の設定の違いも問わない）。S は INVALID → 判定不能（行 1）
   log の欄の欠け（頭の欄、歩の E・dsurf、歩 0 の E、長さの足りない欄、並びでない center・U も）・歩の欠け、歩の cells が 3 つ以上、done より前の読めない行 → INVALID（行 1）
@@ -312,7 +312,7 @@ def _read_dan1(d, C, kotei_sha):
 
 def read_states(d, C, f):
     """段 2 の状態の全部。曲線（s の c1）と cells と、長さ・形が記録の形と違う配列の名を返す。有限でない数の在るファイルの名は f.nan に足す。
-    形を照らすのは c1・cm（節点の数の複素の並び）と cells（2 つ）。y1・ym は表に長さが無く、有限かだけを見る"""
+    形を照らすのは c1・cm（節点の数の複素の並び）と cells（整数 2 つ）。y1・ym は表に長さが無く、有限かだけを見る"""
     import numpy as np
     curves, cells, katachi = [], [], []
     for k in range(C["M"] + 1):
@@ -323,7 +323,7 @@ def read_states(d, C, f):
             c = "c1" if "c1" in keys else "cm"
             if q[c].shape != (C["NC"],) or q[c].dtype.kind != "c": katachi.append(f"{name} の {c}")
             if "c1" in keys:
-                if q["cells"].shape != (2,) or q["cells"].dtype.kind == "c": katachi.append(name + " の cells")          # 複素は型の違い（決め 45）。実数の型は替えない
+                if q["cells"].shape != (2,) or q["cells"].dtype.kind not in "iu": katachi.append(name + " の cells")          # 整数でない型は、値に依らず型の違い（決め 46）
                 curves.append(q["c1"]); cells.append(q["cells"].tolist())
     return curves, cells, katachi
 

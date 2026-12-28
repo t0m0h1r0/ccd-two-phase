@@ -96,8 +96,18 @@ def main(tmp, kotei, table):
     for fname, key, shape, real_ok in (("s_400.npz", "c1", nc, False), ("st_400.npz", "cm", nc, False), ("s_000.npz", "c1", nc, False), ("s_400.npz", "y1", 1, True), ("st_400.npz", "ym", 1, True)):
         for label, v, passes in types(shape, real_ok): case(f"{fname} の {key} が{label}", fname, member(key, v), passes)
     for label, v, passes in types(2, False)[:-1]: case(f"s_400.npz の cells が{label}", "s_400.npz", member("cells", v), passes)
-    # 実数の cells は数なので、型の違いにしない（決め 43）。S は曲線の量の読みが整数を求める
-    case("s_400.npz の cells が実数の 0", "s_400.npz", member("cells", np.zeros(2)), {"m": True, "lognan": True, "jotai": True, "s": False})
+    # 整数でない型の cells は、値に依らず型の違い（決め 46）。符号の在る・無い整数は通す
+    for label, v in (("実数の合う値", np.zeros(2)), ("実数 32 の合う値", np.zeros(2, np.float32)), ("実数の半端", np.array([.5, 0])), ("実数の NaN", np.full(2, np.nan))):
+        case(f"s_400.npz の cells が{label}", "s_400.npz", member("cells", v), False)
+    case("s_000.npz の cells が実数の合う値", "s_000.npz", member("cells", np.zeros(2)), False)
+    for label, v in (("整数 32 の合う値", np.zeros(2, np.int32)), ("符号の無い整数の合う値", np.zeros(2, np.uint8))):
+        case(f"s_400.npz の cells が{label}", "s_400.npz", member("cells", v), {"m": True, "lognan": True, "jotai": True, "s": True})
+    # NaN の実数の cells は、状態の NaN の行 2 より型の違いが先（決め 46）。note に両方を書く
+    for k in ("m", "s"):
+        path = f"{roots[k]}/{b3 if k == 's' else a}/s_400.npz"; keep = get(path); put(path, member("cells", np.full(2, np.nan))(path))
+        r = Y.read_run(os.path.dirname(path), b3 if k == "s" else a, ksha); put(path, keep)
+        cond = r["status"] == "INVALID" and "s_400.npz の cells" in r["why"] and "NaN" in r["why"]; results.append(cond)
+        print(("OK " if cond else "NG ") + f"cells が実数の NaN の note（{k}）" + ("" if cond else " : " + r["why"][:300]), flush=True)
     # 複素の cells は型の違い（決め 45）
     for label, v in (("複素の 0", np.zeros(2, complex)), ("複素 64 の 0", np.zeros(2, np.complex64)), ("虚部の在る複素", np.array([1j, 0])), ("複素の NaN", np.full(2, complex(np.nan, 0)))):
         case(f"s_400.npz の cells が{label}", "s_400.npz", member("cells", v), False)
@@ -105,7 +115,7 @@ def main(tmp, kotei, table):
     for fname, key in (("s_400.npz", "c1"), ("st_400.npz", "cm")):
         for label, raw in files(key): case(f"{fname} が{label}", fname, lambda path, raw=raw: raw, False)
     # 数の型で形も合うが、書き手と違いうる中身：語は決めないで、落ちない事だけを見る
-    for fname, key, v in (("st_400.npz", "cm", np.zeros(nc, np.clongdouble)), ("s_400.npz", "c1", np.zeros(nc, np.complex64)), ("s_400.npz", "cells", np.zeros(2, np.uint8)),
+    for fname, key, v in (("st_400.npz", "cm", np.zeros(nc, np.clongdouble)), ("s_400.npz", "c1", np.zeros(nc, np.complex64)), 
 ("s_400.npz", "y1", np.zeros(())), ("s_400.npz", "y1", np.zeros((2, 2, 2))), ("st_400.npz", "ym", np.full(3, 1e308))):
         case(f"{fname} の {key} が {v.dtype} {v.shape}（落ちない）", fname, member(key, v), None, ("m", "s"))
     print(f"{sum(results)}/{len(results)} 期待どおり")
