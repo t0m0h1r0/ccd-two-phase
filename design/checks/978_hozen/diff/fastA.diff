@@ -1,0 +1,8 @@
+--- main/crest/step/fastA.py
++++ flown/perf/fastA.py
+@@ -97,4 +97,4 @@
+     r3fast.acc = acc; R.Space._acc = acc; G.bmat = bmat; G.Pts.gram = gram; T3.vel = vel; theta.Curve.near = near
+ install()
+ if __name__ == "__main__":
+-    import runpy, os; sys.argv = ["r3t.py"]; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "r3t.py"), run_name="__main__")
++    import runpy; sys.argv = ["r3t.py"]; runpy.run_path("${A}/scratch-r2/r3t.py", run_name="__main__")
