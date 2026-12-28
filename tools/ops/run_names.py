@@ -9,10 +9,12 @@
                                                  # tori は、hajime を呼んだ後で始められなかった本（呼ぶ側の本だけ）
 同時に何本も流す台本は、「組が止まったかを見る」と hajime を n.lock の中で続けて行う（組を止める側は、止めた印を置いてから tome を呼ぶ）。
 渡す行と記録には、値も訳の字も入れない（名だけ）。渡す期限は「分かったその回のうち」。
+段 2：`Namae` の始めに、記録の道の上に `session-<役の字>` と `.arh-team` の印の場所が在れば、その場所の `.arh-hashiri` に記録の道と役を 1 行足す
+（基盤の Stop の hook が、送っていない知らせを読む）。無ければ、足せなければ、「hook は見ない」と 1 行出す。走りは止めない。
 
 読む側（何も書かない）：python3 -I tools/ops/run_names.py show OUT/namae.jsonl
     符号 0：止まった・始めないが無い。4：在る（渡す行も出す）か、読めない行が在る。2：記録が無い・予定の行が無い。"""
-import json, os, sys, threading, time
+import json, os, re, sys, threading, time
 
 KIGEN = "分かったその回のうち"
 
@@ -25,6 +27,29 @@ def _start(pid):
     except (OSError, IndexError):
         return None
     return None if x[0] in "ZX" else x[19]
+
+
+def touroku(path):
+    """記録の道を、基盤の hook が読む一覧（5 役の場所の .arh-hashiri）に 1 行足す。足せた時だけ真"""
+    path = os.path.abspath(path)
+    parts = path.split(os.sep)[:-1]
+    roles = [m.group(1) for m in map(re.compile(r"session-([a-z])").fullmatch, parts) if m]
+    d = os.path.dirname(path)
+    while not os.path.isfile(os.path.join(d, ".arh-team")):
+        if os.path.dirname(d) == d:
+            return False
+        d = os.path.dirname(d)
+    if not roles:
+        return False
+    try:
+        data = ("\n" + json.dumps(dict(path=path, role=roles[-1]), ensure_ascii=False) + "\n").encode()   # 前の書きかけの行に続けない
+        fd = os.open(os.path.join(d, ".arh-hashiri"), os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+        try:
+            return os.write(fd, data) == len(data)
+        finally:
+            os.close(fd)
+    except (OSError, UnicodeError):
+        return False
 
 
 def read(path):
@@ -77,6 +102,8 @@ class Namae:
         self.path, self.lock = path, threading.RLock()
         self.me = dict(pid=os.getpid(), start=_start(os.getpid()))
         self._write(e="yotei", kumi=kumi, watashisaki=watashisaki, **self.me)
+        if not touroku(path):
+            print("hook は見ない（5 役の場所の .arh-hashiri に足せない記録）", flush=True)
 
     def _write(self, **e):
         line = json.dumps(dict(utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **e), ensure_ascii=False)
