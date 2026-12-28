@@ -244,6 +244,20 @@ theorem h0_le_end : c.h0 ≤ (1 / (4 * c.Ce * c.a1 ^ 2 + 1)) ^ c.θ⁻¹ := by
 
 end Consts
 
+/-- **`max_{k<n}f_k`**（歩 `n` を含まない、前の歩だけの最大。`n = 0` は前の歩が無いので 0）。187 の 6 節の 4′ 行の `max_{k<n}𝓔_k`。 -/
+noncomputable def prevMax (f : ℕ → ℝ) : ℕ → ℝ
+  | 0 => 0
+  | n + 1 => partialSups f n
+
+theorem prevMax_nonneg {f : ℕ → ℝ} (hf : ∀ k, 0 ≤ f k) : ∀ n, 0 ≤ prevMax f n
+  | 0 => le_rfl
+  | n + 1 => (hf 0).trans (le_partialSups_of_le f (Nat.zero_le n))
+
+/-- 前の歩が全部 `≤ m` なら、`max_{k<n}f_k ≤ m`（歩 `n` は問わない）。 -/
+theorem prevMax_le {f : ℕ → ℝ} {m : ℝ} (m0 : 0 ≤ m) : ∀ n, (∀ k < n, f k ≤ m) → prevMax f n ≤ m
+  | 0, _ => m0
+  | _ + 1, H => partialSups_le _ _ _ fun k hk => H k (Nat.lt_succ_of_le hk)
+
 /-- 走りの量。場は 1 つの内積の空間 `V` の元（配置を移す運びは等長と見なす：`StepTheorem` と同じ読み）。
 相手 `c`・`cm`・`c1`・`g` は**視野 `M`（和を取る歩の数）ごと**に在る（187 の 6 節の 6′ 行：
 `𝓔_M` を抑える時は歩 0〜M−1 を足し、相手の準補間は先の配置を読むので、M を増やすと取り直す）。
