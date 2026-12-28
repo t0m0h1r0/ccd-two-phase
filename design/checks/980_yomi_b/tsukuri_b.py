@@ -1,0 +1,265 @@
+"""作った入力（偽の置き場）を書く。実の走りの物は 1 つも読まない。
+python -I tsukuri_b.py <moto> <980_LINES.md> <書き先> [場合の名 ...]
+moto：git show 7b53d457:… で取り出した ba.py・a14.py・curve.py・t4.py（crest/step/）と bn980.py（980_dai/）を置いた所。曲線の値・長さ・B_N は、読みの台本でなく、この元の台本の側で数える。
+書き先/<場合の名>/dan1/<走りの名>/ に、実の置き場と同じ形の log・gate.jsonl・deguchi.json・s_*.npz・st_*.npz・bn.json。歩は 4、節点は 16。
+場合の名と、期待する読みは BAAI。"""
+import os
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ[_v] = "1"
+import sys, json, math, hashlib, copy
+import numpy as np
+
+N, NC, M, R, GA, TAU = 24, 16, 4, .26, .1, 1.8 / 576
+ICHI = {"1": (0, 0), "2": (.31, .17), "3": (.5, .23)}
+NA_S = [f"{s}_{d}_24_1" for s in ("S0", "S1") for d in "lh"] + [f"S2_{d}_24_{p}" for d in "lh" for p in "123"]
+NA_M = [f"MA_{d}_24_1" for d in "lh"]
+MO = {}
+
+
+def moto(d):
+    """元の台本の側の道具（curve・t4・bn980）"""
+    if not MO:
+        sys.path.insert(0, d)
+        import curve, t4, bn980
+        memo = {}
+
+        def bn(c, g):                            # 同じ曲線は 1 度だけ数える
+            k = c.tobytes()
+            if k not in memo:
+                memo[k] = bn980.bn(c, g)
+            return memo[k]
+        MO.update(evalz=curve.evalz, area=curve.area_quad, Op=t4.Op, bn=bn, mp=bn980.mp)
+    return MO
+
+
+def hokan(z):
+    """点 z を通る曲線の係数。節点の値は 8/15、2/9、1/90"""
+    n = len(z)
+    a = np.zeros((n, n))
+    for i in range(n):
+        for k, v in ((0, 8 / 15), (1, 2 / 9), (-1, 2 / 9), (2, 1 / 90), (-2, 1 / 90)):
+            a[i, (i + k) % n] += v
+    return np.linalg.solve(a, z)
+
+
+def marui(ctr, r=R, fukintou=False, yama=0., m=3):
+    t = 2 * np.pi * np.arange(NC) / NC
+    if fukintou:
+        t = t + .02 * np.sin(2 * t + .7)
+    return hokan(ctr + r * (1 + yama * np.cos(m * t)) * np.exp(1j * t))
+
+
+def nagasa(c):
+    o = MO["Op"](c)
+    return float(o.W @ o.sp)
+
+
+def head(name, hyou):
+    k, d, _, p = name.split("_")
+    lo, hi = 1. / 1000, 1.
+    ctr = .5 + np.array(ICHI[p]) / N
+    return dict(name=name, kind=k, drop=d, pos=p, kazu=None, hyou=hyou, notes={}, ten=64, kn=True, U=[0., 0.], N=N, Nc=NC, M=M, r=1e3 if d == "l" else 1e-3, rL=lo if d == "l" else hi, rH=hi if d == "l" else lo,
+                muL=.01, muH=.01, theta=.08, SGM=GA, R=R, center=ctr.tolist(), T=M * TAU, tau=TAU, force=False, load=False)
+
+
+class Moto:
+    """走り 1 本の元の数。write で log などにする"""
+    def __init__(s, name, hyou):
+        s.name, s.h, s.kata = name, head(name, hyou), name.split("_")[0]
+        s.ctr = complex(*s.h["center"])
+        s.cells = [[0, 0]] * (M + 1)
+        s.P, s.yohaku = [0.] * M, [0.] * M       # yohaku：手の式に無い d の増え（恒等式をわざと壊す）
+        s.dA, s.mu = [1e-17] * M, [1 / R] * M
+        s.th, s.mp_, s.ds, s.de = [2e-12] * M, [5e-16] * M, [3e-16] * M, [2e-16] * M
+        s.npts, s.ncur = 20000, 800
+        s.ato, s.kowasu = [], []                 # ato(行の並び)：log にする前。kowasu(置き場)：書いた後
+        if s.kata == "MA":
+            s.c = [marui(s.ctr, yama=a, m=2) for a in (.05, .04, .03, .02, .01)]
+            s.E0, s.Phi, s.s = .05, [.005] * M, [1e-9, -1e-9, 1e-9, 1e-9]
+            s.ws, s.we, s.drop = [1e-12, -1e-12, 2e-12, 1e-12], [1e-12] * M, [1e-13] * M
+            s.L = [nagasa(c) for c in s.c]
+            s.u, s.um = [.3] * (M + 1), [.4] * (M + 1)
+        else:
+            s.c = [marui(s.ctr, fukintou=s.kata == "S2")] * (M + 1)
+            a = 1e-13 if s.kata != "S2" else 1.2e-7
+            s.u = [a * v for v in (0., .5, .9, 1., .8)]
+            s.um = [10 * v for v in s.u]
+            s.ws, s.we, s.drop, s.s = [a * 1e-16] * M, [a * 1e-16] * M, [1e-33] * M, [0.] * M
+            s.Phi = None
+
+    def mae(s, k):
+        """V（終わり）：力の仕事も入れる"""
+        return s.E0 + GA * (s.L[0] - 2 * math.sqrt(math.pi * MO["area"](s.c[0]))) + sum(max(p, 0.) for p in s.P[:k])
+
+    def d(s, n):
+        return -2 * s.ws[n] - s.we[n] - s.drop[n] + GA * s.mu[n] * s.dA[n] + s.yohaku[n]
+
+    def tsumu(s):
+        """E^+（M + 1 個）と E^-（M 個）、L"""
+        if s.kata == "MA":
+            Ep, Em = [s.E0], []
+            for n in range(M):
+                Em.append(Ep[n] - GA * (s.L[n + 1] - s.L[n]) + s.P[n] - s.Phi[n] + s.d(n))
+                Ep.append(Em[n] + s.s[n])
+            return Ep, Em, s.L
+        Ep = [u * u / 2 for u in s.u]            # 止まった形：長さの縮みが、速さと散逸に替わる
+        s.Phi = s.Phi or [.1 * s.u[n + 1]**2 for n in range(M)]
+        L = [nagasa(s.c[0])]
+        for n in range(M):
+            L.append(L[n] - (Ep[n + 1] - Ep[n] + s.Phi[n] - s.d(n)) / GA)
+        return Ep, Ep[1:], L
+
+    def write(s, d):
+        os.makedirs(d)
+        Ep, Em, L = s.tsumu()
+        A = [MO["area"](c) for c in s.c]
+        nan = math.nan
+        rec = [dict(k=0, e_L=0., mass_L=A[0], mass_H=1 - A[0], e_H=0., e_G=0., E=Ep[0], mom=[0., 0.], area=A[0], sat=1e-16, umax_L=s.um[0] / 2, umax_H=s.um[0], u_rho=s.u[0], kin_U=Ep[0], surf_U=0.)]
+        for n in range(M):
+            kn = dict(work_s=s.ws[n], work_e=s.we[n], dual_s=s.ds[n], dual_e=s.de[n], abs_work_s=abs(s.ws[n]) * 9, abs_work_e=abs(s.we[n]) * 9, drop=s.drop[n], dA=s.dA[n], mu=s.mu[n], L0=L[n], L1=L[n + 1], sg=GA,
+                      before=Ep[n], after=Em[n], abs_visc=s.Phi[n], abs_force=0., n_pts=s.npts, n_curve=s.ncur, ndof=[900, 900], secs=.01, cpu=.01, rss_up_GB=0.)
+            rec.append(dict(k=n + 1, cells=list(s.cells[n + 1]), stop=dict(curve_it=9, curve=1e-17, solve=1e-15, theta=s.th[n], theta_it=[1e-12], map=s.mp_[n]), e_L=1e-9, mass_L=A[n + 1], mass_H=1 - A[n + 1], e_H=1e-9, e_G=1e-9,
+                            E=Ep[n + 1], mom=[0., 0.], area=A[n + 1], sat=1e-16, umax_L=s.um[n + 1] / 2, umax_H=s.um[n + 1], u_rho=s.u[n + 1], kin_U=Ep[n + 1], surf_U=0., dsurf=GA * (L[n + 1] - L[n]), work=s.P[n],
+                            E_step=dict(before=Ep[n], after=Em[n], visc=s.Phi[n]), kn=kn, q_mid=1e-15, q_end=1e-15, resid=1e-12, bad_w=0., secs=float(n)))
+        J = [dict(head=dict(s.h, start_sha256=hashlib.sha256(s.c[0].tobytes()).hexdigest())), dict(lines=dict(curve=1e-14), CQ=.01)] + [dict(rec=q) for q in rec] + [dict(done=True, secs=1., cpu=1., peak_GB=.5, E_next=[Ep[M], Ep[M]])]
+        for f in s.ato:
+            J = f(J) or J
+        with open(d + "/log", "w") as f:
+            f.writelines(json.dumps(q) + "\n" for q in J)
+        with open(d + "/gate.jsonl", "w") as f:
+            f.write(json.dumps(dict(k=1, q=1e-15, qend=1e-15)) + "\n")
+        for k, c in enumerate(s.c):
+            sh = complex(*s.cells[k]) / N
+            np.savez(f"{d}/s_{k:03d}.npz", c1=c - sh if sh else c, y1=np.ones(5) * s.u[k], cells=np.array(s.cells[k]))
+            if k:
+                np.savez(f"{d}/st_{k:03d}.npz", cm=(s.c[k - 1] + c) / 2 - sh, ym=np.ones(5) * s.u[k], t=(k - .5) * s.h["tau"])
+        if s.kata != "MA":
+            b, x, l, a = MO["bn"](s.c[0], GA)
+            t = MO["mp"].nstr
+            json.dump(dict(name=s.name, B_N=t(b, 17), L_minus=t(x, 17), L_h=t(l, 25), A=t(a, 25), keta=50), open(d + "/bn.json", "w"))
+        sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
+        json.dump(dict(name=s.name, steps=M, core_h=0., GB=.5, cells=list(s.cells[-1]), yuugen_de_nai_ran=[], log_sha256=sha(d + "/log"), gate_sha256=sha(d + "/gate.jsonl"), commit="0" * 40), open(d + "/deguchi.json", "w"))
+        for f in s.kowasu:
+            f(d)
+
+
+# ---- 場合。BAAI[名] = (替え方 {走り: 関数}, 期待 {走り: (外の線, 行, 語, complete)}, 紙の期待 {紙: (行, 語)})。書かない走りは「全部内・語はまだ出ない」
+BAAI = {}
+
+
+def baai(na, kae, ki, S=(None, None), MA=(None, None)):
+    BAAI[na] = (kae, ki, dict(S=S, MA=MA))
+
+
+def oku(**k):
+    return lambda q: [setattr(q, a, v(q) if callable(v) else v) for a, v in k.items()]
+
+
+FAIL_M, FAIL_S, HAN = (5, "未達"), (4, "未達"), "判定不能"
+A = "MA_l_24_1"
+kae1 = lambda x, i, v: [v if j == i else w for j, w in enumerate(x)]
+V = lambda q: q.mae(M)
+
+
+def K(q, n):
+    """手で書いた K_n（読みの台本とは別に）"""
+    Ep, Em, L = q.tsumu()
+    return (Ep[n] + Em[n] + GA * L[n] + GA * L[n + 1] + abs(q.P[n]) + q.Phi[n]) * (q.npts + 2 * q.ncur) / 2**53 + 2 * abs(q.ws[n]) + abs(q.we[n]) + abs(GA * q.mu[n] * q.dA[n])
+
+
+baai("zenbu", {}, {})
+baai("sen1", {A: oku(s=lambda q: kae1(q.s, 1, 5e-4 * V(q)), Phi=lambda q: kae1(q.Phi, 1, 0.))}, {A: ("1", *FAIL_M, True)}, MA=FAIL_M)
+baai("sen1a", {A: oku(yohaku=lambda q: [0, 5e-4 * V(q), 0, 0], Phi=lambda q: kae1(q.Phi, 1, 1e-3 * V(q)))}, {A: ("1a", *FAIL_M, True)}, MA=FAIL_M)
+baai("sen2", {A: oku(ws=lambda q: [-1.18e-5 * V(q)] * M, s=lambda q: [2.375e-4 * V(q)] * M)}, {A: ("2", *FAIL_M, True)}, MA=FAIL_M)
+baai("sen3", {A: oku(drop=lambda q: kae1(q.drop, 2, .02 * V(q)))}, {A: ("3", *FAIL_M, True)}, MA=FAIL_M)
+baai("sen4", {A: oku(s=lambda q: [-1.5e-3 * V(q), 1.5e-3 * V(q), 0., 0.])}, {A: ("4", *FAIL_M, True)}, MA=FAIL_M)
+baai("ma_chikara", {A: oku(P=[.001, -.002, .003, 0.])}, {})      # 仕事が在る時の W・P・V の足し方（MA には無い形。式だけを見る）
+baai("gyou3_phi", {A: oku(Phi=[1e-4] * M, s=lambda q: kae1(q.s, 1, .11 * V(q)))}, {A: ("1 2 4", 3, HAN, True)}, MA=(3, HAN))
+baai("gyou3_E", {A: oku(Phi=[.005] * M, P=[.0048] * M)}, {A: ("", 3, HAN, True)}, MA=(3, HAN))
+baai("gyou4", {A: oku(we=lambda q: [6e-5 * V(q)] * M)}, {A: ("", 4, HAN, True)}, MA=(4, HAN))
+baai("kikime_2V", {A: oku(s=lambda q: kae1(q.s, 1, 2e-3 * V(q)), yohaku=lambda q: [0, 0, -2e-3 * V(q), 0])}, {A: ("2 4", *FAIL_M, True)}, MA=FAIL_M)
+baai("kikime_K2", {A: oku(s=lambda q: kae1(q.s, 1, K(q, 1) / 2))}, {})
+baai("kikime_1a", {A: oku(yohaku=lambda q: [0, q.Phi[1] / 2, 0, 0])}, {A: ("1a 2", *FAIL_M, True)}, MA=FAIL_M)
+
+S0, S1, S2 = "S0_l_24_1", "S1_h_24_1", "S2_h_24_2"
+baai("sen5_u", {S0: oku(u=[0, 1e-13, 2e-11, 0, 0], um=[0.] * 5, Phi=[1e-26] * M)}, {S0: ("5", *FAIL_S, True)}, S=FAIL_S)
+baai("sen5_haya", {S1: oku(um=[0, 0, 0, 0, 2e-9])}, {S1: ("5", *FAIL_S, True)}, S=FAIL_S)
+baai("gyou3_F", {S0: oku(u=[0, 1e-13, 2e-11, 0, 0], um=[0.] * 5, Phi=[1e-26] * M, de=[0, 1.1e-11, 0, 0])}, {S0: ("5", 3, HAN, True)}, S=(3, HAN))
+bnn = lambda x: lambda q: [0, 0, x * float(MO["bn"](q.c[0], GA)[0]), 0, 0]
+baai("sen7_u", {S2: oku(u=bnn(1.03))}, {S2: ("7", *FAIL_S, True)}, S=FAIL_S)
+baai("sen7_uchi", {S2: oku(u=bnn(1.01))}, {})
+baai("sen7_haya", {S2: oku(um=[0, 6.21e-4, 0, 0, 0])}, {S2: ("7", *FAIL_S, True)}, S=FAIL_S)
+baai("sen7_haya_uchi", {S2: oku(um=[0, 6.19e-4, 0, 0, 0])}, {})
+baai("gyou2", {S2: oku(u=[0, 5e-12, 5e-12, 5e-12, 5e-12], um=[0.] * 5)}, {S2: ("", 2, HAN, True)}, S=(2, HAN))
+enn = lambda *r: lambda q: [marui(q.ctr, R * (1 + v)) for v in r]
+baai("sen8_menseki", {S0: oku(c=enn(0, 0, 0, 1e-11, 0))}, {S0: ("8", *FAIL_S, True)}, S=FAIL_S)
+baai("sen8_katachi", {S0: oku(c=lambda q: [marui(q.ctr, yama=5e-5)] * 5)}, {S0: ("8", *FAIL_S, True)}, S=FAIL_S)
+baai("sen8_meimoku_dake", {S0: oku(c=enn(*[2e-6] * 5))}, {S0: ("8", *FAIL_S, True)}, S=FAIL_S)
+baai("sen8_RA_dake", {S0: oku(c=enn(1.5e-6, -1.5e-6, 1.5e-6, -1.5e-6, 1.5e-6))}, {S0: ("8", *FAIL_S, True)}, S=FAIL_S)
+baai("sen8_nagare", {S0: oku(c=lambda q: [marui(q.ctr + v * 2e-5) for v in range(5)])}, {})      # 中心だけ動く。形は重心から測るので内
+baai("cells", {S2: oku(c=lambda q: [marui(q.ctr + v * .02, fukintou=True) for v in range(5)], cells=[[0, 0], [0, 0], [0, 0], [3, 0], [3, 0]])}, {})
+baai("jikoku25", {n: lambda q: q.h.update(tau=.1) for n in ("S0_l_24_1", "S2_l_24_1")}, {})
+kake = lambda *n: {k: ("", None, None, False) for k in n}
+
+
+def jk(f):
+    return lambda q: q.ato.append(f)
+
+
+def kw(f):
+    return lambda q: q.kowasu.append(f)
+
+
+def rec(J, k):
+    return next(q["rec"] for q in J if q.get("rec", {}).get("k") == k)
+
+
+baai("ho_kake", {S0: jk(lambda J: [q for q in J if q.get("rec", {}).get("k") != 2])}, kake(S0))
+baai("ran_kake", {S1: jk(lambda J: rec(J, 3)["kn"].pop("dual_s") and None)}, kake(S1))
+baai("ran_kake_M", {A: jk(lambda J: rec(J, 4)["E_step"].pop("before") and None)}, kake(A))
+baai("nan_S", {S2: jk(lambda J: rec(J, 2).update(u_rho=math.nan))}, kake(S2))
+baai("nan_M", {A: jk(lambda J: rec(J, 1)["kn"].update(work_s=math.nan))}, kake(A))
+baai("inf", {S0: jk(lambda J: rec(J, 4).update(umax_L=math.inf))}, kake(S0))
+baai("nan_hoka", {S0: jk(lambda J: rec(J, 0).update(e_L=math.nan, sat=math.inf))}, {})      # 読みに使わない欄だけ
+baai("hyou_head", {A: lambda q: q.h.update(hyou="0" * 64)}, kake(A))
+baai("tomatta", {A: jk(lambda J: J[:4] + [dict(died=2, why="RuntimeError: stop line not reached")])}, kake(A))
+baai("owari_nai", {S1: jk(lambda J: J[:-1])}, kake(S1))
+baai("E_next_nai", {A: jk(lambda J: J[-1].pop("E_next") and None)}, kake(A))
+baai("s_nai", {S2: kw(lambda d: os.remove(d + "/s_002.npz"))}, kake(S2))
+baai("st_nai", {S2: kw(lambda d: os.remove(d + "/st_003.npz"))}, kake(S2))
+baai("s_nan", {S1: kw(lambda d: np.savez(d + "/s_002.npz", c1=np.full(NC, math.nan + 0j), y1=np.ones(5), cells=np.zeros(2, int)))}, kake(S1))
+baai("bn_nai", {S2: kw(lambda d: os.remove(d + "/bn.json"))}, kake(S2))
+baai("bn_chigau", {S2: kw(lambda d: json.dump(dict(B_N="2.2e-7"), open(d + "/bn.json", "w")))}, kake(S2))
+baai("mon_nai", {S0: kw(lambda d: os.remove(d + "/gate.jsonl"))}, kake(S0))
+def log_kaeru(d):
+    """出口の記録の後に、log の終わりの行の秒だけが替わった（読める形のまま、SHA-256 が合わない）"""
+    t = open(d + "/log").read()
+    assert t.count('"done": true, "secs": 1.0') == 1
+    open(d + "/log", "w").write(t.replace('"done": true, "secs": 1.0', '"done": true, "secs": 2.0'))
+
+
+baai("log_kae", {S0: kw(log_kaeru)}, kake(S0))
+baai("log_kire", {A: kw(lambda d: open(d + "/log", "r+").truncate(os.path.getsize(d + "/log") - 9))}, kake(A))
+baai("bussei", {A: lambda q: q.h.update(rL=.002)}, kake(A))
+baai("dir_nai", {S1: kw(lambda d: os.rename(d, d + ".doko"))}, kake(S1))
+baai("kake_to_FAIL", {S0: jk(lambda J: J[:-1]), S2: oku(um=[0, 1e-3, 0, 0, 0])}, {**kake(S0), S2: ("7", *FAIL_S, True)})
+
+
+def tsukuru(na, hyou, saki):
+    """場合 na の置き場を書く。{走り: 元の数}"""
+    kae, *_ = BAAI[na]
+    o = {}
+    for n in NA_S + NA_M:
+        q = o[n] = Moto(n, hyou)
+        if n in kae:
+            kae[n](q)
+        q.write(f"{saki}/{na}/dan1/{n}")
+    return o
+
+
+if __name__ == "__main__":
+    moto(os.path.abspath(sys.argv[1]))
+    h = hashlib.sha256(open(sys.argv[2], "rb").read()).hexdigest()
+    for na in sys.argv[4:] or BAAI:
+        tsukuru(na, h, sys.argv[3])
+    print("written", len(sys.argv[4:] or BAAI))
