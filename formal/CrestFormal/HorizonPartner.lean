@@ -396,7 +396,8 @@ theorem link_setT {ι : Type*} {c : Consts} {l : LinkConsts} {pb : ℝ} {R : Run
     {Rb : BudgetChain.Run ι} (CT : ℝ) (L : Link c l pb R Rb) : Link (setT c CT) l pb R Rb :=
   ⟨L.h, L.τ, L.N, L.p, L.Korn, L.stageL2, L.endL2⟩
 
-/-- **段 1 と段 2 をつないだ 1 本の定理**（`crest_budget` の、`Core.T` を仮定に置かない形）：`Core.T` の代わりに (P) 近似。
+/-- **段 1 と段 2 をつないだ 1 本の定理・丸めの和の仮定つき（`LocalAll`・`LocalMax` の欄 (Z3)）**（`crest_budget` の、`Core.T` を仮定に置かない形。
+丸めの項を右辺に残した主な文は `ConvergenceChain.crest_budget_Ω`〔`Core.T` は仮定のまま〕）：`Core.T` の代わりに (P) 近似。
 全部の箱 `F ≤ C h^q`、最大の箱 `|Q_e| ≤ C h^{q−1/2}`、`p_b = 5 − κ/2`、`q` ＝曲線の誤差の入力 (N3) の次数（`crest_budget` の注）。
 帯の箱は入れない。最大の箱は (Z2) の最大の列を仮定した読み。 -/
 theorem crest_budget_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4) (s : SwConsts)
@@ -416,7 +417,7 @@ theorem crest_budget_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
   exact ⟨C, h0, h0p, fun V ι _ _ _ R Rb w H P S hN hR L hh =>
     all V ι R Rb (Core.of_partner H P) (swRow_setT _ S) hN hR (link_setT _ L) hh⟩
 
-/-- 系：`N_替 ≤ C_c h^{−2}` ⇒ 全部の箱 `F ≤ C h³`（`q = 3`：今の仮定）・`F ≤ C h^{3.5}`（`q = 3.5`：証明の無い仮定 (β₂) の下、Issue #892）。
+/-- 系・丸めの和の仮定つき（欄 (Z3)）：`N_替 ≤ C_c h^{−2}` ⇒ 全部の箱 `F ≤ C h³`（`q = 3`：今の仮定）・`F ≤ C h^{3.5}`（`q = 3.5`：証明の無い仮定 (β₂) の下、Issue #892）。
 最大の箱は (Z2) の最大の列を仮定した読み（`crest_budget_E2` の形）。 -/
 theorem crest_budget_E2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4) (s : SwConsts)
     (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts)
@@ -437,7 +438,7 @@ theorem crest_budget_E2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p =
   exact ⟨C, h0, h0p, fun V ι _ _ _ R Rb w H P S hN hR L hh =>
     all V ι R Rb (Core.of_partner H P) (swRow_setT _ S) hN hR (link_setT _ L) hh⟩
 
-/-- 系：条件なし（`N_替 ≤ C h^{−3}`）⇒ 全部の箱 `F ≤ C h^{2.5}`（`q = 2.5`：今の仮定）・`F ≤ C h³`（`q = 3`：(β₂) の下）。
+/-- 系・丸めの和の仮定つき（欄 (Z3)）：条件なしの数え（`N_替 ≤ C h^{−3}`）⇒ 全部の箱 `F ≤ C h^{2.5}`（`q = 2.5`：今の仮定）・`F ≤ C h³`（`q = 3`：(β₂) の下）。
 最大の箱は (Z2) の最大の列を仮定した読み（`crest_budget_noE2` の形）。 -/
 theorem crest_budget_noE2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
     (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM)
