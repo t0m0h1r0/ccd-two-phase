@@ -1,6 +1,6 @@
 """dan980.py の試し：偽の台帳・偽の走りだけで、順・止まる条件・出口の記録を見る（本物の台帳も、方式の 1 歩も呼ばない）。python tameshi_dan980.py 空の置き場
 偽の走りは、作った記録（値は意味の無い数）を書く。場合ごとに、わざと 1 つだけ外す。"""
-import sys, os, json, subprocess, shutil; HERE = os.path.dirname(os.path.abspath(__file__)); T = os.path.abspath(sys.argv[1]); BAD = []; NO = [0]
+import sys, os, json, subprocess, shutil; os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1"); HERE = os.path.dirname(os.path.abspath(__file__)); T = os.path.abspath(sys.argv[1]); BAD = []; NO = [0]
 def row(n, ok, more=""): NO[0] += 1; print("ok  " if ok else "BAD ", f"{NO[0]:2d}", n, more); ok or BAD.append(n)
 FAKE = r'''import sys, json, os, numpy as np
 d, what = sys.argv[1], sys.argv[2]; n = os.path.basename(d); C = json.load(open(os.environ["NISE"])); dg = "/dougu/" in d; ari = "--nashi" not in sys.argv; N = int(n.split("_")[2]); M = round(N*N/1.8); K = 64 if dg else M; os.makedirs(d, exist_ok=True)
@@ -32,7 +32,7 @@ def ba(name, **c):
     if c.get("kotowaru"): w("kotowaru", str(c["kotowaru"]))
     return d, lambda *a: subprocess.run([sys.executable, HERE + "/dan980.py", d + "/out", "--ledger", d + "/daicho.sh", "--go", d + "/go.sh", "--dougu", d + "/dougu.sh", "--shiken", *a], env=dict(os.environ, NISE=d + "/nise.json", PYTHON=sys.executable), capture_output=True, text=True)
 def yomu(d): f = d + "/nise.json.yobi"; return json.load(open(d + "/out/deguchi.json")), [l.split() for l in open(f)] if os.path.exists(f) else []
-assert not os.path.exists(T) or not os.listdir(T), "空の置き場が要る"
+assert not os.path.exists(T) or not os.listdir(T), "空の置き場が要る"; __import__("ops980").oku(T)
 d, go = ba("yoi"); p = go(); q, y = yomu(d); D = [n for w, g, n in y if g == "dan1" and w == "run"]; row("全部通る：符号 0、12 本とも済み", p.returncode == 0 and len(q["sumi"]) == 12 and not q["NOT_RUN"], p.stdout[-120:] + p.stderr[-300:] if p.returncode else ""); row("  道具の走り 2 つ（無し・有り）が先、段 1 は 12 本ずつ、B_N は S の 10 本、門は 12 本", [g for w, g, n in y][:4] == ["dougu"]*4 and len(D) == 12 == len(set(D)) and sum(w == "bn" for w, *_ in y) == 10 and sum(w == "gate" for w, *_ in y) == 12 and all("_24_" in n for *_, n in y)); row("  全部が台帳を通った", len(open(d + "/daicho.txt").readlines()) == 2 + 12 + 10 + 12); row("  出口の記録に、段 1 の値が出ない", not any(k in open(d + "/out/deguchi.jsonl").read() + open(d + "/out/deguchi.json").read() for k in ("u_rho", "dual_s", "B_N"))); n = len(y); p = go(); row("  速度 0 で割る欄の inf・nan では止めず、名を書く", [q["yuugen_de_nai_ran"] for q in map(json.loads, open(d + "/out/deguchi.jsonl")) if "yuugen_de_nai_ran" in q] == [["e_L", "sat"]]*12); row("  もう 1 度流しても、何も流し直さない", p.returncode == 0 and len(yomu(d)[1]) == n)
 d, go = ba("bitS", bit="S2_l_24_1"); p = go(); q, y = yomu(d); row("外れる例：S の足しがビットで違う → S を流さず、M4 だけ流す", p.returncode == 4 and q["sumi"] == ["MA_l_24_1", "MA_h_24_1"] and len(q["NOT_RUN"]) == 10 and "ビット" in q["tometa_kami"]["S"])
 d, go = ba("okii", okii=1); p = go(); q, y = yomu(d); row("外れる例：ΣK_n が V/10000 を超える → M4 だけ止まる", p.returncode == 4 and list(q["tometa_kami"]) == ["M4"] and len(q["sumi"]) == 10)
