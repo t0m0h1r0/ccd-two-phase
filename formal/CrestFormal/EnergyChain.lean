@@ -309,7 +309,7 @@ theorem rpow72_sq {h : ℝ} (hh : 0 < h) : (h ^ (7 / 2 : ℝ)) ^ 2 = h ^ 7 := by
 
 /-- **命題 E（187 の 2.1 節の E の行の 2 つめ。(E2) の帰結 `N_替 ≤ C_c h^{−2}` の下）**：
 `ΣD_num ≤ C(h⁸ + τ³ + R²)`。`C`・`h₀` は定数だけの式で、空間・走り・歩の数の全称の前。
-(E2) の帰結と言えるのは、`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。当てる時は、先に選んだ上界の数と読む。 -/
+(E2) の帰結と言えるのは、`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る。 -/
 theorem prop_E (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (e : EConsts) (he : e.Valid)
     (Cc : ℝ) (hCc : 0 ≤ Cc) :
@@ -322,6 +322,27 @@ theorem prop_E (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s
   refine ⟨C, h0, C0, h0p, fun V _ _ R H S E hN hh => ?_⟩
   have := key V R H S E hN hh
   rwa [rpow4_sq H.h_pos] at this
+
+/-- **命題 E の、限りを窓の中だけで仮定する形**：`ConvergenceChain.core_of_win_E2` が出す走りの全部での仮定に、`prop_E` を当てた物。
+`C`・`C_w` は、窓の線 `h₁`・`h₀`・走りに依らない。 -/
+theorem prop_E_win (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (e : EConsts) (he : e.Valid)
+    (Cs : ℝ) (hCs : 0 ≤ Cs) (cR : ℝ) :
+    ∃ C Cw : ℝ, 0 ≤ C ∧ ∀ h₁ : ℝ → ℝ, (∀ w, 0 < h₁ w) → ∃ h0 : ℝ, 0 < h0 ∧ h0 ≤ h₁ Cw ∧
+      ∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] (R : Run V) (cnt : ℕ → ℝ),
+        (∀ M ≤ R.N, CoreRows c (R.upto M (cnt M)) ∧ SwRow c s (R.upto M (cnt M))) →
+        InWin 4 h₁ R (fun M => cnt M ≤ Cs * R.h ^ (-(2:ℝ))) →
+        InWin 4 h₁ R (fun M => ∑ n ∈ range M, R.b n ≤ c.B) →
+        ERow c e R → R.R ≤ cR * R.h ^ 4 → R.h ≤ h0 →
+          ∑ n ∈ range R.N, Dnum R n ≤ C * (R.h ^ 8 + R.τ ^ 3 + R.R ^ 2) := by
+  have hc' : Consts.Valid { c with cN := √Cs } := { hc with cN := Real.sqrt_nonneg Cs }
+  obtain ⟨C, h0, C0, h0p, key⟩ := prop_E { c with cN := √Cs } hc' hp s hs hJF hJM e he Cs hCs
+  refine ⟨C, c.Cwin Cs cR, C0, fun h₁ h₁p => ⟨min (min h0 (Consts.h0 { c with cN := √Cs })) (h₁ _),
+    lt_min (lt_min h0p (Consts.h0_pos hc')) (h₁p _), min_le_right _ _,
+    fun V _ _ R cnt rows hcnt hb E hR hh => ?_⟩⟩
+  obtain ⟨H, S, hN, _⟩ := core_of_win_E2 c hc hp s hs hJF hJM Cs hCs cR h₁ R cnt rows hcnt hb hR
+    (hh.trans ((min_le_left _ _).trans (min_le_right _ _))) (hh.trans (min_le_right _ _))
+  exact key V (R.upto R.N (cnt R.N)) H S ⟨E.layer, E.grad⟩ hN (hh.trans ((min_le_left _ _).trans (min_le_left _ _)))
 
 /-- **(E2) なし（条件なしの数え `N_替 ≤ C_c h^{−3}`）でも同じ形**：`ΣD_num ≤ C(τ³ + R²)`
 （`(h^{3.5})² = h⁷ ≤ τ³/c₁³`。187 の「`ΣD_num` は、どの場合も `τ³`」の上界の側）。 -/

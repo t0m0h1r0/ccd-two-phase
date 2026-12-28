@@ -224,7 +224,7 @@ items:
     checked: ["C:8001086489", "C:8001203046", "C:8020585466"]
     post: 8001025707
     at:
-      - {note: "187", start: "**(R) 共通の空間**：`W_n`", sha: "892951e805e910c5"}
+      - {note: "187", start: "**(R) 共通の空間**：`W_n`", sha: "edab38402754ee5a"}
       - {note: "187", start: "*筋*：①4 本の曲線は", sha: "34f91b35ae07df91"}
   - id: C.A4b
     name: (A4b) 界面から離れた所の移流と粘性の残り
@@ -422,7 +422,7 @@ items:
     hyps: {g1: "(E1) の 6 階強と、各時刻の H^{5.5+δ}", g2: "γ>0", g3: "体積力 L²(H^{4+δ})・法線の荷重 L²(H^{5+δ})（187 の【仮 3】は時間に連続で、これを含む）"}
     checked: ["T:885_naoshi3（design/checks/885_naoshi3.md）", "T:885_nameraka（design/checks/885_nameraka.md。別に導いた）"]
     at:
-      - {note: "187", start: "| 【出 2】 |", sha: "d151cd9040e3546d"}
+      - {note: "187", start: "| 【出 2】 |", sha: "a820d44687db8504"}
       - {note: "187", start: "*(出2)*", sha: "fecb83b509f5ec54"}
   - id: C.LemmaN
     name: 補題 N（比べる相手の節点の速度 K*_X̂v の ∂_s の有界と時間の替わり。h → 0 の文）

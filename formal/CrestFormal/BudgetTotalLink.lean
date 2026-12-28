@@ -6,7 +6,7 @@ import CrestFormal.BudgetTotal
 
 `crest_total`：収束の仮定（`Core`・`SwRow`）と数え `N_替 ≤ C_ch^{−κ}`、10 節の表の 7 行、(Z1)(Z3)、(Z2) の出どころの分け
 ⇒ `S(T) ≤ Ch^{p_b}`（`p_b = 5 − κ/2`）。(E2) の帰結 `N_替 ≤ C_ch^{−2}` で 4 次、条件なし（`N_替 ≤ Ch^{−3}`）で 3.5 次。
-(E2) の帰結と言えるのは、`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。当てる時は、先に選んだ上界の数と読む。
+(E2) の帰結と言えるのは、`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る。
 (N1)(N2) と、曲線の誤差 `‖ξ_{θ,n}‖_{H¹}` の大きさは、段 2 の結論から出す（仮定に置かない）。
 
 **Lean が確かめるのは鎖だけ**。項ごとの上界は名前つきの仮定で、今の CREST がそれを満たす事は Lean の外。
@@ -171,7 +171,7 @@ theorem crest_total (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (h
     (fun α => (W α).base.h_pos) (fun α => (W α).ρ_pos) (fun α => (W α).P2) per
   exact r.trans (le_of_eq (by ring))
 
-/-- **主：`N_替 ≤ C_ch^{−2}`（(E2) の帰結。`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。当てる時は、先に選んだ上界の数と読む）⇒ `S(T) ≤ Ch⁴`**。 -/
+/-- **主：`N_替 ≤ C_ch^{−2}`（(E2) の帰結。`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る）⇒ `S(T) ≤ Ch⁴`**。 -/
 theorem crest_total_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc)

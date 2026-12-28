@@ -73,7 +73,7 @@ theorem crest_budget_direct_EU (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : S
   rwa [Li.p, Li.h] at t
 
 /-- **系 1（主）：`N_替 ≤ C_c h^{−2}`（(E2) の帰結）⇒ 最大の箱 `|Q_e| ≤ C h^{2.5}`、動かない界面の帯の箱 `F^帯 ≤ C h³`**。
-(E2) の帰結と言えるのは、`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。当てる時は、先に選んだ上界の数と読む（窓つきの形：`convergence_win_E2`）。 -/
+(E2) の帰結と言えるのは、`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る。 -/
 theorem crest_budget_direct_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) {cB : ℝ}
