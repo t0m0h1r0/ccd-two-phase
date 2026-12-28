@@ -898,6 +898,7 @@ items:
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qmass, H.Qres]
     hyps: {s1: "192 の 2 節の (P2) と (R4)(R5)(R7)、10 節の和の読み", s2: "入力 (N1)(N2) は 187 の定理 A′・P の結論、(N3)（曲線の誤差 Ξ_n の時間の和）は 187 の (2.5) と逆不等式で q = p − 1。Ξ_n の中の G_n の和は (2.5) からは出ず、192 の 1 節の上界から", s3: "主は (E2)"}
     exceptions: {x1: "静止から放す表面張力の問題は (E1) の外", x2: "丸めの項 Σ_nΩ_n は R ≤ Ch^p の内。4.5 次には仮定が 3 つと、丸めの項の範囲（10 節。④は (β₂) の下で出る）", x3: "192 の行は 2 相の粘性が同じ時の物（違う時の足す分は 192 の 2 節に見込みの注）"}
+    lean: [BudgetChain.order_total_Ω, BudgetChain.order_total_R, ConvergenceChain.crest_total_Ω, ConvergenceChain.crest_total_R]  # 部品：推論の鎖だけ。192 の 10 節の表の行・(Z1)・(Z2) の出どころの分けと 187 の行は仮定のまま（Lean の外）。Ω の 2 つは丸めの項を右辺に残した主な文、_R の 2 つは Σ_nΩ_n が Kh^p・C_Ω·R の内と仮定した系。(Z3) は仮定に無い
     uses:
       - {id: T.P, meets: &mLP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "H.Qres", x1: "(E2) が無い時は p = 3.5 の列を引く（192 の系 2）", x2: "192 の (Z1)（残差の線）"}}
       - {id: C.L842G, meets: &mLG {g1: "(N2) と逆不等式（192 の 7 節）", g2: "D2 の (K4)（192 の 7 節）", g3: construction, g4: construction, scope.residual: "幾何の補題で、残差の量を含まない"}}
