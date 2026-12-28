@@ -1,5 +1,6 @@
-"""#980 の段 1 の読みの台本（2 本のうちの b）。
-python -I yomi_b.py <dan1> <kotei980.json> <980_LINES.md> <out.json>
+"""#980 の M4 の a〜c の流し直し（1 区間 256 点）の、段 1（格子 24 の a・b の 2 本）の読みの台本（2 本のうちの b）。S は読まない。
+python -I yomi_b.py <dan1> <kotei980.json> <980_LINES_M4_256.md> <out.json>
+前の版（段 1、42d2ca3d）からの差は、固定の表 980_LINES_M4_256.md（cda16166）の 2 節「読みの台本」が許す物だけ：走りの頭の ten（= 256）と hyou（= その表の SHA-256）の照らし、組の一覧と門に聞く版・組の名、「事後」の字。下の S の説明と式は前の版のまま残すが、通らない。
 元の字：固定の表 design/checks/980_LINES.md（f3e581bf）、元の紙 V_980_sen.md（90b9e078）、定義の補い 980_yomi_hosoku.md（5adf7ccf）、線 8 の式の元 145_teki_run/read145.py の area・shape・pressure（1d9f1128）、欄の名は 980_dai/（7b53d457）。
 頭で、走りの物を 1 つも開かず、一覧も取らないうちに、門 tools/ops/open_gate.py の require_open を紙ごとに呼ぶ。許しの無い紙の走りは開かない。門を飛ばす口は無い。
 
@@ -29,10 +30,12 @@ from fractions import Fraction as Fr
 import numpy as np
 import mpmath as mp
 
-HYOU_HAN = "f3e581bf41e6be8f880993bbf08a49eeed3b9954"
+HYOU_HAN = "cda161667c80a5208f7cf85c57c653155624541b"
+HYOU_SHA = "5079d2778f08b3798aebed0543a518ef2d6b65ffd4033310509ee12358ad7270"      # その版の design/checks/980_LINES_M4_256.md
+TEN_SU = 256                                     # 1 区間の点の数（走りの頭の ten）
+JIGO = "「事後」：格子 24 の a・b の 2 本は、64 点の値を見た後の流し直し。PASS を合格の支えに数えない。FAIL・INVALID・NOT RUN・読めないは、ほかの 10 本と同じに M4 の a〜c の語に数える"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-KAMI = {"S": ("980-S-dan1", [f"{s}_{d}_24_1" for s in ("S0", "S1") for d in "lh"] + [f"S2_{d}_24_{p}" for d in "lh" for p in "123"]),
-        "MA": ("980-M4abc-dan1", [f"MA_{d}_24_1" for d in "lh"])}
+KAMI = {"MA": ("980-M4abc-256-dan1", [f"MA_{d}_24_1" for d in "lh"])}
 SEN = ("1", "1a", "2", "3", "4", "5", "6", "7", "8")
 KETA = 45
 
@@ -258,7 +261,7 @@ def kitei_no_kazu(kz, name):
 class Hashiri:
     def __init__(s, dan1, name, hyou, kz, ks):
         s.name, s.d, s.kata = name, os.path.join(dan1, name), name.split("_")[0]
-        s.hyou_ok, s.complete, s.wake, s.chui, s.sai = False, False, [], [], {}
+        s.hyou_ok, s.complete, s.wake, s.chui, s.sai = False, False, [], ["事後"], {}
         s.lines = {k: dict(**{"pass": None}, worst=None) for k in SEN}
         s.F = s.ident = s.pA = s.pR = None
         s.row = s.word = None
@@ -275,12 +278,13 @@ class Hashiri:
         if len(hd) != 1 or not isinstance(hd[0], dict) or "head" not in L[0]:
             raise Kakeru("log の頭（head）が 1 つでない")
         h = s.h = hd[0]
-        s.hyou_ok = h.get("hyou") == hyou == kz["hyou"]["SM"]["v"]
+        s.hyou_ok = h.get("hyou") == hyou == kz["hyou"]["M4"]["v"] == HYOU_SHA
+        ten_ok = type(h.get("ten")) is int and h["ten"] == TEN_SU
+        if not (s.hyou_ok and ten_ok):           # この組の走りではない。died を見る前に INVALID
+            raise Kakeru("INVALID（この組の走りではない。died が在っても INVALID が先。P 統括へ）：" + "、".join(([] if s.hyou_ok else ["hyou が、固定の表の SHA-256 と違う"]) + ([] if ten_ok else [f"頭の ten が {TEN_SU} でない"])))
         for q in L:
             if "died" in q:
                 s.died = f"歩 {q['died']} で止まった（{q.get('why', '')}）"
-        if not s.hyou_ok:
-            raise Kakeru("hyou が、固定の表の SHA-256 と違う")
         if s.died:
             raise Kakeru(s.died)
         if h.get("name") != s.name or h.get("kn") is not True:
@@ -489,13 +493,13 @@ def kami_no_go(kami, H):
         o = "語を出さない。読めない走り：" + "、".join(f"{q.name}（{'・'.join(q.wake)}）" for q in dame)
         if any(q.died for q in dame):
             o += "。途中で止まった走りは、語の表では行 " + ("1（INVALID → 判定不能）" if kami == "S" else "2（FAIL → 未達）")
-        return dict(row=None, word=None, note="。".join([o] + ([narabi] if narabi else []) + chui))
+        return dict(row=None, word=None, note="。".join([o] + ([narabi] if narabi else []) + chui + [JIGO]))
     o = f"段 1 の {len(H)} 本だけの読み" + ("（線 6 は格子の組が無く、読めない）" if kami == "S" else "")
     for w in ("未達", "判定不能"):
         a = [q for q in H if q.word == w]
         if a:
-            return dict(row=min(q.row for q in a), word=w, note="。".join([o, narabi] + chui))
-    return dict(row=None, word=None, note="。".join(["語はまだ出ない", o + "。当てた線は全部内"] + chui))
+            return dict(row=min(q.row for q in a), word=w, note="。".join([o, narabi] + chui + [JIGO]))
+    return dict(row=None, word=None, note="。".join(["語はまだ出ない", o + "。当てた線は全部内"] + chui + [JIGO]))
 
 
 def main(dan1, kotei, hyou, out):
@@ -536,5 +540,5 @@ def main(dan1, kotei, hyou, out):
 
 if __name__ == "__main__":
     if len(sys.argv) != 5:
-        raise SystemExit("使い方：yomi_b.py <dan1> <kotei980.json> <980_LINES.md> <out.json>")
+        raise SystemExit("使い方：yomi_b.py <dan1> <kotei980.json> <980_LINES_M4_256.md> <out.json>")
     main(*sys.argv[1:])
