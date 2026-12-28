@@ -471,10 +471,10 @@ def main(moto, kotei, hyou, oki, *ONLY):
     # 決め 37：相手の head の非有限の数は、段 2 の走りが died・NOT RUN・欠けでも note に
     AH = "dan1 の相手 {} の head に有限でない数"
     hn = atm(muL=math.nan)
-    baai("k37_P_shinda", {P: hn, S2: ato(shi)}, kake(S2), S=KK, ji=(S2 + "：" + AH.format(P),))
+    baai("k37_P_shinda", {P: hn, S2: ato(shi)}, kake(S2), S=KK, ji=(S2 + "@" + AH.format(P),))
     baai("k37_S0_kake", {S0: atm(rL=math.inf), S2h[0]: kw_(lambda d: os.rename(d, d + ".doko")), S2h[2]: ato(lambda J: J[:-1])}, kake(*S2h), S=KK,
-         ji=tuple(n + "：" + AH.format(S0) for n in S2h))
-    baai("k37_P_to_FAIL", {P: hn, S2: enn(3, 1e-5)}, {S2: ("8", *FS, False)}, S=FS, ji=(S2 + "：" + AH.format(P),))
+         ji=tuple(n + "@" + AH.format(S0) for n in S2h))
+    baai("k37_P_to_FAIL", {P: hn, S2: enn(3, 1e-5)}, {S2: ("8", *FS, False)}, S=FS, ji=(S2 + "@" + AH.format(P),))
     # 決め 32：相手の gate_sha256 は見ない
     g0 = kw_(jkae("deguchi.json", lambda q: q.pop("gate_sha256")))
     baai("k32", {P: g0, S0: g0}, {})
@@ -527,7 +527,10 @@ def main(moto, kotei, hyou, oki, *ONLY):
             if (q["row"], q["word"]) != tuple(kitai):
                 w.append(f"紙 {x}：行 {q['row']} 語 {q['word']}")
         notes = o["sheets"]["S"]["note"] + o["sheets"]["MA"]["note"]
-        w += [f"note に「{t}」が無い" for t in ji if t[0] != "!" and t not in notes]
+        w += [f"note に「{t}」が無い" for t in ji if t[0] != "!" and "@" not in t and t not in notes]
+        for n, s in (t.split("@") for t in ji if "@" in t):     # その走りの note に在る字（ほかの note が前に並んでもよい）
+            if not any(s in c for c in sai[n]["chui"]) or s not in notes:
+                w.append(f"{n} の note に「{s}」が無い")
         w += [f"note に「{t[1:]}」が在る" for t in ji if t[0] == "!" and t[1:] in notes]
         miru("場合 " + na, not w, "／".join(w))
         if na != "zenbu":
