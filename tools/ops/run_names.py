@@ -3,7 +3,8 @@
 
 台本の側：
     n = run_names.Namae(OUT + "/namae.jsonl", {"M4": [本の名, ...], "S": [...]}, "P 統括")   # 組ごとの始まるはずの本と、止まった時の渡し先。どれも空にできない
-    n.hajime(name) ／ n.sumi(name)          # hajime の行には書いたプロセスを残す。居なくなった本は「止まった」に数える
+    n.hajime(name) ／ n.sumi(name)          # hajime の行には書いたプロセス（PID・始まりの刻み・boot_id・PID の名前空間）を残す。
+                                            # 居なくなった本は「止まった」に数える。居るか確かめられない本は「分からない」と出して鳴る
     n.tome(組の名の並び, tomatta=[止まった本])   # 組を止めた時。まだ始まっていないその組の本を「始めない」にし、渡す 1 行を出す
     n.hajimenai([本の名], tori=[])               # 台帳・メモリ・木の待ちで、始まらないと分かった時（後で hajime が来れば走行中に戻る）。
                                                  # tori は、hajime を呼んだ後で始められなかった本（呼ぶ側の本だけ）
@@ -13,20 +14,56 @@
 （基盤の Stop の hook が、送っていない知らせを読む）。無ければ、足せなければ、「hook は見ない」と 1 行出す。走りは止めない。
 
 読む側（何も書かない）：python3 -I tools/ops/run_names.py show OUT/namae.jsonl
-    符号 0：止まった・始めないが無い。4：在る（渡す行も出す）か、読めない行が在る。2：記録が無い・予定の行が無い。"""
+    符号 0：止まった・始めないが無い。4：在る（渡す行も出す）か、読めない行か「分からない」本が在る。2：記録が無い・予定の行が無い。"""
 import json, os, re, sys, threading, time
 
 KIGEN = "分かったその回のうち"
 
 
 def _start(pid):
-    """プロセスの始まりの刻み（同じ PID の別のプロセスと分けるため）。居なければ None"""
+    """(居るか, 始まりの刻み)。居るかは True／False（無い・終わった）／None（/proc が読めず、分からない）"""
     try:
-        with open(f"/proc/{pid}/stat") as f:
+        with open(f"/proc/{int(pid)}/stat") as f:
             x = f.read().rsplit(")", 1)[1].split()
-    except (OSError, IndexError):
+        return (False, None) if x[0] in "ZX" else (True, x[19])
+    except (FileNotFoundError, ProcessLookupError):
+        return False, None
+    except (OSError, ValueError, TypeError, IndexError, OverflowError):
+        return None, None
+
+
+def _boot():
+    try:
+        with open("/proc/sys/kernel/random/boot_id") as f:
+            return f.read().strip() or None
+    except OSError:
         return None
-    return None if x[0] in "ZX" else x[19]
+
+
+def _ns():
+    try:
+        return os.readlink("/proc/self/ns/pid")
+    except OSError:
+        return None
+
+
+def _watashi():
+    """行に残す、書くプロセスの欄"""
+    return dict(pid=os.getpid(), start=_start(os.getpid())[1], boot=_boot(), ns=_ns())
+
+
+def ikiteru(e):
+    """行を書いたプロセスが、True：居る／False：居ない／None：分からない。
+    boot_id が違えば居ない。欄が欠ける・PID の名前空間が違う・/proc が読めない（無い、以外）は分からない。同じ PID でも刻みが違えば居ない"""
+    boot = _boot()
+    if e.get("boot") and boot and e["boot"] != boot:
+        return False
+    if not (e.get("pid") and e.get("start") and e.get("boot") and e.get("ns")) or not boot or e["ns"] != _ns():
+        return None
+    iru, start = _start(e["pid"])
+    if not iru:
+        return iru
+    return start == e["start"]
 
 
 def touroku(path):
@@ -53,7 +90,7 @@ def touroku(path):
 
 
 def read(path):
-    """記録を読んで (組→本の名, 本の名→状態, 渡し先, 台本の (pid, 始まり), 書いた台本が居ない走行中の名, 読めない行の数)。
+    """記録を読んで (組→本の名, 本の名→状態, 渡し先, 予定の行, 書いた台本が居ない走行中の名, 読めない行の数, 居るか分からない走行中の名)。
     読めない行（書きかけ・字の途中で切れた行・形の違う行）は飛ばして数える。予定の行を重ねた時は、名を足し合わせる（減らない）"""
     kumi, st, writer, to, who, broken = {}, {}, {}, None, None, 0
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -62,7 +99,7 @@ def read(path):
                 e = json.loads(line)
                 if e["e"] == "yotei":
                     add = {str(k): [str(x) for x in v] for k, v in e["kumi"].items()}
-                    to, who = e["watashisaki"], (e["pid"], e["start"])
+                    to, who = e["watashisaki"], e
                     for k, names in add.items():
                         kumi[k] = list(dict.fromkeys(kumi.get(k, []) + names))
                         for x in names:
@@ -70,15 +107,16 @@ def read(path):
                 elif e["e"] in ("走行中", "済み", "止まった", "始めない"):
                     for x in [str(x) for x in e["names"]]:
                         st[x] = e["e"]
-                        writer[x] = (e.get("pid"), e.get("start"))
+                        writer[x] = e
             except (ValueError, KeyError, TypeError, AttributeError):
                 broken += 1
     if to is None:
         raise ValueError("予定の行が無い")
-    shinda = [x for x, s in st.items() if s == "走行中" and (writer[x][1] is None or _start(writer[x][0]) != writer[x][1])]
+    iru = {x: ikiteru(writer[x]) for x, s in st.items() if s == "走行中"}
+    shinda = [x for x, v in iru.items() if v is False]
     for x in shinda:
         st[x] = "止まった"
-    return kumi, st, to, who, shinda, broken
+    return kumi, st, to, who, shinda, broken, [x for x, v in iru.items() if v is None]
 
 
 def okuru(kumi, st, to, only=None):
@@ -100,7 +138,7 @@ class Namae:
         if not str(watashisaki).strip() or not kumi or not all(kumi.values()) or len(set(names)) != len(names):
             raise ValueError("始まるはずの本の名（組ごと、重なり無し）と、渡し先が要る")
         self.path, self.lock = path, threading.RLock()
-        self.me = dict(pid=os.getpid(), start=_start(os.getpid()))
+        self.me = _watashi()
         self._write(e="yotei", kumi=kumi, watashisaki=watashisaki, **self.me)
         if not touroku(path):
             print("hook は見ない（5 役の場所の .arh-hashiri に足せない記録）", flush=True)
@@ -140,7 +178,7 @@ class Namae:
         with self.lock:
             if tomatta:
                 self._set("止まった", tomatta)
-            all_, st, _, _, shinda, _ = read(self.path)
+            all_, st, _, _, shinda = read(self.path)[:5]
             names = [x for k in kumi for x in all_[k]]
             dead = [x for x in names if x in shinda]
             rest = [x for x in names if st[x] == "予定"]
@@ -171,7 +209,7 @@ class Namae:
 
 def show(path, out=print):
     try:
-        kumi, st, to, (pid, start), shinda, broken = read(path)
+        kumi, st, to, yotei, shinda, broken, fumei = read(path)
     except (OSError, ValueError) as e:
         out(f"記録が読めない：{type(e).__name__}")
         return 2
@@ -179,11 +217,16 @@ def show(path, out=print):
         names = [x for v in kumi.values() for x in v if st[x] == s]
         out(f"{s}（{len(names)}）：{'・'.join(names) or '無し'}")
     if shinda:
-        out(f"止まったのうち、走行中のまま台本のプロセスが居ない本：{'・'.join(shinda)}")
+        out(f"止まったのうち、走行中のまま台本のプロセスが居ない本（止まった疑い）：{'・'.join(shinda)}")
     lines = okuru(kumi, st, to)
     nokori = [x for x, s in st.items() if s == "予定"]
-    if nokori and (start is None or _start(pid) != start):
+    iru = ikiteru(yotei) if nokori else True
+    if iru is False:
         lines.append(f"{to} へ 1 行（{KIGEN}）：台本のプロセスが居ないのに、始まっていない本が在る（{'・'.join(nokori)}）。止まった疑い")
+    elif iru is None:
+        lines.append(f"分からない：台本のプロセスが居るか確かめられず、始まっていない本が在る（{'・'.join(nokori)}）。人が見る")
+    if fumei:
+        lines.append(f"分からない：走行中の本の台本が居るか確かめられない（{'・'.join(fumei)}）。人が見る")
     if broken:
         lines.append(f"読めない行が {broken} 行在る（状態が欠けているかも知れない）。記録を人が見る")
     for x in lines:

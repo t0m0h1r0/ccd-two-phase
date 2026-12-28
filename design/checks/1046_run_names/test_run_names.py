@@ -90,6 +90,27 @@ except ValueError:
     bad += 1
 row("本の名・渡し先が欠けた形と、予定に無い名は断る。記録が無ければ符号 2", bad == 5 and not os.path.exists(T + "/e.jsonl") and show(T + "/nai")[0] == 2)
 
+# 段 2：PID の使い回しと、居るか確かめられない形
+def kaeru(name, **kae):
+    """生きたこの台本の走行中の行の欄を替える（None は欄を消す）"""
+    q = T + f"/{name}.jsonl"; m = RN.Namae(q, {"M4": ["a", "b"]}, "P 統括"); m.hajime("a")
+    rows = [json.loads(x) for x in open(q, encoding="utf-8")]
+    for k, v in kae.items():
+        rows[-1].pop(k) if v is None else rows[-1].update({k: v})
+    open(q, "w", encoding="utf-8").writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in rows)
+    return show(q)
+
+
+r, o = kaeru("onaji")
+row("対照：欄を替えなければ走行中で鳴らない", r == 0 and "走行中（1）：a" in o and "分からない" not in o, o)
+r, o = kaeru("tsukai", start="1")
+row("PID の使い回し（同じ PID で始まりの刻みが違う）は、止まった疑いに数える", r == 4 and "止まった（1）：a" in o and "止まった疑い" in o, o)
+r, o = kaeru("boot", boot="x", ns=None, start=None)
+row("boot_id が違えば、ほかの欄に依らず居ない", r == 4 and "止まった（1）：a" in o, o)
+for name, kae in (("ns", dict(ns="pid:[1]")), ("nostart", dict(start=None)), ("noboot", dict(boot=None)), ("nons", dict(ns=None)), ("nopid", dict(pid=None)), ("yomenai", dict(pid="x"))):
+    r, o = kaeru(name, **kae)
+    row(f"確かめられない形（{name}）は「分からない」と出して鳴り、止まったに数えない", r == 4 and "分からない" in o and "走行中（1）：a" in o and "止まった（0）" in o, o)
+
 # ---- 掘りの紙の 6 節の形
 # 台本に足す 5 所（b6c9030a の字の後ろ・前に足すだけ。これからの台本に入れる時も同じ形）
 ADD = [
