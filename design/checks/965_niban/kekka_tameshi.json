@@ -213,7 +213,7 @@
     ]
    }
   },
-  "peak_GB": 0.43731689453125
+  "peak_GB": 0.44608306884765625
  },
  "sum_form": {
   "ok": true
@@ -292,6 +292,22 @@
    "not a commit": "niban: --hyo must be a pushed commit (40 characters)",
    "written twice": "FileExistsError: [Errno 17] File exists: 'out/niban.jsonl'"
   }
+ },
+ "other_ts_is_recorded_not_refused": {
+  "ok": true,
+  "differ": [
+   [
+    "ts.py"
+   ],
+   []
+  ],
+  "manifest_commit": "6a221405c115ce7d6f9ec8ea6869e05e5b25b411"
+ },
+ "other_part_is_recorded_not_refused": {
+  "ok": true,
+  "differ": [
+   "r2move.py"
+  ]
  },
  "base_is_the_load_of_the_run": {
   "ok": true
@@ -396,9 +412,9 @@
  },
  "failed": [],
  "secs": {
-  "run": 9.240158081054688,
-  "niban": 7.427405595779419,
-  "all": 38.55790424346924
+  "run": 9.060797452926636,
+  "niban": 6.906714677810669,
+  "all": 43.853647232055664
  },
- "children_peak_GB": 0.452178955078125
+ "children_peak_GB": 0.44608306884765625
 }

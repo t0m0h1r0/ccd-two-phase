@@ -72,6 +72,12 @@ def main(name):
     os.remove(W + "/state2/st_002.npz")
     ref = {"missing state": (py(W, nb, "o3", "state2", *base), "state files missing"), "other tolerance in the real reading": (py(W, nb, "o3", "state", "--kyoyou", "1e-6,1e-8", "--hyo", "0"*40), "fixed table only"), "tolerance equals base": (py(W, nb, "o3", "state", "--kyoyou", "1e-13,1e-14", *base), "equals the base"), "tolerance under floor": (py(W, nb, "o3", "state", "--kyoyou", "1e-15,1e-14", *base), "below 100 eps"), "no fixed table": (py(W, nb, "o3", "state"), "niban.py"), "not a commit": (py(W, nb, "o3", "state", "--hyo", "0"*39), "pushed commit"),"written twice": (py(W, nb, "out", "state", *base), "File exists")}
     say("refusals", all(p.returncode and w in p.stderr for p, w in ref.values()) and not os.path.exists(W + "/o3/niban.jsonl"), said={n: p.stderr.strip().splitlines()[-1][:120] for n, (p, w) in ref.items()})
+    # 版の照らしは記録だけ：試しの ts.py は走りの版と違う。MANIFEST の 1 つを違えた写しでも、断らずに同じ値を出して名を残す
+    vh, ve = R[0]["head"]["versions"], R[-1]["versions"]
+    say("other_ts_is_recorded_not_refused", vh["runs_differ"] == ve["runs_differ"] == ["ts.py"] and vh["manifest_differ"] == ve["manifest_differ"] == [] and len(vh["manifest_commit"]) == 40, differ=[ve["runs_differ"], ve["manifest_differ"]], manifest_commit=ve["manifest_commit"])
+    man = json.load(open(niban.MANIFEST)); man["r2move.py"]["sha256_copy"] = "0"*64; fake = W + "/MANIFEST_nise.json"; json.dump(man, open(fake, "w"))
+    must(py(W, "-c", f"import sys; sys.path.insert(0, {HERE!r}); import niban; niban.MANIFEST = {fake!r}; niban.main(['out4', 'state', '--tameshi', '--ts-dir', 'src'])")); R4 = [json.loads(l) for l in open(W + "/out4/niban.jsonl")]
+    say("other_part_is_recorded_not_refused", R4[0]["head"]["versions"]["manifest_differ"] == R4[-1]["versions"]["manifest_differ"] == ["r2move.py"] and R4[1:-1] == st and R4[-1]["sum"] == S, differ=R4[-1]["versions"]["manifest_differ"])
     O.update(json.loads(must(py(W, os.path.abspath(__file__), "--naka", W)).stdout.splitlines()[-1]))
     O["failed"] = [n for n, v in O.items() if not v["ok"]]; O["secs"] = dict(run=t1 - T0, niban=t2 - t1, all=time.time() - T0); O["children_peak_GB"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss/2**20
     open(os.path.join(HERE, "kekka_tameshi.json"), "w").write(json.dumps(O, indent=1) + "\n"); print(json.dumps(O, indent=1)); sys.exit(int(bool(O["failed"])))

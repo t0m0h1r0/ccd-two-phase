@@ -6,6 +6,7 @@ g4 追跡を 0 から 1 回で運ぶ（g2〜g4 が L1）、r 追う点の並び�
 歩の行：L = {組: [eta, m]}（(τ/2)(F_組 − F_元) を門 ts_gate.py の字で読んだ値。2 倍する前）、nonzero = {組: 荷重の差がビットで 0 でないか}、
 varpi = {run|hat: [法線の s のノルム, σ·t の H¹]}（R に使うのは run）、cm = 作り直した予測の曲線と保存の cm のビット比べ、
 tsui = {dz: ③と元の追った点の差の最大, nfev: [元, ③] の右辺の評価の回数}。
+版の判定は cm のビット比べ（全歩一致）。部品の SHA の照らしは記録だけで、違っても断らない：頭と終わりの行の versions に、照らした MANIFEST.json の commit と、違う部品の名を残す。
 終わりの行 sum：L の eta_form = (Σ(2 eta)²/τ)^{1/2}、m_form = Σ 2 m。wa = g1〜g4 の和（r は足さない。上界ではない）。varpi は歩の和（2 倍しない）。合否の線は持たない。"""
 import ast, functools, hashlib, inspect, json, os, re, resource, subprocess, sys, types
 THREADS = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS")
@@ -13,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); STEP = os.path.normpath(os.pa
 KEIKI = "499157c408c09299a1b79b223bd28df4e1316647"      # keiki.py・hat.py の版（main には無い）
 BAN = {"theta.py": "521c204f", "fastA.py": "8e289adf", "r3r_d.py": "1655e5f9", "r3t.py": "d67a98b2", "r3o2.py": "1ff1ebe8", "r2space.py": "6e90fd31", "ts.py": "7ae70b15", "ts_gate.py": "aa627cf3", "stop.py": "fd91f0a4"}
 GATE_TOOLS = ("envgate.py", "version.py")      # 起動の口。計算の部品ではない
+MANIFEST = os.path.join(STEP, "MANIFEST.json")
 TOL = "rtol=1e-13, atol=1e-14"; BASE = (1e-13, 1e-14); HYO = (2.3e-14, 2.3e-15)
 def git(*a): return subprocess.run(["git", "-C", HERE, *a], capture_output=True, text=True, check=True).stdout
 def cut(s, a, b):
@@ -32,7 +34,7 @@ def load(ts_dir, state):
     return ns
 def step_modules():
     """読み込んだ crest/step の部品の SHA-256 と、MANIFEST の写しの値と違う名"""
-    man = json.load(open(os.path.join(STEP, "MANIFEST.json"))); got = {}
+    man = json.load(open(MANIFEST)); got = {}
     for m in list(sys.modules.values()):
         f = getattr(m, "__file__", None)
         if f and os.path.dirname(os.path.abspath(f)) == STEP and os.path.basename(f) not in GATE_TOOLS: got[os.path.basename(f)] = sha(f)
@@ -41,6 +43,10 @@ def versions(ns, ts_dir):
     import theta, fastA, r2space, stop
     s = {os.path.basename(m.__file__): sha(m.__file__) for m in (theta, fastA, ns["T3"], ns["T"], ns["D"], r2space, stop)}
     s.update({n: sha(os.path.join(ts_dir, n)) for n in ("ts.py", "ts_gate.py")}); return s
+def version_record(v):
+    """部品の SHA の照らしの記録（判定ではない）。manifest_differ は MANIFEST の sha256_copy と違う名、runs_differ は BAN の頭と違う名"""
+    parts, diff = step_modules()
+    return dict(manifest_commit=git("log", "-1", "--format=%H", "--", MANIFEST).strip(), manifest_sha256=sha(MANIFEST), manifest_differ=diff, runs_differ=sorted(n for n, h in BAN.items() if not v[n].startswith(h)), parts=parts)
 def trace_with(D, rtol, atol, count=None):
     """r3o2.trace の字の、許しの 2 つの数だけを替えた物。count を渡すと、解きごとの右辺の評価の回数を足していく"""
     s = inspect.getsource(D.trace); assert s.count(TOL) == 1; g = dict(D.__dict__); g.update(RTOL=rtol, ATOL=atol)
@@ -113,15 +119,10 @@ def main(a):
     hard = resource.getrlimit(resource.RLIMIT_AS)[1]; lim = int(float(o["as_gb"])*2**30); lim = lim if hard == resource.RLIM_INFINITY else min(lim, hard)
     resource.setrlimit(resource.RLIMIT_AS, (lim, lim)); sys.dont_write_bytecode = True
     ts_dir = os.path.abspath(o["ts_dir"] or STOP); state = os.path.abspath(state); ns = load(ts_dir, state); np, D, stop = ns["np"], ns["D"], ns["stop"]; M, TAU = D.M, ns["TAU"]
-    v = versions(ns, ts_dir)
-    if not o["tameshi"]:
-        bad = [n for n, h in BAN.items() if not v[n].startswith(h)]
-        if bad: raise SystemExit("niban: not the version of the runs: " + " ".join(bad))
-    bad = step_modules()[1]
-    if bad: raise SystemExit("niban: parts of crest/step differ from MANIFEST.json: " + " ".join(bad))
+    v = versions(ns, ts_dir); first = version_record(v)
     look(state, M); os.makedirs(out, exist_ok=True); f = open(os.path.join(out, "niban.jsonl"), "x")
     def w(d): f.write(json.dumps(d, allow_nan=False) + "\n"); f.flush()
-    K = Kumi(ns, rtol, atol); w(dict(head=dict(N=D.N, M=M, tau=TAU, kumi=list(K.k), rtol=rtol, atol=atol, hyo=o["hyo"], tameshi=o["tameshi"], keiki=KEIKI, niban=sha(os.path.abspath(__file__)), sha256=v)))
+    K = Kumi(ns, rtol, atol); w(dict(head=dict(N=D.N, M=M, tau=TAU, kumi=list(K.k), rtol=rtol, atol=atol, hyo=o["hyo"], tameshi=o["tameshi"], keiki=KEIKI, niban=sha(os.path.abspath(__file__)), sha256=v, versions=first)))
     names = [n for n in K.k if n != "base"]; tot = {n: [0., 0.] for n in names}; nz = {n: 0 for n in names}; vp = {"run": [0., 0.], "hat": [0., 0.]}; same, far = 0, 0.
     for k in range(1, M + 1):
         stop.LOG.clear()
@@ -133,8 +134,6 @@ def main(a):
         for n in vp: vp[n] = [vp[n][0] + p[n][0], vp[n][1] + p[n][1]]
         same += bits["same"]; far = max(far, bits["diff_max"])
         w(dict(k=k, L=L, nonzero=hit, varpi=p, cm=bits, tsui=K.tsui()))
-    parts, bad = step_modules()
-    if bad: raise SystemExit("niban: parts of crest/step differ from MANIFEST.json: " + " ".join(bad))
     Ls = {n: dict(eta_form=t[0]**.5, m_form=t[1]) for n, t in tot.items()}; four = ("g1", "g2", "g3", "g4"); we, wm = sum(Ls[n]["eta_form"] for n in four), sum(Ls[n]["m_form"] for n in four)
-    w(dict(sum=dict(L=Ls, wa=dict(eta_form=we, m_form=wm, total=we + wm), nonzero_steps=nz, cm=dict(matched=int(same), of=M, diff_max=far), varpi=vp), parts=parts, peak_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/2**20)); print("written")
+    w(dict(sum=dict(L=Ls, wa=dict(eta_form=we, m_form=wm, total=we + wm), nonzero_steps=nz, cm=dict(matched=int(same), of=M, diff_max=far), varpi=vp), versions=version_record(v), peak_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/2**20)); print("written")
 if __name__ == "__main__": main(sys.argv[1:])
