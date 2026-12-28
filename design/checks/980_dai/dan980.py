@@ -58,6 +58,10 @@ class Dan:
             elif k == "M4" and not o["sumK_320"] <= o["V"]/1e4: s.stop[k] = "ΣK_n が V/10000 を超える見込み"
             s.write(nani="道具の走り", kekka="外れ" if k in s.stop else "通る", wake=s.stop.get(k), **o)
     # ---- 段 1
+    YO, YO1 = ("E", "area", "u_rho", "umax_L", "umax_H", "mass_L", "mass_H", "kin_U", "surf_U"), ("E_step", "kn", "stop", "work", "dsurf", "q_mid", "q_end", "resid")
+    def hoka(s, r):
+        """有限でない数の在る、ほかの欄の名"""
+        f = lambda v: any(map(f, v.values())) if isinstance(v, dict) else any(map(f, v)) if isinstance(v, list) else isinstance(v, float) and not math.isfinite(v); return sorted({k for a in r for k, v in a.items() if f(v)})
     def shirabe(s, d, name):
         """機械の確かめ（値は出さない）：歩を終えた、止まっていない、数が有限、欄がそろう。悪い所の一覧"""
         h, r, e = KU.load(d); o = []; L = open(d + "/log").read().splitlines(); need = {"dual_s", "dual_e", "work_s", "work_e", "L0", "L1", "mu", "dA", "n_pts", "n_curve"}
@@ -66,8 +70,7 @@ class Dan:
         if h["hyou"] != KO.Kazu().d["hyou", "SM"] or h["name"] != name or not h["kn"]: o.append("head（固定の表・名・足し）")
         if not all(need <= set(a.get("kn", {})) and {"theta", "map", "solve", "curve"} <= set(a["stop"]) and "visc" in a["E_step"] for a in r[1:]): o.append("欄が欠けた")
         fin = lambda v: all(map(fin, v.values())) if isinstance(v, dict) else all(map(fin, v)) if isinstance(v, list) else not isinstance(v, float) or math.isfinite(v)
-        rel = lambda a: {k: v for k, v in a.items() if not k.startswith(("e_", "st_", "st11_"))}      # 基準の速さで割る欄は、流れの無い組では inf
-        if not all(fin(rel(a)) for a in r): o.append("有限でない数")
+        if not all(all(k in a for k in s.YO) and fin({k: a[k] for k in s.YO}) for a in r) or not all(fin({k: a.get(k) for k in s.YO1}) for a in r[1:]): o.append("有限でない数")      # 線と床に使う欄だけ。ほかの比の欄は、速度 0 の始めなどで inf・nan になる（名を出口に書く）
         g = d + "/gate.jsonl"; K = [json.loads(l)["k"] for l in open(g)] if os.path.exists(g) else []
         if K != [1, *range(10, h["M"] + 1, 10)]: o.append("門の歩がそろっていない")
         if len([f for f in os.listdir(d) if f.startswith("s_") and f.endswith(".npz")]) != h["M"] + 1: o.append("状態のファイルの数")
@@ -88,7 +91,7 @@ class Dan:
         except Tomeru as e: s.wait = str(e); s.write(nani="段 1", name=name, kekka="始めない", wake=s.wait); return
         except Exception as e: bad = [type(e).__name__ + ": " + str(e)[:200]]
         if bad: s.stop.setdefault(k, f"{name}：" + "・".join(bad)); s.rec[name] = "外れ"; s.write(nani="段 1", name=name, kekka="外れ", wake="・".join(bad), hajime=t); return
-        h, r, e = KU.load(d); o = dict(name=name, hajime=t, owari=now(), steps=r[-1]["k"], core_h=e["cpu"]/3600, GB=e["peak_GB"], cells=r[-1]["cells"], log_sha256=sha(d + "/log"), gate_sha256=sha(d + "/gate.jsonl"), commit=s.commit); json.dump(o, open(f, "w"), ensure_ascii=False, indent=1); s.rec[name] = "済み"; s.write(nani="段 1", kekka="済み", **o)
+        h, r, e = KU.load(d); o = dict(name=name, hajime=t, owari=now(), steps=r[-1]["k"], core_h=e["cpu"]/3600, GB=e["peak_GB"], cells=r[-1]["cells"], yuugen_de_nai_ran=s.hoka(r), log_sha256=sha(d + "/log"), gate_sha256=sha(d + "/gate.jsonl"), commit=s.commit); json.dump(o, open(f, "w"), ensure_ascii=False, indent=1); s.rec[name] = "済み"; s.write(nani="段 1", kekka="済み", **o)
     def main(s):
         if s.o.yotei:
             for n in DOUGU: print(f"道具 {n}：bash 台帳 run {n} {H_DOUGU} {GB} -- bash dougu980.sh {STEPS} OUT/dougu/{n}")
