@@ -50,12 +50,34 @@ q = T + "/dead.jsonl"
 code = f"import sys; sys.path.insert(0, {os.path.dirname(TOOL)!r}); import run_names as R; n = R.Namae({q!r}, {{'M4': ['a', 'b']}}, 'P 統括'); n.hajime('a')"
 subprocess.run([sys.executable, "-I", "-c", code], check=True)
 r, o = show(q)
-row("台本のプロセスが居なくなれば、残りの名を出して鳴る", r == 4 and "台本のプロセスが居ない" in o and "a・b" in o, o)
+row("台本のプロセスが居なくなれば、走行中だった本は止まった、残りは名を出して鳴る", r == 4 and "止まった（1）：a" in o and "始まっていない本が在る（b）" in o, o)
 with open(q, "a") as f:
     f.write('{"e": "済み", "na')
 r2, o2 = show(q)
 n3 = RN.Namae(q, {"M4": ["a", "b"]}, "P 統括"); n3.sumi("a"); r3, o3 = show(q)
-row("書きかけの行は飛ばし、次の行はつながらない", r2 == 4 and r3 == 0 and "済み（1）：a" in o3, o2 + o3)
+row("書きかけの行は飛ばすが数えて鳴り、次の行はつながらない", r2 == 4 and "読めない行が 1 行" in o2 and r3 == 4 and "済み（1）：a" in o3 and "読めない行が 1 行" in o3, o2 + o3)
+with open(q, "ab") as f:
+    f.write('{"e": "済み", "names": ["'.encode() + "止".encode()[:2])
+with open(q, "ab") as f:
+    f.write(b'\n[1]\n{"e": "x"}\n')
+n3.sumi("b"); r, o = show(q)
+row("字の途中で切れた行・辞書でない行が在っても読め、次の行も書ける", r == 4 and "済み（2）：a・b" in o and "読めない行が 3 行" in o, o)
+
+# 落ちた後の流し直し（D）と二重の起動（E）：前の台本の「走行中」を隠さない
+def dead_then(path):
+    code = f"import sys; sys.path.insert(0, {os.path.dirname(TOOL)!r}); import run_names as R; n = R.Namae({path!r}, {{'M4': ['m1', 'm2', 'm3']}}, 'P 統括'); n.hajime('m1')"
+    subprocess.run([sys.executable, "-I", "-c", code], check=True)
+    return RN.Namae(path, {"M4": ["m1", "m2", "m3"]}, "P 統括")
+q = T + "/d.jsonl"; m = dead_then(q); r, o = show(q)
+row("流し直し・二重の起動：前の台本の走行中は、生きた台本が在っても止まったに数えて鳴る", r == 4 and "止まった（1）：m1" in o and "走行中（0）" in o, o)
+lines = m.tome(["M4"])
+row("その組を止めた時の行に、前の台本の本が「止まった」で載り、行は記録にも残る", len(lines) == 1 and "止まった本 m1｜始まらない本 m2・m3" in lines[0] and lines[0] in open(q, encoding="utf-8").read(), str(lines))
+q = T + "/d2.jsonl"; m = dead_then(q); m.hajime("m1"); r, o = show(q)
+row("対照：流し直しがその本を流し始めれば、走行中に戻る", r == 0 and "走行中（1）：m1" in o, o)
+m.sumi("m1"); m.hajime("m2"); got = m.hajimenai(["m1", "m3"], tori=["m2"])
+row("hajime の後で始められなかった本（tori）は始めないに移る。ほかの走行中は移さない", len(got) == 1 and "始まらない本 m2・m3" in got[0], str(got))
+q = T + "/j.jsonl"; m = RN.Namae(q, {"M4": ["a", "b"], "S": ["c"]}, "P 統括"); m.hajime("a"); got = m.tome(["S"], tomatta=["a"]); RN.Namae(q, {"M4": ["b"]}, "P 統括"); r, o = show(q)
+row("別の組の止まった本も行に出る。流し直しで名を減らしても、前の名は消えない", len(got) == 2 and "止まった（1）：a" in o and r == 4, o + str(got))
 bad = 0
 for k, to in (({}, "P"), ({"M4": []}, "P"), ({"M4": ["a"]}, " "), ({"M4": ["a"], "S": ["a"]}, "P")):
     try:
@@ -72,12 +94,21 @@ row("本の名・渡し先が欠けた形と、予定に無い名は断る。記
 # 台本に足す 5 所（b6c9030a の字の後ろ・前に足すだけ。これからの台本に入れる時も同じ形）
 ADD = [
     ("import sys, os, json, math, time, hashlib, subprocess, threading, argparse, concurrent.futures as cf\n", "after", f"sys.path.append({os.path.dirname(TOOL)!r}); import run_names as RN\n"),
-    ("    def ippon(s, name):\n        k = kami(name); d = f\"{s.out}/{s.SUB}/{name}\"; f = d + \"/deguchi.json\"; H, Hm, gb = s.ryou(name)\n", "after",
-     "        if not hasattr(s, 'namae'):\n            with s.lock:\n                if not hasattr(s, 'namae'): s.namae = RN.Namae(s.out + '/namae.jsonl', {q: [x for x in s.DAN if kami(x) == q] for q in dict.fromkeys(map(kami, s.DAN))}, 'P 統括')\n        if not os.path.exists(f) and (k in s.stop or s.wait): s.namae.tome([k]) if k in s.stop else s.namae.hajimenai([name])\n"),
-    ("        if os.path.exists(f): s.rec[name] = \"済み\"; return\n", "replace", "        if os.path.exists(f): s.rec[name] = \"済み\"; s.namae.sumi(name); return\n"),
-    ("        try:\n            s.mae(); t, mon = now(), 0.; ", "replace", "        try:\n            s.mae(); s.namae.hajime(name); t, mon = now(), 0.; "),
+    # 1 本目の前（道具の走りの前）に予定を書く
+    ("    def main(s):\n        if s.o.yotei:\n            for n in DOUGU:", "replace",
+     "    def yotei_wo_kaku(s):\n        s.namae = RN.Namae(s.out + '/namae.jsonl', {q: [x for x in s.DAN if kami(x) == q] for q in dict.fromkeys(map(kami, s.DAN))}, 'P 統括')\n    def main(s):\n        if s.o.yotei:\n            for n in DOUGU:"),
+    ("        try: s.mae(); s.hanji([s.dougu(n) for n in DOUGU])\n", "replace", "        s.yotei_wo_kaku()\n        try: s.mae(); s.hanji([s.dougu(n) for n in DOUGU])\n"),
+    ("        except Tomeru as e: s.wait = str(e); s.write(nani=\"道具の走り\", kekka=\"始めない\", wake=s.wait)\n", "replace",
+     "        except Tomeru as e: s.wait = str(e); s.write(nani=\"道具の走り\", kekka=\"始めない\", wake=s.wait); s.namae.hajimenai(s.DAN)\n"),
+    ("            t = sum(map(s.mit, s.DAN)); print(f\"見積もり：{t:.0f} コア時間、同時 {s.o.j} 本で約 {t/s.o.j:.0f} 時間・{s.o.j*s.gb} GB まで。段 1 ＋ 段 2 の見込み {s.yosou()['dan12']:.0f}（線 210）\"); return 0\n", "after", "        s.yotei_wo_kaku()\n"),
+    # 飛ばす所
+    ("        if os.path.exists(f): s.rec[name] = \"済み\"; return\n        if k in s.stop or s.wait: return\n", "replace",
+     "        if os.path.exists(f): s.rec[name] = \"済み\"; s.namae.sumi(name); return\n        if k in s.stop or s.wait: s.namae.tome([k]) if k in s.stop else s.namae.hajimenai([name]); return\n"),
+    # 「止まったかを見る」と hajime を、同じ鍵の中で
+    ("        try:\n            s.mae(); t, mon = now(), 0.; ", "replace",
+     "        try:\n            s.mae()\n            with s.namae.lock:\n                if k in s.stop or s.wait: return\n                s.namae.hajime(name)\n            t, mon = now(), 0.; "),
     ("        except Tomeru as e: s.wait = str(e); s.write(nani=s.NANI, name=name, kekka=\"始めない\", wake=s.wait); return\n", "replace",
-     "        except Tomeru as e: s.wait = str(e); s.write(nani=s.NANI, name=name, kekka=\"始めない\", wake=s.wait); s.namae.hajimenai([x for x in s.DAN if x not in s.rec]); return\n"),
+     "        except Tomeru as e: s.wait = str(e); s.write(nani=s.NANI, name=name, kekka=\"始めない\", wake=s.wait); s.namae.hajimenai([x for x in s.DAN if x not in s.rec], tori=[name]); return\n"),
     ("s.rec[name] = \"外れ\"; s.write(nani=s.NANI, name=name, kekka=\"外れ\", wake=\"・\".join(bad), hajime=t); return\n", "replace",
      "s.rec[name] = \"外れ\"; s.write(nani=s.NANI, name=name, kekka=\"外れ\", wake=\"・\".join(bad), hajime=t); s.namae.tome([k], tomatta=[name]); return\n"),
     ("s.rec[name] = \"済み\"; s.write(nani=s.NANI, kekka=\"済み\", **o)\n", "replace", "s.rec[name] = \"済み\"; s.namae.sumi(name); s.write(nani=s.NANI, kekka=\"済み\", **o)\n"),
@@ -98,9 +129,10 @@ if len(sys.argv) > 2:
     exec(compile(head, "tameshi_head", "exec"), NS)
     sys.argv = argv
 
-    def dan(name, dan1=None, **c):
+    def dan(name, dan1=None, j=1, **c):
         d, go = NS["ba"](name, **c)
         a = () if dan1 is None else ("--dan", "2", "--dan1", dan1)
+        a += ("-j", str(j))
         pr = go(*a)
         out = open(d + "/out/deguchi.jsonl", encoding="utf-8").read()
         return d, pr, json.load(open(d + "/out/deguchi.json")), out
@@ -124,6 +156,20 @@ if len(sys.argv) > 2:
         d, pr, q, out = dan("ctl1", d1 + "/out")
         r, o = show(d + "/out/namae.jsonl")
         row("対照（全部済む）：渡す行は出ず、済んだ本は直しの無い台本と同じ、show は符号 0", pr.returncode == 0 == ctl0[1].returncode and q["sumi"] == ctl0[2]["sumi"] and "へ 1 行" not in pr.stdout and r == 0 and "済み（16）" in o, pr.stdout[-600:] + pr.stderr[-600:] + o)
+        # 同時 3 本：渡す行の名は、実際に流れなかった本と同じ
+        for n3_, c3 in (("j3", dict(shinu="MA_h_36_2")), ("j3b", dict(shinu="MA_h_36_1"))):
+            d, pr, q, out = dan(n3_, d1 + "/out", j=3, **c3)
+            r, o = show(d + "/out/namae.jsonl")
+            named = set()
+            for x in pr.stdout.split("\n"):
+                if x.startswith("P 統括 へ"):
+                    v = x.split("始まらない本 ")[1]
+                    named |= set() if v == "無し" else set(v.split("・"))
+            row(f"同時 3 本（{c3['shinu']} を止める）：始まらないと渡した名と show が、出口の NOT RUN と同じ", named == set(q["NOT_RUN"]) and f"始めない（{len(q['NOT_RUN'])}）" in o and "走行中（0）" in o, pr.stdout[-900:] + o)
+        d, go = NS["ba"]("dmachi", kotowaru=1)
+        pr = go()
+        r, o = show(d + "/out/namae.jsonl")
+        row("道具の走りの途中の待ち：12 本が始まらない行が出る", pr.returncode == 5 and r == 4 and "始めない（12）" in o and "P 統括 へ" in pr.stdout, pr.stdout[-600:] + pr.stderr[-600:] + o)
     finally:
         open(DAI + "/dan980.py", "w", encoding="utf-8").write(ORIG)
         shutil.rmtree(T + "/dai", ignore_errors=True)
