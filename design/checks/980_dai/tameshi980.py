@@ -8,7 +8,8 @@ def shiki():
     def nudge(i, Z, y): v = Z @ rng.standard_normal(Z.shape[1]); return size[i]*np.abs(y).max()/np.abs(v).max()*v
     KN.nudge = nudge; stop.note = lambda k, v, ok=True: stop.LOG.setdefault(k, []).append(float(v))      # ずらすと停止の線に届かないので、試しの中だけ止めない
     KN.install(Q.U, extra=[(", 3); lam, c1 = RM.area_newton(", ", 3); ym = ym + KN.nudge(0, Zm, ym); lam, c1 = RM.area_newton("), ("np.zeros(S1.ndof), 5)\n    h0 =", "np.zeros(S1.ndof), 5); y1 = y1 + KN.nudge(1, Z1, y1)\n    h0 =")]); P, y = Q.first()
-    if not Q.U.any():      # 力が 0 でない時の P_n も試す（流れの無い組だけ）
+    if not Q.U.any():      # 流れの無い組：止まっていては仕事が全部 0 なので、作った速さで始める。力が 0 でない時の P_n も試す
+        v = P["Z"] @ rng.standard_normal(P["Z"].shape[1]); y = v*(.005/np.abs(v).max())
         T3.FORCE = lambda Pm, t: G.own_load(Pm["S"], lambda ph, x, z: (T3.rho[ph]*np.cos(2*np.pi*z), 0*x))
     e0 = Q.KN.energy(P, y)
     for s0, s1 in ((0., 0.), (1e-3, 0.), (0., 1e-3), (1e-3, 1e-3)):
