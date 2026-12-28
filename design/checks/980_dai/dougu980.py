@@ -20,7 +20,7 @@ def hiyou(a, b):
     (h, r, e), (_, s, d) = KU.load(a), KU.load(b); m = lambda v: float(np.median(v)); q = lambda f, R: [f(x) for x in R[1:]]; x, y, k = m(q(lambda z: z["step_secs"], r)), m(q(lambda z: z["step_secs"], s)), m(q(lambda z: z["kn"]["secs"], r)); return dict(steps=len(r) - 1, step_ari=x, step_nashi=y, kn=k, kn_max=max(q(lambda z: z["kn"]["secs"], r)), ratio=x/y, kn_over_step=k/y, all_ari=e["secs"], all_nashi=d["secs"], cpu_ari=e["cpu"], cpu_nashi=d["cpu"], peak_ari=e["peak_GB"], peak_nashi=d["peak_GB"], rss_up=sum(q(lambda z: z["kn"]["rss_up_GB"], r)))
 def main(a, b, kn=False, shiki=None):
     o = hazure(a, b); print("状態と記録：" + ("ビットで同じ" if not o else "外れ：" + "・".join(o[:8]))); c = hiyou(a, b); print(" ".join(f"{k}={v:.4g}" for k, v in c.items()))
-    if KU.load(a)[0]["N"] == 24: q = (c["step_ari"] + .6)/6.; print(f"費用の比（足し有りの 1 歩の秒 + 門の分 .6）/6.0 = {q:.2f}。段 1 + 段 2 の見積もり 102 コア時間に掛けると {102*q:.0f}（続ける条件は 210 以下）")
+    if KU.load(a)[0]["N"] == 24: q = (c["step_ari"] + .6)/6.; print(f"費用の比（足し有りの 1 歩の秒 + 門の分 .6）/6.0 = {q:.2f}。段 1 + 段 2 の見積もり 98 コア時間に掛けると {98.4*q:.0f}（続ける条件は 210 以下）")
     if kn:
         shiki = shiki or {U: KO.Kazu().d["K", "shiki_U" if U else "shiki"] for U in (False, True)}
         h, r, e = KU.load(a)
