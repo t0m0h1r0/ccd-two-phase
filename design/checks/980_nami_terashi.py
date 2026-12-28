@@ -34,7 +34,7 @@ def shiki():
     n = 256; th = 2*np.pi*np.arange(n)/n; e = np.exp(1j*th); m = np.fft.fftfreq(n, 1/n); z = R*e; q = {p: w.direct(p, z) for p in "LH"}; ur = {p: q[p][1]*e.real + q[p][2]*e.imag for p in "LH"}; ze = ur["L"]/s; sc = mx(q["H"][3:])
     G = {p: np.array([[q[p][3], q[p][4]], [q[p][5], q[p][6]]]) for p in "LH"}; nn = np.array([e.real, e.imag]); tt = np.array([-e.imag, e.real]); con = lambda a, G, b: np.einsum("in,ijn,jn->n", a, G, b); st = {p: MU*(con(tt, G[p], nn) + con(nn, G[p], tt)) for p in "LH"}; nr = {p: RHO[p]*s*q[p][0] + 2*MU*con(nn, G[p], nn) for p in "LH"}; z2 = ze + np.fft.ifft(-m*m*np.fft.fft(ze))
     pr("K2 r=R [u] / u", mx(q["L"][1:3] - q["H"][1:3])/mx(q["H"][1:3])); pr("K2 接線の応力の跳び / mu grad", mx(st["L"] - st["H"])/(MU*sc)); pr("K2 p_L - p_H + gamma(z + z'')/R^2（u_rr は連続）", mx(-nr["L"] + nr["H"] + GAM*z2/R**2)/mx(GAM*z2/R**2)); pr("   速度の勾配の跳び（全成分）", mx(q["L"][3:] - q["H"][3:])/sc)
-    F = np.fft.fft(ze)/n; c = lambda k: F[k % n]; pr("K4 z の成分 3：係数（1 に正規化）と位相の誤り", float(abs(2*c(3)*np.exp(3j*TH0) - 1))); pr("   台本の zeta と u_r/s", mx(w.a(.1)*ze - 0 if 0 else (w.a(.1)*ze).real - w.zeta(th, .1))/mx(w.a(.1)*ze))
+    F = np.fft.fft(ze)/n; c = lambda k: F[k % n]; pr("K4 z の成分 3：係数（1 に正規化）と位相の誤り", float(abs(2*c(3)*np.exp(3j*TH0) - 1))); pr("   台本の zeta と u_r/s", mx((w.a(.1)*ze).real - w.zeta(th, .1))/mx(w.a(.1)*ze))
     for k, sg in ((1, 1), (5, 1), (7, -1), (9, 1), (11, -1)): a = 2*c(k)*np.exp(-1j*sg*3*TH0); b = 2*c(-k)*np.exp(1j*sg*3*TH0); pr(f"   成分 {k}：c_{k}（実・虚）、向きの決めの誤り", complex(np.round(a, 7)), float(abs(a - b)))
     pr("   偶数と 0 の成分の最大", mx(F[np.abs(m) % 2 == 0]))
     y = rng.uniform(-.5, .5, 200); pr("K3 縁の値の差（phi, u, v, 勾配）/ 最大", *[mx(w.direct("H", a) - w.direct("H", b))/mx(w.direct("H", a)) for a, b in ((-.5 + 1j*y, .5 + 1j*y), (y - .5j, y + .5j))])
@@ -71,6 +71,7 @@ def shiki():
         for q in (w, w2):
             g = {p: (z.real + .5, z.imag + .5) for p, z in dict(L=.2*np.exp(1j*th), H=.3*np.exp(1j*th)).items()}; n_, r, r1, nds, ds, kp = geo(q, t, 512); x, y = .5 + r*np.cos(n_), .5 + r*np.sin(n_); J = q.jump(x, y, nds.real, nds.imag, kp, t); o.append([mx(q.zeta(th, t))] + [mx(q.part(p, q.rel(*g[p]), t)[:2]) for p in "LH"] + [mx(q.full(p, *g[p], t)[1]) for p in "LH"] + [mx(np.array(J)/ds)])
         pr(f"K12 t={t} eps を半分：比 zeta, w_L, w_H, f_L, f_H, 荷重", *[float(b/a) for a, b in zip(*o)])
+    for k in (4, 8): q0, q1 = make(EPS/k), make(EPS/k/2); th = np.linspace(0, 6.2, 97); pr(f"K12 t=0.05 eps/{k} とその半分：比 w_L, f_L, f_H", *[mx(g(q1))/mx(g(q0)) for g in (lambda q: q.part("L", .2*np.exp(1j*th), .05)[:2], lambda q: np.array(q.full("L", .5 + .2*np.cos(th), .5 + .2*np.sin(th), .05)[1]), lambda q: np.array(q.full("H", .5 + .3*np.cos(th), .5 + .3*np.sin(th), .05)[1]))])
     t = .05; r = np.array([.33, .49]); th = np.linspace(0, 6, 41)
     for r0 in r: g = lambda q: np.concatenate([w.part("H", q*np.exp(1j*th), t), w.full("H", *[(q*np.exp(1j*th)).real + .5, (q*np.exp(1j*th)).imag + .5], t)[1]]); pr(f"K13 r={r0} の両側 1e-6 の差（全部の欄）/ 最大", mx(g(r0 + 1e-6) - g(r0 - 1e-6))/mx(g(r0)))
     pr("K13 r > .49 の直し", mx(w.part("H", np.array([.491, .5 + .3j, .5j]), t)), "中心の直し", *map(float, w.part("L", np.array([0j]), t)[:6, 0]))
@@ -90,7 +91,15 @@ def chi(ts):
         for p, wt in (("L", D.WL), ("H", 1 - D.WL)):
             u, v, col, bad = G.ev(S, p, x, y)
             for g, tgt in ((F, f1), (Kf, f2), (K, fk)): np.add.at(tgt, col, wt*(u*g.real[:, None] + v*g.imag[:, None]))
+        # 圧力の取り方を替えた積み：3 は mu lap w_L を圧力へ入れない、4 は rho |u|^2/2 も圧力へ入れる。5：5 節の恒等式が、離散の空間の速度の跳びで外れる分 ∮(t_L.v_L - t_H.v_H - (t_L - t_H).平均)（離散の曲線の上）。6：∮v.n
+        f3, f4, f5, f6 = f1.copy(), f1.copy(), np.zeros(nd), np.zeros(nd); X, Y = S.Xc.T; nw = S.Nv*S.wsig[:, None]*math.copysign(1, float((S.wsig[:, None]*S.Nv*(S.Xc - CTR)).sum())); add = lambda g, col, u, v, a, b: np.add.at(g, col, u*a[:, None] + v*b[:, None])
+        for p, sg in (("L", 1), ("H", -1)):
+            x2, y2, W = S.pts[p]; u, v, col = S.evalv(p, x2, y2); _, U, V, Ux, Uy, Vx, Vy = w.full(p, x2, y2, t)[0]; add(f4, col, u, v, -RHO[p]*W*(U*Ux + V*Vx), -RHO[p]*W*(U*Uy + V*Vy)); q2 = w.full(p, x, y, t)[0]; Pk = RHO[p]*(q2[1]**2 + q2[2]**2)/2
+            if p == "L": zz = w.rel(x2, y2); gp = [d1(lambda h: w.part("L", zz + h, t)[10], HX), d1(lambda h: w.part("L", zz + 1j*h, t)[10], HX)]; add(f3, col, u, v, -W*gp[0], -W*gp[1]); PL = w.part("L", w.rel(x, y), t)[10]
+            for r_, wt in (("L", D.WL), ("H", 1 - D.WL)):
+                u, v, col, _b = G.ev(S, r_, x, y); add(f4, col, u, v, wt*sg*Pk*nds.real, wt*sg*Pk*nds.imag); u2, v2, c2 = S.cvel[r_]; g = w.full(p, X, Y, t)[0]; T_ = [-g[0]*nw[:, 0] + MU*(2*g[3]*nw[:, 0] + (g[4] + g[5])*nw[:, 1]), -g[0]*nw[:, 1] + MU*((g[4] + g[5])*nw[:, 0] + 2*g[6]*nw[:, 1])]; k = sg*((r_ == p) - wt); add(f5, c2, u2, v2, k*T_[0], k*T_[1])
+                if p == "L": add(f3, col, u, v, wt*PL*nds.real, wt*PL*nds.imag); add(f6, col, u, v, wt*nds.real, wt*nds.imag)
         fn, kn = w.load(D, P, t), w.load(D, P, t, "k"); C = sl.cho_factor(Z.T @ (M @ Z)); no = lambda v: float(np.sqrt((Z.T @ v) @ sl.cho_solve(C, Z.T @ v))); A = (np.exp(-1j*np.pi/4 + w.s*t)).real
-        o = dict(t=t, bunshi=no(f1), bunshi_p_nashi=no(f2), bunbo=no(fk), N_bunshi=no(fn), N_bunbo=no(kn), sa_f1_N=no(f1 - fn)/no(fn), sa_f2_N=no(f2 - fn)/no(fn), sa_k=no(fk - kn)/no(kn), fugou=float((Z.T @ f2) @ sl.cho_solve(C, Z.T @ fn))/no(f2)/no(fn), bunbo_ate=9.4417*EPS*abs(A), A=A, bad=int(bad.sum()), M_sa=float(abs(M - (np.where(np.arange(nd) >= S.off["H"], RHO["H"], RHO["L"])[:, None]*S.M)).max()), secs=time.time() - t0); out.append(o); print(json.dumps({k: float(f"{v:.5g}") for k, v in o.items()}), flush=True)
-    m = lambda k: max(q[k] for q in out); print("chi（この時刻の組）：台本の積み", round(m("N_bunshi")/m("N_bunbo"), 5), "自分の積み（圧力の在る形）", round(m("bunshi")/m("bunbo"), 5), "圧力の無い形", round(m("bunshi_p_nashi")/m("bunbo"), 5))
+        o = dict(t=t, bunshi=no(f1), bunshi_p_nashi=no(f2), bunbo=no(fk), N_bunshi=no(fn), N_bunbo=no(kn), sa_f1_N=no(f1 - fn)/no(fn), sa_f2_N=no(f2 - fn)/no(fn), sa_k=no(fk - kn)/no(kn), fugou=float((Z.T @ f2) @ sl.cho_solve(C, Z.T @ fn))/no(f2)/no(fn), bunshi_mu=no(f3), bunshi_ke=no(f4), hazure=no(f2 - f1), hazure_nokori=no(f2 - f1 - f5)/no(f2 - f1), kappa_heikin=GAM/R*no(f6)/no(fk), bunbo_ate=9.4417*EPS*abs(A), A=A, bad=int(bad.sum()), M_sa=float(abs(M - (np.where(np.arange(nd) >= S.off["H"], RHO["H"], RHO["L"])[:, None]*S.M)).max()), secs=time.time() - t0); out.append(o); print(json.dumps({k: float(f"{v:.5g}") for k, v in o.items()}), flush=True)
+    m = lambda k: max(q[k] for q in out); print("chi（この時刻の組）：台本の積み", round(m("N_bunshi")/m("N_bunbo"), 5), "自分の積み（圧力の在る形）", round(m("bunshi")/m("bunbo"), 5), "圧力の無い形", round(m("bunshi_p_nashi")/m("bunbo"), 5), "mu lap w_L を f に残す", round(m("bunshi_mu")/m("bunbo"), 5), "rho|u|^2/2 も圧力へ", round(m("bunshi_ke")/m("bunbo"), 5))
 if __name__ == "__main__": shiki() if sys.argv[2] == "shiki" else chi([float(q) for q in sys.argv[3:]])
