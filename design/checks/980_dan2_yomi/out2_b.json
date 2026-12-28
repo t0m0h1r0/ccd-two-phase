@@ -1,0 +1,396 @@
+{
+ "inputs": {
+  "hyou_sha256": "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7",
+  "kotei_sha256": "debc3e2e6af2ad4e01071a0aeb998e0d78739b5936d74e06bc9323e50c2e014d"
+ },
+ "runs": {
+  "S2_l_36_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.675005558614559e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.994448884876874e-13
+    }
+   },
+   "F": 6.3492184956910506e-15,
+   "ident_dn_max": 6.664180499922794e-17,
+   "p_RA_max": 2.3292479056635784e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "slope_24_36": 7.4253573153610555
+  },
+  "S2_l_36_2": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.675005558303235e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.994448884876874e-13
+    }
+   },
+   "F": 6.375201396513426e-15,
+   "ident_dn_max": 7.736920541422118e-17,
+   "p_RA_max": 2.3314683517128287e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "slope_24_36": 7.425357502772948
+  },
+  "S2_l_36_3": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.6750055609405654e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.991118215802999e-13
+    }
+   },
+   "F": 6.3619700406654865e-15,
+   "ident_dn_max": 6.495550823373539e-17,
+   "p_RA_max": 2.3292479056635784e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "slope_24_36": 7.4253566576111245
+  },
+  "S2_h_36_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.65921923492064e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.993338661852249e-13
+    }
+   },
+   "F": 6.413008140227046e-15,
+   "ident_dn_max": 6.523773662188126e-17,
+   "p_RA_max": 2.3314683517128287e-13,
+   "p_nominalR_max": 4.752085169812403e-09,
+   "slope_24_36": 7.451345654855584
+  },
+  "S2_h_36_2": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.6592192387336834e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.991118215802999e-13
+    }
+   },
+   "F": 6.389481255966221e-15,
+   "ident_dn_max": 6.760497687413918e-17,
+   "p_RA_max": 2.3292479056635784e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "slope_24_36": 7.45135060927248
+  },
+  "S2_h_36_3": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.659219245281571e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.991118215802999e-13
+    }
+   },
+   "F": 6.3947559087384005e-15,
+   "ident_dn_max": 6.540818579823232e-17,
+   "p_RA_max": 2.3292479056635784e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "slope_24_36": 7.451356650874651
+  },
+  "S3_l_36_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.6546557903680317e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.994448884876874e-13
+    }
+   },
+   "F": null,
+   "ident_dn_max": 6.86836362948425e-17,
+   "p_RA_max": 2.3292479056635784e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "slope_24_36": null
+  },
+  "S3_h_36_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.627416465536799e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.993338661852249e-13
+    }
+   },
+   "F": null,
+   "ident_dn_max": 6.71397883951928e-17,
+   "p_RA_max": 2.3292479056635784e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "slope_24_36": null
+  }
+ },
+ "sheets": {
+  "S": {
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない（紙の合格の語は出さない）。段 2 の 8 本の読み。線 5 は段 2 に当てる組が無い。線 6 は格子 24→36 の組だけで、48・60 の組は当てていない。S3 は 256 点の設定で。S2_l_36_1 語はまだ出ない、S2_l_36_2 語はまだ出ない、S2_l_36_3 語はまだ出ない、S2_h_36_1 語はまだ出ない、S2_h_36_2 語はまだ出ない、S2_h_36_3 語はまだ出ない、S3_l_36_1 語はまだ出ない、S3_h_36_1 語はまだ出ない。S2_l_36_1：線 6 の 24→36 の組（48・60 の組は当てていない）：傾き 7.4254、1.8 以上（通す）。S2_l_36_2：線 6 の 24→36 の組（48・60 の組は当てていない）：傾き 7.4254、1.8 以上（通す）。S2_l_36_3：線 6 の 24→36 の組（48・60 の組は当てていない）：傾き 7.4254、1.8 以上（通す）。S2_h_36_1：線 6 の 24→36 の組（48・60 の組は当てていない）：傾き 7.4513、1.8 以上（通す）。S2_h_36_2：線 6 の 24→36 の組（48・60 の組は当てていない）：傾き 7.4514、1.8 以上（通す）。S2_h_36_3：線 6 の 24→36 の組（48・60 の組は当てていない）：傾き 7.4514、1.8 以上（通す）"
+  },
+  "MA": {
+   "row": null,
+   "word": null,
+   "note": "開かない（許しが無い）：開かない：main（18ae83a5）の now.md の「未開封の値」の節に、行「許す：f3e581bf41e6be8f880993bbf08a49eeed3b9954 980-M4abc-dan2」が無い"
+  }
+ }
+}

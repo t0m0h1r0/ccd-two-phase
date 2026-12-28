@@ -1,0 +1,559 @@
+{
+ "inputs": {
+  "hyou": "f3e581bf41e6be8f880993bbf08a49eeed3b9954",
+  "hyou_sha256": "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7",
+  "hosoku": [
+   "5adf7ccf537ca751911363401934abc2381c1697",
+   "81c87d073ee7c83ef76d64cc74f6dca28abdadfd"
+  ],
+  "kotei_sha256": "debc3e2e6af2ad4e01071a0aeb998e0d78739b5936d74e06bc9323e50c2e014d",
+  "yurushi": {
+   "S": [
+    "18ae83a5ff359bff5a5a9a380ad2a1f3efa38e1e",
+    "18ae83a5ff359bff5a5a9a380ad2a1f3efa38e1e"
+   ]
+  }
+ },
+ "runs": {
+  "S2_l_36_1": {
+   "status": "OK",
+   "hyou_ok": true,
+   "complete": true,
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない。大きさの線（7・8）は内。線 6 は当てていない（格子 48・60 が無い。24→36 の 1 組は「1.8 以上」）",
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.675005558614559e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.992228438827624e-13
+    }
+   },
+   "F": 6.3492184956910506e-15,
+   "ident_dn_max": 7.664704894158329e-17,
+   "p_RA_max": 2.3314683517128287e-13,
+   "p_nominalR_max": 4.752085169812403e-09,
+   "cells_ga_0_de_nai_ho": [],
+   "mado": {
+    "state": "1.8 以上",
+    "u24": 2.981535240226504e-07,
+    "u36": 1.4685861504111381e-08,
+    "sum_e_n": 1.333343477023116e-15,
+    "S0_10bai": 5.015875018667934e-15,
+    "F": 6.3492184956910506e-15,
+    "u36_wari_F": 2313018.761927639,
+    "katamuki_24_36": 7.4253573153610555
+   },
+   "menseki_max": 7.771561172376096e-16,
+   "katachi_max": 1.1408129590568122e-07,
+   "u_rho_max": 1.4700582101019994e-08,
+   "hayasa_max": 5.5109426135558376e-08,
+   "B_N": 2.7666778231615283e-07,
+   "u_wari_BN": 0.05313441983722339,
+   "sum_e_n": 6.584651184096957e-15,
+   "kouhan_wari_zenhan": 0.3376926770314389
+  },
+  "S2_h_36_1": {
+   "status": "OK",
+   "hyou_ok": true,
+   "complete": true,
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない。大きさの線（7・8）は内。線 6 は当てていない（格子 48・60 が無い。24→36 の 1 組は「1.8 以上」）",
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.65921923492064e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.991118215802999e-13
+    }
+   },
+   "F": 6.413008140227046e-15,
+   "ident_dn_max": 6.443022088133443e-17,
+   "p_RA_max": 2.3314683517128287e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "cells_ga_0_de_nai_ho": [],
+   "mado": {
+    "state": "1.8 以上",
+    "u24": 3.3400293477994026e-07,
+    "u36": 1.6279214470411862e-08,
+    "sum_e_n": 1.3930250748067433e-15,
+    "S0_10bai": 5.019983065420303e-15,
+    "F": 6.413008140227046e-15,
+    "u36_wari_F": 2538467.7696410213,
+    "katamuki_24_36": 7.451345654855584
+   },
+   "menseki_max": 8.881784197001252e-16,
+   "katachi_max": 1.1408129590568122e-07,
+   "u_rho_max": 1.6279214470411862e-08,
+   "hayasa_max": 6.126134340980191e-08,
+   "B_N": 2.7666778231615283e-07,
+   "u_wari_BN": 0.05884029695878842,
+   "sum_e_n": 5.074496710389761e-15,
+   "kouhan_wari_zenhan": 0.43242561321490747
+  },
+  "S2_l_36_2": {
+   "status": "OK",
+   "hyou_ok": true,
+   "complete": true,
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない。大きさの線（7・8）は内。線 6 は当てていない（格子 48・60 が無い。24→36 の 1 組は「1.8 以上」）",
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.675005558303235e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.991118215802999e-13
+    }
+   },
+   "F": 6.375201396513426e-15,
+   "ident_dn_max": 5.5258637018273616e-17,
+   "p_RA_max": 2.3292479056635784e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "cells_ga_0_de_nai_ho": [],
+   "mado": {
+    "state": "1.8 以上",
+    "u24": 2.981535473054251e-07,
+    "u36": 1.468586153496491e-08,
+    "sum_e_n": 1.3593263778454923e-15,
+    "S0_10bai": 5.015875018667934e-15,
+    "F": 6.375201396513426e-15,
+    "u36_wari_F": 2303591.780331293,
+    "katamuki_24_36": 7.425357502772948
+   },
+   "menseki_max": 8.881784197001252e-16,
+   "katachi_max": 1.1408129675969893e-07,
+   "u_rho_max": 1.4700582131672035e-08,
+   "hayasa_max": 5.510448448182542e-08,
+   "B_N": 2.7666778231568193e-07,
+   "u_wari_BN": 0.053134419948103896,
+   "sum_e_n": 6.63454436168766e-15,
+   "kouhan_wari_zenhan": 0.3377153470351304
+  },
+  "S2_h_36_2": {
+   "status": "OK",
+   "hyou_ok": true,
+   "complete": true,
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない。大きさの線（7・8）は内。線 6 は当てていない（格子 48・60 が無い。24→36 の 1 組は「1.8 以上」）",
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.6592192387336834e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.991118215802999e-13
+    }
+   },
+   "F": 6.389481255966221e-15,
+   "ident_dn_max": 5.601862522717424e-17,
+   "p_RA_max": 2.3292479056635784e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "cells_ga_0_de_nai_ho": [],
+   "mado": {
+    "state": "1.8 以上",
+    "u24": 3.340035979069877e-07,
+    "u36": 1.627921408862722e-08,
+    "sum_e_n": 1.3694981905459182e-15,
+    "S0_10bai": 5.019983065420303e-15,
+    "F": 6.389481255966221e-15,
+    "u36_wari_F": 2547814.67171946,
+    "katamuki_24_36": 7.45135060927248
+   },
+   "menseki_max": 8.881784197001252e-16,
+   "katachi_max": 1.1408129675969893e-07,
+   "u_rho_max": 1.627921408862722e-08,
+   "hayasa_max": 6.127096831109494e-08,
+   "B_N": 2.7666778231568193e-07,
+   "u_wari_BN": 0.05884029557894964,
+   "sum_e_n": 5.151829933949421e-15,
+   "kouhan_wari_zenhan": 0.43235925871863273
+  },
+  "S2_l_36_3": {
+   "status": "OK",
+   "hyou_ok": true,
+   "complete": true,
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない。大きさの線（7・8）は内。線 6 は当てていない（格子 48・60 が無い。24→36 の 1 組は「1.8 以上」）",
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.6750055609405654e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.991118215802999e-13
+    }
+   },
+   "F": 6.3619700406654865e-15,
+   "ident_dn_max": 5.536643576538995e-17,
+   "p_RA_max": 2.3292479056635784e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "cells_ga_0_de_nai_ho": [],
+   "mado": {
+    "state": "1.8 以上",
+    "u24": 2.981534395913631e-07,
+    "u36": 1.4685861262000695e-08,
+    "sum_e_n": 1.3460950219975524e-15,
+    "S0_10bai": 5.015875018667934e-15,
+    "F": 6.3619700406654865e-15,
+    "u36_wari_F": 2308382.6500485213,
+    "katamuki_24_36": 7.4253566576111245
+   },
+   "menseki_max": 8.881784197001252e-16,
+   "katachi_max": 1.1408129611918564e-07,
+   "u_rho_max": 1.4700581860127571e-08,
+   "hayasa_max": 5.51051954725463e-08,
+   "B_N": 2.7666778230802364e-07,
+   "u_wari_BN": 0.05313441896809262,
+   "sum_e_n": 6.708092011252953e-15,
+   "kouhan_wari_zenhan": 0.33772267293411107
+  },
+  "S2_h_36_3": {
+   "status": "OK",
+   "hyou_ok": true,
+   "complete": true,
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない。大きさの線（7・8）は内。線 6 は当てていない（格子 48・60 が無い。24→36 の 1 組は「1.8 以上」）",
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.659219245281571e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.991118215802999e-13
+    }
+   },
+   "F": 6.3947559087384005e-15,
+   "ident_dn_max": 6.587186884021257e-17,
+   "p_RA_max": 2.3314683517128287e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "cells_ga_0_de_nai_ho": [],
+   "mado": {
+    "state": "1.8 以上",
+    "u24": 3.340044025081457e-07,
+    "u36": 1.6279213426026995e-08,
+    "sum_e_n": 1.3747728433180972e-15,
+    "S0_10bai": 5.019983065420303e-15,
+    "F": 6.3947559087384005e-15,
+    "u36_wari_F": 2545713.027729727,
+    "katamuki_24_36": 7.451356650874651
+   },
+   "menseki_max": 8.881784197001252e-16,
+   "katachi_max": 1.1408129611918564e-07,
+   "u_rho_max": 1.6279213426026995e-08,
+   "hayasa_max": 6.127102193915244e-08,
+   "B_N": 2.7666778230802364e-07,
+   "u_wari_BN": 0.058840293185647444,
+   "sum_e_n": 5.239715525691545e-15,
+   "kouhan_wari_zenhan": 0.43235427342581906
+  },
+  "S3_l_36_1": {
+   "status": "OK",
+   "hyou_ok": true,
+   "complete": true,
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない。256 点の設定で、大きさの線（7・8）は内。(ア) の全部の線はそろっていない",
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.6546557903680317e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.994448884876874e-13
+    }
+   },
+   "F": null,
+   "ident_dn_max": 5.3503147252369537e-17,
+   "p_RA_max": 2.3292479056635784e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "cells_ga_0_de_nai_ho": [],
+   "menseki_max": 5.551115123125783e-16,
+   "katachi_max": 1.1408129590568122e-07,
+   "u_rho_max": 1.6735558925672687e-08,
+   "hayasa_max": 7.365459498060617e-08,
+   "B_N": 2.7666778231615283e-07,
+   "u_wari_BN": 0.06048972809760946,
+   "sum_e_n": 5.071110593581203e-15,
+   "kouhan_wari_zenhan": 0.4420334140262101
+  },
+  "S3_h_36_1": {
+   "status": "OK",
+   "hyou_ok": true,
+   "complete": true,
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない。256 点の設定で、大きさの線（7・8）は内。(ア) の全部の線はそろっていない",
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -2.627416465536799e-07
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.994448884876874e-13
+    }
+   },
+   "F": null,
+   "ident_dn_max": 5.608914546357376e-17,
+   "p_RA_max": 2.3292479056635784e-13,
+   "p_nominalR_max": 4.7520849477677984e-09,
+   "cells_ga_0_de_nai_ho": [],
+   "menseki_max": 5.551115123125783e-16,
+   "katachi_max": 1.1408129590568122e-07,
+   "u_rho_max": 1.9459491408796014e-08,
+   "hayasa_max": 7.996173640741403e-08,
+   "B_N": 2.7666778231615283e-07,
+   "u_wari_BN": 0.07033522749157448,
+   "sum_e_n": 6.196876409644651e-15,
+   "kouhan_wari_zenhan": 0.6153977687807194
+  }
+ },
+ "sheets": {
+  "S": {
+   "word": null,
+   "runs": [],
+   "rows": [],
+   "note": "組の語はまだ出ない（線 6 は当てていない（格子 48・60 が無い）。波が流れない間、(イ) と G4 は判定不能のまま）。S2_l_36_1=まだ、S2_h_36_1=まだ、S2_l_36_2=まだ、S2_h_36_2=まだ、S2_l_36_3=まだ、S2_h_36_3=まだ、S3_l_36_1=まだ、S3_h_36_1=まだ"
+  }
+ }
+}
