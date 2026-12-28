@@ -1,8 +1,8 @@
 """作った入力（偽の置き場）を書く。実の走りの物は 1 つも読まない。
-python -I tsukuri_b.py <moto> <980_LINES_M4_256.md> <kotei980.json> <書き先> [場合の名 ...]
+python -I tsukuri_b_dan2_256.py <moto> <980_LINES_M4_256.md> <kotei980.json> <書き先> [場合の名 ...]
 moto：git show 7b53d457:… で取り出した ba.py・a14.py・curve.py・t4.py（crest/step/）と bn980.py（980_dai/）を置いた所。曲線の値・長さ・B_N は、読みの台本でなく、この元の台本の側で数える。
-書き先/<場合の名>/dan1/<走りの名>/ に、実の置き場と同じ形の log・gate.jsonl・deguchi.json・s_*.npz・st_*.npz・bn.json。歩は 4、節点は 16。
-読むのは M4 の 2 本だけ。場合 zenbu には、読んではいけない走り（S の 10 本と、読めない字を入れた MA_h_36_2）も置く。
+書き先/<場合の名>/dan1/<走りの名>/ に、実の置き場と同じ形の log・gate.jsonl・deguchi.json・s_*.npz・st_*.npz・bn.json。格子 36 は節点 24・歩 4、格子 48 は節点 32・歩 7（場合 zenchou の 2 本だけ、本の走りと同じ 720 と 1280）。
+読むのは M4 の格子 36 の 8 本と格子 48 の 2 本だけ。場合 zenbu には、読んではいけない走り（S・格子 24・格子 60。中身は読めない字）も置く。
 書き先/<場合の名>/kotei980.json は、歩の数が 4 になるように T だけを替えた数の紙の写しで、読みの台本にはこれを渡す（head の sha256 の kotei980.json は、この写しの SHA-256）。
 場合の名と、期待する読みは BAAI。"""
 import os
@@ -11,11 +11,11 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXP
 import sys, json, math, hashlib, copy
 import numpy as np
 
-N, NC, M, R, GA, TAU = 24, 16, 4, .26, .1, 1.8 / 576
+N, NC, M, R, GA, TAU = 36, 24, 4, .26, .1, 1.8 / 1296
 ICHI = {"1": (0, 0), "2": (.31, .17), "3": (.5, .23)}
-NA_S = [f"{s}_{d}_24_1" for s in ("S0", "S1") for d in "lh"] + [f"S2_{d}_24_{p}" for d in "lh" for p in "123"]
-NA_M = [f"MA_{d}_24_1" for d in "lh"]
-HOKA = "MA_h_36_2"                                # 読まない走りの名（中身は読めない字）
+KUMI = {"MA": [f"MA_{d}_36_{p}" for d in "hl" for p in "123"] + [f"MC_{d}_36_1" for d in "hl"], "MA48": ["MA_h_48_1", "MA_l_48_1"]}
+NA_M = KUMI["MA"] + KUMI["MA48"]
+HOKA = [f"{k}_{n}" for k in ("MA_l", "MA_h", "S0_l", "S2_h") for n in ("24_1", "36_1", "48_1", "60_1") if k[0] == "S" or n in ("24_1", "60_1")]      # 読まない走りの名（中身は読めない字）
 HYOU_SM = "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7"      # 前の表 980_LINES.md（f3e581bf）の SHA-256
 MO = {}
 
@@ -73,21 +73,20 @@ def kotei_utsushi(kotei, saki, T=M * TAU, tau_h2=1.8):
 
 
 def head(name, hyou, ks, T):
-    """run980.py（7b53d457・242c7efd で同じ字）の head と同じ欄。M4 は 256 点と新しい表、S は 64 点と前の表"""
+    """run980.py（7b53d457・242c7efd で同じ字）の head と同じ欄。256 点と新しい表"""
     k, d, _, p = name.split("_")
-    nt = 256 if k == "MA" else 64
-    hyou = hyou if k == "MA" else HYOU_SM
+    mu = dict(muL=.01, muH=.01) if k == "MA" else dict(muL=1e-4, muH=.01) if d == "l" else dict(muL=.01, muH=1e-4)      # c（MC）は粘性比 100、重い相が .01
     lo, hi = 1. / 1000, 1.
     ctr = .5 + np.array(ICHI[p]) / N
-    return dict(name=name, kind=k, drop=d, pos=p, kazu=None, hyou=hyou, notes={}, ten=nt, kn=True, U=[0., 0.], N=N, Nc=NC, M=M, r=1e3 if d == "l" else 1e-3, rL=lo if d == "l" else hi, rH=hi if d == "l" else lo,
-                muL=.01, muH=.01, theta=.08, SGM=GA, R=R, center=ctr.tolist(), T=T, tau=T / M, force=False, load=False,
-                NTH=nt * NC, WT="mass", WL=lo / (lo + hi) if d == "l" else hi / (lo + hi), CQ=.01, DEEP=0, sha256={**{f: "0" * 64 for f in DAIHON}, "kotei980.json": ks})
+    return dict(name=name, kind=k, drop=d, pos=p, kazu=None, hyou=hyou, notes={}, ten=256, kn=True, U=[0., 0.], N=N, Nc=NC, M=M, r=1e3 if d == "l" else 1e-3, rL=lo if d == "l" else hi, rH=hi if d == "l" else lo,
+                **mu, theta=.08, SGM=GA, R=R, center=ctr.tolist(), T=T, tau=T / M, force=False, load=False,
+                NTH=256 * NC, WT="mass", WL=lo / (lo + hi) if d == "l" else hi / (lo + hi), CQ=.01, DEEP=0, sha256={**{f: "0" * 64 for f in DAIHON}, "kotei980.json": ks})
 
 
 class Moto:
     """走り 1 本の元の数。write で log などにする"""
     def __init__(s, name, hyou, ks, T):
-        s.name, s.h, s.kata = name, head(name, hyou, ks, T), name.split("_")[0]
+        s.name, s.h, s.kata = name, head(name, hyou, ks, T), "MA"
         s.ctr = complex(*s.h["center"])
         s.cells = [[0, 0]] * (M + 1)
         s.P, s.yohaku = [0.] * M, [0.] * M       # yohaku：手の式に無い d の増え（恒等式をわざと壊す）
@@ -96,9 +95,9 @@ class Moto:
         s.npts, s.ncur = 20000, 800
         s.ato, s.kowasu = [], []                 # ato(行の並び)：log にする前。kowasu(置き場)：書いた後
         if s.kata == "MA":
-            s.c = [marui(s.ctr, yama=a, m=2) for a in (.05, .04, .03, .02, .01)]
-            s.E0, s.Phi, s.s = .05, [.005] * M, [1e-9, -1e-9, 1e-9, 1e-9]
-            s.ws, s.we, s.drop = [1e-12, -1e-12, 2e-12, 1e-12], [1e-12] * M, [1e-13] * M
+            s.c = [marui(s.ctr, yama=a, m=2) for a in np.linspace(.05, .01, M + 1)]
+            s.E0, s.Phi, s.s = .05, [.02 / M] * M, [1e-9 * (-1)**i for i in range(M)]
+            s.ws, s.we, s.drop = [1e-12 * (-1)**i for i in range(M)], [1e-12] * M, [1e-13] * M
             s.L = [nagasa(c) for c in s.c]
             s.u, s.um = [.3] * (M + 1), [.4] * (M + 1)
         else:
@@ -149,7 +148,7 @@ class Moto:
         with open(d + "/log", "w") as f:
             f.writelines(json.dumps(q) + "\n" for q in J)
         with open(d + "/gate.jsonl", "w") as f:
-            f.write(json.dumps(dict(k=1, q=1e-15, qend=1e-15)) + "\n")
+            f.writelines(json.dumps(dict(k=k, q=1e-15, qend=1e-15)) + "\n" for k in (1, *range(10, M + 1, 10)))
         for k, c in enumerate(s.c):
             sh = complex(*s.cells[k]) / N
             np.savez(f"{d}/s_{k:03d}.npz", c1=c - sh if sh else c, y1=np.ones(5) * s.u[k], cells=np.array(s.cells[k]))
@@ -169,8 +168,8 @@ class Moto:
 BAAI = {}
 
 
-def baai(na, kae, ki, MA=(None, None)):
-    BAAI[na] = (kae, ki, dict(MA=MA))
+def baai(na, kae, ki, MA=(None, None), M48=(None, None)):
+    BAAI[na] = (kae, ki, dict(MA=MA, MA48=M48))
 
 
 def oku(**k):
@@ -178,7 +177,7 @@ def oku(**k):
 
 
 FAIL_M, HAN = (5, "未達"), "判定不能"
-A = "MA_l_24_1"
+A, C = "MA_l_36_2", "MC_h_36_1"
 kae1 = lambda x, i, v: [v if j == i else w for j, w in enumerate(x)]
 V = lambda q: q.mae(M)
 
@@ -210,9 +209,11 @@ baai("sen3_uchi", {A: oku(drop=lambda q: kae1(q.drop, 2, .0099 * V(q)))}, {})
 baai("sen4_uchi", {A: oku(s=lambda q: [-.99e-3 * V(q), .99e-3 * V(q), 0., 0.])}, {})
 baai("gyou4_uchi", {A: oku(we=lambda q: [2.4e-5 * V(q)] * M)}, {})
 
-B = "MA_h_24_1"                                  # 前の版の欠けの場合を、M4 の 2 本に当て直す
+B = "MA_h_36_1"                                  # 前の版の欠けの場合を、M4 の走りに当て直す
 baai("cells", {A: oku(cells=[[0, 0], [0, 0], [0, 0], [3, 0], [3, 0]])}, {})
-KOTEI = {"hosuu_320": dict(T=None)}      # 書かない場合は、4 歩に合わせた写し。T=None は、数を替えない写し（320 歩）
+KOTEI = {"hosuu_720": dict(T=None), "zenchou": dict(T=None)}      # 書かない場合は、4 歩に合わせた写し。T=None は、数を替えない写し（720 歩・1280 歩）
+D48, E48 = "MA_h_48_1", "MA_l_48_1"
+HO = {"zenchou": {C: 720, D48: 1280}}            # 歩の数が、格子 36 で 4・格子 48 で 7 でない走り
 kake =lambda *n: {k: ("", None, None, False) for k in n}
 
 
@@ -253,7 +254,28 @@ def log_kaeru(d):
 baai("log_kae", {B: kw(log_kaeru)}, kake(B))
 baai("log_kire", {A: kw(lambda d: open(d + "/log", "r+").truncate(os.path.getsize(d + "/log") - 9))}, kake(A))
 baai("bussei", {A: lambda q: q.h.update(rL=.002)}, kake(A))
-baai("hosuu_320", {}, kake(*NA_M))        # 固定の数は 320 歩、走りは 4 歩
+baai("hosuu_720", {}, kake(*NA_M))        # 固定の数は 720 歩・1280 歩、走りは 4 歩・7 歩
+baai("zenchou", {}, kake(*[n for n in NA_M if n not in (C, D48)]))      # 2 本だけ、本の走りと同じ 720 歩・1280 歩
+baai("hosuu_24", {A: lambda q: q.h.update(M=320, tau=q.h["T"] / 320)}, kake(A))
+baai("koushi_24", {C: lambda q: q.h.update(N=24, Nc=16)}, kake(C))
+baai("nensei_C1", {C: lambda q: q.h.update(muL=.01, muH=.01)}, kake(C))                 # c が粘性比 1
+baai("nensei_C_gyaku", {C: lambda q: q.h.update(muL=1e-4, muH=.01)}, kake(C))           # 重い相と軽い相が逆
+baai("nensei_C10", {C: lambda q: q.h.update(muH=1e-3)}, kake(C))                         # 粘性比 10
+baai("nensei_A100", {A: lambda q: q.h.update(muL=1e-4)}, kake(A))                       # a が粘性比 100
+baai("ho_tarinai", {C: jk(lambda J: J[:-2] + J[-1:]), D48: jk(lambda J: J[:-2] + J[-1:])}, kake(C, D48))      # 終わりの行は在るが、最後の歩が無い
+baai("hosuu_48", {D48: lambda q: q.h.update(M=4, tau=q.h["T"] / 4)}, kake(D48))         # 格子 48 の走りの歩の数が、格子 36 の物
+baai("sen1_48", {D48: oku(s=lambda q: kae1(q.s, 1, 5e-4 * V(q)), Phi=lambda q: kae1(q.Phi, 1, 0.))}, {D48: ("1", *FAIL_M, True)}, M48=FAIL_M)
+baai("sen4_48", {E48: oku(s=lambda q: [-1.5e-3 * V(q), 1.5e-3 * V(q)] + [0.] * (M - 2))}, {E48: ("4", *FAIL_M, True)}, M48=FAIL_M)
+baai("sen4_uchi_48", {E48: oku(s=lambda q: [-.99e-3 * V(q), .99e-3 * V(q)] + [0.] * (M - 2))}, {})
+baai("gyou4_48", {D48: oku(we=lambda q: [6e-5 * V(q)] * M)}, {D48: ("", 4, HAN, True)}, M48=(4, HAN))
+baai("tomatta_48", {D48: jk(lambda J: J[:4] + [dict(died=2, why="RuntimeError: stop line not reached")])}, kake(D48))
+baai("nai_48", {n: (lambda q: q.kowasu.append(lambda d: os.rename(d, d + ".doko"))) for n in (D48, E48)}, kake(D48, E48))      # 格子 48 がまだ無い
+for _t, _k in ((C, "C"), ("MC_l_36_1", "Cl")):    # c も a・b と同じ線と語の表
+    baai("sen1_" + _k, {_t: oku(s=lambda q: kae1(q.s, 1, 5e-4 * V(q)), Phi=lambda q: kae1(q.Phi, 1, 0.))}, {_t: ("1", *FAIL_M, True)}, MA=FAIL_M)
+    baai("sen4_" + _k, {_t: oku(s=lambda q: [-1.5e-3 * V(q), 1.5e-3 * V(q), 0., 0.])}, {_t: ("4", *FAIL_M, True)}, MA=FAIL_M)
+    baai("sen4_uchi_" + _k, {_t: oku(s=lambda q: [-.99e-3 * V(q), .99e-3 * V(q), 0., 0.])}, {})
+    baai("gyou4_" + _k, {_t: oku(we=lambda q: [6e-5 * V(q)] * M)}, {_t: ("", 4, HAN, True)}, MA=(4, HAN))
+    baai("tomatta_" + _k, {_t: jk(lambda J: J[:4] + [dict(died=2, why="RuntimeError: stop line not reached")])}, kake(_t))
 baai("hosuu", {B: lambda q: q.h.update(M=5, tau=q.h["T"] / 5)}, kake(B))
 baai("tau", {A: lambda q: q.h.update(tau=q.h["tau"] * 1.01)}, kake(A))
 baai("T", {A: lambda q: q.h.update(T=1., tau=.25)}, kake(A))
@@ -286,27 +308,34 @@ baai("hyou_died", {B: ryou(hd(hyou=HYOU_SM), jk(shinu))}, kake(B))
 baai("ten_hyou_died", {A: ryou(hd(ten=64, hyou=HYOU_SM), jk(shinu))}, kake(A))
 baai("ten_to_FAIL", {A: hd(ten=64), B: oku(s=lambda q: [-1.5e-3 * V(q), 1.5e-3 * V(q), 0., 0.])}, {**kake(A), B: ("4", *FAIL_M, True)})
 baai("ten_to_died", {A: hd(ten=64), B: jk(shinu)}, kake(A, B))
+baai("ten_48", {E48: hd(ten=64)}, kake(E48))
+baai("ten_48_died", {D48: ryou(hd(ten=64), jk(shinu))}, kake(D48))
+baai("ten_C_died", {C: ryou(hd(ten=64), jk(shinu))}, kake(C))
 baai("hajime_died", {B: jk(lambda J: J[:3] + [dict(died=1, why="LinAlgError: x")])}, kake(B))
 
 
 # 頭の照らしで INVALID になる走り（ほかの欠けは、読めないの訳のまま）
-TERASU = dict(hyou_head=(A,), ten_64=(A,), ten_255=(B,), ten_nai=(A,), ten_ji=(B,), ten_shousuu=(A,), ten_ryouhou=(A, B), ten_died=(A,), hyou_mae=(B,), hyou_nai=(A,), hyou_died=(B,), ten_hyou_died=(A,), ten_to_FAIL=(A,), ten_to_died=(A,))
+TERASU = dict(hyou_head=(A,), ten_64=(A,), ten_255=(B,), ten_nai=(A,), ten_ji=(B,), ten_shousuu=(A,), ten_ryouhou=(A, B), ten_died=(A,), hyou_mae=(B,), hyou_nai=(A,), hyou_died=(B,), ten_hyou_died=(A,), ten_to_FAIL=(A,), ten_to_died=(A,), ten_C_died=(C,), ten_48=(E48,), ten_48_died=(D48,))
 
 
 def tsukuru(na, hyou, kotei, saki):
     """場合 na の置き場と、読みに渡す数の紙の写し（saki/na/kotei980.json）を書く。{走り: 元の数}"""
+    global N, NC, M
     kae, *_ = BAAI[na]
     o = {}
     os.makedirs(f"{saki}/{na}")
     ks, T = kotei_utsushi(kotei, f"{saki}/{na}/kotei980.json", **KOTEI.get(na, {}))
     if na == "zenbu":
-        os.makedirs(f"{saki}/{na}/dan1/{HOKA}")
-        open(f"{saki}/{na}/dan1/{HOKA}/log", "w").write("yomenai\n")
-    for n in (NA_S if na == "zenbu" else []) + NA_M:
+        for x in HOKA:
+            os.makedirs(f"{saki}/{na}/dan1/{x}")
+            open(f"{saki}/{na}/dan1/{x}/log", "w").write("yomenai\n")
+    for n in NA_M:
+        N = int(n.split("_")[2]); NC = 2 * N // 3; M = HO.get(na, {}).get(n, 4 if N == 36 else 7)
         q = o[n] = Moto(n, hyou, ks, T)
         if n in kae:
             kae[n](q)
         q.write(f"{saki}/{na}/dan1/{n}")
+    N, NC, M = 36, 24, 4
     return o
 
 

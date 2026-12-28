@@ -1,6 +1,6 @@
-"""#980 の M4 の a〜c の流し直し（1 区間 256 点）の、段 1（格子 24 の a・b の 2 本）の読みの台本（2 本のうちの b）。S は読まない。
-python -I yomi_b.py <dan1> <kotei980.json> <980_LINES_M4_256.md> <out.json>
-前の版（段 1、42d2ca3d）からの差は、固定の表 980_LINES_M4_256.md（cda16166）の 2 節「読みの台本」が許す物だけ：走りの頭の ten（= 256）と hyou（= その表の SHA-256）の照らし、組の一覧と門に聞く版・組の名、「事後」の字。下の S の説明と式は前の版のまま残すが、通らない。
+"""#980 の M4 の a〜c の流し直し（1 区間 256 点）の、段 2（格子 36 の a・b の 6 本と c の 2 本）と段 3（格子 48 の a・b の 2 本）の読みの台本（2 本のうちの b）。許しの在る段だけを開く。S は読まない。
+python -I yomi_b_dan2_256.py <走りの置き場の親> <kotei980.json> <980_LINES_M4_256.md> <out.json>
+段 1 の版 yomi_b.py（ca6e0fee）からの差は、組の一覧と、それに必ず伴う物だけ：許しの組名、「事後」の字を外す（格子 24 だけの字）、c（MC）の粘性を数の紙の l100・h100 から取る、c に a・b と同じ線と語の表を当てる、段の字。下の S の説明と式は前の版のまま残すが、通らない。
 元の字：固定の表 design/checks/980_LINES.md（f3e581bf）、元の紙 V_980_sen.md（90b9e078）、定義の補い 980_yomi_hosoku.md（5adf7ccf）、線 8 の式の元 145_teki_run/read145.py の area・shape・pressure（1d9f1128）、欄の名は 980_dai/（7b53d457）。
 頭で、走りの物を 1 つも開かず、一覧も取らないうちに、門 tools/ops/open_gate.py の require_open を紙ごとに呼ぶ。許しの無い紙の走りは開かない。門を飛ばす口は無い。
 
@@ -33,9 +33,9 @@ import mpmath as mp
 HYOU_HAN = "cda161667c80a5208f7cf85c57c653155624541b"
 HYOU_SHA = "5079d2778f08b3798aebed0543a518ef2d6b65ffd4033310509ee12358ad7270"      # その版の design/checks/980_LINES_M4_256.md
 TEN_SU = 256                                     # 1 区間の点の数（走りの頭の ten）
-JIGO = "「事後」：格子 24 の a・b の 2 本は、64 点の値を見た後の流し直し。PASS を合格の支えに数えない。FAIL・INVALID・NOT RUN・読めないは、ほかの 10 本と同じに M4 の a〜c の語に数える"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-KAMI = {"MA": ("980-M4abc-256-dan1", [f"MA_{d}_24_1" for d in "lh"])}
+KAMI = {"MA": ("980-M4abc-256-dan2", ["MA_h_36_2", "MA_l_36_1", "MA_h_36_1", "MA_l_36_2", "MA_l_36_3", "MA_h_36_3", "MC_l_36_1", "MC_h_36_1"]),      # 走りの側の m4980.py（242c7efd）の DAN[2]
+        "MA48": ("980-M4abc-256-dan3", ["MA_l_48_1", "MA_h_48_1"])}      # 同じ DAN[3]
 SEN = ("1", "1a", "2", "3", "4", "5", "6", "7", "8")
 KETA = 45
 
@@ -251,17 +251,18 @@ def kitei_no_kazu(kz, name):
     """固定の数から、この走りの物性。{head の欄: 値}"""
     g = kz["S" if name[0] == "S" else "M"]
     drop = name.split("_")[1]
-    ro, mu, ga = (g[drop][k]["v"] for k in ("rho_omoi", "mu", "gamma"))
+    ro, ga = (g[drop][k]["v"] for k in ("rho_omoi", "gamma"))
+    mo, mk = (g[drop + "100"][k]["v"] for k in ("mu_omoi", "mu_karui")) if name[:2] == "MC" else (g[drop]["mu"]["v"],) * 2      # 重い相・軽い相の粘性
     rk = ro / kz["kyotsu"]["mitsudohi"]["v"]
     n = int(name.split("_")[2])
     M = round(g["T"]["v"] * n * n / kz["kyotsu"]["tau_h2"]["v"])
-    return dict(rL=rk if drop == "l" else ro, rH=ro if drop == "l" else rk, muL=mu, muH=mu, SGM=ga, R=g["R"]["v"], N=n, T=g["T"]["v"], M=M, tau=g["T"]["v"] / M)
+    return dict(rL=rk if drop == "l" else ro, rH=ro if drop == "l" else rk, muL=mk if drop == "l" else mo, muH=mo if drop == "l" else mk, SGM=ga, R=g["R"]["v"], N=n, T=g["T"]["v"], M=M, tau=g["T"]["v"] / M)
 
 
 class Hashiri:
     def __init__(s, dan1, name, hyou, kz, ks):
-        s.name, s.d, s.kata = name, os.path.join(dan1, name), name.split("_")[0]
-        s.hyou_ok, s.complete, s.wake, s.chui, s.sai = False, False, [], ["事後"], {}
+        s.name, s.d, s.kata = name, os.path.join(dan1, name), name.split("_")[0].replace("MC", "MA")      # c も a・b と同じ線・語の表
+        s.hyou_ok, s.complete, s.wake, s.chui, s.sai = False, False, [], [], {}
         s.lines = {k: dict(**{"pass": None}, worst=None) for k in SEN}
         s.F = s.ident = s.pA = s.pR = None
         s.row = s.word = None
@@ -493,13 +494,13 @@ def kami_no_go(kami, H):
         o = "語を出さない。読めない走り：" + "、".join(f"{q.name}（{'・'.join(q.wake)}）" for q in dame)
         if any(q.died for q in dame):
             o += "。途中で止まった走りは、語の表では行 " + ("1（INVALID → 判定不能）" if kami == "S" else "2（FAIL → 未達）")
-        return dict(row=None, word=None, note="。".join([o] + ([narabi] if narabi else []) + chui + [JIGO]))
-    o = f"段 1 の {len(H)} 本だけの読み" + ("（線 6 は格子の組が無く、読めない）" if kami == "S" else "")
+        return dict(row=None, word=None, note="。".join([o] + ([narabi] if narabi else []) + chui))
+    o = f"段 {3 if kami == 'MA48' else 2} の {len(H)} 本だけの読み" + ("（線 6 は格子の組が無く、読めない）" if kami == "S" else "")
     for w in ("未達", "判定不能"):
         a = [q for q in H if q.word == w]
         if a:
-            return dict(row=min(q.row for q in a), word=w, note="。".join([o, narabi] + chui + [JIGO]))
-    return dict(row=None, word=None, note="。".join(["語はまだ出ない", o + "。当てた線は全部内"] + chui + [JIGO]))
+            return dict(row=min(q.row for q in a), word=w, note="。".join([o, narabi] + chui))
+    return dict(row=None, word=None, note="。".join(["語はまだ出ない", o + "。当てた線は全部内"] + chui))
 
 
 def main(dan1, kotei, hyou, out):
@@ -540,5 +541,5 @@ def main(dan1, kotei, hyou, out):
 
 if __name__ == "__main__":
     if len(sys.argv) != 5:
-        raise SystemExit("使い方：yomi_b.py <dan1> <kotei980.json> <980_LINES_M4_256.md> <out.json>")
+        raise SystemExit("使い方：yomi_b_dan2_256.py <走りの置き場の親> <kotei980.json> <980_LINES_M4_256.md> <out.json>")
     main(*sys.argv[1:])
