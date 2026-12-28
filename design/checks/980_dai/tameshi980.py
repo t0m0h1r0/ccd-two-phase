@@ -20,6 +20,18 @@ def shiki():
                 row("  外れる例：係数の 2 を落とす、または終わりの分を落とすと合わない", abs(d - x) > 10*tol, f"{abs(d - x):.1e}")
         if s0 or s1: row("  dual_s・dual_e が、ずらした大きさ（質量のノルム。段は粘性の分だけ大きくてよい）", (not s0 or .99 < k["dual_s"]/okisa[0] < 2) and (not s1 or abs(k["dual_e"]/okisa[1] - 1) < .01), f"{k['dual_s']/okisa[0] if s0 else 0:.4f} {k['dual_e']/okisa[1] if s1 else 0:.4f}")
         row("  記録の E_before・E_after と同じ", abs(k["before"] - a["E_step"]["before"]) <= 1e-15*k["before"] + 1e-300 and abs(k["after"] - a["E_step"]["after"]) <= 1e-15*k["after"]); row("  sg(L1 - L0) が dsurf と同じ", abs(k["sg"]*(k["L1"] - k["L0"]) - a["dsurf"]) < 1e-16); s0 == s1 == 0 and row("  終わりの欄の作り（energy）が、次の歩の E_before と同じ", abs(e0[0] - k["before"]) <= 1e-14*max(k["before"], 1e-300) and (not Q.U.any() or abs(e0[1] - k["before_U"]) <= 1e-14*k["before"]))
+def muki():
+    """--shiki の外れ 2 行（dual_s が、ずらした大きさの 2 倍を超えた）の判別。段の速度を 1e-3 だけ、(甲) 速さ y の向きだけ、(乙) でたらめな向きだけに、1 歩ずつずらす。
+    読み（流す前に決めた）：甲の比が .99〜1.1 → 欄は正しく大きさを計り、外れは、でたらめな向きに 2 倍という上の限りが合わない（試しの側）。甲が 2 を超える → 欄か式を疑う。その間 → 決まらない。
+    内訳：ずらし w の質量の分 M w・粘性の分 (tau/2) A w・その和（lin の線形の分）の双対ノルム / |w|。残りの差は、終わりの曲線が動いて替わる表面の力の分。合否の行は作らない"""
+    import run980 as Q, kn980 as KN, stop; Q.KAZU = KAZU; Q.prepare(os.path.basename(sys.argv[1])); D, T3 = Q.D, Q.T3; np.seterr(divide="ignore", invalid="ignore"); rng = np.random.default_rng(5); o = {}
+    def nudge(Z, y, lin, S, tau):
+        P = Q.T.SP[id(Z)]; h = np.where(np.arange(S.ndof) >= S.off["H"], T3.rho["H"], T3.rho["L"]); n = lambda v: math.sqrt(v @ (h*(S.M @ v))); v = y if o["muki"] == "kou" else Z @ rng.standard_normal(Z.shape[1]); w = 1e-3*n(y)/n(v)*v
+        a = lin(np.zeros(S.ndof)) - lin(w); b = tau/2*(S.A @ w); o.update(n=n(w), M=KN.dual(P, a - b)/n(w), A=KN.dual(P, b)/n(w), wa=KN.dual(P, a)/n(w)); return w
+    KN.nudge = nudge; stop.note = lambda k, v, ok=True: stop.LOG.setdefault(k, []).append(float(v)); KN.install(Q.U, extra=[(", 3); lam, c1 = RM.area_newton(", ", 3); ym = ym + KN.nudge(Zm, ym, lin, Sm, tau); lam, c1 = RM.area_newton(")]); P, y = Q.first()
+    for m in ("kou", "otsu"):
+        o["muki"] = m; stop.LOG.clear(); D.RESID.clear(); D.ZEX.update(z=Q.z0, t=0.); D.STAGE.update(t=Q.TAU/2, z=Q.z0, save=""); a = T3.step(P, y, Q.A0, 0.)[2]
+        print(f"{dict(kou='甲 速さの向きだけ', otsu='乙 でたらめだけ')[m]}：dual_s / |w| = {a['kn']['dual_s']/o['n']:.4f}。内訳 質量 {o['M']:.4f}、粘性 {o['A']:.4f}、質量＋粘性 {o['wa']:.4f}", flush=True)
 def zurashi():
     """セルのちょうどの整数だけずらした状態の 1 歩が同じ事。箱の端をまたぐと、そのままでは流せない事"""
     import run980 as Q, stop; Q.KAZU = KAZU; Q.prepare(os.path.basename(sys.argv[1])); D, T3 = Q.D, Q.T3; np.seterr(divide="ignore", invalid="ignore"); P, y = Q.first()
@@ -78,4 +90,4 @@ def saikai(a, b):
     """途中で止めて続けた走り（a）の状態が、続けて流した物（b）の同じ歩とビットで同じ"""
     import glob; f = sorted(os.path.basename(p) for p in glob.glob(a + "/s*_*.npz")); row("途中から続けても、状態はビットで同じ", len(f) == 7 and all(np.load(f"{a}/{n}")[k].tobytes() == np.load(f"{b}/{n}")[k].tobytes() for n in f for k in np.load(f"{a}/{n}").files), f"{len(f)} 枚")
 if __name__ == "__main__":
-    a = sys.argv[1:]; te() if "--te" in a else nami() if "--nami" in a else hazure(*[x for x in a if x != "--hazure"]) if "--hazure" in a else saikai(*[x for x in a if x != "--saikai"]) if "--saikai" in a else zurashi() if "--zurashi" in a else shiki(); print(f"{N_[0]} rows, {len(BAD)} bad" + (": " + "; ".join(BAD) if BAD else "")); sys.exit(bool(BAD))
+    a = sys.argv[1:]; te() if "--te" in a else nami() if "--nami" in a else hazure(*[x for x in a if x != "--hazure"]) if "--hazure" in a else saikai(*[x for x in a if x != "--saikai"]) if "--saikai" in a else zurashi() if "--zurashi" in a else muki() if "--muki" in a else shiki(); print(f"{N_[0]} rows, {len(BAD)} bad" + (": " + "; ".join(BAD) if BAD else "")); sys.exit(bool(BAD))
