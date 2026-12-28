@@ -6,12 +6,13 @@ S の紙は、行 5・線 6 の窓に段 1 の S0・S2（格子 24）の値が�
 線 1〜4・7・8・K_n・e_n・B_N・3 つの曲線の量の式は、yomi_a.py（段 1 の台本）の物をそのまま呼ぶ。ここに在るのは、組・設定の照らし・語。
 
 走りの札（上から）：
-（主の決め：980_awase/KETTEI_dan2.md、887a2780 の決め 1〜15）
+（主の決め：980_awase/KETTEI_dan2.md、f765570c の決め 1〜25）
   記録が無い、終わりの行（done・died）が無い → NOT RUN → 判定不能（行 1）
   died が在る（書きかけの行も） → M4 は FAIL → 未達（行 2。訳も、頭の設定の違いも問わない）。S は INVALID → 判定不能（行 1）
-  log の欄・歩の欠け、読めない行、頭の違い → INVALID（行 1）
-  log の使う欄に NaN・無限が在り、欄がそろう → M4 は FAIL → 未達（行 2。ファイルの欠けや照らしの違いが一緒でも。note に書く）。S は INVALID（行 1）
-  ファイル・照らし（deguchi.json、gate.jsonl の歩と SHA-256、lines の行ほか）の欠けか違い → INVALID（行 1）
+  log の欄の欠け（頭の欄、歩の E・dsurf、歩 0 の E、長さの足りない欄も）・歩の欠け、done より前の読めない行 → INVALID（行 1）
+  log の頭と使う欄に NaN・無限が在り、欄がそろう → M4 は FAIL → 未達（行 2。頭の値の違い、記録の形の異常、ファイルの欠けや照らしの違いが一緒でも。note に書く）。S は INVALID（行 1）
+  頭の値の違い、記録の形の異常（done の行が 1 本でない・done の後の行・歩の行の重なりや余り・gate.jsonl の歩の並び）→ INVALID（行 1）
+  ファイル・照らし（deguchi.json と gate_sha256 の欄、SHA-256、lines の行ほか）の欠けか違い → INVALID（行 1）
   状態のファイルに NaN・無限が在り、上の欠けが無い → M4 は FAIL → 未達（行 2）。S は INVALID（行 1）
   有限でない数は、札がどれでも note に書く。
 段 1 で開くのは、名指した 8 本（S0 2、S2 の格子 24 6）の log と deguchi.json だけ。取る値は k と u_rho。
@@ -84,17 +85,59 @@ def consts(name):
                 heavy=SU["omoi"], mu=mk, ctr=[0.5 + v / N for v in SU["ichi"][pos]])          # mu は小さい方（e_n の g_n に入る）
 
 
-def check_head(h, C, kotei_sha):
-    need(h.get("hyou") == HYOU_SHA, "head の hyou が固定の表と違う")
-    for key, val in dict(name=C["name"], kind=C["kind"], drop=C["drop"], pos=C["pos"], N=C["N"], Nc=C["NC"], M=C["M"], ten=C["ten"], NTH=C["ten"] * C["NC"], kazu=None, DEEP=0, U=[0.0, 0.0]).items():
-        need(key in h and h[key] == val, f"head の {key} が表と違う")
-    need(h.get("kn") is True and h.get("force") is False and h.get("load") is False, "head の kn・force・load")
+def head_miru(h, C, kotei_sha):
+    """頭の照らし。(欄の欠け, 有限でない数の欄, 値の違い) の名の並び。欠け：欄が無い・数の欄が数でない・長さが足りない（決め 20）。
+    有限でない数は、台本が数として比べる欄だけを見る（決め 18・23）"""
+    lack, nan, chigai = [], [], []
+    su = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+
+    def kazu(n, v, val, chikai):
+        if su(v) and not math.isfinite(v): nan.append(n)
+        elif chikai:
+            if not su(v): lack.append(n)
+            elif not math.isclose(v, val, rel_tol=1e-12): chigai.append(n)
+        elif v != val: (chigai if su(v) else lack).append(n)
+
+    def aru(key):
+        if key in h: return True
+        lack.append("head." + key); return False
+
+    if aru("hyou") and h["hyou"] != HYOU_SHA: chigai.append("head.hyou")
+    for key, val in dict(name=C["name"], kind=C["kind"], drop=C["drop"], pos=C["pos"], kazu=None).items():
+        if aru(key) and h[key] != val: chigai.append("head." + key)
+    for key, val in dict(N=C["N"], Nc=C["NC"], M=C["M"], ten=C["ten"], NTH=C["ten"] * C["NC"], DEEP=0).items():
+        if aru(key): kazu("head." + key, h[key], val, False)
+    for key, val in dict(kn=True, force=False, load=False).items():
+        if aru(key) and h[key] is not val: chigai.append("head." + key)
     for key, val in dict(tau=C["tau"], T=C["T"], SGM=C["gamma"], R=C["R"], rL=C["rL"], rH=C["rH"], muL=C["muL"], muH=C["muH"], CQ=0.01).items():
-        need(math.isclose(A1.num(h.get(key)), val, rel_tol=1e-12), f"head の {key} が表と違う")
-    c = h.get("start_sha256"); need(isinstance(c, str) and len(c) == 64, "head の start_sha256 が無い")          # 段 2 は s_000.npz とも照らす
-    c = h.get("center")
-    need(isinstance(c, list) and len(c) == 2 and all(abs(A1.num(a) - b) <= 1e-12 for a, b in zip(c, C["ctr"])), "head の center が表と違う")
-    need(isinstance(h.get("sha256"), dict) and h["sha256"].get("kotei980.json") == kotei_sha, "head の kotei980.json の SHA-256 が違う")
+        if aru(key): kazu("head." + key, h[key], val, True)
+    for key, val, haba in (("U", [0.0, 0.0], 0.0), ("center", C["ctr"], 1e-12)):
+        if not aru(key): continue
+        v = h[key]
+        if not isinstance(v, list): chigai.append("head." + key); continue
+        if len(v) < 2: lack.append("head." + key)
+        elif len(v) > 2: chigai.append("head." + key)
+        for i, (a, b) in enumerate(zip(v, val)):
+            n = f"head.{key}.{i}"
+            if not su(a): lack.append(n)
+            elif not math.isfinite(a): nan.append(n)
+            elif abs(a - b) > haba: chigai.append(n)
+    if aru("start_sha256") and not (isinstance(h["start_sha256"], str) and len(h["start_sha256"]) == 64): chigai.append("head.start_sha256")          # 段 2 は s_000.npz とも照らす
+    if aru("sha256"):
+        v = h["sha256"]
+        if not isinstance(v, dict): chigai.append("head.sha256")
+        elif "kotei980.json" not in v: lack.append("head.sha256.kotei980.json")
+        elif v["kotei980.json"] != kotei_sha: chigai.append("head.sha256.kotei980.json")
+    return lack, nan, chigai
+
+
+def head_chigai(chigai):
+    return "head の " + "・".join(n[5:] for n in chigai) + " が表と違う"
+
+
+def check_head(h, C, kotei_sha):
+    lack, nan, chigai = head_miru(h, C, kotei_sha)
+    need(not lack, "欄の欠け：" + "・".join(lack)); need(not nan, "NaN か無限の数：" + "・".join(nan)); need(not chigai, head_chigai(chigai))
 
 
 def check_start(c, C):
@@ -151,7 +194,7 @@ def ayumi_ran(f, r):
 
 
 def yuugen_de_nai(d, C, dan1):
-    """有限でない数を note に書くための名（語はここで決めない。決め 14）。欠けや壊れで飛ばさず、在る物を全部見る。
+    """(note に足す字, log の欄の名)。有限でない数を note に書くための名（語はここで決めない。決め 14）。欠けや壊れで飛ばさず、在る物を全部見る。
     log は頭と使う欄（段 1 の相手は u_rho だけ）。段 2 は状態のファイルも見る（段 1 の相手の状態は開かない）"""
     f = Fields(); files = []
     try:
@@ -161,7 +204,7 @@ def yuugen_de_nai(d, C, dan1):
         try: q = json.loads(l)
         except ValueError: continue
         if not isinstance(q, dict): continue
-        if isinstance(q.get("head"), dict): f.nan += ["head." + k for k, v in q["head"].items() if any(isinstance(x, float) and not math.isfinite(x) for x in (v if isinstance(v, list) else [v]))]
+        if isinstance(q.get("head"), dict): f.nan += head_miru(q["head"], C, None)[1]
         r = q.get("rec")
         if isinstance(r, dict):
             if dan1: f(r, "u_rho")
@@ -178,19 +221,22 @@ def yuugen_de_nai(d, C, dan1):
                     if not all(np.isfinite(z[i]).all() for i in z.files if z[i].dtype.kind in "fc"): files.append(n)
             except YOMENAI: continue          # 読めないことは、札の側が言う
     part = [w + "（" + f.ji(v) + "）" for w, v in (("log の欄 ", f.nan), ("状態 ", files)) if v]
-    return "。NaN か無限の数が在る：" + "、".join(part) if part else ""
+    return ("。NaN か無限の数が在る：" + "、".join(part) if part else ""), f.nan
 
 
 def read_log(d, C, kotei_sha, o):
-    """記録の行。(rows, head) か、語の決まった dict（NOT RUN・died）"""
+    """記録の行。(rows, head, 頭の有限でない数の欄, 頭の値の違い, 記録の形の異常) か、語の決まった dict（NOT RUN・died）。
+    頭の欄の欠けはここで止める。ほかの 3 つは呼ぶ側で当てる（log の NaN が先。決め 22）"""
     m4 = C["kind"][0] == "M"
     if not os.path.isfile(d + "/log"): return dict(o, status="NOT RUN", why="記録が無い（流していない）")
     with open(d + "/log", encoding="utf-8", errors="replace") as h: raw = h.read().splitlines()
-    rows, torn = [], []
+    rows, torn, owari = [], [], []          # owari：done の行の、log の中の番号
     for i, l in enumerate(raw):
         try: q = json.loads(l)
         except ValueError: q = None
-        rows.append(q) if isinstance(q, dict) else torn.append(i)
+        if not isinstance(q, dict): torn.append(i); continue
+        rows.append(q)
+        if "done" in q: owari.append(i)
     head = next((r["head"] for r in rows if isinstance(r.get("head"), dict)), {}); o["hyou_ok"] = head.get("hyou") == HYOU_SHA
     dead = [r for r in rows if "died" in r]
     if dead or any(l.lstrip().startswith('{"died"') for l in raw):
@@ -198,10 +244,13 @@ def read_log(d, C, kotei_sha, o):
         try: check_head(head, C, kotei_sha)
         except Bad as e: why += f"。頭の設定も合わない（{e}）"
         return dict(o, status="FAIL" if m4 else "INVALID", why=why)
-    if not any("done" in r for r in rows): return dict(o, status="NOT RUN", why="終わりの行が無い（時間切れ・メモリ切れ・人が止めた、か、まだ流れている）")
-    need(not torn, "log に読めない行"); need(head and "head" in rows[0], "head が無い"); check_head(head, C, kotei_sha)
-    need(rows[-1].get("done") is True, "終わりの行が最後でない")
-    return rows, head          # lines の行は呼ぶ側で見る（段 2 は log の NaN が先。決め 11・13）
+    if not owari: return dict(o, status="NOT RUN", why="終わりの行が無い（時間切れ・メモリ切れ・人が止めた、か、まだ流れている）")
+    need(not [i for i in torn if i < owari[0]], "log に読めない行"); need(head and "head" in rows[0], "head が無い")
+    lack, hnan, chigai = head_miru(head, C, kotei_sha); need(not lack, "欄の欠け：" + "・".join(lack))
+    ijou = []
+    if len(owari) != 1: ijou.append("done の行が 1 本でない")
+    if rows[-1].get("done") is not True or any(i > owari[0] for i in torn): ijou.append("終わりの行が最後でない")
+    return rows, head, hnan, chigai, ijou          # lines の行も呼ぶ側で見る（決め 11・13）
 
 
 def check_lines(rows):
@@ -209,8 +258,10 @@ def check_lines(rows):
 
 
 def check_steps(rows, C):
+    """(歩の記録, 無い歩の番号, 並びが 0..M と同じか)"""
     recs = [r["rec"] if isinstance(r["rec"], dict) else {} for r in rows if "rec" in r]
-    return recs, [r.get("k") for r in recs] == list(range(C["M"] + 1))
+    k = [r.get("k") for r in recs]
+    return recs, [i for i in range(C["M"] + 1) if i not in k], k == list(range(C["M"] + 1))
 
 
 def check_deguchi(d, C):
@@ -228,7 +279,8 @@ def check_gate(d, C):
 def read_dan1(d, name, kotei_sha):
     """窓の入力（段 1）。開くのは log と deguchi.json だけ。取る値は k と u_rho だけ（ほかは head と終わりの行の確かめ）"""
     C = consts(name); r = _read_dan1(d, C, kotei_sha)
-    return dict(r, why=r["why"] + yuugen_de_nai(d, C, True))
+    note, nan = yuugen_de_nai(d, C, True)
+    return dict(r, why=r["why"] + note, u_nan="u_rho" in nan)          # u_nan：使う段 2 の走りの note にも書く（決め 25）
 
 
 def _read_dan1(d, C, kotei_sha):
@@ -236,8 +288,10 @@ def _read_dan1(d, C, kotei_sha):
     try:
         q = read_log(d, C, kotei_sha, o)
         if isinstance(q, dict): return q
-        check_lines(q[0]); recs, ok = check_steps(q[0], C); u = [f(r, "u_rho") for r in recs]
-        need(not f.lack, "欄の欠け：" + f.ji(f.lack)); need(ok, "歩の欠けか重なり、か、歩の数が表と違う"); need(not f.nan, "NaN か無限の数"); check_deguchi(d, C)
+        rows, _, hnan, chigai, ijou = q
+        check_lines(rows); recs, nai, ok = check_steps(rows, C); u = [f(r, "u_rho") for r in recs]
+        need(not f.lack, "欄の欠け：" + f.ji(f.lack)); need(not nai, "歩の欠け"); need(not f.nan and not hnan, "NaN か無限の数")
+        need(not chigai, head_chigai(chigai)); need(not ijou, "・".join(ijou)); need(ok, "歩の行の重なり・余り・順の違い"); check_deguchi(d, C)
         return dict(o, status="OK", data=dict(state=[dict(u=v) for v in u]))
     except Bad as e: return dict(o, why=str(e))
     except YOMENAI as e: return dict(o, why="読めないか欠け：" + type(e).__name__)
@@ -260,7 +314,7 @@ def read_states(d, C, f):
 def read_run(d, name, kotei_sha):
     """段 2 の 1 本。dict(status, why, hyou_ok, data)。status：OK・NOT RUN・INVALID・FAIL（M4 の行 2 だけ）"""
     C = consts(name); r = _read_run(d, C, kotei_sha)
-    return dict(r, why=r["why"] + yuugen_de_nai(d, C, False))
+    return dict(r, why=r["why"] + yuugen_de_nai(d, C, False)[0])
 
 
 def _read_run(d, C, kotei_sha):
@@ -269,13 +323,20 @@ def _read_run(d, C, kotei_sha):
     try:
         q = read_log(d, C, kotei_sha, o)
         if isinstance(q, dict): return q
-        rows, head = q; recs, ok = check_steps(rows, C); E_next = f(rows[-1], "E_next", 0)
+        rows, head, hnan, hchigai, ijou = q; recs, nai, ok = check_steps(rows, C); owari = [r for r in rows if "done" in r]
+        E_next = f(owari[0], "E_next", 0)
+        for r in owari[1:]:          # 余りの done の行の有限でない数も、log の NaN
+            g2 = Fields(); g2(r, "E_next", 0); f.nan += g2.nan
         state = [jotai_ran(f, r) for r in recs]; steps = []; cells = []
-        for r in recs[1:]:
+        for r in recs:
+            if r.get("k") == 0: continue          # 歩 0 には歩の欄が無い（重なった歩 0 の行も）
             s, ce = ayumi_ran(f, r); cells.append(ce); steps.append(s)
-        need(not f.lack, "欄の欠け：" + f.ji(f.lack)); need(ok, "歩の欠けか重なり、か、歩の数が表と違う")          # log の欄の欠けが NaN より先（行 1。決め 5）
+        need(not f.lack, "欄の欠け：" + f.ji(f.lack)); need(not nai, "歩の欠け：" + f.ji(map(str, nai)))          # 欠けが NaN より先（行 1。決め 5・20）
+        f.nan += hnan
+        if not ok: ijou = ijou + ["歩の行の重なり・余り・順の違い"]
+        if hchigai: ijou = [head_chigai(hchigai)] + ijou
 
-        # 照らし（外れは行 1）。M4 で log に NaN が在る時は、行 2 のままで note に書くだけ（決め 11・13）
+        # 照らし（外れは行 1）。M4 で log に NaN が在る時は、行 2 のままで note に書くだけ（決め 11・13・22）
         def gaiyoku():
             need(all(s["work"] == 0 for s in steps), "外力の仕事が 0 でない（表は外力なし）")
 
@@ -306,7 +367,7 @@ def _read_run(d, C, kotei_sha):
 
         if f.nan:
             if not m4: return nan()
-            chigai = []
+            chigai = list(ijou)
 
             def miru(g):
                 try: g()
@@ -320,7 +381,7 @@ def _read_run(d, C, kotei_sha):
             r = nan()
             if chigai: r["why"] += "。欠けと違い（語は替えない）：" + "／".join(chigai)
             return r
-        check_lines(rows); gaiyoku(); sg(); aru()
+        need(not ijou, "記録の形の異常か頭の違い：" + "／".join(ijou)); check_lines(rows); gaiyoku(); sg(); aru()
         curves, scells = read_states(d, C, f); deguchi(); check_gate(d, C)
         if f.nan: return nan()
         katachi(); masu(); menseki(); hajime(); c = curves[0]
@@ -402,6 +463,14 @@ def load(sheet, dan1, dan2, kotei_sha):
 
 def judge_run(name, reads):
     """(出力の 1 本, 毎歩の並びか None)"""
+    o, h = _judge_run(name, reads); C = reads[name]["C"]
+    if C["kind"] == "S2":          # 決め 25：段 2 の走りの読みが OK でなくても書く
+        for n in (f"S0_{C['drop']}_24_1", f"S2_{C['drop']}_24_{C['pos']}"):
+            if reads.get(n, {}).get("u_nan"): o["note"] += f"。段 1 の相手 {n} の u_rho に有限でない数"
+    return o, h
+
+
+def _judge_run(name, reads):
     r = reads[name]; C, data = r["C"], r["data"]; m4 = C["kind"][0] == "M"
     o = dict(status=r["status"], hyou_ok=r["hyou_ok"], complete=r["status"] == "OK", row=None, word=None, note=r["why"], lines={k: {"pass": None, "worst": None} for k in LINES}, F=None, ident_dn_max=None, p_RA_max=None, p_nominalR_max=None)
     if r["status"] != "OK":
