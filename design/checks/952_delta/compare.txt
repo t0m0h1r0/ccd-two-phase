@@ -1,0 +1,4 @@
+largest relative difference: total=0.0e+00 輪=0.0e+00 中=0.0e+00 切=0.0e+00 thin=0.0e+00 sum=0.0e+00
+vectors 36, same bits 36, over 1e-10: 0 []
+COMPARE OK
+952_cmp_diff: yes, day at most 46 of 95.5, memory at most 1 GB
