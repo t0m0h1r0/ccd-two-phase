@@ -119,7 +119,7 @@ def main(tmp, kotei, table, keep):
 
     p, q = run()
     r = q["runs"] if q else {}
-    good = q and set(r) == set(NAMES) and set(q["sheets"]) == {"MA"} and all(x["complete"] and x["hyou_ok"] and x["class"] is None and x["jigo"] == "事後" for x in r.values())
+    good = q and set(r) == set(NAMES) and set(q["sheets"]) == {"MA"} and all(x["complete"] and x["hyou_ok"] and x["jigo"] == "事後" for x in r.values())
     good = good and all(r[n]["lines"][k]["pass"] is True for n in r for k in ("1", "1a", "2", "3", "4"))
     s = q["sheets"]["MA"] if q else {}
     check("2 本とも内：S は出ず、語はまだ出ない、事後の字", good and s["word"] is None and s["row"] is None and s["note"].startswith("語はまだ出ない") and "事後" in s["note"], p.stderr or q)
@@ -143,7 +143,7 @@ def main(tmp, kotei, table, keep):
     no_lines = lambda x: not x["complete"] and all(v["pass"] is None for v in x["lines"].values())
     word = lambda s, w, row: s["word"] == w and s["row"] == row
     out = lambda lines: (lambda r, s: r[A]["complete"] and failed(r[A]) == lines and word(s, "未達", 5))
-    kind = lambda c, w: (lambda r, s: no_lines(r[A]) and r[A]["class"] == c and word(s, w, None) and A in s["note"] and c in s["note"])
+    held = lambda why: (lambda r, s: no_lines(r[A]) and word(s, None, None) and s["note"].startswith("complete でない走りが在るので語を出さない") and f"{A}（{why}" in s["note"] and "事後" in s["note"])
 
     # --- 線の内と外 ---
     case("線 1 だけ外", {A: dict(spec=lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, 1e-9)))}, out(["1"]))
@@ -156,28 +156,28 @@ def main(tmp, kotei, table, keep):
 
     # --- ten と hyou ---
     for label, v in (("64", 64), ("512", 512), ("字の 256", "256"), ("無し", None)):
-        case(f"ten が {label}：INVALID、語は判定不能", {A: dict(head_edit=dict(ten=v))},
-             lambda r, s: kind("INVALID", "判定不能")(r, s) and r[A]["hyou_ok"] and r[B]["complete"])
+        case(f"ten が {label}：INVALID、語は出さない", {A: dict(head_edit=dict(ten=v))},
+             lambda r, s: held("INVALID：ten")(r, s) and r[A]["hyou_ok"] and r[B]["complete"])
     for label, v in (("でたらめ", "0" * 64), ("前の表の物", "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7")):
-        case(f"hyou が{label}：INVALID", {A: dict(head_edit=dict(hyou=v))}, lambda r, s: kind("INVALID", "判定不能")(r, s) and not r[A]["hyou_ok"])
-    case("ten 違い ＋ died：INVALID が先", {A: dict(head_edit=dict(ten=64), rows_edit=died)}, kind("INVALID", "判定不能"))
-    case("hyou 違い ＋ died：INVALID が先", {A: dict(head_edit=dict(hyou="0" * 64), rows_edit=died)}, kind("INVALID", "判定不能"))
-    case("ten 違い ＋ NaN：INVALID が先", {A: dict(head_edit=dict(ten=64), rows_edit=edit_rec(3, lambda r: r["E_step"].update(visc=NAN)))}, kind("INVALID", "判定不能"))
-    case("INVALID ともう 1 本の線の外れ：未達が先", {A: dict(head_edit=dict(ten=64)), B: dict(spec=lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, 1e-9)))},
-         lambda r, s: word(s, "未達", 5) and r[A]["class"] == "INVALID")
+        case(f"hyou が{label}：INVALID", {A: dict(head_edit=dict(hyou=v))}, lambda r, s: held("INVALID：hyou")(r, s) and not r[A]["hyou_ok"])
+    case("ten 違い ＋ died：INVALID が先", {A: dict(head_edit=dict(ten=64), rows_edit=died)}, held("INVALID：ten"))
+    case("hyou 違い ＋ died：INVALID が先", {A: dict(head_edit=dict(hyou="0" * 64), rows_edit=died)}, held("INVALID：hyou"))
+    case("ten 違い ＋ NaN：INVALID が先", {A: dict(head_edit=dict(ten=64), rows_edit=edit_rec(3, lambda r: r["E_step"].update(visc=NAN)))}, held("INVALID：ten"))
+    case("INVALID ともう 1 本の線の外れ：語は出さない（元の版のまま）", {A: dict(head_edit=dict(ten=64)), B: dict(spec=lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, 1e-9)))},
+         lambda r, s: held("INVALID：ten")(r, s) and failed(r[B]) == ["1"])
 
-    # --- died と有限でない数 ---
-    case("died：FAIL、語は未達（事後でも数える）", {A: dict(rows_edit=died)}, kind("FAIL", "未達"))
-    case("died ＋ 壊れた行：FAIL", {A: dict(rows_edit=lambda rows: died(rows) + ['{"rec": '])}, kind("FAIL", "未達"))
-    case("died ＋ もう 1 本が INVALID：未達", {A: dict(rows_edit=died), B: dict(head_edit=dict(ten=64))}, lambda r, s: word(s, "未達", None))
+    # --- died と有限でない数（元の版のまま：名指して語を出さない） ---
+    case("died：名指して語を出さない", {A: dict(rows_edit=died)}, held("途中で止まった（died）"))
+    case("died ＋ 壊れた行：壊れた行が先（元の版のまま）", {A: dict(rows_edit=lambda rows: died(rows) + ['{"rec": '])}, held("log に読めない行"))
+    case("died ＋ もう 1 本が INVALID：語は出さない", {A: dict(rows_edit=died), B: dict(head_edit=dict(ten=64))}, lambda r, s: held("途中で止まった（died）")(r, s) and f"{B}（INVALID：ten" in s["note"])
     for label, fn in (("E_step.visc が inf", edit_rec(3, lambda r: r["E_step"].update(visc=float("inf")))),
                       ("kn.L1 が NaN", edit_rec(7, lambda r: r["kn"].update(L1=NAN))),
                       ("work が NaN", edit_rec(7, lambda r: r.update(work=NAN))),
                       ("記録 0 の area が NaN", edit_rec(0, lambda r: r.update(area=NAN)))):
-        case(f"線に使う欄：{label}：FAIL", {A: dict(rows_edit=fn)}, kind("FAIL", "未達"))
+        case(f"使う欄：{label}：名指して語を出さない", {A: dict(rows_edit=fn)}, held("有限の数でない欄"))
     for label, fn in (("u_rho が NaN", edit_rec(3, lambda r: r.update(u_rho=NAN))),
                       ("dual_s が NaN", edit_rec(3, lambda r: r["kn"].update(dual_s=NAN)))):
-        case(f"線に使わない欄：{label}：未達にしない（判定不能）", {A: dict(rows_edit=fn)}, kind("読めない", "判定不能"))
+        case(f"{label}：名指して語を出さない", {A: dict(rows_edit=fn)}, held("有限の数でない欄"))
 
     # --- 記録の欠け ---
     for label, fn in (("歩の欠け", lambda rows: rows[:50] + rows[51:]),
@@ -185,13 +185,13 @@ def main(tmp, kotei, table, keep):
                       ("終わりの行が無い", lambda rows: rows[:-1]),
                       ("壊れた行", lambda rows: rows + ["{"]),
                       ("head が無い", lambda rows: rows[1:])):
-        case(f"{label}：読めない、語は判定不能", {A: dict(rows_edit=fn)}, kind("読めない", "判定不能"))
-    case("head の物性が違う：読めない", {A: dict(head_edit=dict(muL=0.02))}, kind("読めない", "判定不能"))
+        case(f"{label}：名指して語を出さない", {A: dict(rows_edit=fn)}, held(""))
+    case("head の物性が違う：名指して語を出さない", {A: dict(head_edit=dict(muL=0.02))}, held("head の muL"))
 
     for label, path in (("状態のファイルの欠け", "s_200.npz"), ("deguchi.json の欠け", "deguchi.json"), ("log の欠け（NOT RUN）", "log")):
         full = f"{dan1}/{B}/{path}"; os.rename(full, full + ".aside")
         p, q = run()
-        check(f"{label}：読めない、語は判定不能", q and no_lines(q["runs"][B]) and q["runs"][B]["class"] == "読めない" and word(q["sheets"]["MA"], "判定不能", None), p.stderr or q)
+        check(f"{label}：名指して語を出さない", q and no_lines(q["runs"][B]) and word(q["sheets"]["MA"], None, None) and f"{B}（" in q["sheets"]["MA"]["note"], p.stderr or q)
         os.rename(full + ".aside", full)
 
     print(f"{sum(results)}/{len(results)} 期待どおり")
