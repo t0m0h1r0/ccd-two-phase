@@ -4,7 +4,7 @@ python -I yomi_b_dan2.py <dan1> <dan2> <kotei980.json> <980_LINES.md> <out.json>
 曲線の道具、線 1〜5・7・8 の式、床 F、走り 1 本の欠けの確かめは、段 1 の台本 yomi_b.py の物をそのまま使う（同じ所に在る yomi_b.py を道で読む）。
 紙の走りを読む前に、その紙の組で門 require_open を呼ぶ。S の紙は 980-S-dan2 と 980-S-dan1 の両方がそろった時だけ読む（どちらかが無ければ S の走りは開かず、出力の runs に出さない）。M4 は 980-M4abc-dan2 だけで、dan1 は開かない。
 dan1 から開くのは、走りの名で名指した 8 本の log と deguchi.json（log の SHA-256 の照らし）だけ：S0 の 2 本（時刻 .25 までの u_rho。床 F）と S2 の格子 24 の 6 本（u_rho。線 6 の傾きと、語の表の行 2）。状態・bn.json・gate.jsonl と、S1 の走りは開かない。
-2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（de027fd4）の 10 件の決めにそろえる。"""
+2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（0017bb24）の決め 1〜19 と足しにそろえる。"""
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
@@ -110,14 +110,17 @@ def hyou_no_katachi(kz, name, n, N):
 
 
 def hajime_no_terashi(h, kz, name, c0, cells0, recs):
-    """始めの曲線（start_sha256 と表の形）、cells の欄、work。c0 と work は、有限でない数が在れば比べない（NaN の側で名指す）"""
+    """始めの曲線（start_sha256 と表の形）、cells の欄、work。c0・cells・work は、有限でない数が在れば比べない（NaN の側で名指す）"""
     if len(c0) != h["Nc"]:
         raise Y.Kakeru("曲線の点の数が、固定の数と違う")
-    if h.get("start_sha256") != hashlib.sha256(np.asarray(c0, complex).tobytes()).hexdigest():
-        raise Y.Kakeru("始めの曲線が、head の start_sha256 と違う")
-    if np.isfinite(c0).all() and not np.abs(setten_no_atai(c0) - hyou_no_katachi(kz, name, len(c0), h["N"])).max() <= 1e-10:
-        raise Y.Kakeru("始めの曲線の形が、表の形と違う")
-    if np.any(cells0):
+    if "start_sha256" not in h:
+        raise Y.Kakeru("欄が欠けた：head の start_sha256")
+    if np.isfinite(c0).all():
+        if h["start_sha256"] != hashlib.sha256(np.asarray(c0, complex).tobytes()).hexdigest():
+            raise Y.Kakeru("始めの曲線が、head の start_sha256 と違う")
+        if not np.abs(setten_no_atai(c0) - hyou_no_katachi(kz, name, len(c0), h["N"])).max() <= 1e-10:
+            raise Y.Kakeru("始めの曲線の形が、表の形と違う")
+    if np.any(cells0[np.isfinite(cells0)]):
         raise Y.Kakeru("始めの cells が 0 でない")
     for a in recs[1:]:
         if not isinstance(a.get("cells"), list):
@@ -132,10 +135,20 @@ RAN0 = (("area",), ("u_rho",), ("umax_L",), ("umax_H",))
 RAN = (("E_step", "before"), ("E_step", "after"), ("E_step", "visc"), ("work",), ("stop", "theta"), ("stop", "map")) + tuple(("kn", k) for k in ("work_s", "work_e", "dual_s", "dual_e", "drop", "dA", "mu", "L0", "L1", "sg", "n_pts", "n_curve"))
 
 
+# head の欄のうち、この台本が数を比べる物と、在る事を求める物
+ATAMA_KAZU = ("rL", "rH", "muL", "muH", "SGM", "R", "N", "T", "M", "tau", "Nc", "ten", "NTH", "center", "U", "CQ", "DEEP")
+ATAMA_ARU = ATAMA_KAZU + ("hyou", "name", "kn", "sha256", "start_sha256", "force", "load", "kazu")
+JOUTAI = ("c1", "y1", "cells", "cm", "ym")       # 状態の配列
+
+
+def warui(v):
+    """有限でない数か、それを含む並び"""
+    return any(map(warui, v)) if isinstance(v, list) else isinstance(v, float) and not math.isfinite(v)
+
+
 def tomatta_nan(d):
-    """(止まった行の字 か None, 使う欄・状態に有限でない数が在るか)。ほかの欠けに先立って見る（M4 の FAIL を、欠けで隠さない）"""
-    died, nan = None, False
-    warui = lambda v: isinstance(v, float) and not math.isfinite(v)
+    """(止まった行の字 か None, log の頭と使う欄に有限でない数が在るか, 状態の配列に在るか)。ほかの欠けに先立って見る（欠けで隠さない）"""
+    died, nan, joutai = None, False, False
     try:
         L = open(d + "/log", encoding="utf-8").read().splitlines()
     except (OSError, UnicodeDecodeError):
@@ -151,11 +164,13 @@ def tomatta_nan(d):
             continue
         if "died" in q:
             died = f"歩 {q['died']} で止まった（{q.get('why', '')}）"
+        if isinstance(q.get("head"), dict):
+            nan |= any(warui(q["head"].get(k)) for k in ATAMA_KAZU)
         if isinstance(q.get("E_next"), list) and q["E_next"]:
             nan |= warui(q["E_next"][0])
         r = q.get("rec")
         if isinstance(r, dict):
-            for m in RAN0 + (RAN if r.get("k") else ()):
+            for m in RAN0 + (RAN + (("cells",),) if r.get("k") else ()):
                 v = r
                 for k in m:
                     v = v.get(k) if isinstance(v, dict) else None
@@ -164,10 +179,61 @@ def tomatta_nan(d):
         if f.endswith(".npz") and f.startswith(("s_", "st_")):
             try:
                 with np.load(f"{d}/{f}", allow_pickle=False) as q:
-                    nan |= any(not np.isfinite(q[k]).all() for k in q.files)
+                    joutai |= any(not np.isfinite(q[k]).all() for k in q.files if k in JOUTAI)
             except Exception:                    # 読めないファイルは、欠けの側で名指す
                 pass
-    return died, nan
+    return died, nan, joutai
+
+
+def log_no_kake(d, name, kz):
+    """log の欄の欠けの字。無ければ None。値の違いと、log の外のファイルは見ない。歩の数は固定の数から"""
+    def aru(q, m):
+        for k in m:
+            if not isinstance(q, dict) or k not in q:
+                return False
+            q = q[k]
+        return isinstance(q, list) if m == ("cells",) else isinstance(q, (int, float)) and not isinstance(q, bool)
+    try:
+        L = Y.gyou(d + "/log")
+        M = kazu_no_hyou(kz, name)["M"]
+    except Y.Kakeru as e:
+        return str(e)
+    h = L[0].get("head") if L else None
+    if not isinstance(h, dict):
+        return "欄が欠けた：head"
+    for k in ATAMA_ARU:
+        if k not in h:
+            return f"欄が欠けた：head の {k}"
+    if not isinstance(h["sha256"], dict) or "kotei980.json" not in h["sha256"]:
+        return "欄が欠けた：head の sha256 の kotei980.json"
+    r = [q["rec"] for q in L if isinstance(q.get("rec"), dict)]
+    for a in r:
+        for m in RAN0 + (RAN + (("cells",),) if a.get("k") else ()):
+            if not aru(a, m):
+                return "欄が欠けた：" + ".".join(m)
+    k_aru = [a.get("k") for a in r]
+    if any(k not in k_aru for k in range(M + 1)):
+        return "歩が欠けた"
+    if not any(q.get("done") is True for q in L):
+        return "終わりの行（done）が無い"
+    nx = next(q for q in L if q.get("done") is True).get("E_next")
+    if not isinstance(nx, list) or not nx or not isinstance(nx[0], (int, float)):
+        return "欄が欠けた：E_next"
+    return None
+
+
+def deguchi_no_terashi(d, name, M, L):
+    """決め 13 の照らし：log の lines の行、deguchi.json の log_sha256 の欄・name・steps"""
+    if not any(isinstance(q.get("lines"), dict) for q in L):
+        raise Y.Kakeru("log に lines の行が無い")
+    try:
+        q = json.load(open(d + "/deguchi.json", encoding="utf-8"))
+    except (OSError, ValueError):
+        raise Y.Kakeru("deguchi.json が無いか読めない")
+    if not isinstance(q, dict) or "log_sha256" not in q:
+        raise Y.Kakeru("欄が欠けた：deguchi.json の log_sha256")
+    if q.get("name") != name or q.get("steps") != M:
+        raise Y.Kakeru("deguchi.json の name か steps が違う")
 
 
 def kake_hoka(d, name, hyou, kz, ks):
@@ -213,7 +279,7 @@ def kake_hoka(d, name, hyou, kz, ks):
                 raise Y.Kakeru(f"s_{k:03d}.npz の形が違う")
             if k == 0:
                 hajime_no_terashi(h, kz, name, c.astype(complex), ce, r)
-            elif r[k]["cells"] != [int(v) if np.isfinite(v) else None for v in ce]:
+            elif len(r[k]["cells"]) != 2 or any(np.isfinite(v) and a != int(v) for a, v in zip(r[k]["cells"], ce)):
                 raise Y.Kakeru(f"歩 {k} の cells が、log と状態で違う")
             elif yomu_npz(f"st_{k:03d}.npz", "cm", "ym")[0].shape != (h["Nc"],):
                 raise Y.Kakeru(f"st_{k:03d}.npz の形が違う")
@@ -231,8 +297,11 @@ def kake_hoka(d, name, hyou, kz, ks):
         for k, f in (("log_sha256", "log"), ("gate_sha256", "gate.jsonl")):
             if k in q and q[k] != hashlib.sha256(open(f"{d}/{f}", "rb").read()).hexdigest():
                 raise Y.Kakeru(f"{f} の SHA-256 が、出口の記録と違う")
+        deguchi_no_terashi(d, name, M, L)
     except Y.Kakeru as e:
         return str(e)
+    except Exception as e:                       # 有限でない数の在る log で、比べの形が壊れた時
+        return f"照らせない（{type(e).__name__}）"
     return None
 
 
@@ -244,8 +313,8 @@ class Hashiri2(Y.Hashiri):
         super().__init__(dan, name, hyou, kz, ks)
         if s.complete:
             return
-        died, nan = tomatta_nan(s.d)
-        if nan:
+        died, nan, joutai = tomatta_nan(s.d)
+        if nan or joutai:
             s.chui.append("使う欄か状態に有限でない数（NaN・inf）が在る")
         if s.name[0] != "M":
             return
@@ -255,10 +324,19 @@ class Hashiri2(Y.Hashiri):
                 atama(gyou_atama(s.d + "/log"), name, hyou, kz, ks)
             except Y.Kakeru as e:
                 s.chui.append(f"頭の違い：{e}")
-        elif nan:
+        elif nan:                                # log の NaN は、log の欄の欠けが無ければ FAIL。ほかの欠けと違いは note
+            kake = log_no_kake(s.d, name, kz)
+            if kake is None:
+                s.fail = "log に有限でない数（NaN・発散）"
+                hoka = kake_hoka(s.d, name, hyou, kz, ks)
+                if hoka is not None:
+                    s.chui.append(f"ほかの欠けか違い：{hoka}")
+            else:
+                s.wake.append(f"ほかの欠けも在る：{kake}")
+        elif joutai:                             # 状態だけの NaN は、ほかの欠けが無ければ FAIL
             hoka = kake_hoka(s.d, name, hyou, kz, ks)
             if hoka is None:
-                s.fail = "使う欄か状態に有限でない数（NaN・発散）"
+                s.fail = "状態に有限でない数（NaN・発散）"
             else:
                 s.wake.append(f"ほかの欠けも在る：{hoka}")
 
@@ -269,6 +347,9 @@ class Hashiri2(Y.Hashiri):
         super().yomu(hyou, kz, ks)
         atama(s.h, s.name, hyou, kz, ks)
         hajime_no_terashi(s.h, kz, s.name, s.c[0][0], s.c[0][1], s.r)
+        deguchi_no_terashi(s.d, s.name, s.M, L)
+        if s.name[0] == "S" and Y.gyou(s.d + "/bn.json")[0].get("name") != s.name:
+            raise Y.Kakeru("bn.json の name が違う")
         if s.kata == "S3" and not s.sai["B_N_hi_sa"] <= 1e-12:
             raise Y.Kakeru("B_N が、bn.json と、この台本の 45 桁の数えで合わない")
 
@@ -289,12 +370,17 @@ class Aite:
         s.name, s.complete, s.wake, s.r = name, False, [], []
         try:
             L = Y.gyou(os.path.join(dan1, name, "log"))
+            if any(isinstance(q.get("head"), dict) and any(warui(q["head"].get(k)) for k in ATAMA_KAZU)
+                   or isinstance(q.get("rec"), dict) and warui(q["rec"].get("u_rho")) for q in L):
+                s.wake.append("有限でない数（NaN・inf）が在る")     # ほかの欠けで止まる前に書く
             if any("died" in q for q in L):
                 raise Y.Kakeru("途中で止まった")
             if not L or not isinstance(L[0].get("head"), dict) or sum("head" in q for q in L) != 1:
                 raise Y.Kakeru("log の頭（head）が 1 つでない")
             h = L[0]["head"]
             atama(h, name, hyou, kz, ks)
+            if "start_sha256" not in h:             # 状態は開かないので、欄が在る事だけ
+                raise Y.Kakeru("欄が欠けた：head の start_sha256")
             s.tau, s.N, M = h["tau"], h["N"], h["M"]
             r = [q["rec"] for q in L if "rec" in q]
             if [a.get("k") for a in r] != list(range(M + 1)):
@@ -313,6 +399,7 @@ class Aite:
                 raise Y.Kakeru("deguchi.json が無いか、log_sha256 が取れない")
             if d != hashlib.sha256(open(os.path.join(dan1, name, "log"), "rb").read()).hexdigest():
                 raise Y.Kakeru("log の SHA-256 が、出口の記録と違う")
+            deguchi_no_terashi(os.path.join(dan1, name), name, M, L)
             s.complete = True
         except Y.Kakeru as e:
             s.wake.append(str(e))
@@ -472,12 +559,13 @@ def main(dan1, dan2, kotei, hyou, out):
             if q.complete:
                 ateru(q, aite)
             go(q, aite)
-            if q.kata == "S2" and q.complete and not (aite[f"S0_{n.split('_')[1]}_24_1"].complete and aite[n.replace("_36_", "_24_")].complete):
+            aite_dame = q.kata == "S2" and not (aite[f"S0_{n.split('_')[1]}_24_1"].complete and aite[n.replace("_36_", "_24_")].complete)
+            if q.complete and aite_dame:
                 q.chui.append("dan1 の相手が欠けて、線 6 と床が出ない")
                 if q.word != "未達":             # 線 7・8 は相手を使わないので、外なら行 4「未達」のまま（決めの足し）。行 1 は 7・8 が内の走り
                     q.complete, q.row, q.word = False, 1, "判定不能"
                     q.wake.append("線 6 の入力（dan1）が欠けた")
-            runs[n] = dict(hyou_ok=q.hyou_ok, complete=q.complete, lines=q.lines, F=q.F if q.kata == "S2" else None, ident_dn_max=q.ident, p_RA_max=q.pA, p_nominalR_max=q.pR, slope_24_36=q.slope)
+            runs[n] = dict(hyou_ok=q.hyou_ok, complete=q.complete and not aite_dame,lines=q.lines, F=q.F if q.kata == "S2" else None, ident_dn_max=q.ident, p_RA_max=q.pA, p_nominalR_max=q.pR, slope_24_36=q.slope)
             sai[n] = dict(row=q.row, word=q.word, wake=q.wake, fail=q.fail, chui=q.chui, **q.sai)
         sheets[k] = kami_no_go(k, H, list(aite.values()))
     o = dict(inputs=dict(hyou_sha256=hs, kotei_sha256=ks), runs=runs, sheets={k: sheets[k] for k in KAMI})

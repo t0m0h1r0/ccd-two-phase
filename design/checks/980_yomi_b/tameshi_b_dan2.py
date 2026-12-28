@@ -263,7 +263,7 @@ def main(moto, kotei, hyou, oki):
     baai("aite_sha", {P: kw_(TS.log_kaeru)}, kake(S2), S=KK, ji=(D1, "SHA-256"))
     baai("aite_deguchi_nai", {P: kw_(lambda d: os.remove(d + "/deguchi.json"))}, kake(S2), S=KK, ji=(D1,))
     baai("aite_joutai_nashi", {P: kw_(lambda d: os.remove(d + "/s_002.npz"))}, {})      # 状態は開かないので、替わらない
-    baai("aite_kake_to_FAIL", {S2: enn(3, 1e-5), P: ato(lambda J: J[:-1])}, {S2: ("8", *FS, True)}, S=FS, ji=(D1,))
+    baai("aite_kake_to_FAIL", {S2: enn(3, 1e-5), P: ato(lambda J: J[:-1])}, {S2: ("8", *FS, False)}, S=FS, ji=(D1,))
     # ---- 頭と始めの照らし
     baai("ten_S3", {S3: lambda q: q.h.update(NTH=64 * 24)}, kake(S3), S=KK)
     baai("ten_MC", {C: lambda q: q.h.update(NTH=64 * 24)}, kake(C), MA=KK)
@@ -284,6 +284,79 @@ def main(moto, kotei, hyou, oki):
     baai("katachi_S", {S2: lambda q: setattr(q, "c", [TS.marui(q.ctr)] * len(q.c))}, kake(S2), S=KK, ji=("表の形",))
     baai("katachi_M", {A: lambda q: q.c.__setitem__(0, TS.marui(q.ctr, yama=.05, m=2))}, kake(A), MA=KK, ji=("表の形",))
     baai("cells_nai", {S3: ato(lambda J: rec(J, 2).pop("cells") and None)}, kake(S3), S=KK, ji=("cells",))
+
+    # ---- 決め 11〜19
+    def jkae(fn, f):
+        """書いた後の JSON の 1 ファイルを直す"""
+        def g(d):
+            q = json.load(open(f"{d}/{fn}"))
+            f(q)
+            json.dump(q, open(f"{d}/{fn}", "w"))
+        return g
+
+    def nkae(fn, **kw):
+        """状態のファイルの配列を替える（値は、元の配列から作る関数）"""
+        def g(d):
+            with np.load(f"{d}/{fn}") as z:
+                q = dict(z)
+            q.update({k: v(q[k]) for k, v in kw.items()})
+            np.savez(f"{d}/{fn}", **q)
+        return g
+
+    def hitotsu(v):
+        v = v.astype(complex if v.dtype.kind == "c" else float)
+        v[0] = math.nan
+        return v
+
+    def mon_kesu(d):
+        open(d + "/gate.jsonl", "w").write(json.dumps(dict(k=2)) + "\n")
+        jkae("deguchi.json", lambda q: q.update(gate_sha256=hashlib.sha256(open(d + "/gate.jsonl", "rb").read()).hexdigest()))(d)
+
+    def futatsu(a=(), k=()):
+        return lambda q: (q.ato.extend(a), q.kowasu.extend(k))
+
+    kesu = lambda f: lambda d: os.remove(f"{d}/{f}")
+    s003 = kesu("s_003.npz")
+    HOKA = ("ほかの欠けか違い",)
+    for na, a, k in (("joutai", (), (s003,)), ("deguchi", (), (kesu("deguchi.json"),)), ("mon", (), (mon_kesu,)),
+                     ("area", (lambda J: rec(J, 3).update(area=rec(J, 3)["area"] * 1.01),), ()),
+                     ("cells", (lambda J: rec(J, 3).update(cells=[1, 0]),), ()), ("work", (shigoto,), ()),
+                     ("atama", (lambda J: J[0]["head"].update(load=True),), ()),
+                     ("lines", (lambda J: [q for q in J if "lines" not in q],), ())):
+        baai("k11_" + na, {A: futatsu((nan_ran,) + a, k)}, died_na(A), MA=(2, "未達"), ji=HOKA)
+    baai("k11_ho", {A: futatsu((nan_ran, lambda J: [q for q in J if q.get("rec", {}).get("k") != 3]))}, kake(A), MA=KK, ji=("歩が欠けた",))
+    baai("k11_owari", {A: futatsu((nan_ran, lambda J: J[:-1]))}, kake(A), MA=KK, ji=("done",))
+    baai("k12_M", {A: kw_(nkae("s_000.npz", c1=hitotsu))}, died_na(A), MA=(2, "未達"), ji=("NaN",))
+    baai("k12_S", {S2: kw_(nkae("s_000.npz", c1=hitotsu))}, kake(S2), S=KK, ji=("NaN",))
+    baai("k6_cells_nan", {A: kw_(nkae("s_002.npz", cells=hitotsu))}, died_na(A), MA=(2, "未達"))
+    # 決め 13：相手
+    for na, f in (("name", kw_(jkae("deguchi.json", lambda q: q.update(name="x")))), ("steps", kw_(jkae("deguchi.json", lambda q: q.update(steps=3)))),
+                  ("lines", ato(lambda J: [q for q in J if "lines" not in q])), ("start", ato(lambda J: J[0]["head"].pop("start_sha256") and None))):
+        baai("k13_S0_" + na, {S0: f}, kake(*S2h), S=KK, ji=(D1,))
+        baai("k13_P_" + na, {P: f}, kake(S2), S=KK, ji=(D1,))
+    baai("k13_P_name_to_FAIL", {P: kw_(jkae("deguchi.json", lambda q: q.update(name="x"))), S2: enn(3, 1e-5)}, {S2: ("8", *FS, False)}, S=FS, ji=(D1,))
+    # 決め 13：段 2 の走り
+    for t, mk in ((A, dict(MA=KK)), (S3, dict(S=KK))):
+        for na, f, j in (("sha_nai", kw_(jkae("deguchi.json", lambda q: q.pop("log_sha256"))), "log_sha256"),
+                         ("name", kw_(jkae("deguchi.json", lambda q: q.update(name="x"))), "name か steps"),
+                         ("steps", kw_(jkae("deguchi.json", lambda q: q.update(steps=8))), "name か steps"),
+                         ("lines", ato(lambda J: [q for q in J if "lines" not in q]), "lines")):
+            baai(f"k13_{t[:2]}_{na}", {t: f}, kake(t), **mk, ji=(j,))
+    baai("k13_bn_name", {S3: kw_(jkae("bn.json", lambda q: q.update(name="x")))}, kake(S3), S=KK, ji=("bn.json の name",))
+    # 決め 14：語がどれでも NaN は note に
+    baai("k14_shinda", {A: futatsu((shi,), (nan_st,))}, died_na(A), MA=(2, "未達"), ji=("NaN",))
+    baai("k14_atama_S", {S2: futatsu((lambda J: J[0]["head"].update(load=True),), (nan_st,))}, kake(S2), S=KK, ji=("NaN",))
+    baai("k14_aite", {P: ato(lambda J: (J[0]["head"].update(load=True), rec(J, 3).update(u_rho=math.nan)) and None)}, kake(S2), S=KK, ji=("有限でない数",))
+    # 決め 17：門の歩
+    baai("k17_M", {A: kw_(mon_kesu)}, kake(A), MA=KK, ji=("gate.jsonl",))
+    baai("k17_S", {S2: kw_(mon_kesu)}, kake(S2), S=KK, ji=("gate.jsonl",))
+    baai("k17_joutai_nan", {A: futatsu((), (nan_st, mon_kesu))}, kake(A), MA=KK, ji=("NaN",))
+    # 決め 18：使わない欄は見ない。頭の使う欄は見る
+    baai("k18_tsukawanai", {A: futatsu((lambda J: rec(J, 0).update(e_L=math.nan), lambda J: J[0]["head"].update(theta=math.nan)), (s003,))}, kake(A), MA=KK)
+    baai("k18_atama", {A: ato(lambda J: J[0]["head"].update(rL=math.nan))}, died_na(A), MA=(2, "未達"), ji=("NaN",))
+    # 決め 19：S2 の走り自身の欠けは、線 8 が外でも行 1
+    baai("k19_jibun", {S2: lambda q: (enn(3, 1e-5)(q), q.kowasu.append(s003))}, kake(S2), S=KK)
+    baai("k19_ryouhou", {S2: lambda q: (enn(3, 1e-5)(q), q.kowasu.append(s003)), P: ato(lambda J: J[:-1])}, kake(S2), S=KK, ji=(D1,))
 
     zen = {n: ("", None, None, True) if n[0] == "S" else ("", 6, "条件付き", True) for n in D.S_NA + D.M_NA}
     # 節点の値の式は、流す側の t4.pphi の行列と照らす
