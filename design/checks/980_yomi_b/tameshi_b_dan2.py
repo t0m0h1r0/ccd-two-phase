@@ -1,5 +1,6 @@
 """段 2 の読みの台本 yomi_b_dan2.py の試し。作った入力と、偽の門だけ。実の走りの物・本物の門・git・網は使わない。
-python -I tameshi_b_dan2.py <moto> <kotei980.json> <980_LINES.md> <空の置き場>
+python -I tameshi_b_dan2.py <moto> <kotei980.json> <980_LINES.md> <空の置き場> [場合の名の頭 ...]
+名の頭を渡すと、その場合だけを流して終わる（作りの途中だけ。版の確かめは、渡さずに全部）。
 moto：段 1 の試しの 5 つ（git で取り出した ba.py・a14.py・curve.py・t4.py・bn980.py）と、980_dai/mondai980.py。
 作った走りは、格子 24 が歩 4・節点 16（dan1）、格子 36 が歩 9・節点 24（dan2）。数の紙は T だけ（場合 jikoku25 は tau_h2 も）を替えた写し。
 全部が線の内の元の置き場を 1 度だけ作り、場合ごとには、替えた走りだけを作り直して、ほかは道の別名で指す。"""
@@ -31,7 +32,7 @@ def load(na, f):
     return m
 
 
-def main(moto, kotei, hyou, oki):
+def main(moto, kotei, hyou, oki, *ONLY):
     oki = os.path.abspath(oki); kotei, hyou = map(os.path.abspath, (kotei, hyou))
     assert not os.path.exists(oki), "空の置き場を渡す"
     ki = oki + "/ki"; ops = ki + "/tools/ops"; doc = ki + "/design/checks/980_yomi_b"
@@ -358,6 +359,108 @@ def main(moto, kotei, hyou, oki):
     baai("k19_jibun", {S2: lambda q: (enn(3, 1e-5)(q), q.kowasu.append(s003))}, kake(S2), S=KK)
     baai("k19_ryouhou", {S2: lambda q: (enn(3, 1e-5)(q), q.kowasu.append(s003)), P: ato(lambda J: J[:-1])}, kake(S2), S=KK, ji=(D1,))
 
+    # ---- 決め 20〜33
+    B2, A3 = "MA_h_36_1", "MA_l_36_3"            # ほかの M4 の走り
+    KEI = "記録の形の異常"
+    nashi2 = (2, "未達")
+    J_ = lambda f: ato(lambda J: f(J))
+    NAN_ = J_(lambda J: nan_ran(J) and None)
+    ran = lambda k, **kw: J_(lambda J: rec(J, k).update(kw))
+    ran_nuki = lambda k, m: J_(lambda J: rec(J, k).pop(m) and None)
+    atm = lambda **kw: J_(lambda J: J[0]["head"].update(kw))
+    atm_nuki = lambda m: J_(lambda J: J[0]["head"].pop(m) and None)
+
+    def tsunagu(*f):
+        return lambda q: [g(q) for g in f] and None
+
+    def naosu(d, fn, key):
+        jkae("deguchi.json", lambda q: q.update({key: hashlib.sha256(open(f"{d}/{fn}", "rb").read()).hexdigest()}))(d)
+
+    def mon_kaku(*ks):
+        def g(d):
+            open(d + "/gate.jsonl", "w").write("".join(json.dumps(dict(k=k)) + "\n" for k in ks))
+            naosu(d, "gate.jsonl", "gate_sha256")
+        return g
+
+    def sashi(b, i):
+        """log の i 行目の前に、そのままの byte の行を入れる（i が None なら終わりに）"""
+        def g(d):
+            L = open(d + "/log", "rb").read().splitlines(True)
+            L.insert(len(L) if i is None else i, b + b"\n")
+            open(d + "/log", "wb").write(b"".join(L))
+            naosu(d, "log", "log_sha256")
+        return g
+
+    # 決め 20・26：欄の欠けは、log に NaN が在っても行 1
+    for na, f, j in (("E", ran_nuki(3, "E"), "E"), ("dsurf", ran_nuki(3, "dsurf"), "dsurf"), ("E0", ran_nuki(0, "E"), "E"),
+                     ("drop", atm_nuki("drop"), "head の drop"), ("kind", atm_nuki("kind"), "head の kind"), ("pos", atm_nuki("pos"), "head の pos"),
+                     ("cells1", ran(3, cells=[0]), "cells"), ("center1", atm(center=[.5]), "center"), ("U1", atm(U=[0.]), "head の U")):
+        baai("k20_" + na, {A: tsunagu(NAN_, f), C: f, S3: f}, kake(A, C, S3), S=KK, MA=KK, ji=(j, "ほかの欠けも在る"))
+    for na, fa, fc, fs in (("atama_null", atm(muL=None), atm(SGM="x"), atm(muL=None)),
+                           ("atama_narabi", atm(U=[None, 0.]), atm(center=[.5, None]), atm(CQ=None)),
+                           ("ran_null", ran(3, work=None), ran(3, E="x"), ran(3, dsurf=None))):
+        baai("k26_" + na, {A: tsunagu(NAN_, fa), C: tsunagu(NAN_, fc), S3: fs}, kake(A, C, S3), S=KK, MA=KK, ji=("欄が欠けた",))
+    baai("k26_minai", {A: tsunagu(NAN_, atm(theta=None, WL="x")), S3: atm(theta=None, WL="x")}, died_na(A), MA=nashi2)
+    baai("k26_aite", {P: atm_nuki("drop")}, kake(S2), S=KK, ji=(D1, "head の drop"))
+    # 決め 21・22・27・28・29：形の異常は行 1。M4 で log に NaN が一緒なら行 2 で、異常は note
+    done2 = J_(lambda J: J + [J[-1]])
+    kasanari = J_(lambda J: J[:5] + [J[4]] + J[5:])
+    amari = J_(lambda J: J[:-1] + [dict(rec=dict(rec(J, 9), k=10))] + J[-1:])
+    ato_gyou = J_(lambda J: J + [dict(note=1)])
+    gyaku = J_(lambda J: J[:4] + [J[5], J[4]] + J[6:])
+    false_ato = J_(lambda J: J + [dict(done=False)])
+    false_nomi = J_(lambda J: J[-1].update(done=False))
+    for na, f, j in (("mon_amari", kw_(mon_kaku(1, 5)), "門（gate.jsonl）の歩の並び"), ("mon_kasanari", kw_(mon_kaku(1, 1)), "門（gate.jsonl）の歩の並び"),
+                     ("gate_sha_nai", kw_(jkae("deguchi.json", lambda q: q.pop("gate_sha256"))), "gate_sha256"),
+                     ("done2", done2, "done の行が 1 本でない"), ("kasanari", kasanari, "歩の行の重なり"), ("amari", amari, "歩の行の重なり"),
+                     ("ato", ato_gyou, "done の後に行"), ("gyaku", gyaku, "順の違い"), ("false_ato", false_ato, "done が true でない"),
+                     ("false_nomi", false_nomi, "done が true でない"), ("yomenai_ato", kw_(sashi(b'{"abc', None)), "done の後に読めない行"),
+                     ("utf8_ato", kw_(sashi(b"\xff\xfe", None)), "done の後に読めない行")):
+        baai("k21_" + na, {A: f, C: tsunagu(NAN_, f), S3: f}, {**kake(A, S3), **died_na(C)}, S=KK, MA=nashi2, ji=(KEI, j))
+    for na, b in (("yomenai_mae", b'{"abc'), ("utf8_mae", b"\xff\xfe")):
+        f = kw_(sashi(b, 3))
+        baai("k29_" + na, {A: tsunagu(NAN_, f), C: f, S3: f}, kake(A, C, S3), S=KK, MA=KK, ji=("読めない行",))
+    baai("k22_atama", {A: tsunagu(NAN_, atm(muL=.02)), C: tsunagu(NAN_, atm(muH=.02)), S3: tsunagu(NAN_, atm(muL=.02))},
+         {**died_na(A), **died_na(C), **kake(S3)}, S=KK, MA=nashi2, ji=("頭の違い",))
+    # 決め 23：E・dsurf・head の数の欄の NaN は、M4 は行 2、S は行 1
+    for na, fa, fc, fs, fs2 in (("E_dsurf", ran(3, E=math.nan), ran(3, dsurf=math.nan), ran(3, E=math.nan), ran(3, dsurf=math.nan)),
+                                ("E0", ran(0, E=math.nan), ran(0, E=math.inf), ran(0, E=math.nan), ran(0, E=math.inf)),
+                                ("muL_SGM", atm(muL=math.nan), atm(SGM=math.nan), atm(muL=math.nan), atm(SGM=math.nan)),
+                                ("CQ_tau", atm(CQ=math.nan), atm(tau=math.nan), atm(CQ=math.nan), atm(tau=math.nan))):
+        baai("k23_" + na, {A: fa, C: fc, S3: fs, S2: fs2}, {**died_na(A), **died_na(C), **kake(S3, S2)}, S=KK, MA=nashi2, ji=("NaN",))
+
+    # 決め 24：線 1a は dsurf で読む（大きい側へずらすと外、小さい側へは内。ほかの線は替わらない）
+    def dsurf_zurasu(x):
+        return lambda q: q.ato.append(lambda J: rec(J, 2).update(dsurf=rec(J, 2)["dsurf"] + x * V(q)))
+    baai("k24_soto", {A: dsurf_zurasu(5e-4), C: dsurf_zurasu(5e-4)}, {A: ("1a", *FM, True), C: ("1a", *FM, True)}, MA=FM)
+    baai("k24_uchi", {A: dsurf_zurasu(-5e-4)}, {})
+    # 決め 25：相手の u_rho の NaN は、使う段 2 の走りの note にも
+    u_nan = J_(lambda J: rec(J, 3).update(u_rho=math.nan))
+    AI = "dan1 の相手 {} の u_rho に有限でない数"
+    baai("k25_P", {P: u_nan}, kake(S2), S=KK, ji=(S2 + "：", AI.format(P)))
+    baai("k25_S0", {S0: u_nan}, kake(*S2h), S=KK, ji=(AI.format(S0),))
+    baai("k25_P_to_FAIL", {P: u_nan, S2: enn(3, 1e-5)}, {S2: ("8", *FS, False)}, S=FS, ji=(AI.format(P),))
+    baai("k25_P_yomenai", {P: tsunagu(u_nan, kw_(sashi(b'{"abc', 1)))}, kake(S2), S=KK, ji=(AI.format(P),))
+    # 決め 30：余りの歩の行が欄を欠く時は、欄の欠け
+    def amari_kake(m):
+        return J_(lambda J: J[:-1] + [dict(rec={k: v for k, v in dict(rec(J, 9), k=10).items() if k != m})] + J[-1:])
+    baai("k30", {A: tsunagu(NAN_, amari_kake("dsurf")), C: amari_kake("E"), S3: amari_kake("E")}, kake(A, C, S3), S=KK, MA=KK, ji=("欄が欠けた：dsurf",))
+    # 決め 31：E_next は 1 つ目だけ。cells が 3 つなら状態との違い
+    e1 = J_(lambda J: J[-1].update(E_next=J[-1]["E_next"][:1]))
+    baai("k31_E_next", {A: e1, S3: e1}, {})
+    baai("k31_E_next_nan", {A: tsunagu(NAN_, e1)}, died_na(A), MA=nashi2)
+    c3 = ran(3, cells=[0, 0, 0])
+    baai("k31_cells3", {A: tsunagu(NAN_, c3), C: c3, S3: c3}, {**died_na(A), **kake(C, S3)}, S=KK, MA=nashi2, ji=("cells が、log と状態で違う",))
+    # 決め 32：相手の gate_sha256 は見ない
+    g0 = kw_(jkae("deguchi.json", lambda q: q.pop("gate_sha256")))
+    baai("k32", {P: g0, S0: g0}, {})
+    # 決め 33：状態だけの NaN と、形の異常か head の違いが一緒の M4 は行 1
+    st = kw_(nan_st)
+    baai("k33_a", {A: tsunagu(done2, st), C: tsunagu(atm(load=True), st), B2: tsunagu(st, kw_(mon_kaku(1, 5))), A3: tsunagu(ran_nuki(3, "E"), st)},
+         kake(A, C, B2, A3), MA=KK, ji=("NaN", "ほかの欠けも在る"))
+    baai("k33_b", {A: tsunagu(st, kw_(jkae("deguchi.json", lambda q: q.pop("gate_sha256")))), C: tsunagu(gyaku, st), B2: tsunagu(false_ato, st),
+                   A3: tsunagu(st, kw_(sashi(b'{"abc', None)))}, kake(A, C, B2, A3), MA=KK, ji=("NaN", "ほかの欠けも在る"))
+
     zen = {n: ("", None, None, True) if n[0] == "S" else ("", 6, "条件付き", True) for n in D.S_NA + D.M_NA}
     # 節点の値の式は、流す側の t4.pphi の行列と照らす
     pphi = sys.modules["t4"].pphi
@@ -365,7 +468,23 @@ def main(moto, kotei, hyou, oki):
     nc = len(cc)
     node = np.stack([pphi(np.arange(nc) * 1. - m, nc) for m in range(nc)], 1)
     miru("節点の値の式が t4.pphi と合う", np.abs(D.setten_no_atai(cc) - node @ cc).max() < 1e-14)
+    # 門の並び（歩が 2 本より多い時）：台本の関数に、門だけを置いた所を渡す
+    kz2 = json.load(open(d0 + "/kotei980.json", encoding="utf-8"))
+    kz2["S"]["T"]["v"] = kz2["M"]["T"]["v"] = 20 * 1.8 / 36**2
+    kz2["kyotsu"]["tau_h2"]["v"] = 1.8
+    mo = oki + "/mon"
+    os.makedirs(mo)
+    w = []
+    for g, ji in (((1, 10, 20), ""), ((20, 10, 1), "並び"), ((1, 10, 10, 20), "並び"), ((1, 10, 15, 20), "並び"), ((1, 20), "歩が欠けた")):
+        open(mo + "/gate.jsonl", "w").write("".join(json.dumps(dict(k=k)) + "\n" for k in g))
+        for n in (A, S2):
+            r = D.katachi_no_ijou(mo, n, kz2)
+            if (r != []) != bool(ji) or ji not in "".join(r):
+                w.append(f"{g} {n} {r}")
+    miru("門の歩の並び（1・10・20）：逆順・重なり・余りは並びの違い、欠けは欠け", not w, "／".join(w))
     for na, (kae, ki, S, MA, ji, kw) in B.items():
+        if ONLY and not na.startswith(ONLY):
+            continue
         d, G = okiba(na, kae, kw)
         o, sai = yomu(d); w = []
         for n in D.S_NA + D.M_NA:
@@ -388,6 +507,9 @@ def main(moto, kotei, hyou, oki):
         miru("場合 " + na, not w, "／".join(w))
         if na != "zenbu":
             shutil.rmtree(d)
+    if ONLY:
+        print(f"一部だけ（{'・'.join(ONLY)}）：合う {len(OK)}・外れ {len(NG)}")
+        return 1 if NG else 0
 
     # ---- 床 F と傾きの手の数（時刻 .25 で切る）。数の紙の T = .4・tau_h2 = 57.6：格子 24 は tau .1（歩 2 まで）、格子 36 は歩 9（歩 5 まで）
     def ato25(m, oo):

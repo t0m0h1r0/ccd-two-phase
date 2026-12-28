@@ -4,7 +4,7 @@ python -I yomi_b_dan2.py <dan1> <dan2> <kotei980.json> <980_LINES.md> <out.json>
 曲線の道具、線 1〜5・7・8 の式、床 F、走り 1 本の欠けの確かめは、段 1 の台本 yomi_b.py の物をそのまま使う（同じ所に在る yomi_b.py を道で読む）。
 紙の走りを読む前に、その紙の組で門 require_open を呼ぶ。S の紙は 980-S-dan2 と 980-S-dan1 の両方がそろった時だけ読む（どちらかが無ければ S の走りは開かず、出力の runs に出さない）。M4 は 980-M4abc-dan2 だけで、dan1 は開かない。
 dan1 から開くのは、走りの名で名指した 8 本の log と deguchi.json（log の SHA-256 の照らし）だけ：S0 の 2 本（時刻 .25 までの u_rho。床 F）と S2 の格子 24 の 6 本（u_rho。線 6 の傾きと、語の表の行 2）。状態・bn.json・gate.jsonl と、S1 の走りは開かない。
-2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（0017bb24）の決め 1〜19 と足しにそろえる。"""
+2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（0bbd13c9）の決め 1〜33 と足しにそろえる。"""
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
@@ -42,6 +42,30 @@ def kazu_no_hyou(kz, name):
 
 
 Y.kitei_no_kazu = kazu_no_hyou
+_gyou = Y.gyou
+
+
+def gyou(f):
+    """UTF-8 でない行も「読めない」にする（台本を落とさない）"""
+    try:
+        return _gyou(f)
+    except UnicodeDecodeError:
+        raise Y.Kakeru(f"{os.path.basename(f)} に読めない行が在る")
+
+
+Y.gyou = gyou
+
+
+def yurui(f):
+    """1 行ごとに読む。読めない行・形の違う行は None（後の行は読み続ける）"""
+    o = []
+    for l in open(f, "rb").read().splitlines():
+        try:
+            q = json.loads(l.decode("utf-8"))
+        except ValueError:
+            q = None
+        o.append(q if isinstance(q, dict) else None)
+    return o
 
 
 def yuugen(f):
@@ -131,13 +155,13 @@ def hajime_no_terashi(h, kz, name, c0, cells0, recs):
 
 
 # 線と床に使う欄
-RAN0 = (("area",), ("u_rho",), ("umax_L",), ("umax_H",))
-RAN = (("E_step", "before"), ("E_step", "after"), ("E_step", "visc"), ("work",), ("stop", "theta"), ("stop", "map")) + tuple(("kn", k) for k in ("work_s", "work_e", "dual_s", "dual_e", "drop", "dA", "mu", "L0", "L1", "sg", "n_pts", "n_curve"))
+RAN0 = (("area",), ("u_rho",), ("umax_L",), ("umax_H",), ("E",))
+RAN = (("E_step", "before"), ("E_step", "after"), ("E_step", "visc"), ("work",), ("dsurf",), ("stop", "theta"), ("stop", "map")) + tuple(("kn", k) for k in ("work_s", "work_e", "dual_s", "dual_e", "drop", "dA", "mu", "L0", "L1", "sg", "n_pts", "n_curve"))
 
 
 # head の欄のうち、この台本が数を比べる物と、在る事を求める物
 ATAMA_KAZU = ("rL", "rH", "muL", "muH", "SGM", "R", "N", "T", "M", "tau", "Nc", "ten", "NTH", "center", "U", "CQ", "DEEP")
-ATAMA_ARU = ATAMA_KAZU + ("hyou", "name", "kn", "sha256", "start_sha256", "force", "load", "kazu")
+ATAMA_ARU = ATAMA_KAZU + ("hyou", "name", "kn", "sha256", "start_sha256", "force", "load", "kazu", "drop", "kind", "pos")
 JOUTAI = ("c1", "y1", "cells", "cm", "ym")       # 状態の配列
 
 
@@ -150,8 +174,8 @@ def tomatta_nan(d):
     """(止まった行の字 か None, log の頭と使う欄に有限でない数が在るか, 状態の配列に在るか)。ほかの欠けに先立って見る（欠けで隠さない）"""
     died, nan, joutai = None, False, False
     try:
-        L = open(d + "/log", encoding="utf-8").read().splitlines()
-    except (OSError, UnicodeDecodeError):
+        L = [l.decode("utf-8", "replace") for l in open(d + "/log", "rb").read().splitlines()]
+    except OSError:
         L = []
     for l in L:
         if l.lstrip().startswith('{"died"'):     # 書きかけの行でも、止まったと読む
@@ -185,41 +209,104 @@ def tomatta_nan(d):
     return died, nan, joutai
 
 
+def kazu_ka(v):
+    """数か（有限かは問わない）"""
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def atama_no_kake(h):
+    """照らす head の欄の欠け（欄が無い・数の欄が数でない・長さが足りない）の字。無ければ None"""
+    for k in ATAMA_ARU:
+        if k not in h:
+            return f"欄が欠けた：head の {k}"
+    for k in ATAMA_KAZU:
+        v = h[k]
+        if not (isinstance(v, list) and len(v) >= 2 and all(map(kazu_ka, v)) if k in ("center", "U") else kazu_ka(v)):
+            return f"欄が欠けた：head の {k}"
+    if not isinstance(h["sha256"], dict) or "kotei980.json" not in h["sha256"]:
+        return "欄が欠けた：head の sha256 の kotei980.json"
+    return None
+
+
 def log_no_kake(d, name, kz):
-    """log の欄の欠けの字。無ければ None。値の違いと、log の外のファイルは見ない。歩の数は固定の数から"""
+    """log の欄の欠けの字。無ければ None。値の違い、形の異常、log の外のファイルは見ない。歩の数は固定の数から"""
     def aru(q, m):
         for k in m:
             if not isinstance(q, dict) or k not in q:
                 return False
             q = q[k]
-        return isinstance(q, list) if m == ("cells",) else isinstance(q, (int, float)) and not isinstance(q, bool)
+        return isinstance(q, list) and len(q) >= 2 and all(map(kazu_ka, q)) if m == ("cells",) else kazu_ka(q)
     try:
-        L = Y.gyou(d + "/log")
+        L = yurui(d + "/log")
         M = kazu_no_hyou(kz, name)["M"]
+    except OSError:
+        return "ファイルが無いか読めない：log"
     except Y.Kakeru as e:
         return str(e)
+    owari = next((i for i, q in enumerate(L) if q is not None and "done" in q), len(L))
+    if None in L[:owari]:                        # 最初の done より後の読めない行は、形の異常
+        return "log の done の前に読めない行が在る"
+    L = [q for q in L if q is not None]
     h = L[0].get("head") if L else None
     if not isinstance(h, dict):
         return "欄が欠けた：head"
-    for k in ATAMA_ARU:
-        if k not in h:
-            return f"欄が欠けた：head の {k}"
-    if not isinstance(h["sha256"], dict) or "kotei980.json" not in h["sha256"]:
-        return "欄が欠けた：head の sha256 の kotei980.json"
+    kake = atama_no_kake(h)
+    if kake:
+        return kake
     r = [q["rec"] for q in L if isinstance(q.get("rec"), dict)]
-    for a in r:
-        for m in RAN0 + (RAN + (("cells",),) if a.get("k") else ()):
+    for a in r:                                  # 余りの歩の行も見る
+        if not kazu_ka(a.get("k")):
+            return "欄が欠けた：k"
+        for m in RAN0 + (RAN + (("cells",),) if a["k"] else ()):
             if not aru(a, m):
                 return "欄が欠けた：" + ".".join(m)
-    k_aru = [a.get("k") for a in r]
+    k_aru = [a["k"] for a in r]
     if any(k not in k_aru for k in range(M + 1)):
         return "歩が欠けた"
-    if not any(q.get("done") is True for q in L):
+    owari = [q for q in L if "done" in q]
+    if not owari:
         return "終わりの行（done）が無い"
-    nx = next(q for q in L if q.get("done") is True).get("E_next")
-    if not isinstance(nx, list) or not nx or not isinstance(nx[0], (int, float)):
+    nx = next((q for q in owari if q["done"] is True), owari[0]).get("E_next")
+    if not isinstance(nx, list) or not nx or not kazu_ka(nx[0]):
         return "欄が欠けた：E_next"
     return None
+
+
+def katachi_no_ijou(d, name, kz):
+    """段 2 の走りの「記録の形の異常」の字の全部。欠けたファイルと欄は、ここでは名指さない（門の歩の欠けだけは名指す）"""
+    o = []
+    M = kazu_no_hyou(kz, name)["M"]
+    try:
+        L = yurui(d + "/log")
+    except OSError:
+        L = []
+    owari = [i for i, q in enumerate(L) if q is not None and "done" in q]
+    if owari:
+        if None in L[owari[0] + 1:]:
+            o.append("done の後に読めない行が在る")
+        if len(owari) != 1:
+            o.append("done の行が 1 本でない")
+        if any(L[i]["done"] is not True for i in owari):
+            o.append("done が true でない行が在る")
+        if owari[0] != len(L) - 1:
+            o.append("done の後に行が在る")
+    ks = [q["rec"].get("k") for q in L if q is not None and isinstance(q.get("rec"), dict)]
+    if all(k in ks for k in range(M + 1)) and ks != list(range(M + 1)):
+        o.append("歩の行の重なり・余りか、順の違い")
+    kimari = [1, *range(10, M + 1, 10)]
+    try:
+        g = [None if q is None else q.get("k") for q in yurui(d + "/gate.jsonl")]
+    except OSError:
+        g = kimari
+    if g != kimari:
+        o.append("門（gate.jsonl）の歩が欠けた" if any(k not in g for k in kimari) else "門（gate.jsonl）の歩の並びが、決まった並びと違う")
+    try:
+        q = json.load(open(d + "/deguchi.json", encoding="utf-8"))
+        if isinstance(q, dict) and "gate_sha256" not in q:
+            o.append("deguchi.json の gate_sha256 の欄が無い")
+    except (OSError, ValueError):
+        pass
+    return o
 
 
 def deguchi_no_terashi(d, name, M, L):
@@ -254,6 +341,9 @@ def kake_hoka(d, name, hyou, kz, ks):
         except Exception as e:
             raise Y.Kakeru(f"{f} が無いか読めない（{type(e).__name__}）")
     try:
+        kake = log_no_kake(d, name, kz)
+        if kake:
+            raise Y.Kakeru(kake)
         L = Y.gyou(d + "/log")
         if not L or not isinstance(L[0].get("head"), dict) or sum("head" in q for q in L) != 1:
             raise Y.Kakeru("log の頭（head）が 1 つでない")
@@ -287,9 +377,10 @@ def kake_hoka(d, name, hyou, kz, ks):
                 A = Y.menseki(c.astype(complex))
                 if not abs(r[k]["area"] - A) <= 1e-9 * abs(A):
                     raise Y.Kakeru(f"歩 {k} の記録の area が、状態の曲線の囲む面積と、割合 1e-9 より違う")
-        g = [q.get("k") for q in Y.gyou(d + "/gate.jsonl")]
-        if not {1, *range(10, M + 1, 10)} <= set(g):
-            raise Y.Kakeru("門（gate.jsonl）の歩が欠けた")
+        Y.gyou(d + "/gate.jsonl")
+        ij = katachi_no_ijou(d, name, kz)
+        if ij:
+            raise Y.Kakeru("記録の形の異常：" + "・".join(ij))
         try:
             q = json.load(open(d + "/deguchi.json", encoding="utf-8"))
         except (OSError, ValueError):
@@ -324,10 +415,17 @@ class Hashiri2(Y.Hashiri):
                 atama(gyou_atama(s.d + "/log"), name, hyou, kz, ks)
             except Y.Kakeru as e:
                 s.chui.append(f"頭の違い：{e}")
-        elif nan:                                # log の NaN は、log の欄の欠けが無ければ FAIL。ほかの欠けと違いは note
+        elif nan:                                # log の NaN は、log の欄の欠けが無ければ FAIL。ほかの欠け・違い・形の異常は note
             kake = log_no_kake(s.d, name, kz)
             if kake is None:
                 s.fail = "log に有限でない数（NaN・発散）"
+                try:
+                    atama(gyou_atama(s.d + "/log"), name, hyou, kz, ks)
+                except Y.Kakeru as e:
+                    s.chui.append(f"頭の違い：{e}")
+                ij = katachi_no_ijou(s.d, name, kz)
+                if ij:
+                    s.chui.append("記録の形の異常：" + "・".join(ij))
                 hoka = kake_hoka(s.d, name, hyou, kz, ks)
                 if hoka is not None:
                     s.chui.append(f"ほかの欠けか違い：{hoka}")
@@ -348,10 +446,29 @@ class Hashiri2(Y.Hashiri):
         atama(s.h, s.name, hyou, kz, ks)
         hajime_no_terashi(s.h, kz, s.name, s.c[0][0], s.c[0][1], s.r)
         deguchi_no_terashi(s.d, s.name, s.M, L)
+        kake = log_no_kake(s.d, s.name, kz)
+        if kake:
+            raise Y.Kakeru(kake)
+        for a in s.r:                            # 段 1 の台本が見ない使う欄。有限でない数もここで落とす
+            Y.toru(a, "E")
+            if a["k"]:
+                Y.toru(a, "dsurf")
+        ij = katachi_no_ijou(s.d, s.name, kz)
+        if ij:
+            raise Y.Kakeru("記録の形の異常：" + "・".join(ij))
         if s.name[0] == "S" and Y.gyou(s.d + "/bn.json")[0].get("name") != s.name:
             raise Y.Kakeru("bn.json の name が違う")
         if s.kata == "S3" and not s.sai["B_N_hi_sa"] <= 1e-12:
             raise Y.Kakeru("B_N が、bn.json と、この台本の 45 桁の数えで合わない")
+
+    def ateru(s, s0):
+        """線 1a の d_n の、歩の中の表面の項は、記録の欄 dsurf で読む（決め 24）"""
+        super().ateru(s0)
+        if s.kata == "MA":
+            x = [math.fsum((a["E_step"]["after"], -s.Ep[n], a["dsurf"], -a["work"], a["E_step"]["visc"])) - s.K_[n] for n, a in enumerate(s.r[1:])]
+            w = max(x)
+            s.lines["1a"] = {"pass": w <= 0, "worst": w}
+            s.sai["sen"]["1a"] = dict(aru_ho=x.index(w) + 1)
 
 
 def gyou_atama(f):
@@ -369,18 +486,23 @@ class Aite:
     def __init__(s, dan1, name, hyou, kz, ks):
         s.name, s.complete, s.wake, s.r = name, False, [], []
         try:
+            G = [q for q in yurui(os.path.join(dan1, name, "log")) if q is not None]
+        except OSError:
+            G = []
+        s.u_nan = any(isinstance(q.get("rec"), dict) and warui(q["rec"].get("u_rho")) for q in G)
+        if s.u_nan or any(isinstance(q.get("head"), dict) and any(warui(q["head"].get(k)) for k in ATAMA_KAZU) for q in G):
+            s.wake.append("有限でない数（NaN・inf）が在る")     # ほかの欠けで止まる前に書く
+        try:
             L = Y.gyou(os.path.join(dan1, name, "log"))
-            if any(isinstance(q.get("head"), dict) and any(warui(q["head"].get(k)) for k in ATAMA_KAZU)
-                   or isinstance(q.get("rec"), dict) and warui(q["rec"].get("u_rho")) for q in L):
-                s.wake.append("有限でない数（NaN・inf）が在る")     # ほかの欠けで止まる前に書く
             if any("died" in q for q in L):
                 raise Y.Kakeru("途中で止まった")
             if not L or not isinstance(L[0].get("head"), dict) or sum("head" in q for q in L) != 1:
                 raise Y.Kakeru("log の頭（head）が 1 つでない")
             h = L[0]["head"]
+            kake = atama_no_kake(h)                  # start_sha256 は、状態を開かないので欄が在る事だけ
+            if kake:
+                raise Y.Kakeru(kake)
             atama(h, name, hyou, kz, ks)
-            if "start_sha256" not in h:             # 状態は開かないので、欄が在る事だけ
-                raise Y.Kakeru("欄が欠けた：head の start_sha256")
             s.tau, s.N, M = h["tau"], h["N"], h["M"]
             r = [q["rec"] for q in L if "rec" in q]
             if [a.get("k") for a in r] != list(range(M + 1)):
@@ -559,6 +681,10 @@ def main(dan1, dan2, kotei, hyou, out):
             if q.complete:
                 ateru(q, aite)
             go(q, aite)
+            if q.kata == "S2":
+                for a in (aite[f"S0_{n.split('_')[1]}_24_1"], aite[n.replace("_36_", "_24_")]):
+                    if a.u_nan:
+                        q.chui.append(f"dan1 の相手 {a.name} の u_rho に有限でない数（NaN・inf）が在る")
             aite_dame = q.kata == "S2" and not (aite[f"S0_{n.split('_')[1]}_24_1"].complete and aite[n.replace("_36_", "_24_")].complete)
             if q.complete and aite_dame:
                 q.chui.append("dan1 の相手が欠けて、線 6 と床が出ない")
