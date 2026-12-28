@@ -1,0 +1,572 @@
+{
+ "inputs": {
+  "hyou_sha256": "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7",
+  "kotei_sha256": "debc3e2e6af2ad4e01071a0aeb998e0d78739b5936d74e06bc9323e50c2e014d"
+ },
+ "runs": {
+  "S0_l_24_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": true,
+     "worst": -9.999287854351303e-12
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": null,
+     "worst": null
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.998889776975375e-13
+    }
+   },
+   "F": 1.2057350005709979e-17,
+   "ident_dn_max": 2.2204460492503138e-17,
+   "p_RA_max": 1.4876988529977098e-13,
+   "p_nominalR_max": 4.338666981240635e-08
+  },
+  "S0_h_24_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": true,
+     "worst": -9.999389380206811e-12
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": null,
+     "worst": null
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.99777955395075e-13
+    }
+   },
+   "F": 1.701495341662698e-17,
+   "ident_dn_max": 1.0675221853788822e-17,
+   "p_RA_max": 1.4876988529977098e-13,
+   "p_nominalR_max": 4.338666981240635e-08
+  },
+  "S1_l_24_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": true,
+     "worst": -9.999342493975957e-12
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": null,
+     "worst": null
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.99777955395075e-13
+    }
+   },
+   "F": 2.260023138634541e-18,
+   "ident_dn_max": 8.440295686816524e-33,
+   "p_RA_max": 4.0877079499068714e-11,
+   "p_nominalR_max": 6.906305172194038e-08
+  },
+  "S1_h_24_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": true,
+     "worst": -9.99939707965122e-12
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": null,
+     "worst": null
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.99777955395075e-13
+    }
+   },
+   "F": 3.524280373604429e-17,
+   "ident_dn_max": 2.220446049250314e-17,
+   "p_RA_max": 4.087730154367364e-11,
+   "p_nominalR_max": 6.906305172194038e-08
+  },
+  "S2_l_24_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -3.469108816040684e-06
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.994448884876874e-13
+    }
+   },
+   "F": 1.3019645266976547e-14,
+   "ident_dn_max": 5.869752261116694e-17,
+   "p_RA_max": 4.0875303142229313e-11,
+   "p_nominalR_max": 6.906305016762815e-08
+  },
+  "S2_l_24_2": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -3.4691087936945446e-06
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.994448884876874e-13
+    }
+   },
+   "F": 1.3036008763590793e-14,
+   "ident_dn_max": 5.1376145742301293e-17,
+   "p_RA_max": 4.087508109762439e-11,
+   "p_nominalR_max": 6.906304994558354e-08
+  },
+  "S2_l_24_3": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -3.4691089391310693e-06
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.991118215802999e-13
+    }
+   },
+   "F": 1.3044635736751823e-14,
+   "ident_dn_max": 4.748871601895439e-17,
+   "p_RA_max": 4.0875303142229313e-11,
+   "p_nominalR_max": 6.906304994558354e-08
+  },
+  "S2_h_24_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -3.4337652318370378e-06
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.994448884876874e-13
+    }
+   },
+   "F": 1.3592763125098102e-14,
+   "ident_dn_max": 5.281129470731537e-17,
+   "p_RA_max": 4.0875303142229313e-11,
+   "p_nominalR_max": 6.906305016762815e-08
+  },
+  "S2_h_24_2": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -3.4337647148053633e-06
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.994448884876874e-13
+    }
+   },
+   "F": 1.3768198206817666e-14,
+   "ident_dn_max": 4.6718047421118857e-17,
+   "p_RA_max": 4.0875303142229313e-11,
+   "p_nominalR_max": 6.906305016762815e-08
+  },
+  "S2_h_24_3": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": true,
+     "worst": -3.4337640631301007e-06
+    },
+    "8": {
+     "pass": true,
+     "worst": -9.991118215802999e-13
+    }
+   },
+   "F": 1.375865001735843e-14,
+   "ident_dn_max": 6.345169203798979e-17,
+   "p_RA_max": 4.0875303142229313e-11,
+   "p_nominalR_max": 6.906304994558354e-08
+  },
+  "MA_l_24_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": true,
+     "worst": -9.741546863668787e-06
+    },
+    "1a": {
+     "pass": true,
+     "worst": -1.5636543020708575e-11
+    },
+    "2": {
+     "pass": true,
+     "worst": -1.884999020452506e-05
+    },
+    "3": {
+     "pass": true,
+     "worst": -0.0001884976504720743
+    },
+    "4": {
+     "pass": true,
+     "worst": -1.8849870871068668e-05
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": null,
+     "worst": null
+    },
+    "8": {
+     "pass": null,
+     "worst": null
+    }
+   },
+   "F": null,
+   "ident_dn_max": 7.285555058633051e-17,
+   "p_RA_max": null,
+   "p_nominalR_max": null
+  },
+  "MA_h_24_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": true,
+     "worst": -2.3848488454184907e-06
+    },
+    "1a": {
+     "pass": true,
+     "worst": -1.5501656427134844e-11
+    },
+    "2": {
+     "pass": true,
+     "worst": -6.086061133152215e-06
+    },
+    "3": {
+     "pass": true,
+     "worst": -6.0856985301198285e-05
+    },
+    "4": {
+     "pass": true,
+     "worst": -6.0859261205415585e-06
+    },
+    "5": {
+     "pass": null,
+     "worst": null
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": null,
+     "worst": null
+    },
+    "8": {
+     "pass": null,
+     "worst": null
+    }
+   },
+   "F": null,
+   "ident_dn_max": 4.936312615350467e-17,
+   "p_RA_max": null,
+   "p_nominalR_max": null
+  }
+ },
+ "sheets": {
+  "S": {
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない（段 1 は合格の語を出さない。線 6 は読まない）。S0_l_24_1=未達・判定不能の行に当たらない、S0_h_24_1=未達・判定不能の行に当たらない、S1_l_24_1=未達・判定不能の行に当たらない、S1_h_24_1=未達・判定不能の行に当たらない、S2_l_24_1=未達・判定不能の行に当たらない、S2_l_24_2=未達・判定不能の行に当たらない、S2_l_24_3=未達・判定不能の行に当たらない、S2_h_24_1=未達・判定不能の行に当たらない、S2_h_24_2=未達・判定不能の行に当たらない、S2_h_24_3=未達・判定不能の行に当たらない"
+  },
+  "MA": {
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない（段 1 は合格の語を出さない。線 6 は読まない）。MA_l_24_1=未達・判定不能の行に当たらない、MA_h_24_1=未達・判定不能の行に当たらない"
+  }
+ }
+}
