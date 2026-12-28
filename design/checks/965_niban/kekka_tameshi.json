@@ -10,8 +10,8 @@
       2.3017785136886427e-18
      ],
      "g2": [
-      1.1943137718920153e-17,
-      3.2673020741237666e-18
+      1.4534021896081484e-17,
+      1.1157276080717417e-18
      ],
      "g3": [
       0.0,
@@ -26,6 +26,13 @@
       1.6444763533888554e-18
      ]
     },
+    "nonzero": {
+     "g1": true,
+     "g2": true,
+     "g3": false,
+     "g4": false,
+     "r": true
+    },
     "varpi": {
      "run": [
       8.117794935880319e-17,
@@ -34,6 +41,17 @@
      "hat": [
       8.117356393545645e-17,
       1.430526050761644e-16
+     ]
+    },
+    "cm": {
+     "same": true,
+     "diff_max": 0.0
+    },
+    "tsui": {
+     "dz": 0.0,
+     "nfev": [
+      14,
+      14
      ]
     }
    },
@@ -45,8 +63,8 @@
       2.204188641210218e-18
      ],
      "g2": [
-      1.479291028275461e-17,
-      1.8469391388408474e-18
+      1.3427212718852356e-17,
+      2.348416343011475e-18
      ],
      "g3": [
       0.0,
@@ -61,6 +79,13 @@
       3.2698673189203726e-19
      ]
     },
+    "nonzero": {
+     "g1": true,
+     "g2": true,
+     "g3": false,
+     "g4": false,
+     "r": true
+    },
     "varpi": {
      "run": [
       4.299568849670972e-17,
@@ -69,6 +94,17 @@
      "hat": [
       4.300096127485197e-17,
       1.579667978112397e-16
+     ]
+    },
+    "cm": {
+     "same": true,
+     "diff_max": 0.0
+    },
+    "tsui": {
+     "dz": 0.0,
+     "nfev": [
+      28,
+      28
      ]
     }
    },
@@ -80,8 +116,8 @@
       3.731510959443848e-18
      ],
      "g2": [
-      1.2516887140969855e-17,
-      2.6307322519739945e-18
+      1.2643878359223514e-17,
+      2.8530387859417194e-18
      ],
      "g3": [
       0.0,
@@ -96,6 +132,13 @@
       1.2085522048870016e-18
      ]
     },
+    "nonzero": {
+     "g1": true,
+     "g2": true,
+     "g3": false,
+     "g4": true,
+     "r": true
+    },
     "varpi": {
      "run": [
       7.076742429322151e-17,
@@ -104,6 +147,17 @@
      "hat": [
       7.077011448376828e-17,
       1.5027571736613029e-16
+     ]
+    },
+    "cm": {
+     "same": true,
+     "diff_max": 0.0
+    },
+    "tsui": {
+     "dz": 0.0,
+     "nfev": [
+      28,
+      28
      ]
     }
    }
@@ -115,8 +169,8 @@
      "m_form": 1.6474956228685417e-17
     },
     "g2": {
-     "eta_form": 5.575703705756773e-16,
-     "m_form": 1.5489946929877217e-17
+     "eta_form": 5.751845758550522e-16,
+     "m_form": 1.2634365474049872e-17
     },
     "g3": {
      "eta_form": 0.0,
@@ -131,6 +185,23 @@
      "m_form": 6.360030580335789e-18
     }
    },
+   "wa": {
+    "eta_form": 1.2474932961240748e-15,
+    "m_form": 3.088473541882495e-17,
+    "total": 1.2783780315428998e-15
+   },
+   "nonzero_steps": {
+    "g1": 3,
+    "g2": 3,
+    "g3": 0,
+    "g4": 1,
+    "r": 3
+   },
+   "cm": {
+    "matched": 3,
+    "of": 3,
+    "diff_max": 0.0
+   },
    "varpi": {
     "run": [
      1.9494106214873441e-16,
@@ -142,21 +213,69 @@
     ]
    }
   },
-  "peak_GB": 0.4321098327636719
+  "peak_GB": 0.43731689453125
  },
  "sum_form": {
   "ok": true
  },
- "info_no_line": {
+ "sum_of_the_four_without_r": {
   "ok": true,
-  "note": "\u7de9\u3044\u8a31\u3057 g3 \u3068\u4e38\u3081\u306e\u5019\u88dc r \u306e\u5927\u304d\u3055\u3002\u7dda\u306f\u7f6e\u304b\u306a\u3044",
-  "g3": {
-   "eta_form": 0.0,
-   "m_form": 0.0
-  },
-  "r": {
-   "eta_form": 2.8731426640626797e-16,
-   "m_form": 6.360030580335789e-18
+  "wa": {
+   "eta_form": 1.2474932961240748e-15,
+   "m_form": 3.088473541882495e-17,
+   "total": 1.2783780315428998e-15
+  }
+ },
+ "cm_is_rebuilt_bit_for_bit": {
+  "ok": true,
+  "cm": {
+   "matched": 3,
+   "of": 3,
+   "diff_max": 0.0
+  }
+ },
+ "g4_is_the_base_by_construction_at_steps_1_2": {
+  "ok": true,
+  "nonzero": {
+   "g1": 3,
+   "g2": 3,
+   "g3": 0,
+   "g4": 1,
+   "r": 3
+  }
+ },
+ "g3_counts_are_written": {
+  "ok": true,
+  "tsui": [
+   {
+    "dz": 0.0,
+    "nfev": [
+     14,
+     14
+    ]
+   },
+   {
+    "dz": 0.0,
+    "nfev": [
+     28,
+     28
+    ]
+   },
+   {
+    "dz": 0.0,
+    "nfev": [
+     28,
+     28
+    ]
+   }
+  ]
+ },
+ "one_bit_in_cm_is_seen": {
+  "ok": true,
+  "cm": {
+   "matched": 2,
+   "of": 3,
+   "diff_max": 1.1102230246251565e-16
   }
  },
  "ym_log_last_state_not_read": {
@@ -166,10 +285,10 @@
   "ok": true,
   "said": {
    "missing state": "niban: state files missing: st_002.npz",
-   "no tolerance": "varpi = {run|hat: [s \u306e\u30ce\u30eb\u30e0, \u03c3\u00b7t \u306e H\u00b9]}\uff08R \u306b\u4f7f\u3046\u306e\u306f run\uff09\u3002sum \u306e varpi \u306f\u6b69\u306e\u548c\u3002\u5408\u5426\u306e\u7dda\u306f\u6301\u305f\u306a\u3044\u3002",
+   "other tolerance in the real reading": "niban: the real reading takes the tolerance of the fixed table only; NOT STARTED",
    "tolerance equals base": "niban: --kyoyou equals the base; NOT STARTED",
    "tolerance under floor": "niban: rtol below 100 eps is raised by scipy without saying it in the value; NOT STARTED",
-   "no fixed table": "varpi = {run|hat: [s \u306e\u30ce\u30eb\u30e0, \u03c3\u00b7t \u306e H\u00b9]}\uff08R \u306b\u4f7f\u3046\u306e\u306f run\uff09\u3002sum \u306e varpi \u306f\u6b69\u306e\u548c\u3002\u5408\u5426\u306e\u7dda\u306f\u6301\u305f\u306a\u3044\u3002",
+   "no fixed table": "\u7d42\u308f\u308a\u306e\u884c sum\uff1aL \u306e eta_form = (\u03a3(2 eta)\u00b2/\u03c4)^{1/2}\u3001m_form = \u03a3 2 m\u3002wa = g1\u301cg4 \u306e\u548c\uff08r \u306f\u8db3\u3055\u306a\u3044\u3002\u4e0a\u754c\u3067\u306f\u306a\u3044\uff09\u3002varpi \u306f\u6b69\u306e\u548c\uff082 \u500d\u3057\u306a\u3044\uff09\u3002\u5408\u5426\u306e\u7dda\u306f\u6301\u305f\u306a\u3044\u3002",
    "not a commit": "niban: --hyo must be a pushed commit (40 characters)",
    "written twice": "FileExistsError: [Errno 17] File exists: 'out/niban.jsonl'"
   }
@@ -185,7 +304,7 @@
   ]
  },
  "only_the_named_thing_changes": {
-  "ok": false,
+  "ok": true,
   "points": {
    "base": [
     1024,
@@ -197,7 +316,7 @@
    ],
    "g2": [
     2048,
-    12516
+    6372
    ],
    "g3": [
     1024,
@@ -218,7 +337,7 @@
   "diff": {
    "base": 0.0,
    "g1": 8.743006318923108e-16,
-   "g2": 1.0217521273503394e-15,
+   "g2": 1.4363510381087963e-15,
    "g3": 0.0,
    "g4": 0.0,
    "r": 3.7470027081099033e-16
@@ -228,6 +347,20 @@
  "tolerance_copy": {
   "ok": true,
   "loose": 6.039839263727896e-08
+ },
+ "evaluations_are_counted": {
+  "ok": true,
+  "nfev": [
+   [
+    158
+   ],
+   [
+    38
+   ]
+  ]
+ },
+ "cut_copy_with_step_one_is_the_original": {
+  "ok": true
  },
  "norm_by_another_route": {
   "ok": true,
@@ -261,13 +394,11 @@
    7.519633402667981e-06
   ]
  },
- "failed": [
-  "only_the_named_thing_changes"
- ],
+ "failed": [],
  "secs": {
-  "run": 9.07645845413208,
-  "niban": 6.943897008895874,
-  "all": 29.95260262489319
+  "run": 9.240158081054688,
+  "niban": 7.427405595779419,
+  "all": 38.55790424346924
  },
- "children_peak_GB": 0.4444160461425781
+ "children_peak_GB": 0.452178955078125
 }

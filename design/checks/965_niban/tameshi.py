@@ -5,7 +5,6 @@ import json, os, resource, shutil, subprocess, sys, time
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import niban
 ENV = dict(N="16", NC="12", M="3", RHO="10", RV="1", CASE="tgs", WT="mass", PAD="1", NGQ="6", NGCT="12", XCROSS="1", R2DROPN="1", FINALPROJ="ne", R2ETA="0", NTH="768", SHIFT="0", CQ="1", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
 CLEAN = "DEEP TH SGM NG NONORMAL FQ FV LS SG MUL OFF UDIR R2SEED STIFFREC EXT FCURVE SWAP Q0 QF NST TAG CASE3 PLACE UPRIME CTRL CREST_STEP CREST_STOP DIAG BLK".split()
-KYOYOU = "1e-6,1e-8"      # 試しだけの値（わざと緩く、差が丸めより上に出るように）。固定の表の値ではない
 def py(cwd, *a):
     env = {**{k: v for k, v in os.environ.items() if k not in CLEAN}, **ENV}
     return subprocess.run([sys.executable, "-B", "-I", *a], cwd=cwd, env=env, capture_output=True, text=True, preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_AS, (4*2**30,)*2))
@@ -15,7 +14,7 @@ def naka(W):
     ns = niban.load(W + "/src", W + "/state"); np, D, RM, TAU, sl = ns["np"], ns["D"], ns["RM"], ns["TAU"], ns["sl"]; O = {}
     def say(n, ok, **v): O[n] = dict(ok=bool(ok), **v)
     a = np.load(W + "/state/s_000.npz"); cp, y0 = a["c1"], a["y1"]; cm = np.load(W + "/state/st_001.npz")["cm"]; P0, Pm, read = niban.gate_norm(ns, cp, y0, cm); S, Z = Pm["S"], Pm["Z"]
-    K = niban.Kumi(ns, 1e-13, 1e-14, True); seen = {}
+    K = niban.Kumi(ns, *niban.BASE); seen = {}      # ③も元と同じ許しにして、同じ設定は同じ値になる事を見る
     for n, (z, quad, tr) in list(K.k.items()):
         def q2(z_, *x, quad=quad, n=n): o = quad(z_, *x); seen[n] = (len(z_), len(o[0])); return o
         K.k[n] = (z, q2, tr)
@@ -25,8 +24,10 @@ def naka(W):
     say("same_setting_gives_zero", d["g3"] == 0 and d["g4"] == 0, diff=[d["g3"], d["g4"]])      # g3 は元と同じ許し、g4 は歩 1 では運ばない
     say("only_the_named_thing_changes", seen["base"][0] == 1024 and seen["g2"][0] == 2048 and seen["g1"] == (1024, 2*seen["base"][1]) and seen["g2"][1] == seen["base"][1], points=seen)
     say("rounding_probe_is_small", d["r"] < 1e-9*scale, diff=d, scale=scale)
-    t = .3; j = niban.trace_with(D, 1e-13, 1e-14)(ns["z0"], 0., t); l = niban.trace_with(D, 1e-6, 1e-8)(ns["z0"], 0., t)
+    t = .3; nj, nl = [], []; j = niban.trace_with(D, 1e-13, 1e-14, nj)(ns["z0"], 0., t); l = niban.trace_with(D, 1e-6, 1e-8, nl)(ns["z0"], 0., t)
     say("tolerance_copy", np.array_equal(j, D.trace(ns["z0"], 0., t)) and np.abs(l - j).max() > 1e-12, loose=float(np.abs(l - j).max()))
+    say("evaluations_are_counted", len(nj) == len(nl) == 1 and nj[0] > nl[0] > 0, nfev=[nj, nl])
+    say("cut_copy_with_step_one_is_the_original", all(np.array_equal(x, y) for x, y in zip(niban.quad_with(D, 1)(ns["z0"]), D.exact_quad(ns["z0"]))))
     # ノルム：一様な並進と直交する空間の上の sup を、別の式（並進と直交する部分空間の基底を作って直に解く。並進は段の空間の点で作り直す）で
     r = TAU/2*(S.A @ np.random.default_rng(965).standard_normal(S.ndof)) + 1e-3*F["base"]; eta, m = read(r)
     q = ns["pts"](cm); B = {p: ns["G"].bmat(S, p, *q.p[p][:2])[0] for p in "LH"}; G = q.gram(B).toarray()
@@ -50,19 +51,26 @@ def main(name):
     for a, b in (("R = .26; TE = .075; M = {24: 24, 36: 54, 48: 96, 60: 150}[N]; CTR = np.array([.5473, .5119]) + SH/N", "R = .3; TE = .02; M = D.M; CTR = np.array([.52, .49]) + SH/N"), ("T3.NTH == 64*NC and T3.NGQ == 12 and D.r == float(os.environ['RHO']) in (1., 100., 1000.)", "D.r == 10."), (" and abs(TAU*N*N - 1.8) < 1e-12", "")): assert s.count(a) == 1, a; s = s.replace(a, b)
     open(W + "/src/ts.py", "w").write(s); shutil.copy(stopd + "/ts_gate.py", W + "/src/")
     must(py(W, "-c", f"import sys, runpy; sys.path[:0] = {[step, stopd]!r}; sys.argv = ['src/ts.py', 'state']; runpy.run_path('src/ts.py', run_name='__main__')")); t1 = time.time()
-    nb = os.path.join(HERE, "niban.py"); base = ["--kyoyou", KYOYOU, "--tameshi", "--ts-dir", "src"]
-    must(py(W, nb, "out", "state", *base, "--maru")); t2 = time.time(); R = [json.loads(l) for l in open(W + "/out/niban.jsonl")]; tau = R[0]["head"]["tau"]; st, S = R[1:-1], R[-1]["sum"]
+    nb = os.path.join(HERE, "niban.py"); base = ["--tameshi", "--ts-dir", "src"]      # ③の許しは台本の既定（固定の表の下書きの値）
+    must(py(W, nb, "out", "state", *base)); t2 = time.time(); R = [json.loads(l) for l in open(W + "/out/niban.jsonl")]; tau = R[0]["head"]["tau"]; st, S = R[1:-1], R[-1]["sum"]
     say("lines", [q["k"] for q in st] == [1, 2, 3] and set(S["L"]) == {"g1", "g2", "g3", "g4", "r"}, steps=st, sum=S, peak_GB=R[-1]["peak_GB"])
     say("sum_form", all(abs(S["L"][n]["eta_form"] - (sum((2*q["L"][n][0])**2 for q in st)/tau)**.5) <= 1e-12*S["L"][n]["eta_form"] and abs(S["L"][n]["m_form"] - sum(2*q["L"][n][1] for q in st)) <= 1e-12*S["L"][n]["m_form"] for n in S["L"]) and all(abs(S["varpi"][f][i] - sum(q["varpi"][f][i] for q in st)) <= 1e-12*S["varpi"][f][i] for f in ("run", "hat") for i in (0, 1)))
-    O["info_no_line"] = dict(ok=True, note="緩い許し g3 と丸めの候補 r の大きさ。線は置かない", g3=S["L"]["g3"], r=S["L"]["r"])
+    four = ("g1", "g2", "g3", "g4"); we, wm = sum(S["L"][n]["eta_form"] for n in four), sum(S["L"][n]["m_form"] for n in four)
+    say("sum_of_the_four_without_r", S["wa"] == dict(eta_form=we, m_form=wm, total=we + wm), wa=S["wa"])
+    say("cm_is_rebuilt_bit_for_bit", S["cm"] == dict(matched=3, of=3, diff_max=0.) and all(q["cm"]["same"] for q in st), cm=S["cm"])
+    say("g4_is_the_base_by_construction_at_steps_1_2", not st[0]["nonzero"]["g4"] and not st[1]["nonzero"]["g4"] and S["nonzero_steps"] == {n: sum(q["nonzero"][n] for q in st) for n in S["L"]}, nonzero=S["nonzero_steps"])
+    say("g3_counts_are_written", all(min(q["tsui"]["nfev"]) > 0 and q["tsui"]["dz"] >= 0 for q in st), tsui=[q["tsui"] for q in st])
+    shutil.copytree(W + "/state", W + "/state3"); import numpy as np
+    q = dict(np.load(W + "/state3/st_002.npz")); c = q["cm"].copy(); c[0] = complex(np.nextafter(c[0].real, 9.), c[0].imag); q["cm"] = c; np.savez(W + "/state3/st_002.npz", **q)
+    must(py(W, nb, "out3", "state3", *base)); R3 = [json.loads(l) for l in open(W + "/out3/niban.jsonl")]
+    say("one_bit_in_cm_is_seen", R3[-1]["sum"]["cm"]["matched"] == 2 and not R3[2]["cm"]["same"] and R3[2]["cm"]["diff_max"] > 0, cm=R3[-1]["sum"]["cm"])
     # ym と記録を開かない：ym を壊した（読めば落ちる形の）写しと、記録の無い写しで、同じ値
     shutil.copytree(W + "/state", W + "/state2"); os.remove(W + "/state2/log")
-    import numpy as np
     for k in (1, 2, 3): q = dict(np.load(f"{W}/state2/st_{k:03d}.npz")); np.savez(f"{W}/state2/st_{k:03d}.npz", cm=q["cm"], ym=np.array([None], dtype=object), t=q["t"])
-    os.remove(W + "/state2/s_003.npz"); must(py(W, nb, "out2", "state2", *base, "--maru")); R2 = [json.loads(l) for l in open(W + "/out2/niban.jsonl")]
+    os.remove(W + "/state2/s_003.npz"); must(py(W, nb, "out2", "state2", *base)); R2 = [json.loads(l) for l in open(W + "/out2/niban.jsonl")]
     say("ym_log_last_state_not_read", R2[1:-1] == st and R2[-1]["sum"] == S)
     os.remove(W + "/state2/st_002.npz")
-    ref = {"missing state": (py(W, nb, "o3", "state2", *base), "state files missing"), "no tolerance": (py(W, nb, "o3", "state", "--tameshi", "--ts-dir", "src"), "niban.py"), "tolerance equals base": (py(W, nb, "o3", "state", "--kyoyou", "1e-13,1e-14", *base[2:]), "equals the base"), "tolerance under floor": (py(W, nb, "o3", "state", "--kyoyou", "1e-15,1e-14", *base[2:]), "below 100 eps"), "no fixed table": (py(W, nb, "o3", "state", "--kyoyou", KYOYOU), "niban.py"), "not a commit": (py(W, nb, "o3", "state", "--kyoyou", KYOYOU, "--hyo", "0"*39), "pushed commit"), "written twice": (py(W, nb, "out", "state", *base), "File exists")}
+    ref = {"missing state": (py(W, nb, "o3", "state2", *base), "state files missing"), "other tolerance in the real reading": (py(W, nb, "o3", "state", "--kyoyou", "1e-6,1e-8", "--hyo", "0"*40), "fixed table only"), "tolerance equals base": (py(W, nb, "o3", "state", "--kyoyou", "1e-13,1e-14", *base), "equals the base"), "tolerance under floor": (py(W, nb, "o3", "state", "--kyoyou", "1e-15,1e-14", *base), "below 100 eps"), "no fixed table": (py(W, nb, "o3", "state"), "niban.py"), "not a commit": (py(W, nb, "o3", "state", "--hyo", "0"*39), "pushed commit"),"written twice": (py(W, nb, "out", "state", *base), "File exists")}
     say("refusals", all(p.returncode and w in p.stderr for p, w in ref.values()) and not os.path.exists(W + "/o3/niban.jsonl"), said={n: p.stderr.strip().splitlines()[-1][:120] for n, (p, w) in ref.items()})
     O.update(json.loads(must(py(W, os.path.abspath(__file__), "--naka", W)).stdout.splitlines()[-1]))
     O["failed"] = [n for n, v in O.items() if not v["ok"]]; O["secs"] = dict(run=t1 - T0, niban=t2 - t1, all=time.time() - T0); O["children_peak_GB"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss/2**20
