@@ -98,11 +98,15 @@ def main(tmp, kotei, table):
     for label, v, passes in types(2, False)[:-1]: case(f"s_400.npz の cells が{label}", "s_400.npz", member("cells", v), passes)
     # 実数の cells は数なので、型の違いにしない（決め 43）。S は曲線の量の読みが整数を求める
     case("s_400.npz の cells が実数の 0", "s_400.npz", member("cells", np.zeros(2)), {"m": True, "lognan": True, "jotai": True, "s": False})
+    # 複素の cells は型の違い（決め 45）
+    for label, v in (("複素の 0", np.zeros(2, complex)), ("複素 64 の 0", np.zeros(2, np.complex64)), ("虚部の在る複素", np.array([1j, 0])), ("複素の NaN", np.full(2, complex(np.nan, 0)))):
+        case(f"s_400.npz の cells が{label}", "s_400.npz", member("cells", v), False)
+    case("s_000.npz の cells が複素の 0", "s_000.npz", member("cells", np.zeros(2, complex)), False)
     for fname, key in (("s_400.npz", "c1"), ("st_400.npz", "cm")):
         for label, raw in files(key): case(f"{fname} が{label}", fname, lambda path, raw=raw: raw, False)
     # 数の型で形も合うが、書き手と違いうる中身：語は決めないで、落ちない事だけを見る
     for fname, key, v in (("st_400.npz", "cm", np.zeros(nc, np.clongdouble)), ("s_400.npz", "c1", np.zeros(nc, np.complex64)), ("s_400.npz", "cells", np.zeros(2, np.uint8)),
-                          ("s_400.npz", "cells", np.zeros(2, complex)), ("s_400.npz", "y1", np.zeros(())), ("s_400.npz", "y1", np.zeros((2, 2, 2))), ("st_400.npz", "ym", np.full(3, 1e308))):
+("s_400.npz", "y1", np.zeros(())), ("s_400.npz", "y1", np.zeros((2, 2, 2))), ("st_400.npz", "ym", np.full(3, 1e308))):
         case(f"{fname} の {key} が {v.dtype} {v.shape}（落ちない）", fname, member(key, v), None, ("m", "s"))
     print(f"{sum(results)}/{len(results)} 期待どおり")
     shutil.rmtree(tmp)
