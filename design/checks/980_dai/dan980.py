@@ -19,7 +19,8 @@ DOUGU = ["S2_l_24_1", "MA_l_24_1"]; DAN1 = ["S0_l_24_1", "S0_h_24_1", "MA_l_24_1
 sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest(); now = lambda: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 def git(*a): return subprocess.run(["git", "-C", ROOT, *a], capture_output=True)
 class Tomeru(Exception): pass
-class Tometa(Exception): """紙が FAIL で止まった：始めない・止められた"""
+class Kireta(Tomeru): """done も died も無く切れた（メモリ・時間・人か、環境の門）：FAIL ではない（元の紙 90b9e078 の 0 節：NOT RUN で、同じ設定のまま続けてよい）"""
+class Tometa(Exception): """紙か台本が止まった：始めない・止められた"""
 # ---- 流れている走りを止める。相手は、この台本が起こした台帳の入口の子孫の PID だけ（名前では拾わない）
 def ko(pid):
     """pid の子孫の (PID, 始まりの刻み)。pid そのものは入らない"""
@@ -51,26 +52,29 @@ class Dan:
     FAIL_DIED = ("M4",)      # 途中で止まった・有限でない数が FAIL になる紙（元の紙 90b9e078 の 0 節：M4・G7 は FAIL、G4 の S・W は INVALID）。FAIL の紙は、流れている物も止める（980_LINES.md の 4 節の 5）
     def __init__(s, o):
         s.o, s.out, s.go, s.dg = o, os.path.abspath(o.out), o.go, o.dougu; s.stop, s.wait, s.lock, s.rec = {}, None, threading.Lock(), {}; os.makedirs(s.out, exist_ok=True); s.commit = None
-        s.pp, s.kesu, s.fail, s.tl, s.na, s.mei = {}, set(), set(), threading.RLock(), None, []      # 流れている台帳の入口、止めた走り、FAIL の紙、止めている間の鍵、本の名の記録とその名
+        s.pp, s.kesu, s.fail, s.tl, s.na, s.mei, s.pend = {}, set(), set(), threading.RLock(), None, [], {}      # 流れている台帳の入口、止めた走り、FAIL の紙、止めている間の鍵、本の名の記録とその名、台帳の答えを待っている本（走りの名 -> 記録の名）
     def kami(s, name): return kami(name)
     # ---- 紙の止めと、名の行（#1046）
     def namae(s, kumi, f="namae.jsonl"):
         """始まるはずの本の名（組ごと）を記録に置く"""
         if RN is None: sys.exit("tools/ops/run_names.py が、この木に無い（#1046。main に入った後の木で流す）")
         s.na = RN.Namae(f"{s.out}/{f}", {k: v for k, v in kumi.items() if v}, "P 統括"); s.mei = [n for v in kumi.values() for n in v]
-    def shiraseru(s, k=None, tomatta=(), hajimenai=()):
-        """渡す行を出すのは、ここだけ（画面と namae*.jsonl は道具、deguchi.jsonl はここ）。k：止まった組。値と訳は入れない"""
-        L = s.na.tome([k], tomatta=[n for n in tomatta if n in s.mei]) if k else s.na.hajimenai([n for n in hajimenai if n in s.mei])
-        if L:
-            with s.lock, open(s.out + "/deguchi.jsonl", "a") as f: f.writelines(json.dumps(dict(utc=now(), nani="渡す行", gyou=l), ensure_ascii=False) + "\n" for l in L)
-    def matsu(s, k, name):
-        """待ち（台帳・メモリ・木・切れた）で、何も新しく始めない時。name が始まっていれば「止まった」、まだの本は「始まらない」"""
-        if name in s.mei and RN.read(s.na.path)[1][name] == "走行中": s.shiraseru(k, [name])
-        s.shiraseru(hajimenai=[n for n in s.mei if n not in s.rec])
+    def shiraseru(s, k=None, tomatta=(), hajimenai=(), tori=()):
+        """渡す行を出すのは、ここだけ（画面と namae*.jsonl に出るのは道具の行）。k：止まった組。hajimenai の tori：始めた後で続けられなかった本"""
+        if k: s.na.tome([k], tomatta=[n for n in tomatta if n in s.mei])
+        else: s.na.hajimenai([n for n in hajimenai if n in s.mei], tori=[n for n in tori if n in s.mei])
+    def matsu(s, k, name, e=None):
+        """待ち（台帳・メモリ・木・切れた）で、何も新しく始めない時（s.wait を置いてから呼ぶ）。切れた本は「止まった」、まだの本と台帳が断った本は「始まらない」"""
+        if isinstance(e, Kireta): s.shiraseru(k, [name])
+        with s.lock: L = [n for n in s.mei if n not in s.rec and n not in s.pend.values()]
+        s.shiraseru(hajimenai=L, tori=[name])
     def tometa(s, k, name):
-        """紙が FAIL で止まった時の、流れていた（か、始めなかった）本の始末"""
+        """止まった後の、流れていた（か、始めなかった）本の始末"""
         with s.tl:
-            if RN.read(s.na.path)[1][name] == "走行中": s.write(nani=s.NANI, name=name, kekka="止めた", wake="走りと門の間で、FAIL が出た（NOT RUN で、値を使わない）"); s.shiraseru(k, [name])
+            j = RN.read(s.na.path)[1][name]
+            if j == "予定" and k not in s.stop: s.shiraseru(hajimenai=[name])      # 始める直前に、ほかの本の待ちに当たった
+            if j not in ("走行中", "止まった"): return
+            if j == "走行中": s.write(nani=s.NANI, name=name, kekka="止めた", wake="走りと門の間で、FAIL が出た（NOT RUN で、値を使わない）"); s.shiraseru(k, [name])
         s.rec[name] = "止めた"
     def tomeru(s, k, wake, name=None, korosu_=False):
         """紙 k を止める：新しく始めない。korosu_：FAIL なので、この台本が起こした、流れている k の走りも止める。ほかの紙には触れない"""
@@ -78,7 +82,8 @@ class Dan:
             with s.lock:
                 s.stop.setdefault(k, wake); P = {n: p for n, p in s.pp.items() if s.kami(n) == k and n != name} if korosu_ else {}
                 if korosu_: s.fail.add(k)
-            T = [name] if name else []
+            T, t0 = [name] if name else [], time.time()
+            while any(s.kami(n) == k for n in list(s.pend)) and not korosu_ and time.time() - t0 < 60: time.sleep(.05)      # 台帳の答えを待っている本は、始まるか断られるかが決まってから名を出す
             try:
                 for n, p in P.items():
                     q = korosu(p)
@@ -89,6 +94,10 @@ class Dan:
         g = s.matome_f(); m = json.load(open(g))["hazure"] if os.path.exists(g) else []; return [n for n in L if n in m or '"died"' in s.tail(n)]
     def matome_f(s): return s.out + "/deguchi.json"
     def tail(s, name): f = f"{s.out}/{s.SUB}/{name}/log"; return open(f).read().splitlines()[-1][:12] if os.path.exists(f) and os.path.getsize(f) else ""
+    TOMERU_KOROSU = True      # 人が TOMERU_<紙> を置いた時（読みで FAIL が出た）に、流れている物も止めるか
+    def mihari(s, owari, k):
+        while not owari.wait(s.o.mihari):
+            if os.path.exists(f"{s.out}/TOMERU_{k}") and k not in s.stop: s.tomeru(k, f"TOMERU_{k} が在る", korosu_=s.TOMERU_KOROSU)
     def write(s, **k):
         with s.lock:
             with open(s.out + "/deguchi.jsonl", "a") as f: f.write(json.dumps(dict(utc=now(), **k), ensure_ascii=False) + "\n")
@@ -109,14 +118,16 @@ class Dan:
         """台帳を通して 1 つ。（符号, 出た字）。na：本の始めの 1 つなら、記録の名（紙が止まっていれば始めない）"""
         k = s.kami(name)
         with s.lock:
-            if k in s.fail or na and k in s.stop: raise Tometa(s.stop[k])
+            if k in s.fail or na and (k in s.stop or s.wait): raise Tometa(s.stop.get(k) or s.wait)
+            if na: s.pend[name] = na
             p = s.pp[name] = subprocess.Popen(["bash", s.o.ledger, "run", name, str(h), str(gb), "--", *cmd], cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         while na and p.poll() is None and not ko(p.pid): time.sleep(.1)      # 台帳が「はい」と答えて、走りを起こすまで
         def hajime():
-            with s.lock: k in s.fail or s.na.hajime(na)
+            with s.lock: k in s.fail or s.na.hajime(na); s.pend.pop(name, None)
         mita = na and p.poll() is None and (hajime(), 1); t = p.communicate()[0]
         with s.lock:
             s.pp.pop(name, None)
+            if f"{name}: not started" in t: s.pend.pop(name, None)
             with open(s.out + "/gamen.txt", "a") as f: f.write(f"== {now()} {name} {os.path.basename(cmd[1])} {' '.join(cmd[3:])}\n{t}")
         if f"{name}: not started" in t: raise Tomeru("台帳が断った：" + t.splitlines()[0])
         na and not mita and hajime()
@@ -166,12 +177,13 @@ class Dan:
         try:
             s.mae(); t, mon = now(), 0.
             if not any(w in s.tail(name) for w in ('"done"', '"died"')): s.run(name, H, ["bash", s.go, d, "run"], gb, na=name)
+            if not any(w in s.tail(name) for w in ('"done"', '"died"')): raise Kireta(f"{name} が終わらずに切れた（メモリ・時間・人か、環境の門。gamen.txt。FAIL ではない）")
             if '"done"' in s.tail(name):
                 if k == "S" and not os.path.exists(d + "/bn.json"): r, x = s.run(name, .02, ["bash", s.go, d, "bn"], gb); l = [q for q in x.splitlines() if q.startswith('{"name"')]; r == 0 and l and open(d + "/bn.json", "w").write(l[0] + "\n")
                 t1 = time.time(); s.run(name, Hm, ["bash", s.go, d, "gate"], gb); mon = (time.time() - t1)/3600
             bad = s.shirabe(d, name) if os.path.exists(d + "/log") else ["始まらなかった"]
             if k == "S" and not bad and not os.path.exists(d + "/bn.json"): bad = ["B_N が出ない"]
-        except Tomeru as e: s.wait = str(e); s.write(nani=s.NANI, name=name, kekka="始めない", wake=s.wait); s.matsu(k, name); return
+        except Tomeru as e: s.wait = str(e); s.write(nani=s.NANI, name=name, kekka="始めない", wake=s.wait); s.matsu(k, name, e); return
         except Tometa:
             if '"died"' not in s.tail(name): s.tometa(k, name); return
             bad = s.shirabe(d, name)      # 止める前に、自分で止まっていた
@@ -194,7 +206,7 @@ class Dan:
         return s.matome(.53, "段 2 は流さない：V 検証の読みと、P 統括の決めの後")
     def matome(s, hyoujun, tsugi, **more):
         rest = {n: s.stop.get(kami(n)) or s.wait for n in s.DAN if s.rec.get(n) not in ("済み", "外れ")}; s.shiraseru(hajimenai=rest); done = [json.load(open(f"{s.out}/{s.SUB}/{n}/deguchi.json")) for n in s.DAN if s.rec.get(n) == "済み"]; c = sum(q["core_h"] for q in done)
-        q = dict(utc=now(), commit=s.commit, hyou=KO.Kazu().d["hyou", s.HY], sumi=[q["name"] for q in done], hazure=[n for n in s.DAN if s.rec.get(n) == "外れ"], NOT_RUN=rest, tometa_kami=s.stop, matsu=s.wait, core_h_run=c, core_h_mon=sum(q.get("mon_h", 0.) for q in done), mitsumori_ni_taisuru_hi=c/(hyoujun*len(done)) if done and hyoujun else None, tsugi=tsugi, **more); json.dump(q, open(s.out + "/deguchi.json", "w"), ensure_ascii=False, indent=1)
+        q = dict(utc=now(), commit=s.commit, hyou=KO.Kazu().d["hyou", s.HY], sumi=[q["name"] for q in done], hazure=[n for n in s.DAN if s.rec.get(n) == "外れ"], NOT_RUN=rest, tometa_kami=s.stop, matsu=s.wait, core_h_run=c, core_h_mon=sum(q.get("mon_h", 0.) for q in done), mitsumori_ni_taisuru_hi=c/(hyoujun*len(done)) if done and hyoujun else None, tsugi=tsugi, **more); json.dump(q, open(s.matome_f(), "w"), ensure_ascii=False, indent=1)
         print(f"済み {len(done)}・外れ {len(q['hazure'])}・流していない {len(rest)}", *(f"止めた紙 {a}：{b}" for a, b in s.stop.items()), *([f"待ち：{s.wait}"] if s.wait else []), sep="\n"); return 4 if s.stop else 5 if s.wait or rest else 0
 DAN2 = [f"MA_{d}_36_{p}" for p in "1" for d in "lh"] + ["S2_l_36_1", "S2_h_36_1"] + [f"MA_{d}_36_{p}" for p in "23" for d in "lh"] + ["MC_l_36_1", "MC_h_36_1", "S3_l_36_1", "S3_h_36_1"] + [f"S2_{d}_36_{p}" for p in "23" for d in "lh"]
 MADO = ("2ce70ecf799ae91258b96ebecd49f52327789481", "design/checks/980_mado36.md", "4ea1eeadc8b2ce49cf9ae4ae1a75f0e0f8fdb273a292599ef6b8706a3c53ff04")      # S2 の格子 36 の窓（V 検証。上界 2.5e-12、線 約 1.5e-10）

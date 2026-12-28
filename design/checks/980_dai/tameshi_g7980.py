@@ -1,6 +1,6 @@
 """g7980.py と dougu980.g7 の試し：偽の台帳・偽の走りだけ（本物の台帳も、方式の 1 歩も呼ばない）。python tameshi_g7980.py 空の置き場
 偽の走りは作った記録を書く。a・b・𝓔′(0) は手で決めた数で、場合ごとに 1 つだけ外す。"""
-import sys, os, json, subprocess, time; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); T = os.path.abspath(sys.argv[1]); BAD = []; NO = [0]
+import sys, os, json, subprocess, time; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); __import__("utsusu980").nagasu(__file__, sys.argv[1]); T = os.path.abspath(sys.argv[1]); BAD = []; NO = [0]
 def row(n, ok, more=""): NO[0] += 1; print("ok  " if ok else "BAD ", f"{NO[0]:2d}", n, more, flush=True); ok or BAD.append(n)
 # 手の数：before_U = 3e-7、after_U = 2e-7、|dsurf| = 1e-8、|visc| = 9e-8（和 6e-7）、点 79000 + 2 x 500 = 80000 → a = 6e-7 x 80000 x 2^-53。2|work_s_U| + |work_e_U| = 2 x 1e-15 + 5e-16、sg mu dA = .1 x 2 x 1e-15 → b = 2.7e-15
 FAKE = r'''import sys, json, os, time, numpy as np

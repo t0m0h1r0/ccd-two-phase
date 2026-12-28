@@ -5,6 +5,18 @@
   "G7": {"v": "751e6b916381969b827a81363010d22032bec4177f373a34e8df2e188a32e390", "moto": "固定の表 design/checks/980_LINES_G7.md の SHA-256（版 1d153bfaca16070163fccf5bc6de7ee43ab3f1e1。P・Pε・Pμ の 14 本。T 理論の「成る」8143947640）"},
   "W": {"v": "1006703c64488ebdf8b1c93542719689b80ee93a138830c292e1770425ac0745", "moto": "固定の表 design/checks/980_LINES_W.md の SHA-256（版 7ecab9630ec7ca112d382f6013d31371e576154a。中が軽い滴の W1・W2 の 14 本。T 理論の「成る」8144508463）"}
  },
+ "hyou_han": {
+  "G7": {"v": null, "moto": "256 点の、新しい G7 の固定の表の版と道：「40 桁の commit:design/checks/….md」。入れる時に、上の hyou も新しい表の SHA-256 に替える（今の hyou は 64 点の表 1d153bfa の物）"},
+  "W": {"v": null, "moto": "同じ。軽い滴の W（今の hyou は 64 点の表 7ecab963 の物）"},
+  "Wh": {"v": null, "moto": "同じ。重い滴の W（hyou は kotei_wb980.json。今は 64 点の表 8ac83410 の物）"},
+  "B": {"v": null, "moto": "同じ。B（hyou は kotei_wb980.json。今は 2032a2a4 の物）"}
+ },
+ "ten": {
+  "G7": {"v": 256, "moto": "1 区間の標本の点の数。P 統括 8160486720（8160299617 の字を直した版。訂正は 8160598174 の 1）。G7 の P・Pε。Pμ は元から 256（粘性比 100）で、この欄を読まない"},
+  "W": {"v": 256, "moto": "同じ決め。W の軽い滴と重い滴"},
+  "B": {"v": 256, "moto": "同じ決め。B"},
+  "V": {"v": null, "moto": "V 検証が、点の数の決め 8160486720 の字を見て「成る」とした紙の版（40 桁）。空の間は、hyou_han の欄が在る組を流さない"}
+ },
  "K": {
   "shiki": {"v": ["kou", "tenkyoku", "u", "wa", "tasu"], "moto": "980_LINES.md（f3e581bf） 2.2 節。[項 kou|hiki|gyouretsu, 数 kou|ten|tenkyoku|jiyudo, 丸め u|eps, 残り wa|youso, 面積 nashi|tasu]（kumu980.py）"},
   "shiki_U": {"v": ["kou", "tenkyoku", "u", "wa", "tasu"], "moto": "980_LINES_G7.md（1d153bfa） 3.1 節。線 12 の形。[項 kou|gyouretsu, 数, 丸め, 残り wa, 面積]"},

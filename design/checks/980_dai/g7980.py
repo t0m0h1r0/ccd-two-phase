@@ -1,6 +1,7 @@
 """G7（P・Pε・Pμ の 14 本）の道具の走り・段 1・段 2 を、台帳を通して順に流す。固定の表：980_LINES_G7.md（1d153bfa）の 5 節。線・組・数は替えない。
   道具の走り：python g7980.py OUT --ledger 台帳の入口 --naru T 理論の「成る」の投稿の番号 --dan 0 [-j 本数] [--yotei]
   段 1（4 本）：同じ OUT で --dan 1。段 2（10 本）：--dan 2 --kime P 統括の決めの投稿の番号（段 1 の後の 1 行。無ければ始まらない）。同じ命令をもう 1 度流すと、済んだ物を飛ばし、途中の走りは最後の歩の次から続ける。
+まだ始まらない形：kotei980.json の ten.V（V 検証が点の数の決めを見た版）か、hyou_han.G7（256 点の新しい固定の表の版と道）が空なら、1 本も流さない。点の数は同じ紙の ten.G7（256）の 1 か所。上の表 1d153bfa は 64 点の物で、新しい表が出るまでの写し。
 流す前（1 本ごと）：木が commit どおり、hyou.G7 が固定の表の SHA-256 と同じ、14 本の数がそろう、使えるメモリが 16 GB 以上、計算に使うファイルが道具の走りの時の commit と同じ。
 道具の走り：PS_l・PL_l・PS_h・PL_h の _24_1、足しの無し 64 歩 ＋ 有り 64 歩（dougu980.sh）。判じ（5.1 節の 3〜7）は dougu980.g7。外れた組は「乱れの形 x 滴」で NOT RUN：
   ビットが違う・歩が足りない・stop が lines を超える・格子 24 の 5 か 6 の外れ → その単位の全部。格子 36 だけの 5・6 の外れ → 格子 36 の分だけ。費用 98.4 x 比 > 210 → 14 本の全部。
@@ -9,14 +10,14 @@
   止まった・始まらない時は、組・止まった本（止めた本を含む）・始まらない本・渡し先の 1 行を出す（dan980.shiraseru。#1046 の形。状態は `run_names.py show OUT/namae_<段>.jsonl`）。止める所（PID で、予約を残さずに）は dan980.korosu。
   done も died も無く切れた（メモリ・時間・人）→ FAIL ではない。始めるのをやめて人へ返す（同じ命令で続く）。
 出口：OUT/deguchi.jsonl・OUT/deguchi_<段>.json。測った値は出さない（道具の走りは、表が読むのを許した物だけ）。符号：0 済み、4 外れか止めた物が在る（P 統括へ）、5 続きが在る。"""
-import sys, os, json, time, math, threading, argparse, calendar, concurrent.futures as cf
+import sys, os, re, json, time, math, threading, argparse, calendar, concurrent.futures as cf
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import dan980 as DN, dougu980 as DG, kumu980 as KU, kotei980 as KO
-from dan980 import Tomeru, Tometa, now, sha, git; DN.SHIRUSHI["P"] = "G7"
+from dan980 import Tomeru, Kireta, Tometa, now, sha, git; DN.SHIRUSHI["P"] = "G7"
 DOUGU = ["PS_l_24_1", "PL_l_24_1", "PS_h_24_1", "PL_h_24_1"]; STEPS = 64
 DAN = {1: ["P0_l_24_1", "PS_l_24_1", "PL_l_24_1", "PSe_l_24_1"], 2: [f"{k}_{d}_36_1" for d in "hl" for k in ("P0", "PS", "PL")] + [f"{k}_{d}_36_1" for d in "lh" for k in ("P0m", "PSm")]}; ZENBU = DAN[1] + DAN[2]
 TANI = dict(PS_l=["PS_l_24_1", "PSe_l_24_1", "PS_l_36_1", "PSm_l_36_1"], PL_l=["PL_l_24_1", "PL_l_36_1"], PS_h=["PS_h_36_1", "PSm_h_36_1"], PL_h=["PL_h_36_1"])      # 外れた道具の走り -> 流さず返す物（5.1 節の表）
 BYOU = {("24", 1): (5.5, .6), ("36", 1): (15.5, 2.), ("36", 100): (23., 3.)}; MOTO = {1: 64, 100: 256}; OWARI = ('"paused"',); H_DOUGU, GB = .45, {"24": 2, "36": 3}      # 1 歩の秒の見積もり（走り、門を 1 歩に均した分）。格子 36 は表の 5.4 節の 15.5、256 点（粘性比 100）はその 1.5 倍。鍵は（格子, 粘性比）、MOTO はこの秒の見積もりの点の数
-def bairitsu(name): v = KO.KINDS[KO.parse(name)[0]][2]; return max(1, KO.TEN[v]/MOTO[v])      # 点の数を増やした時の、見積もりの引き上げ。点に比例とした上の側（測っていない。64 → 256 の今の見積もりは 1.5 倍）。GB は引き上げない
+def bairitsu(name): v = KO.KINDS[KO.parse(name)[0]][2]; q = KO.Kazu().bussei(name)["ten"]/MOTO[v]; return 1.5 if q == 4 else max(1, q)      # 点の数を増やした時の、見積もりの引き上げ。64 → 256 は 1.5 倍（8160212495 の上の側。格子 16 の M4 c の比で、ここの組では測っていない）。GB は引き上げない
 def byou(name): a, b = BYOU[name.split("_")[2], KO.KINDS[KO.parse(name)[0]][2]]; q = bairitsu(name); return a*q, b*q
 def hanji(o, name):
     """道具の走り 1 つの判じ：(流さない走り, 訳)。o = dougu980.g7 の戻り（か {"dame": 訳}）"""
@@ -31,18 +32,22 @@ def hanji(o, name):
 class G7(DN.Dan):
     SAKI = "P0_l_24_1"      # 段 1 で、済むまで次を始めない 1 本
     FAIL_DIED, TOMERU_KOROSU = ("G7",), True      # died・有限でない数は FAIL（4.1 節の行 2・4.2 節）→ 流れている物も止める（5.4 節の 2）。1 つの紙 = この台本の 14 本
-    HY, HYOU_ = "G7", ("1d153bfaca16070163fccf5bc6de7ee43ab3f1e1", "design/checks/980_LINES_G7.md")
+    HY, TEN_ = "G7", "G7"      # hyou・hyou_han の欄の名と、ten の欄の名
+    @property
+    def HYOU_(s): return KO.Kazu()["hyou_han." + s.HY].split(":", 1)      # 固定の表の版と道
+    def kara(s): k = KO.Kazu().d; q = [".".join(q) for q in (("ten", s.TEN_), ("ten", "V"), ("hyou", s.HY), ("hyou_han", s.HY)) if k[q] is None]; return "まだ効いていない。空の欄：" + "・".join(q) if q else ""
     def __init__(s, o): super().__init__(o); s.DAN = ZENBU; s.nuki = {}; s.SUB, s.NANI = "hon", f"段 {o.dan}"
     def kami(s, name): return s.HY
     def matome_f(s): return f"{s.out}/deguchi_{s.o.dan}.json"
     def mae(s, first=False):
+        k = KO.Kazu().d
+        if s.kara(): raise Tomeru(s.kara())
+        if not re.fullmatch("[0-9a-f]{40}", k["ten", "V"]) or git("cat-file", "-t", k["ten", "V"]).stdout.strip() != b"commit": raise Tomeru("ten.V が、手元の git に在る 40 桁の版でない（git fetch）")
+        if not re.fullmatch(r"[0-9a-f]{40}:design/checks/\S+\.md", k["hyou_han", s.HY]): raise Tomeru(f"hyou_han.{s.HY} の形が「40 桁の版:design/checks/….md」でない")
         super().mae(); f = s.out + "/hajime.json"
         if not os.path.exists(f): json.dump(dict(commit=s.commit, naru=s.o.naru, utc=now()), open(f, "w"))
         c = json.load(open(f))["commit"]
         if not s.o.shiken and git("diff", "--quiet", c, "HEAD", "--", *DN.KEISAN).returncode: raise Tomeru("計算に使うファイルが、道具の走りの時の commit と違う")
-    def mihari(s, owari):
-        while not owari.wait(s.o.mihari):
-            if os.path.exists(f"{s.out}/TOMERU_{s.HY}") and s.HY not in s.stop: s.tomeru(s.HY, f"TOMERU_{s.HY} が在る", korosu_=s.TOMERU_KOROSU)
     # ---- 道具の走り
     def dougu(s, name):
         d = f"{s.out}/dougu/{name}"; f = d + "/kekka.json"; g = s.gumi(name); na = "道具 " + name
@@ -51,14 +56,14 @@ class G7(DN.Dan):
         try:
             s.mae()
             if os.path.exists(d): os.rename(d, f"{d}.tochuu{int(time.time())}")      # 途中で切れた物は、続けると歩の数が替わるので、よけて始めから
-            r, t = s.run(name, H_DOUGU*bairitsu(name), ["bash", s.dg, str(STEPS), d], na=na)
+            r, t = s.run(name, round(H_DOUGU*bairitsu(name), 2), ["bash", s.dg, str(STEPS), d], na=na)
         except Tomeru as e: s.wait = str(e); s.write(nani="道具の走り", name=name, kekka="始めない", wake=s.wait); s.matsu(g, na); return
         A, B = (f"{d}/{w}/{name}" for w in ("ari", "nashi")); L = [open(x + "/log").read().splitlines()[-1][:12] if os.path.exists(x + "/log") else "" for x in (A, B)]
         if all(any(w in l for w in OWARI) for l in L):
             try: o = DG.g7(A, B)
             except Exception as e: o = dict(dame="読めない：" + type(e).__name__ + ": " + str(e)[:200])
         elif any('"died"' in l for l in L): o = dict(dame="道具の走りが途中で止まった（died）")
-        else: s.wait = f"道具の走り {name} が終わらずに切れた（メモリ・時間・人か、環境の門。gamen.txt）"; s.write(nani="道具の走り", name=name, kekka="切れた", wake=s.wait); s.matsu(g, na); return
+        else: s.wait = f"道具の走り {name} が終わらずに切れた（メモリ・時間・人か、環境の門。gamen.txt）"; s.write(nani="道具の走り", name=name, kekka="切れた", wake=s.wait); s.matsu(g, na, Kireta()); return
         json.dump(dict(name=name, commit=s.commit, **o), open(f, "w"), ensure_ascii=False, indent=1); s.shiraseru(g, [na]) if "died" in o.get("dame", "") else s.na.sumi(na)
     def gumi(s, name): return f"{s.HY} の道具の走り {name}"
     def yomu_dougu(s, kaku=False):
@@ -87,9 +92,9 @@ class G7(DN.Dan):
             s.mae()
             if not any(w in tail() for w in ('"done"', '"died"')): s.run(name, round(1.5*a*M/3600, 2), ["bash", s.go, d, "run"], gb, na=name)
             if '"done"' in tail(): t1 = time.time(); s.run(name, round(1.5*b*M/3600, 2), ["bash", s.go, d, "gate"], gb); mon = (time.time() - t1)/3600
-            elif '"died"' not in tail(): raise Tomeru(f"{name} が終わらずに切れた（メモリ・時間・人か、環境の門。gamen.txt。FAIL ではない）")
+            elif '"died"' not in tail(): raise Kireta(f"{name} が終わらずに切れた（メモリ・時間・人か、環境の門。gamen.txt。FAIL ではない）")
             bad = s.shirabe(d, name)
-        except Tomeru as e: s.wait = s.wait or str(e); s.write(nani=s.NANI, name=name, kekka="始めない・続きが在る", wake=str(e)); s.matsu(s.HY, name); return
+        except Tomeru as e: s.wait = s.wait or str(e); s.write(nani=s.NANI, name=name, kekka="始めない・続きが在る", wake=str(e)); s.matsu(s.HY, name, e); return
         except Tometa:
             if '"died"' not in tail(): s.tometa(s.HY, name); return
             bad = s.shirabe(d, name)      # 止める前に、自分で止まっていた
@@ -108,11 +113,12 @@ class G7(DN.Dan):
         o = s.o
         if o.yotei:
             if o.dan == 0:
-                for n in DOUGU: print(f"道具 {n}：bash 台帳 run {n} {H_DOUGU*bairitsu(n)} 2 -- bash dougu980.sh {STEPS} OUT/dougu/{n}。見積もり {2*STEPS*byou(n)[0]/3600:.2f} コア時間")
+                for n in DOUGU: print(f"道具 {n}：bash 台帳 run {n} {round(H_DOUGU*bairitsu(n), 2)} 2 -- bash dougu980.sh {STEPS} OUT/dougu/{n}。見積もり {2*STEPS*byou(n)[0]/3600:.2f} コア時間")
             else:
                 for n in DAN[o.dan]: a, b, M = s.mit(n); g = GB[n.split("_")[2]]; print(f"段 {o.dan} {n}：bash 台帳 run {n} {1.5*a*M/3600:.2f} {g} -- bash {os.path.basename(s.go)} OUT/hon/{n} run → gate → 機械の確かめ。見積もり {(a + b)*M/3600:.2f} コア時間")
             return 0
         s.NAMAE_F = f"namae_{o.dan}.jsonl"; s.namae({s.gumi(n): ["道具 " + n] for n in DOUGU} if o.dan == 0 else {s.HY: DAN[o.dan]}, s.NAMAE_F)
+        if s.kara(): s.wait = s.kara(); s.shiraseru(hajimenai=s.mei); s.write(nani=s.NANI if o.dan else "道具の走り", kekka="始めない", wake=s.wait); return s.matome()
         if o.dan == 0:
             with cf.ThreadPoolExecutor(o.j) as P: list(P.map(s.dougu, DOUGU))
             s.yomu_dougu(True); return s.matome()
@@ -120,7 +126,7 @@ class G7(DN.Dan):
         if o.dan == 2 and not s.wait:
             q = json.load(open(s.out + "/deguchi_1.json")) if os.path.exists(s.out + "/deguchi_1.json") else None
             if not q or q["hazure"] or q["tometa"] or set(DAN[1]) - set(q["sumi"]) - set(s.nuki): s.wait = "段 1 が済んでいない（か、外れが在る）"
-        w = threading.Event(); m = threading.Thread(target=s.mihari, args=(w,), daemon=True); m.start(); L = list(DAN[o.dan])
+        w = threading.Event(); m = threading.Thread(target=s.mihari, args=(w, s.HY), daemon=True); m.start(); L = list(DAN[o.dan])
         if os.path.exists(f"{s.out}/TOMERU_{s.HY}"): s.stop[s.HY] = f"TOMERU_{s.HY} が在る"
         s.shiraseru(s.HY) if s.stop else s.shiraseru(hajimenai=s.mei if s.wait else [*s.nuki, *getattr(s, "mada", ())])
         [s.ippon(L.pop(L.index(n))) for n in s.mukashi(L)]

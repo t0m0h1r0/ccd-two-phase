@@ -1,5 +1,5 @@
 """wb_dan980.py（Wh・B）の試し：偽の台帳・偽の走りだけ（本物の台帳も、方式の 1 歩も呼ばない）。python tameshi_wb_dan980.py 空の置き場 [格子 16 の本物の道具の走りの OUT（ari・nashi の親。W_h_16_1）]"""
-import sys, os, json, subprocess, time, threading; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); T = os.path.abspath(sys.argv[1]); BAD = []; NO = [0]
+import sys, os, json, subprocess, time, threading; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); __import__("utsusu980").nagasu(__file__, sys.argv[1]); T = os.path.abspath(sys.argv[1]); BAD = []; NO = [0]
 def row(n, ok, more=""): NO[0] += 1; print("ok  " if ok else "BAD ", f"{NO[0]:2d}", n, more, flush=True); ok or BAD.append(n)
 FAKE = open(HERE + "/tameshi_w980.py", encoding="utf-8").read().split("FAKE = r'''")[1].split("'''")[0]      # w980 の偽の走り。違う所だけを替える
 for a, b in (('K = 64 if dg else M;', 'K = 64 if dg and q[0] == "B" else M;'), ('["hyou"]["W"]["v"]', '["hyou"]["B" if q[0] == "B" else "Wh"]["v"]'), ('cells=[int(bool(X.get("cells")) and k > 50), 0]', 'bad_w=0, cells=[(k > 28)*6*int(q[0] == "B" and not X.get("ugokanai") or bool(X.get("cells"))), 0]'), ('if dg else dict(done=True', 'if dg and K < M else dict(done=True')): assert FAKE.count(a) == 1, a; FAKE = FAKE.replace(a, b)

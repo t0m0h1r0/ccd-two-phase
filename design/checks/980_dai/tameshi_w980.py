@@ -1,5 +1,5 @@
 """w980.py の試し：偽の台帳・偽の走りだけ（本物の台帳も、方式の 1 歩も呼ばない）。python tameshi_w980.py 空の置き場 [格子 16 の本物の道具の走りの OUT（ari・nashi の親）]"""
-import sys, os, json, subprocess, time, threading; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); T = os.path.abspath(sys.argv[1]); BAD = []; NO = [0]
+import sys, os, json, subprocess, time, threading; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); __import__("utsusu980").nagasu(__file__, sys.argv[1]); T = os.path.abspath(sys.argv[1]); BAD = []; NO = [0]
 def row(n, ok, more=""): NO[0] += 1; print("ok  " if ok else "BAD ", f"{NO[0]:2d}", n, more, flush=True); ok or BAD.append(n)
 FAKE = r'''import sys, json, os, time, numpy as np
 d, what = sys.argv[1], sys.argv[2]; n = os.path.basename(d); C = json.load(open(os.environ["NISE"])); dg = "/dougu/" in d; ari = "--nashi" not in sys.argv; q = n.split("_"); N = int(q[2]); M = int(q[4]) if len(q) > 4 else round(.375*N*N/1.8); K = 64 if dg else M; os.makedirs(d, exist_ok=True); yo = lambda w: open(os.environ["NISE"] + ".yobi", "a").write(f"{w} {'dougu' if dg else 'hon'} {n}\n")
