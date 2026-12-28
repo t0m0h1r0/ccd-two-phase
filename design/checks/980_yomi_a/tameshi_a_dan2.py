@@ -1,7 +1,7 @@
-"""yomi_a_dan2.py（M4 の流し直しの段 2、格子 36）を、作った入力と偽の門で確かめる。
+"""yomi_a_dan2.py（M4 の流し直しの段 2・段 3、格子 36・48）を、作った入力と偽の門で確かめる。
 tameshi_a_dan2.py <一時の場所（無いこと）> <kotei980.json> <表 980_LINES_M4_256.md> [--nokosu]
 一時の場所に木を作り、yomi_a_dan2.py の写しと偽の tools/ops/open_gate.py を置く。偽の門が使われる事を先に確かめ、外れたら何も試さない。
-実の走りは読まない。偽の置き場は MA 6 本と MC 2 本（720 歩。全部の状態のファイルが在り、gate.jsonl は歩 1・10・20…720）。"""
+実の走りは読まない。偽の置き場は格子 36 の MA 6 本と MC 2 本（720 歩）、格子 48 の MA 2 本（1280 歩）。全部の状態のファイルが在り、gate.jsonl は歩 1・10・20…。"""
 import os, sys
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"): os.environ[_v] = "1"
 import copy, hashlib, json, math, shutil, subprocess
@@ -17,9 +17,12 @@ def require_open(table_version, group, repo=None):
     if group not in ok: raise SystemExit("FAKE-GATE: not permitted " + group)
     return "0" * 40
 '''
-VER, GROUP = "cda161667c80a5208f7cf85c57c653155624541b", "980-M4abc-256-dan2"
+VER, GROUP, GROUP3 = "cda161667c80a5208f7cf85c57c653155624541b", "980-M4abc-256-dan2", "980-M4abc-256-dan3"
 NAMES = ["MA_h_36_2", "MA_l_36_1", "MA_h_36_1", "MA_l_36_2", "MA_l_36_3", "MA_h_36_3", "MC_l_36_1", "MC_h_36_1"]
 A, B, C = "MA_l_36_1", "MC_h_36_1", "MC_l_36_1"
+D, E = N48 = ["MA_l_48_1", "MA_h_48_1"]
+grid = lambda name: int(name.split("_")[2])
+steps = lambda name: round(grid(name) ** 2 / 1.8)
 M, TAU, GAMMA, R, NC = 720, 1.0 / 720, 0.1, 0.26, 16
 DELTA, E0, LEN = 0.001 / 720, 0.002, 1.6
 AREA_M = ((LEN - 0.01) / 2) ** 2 / math.pi      # gamma (L - 2 sqrt(pi A)) = .001、V = .003
@@ -30,13 +33,15 @@ def sha(f):
     with open(f, "rb") as h: return hashlib.sha256(h.read()).hexdigest()
 
 
-def spec_base():
+def spec_base(name):
+    M = steps(name); DELTA = 0.001 / M
     return dict(phi=[DELTA] * M, d=[0.0] * M, seam=[0.0] * M, u=[0.01] * (M + 1), n_pts=1000, L0=[LEN] * M, L1=[LEN] * M)
 
 
 def write_run(dan1, name, sp, meta, head_edit=None, rows_edit=None):
     d = os.path.join(dan1, name); os.makedirs(d, exist_ok=True)
     drop = name.split("_")[1]
+    M = steps(name); TAU = 1.0 / M
     mo, mk = (0.01, 1e-4) if name[:2] == "MC" else (0.01, 0.01)
     muL, muH = (mk, mo) if drop == "l" else (mo, mk)
     c = np.exp(2j * np.pi * np.arange(NC) / NC) * R + 0.5 + 0.5j
@@ -44,7 +49,7 @@ def write_run(dan1, name, sp, meta, head_edit=None, rows_edit=None):
         if not os.path.exists(f"{d}/s_{k:03d}.npz"):
             np.savez(f"{d}/s_{k:03d}.npz", c1=c, y1=np.zeros(1), cells=np.zeros(2, int))
             if k: np.savez(f"{d}/st_{k:03d}.npz", cm=c, ym=np.zeros(1))
-    head = dict(name=name, hyou=meta["hyou"], ten=256, kn=True, N=36, M=M, tau=TAU, SGM=GAMMA, R=R, rL=0.001 if drop == "l" else 1.0,
+    head = dict(name=name, hyou=meta["hyou"], ten=256, kn=True, N=grid(name), M=M, tau=TAU, SGM=GAMMA, R=R, rL=0.001 if drop == "l" else 1.0,
                 rH=1.0 if drop == "l" else 0.001, muL=muL, muH=muH, start_sha256=hashlib.sha256(c.tobytes()).hexdigest(),
                 sha256={"kotei980.json": meta["kotei"]})
     if head_edit: head.update(head_edit)
@@ -106,8 +111,8 @@ def main(tmp, kotei, table, keep):
     # --- 偽の門が使われる事（走りの置き場が無いまま、全部断る） ---
     allow()
     p, q = run(dan=tmp + "/nai")
-    check("偽の門が使われ、表の版と組の名で 1 回呼ばれ、断ると出力が無い",
-          p.returncode == 1 and q is None and calls() == [f"FAKE {VER} {GROUP}"] and "FAKE-GATE" in p.stderr, (calls(), p.stderr))
+    check("偽の門が使われ、表の版と2 つの組の名で 1 回ずつ呼ばれ、断ると出力が無い",
+          p.returncode == 1 and q is None and calls() == [f"FAKE {VER} {GROUP}", f"FAKE {VER} {GROUP3}"] and "FAKE-GATE" in p.stderr, (calls(), p.stderr))
     if not results[-1]: raise SystemExit("偽の門が使われていない：止める")
     allow("980-S-dan2", "980-M4abc-dan2", "980-M4abc-256-dan1")
     p, q = run(dan=tmp + "/nai")
@@ -115,16 +120,16 @@ def main(tmp, kotei, table, keep):
     allow(GROUP)
 
     meta = dict(hyou=sha(table), kotei=sha(kotei))
-    base = {n: spec_base() for n in NAMES}
+    base = {n: spec_base(n) for n in NAMES + N48}
     for n in NAMES: write_run(dan1, n, base[n], meta)
-    for n in ("S2_l_36_1", "MA_l_24_1", "MA_l_48_1"): os.makedirs(f"{dan1}/{n}"); os.mkfifo(f"{dan1}/{n}/log")      # 開けば止まらなくなる物
+    for n in ["S2_l_36_1", "MA_l_24_1"] + N48: os.makedirs(f"{dan1}/{n}"); os.mkfifo(f"{dan1}/{n}/log")      # 開けば止まらなくなる物
 
     p, q = run()
     r = q["runs"] if q else {}
     good = q and set(r) == set(NAMES) and set(q["sheets"]) == {"MA"} and all(x["complete"] and x["hyou_ok"] and "jigo" not in x for x in r.values())
     good = good and all(r[n]["lines"][k]["pass"] is True for n in r for k in ("1", "1a", "2", "3", "4"))
     s = q["sheets"]["MA"] if q else {}
-    check("8 本とも内：S・段 1・段 3 は出ず、語はまだ出ない、事後の字は無い", good and s["word"] is None and s["row"] is None and s["note"].startswith("語はまだ出ない") and "事後" not in s["note"], p.stderr or q)
+    check("段 2 の許しだけ：8 本とも内。S・段 1・段 3 は出ず、開かず、語はまだ出ない、事後の字は無い", good and s["word"] is None and s["row"] is None and s["note"].startswith("語はまだ出ない") and "事後" not in s["note"], p.stderr or q)
 
     p, q = run(tbl=kotei)
     check("渡した表の SHA-256 が違う：走りを読まずに止まる", p.returncode == 1 and q is None and "SHA-256" in p.stderr, p.stderr)
@@ -201,6 +206,32 @@ def main(tmp, kotei, table, keep):
         check(f"{label}：名指して語を出さない", q and no_lines(q["runs"][B]) and word(q["sheets"]["MA"], None, None) and f"{B}（" in q["sheets"]["MA"]["note"], p.stderr or q)
         os.rename(full + ".aside", full)
 
+    # --- 段 3（格子 48）。許しを足して一緒に読む ---
+    for n in N48: shutil.rmtree(f"{dan1}/{n}")
+    allow(GROUP, GROUP3); p, q = run()
+    check("両方の許しで 48 がまだ無い：組 MA48 は語を出さず 2 本を名指す。組 MA は替わらない", q and all(no_lines(q["runs"][n]) and f"{n}（" in q["sheets"]["MA48"]["note"] for n in N48) and word(q["sheets"]["MA48"], None, None) and all(q["runs"][n]["complete"] for n in NAMES) and q["sheets"]["MA"]["note"].startswith("語はまだ出ない"), p.stderr or q)
+    for n in N48: write_run(dan1, n, base[n], meta)
+    p, q = run()
+    check("48 を足して読む：10 本とも内、語はまだ出ない", q and set(q["runs"]) == set(NAMES + N48) and set(q["sheets"]) == {"MA", "MA48"} and all(x["complete"] and all(x["lines"][k]["pass"] is True for k in ("1", "1a", "2", "3", "4")) for x in q["runs"].values()) and all(s["word"] is None and s["note"].startswith("語はまだ出ない") for s in q["sheets"].values()), p.stderr or q)
+    allow(GROUP3); p, q = run()
+    check("段 3 の許しだけ：48 の 2 本だけ", q and set(q["runs"]) == set(N48) and set(q["sheets"]) == {"MA48"}, p.stderr or q)
+    allow(GROUP, GROUP3)
+
+    def case48(label, kw, expect):
+        kw = dict(kw); sp = copy.deepcopy(base[D]); kw.pop("spec", lambda s: None)(sp); write_run(dan1, D, sp, meta, **kw)
+        p, q = run()
+        check(label, q is not None and expect(q["runs"][D], q["sheets"]["MA48"]), p.stderr or q)
+        write_run(dan1, D, base[D], meta)
+
+    stop = lambda why: (lambda x, s: no_lines(x) and word(s, None, None) and f"{D}（{why}" in s["note"])
+    case48("48：線 1 だけ外は未達", dict(spec=lambda s: (at(s["phi"], 9, 0.0), at(s["seam"], 9, 1e-9))), lambda x, s: x["complete"] and failed(x) == ["1"] and word(s, "未達", 5))
+    case48("48：歩が足りない（1279 歩目の行が無い）", dict(rows_edit=lambda rows: rows[:-2] + rows[-1:]), stop("歩の欠けか重なり"))
+    case48("48：720 歩で終わった走り（頭は 1280）", dict(rows_edit=lambda rows: rows[:2 + 721] + rows[-1:]), stop("歩の欠けか重なり"))
+    case48("48：頭の歩の数が 720", dict(head_edit=dict(M=720)), stop("head の格子か歩の数"))
+    case48("48：頭の格子が 36", dict(head_edit=dict(N=36)), stop("head の格子か歩の数"))
+    case48("48：ten が 64 は INVALID", dict(head_edit=dict(ten=64)), stop("INVALID：ten"))
+    case("36：歩が足りない（最後の歩の行が無い）", {A: dict(rows_edit=lambda rows: rows[:-2] + rows[-1:])}, held("歩の欠けか重なり"))
+    case("MC の頭の軽い相と重い相の粘性が入れ替わり：読めない", {C: dict(head_edit=dict(muL=0.01, muH=1e-4))}, lambda r, s: no_lines(r[C]) and word(s, None, None) and f"{C}（head の mu" in s["note"])
     print(f"{sum(results)}/{len(results)} 期待どおり")
     if not keep: shutil.rmtree(tmp)
     return 0 if all(results) else 1

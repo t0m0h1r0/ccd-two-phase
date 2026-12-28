@@ -1,6 +1,6 @@
-"""#980 段 2（格子 36）の読みの台本（a）。yomi_a_dan2.py <dan2> <kotei980.json> <表 980_LINES_M4_256.md> <out.json>
+"""#980 段 2・段 3（格子 36・48）の読みの台本（a）。yomi_a_dan2.py <hon> <kotei980.json> <表 980_LINES_M4_256.md> <out.json>
 根拠：表 design/checks/980_LINES.md（f3e581bf）、元の紙 design/checks/V_980_sen.md（90b9e078）、補い design/checks/980_yomi_hosoku.md（5adf7ccf）。欄の名：980_dai（7b53d457）。
-M4 の流し直し（1 区間 256 点）の段 2：固定の表 design/checks/980_LINES_M4_256.md（cda16166）。欄の名と組：980_dai（242c7efd）。読むのは格子 36 の MA 6 本と MC 2 本だけで、S は開かない（下の S の式は字のまま残り、呼ばれない）。
+M4 の流し直し（1 区間 256 点）の段 2・段 3：固定の表 design/checks/980_LINES_M4_256.md（cda16166）。欄の名と組：980_dai（242c7efd）。読むのは格子 36 の MA 6 本・MC 2 本（組 MA）と格子 48 の MA 2 本（組 MA48）だけで、S は開かない（下の S の式は字のまま残り、呼ばれない）。
   頭の ten = 256 と hyou = 上の紙の SHA-256 を走りごとに照らし、違う走りは INVALID（died より先）。下の字の「段 1」「0..319」「320」は格子 24 の版の物で、歩の数は走りの名の格子から数える。
 最初に tools/ops/open_gate.py の require_open を組ごとに呼ぶ。許しの無い組の走りのファイルは、在るかも見ない。
 記号：歩 n（記録 k = n+1、n = 0..319）。E+_n = その歩の E_step.before（最後の E+ は終わりの欄 E_next[0]）、E-_{n+1} = E_step.after、
@@ -41,8 +41,9 @@ from fractions import Fraction as Fr
 TABLE_VERSION = "cda161667c80a5208f7cf85c57c653155624541b"
 HYOU_SHA = "5079d2778f08b3798aebed0543a518ef2d6b65ffd4033310509ee12358ad7270"
 TEN = 256
-GROUPS = {"MA": "980-M4abc-256-dan2"}
-NAMES = {"MA": ["MA_h_36_2", "MA_l_36_1", "MA_h_36_1", "MA_l_36_2", "MA_l_36_3", "MA_h_36_3", "MC_l_36_1", "MC_h_36_1"]}
+GROUPS = {"MA": "980-M4abc-256-dan2", "MA48": "980-M4abc-256-dan3"}
+NAMES = {"MA": ["MA_h_36_2", "MA_l_36_1", "MA_h_36_1", "MA_l_36_2", "MA_l_36_3", "MA_h_36_3", "MC_l_36_1", "MC_h_36_1"],
+         "MA48": ["MA_l_48_1", "MA_h_48_1"]}
 LINES = ("1", "1a", "2", "3", "4", "5", "6", "7", "8")
 N, STEPS_PER_TIME = 24, None
 
@@ -421,5 +422,5 @@ def main(dan2, kotei_path, table_path, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 5: raise SystemExit("使い方：yomi_a_dan2.py <dan2> <kotei980.json> <表 980_LINES_M4_256.md> <out.json>")
+    if len(sys.argv) != 5: raise SystemExit("使い方：yomi_a_dan2.py <hon> <kotei980.json> <表 980_LINES_M4_256.md> <out.json>")
     main(*sys.argv[1:])
