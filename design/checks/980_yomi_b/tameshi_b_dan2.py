@@ -329,7 +329,8 @@ def main(moto, kotei, hyou, oki, *ONLY):
     baai("k11_owari", {A: futatsu((nan_ran, lambda J: J[:-1]))}, kake(A), MA=KK, ji=("done",))
     baai("k12_M", {A: kw_(nkae("s_000.npz", c1=hitotsu))}, died_na(A), MA=(2, "未達"), ji=("NaN",))
     baai("k12_S", {S2: kw_(nkae("s_000.npz", c1=hitotsu))}, kake(S2), S=KK, ji=("NaN",))
-    baai("k6_cells_nan", {A: kw_(nkae("s_002.npz", cells=hitotsu))}, died_na(A), MA=(2, "未達"))
+    # 決め 46：NaN を持てる cells は整数の型でないので、型の違いの行 1 が先
+    baai("k6_cells_nan", {A: kw_(nkae("s_002.npz", cells=hitotsu))}, kake(A), MA=KK, ji=("NaN", "cells の型が違う"))
     # 決め 13：相手
     for na, f in (("name", kw_(jkae("deguchi.json", lambda q: q.update(name="x")))), ("steps", kw_(jkae("deguchi.json", lambda q: q.update(steps=3)))),
                   ("lines", ato(lambda J: [q for q in J if "lines" not in q])), ("start", ato(lambda J: J[0]["head"].pop("start_sha256") and None))):
@@ -543,6 +544,10 @@ def main(moto, kotei, hyou, oki, *ONLY):
         ("npy", kw_(npy), "読めない", "読めない"),
         ("kowareta", kw_(kowareta), "読めない", "読めない"),
         ("kagi", kw_(kagi), "読めない", "読めない"),
+        # 決め 46：整数でない型の cells は、値が合っていても型の違い
+        ("cells_shousuu", nk("s_003.npz", cells=lambda v: v.astype(float)), "cells " + KATA_, "cells " + KATA_),
+        ("cells_shousuu_0", nk("s_000.npz", cells=lambda v: v.astype(np.float32)), "cells " + KATA_, "cells " + KATA_),
+        ("cells_hanpa", nk("s_003.npz", cells=lambda v: v + .5), "cells " + KATA_, "cells " + KATA_),
     ]
     st4 = nk("st_004.npz", cm=hitotsu)           # 別のファイルの NaN
     M_HA, S_HA = D.M_NA, D.S_NA
@@ -559,8 +564,8 @@ def main(moto, kotei, hyou, oki, *ONLY):
     # NaN と字の配列が同じファイルに在っても、NaN を見落とさない（note に書き、行 1）
     baai("k44_nan_mix", {A: nk("s_003.npz", y1=ji_("y1"), cells=hitotsu), S3: nk("s_003.npz", y1=ji_("y1"), cells=hitotsu)}, kake(A, S3), S=KK, MA=KK,
          ji=(A + "@有限でない数", S3 + "@有限でない数", "y1 " + KATA_))
-    # y1・ym の長さは照らさない。cells が小数の型、y1 が複素は数
-    nagai = tsunagu(nk("s_003.npz", y1=lambda v: v[:2], cells=lambda v: v.astype(float)), nk("st_003.npz", ym=lambda v: np.ones((7, 2))), nk("s_002.npz", y1=lambda v: v + 0j))
+    # y1・ym の長さは照らさない。cells が符号の無い整数、y1 が複素は通る
+    nagai = tsunagu(nk("s_003.npz", y1=lambda v: v[:2], cells=lambda v: v.astype(np.uint8)), nk("st_003.npz", ym=lambda v: np.ones((7, 2))), nk("s_002.npz", y1=lambda v: v + 0j))
     baai("k42_minai", {A: nagai, C: nagai, S3: nagai, S2: nagai}, {})
 
     zen = {n: ("", None, None, True) if n[0] == "S" else ("", 6, "条件付き", True) for n in D.S_NA + D.M_NA}

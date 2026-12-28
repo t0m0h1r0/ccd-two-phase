@@ -4,7 +4,7 @@ python -I yomi_b_dan2.py <dan1> <dan2> <kotei980.json> <980_LINES.md> <out.json>
 曲線の道具、線 1〜5・7・8 の式、床 F、走り 1 本の欠けの確かめは、段 1 の台本 yomi_b.py の物をそのまま使う（同じ所に在る yomi_b.py を道で読む）。
 紙の走りを読む前に、その紙の組で門 require_open を呼ぶ。S の紙は 980-S-dan2 と 980-S-dan1 の両方がそろった時だけ読む（どちらかが無ければ S の走りは開かず、出力の runs に出さない）。M4 は 980-M4abc-dan2 だけで、dan1 は開かない。
 dan1 から開くのは、走りの名で名指した 8 本の log と deguchi.json（log の SHA-256 の照らし）だけ：S0 の 2 本（時刻 .25 までの u_rho。床 F）と S2 の格子 24 の 6 本（u_rho。線 6 の傾きと、語の表の行 2）。状態・bn.json・gate.jsonl と、S1 の走りは開かない。
-2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（493e76b8）の決め 1〜44 と足しにそろえる。"""
+2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（880f4b48）の決め 1〜46 と足しにそろえる。"""
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
@@ -54,8 +54,8 @@ def gyou(f):
 
 
 Y.gyou = gyou
-# 状態の配列の型（numpy の kind）。c1・cm は複素、y1・ym は数、cells は実の数。真偽・字・ほかは数でない
-KATA = dict(c1="c", cm="c", y1="iufc", ym="iufc", cells="iuf")
+# 状態の配列の型（numpy の kind）。c1・cm は複素、y1・ym は数、cells は整数（決め 46）。真偽・字・ほかは数でない
+KATA = dict(c1="c", cm="c", y1="iufc", ym="iufc", cells="iu")
 
 
 def yomu_joutai(f, *na):
