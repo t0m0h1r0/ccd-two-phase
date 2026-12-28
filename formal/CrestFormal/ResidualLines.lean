@@ -8,7 +8,9 @@ import CrestFormal.BudgetChain
   `Σ_n s_n ≤ K_s h^{p−1/2}`・`Σ_n t_n ≤ K_t h^{p−1/2}`（`K_s = K_t = c_R`、`p − 1/2 ≤ p_b`、`h ≤ 1`）。
 * **16 番**（192 の 7 節）：(R4) の部品 (a)〜(i) の 1 箱の上界（名前つきの仮定。192 の表の行と 1 対 1）から、
   2 節の (R4) の 1 行 `‖δ^{n,4}‖_全, ‖δ^{n,4}‖_帯 ≤ C₄τ(X_n + Ξ_n + h^{1/2}A_n)`・
-  `‖δ^{n,4}‖_大 ≤ C₄τ(X_n + h^{7/2} + h^{−1/2}(Ξ_n + E_n + U_n) + A_n)`（`Ξ_n` ＝数値の曲線の誤差 `‖∂_s²ν_θ‖ + ‖ξ_θ‖_{H¹}`）。
+  `‖δ^{n,4}‖_大 ≤ C₄τ(X_n + h^{7/2} + h^{−1/2}(Ξ_n + E_n + U_n) + A_n)`（`Ξ_n = ‖∂_s²ν_θ‖ + ‖ξ_θ‖_{H¹} + G_n`：
+  数値の曲線の誤差と、1 歩ごとには抑えられない分 `G_n`。192 の 1 節）。部品の行の中の、時間の 2 乗平均でだけ読める分は `Ξ_n` の中の `G_n` で受ける
+  （192 の 7 節「1 歩ごとに読めない分」）。同じ訳で、(R4-c) は `Cτ³`、(R4-g) は `Cτ(h⁶ + hE_n)` と、紙の表より弱い冪（1 歩ごとに言える形）で置く。
   **(R4-b) の 3 欄（`rb_*`）の前の字（`Ξ_n` の項なし。全部・帯 `Cτh⁴`、最大 `Cτh^{7/2}`）には、紙の支えが無かった（Issue #892）。**
   今の字の支えは 192 の 7 節の補題 ν1 と、同じ節の「(R4-b) に入る、ほかの分」（`E_n + U_n` に比例する分。これの無い欄は、紙が支える物より
   強かった）。`Ξ_n` の歩の和が `h^{p−1/2}` まで小さい事（(N3) の `q = p − 1/2`）は、
@@ -277,25 +279,19 @@ theorem ya_max {A Ξ : ℝ} (hΞ : 0 ≤ Ξ) :
   have := S.EU_nonneg; have := S.U_nonneg; have := S.U'_nonneg
   unfold X; linarith
 
-/-- **(R4-c) の表の中の不等式** `Ch²τ³ ≤ Cτh⁶`（定数は `c₂²` 倍）。 -/
-theorem part_c_mid {x Cc : ℝ} (hC : 0 ≤ Cc) (hx : |x| ≤ Cc * h ^ (2:ℝ) * τ ^ 3) :
-    |x| ≤ Cc * c2 ^ 2 * τ * h ^ (6:ℝ) := by
-  have e6 : h ^ (2:ℝ) * h ^ (4:ℝ) = h ^ (6:ℝ) := by rw [S.pw_mul]; norm_num
-  have t := S.τ_sq_le
-  have h2 := (S.pw_pos 2).le
-  have τ0 := S.τ_pos.le
-  calc |x| ≤ Cc * h ^ (2:ℝ) * τ ^ 3 := hx
-    _ = Cc * h ^ (2:ℝ) * τ * τ ^ 2 := by ring
-    _ ≤ Cc * h ^ (2:ℝ) * τ * (c2 ^ 2 * h ^ (4:ℝ)) :=
-        mul_le_mul_of_nonneg_left t (mul_nonneg (mul_nonneg hC h2) τ0)
-    _ = Cc * c2 ^ 2 * τ * (h ^ (2:ℝ) * h ^ (4:ℝ)) := by ring
-    _ = _ := by rw [e6]
+/-- **(R4-c) の、1 歩ごとに言える形** `Cτ³ ≤ Cτh⁴`（定数は `c₂²` 倍。表の `Ch²τ³ ≤ Cτh⁶` は、歩ごとには言えていない：192 の 7 節）。 -/
+theorem part_c_mid {x Cc : ℝ} (hC : 0 ≤ Cc) (hx : |x| ≤ Cc * τ ^ 3) :
+    |x| ≤ Cc * c2 ^ 2 * τ * h ^ (4:ℝ) := by
+  calc |x| ≤ Cc * τ ^ 3 := hx
+    _ = Cc * τ * τ ^ 2 := by ring
+    _ ≤ Cc * τ * (c2 ^ 2 * h ^ (4:ℝ)) :=
+        mul_le_mul_of_nonneg_left S.τ_sq_le (mul_nonneg hC S.τ_pos.le)
+    _ = _ := by ring
 
-/-- **(R4-c)** `Ch²τ³ ≤ Cc·c₂²·τX_n`。 -/
-theorem part_c {x Cc : ℝ} (hC : 0 ≤ Cc) (hx : |x| ≤ Cc * h ^ (2:ℝ) * τ ^ 3) :
+/-- **(R4-c)** `Cτ³ ≤ Cc·c₂²·τX_n`。 -/
+theorem part_c {x Cc : ℝ} (hC : 0 ≤ Cc) (hx : |x| ≤ Cc * τ ^ 3) :
     |x| ≤ Cc * c2 ^ 2 * τ * X h E U U' := by
   have k := S.close (mul_nonneg hC (sq_nonneg c2)) (S.part_c_mid hC hx) (K' := 1) (by
-    have := S.pw_le (a := 6) (b := 4) (by norm_num)
     have := S.EU_nonneg; have := S.E_nonneg; have := S.U_nonneg; have := S.U'_nonneg
     unfold X; linarith)
   simpa using k
@@ -354,12 +350,12 @@ theorem part_f {x Cf : ℝ} (hC : 0 ≤ Cf) (hx : |x| ≤ Cf * τ * (h ^ (6:ℝ)
     unfold X; linarith)
   simpa using k
 
-/-- **(R4-g)**（補題 G の最大の形）`Cτ(h⁷ + hE_n) ≤ CτX_n`。 -/
-theorem part_g {x Cg : ℝ} (hC : 0 ≤ Cg) (hx : |x| ≤ Cg * τ * (h ^ (7:ℝ) + h * E)) :
+/-- **(R4-g)**（補題 G の最大の形。1 歩ごとに言える冪 `h⁶`）`Cτ(h⁶ + hE_n) ≤ CτX_n`。 -/
+theorem part_g {x Cg : ℝ} (hC : 0 ≤ Cg) (hx : |x| ≤ Cg * τ * (h ^ (6:ℝ) + h * E)) :
     |x| ≤ Cg * τ * X h E U U' := by
   have k := S.close hC hx (K' := 1) (by
     have := S.h_mul_le S.E_nonneg
-    have := S.pw_le (a := 7) (b := 4) (by norm_num)
+    have := S.pw_le (a := 6) (b := 4) (by norm_num)
     have := S.EU_nonneg; have := S.E_nonneg; have := S.U_nonneg; have := S.U'_nonneg
     unfold X; linarith)
   simpa using k
@@ -582,9 +578,11 @@ def Pieces.rest {ι : Type*} (P : Pieces ι) (e : ι) : ℝ :=
 def Pieces.total {ι : Type*} (P : Pieces ι) (e : ι) : ℝ := P.rest e + (P.va e + P.vb e)
 
 /-- **192 の 7 節の表の、部品ごとの 1 歩・1 箱の上界（名前つきの仮定）**。
-`E` ＝ `E_n`、`U'` ＝ `U_{n+1}`、`A` ＝ `A_n`、`Ξ` ＝曲線の誤差 `Ξ_n`（表の `‖ξ_θ‖_{H¹}` も `Ξ_n` 以下なので、この字で受ける）、
+`E` ＝ `E_n`、`U'` ＝ `U_{n+1}`、`A` ＝ `A_n`、`Ξ` ＝曲線の誤差と `G_n` の和 `Ξ_n`（表の `‖ξ_θ‖_{H¹}` も `Ξ_n` 以下なので、この字で受ける）、
 `εm`・`ε'` ＝切れたセルの上の誤差の多項式の最大（段・歩の終わり）。
-(R4-a)(R4-b) だけは 1 箱の最大でなく、3 つの測り方で別々。(R4-d) は表の右の形、(R4-c)(R4-h)(R4-i) は表の左の形。
+(R4-a)(R4-b) だけは 1 箱の最大でなく、3 つの測り方で別々。(R4-d) は表の右の形、(R4-h)(R4-i) は表の左の形。
+**(R4-c)(R4-g) は、表の字（`Ch²τ³`・`h⁷`）でなく、1 歩ごとに言える弱い冪**（192 の 7 節「1 歩ごとに読めない分」：(R4-c) は 1 階で読んで `Cτ³`、
+(R4-g) は歩ごとには `τh^{6+δ}`）。(R4-f)(R4-h)(R4-i) の冪は表の字のまま（紙が歩ごとに見たのは「余りが 2 以上在る事だけ」）。
 **(R4-b) の 3 欄 `rb_*`**：前の字（`Ξ_n` の項なし）は、数値の曲線の誤差の分を数えておらず、**紙の支えが無かった（Issue #892）**。
 今の字の支えは 192 の補題 ν1（曲線の誤差の分）と、相手の分 `h⁴`・`h^{7/2}` の導きと、「ほかの分」（`U` ＝ `U_n`。
 像の曲線と予測の曲線の差・相手の局所の直し q の分で、1 歩 `Cτ(E_n + U_n)`、最大はその `h^{−1/2}` 倍）。 -/
@@ -605,16 +603,16 @@ structure Bounds {ι : Type*} [Fintype ι] (k : PartConsts) (h τ E U U' A Ξ ε
   /-- (R4-b) 最大 `Cτ(h^{7/2} + h^{−1/2}(Ξ_n + E_n + U_n))`（同） -/
   rb_max : ∀ e, |P.vb e|
     ≤ k.Cb * τ * (h ^ (7 / 2 : ℝ) + h ^ (-(1 / 2) : ℝ) * (Ξ + (E + U)))
-  /-- (R4-c) `Ch²τ³` -/
-  rc : ∀ e, |P.vc e| ≤ k.Cc * h ^ (2:ℝ) * τ ^ 3
+  /-- (R4-c) `Cτ³`（表の `Ch²τ³` は、歩ごとには言えていない） -/
+  rc : ∀ e, |P.vc e| ≤ k.Cc * τ ^ 3
   /-- (R4-d) `Cτ(h^{1/2}E_n + hτ² + h‖ξ_θ‖_{H¹})` -/
   rd : ∀ e, |P.vd e| ≤ k.Cd * τ * (h ^ (1 / 2 : ℝ) * E + h * τ ^ 2 + h * Ξ)
   /-- (R4-e) `Cτ(hE_n + h⁶ + h^{3/2}‖ξ_θ‖_{H¹})` -/
   re : ∀ e, |P.ve e| ≤ k.Ce * τ * (h * E + h ^ (6:ℝ) + h ^ (3 / 2 : ℝ) * Ξ)
   /-- (R4-f) `Cτ(h⁶ + h(U_{n+1} + E_n))` -/
   rf : ∀ e, |P.vf e| ≤ k.Cf * τ * (h ^ (6:ℝ) + h * (U' + E))
-  /-- (R4-g) 補題 G の最大の形 `Cτ(h⁷ + hE_n)` -/
-  rg : ∀ e, |P.vg e| ≤ k.Cg * τ * (h ^ (7:ℝ) + h * E)
+  /-- (R4-g) 補題 G の最大の形 `Cτ(h⁶ + hE_n)`（表の `h⁷` は、歩ごとには `h^{6+δ}`） -/
+  rg : ∀ e, |P.vg e| ≤ k.Cg * τ * (h ^ (6:ℝ) + h * E)
   /-- (R4-h) `C(h^{5.5}ε_{n+1} + h^{11.5})` -/
   rh : ∀ e, |P.vh e| ≤ k.Ch * (h ^ (11 / 2 : ℝ) * ε' + h ^ (23 / 2 : ℝ))
   /-- (R4-i) `Cτ(h²ε + h^{−1}ε_mε_{n+1} + h⁸)`、`ε = ε_m + ε_{n+1}` -/

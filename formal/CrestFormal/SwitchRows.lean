@@ -15,7 +15,8 @@ import CrestFormal.ConvergenceChain
 4. `swRow_of_tab`・`JRow_of_tab`：`SwRow`、(J) の行。
 
 **仮定に置いた物**（Lean は中を見ない）：補題 A・補題 G の大きさ、(i) の分け（`split`）、表の 1 歩の上界、
-`‖∇e_m‖` と散逸の関係（`D_coer`）、`‖Pg‖ ≤ Cτh⁴`（3.3 節。紙の 3 つめの項 `Cτ²h^{−1/2}𝓔` は、窓 `𝓔 ≤ εh^{5/2}` の下でこの内）、`n = 0` の `e_0` の行（`r0`。187 の 5.2 節の 3 の「始めの歩」）、
+`‖∇e_m‖` と散逸の関係（`D_coer`）、`Σ‖Pg_n‖² ≤ C_P²Tτh⁸`（3.3 節。紙の前の項は時間の 2 乗平均でだけ `Cτh⁴` なので、1 歩ごとの `‖Pg_n‖ ≤ Cτh⁴` は置かない。
+紙の 3 つめの項 `Cτ²h^{−1/2}𝓔` は、窓 `𝓔 ≤ εh^{5/2}` の下でこの内）、`n = 0` の `e_0` の行（`r0`。187 の 5.2 節の 3 の「始めの歩」）、
 残差の分の和（`res_sum`。187 の 5.2 節の 4 の末の字 `Ch^{4.5}R + CR²`。後ろは拘束の外れ κ の 2 次の分で、定数は別の `C_{R2}`。
 `R ≤ X` なので足す項の `X²` に入り、`h` の小ささは要らない：`P_F` に `C_{R2}` が足されるだけ）。
 同じ欄に**始めの歩の余り** `C_{R0}h⁸` も置く（187 の 5.2 節の 3 の「始めの歩」：始めの場の拘束の外れ `κ_0 ≤ C𝓔_0 + ‖G_0‖ ≤ Ch⁴` で足される
@@ -132,7 +133,7 @@ structure TabConsts where
   CA : ℝ
   /-- `‖g‖²_{j の近く} ≤ C_g τ⁴h²`（場所 1 つ。(ii)） -/
   Cg : ℝ
-  /-- `‖Pg_n‖ ≤ C_P τh⁴`（3.3 節） -/
+  /-- `‖Pg_n‖` の時間の 2 乗平均 `≤ C_P τh⁴`、つまり `Σ_n‖Pg_n‖² ≤ C_P²·T·τh⁸`（3.3 節） -/
   CP : ℝ
   /-- (ii) の 1 歩の式の定数（`η = 1` に取った `C/η` と `C`） -/
   Cii : ℝ
@@ -317,9 +318,10 @@ structure Tab (c : Consts) (t : TabConsts) (a : Aux) (R : Run V) : Prop where
   locG_le : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M, a.locG M n ≤ t.CA * a.cnt n * (R.τ ^ 4 * R.h ^ 2)
   /-- (ii)：`Σ_j‖g_n‖²_{j の近く} ≤ C·N_n·τ⁴h²` -/
   locg_le : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M, a.locg M n ≤ t.Cg * a.cnt n * (R.τ ^ 4 * R.h ^ 2)
-  /-- 3.3 節：`‖Pg_n‖ ≤ C τh⁴`（紙は `C(τ²h^{2+δ} + τ³)`） -/
-  Pg : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M,
-    ‖(R.Z1 n).starProjection (R.g M n)‖ ≤ t.CP * R.τ * R.h ^ 4
+  /-- 3.3 節（紙は `C(τ²h^{2+δ} + τ³)`）：歩の和 `Σ_n‖Pg_n‖² ≤ C_P²·T·τh⁸`。紙の前の項が抑えられるのは時間の 2 乗平均だけなので、
+  1 歩ごとの行 `‖Pg_n‖ ≤ C_Pτh⁴`（`Στ ≤ T` でこの和を出す、より強い形）では置かない -/
+  Pg : ∀ M ≤ R.N, R.Win c.ε c.q M →
+    ∑ n ∈ range M, ‖(R.Z1 n).starProjection (R.g M n)‖ ^ 2 ≤ t.CP ^ 2 * c.T * R.τ * R.h ^ 8
   /-- (i) の分け（`n = 0`）：対の項 `≤` 替わる場所の分 ＋ `2e_m` ＋ `r′` ＋残差の分 ＋ `e_0` の分 -/
   split0 : ∀ M ≤ R.N, R.Win c.ε c.q M → 0 < M →
     pair R M 0 ≤ a.sw M 0 + a.p1 M 0 + a.p2 M 0 + a.res M 0 + a.pe0 M
@@ -572,12 +574,10 @@ theorem pairs_of_tab {c : Consts} (hc : c.Valid) (hp4 : c.p = 4) {t : TabConsts}
     have bG := count_row CA0 τ0 N0 H.S_hi (Tb.cnt_sum _ hM) (fun k hk => Tb.locG_le _ hM win k hk)
     have bg := count_row Cg0 τ0 N0 H.S_hi (Tb.cnt_sum _ hM) (fun k hk => Tb.locg_le _ hM win k hk)
     have bP : ∑ n ∈ range (K + 1), ‖(R.Z1 n).starProjection (R.g (K + 1) n)‖ ^ 2
-        ≤ t.CP ^ 2 * c.c2 * R.h ^ 10 * c.T :=
-      const_row (by positivity) MT fun n hn => by
-        have pg := Tb.Pg _ hM win n hn
-        have := pow_le_pow_left₀ (norm_nonneg _) pg 2
-        have y := mul_le_mul_of_nonneg_left H.S_hi (show 0 ≤ t.CP ^ 2 * R.τ * R.h ^ 8 by positivity)
-        linarith
+        ≤ t.CP ^ 2 * c.c2 * R.h ^ 10 * c.T := by
+      have pg := Tb.Pg _ hM win
+      have y := mul_le_mul_of_nonneg_left H.S_hi (show 0 ≤ t.CP ^ 2 * c.T * R.h ^ 8 by positivity)
+      linarith
     have f1 := mul_le_mul_of_nonneg_left bG Cii0
     have f2 := mul_le_mul_of_nonneg_left bg Cii0
     have f3 := mul_le_mul_of_nonneg_left bP Cii0
@@ -951,7 +951,7 @@ theorem ex_tab : Tab exC exTab (exAux h) (exRunR h N) := by
       slip := fun M _ _ => ?_
       locG_le := fun M _ _ n _ => ?_
       locg_le := fun M _ _ n _ => ?_
-      Pg := fun M _ _ n _ => ?_
+      Pg := fun M _ _ => ?_
       split0 := fun M _ _ _ => ?_
       split := fun M _ _ k _ => ?_
       r_sw := fun M _ _ n _ => ?_
@@ -1235,7 +1235,8 @@ theorem start_tab (hh : 0 < h) (h1 : h ≤ 1) : Tab startC startTab (startAux h)
       slip := fun M hM _ => ?_
       locG_le := fun M _ _ n _ => by simp [startAux, startTab]
       locg_le := fun M _ _ n _ => by simp [startAux, startTab]
-      Pg := fun M _ _ n _ => by rw [start_P]; simp [startTab]
+      Pg := fun M _ _ => by
+        rw [sum_eq_zero fun n _ => by rw [start_P]; simp]; simp [startTab]
       split0 := fun M _ _ _ => by simp [startAux]
       split := fun M hM _ k hk => no hM hk
       r_sw := fun M _ _ n _ => ?_
