@@ -1,17 +1,17 @@
 {
  "hyou": {
-  "M4": {"v": null, "moto": "M4 の a〜c の流し直しの、新しい固定の表（下書きは design/checks/980_LINES_M4_256.md）の SHA-256（V 検証が書く）。空の間は、M4 の a〜c を流さない"},
+  "M4": {"v": "5079d2778f08b3798aebed0543a518ef2d6b65ffd4033310509ee12358ad7270", "moto": "M4 の a〜c の流し直しの、新しい固定の表（下書きは design/checks/980_LINES_M4_256.md）の SHA-256（V 検証が書く）。空の間は、M4 の a〜c を流さない"},
   "SM": {"v": "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7", "moto": "固定の表 design/checks/980_LINES.md の SHA-256（版 f3e581bf41e6be8f880993bbf08a49eeed3b9954 の 1 節（S0〜S3）と 2 節（M4 の a〜c）。T 理論の「成る」8137631066）"},
   "Md": {"v": null, "moto": "M4 の d の表の SHA-256。空の間は、その組の格子 24 以上を流さない"},
   "G7": {"v": null, "moto": "G7 の表の SHA-256。同じ"},
   "W": {"v": null, "moto": "波（W・B）の表の SHA-256。同じ"}
  },
  "hyou_han": {
-  "M4": {"v": null, "moto": "上の表の版と道：「40 桁の commit:design/checks/….md」"}
+  "M4": {"v": "cda161667c80a5208f7cf85c57c653155624541b:design/checks/980_LINES_M4_256.md", "moto": "上の表の版と道：「40 桁の commit:design/checks/….md」"}
  },
  "ten": {
   "M4": {"v": 256, "moto": "1 区間の標本の点の数。P 統括 8160486720（8160299617 の字を直した版。訂正は 8160598174 の 1。M4 の a〜c、3 つの格子を通して同じ数）。下の V が埋まるまで効かない"},
-  "V": {"v": null, "moto": "V 検証が、点の数の決め 8160486720 の字を見て「成る」とした紙の版（40 桁）。空の間は、点の数の欄を使う組を流さない"}
+  "V": {"v": "9625a70978eecb8a67a4c1ea424394ef13b4741a", "moto": "V 検証が、点の数の決め 8160486720 の字を見て「成る」とした紙の版（40 桁）。空の間は、点の数の欄を使う組を流さない"}
  },
  "K": {
   "shiki": {"v": ["kou", "tenkyoku", "u", "wa", "tasu"], "moto": "980_LINES.md（f3e581bf） 2.2 節。[項 kou|hiki|gyouretsu, 数 kou|ten|tenkyoku|jiyudo, 丸め u|eps, 残り wa|youso, 面積 nashi|tasu]（kumu980.py）"},
