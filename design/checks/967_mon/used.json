@@ -1,0 +1,15 @@
+{
+ "mon1": [
+  {
+   "what": "--self",
+   "seconds": 0.04,
+   "ok": true
+  },
+  {
+   "what": "--try check,s56",
+   "seconds": 7.43,
+   "why": "all rows hold"
+  }
+ ],
+ "mon2": []
+}

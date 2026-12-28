@@ -1,0 +1,9 @@
+{"fixed_at": "ca02b64dbfa08350f9534c4fd3ea8ea2efa500fc", "sheet": "design/checks/V_967_LINES.md (version 2)",
+ "mon1": {"line": 1.4390615e-7,
+  "grid": 48, "radius": 0.26, "centre": [0.5473, 0.5119], "delta": [2.34375e-4, 3.125e-4], "M0": 48, "j": 2,
+  "s2_curve": 1e-14, "s4_norm": 8.15726e-8, "s4_rel": 1e-4, "s4_modes": 2639, "s4_hard": 481, "s5_max": 1e-3, "s6_min": 0.1, "s7_max": 1.4e-9,
+  "core_s": 180, "wall_s": 175, "margin_s": 5, "enter_s": 150, "try_s": 30},
+ "mon2": {"q1_min": 0.7, "q0_max": 0.2, "q_high": 0.7, "q_low": 0.2,
+  "grid": 48, "c0": 0.5119, "delta": 3.90625e-4, "n_place": 54, "steps": [32, 64], "b2_time": 1e-13, "b3_c0": 0.5063, "b3_max": 1e-3,
+  "core_s": 1800, "wall_s": 1750, "margin_s": 50, "stop_s": 1600, "scale": 27},
+ "later_not_used_here": {"floor": 4.03e-12, "near_floor": 4.03e-11, "u0_low": 2.83, "u0_from": 3.3, "u0_to": 4.85}}

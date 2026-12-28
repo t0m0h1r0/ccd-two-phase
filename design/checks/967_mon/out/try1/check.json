@@ -1,0 +1,212 @@
+{
+ "S1": {
+  "value": 0,
+  "line": 0,
+  "ok": true,
+  "files": 60,
+  "differ": [],
+  "count_changes": [
+   "-192:     G_[\"E1\"] = row(float(abs(lam[-1]/lam_ref - 1)), L[\"e1_rel\"])",
+   "+:     if lam_ref is not None: G_[\"E1\"] = row(float(abs(lam[-1]/lam_ref - 1)), L[\"e1_rel\"])",
+   "-222:     if failed and not go_on: return dict(gates=G_, failed=failed, info=info, values=None, E10=None, notes=[])",
+   "-223:     # values",
+   "-224:     rhoL = E[\"G\"].rho[\"L\"]; s_i = light_share(E, m)",
+   "-225:     def bound(z):",
+   "-226:         n = float(np.linalg.norm(z)); return dict(norm_c_rho=n, two_norm_c=2*n, B=2*n/rhoL**.5)",
+   "-227:     a12 = Y.T @ load_of(m, \"step\", values(E, m, \"step\", lambda x_, y_: E[\"K\"].uref(x_, y_, 0.0)))  # record only",
+   "-228:     vals = dict(lam=lam.tolist(), c=c.tolist(), light_share=s_i.tolist(), n_modes=m[\"nz\"], n_excluded=int((~use).sum()), n_hard=int(hard.sum()),",
+   "-229:                 D=D, bound=dict(all=bound(c), hard=bound(c*hard)),",
+   "-230:                 light=dict(hard_modes_with_share_over_half=int((hard & (s_i > .5)).sum()), c2_weighted_share_hard=float((c[hard]**2 @ s_i[hard])/(c[hard]**2).sum())),",
+   "-231:                 surf_ratio=G_[\"surf\"][\"value\"], record_a_at_step_points=dict(norm_of_change_of_c=float(np.linalg.norm((a12 - a)[use])), rel=float(np.linalg.norm((a12 - a)[use])/nc)))",
+   "-232:     notes = []",
+   "-233:     try:                                               # E10: a note row; its failure or exception never stops the count",
+   "-234:         diff = aq_load(E, m, y0); cj = np.zeros_like(lam); cj[use] = -(Y.T @ diff)[use]/lam[use]",
+   "-235:         v10 = float(np.linalg.norm((cj - c)[hard])/np.linalg.norm(c[hard])); e10 = row(v10, L[\"e10\"])",
+   "-236:         if not np.isfinite(v10): notes.append(\"E10: NaN / Inf\")",
+   "-237:         elif not e10[\"ok\"]: notes.append(f\"E10 {v10:.3g}: \" + E10_NOTE)",
+   "-238:     except Exception as ex:",
+   "-239:         e10 = None; notes.append(f\"E10 failed: {type(ex).__name__}: {ex}\")",
+   "-240:     return dict(gates=G_, failed=failed, info=info, values=vals, E10=e10, notes=notes)",
+   "+:     info.update(lam_max=float(lam[-1]), n_hard=int(hard.sum()), n_excluded=int((~use).sum()))",
+   "+:     return dict(gates=G_, failed=failed, info=info, norm={k_: D[k_][\"Delta3\"][\"2T/3\"][\"L\"] for k_ in (\"all\", \"hard\")}, m=m, c=c, masks=dict(all=use, hard=hard))"
+  ]
+ },
+ "S2": {
+  "value": 2.498001805406602e-16,
+  "line": 1e-14,
+  "ok": true,
+  "differ": {
+   "plus": [],
+   "minus": []
+  },
+  "X0_is_centre": true,
+  "curve_nodes": {
+   "plus": 2.498001805406602e-16,
+   "minus": 2.498001805406602e-16
+  },
+  "record_curve_coefficients": {
+   "plus": 2.7755575615628914e-17,
+   "minus": 2.7755575615628914e-17
+  }
+ },
+ "centres": {
+  "base": [
+   0.5,
+   0.5
+  ],
+  "plus": [
+   0.5555555555555556,
+   0.5
+  ],
+  "minus": [
+   0.5555555555555556,
+   0.5
+  ]
+ },
+ "settings": {
+  "grid": 18,
+  "Nc": 12,
+  "module": [
+   18,
+   12
+  ],
+  "env": {
+   "N": "18",
+   "NC": "12",
+   "M": "96",
+   "RHO": "1000",
+   "RV": "100",
+   "CASE": "tgs",
+   "WT": "mass",
+   "PAD": "1",
+   "NGQ": "12",
+   "NGCT": "24",
+   "XCROSS": "1",
+   "R2DROPN": "1",
+   "FINALPROJ": "ne",
+   "R2ETA": "0",
+   "SHIFT": "0",
+   "THS_": "256",
+   "NTH": "3072",
+   "NG": null,
+   "R2SEED": null,
+   "OFF": null,
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1"
+  },
+  "radius": 0.3,
+  "rho": {
+   "L": 0.001,
+   "H": 1.0
+  },
+  "rho_T3": {
+   "L": 0.001,
+   "H": 1.0
+  },
+  "MU": {
+   "L": 0.0001,
+   "H": 0.01
+  },
+  "SG": 0.1,
+  "SGM": 0.1,
+  "CASE": "tgs",
+  "WT": "mass",
+  "WL": 0.0009990009990009992,
+  "curve_ops": "curve_ops_w",
+  "quadrature": {
+   "space": [
+    8,
+    16
+   ],
+   "step": 12,
+   "points": [
+    6,
+    24
+   ],
+   "PAD": 1,
+   "curve": [
+    28,
+    6,
+    55,
+    16
+   ]
+  },
+  "TE": [
+   0.075,
+   0.075,
+   0.075
+  ],
+  "M0": 48,
+  "j": 2,
+  "kink": {
+   "R": 0.3,
+   "R2": 0.36,
+   "R1": 0.45,
+   "W": 4.0,
+   "LAM": 4.0,
+   "UV": [
+    0.6,
+    0.8
+   ],
+   "bL": 44.44444444444444,
+   "MU": {
+    "L": 0.0001,
+    "H": 0.01
+   },
+   "RHO": {
+    "L": 0.001,
+    "H": 1.0
+   },
+   "NOH": false
+  },
+  "lines_955": {
+   "fixed_at": "2aa5a58161a69d5a4a00eb462cbb5c01187f97b9",
+   "paper": "design/checks/955_sen.md (version 6)",
+   "zero_rel": 1e-08,
+   "e1_rel": 1e-06,
+   "e1_base": 32535.208,
+   "e1_half": 33127.857,
+   "e2_proj": 1e-08,
+   "e2_mass": 1e-12,
+   "e2_a": 1e-08,
+   "e3": 1e-08,
+   "e4": 1e-10,
+   "e5": 1e-10,
+   "e6": 1e-06,
+   "e7": 0.1,
+   "e8a": 1e-10,
+   "e8a_pre": 0.001,
+   "e8b": 1e-05,
+   "e8c": 1e-12,
+   "e9": 0.01,
+   "e10": 0.1,
+   "residual": 1e-08,
+   "orth": 1e-08,
+   "recon": 1e-10,
+   "cond": 1000000000000.0,
+   "smin": 1e-10,
+   "sat": 1e-10,
+   "nothing": 1e-10,
+   "surf": 1e-10,
+   "s_small": 0.1,
+   "s_reach": 0.5,
+   "s_over": 2.0
+  }
+ },
+ "versions": {
+  "python": "3.13.5",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1"
+ },
+ "threads": {
+  "blas": {
+   "libscipy_openblas64_-4b78795a.so": 1,
+   "libscipy_openblas-5f890258.so": 1
+  },
+  "tasks": 1
+ },
+ "secs": 1.7407605648040771,
+ "peak_rss_GB": 0.1053924560546875,
+ "peak_virtual_GB": 0.3293304443359375
+}
