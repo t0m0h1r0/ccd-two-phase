@@ -8,7 +8,7 @@ import CrestFormal.ConvergenceChain
 だから `G_{n+1} = (1−P_{n+1})c_{n+1} = 0` で、(J) の行 `JRow` は**仮定でなく、導ける**（`JRow_of_noSlip`）。
 
 **仮定に置かない物**：
-- 角の条件 (E2) と、その帰結 `N_替 ≤ C h^{−2}`。結びの表が替わる数 `N_替` は、どの仮定にも結論にも出ない
+- 角の条件 (E2) と、その帰結 `N_替 ≤ C h^{−2}`（`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る）。結びの表が替わる数 `N_替` は、どの仮定にも結論にも出ない
   （`noCount`：`Run` の `N_替` の欄を 0 に置いた走りで `Core` を読む。`Core.Nsw_nonneg`・`Core.Nsw_small` は自明になり、
   右辺は `X_A = h⁴ + τ² + R`）。紙の対応：3.4 節の表の「和（`N_n ≤ C/h` だけ）」の列（`Ch⁴M`）。その列の上界は `Core.Rem` の中。
 - (J) の行 `JRow`・補題 A・補題 G・(ii)(iii) の表（`SwRow`・`GRow`）。定数 `J_F`・`J_M` は 0 に置く（`noJ`）ので、
@@ -18,7 +18,7 @@ import CrestFormal.ConvergenceChain
 今の CREST がそれを満たす事は Lean の外。「密度も粘性も同じ ⇒ `c_{n+1} ∈ Z_{n+1}`」も紙（187 の 3.1 節・5.2 節の 2：滑り
 `s = −ε^s a + τ²[1/ρ]∂_sπ̂` が 0）。
 
-- 1 節：`G = 0` と (J) の行。 2 節：`N_替` と (J) の定数を外す。 3 節：定理 A の系。 4 節：空でない事。 -/
+- 1 節：`G = 0` と (J) の行。 2 節：`N_替` と (J) の定数を外す。 3 節：定理 A の系（`Σb_n` を窓の中だけで仮定する形 `theorem_A_win` も）。 4 節：空でない事。 -/
 
 namespace CrestFormal.EqualFluids
 
@@ -175,6 +175,37 @@ theorem fourth_order (c : Consts) (hc : c.Valid) (hp : c.p = 4) (cR : ℝ) (hcR 
       _ ≤ max KD 0 * XA R ^ 2 := mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _)
       _ ≤ max KD 0 * (s * R.h ^ 4) ^ 2 := mul_le_mul_of_nonneg_left sq KD0
       _ = max KD 0 * s ^ 2 * R.h ^ 8 := by ring
+
+/-- **定理 A の、`Σb_n` を窓の中だけで仮定する形**。`N_替` の数えは要らない。`b_n` には、残差が在る時の継ぎ目の比（`Σh^{−1}‖j_n‖_∞ ≤ C`：
+187 の 5.1 節）が入り、その限りは帰納の下で出る（K は h₀ の側）ので、窓は要る。前の歩が全部 `𝓔_k ≤ w·h^{q+μ}` の間だけ仮定する。
+`K`・`K_D`・`C_w` は、窓の線 `h₁`・`h₀`・走りに依らない。 -/
+theorem theorem_A_win (c : Consts) (hc : c.Valid) (hp : c.p = 4) :
+    ∃ K KD Cw : ℝ, ∀ h₁ : ℝ → ℝ, (∀ w, 0 < h₁ w) → ∃ h0 : ℝ, 0 < h0 ∧ h0 ≤ h₁ Cw ∧
+      ∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] (R : Run V),
+        CoreRows c (noCount R) → NoSlip R →
+        InWin (c.q + c.μ) h₁ R (fun M => ∑ n ∈ range M, R.b n ≤ c.B) → R.h ≤ h0 →
+          (∀ n ≤ R.N, R.Ed n ≤ K * XA R)
+          ∧ R.τ * ∑ n ∈ range R.N, R.Ar R.N n + 1 / 4 * ∑ n ∈ range R.N, ‖R.ζ R.N n‖ ^ 2
+              ≤ KD * XA R ^ 2 := by
+  obtain ⟨K, KD, h0, h0p, key⟩ := theorem_A c hc hp
+  have hc' := noJ_valid hc
+  refine ⟨K, KD, (noJ c).K * (noJ c).s, fun h₁ h₁p => ⟨min (min h0 (noJ c).h0) (h₁ _),
+    lt_min (lt_min h0p (Consts.h0_pos hc')) (h₁p _), min_le_right _ _,
+    fun V _ _ R H hG hb hh => ?_⟩⟩
+  have hh0 : R.h ≤ h0 := hh.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hhc : R.h ≤ (noJ c).h0 := hh.trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hpos : 0 < R.h := by obtain ⟨_, _, H⟩ := H; exact H.h_pos
+  have H' : CoreRows (noJ c) (noCount R) := by
+    obtain ⟨B, cN, H⟩ := H; exact ⟨B, cN, core_noJ H⟩
+  have small : √(noCount R).Nsw * (noCount R).h ^ 5
+      ≤ (noJ c).cN * (noCount R).h ^ ((noJ c).q + (noJ c).μ) := by
+    show √(0:ℝ) * R.h ^ 5 ≤ c.cN * R.h ^ (c.q + c.μ)
+    rw [Real.sqrt_zero, zero_mul]
+    exact mul_nonneg hc.cN (rpow_pos_of_pos hpos _).le
+  have C : Core (noJ c) (noCount R) := core_of_bWin hc' H'
+    (fun M hM H'' => JRow_of_noSlip hc' H'' fun M' h' => hG M' (h'.trans hM)) small hb hhc
+    (hh.trans (min_le_right _ _))
+  exact key V R (H.core C.b_sum C.Nsw_small) hG hh0
 
 /-- **定理 A の文に近い形：視野 M の 1 本の不等式**（Grönwall の前。187 の 3.5 節の定理 A の式）。窓(M) の下で
 

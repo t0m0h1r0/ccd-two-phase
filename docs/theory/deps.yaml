@@ -2,6 +2,7 @@
 # 文と証明は写さない。hyps・exceptions は札と一句だけ。指紋は check_deps.py --stamp で書く。
 # meets の "induction"＝帰納から、"construction"＝作りから。&m… は同じ行き先の使い回し。
 # lean の欄：名の頭の CrestFormal. は略す。行末の「部品」＝文の一部だけ（型の欄が無いので注記。検査は読まない）。欄が在っても水準は上がらない。
+# lean の限り：収束の鎖の仮定 ConvergenceChain.Core.Rem は、結論と同じ強さに当たる（(E2) つきの p = 4 では、継ぎ目の行 (J) を足した物で。#1007 の監査、V 検証 8146863038、決め 8147328424）。A・A′・P・E・局所の収支・全運動量の Lean の主な文は全部これを通るので、Lean で確かめたのは、1 歩の行の和が閉じるという仮定から誤差が閉じる形へつなぐ推論まで。1 歩ごとの中身の証明は 187。
 # 台帳に項を足していない外部の案：docs/notes/194（外部の提案・独立の検証の前）。在る項・記録との対応は docs/notes/195（証明の無い案なので、定理の項にはしない）。
 notes:
   "186": docs/notes/186_crest_mathematical_system.md
@@ -224,7 +225,7 @@ items:
     checked: ["C:8001086489", "C:8001203046", "C:8020585466"]
     post: 8001025707
     at:
-      - {note: "187", start: "**(R) 共通の空間**：`W_n`", sha: "dabaa15b93720130"}
+      - {note: "187", start: "**(R) 共通の空間**：`W_n`", sha: "edab38402754ee5a"}
       - {note: "187", start: "*筋*：①4 本の曲線は", sha: "34f91b35ae07df91"}
   - id: C.A4b
     name: (A4b) 界面から離れた所の移流と粘性の残り
@@ -422,7 +423,7 @@ items:
     hyps: {g1: "(E1) の 6 階強と、各時刻の H^{5.5+δ}", g2: "γ>0", g3: "体積力 L²(H^{4+δ})・法線の荷重 L²(H^{5+δ})（187 の【仮 3】は時間に連続で、これを含む）"}
     checked: ["T:885_naoshi3（design/checks/885_naoshi3.md）", "T:885_nameraka（design/checks/885_nameraka.md。別に導いた）"]
     at:
-      - {note: "187", start: "| 【出 2】 |", sha: "44ea9a2d8c89a35d"}
+      - {note: "187", start: "| 【出 2】 |", sha: "a820d44687db8504"}
       - {note: "187", start: "*(出2)*", sha: "fecb83b509f5ec54"}
   - id: C.LemmaN
     name: 補題 N（比べる相手の節点の速度 K*_X̂v の ∂_s の有界と時間の替わり。h → 0 の文）
@@ -898,6 +899,7 @@ items:
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qmass, H.Qres]
     hyps: {s1: "192 の 2 節の (P2) と (R4)(R5)(R7)、10 節の和の読み", s2: "入力 (N1)(N2) は 187 の定理 A′・P の結論、(N3)（曲線の誤差 Ξ_n の時間の和）は 187 の (2.5) と逆不等式で q = p − 1。Ξ_n の中の G_n の和は (2.5) からは出ず、192 の 1 節の上界から", s3: "主は (E2)"}
     exceptions: {x1: "静止から放す表面張力の問題は (E1) の外", x2: "丸めの項 Σ_nΩ_n は R ≤ Ch^p の内。4.5 次には仮定が 3 つと、丸めの項の範囲（10 節。④は (β₂) の下で出る）", x3: "192 の行は 2 相の粘性が同じ時の物（違う時の足す分は 192 の 2 節に見込みの注）"}
+    lean: [BudgetChain.order_total_Ω, BudgetChain.order_total_R, ConvergenceChain.crest_total_Ω, ConvergenceChain.crest_total_R]  # 部品：推論の鎖だけ。192 の 10 節の表の行・(Z1)・(Z2) の出どころの分けと 187 の行は仮定のまま（Lean の外）。Ω の 2 つは丸めの項を右辺に残した主な文、_R の 2 つは Σ_nΩ_n が Kh^p・C_Ω·R の内と仮定した系。(Z3) は仮定に無い。G_n と β_n^Θ（1 歩ごとには抑えられない分）は、和 Σ_nτG_n ≤ K_Gh^{p−1}・Σ_nβ_n ≤ K_βh^p だけを仮定に置く
     uses:
       - {id: T.P, meets: &mLP {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "H.Qres", x1: "(E2) が無い時は p = 3.5 の列を引く（192 の系 2）", x2: "192 の (Z1)（残差の線）"}}
       - {id: C.L842G, meets: &mLG {g1: "(N2) と逆不等式（192 の 7 節）", g2: "D2 の (K4)（192 の 7 節）", g3: construction, g4: construction, scope.residual: "幾何の補題で、残差の量を含まない"}}
@@ -916,8 +918,8 @@ items:
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qmass, H.Qres]
     hyps: {l1: "192 の 2 節の仮定（番号は #842 8079969334・8080029010）", l2: "入力 (N1)(N2) は 187 の定理 A′・P の結論（厳密解が (E1)）。(N3)（曲線の誤差 Ξ_n の時間の和）は 187 の (2.5) と逆不等式で q = p − 1。Ξ_n の中の G_n（1 歩ごとには抑えられない分）の和は、(2.5) からは出ず、仮定を足さずに Ch^{p−1/2}（192 の 1 節の上界。書き手の側。V 検証の差分の判定で副 1 人が引き直した：#918 の 8138405424）。範囲の端 (p, q) = (4.5, 4) では、標本の数 ≍ 1/h の h → 0 の列で (N3) そのものが成らず、端の文は空（g_n ≥ 1 から Σ_nτG_n ≥ T(1 + log M)h⁴。どの系も使わない）", l3: "帯の箱の読みは、(G4)＝補題 G4（厳密解が 1 つで (h1)〜(h4)）。界面が動く問題は系 3（全部の箱の読みから。定数は掃く面積の −1/2 乗）、動かない時と最大の箱は系 4（分ごとの直の読み）", l4: "主は (E2)（187 の 5.2 節の定め）。停止の線 τh⁴ は替えない"}
     exceptions: {x1: "静止から放す表面張力の問題（歪めた滴・毛管波・楕円の並進）は (E1) の外", x2: "1 人のままの行と、仮定のままの行は 192 の 0 節", x3: "全運動量の欠け S は主（(E2) の下）で 4 次・系で 3.5 次（4.5 次には仮定が 3 つと、丸めの項の範囲）", x4: "192 の行は 2 相の粘性が同じ時の物（違う時の足す分は 192 の 2 節に見込みの注）"}
-    impl: "点の写しの残りの和 Σ_nΩ_n は、仮定（前の (Z3)）でなく定理の右辺に残る（丸めの項）。全部の箱・動く帯の 3・2.5 は R ≤ Ch^p で足りる。動かない帯 2.5／2・最大の箱 2／1.5 は、丸めの項も R ≤ Ch^p だけで読んだ数（192 の 0 節・0.1 節）。Lean の鎖は、(Z3) を仮定に持つ前の形のまま。(R7) は、運んだ点が自由度の在るセルに落ちる事を使う（192 の 8 節）。主張の字（#145 8081410168：主 3.5・系 3）は替えていない。入力の 187 の行（定理 A′・P）の札は外れた（187 の 0 節の限りつき。T.P の impl）。像の曲線の標本の残りの受け先は 187 の補題 ω（C.OmegaGap。T.P を通して入る）。直しの一覧は design/checks/842_192ji.md・842_192ji2.md・842_z3.md"
-    lean: [BudgetChain.L_all, BudgetChain.L_band, BudgetChain.L_max, BudgetChain.order_all_now, BudgetChain.order_all_beta2, BudgetChain.order_band, BudgetChain.order_max, BudgetChain.L_max_direct_EU, BudgetChain.order_direct_EU, BudgetChain.total_defect, BudgetChain.dissipation_third_order]  # 部品：推論の鎖だけ。(R)(N)(Z) の上界と 187 の定理は仮定のまま（Lean の外）。(R4)(N3) は今の形（最大の列の h^{−1/2}(E_n + U_n) は _EU の 2 つ）。(Z3) は欄のままで、丸めの項を右辺に残した形は無い
+    impl: "点の写しの残りの和 Σ_nΩ_n は、仮定（前の (Z3)）でなく定理の右辺に残る（丸めの項）。全部の箱・動く帯の 3・2.5 は R ≤ Ch^p で足りる。動かない帯 2.5／2・最大の箱 2／1.5 は、丸めの項も R ≤ Ch^p だけで読んだ数（192 の 0 節・0.1 節）。Lean の鎖の主な文（名の終わりが Ω）も、丸めの項を右辺に残した形。R ≤ Ch^p だけで読んだ系は終わりが R、(Z3) を仮定する系（丸めの和の仮定つき）は前の名のまま。動く帯の次数（192 の系 3）は Lean に無い（紙だけ、L0）。(R7) は、運んだ点が自由度の在るセルに落ちる事を使う（192 の 8 節）。主張の字（#145 8081410168：主 3.5・系 3）は替えていない。入力の 187 の行（定理 A′・P）の札は外れた（187 の 0 節の限りつき。T.P の impl）。像の曲線の標本の残りの受け先は 187 の補題 ω（C.OmegaGap。T.P を通して入る）。直しの一覧は design/checks/842_192ji.md・842_192ji2.md・842_z3.md"
+    lean: [BudgetChain.L_all_Ω, BudgetChain.L_band_Ω, BudgetChain.L_max_EU_Ω, BudgetChain.L_max_direct_EU_Ω, BudgetChain.L_max_direct_EU_all, BudgetChain.L_band_direct_Ω, BudgetChain.order_all_R, BudgetChain.order_direct_R, BudgetChain.nonvacuous_Ω, BudgetChain.exΩ_not_Z3, BudgetChain.L_all, BudgetChain.L_band, BudgetChain.L_max, BudgetChain.order_all_now, BudgetChain.order_all_beta2, BudgetChain.order_band, BudgetChain.order_max, BudgetChain.L_max_direct_EU, BudgetChain.order_direct_EU, BudgetChain.total_defect, BudgetChain.dissipation_third_order]  # 部品：推論の鎖だけ。(R)(N)(Z) の上界と 187 の定理は仮定のまま（Lean の外）。(R4)(N3) は今の形（最大の列の h^{−1/2}(E_n + U_n) は _EU の物。Ξ_n は G_n を含み、(N3) はその和の仮定）。主な文は L_…_Ω の 5 つと L_max_direct_EU_all（丸めの項を右辺に残す。(Z3) は仮定に無い。例は nonvacuous_Ω・exΩ_not_Z3）、_R の 2 つは Σ_nΩ_n ≤ Kh^p だけの系。L_all から order_direct_EU までは (Z3) を仮定に持つ系（丸めの和の仮定つき）
     uses:
       - {id: T.P, meets: *mLP}
       - {id: C.L842G, meets: *mLG}

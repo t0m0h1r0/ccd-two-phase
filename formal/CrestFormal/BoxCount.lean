@@ -16,7 +16,8 @@ import CrestFormal.BudgetChain
 
 - 1 節：数え（重なりの上界）と、`nrmAll` の形（1 項・2 項・最大 → 全部）。
 - 2 節：台・局所の量・定数・1 箱の仮定。
-- 3 節：行ごとの定理 (R1)〜(R7) と、`AllBoxes` を出す定理。
+- 3 節：行ごとの定理 (R1)〜(R7) と、`AllBoxes` を出す定理（**丸めの和の仮定つき**：(Z3) を引数に取る。行の定理は (Z3) を使わない。
+  丸めの項を右辺に残した定理 L は `BudgetChain.L_all_Ω`、仮定は `AllBoxesΩ`）。
 - 4 節：空でない事（2 つの箱が同じセルを読む例。(R2) は等号で、重なりの数 2 が定数 `√2` に出る）。 -/
 
 namespace CrestFormal.BoxCount
@@ -588,7 +589,7 @@ theorem row7 (hl : l.Fits c) (B : Base c R) (H : OneBox l R X) (n : ℕ) (hn : n
         exact mul_le_mul_of_nonneg_right hl.C7 (mul_nonneg (rpow_pos_of_pos hh _).le Ω0)
     _ = _ := by rw [e1]; ring
 
-/-- **1 箱の上界 → `BudgetChain.AllBoxes`（全部の箱の列）**。
+/-- **1 箱の上界 → `BudgetChain.AllBoxes`（全部の箱の列）・丸めの和の仮定つき**（引数 `Z3`。`toAllBoxesΩ` は `Z3` を読まない）。
 入力 (N1)(N2)・分け (P1)（`Base`）・曲線の誤差の入力 (N3) と残差の線 (Z1)〜(Z3) は、そのまま渡す（ここでは何も足さない）。 -/
 theorem allBoxes_of_oneBox (hc : c.Valid) (hl : l.Fits c) (B : Base c R) (H : OneBox l R X)
     (hq : R.p - 1 ≤ R.q ∧ R.q ≤ R.p - 1 / 2)
@@ -610,7 +611,7 @@ theorem allBoxes_of_oneBox (hc : c.Valid) (hl : l.Fits c) (B : Base c R) (H : On
     Z2 := Z2
     Z3 := Z3 }
 
-/-- 定理 L（全部の箱）まで：1 箱の上界と、全部の箱の仮定 `R4ab`・曲線の誤差の入力 (N3) から `F ≤ C·h^q`。
+/-- 定理 L（全部の箱）まで・**丸めの和の仮定つき**（引数 `Z3`）：1 箱の上界と、全部の箱の仮定 `R4ab`・曲線の誤差の入力 (N3) から `F ≤ C·h^q`。
 今の仮定で言えるのは `q = p − 1`。`q = p − 1/2` は、証明の無い仮定 (β₂)（Issue #892）の下。 -/
 theorem L_all_of_oneBox (hc : c.Valid) (hl : l.Fits c) (B : Base c R) (H : OneBox l R X)
     (hq : R.p - 1 ≤ R.q ∧ R.q ≤ R.p - 1 / 2)
