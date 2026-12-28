@@ -1,0 +1,122 @@
+{
+ "not permitted: no line": {
+  "ok": true,
+  "said": [
+   "開かない：main（40766278）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-jun2」が無い",
+   "開かない：main（40766278）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-B1」が無い"
+  ]
+ },
+ "not permitted: another group for step 2, another for B1": {
+  "ok": true,
+  "said": [
+   "開かない：main（4b2034ef）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-jun2」が無い",
+   "開かない：main（4b2034ef）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-B1」が無い"
+  ]
+ },
+ "not permitted: another table version": {
+  "ok": true,
+  "said": [
+   "開かない：main（921b32a1）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-jun2」が無い",
+   "開かない：main（921b32a1）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-B1」が無い"
+  ]
+ },
+ "not permitted: line outside the section": {
+  "ok": true,
+  "said": [
+   "開かない：main（25a00dac）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-jun2」が無い",
+   "開かない：main（25a00dac）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-B1」が無い"
+  ]
+ },
+ "not permitted: the line inside a sentence": {
+  "ok": true,
+  "said": [
+   "開かない：main（1eb86704）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-jun2」が無い",
+   "開かない：main（1eb86704）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-B1」が無い"
+  ]
+ },
+ "the B1 line does not open step 2": {
+  "ok": true,
+  "said": "開かない：main（0ff67f7d）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-jun2」が無い"
+ },
+ "the step 2 line does not open B1": {
+  "ok": true,
+  "said": "開かない：main（2dddce63）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-B1」が無い"
+ },
+ "git variables do not turn the gate to another repo": {
+  "ok": true,
+  "said": "開かない：main（6cb39ddf）の now.md の「未開封の値」の節に、行「許す：a7c9ae1958b9e4e43a147a9fa9c723ca91ee0174 965-B1」が無い"
+ },
+ "permitted, but one mon exit 1 stops step 2 and B1": {
+  "ok": true,
+  "said": [
+   "hiraku: B1 is not to be opened on any grid (and step 2 stops): mon36 exit 1",
+   "hiraku: B1 is not to be opened on any grid (and step 2 stops): mon36 exit 1"
+  ]
+ },
+ "in the real reading the record alone does not open": {
+  "ok": true,
+  "said": [
+   "subprocess.CalledProcessError: Command '['git', '-C', '<tree>/design/checks/965_niban/_out/N-965-hiraku/fake', 'show', '499157c408c09299a1b79b223bd28df4e1316647:design/checks/943",
+   "subprocess.CalledProcessError: Command '['git', '-C', '<tree>/design/checks/965_niban/_out/N-965-hiraku/fake', 'show', '499157c408c09299a1b79b223bd28df4e1316647:design/checks/943"
+  ]
+ },
+ "nothing was written by the refused runs": {
+  "ok": true
+ },
+ "tameshi opens nothing outside _out, links included": {
+  "ok": true,
+  "said": [
+   "b1_yomi: --tameshi is for made-up files under _out only; NOT OPENED",
+   "niban: --tameshi is for self-made states under _out only; NOT OPENED",
+   "b1_yomi: --tameshi is for made-up files under _out only; NOT OPENED",
+   "niban: --tameshi is for self-made states under _out only; NOT OPENED"
+  ]
+ },
+ "sums_by_hand": {
+  "ok": true
+ },
+ "words": {
+  "ok": true
+ },
+ "unreadable_rows_and_empty_steps": {
+  "ok": true,
+  "unreadable": [
+   "B-3 ω Θ の中 —",
+   "B-5 ω′ —",
+   "B-6 ε —",
+   "B-7 (a) j_stop —",
+   "B-7 (b) eps_last —",
+   "和 j^止 —",
+   "和 ω run",
+   "和 ω^Θ —"
+  ]
+ },
+ "markdown": {
+  "ok": true
+ },
+ "not read: mon24 exit 1": {
+  "ok": true,
+  "said": "hiraku: B1 is not to be opened on any grid (and step 2 stops): mon24 exit 1"
+ },
+ "not read: mon48 exit 1": {
+  "ok": true,
+  "said": "hiraku: B1 is not to be opened on any grid (and step 2 stops): mon48 exit 1"
+ },
+ "not read: kurabe fails": {
+  "ok": true,
+  "said": "hiraku: B1 is not to be opened on any grid (and step 2 stops): kurabe exit 1"
+ },
+ "not read: a run failed": {
+  "ok": true,
+  "said": "hiraku: B1 is not to be opened on any grid (and step 2 stops): b48 exit 1"
+ },
+ "not read: a row is missing": {
+  "ok": true,
+  "said": "hiraku: B1 is not to be opened on any grid (and step 2 stops): exit.tsv: rows missing: mon48"
+ },
+ "not read: record says unreadable but the marks do not": {
+  "ok": true,
+  "said": "b1_yomi: N = 36: the marks in keiki.jsonl and the exit number of mon.py disagree"
+ },
+ "failed": []
+}

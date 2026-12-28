@@ -7,6 +7,8 @@ g4 追跡を 0 から 1 回で運ぶ（g2〜g4 が L1）、r 追う点の並び�
 varpi = {run|hat: [法線の s のノルム, σ·t の H¹]}（R に使うのは run）、cm = 作り直した予測の曲線と保存の cm のビット比べ、
 tsui = {dz: ③と元の追った点の差の最大, nfev: [元, ③] の右辺の評価の回数}。
 版の判定は cm のビット比べ（全歩一致）。部品の SHA の照らしは記録だけで、違っても断らない：頭と終わりの行の versions に、照らした MANIFEST.json の commit と、違う部品の名を残す。
+状態を開く前の門（hiraku.py）：本の読みは必ず require_open(--hyo の表の版, "965-jun2") を呼び、状態は B1 の 置き場/out/bN で、B1 の mon.py が 3 格子とも通る事を見る（1 つでも出口 1 なら開かない）。
+--tameshi は呼ばないが、状態が この置き場の _out/ の中の実体（自作）の時だけ通る。
 終わりの行 sum：L の eta_form = (Σ(2 eta)²/τ)^{1/2}、m_form = Σ 2 m。wa = g1〜g4 の和（r は足さない。上界ではない）。varpi は歩の和（2 倍しない）。合否の線は持たない。"""
 import ast, functools, hashlib, inspect, json, os, re, resource, subprocess, sys, types
 THREADS = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS")
@@ -15,6 +17,7 @@ KEIKI = "499157c408c09299a1b79b223bd28df4e1316647"      # keiki.py・hat.py の�
 BAN = {"theta.py": "521c204f", "fastA.py": "8e289adf", "r3r_d.py": "1655e5f9", "r3t.py": "d67a98b2", "r3o2.py": "1ff1ebe8", "r2space.py": "6e90fd31", "ts.py": "7ae70b15", "ts_gate.py": "aa627cf3", "stop.py": "fd91f0a4"}
 GATE_TOOLS = ("envgate.py", "version.py")      # 起動の口。計算の部品ではない
 MANIFEST = os.path.join(STEP, "MANIFEST.json")
+sys.dont_write_bytecode = True; sys.path.insert(0, HERE); import hiraku
 TOL = "rtol=1e-13, atol=1e-14"; BASE = (1e-13, 1e-14); HYO = (2.3e-14, 2.3e-15)
 def git(*a): return subprocess.run(["git", "-C", HERE, *a], capture_output=True, text=True, check=True).stdout
 def cut(s, a, b):
@@ -116,9 +119,17 @@ def options(a):
 def main(a):
     out, state, o, rtol, atol = options(a)
     if any(os.environ.get(k) != "1" for k in THREADS) or "numpy" in sys.modules: raise SystemExit("niban: set " + ", ".join(THREADS) + " to 1; NOT STARTED")
+    state = os.path.abspath(state)      # ここから load の前までが、状態を開く前の門
+    if o["tameshi"]:
+        if not hiraku.mine([state] + ([os.path.join(state, n) for n in os.listdir(state)] if os.path.isdir(state) else [])): raise SystemExit("niban: --tameshi is for self-made states under _out only; NOT OPENED")
+    else:
+        hiraku.permit(o["hyo"], "965-jun2")
+        at = re.fullmatch(r"(.+)/out/b(24|36|48)", os.path.realpath(state))
+        if not at or os.environ.get("N") != at[2]: raise SystemExit("niban: the real state is <place>/out/bN with N of the environment; NOT OPENED")
     hard = resource.getrlimit(resource.RLIMIT_AS)[1]; lim = int(float(o["as_gb"])*2**30); lim = lim if hard == resource.RLIM_INFINITY else min(lim, hard)
-    resource.setrlimit(resource.RLIMIT_AS, (lim, lim)); sys.dont_write_bytecode = True
-    ts_dir = os.path.abspath(o["ts_dir"] or STOP); state = os.path.abspath(state); ns = load(ts_dir, state); np, D, stop = ns["np"], ns["D"], ns["stop"]; M, TAU = D.M, ns["TAU"]
+    resource.setrlimit(resource.RLIMIT_AS, (lim, lim))
+    if not o["tameshi"]: hiraku.check_b1(at[1], True)      # kurabe.py と mon.py を流し直す。通らなければここで終わる
+    ts_dir = os.path.abspath(o["ts_dir"] or STOP); ns = load(ts_dir, state); np, D, stop = ns["np"], ns["D"], ns["stop"]; M, TAU = D.M, ns["TAU"]
     v = versions(ns, ts_dir); first = version_record(v)
     look(state, M); os.makedirs(out, exist_ok=True); f = open(os.path.join(out, "niban.jsonl"), "x")
     def w(d): f.write(json.dumps(d, allow_nan=False) + "\n"); f.flush()

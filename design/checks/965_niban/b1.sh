@@ -60,16 +60,15 @@ step b24 24 .3 2 4 -- "$GATE" "$K/run_keiki.py" "$BASE/out/b24"
 [ "$CODE" = 0 ] || { echo "b1: stage A (with instrument) failed; stopped"; exit 1; }
 step kurabe 24 .02 1 4 -- "$K/kurabe.py" --N 24 "$BASE/out/a24" "$BASE/out/b24"
 [ "$CODE" = 0 ] || { echo "b1: stage A differs or is incomplete; no grid is to be read; stopped"; exit 1; }
-# mon.py の出口：0＝よい／1＝その格子は読めない／3＝挙がった量だけ読めない。どれでも残りの格子は流す
-bad=0
+# mon.py の出口：0＝よい／1＝外れ／3＝挙がった量だけ読めない。1 が 1 格子でも出れば 3 格子とも値を開かない（P 統括の決め 8137439548）ので、残りは流さずに止める
+stopped() { echo "b1: $1; no grid is to be opened and step 2 stops; stopped"; exit 1; }
 step mon24 24 .02 1 4 -- "$K/mon.py" --N 24 "$BASE/out/b24"
-case $CODE in 0|3) ;; *) bad=1;; esac
+case $CODE in 0|3) ;; *) stopped "mon.py did not pass at N = 24";; esac
 for spec in "36 1.0 3 6" "48 2.7 5 8"; do
   read -r n ch gb as <<< "$spec"
   step "b$n" "$n" "$ch" "$gb" "$as" -- "$GATE" "$K/run_keiki.py" "$BASE/out/b$n"
-  [ "$CODE" = 0 ] || bad=1
+  [ "$CODE" = 0 ] || stopped "the run at N = $n failed"
   step "mon$n" "$n" .02 1 4 -- "$K/mon.py" --N "$n" "$BASE/out/b$n"
-  case $CODE in 0|3) ;; *) bad=1;; esac
+  case $CODE in 0|3) ;; *) stopped "mon.py did not pass at N = $n";; esac
 done
-echo "b1: finished (bad=$bad); exit numbers in $OKIBA/exit.tsv"
-exit $bad
+echo "b1: finished; exit numbers in $OKIBA/exit.tsv"

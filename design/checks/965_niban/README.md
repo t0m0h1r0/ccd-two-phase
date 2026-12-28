@@ -70,3 +70,8 @@ ledger.sh run 名 コア時間 GB -- python -B -I crest/step/envgate.py design/c
 ## 固定の後に足した物（流していない）
 - `kuran.md`：`V_965_kotei.md`（`e105f79a`）の 5 節の欄。順 2 の相手は B1 の新しい状態。
 - `b1.sh`：B1 を 4.1 節の順で流す台本（`bash -n` だけ）。
+
+## 開く前の門と B1 の読み（P 統括の決め 8137439548）
+- `hiraku.py`（門）・`b1_yomi.py`（固定の表の 4.2〜4.4 の表を作る）を足し、`niban.py` も同じ門を通す。`b1.sh` は、走りか `mon.py` が 1 つでも通らなければそこで止める。使い方は `kuran.md`。
+- 試し：`tameshi_hiraku.py`（作り物の `keiki.jsonl`・`exit.tsv` と、偽の repo の許しの行。22 項、1 回で全部通った。`kekka_hiraku.json`）。`tameshi.py` も流し直して全部通った（子に `GIT_ALLOW_PROTOCOL=file` を足しただけ）。
+- 未確認：本の読みの道で、許しが在る時の `kurabe.py`・`mon.py` の流し直し（試しは版の台本の取り出しで落ちる所まで）、本の `keiki.jsonl`、`b1.sh`（`bash -n` だけ）。

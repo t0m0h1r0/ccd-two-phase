@@ -3,7 +3,7 @@
 流す前に決めた線（試しの通り外れで、本の読みの合否の線ではない）。出力は _out/名/。"""
 import json, os, resource, shutil, subprocess, sys, time
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import niban
-ENV = dict(N="16", NC="12", M="3", RHO="10", RV="1", CASE="tgs", WT="mass", PAD="1", NGQ="6", NGCT="12", XCROSS="1", R2DROPN="1", FINALPROJ="ne", R2ETA="0", NTH="768", SHIFT="0", CQ="1", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+ENV = dict(N="16", NC="12", M="3", RHO="10", RV="1", CASE="tgs", WT="mass", PAD="1", NGQ="6", NGCT="12", XCROSS="1", R2DROPN="1", FINALPROJ="ne", R2ETA="0", NTH="768", SHIFT="0", CQ="1", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", GIT_ALLOW_PROTOCOL="file")      # 試しから本物の origin は読めない
 CLEAN = "DEEP TH SGM NG NONORMAL FQ FV LS SG MUL OFF UDIR R2SEED STIFFREC EXT FCURVE SWAP Q0 QF NST TAG CASE3 PLACE UPRIME CTRL CREST_STEP CREST_STOP DIAG BLK".split()
 def py(cwd, *a):
     env = {**{k: v for k, v in os.environ.items() if k not in CLEAN}, **ENV}

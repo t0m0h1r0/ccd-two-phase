@@ -37,11 +37,19 @@
 ```bash
 # B1（1 本ずつ台帳を通す。合計の上の端 約 4.2 コア時間、壁の時間も同じ程度）
 LEDGER=共有の台帳の入口 bash design/checks/965_niban/b1.sh
-# 順 2（B1 の読みの許しと、段 A が合った後。N = 24・36・48 で、量と --as-gb は上の表）
+# 順 2（main の now.md に「許す：e105f79a72c965c5854ed259922c1208080ad1ae 965-jun2」が在り、B1 の 3 格子が通った後。N = 24・36・48）
 source crest/step/env.sh theoremA N 1; export SHIFT=0
 ledger.sh run 名 コア時間 GB -- python -B -I crest/step/envgate.py design/checks/965_niban/niban.py 出力 965_b1の場所/out/bN --as-gb 上限 --maru --kyoyou 2.3e-14,2.3e-15 --hyo e105f79a72c965c5854ed259922c1208080ad1ae
+# B1 の読み（同じく「許す：e105f79a… 965-B1」が在る時だけ）
+ledger.sh run 名 .02 1 -- python -B -I design/checks/965_niban/b1_yomi.py 965_b1の場所 出力 --hyo e105f79a72c965c5854ed259922c1208080ad1ae
 ```
-`b1.sh` の出口：0＝全部流れて、`mon.py` が 0 か 3／1＝段 A が通らないか、どこかの格子が読めない／2＝始めていない／3＝台帳が断った。出口の番号は `965_b1/exit.tsv`。
+`b1.sh` の出口：0＝全部流れて、`mon.py` が 0 か 3／1＝段 A が通らないか、どこかの走りか `mon.py` が通らない（そこで止め、残りは流さない）／2＝始めていない／3＝台帳が断った。出口の番号は `965_b1/exit.tsv`。
+
+## 開く前の門（P 統括の決め 8137439548）
+- `niban.py` と `b1_yomi.py` は、状態・`keiki.jsonl` を開く前に `tools/ops/open_gate.py` の `require_open(--hyo の値, 組)` を呼ぶ（組は `965-jun2`・`965-B1`）。
+- `--tameshi` は呼ばないが、読む物がこの置き場の `_out/` の中の実体の時だけ通る（外へのつなぎは断る）。
+- `mon.py` が 1 格子でも出口 1 なら、B1 は 3 格子とも開かず、順 2 も開かない。固定の表の 4.1 節の順 3 の「残りの格子は書く」と 4.4 節の同じ行は使わない（V の紙は替えていない）。本の読みは `exit.tsv` を見た上で、`kurabe.py` と `mon.py` を流し直す。
+- 塞いでいない事：台本の字を書き替える事、別の台本で直に読む事、硬いつなぎ。`b1.sh` の中の `mon.py`・`kurabe.py` は、許しの前に `keiki.jsonl` を読む（値は出さない。表の 4.1 節の順）。
 
 ## 版と記録
 - 順 2 の台本の版は `619a091d311c30722b4b99dbc0cf6d7ec474899b`（固定の表の 1 節の版の行に書き足す物。V の紙は替えていない）。表の 3 節の「合わない」は、この版で直した。
