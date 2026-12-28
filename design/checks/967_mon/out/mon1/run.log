@@ -1,0 +1,10 @@
+check OK secs 1.6 rss 0.11 virtual 0.33 GB
+rows OK secs 2.7 rss 0.35 virtual 0.58 GB
+s56 OK secs 5.3 rss 0.71 virtual 0.93 GB
+base OK secs 27.4 rss 1.75 virtual 1.97 GB
+plus OK secs 27.2 rss 1.76 virtual 1.98 GB
+minus OK secs 27.3 rss 1.76 virtual 1.97 GB
+diff OK secs 5.9 rss 1.40 virtual 1.64 GB
+{"tool": false, "row": 1, "word": "通る", "sign": "−δ", "why": "all rows hold", "difference": {"plus": 3.926814864439558e-08, "minus": 7.4371968809105365e-09}, "over_base": {"plus": 0.4813889302767816, "minus": 0.09117272839065485}}
+967_mon1: yes, day at most 0.0503 of 95.5, memory at most 3 GB
+{"day": "2026-12-28", "limit": 96.0, "line": 95.5, "limit_GB": 40.0, "used": 0.013, "cpu": 0.013, "other": {}, "GB": 0, "peak_GB": 1.7, "paused": null, "reserved": {}}

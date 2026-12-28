@@ -1,0 +1,56 @@
+{
+ "S7": {
+  "plus": {
+   "value": 3.145494580314433e-14,
+   "line": 1.4e-09,
+   "ok": true,
+   "on_moved_points": 3.926818009934138e-08
+  },
+  "minus": {
+   "value": 1.2400367079246219e-13,
+   "line": 1.4e-09,
+   "ok": true,
+   "on_moved_points": 7.437320884581329e-09
+  },
+  "ok": true
+ },
+ "record": {
+  "plus": {
+   "difference_hard_only": 3.926818672801856e-08,
+   "corners": 1,
+   "ties_differ": {
+    "L": 4,
+    "H": 0
+   },
+   "of_them_only_in_one": {
+    "L": 1,
+    "H": 0
+   },
+   "cut_cells_differ": 2
+  },
+  "minus": {
+   "difference_hard_only": 7.437195642658621e-09,
+   "corners": 0,
+   "ties_differ": {
+    "L": 0,
+    "H": 0
+   },
+   "of_them_only_in_one": {
+    "L": 0,
+    "H": 0
+   },
+   "cut_cells_differ": 0
+  }
+ },
+ "record_points_rebuilt": {
+  "base": true,
+  "plus": true,
+  "minus": true
+ },
+ "outside": 0,
+ "plus": 3.926814864439558e-08,
+ "minus": 7.4371968809105365e-09,
+ "secs": 5.914330005645752,
+ "peak_rss_GB": 1.403533935546875,
+ "peak_virtual_GB": 1.6442298889160156
+}

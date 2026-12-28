@@ -1,0 +1,6 @@
+B3 {'U=1': 5.744289457437569e-08, 'U=0': 3.9054221199896984e-05} secs 6.5 expected in all 206
+U=1 counted, secs 94
+U=0 counted, secs 181
+{"row": 2, "word": "通る", "why": "all rows hold", "notes": ["模型では、並進が在っても q が .2 以下の置き方が 53 組のうち 1 組在る。D の『小さい』は、替わりが小さい事を示さない", "Q_1 は 2 組でほぼ決まっている", "Q_0 は 2 組でほぼ決まっている"]} Q1 1.19920936019147 Q0 0.0007114411914416916
+967_mon2: yes, day at most 0.513 of 95.5, memory at most 3 GB
+{"day": "2026-12-28", "limit": 96.0, "line": 95.5, "limit_GB": 40.0, "used": 0.062, "cpu": 0.062, "other": {}, "GB": 0, "peak_GB": 1.7, "paused": null, "reserved": {}}

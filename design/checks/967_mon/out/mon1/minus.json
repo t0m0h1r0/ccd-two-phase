@@ -1,0 +1,157 @@
+{
+ "placement": "minus",
+ "centre": [
+  0.547065625,
+  0.5115875
+ ],
+ "X0": [
+  0.547065625,
+  0.5115875
+ ],
+ "S3": {
+  "ok": true,
+  "failed": [],
+  "gates": {
+   "E2_1": {
+    "value": 1.0185044459692711e-13,
+    "line": 1e-08,
+    "ok": true
+   },
+   "E2_2": {
+    "value": 7.047886503127172e-16,
+    "line": 1e-12,
+    "ok": true
+   },
+   "E2_3": {
+    "value": 2.037143307087986e-14,
+    "line": 1e-08,
+    "ok": true
+   },
+   "E3": {
+    "value": 4.753755069898212e-13,
+    "line": 1e-08,
+    "ok": true
+   },
+   "E4": {
+    "value": 2.2715128317188288e-14,
+    "line": 1e-10,
+    "ok": true
+   },
+   "E7": {
+    "value": 5.890007219502771e-09,
+    "line": 0.1,
+    "ok": true,
+    "r_w": 5.777706339684751e-09,
+    "control_sign": 4.683875968312477,
+    "control_no_aq": 0.9809336600732554
+   },
+   "E8c": {
+    "value": 2.6722169848180043e-16,
+    "line": 1e-12,
+    "ok": true
+   },
+   "E9": {
+    "value": 2.825539260937324e-09,
+    "line": 0.01,
+    "ok": true
+   },
+   "residual": {
+    "value": 2.090065697017943e-11,
+    "line": 1e-08,
+    "ok": true
+   },
+   "orth": {
+    "value": 1.3049783476049015e-11,
+    "line": 1e-08,
+    "ok": true
+   },
+   "recon": {
+    "value": 8.515816350802e-14,
+    "line": 1e-10,
+    "ok": true
+   },
+   "cond": {
+    "value": 3719868.223109245,
+    "line": 1000000000000.0,
+    "ok": true
+   },
+   "smin_rel": {
+    "value": 0.052415568790620606,
+    "line": 1e-10,
+    "ok": true
+   },
+   "sat": {
+    "value": 8.187916771158892e-14,
+    "line": 1e-10,
+    "ok": true
+   },
+   "zero_modes": {
+    "value": 2,
+    "line": 2,
+    "ok": true
+   },
+   "dim": {
+    "value": 2639,
+    "line": 2639,
+    "ok": true
+   },
+   "cut_cells": {
+    "value": 100,
+    "line": 0,
+    "ok": true
+   },
+   "hard_modes": {
+    "value": 481,
+    "line": 0,
+    "ok": true
+   },
+   "outside": {
+    "value": 0,
+    "line": 0,
+    "ok": true
+   },
+   "nothing": {
+    "value": 6.597304534198113e-05,
+    "line": 1e-10,
+    "ok": true
+   },
+   "surf": {
+    "value": 1.3037237702120875e-15,
+    "line": 1e-10,
+    "ok": true
+   },
+   "finite": {
+    "value": 0,
+    "line": 0,
+    "ok": true
+   }
+  }
+ },
+ "S2_again": {
+  "ok": true
+ },
+ "info": {
+  "nz": 2639,
+  "ndof": 3096,
+  "ncut": 100,
+  "X0": [
+   0.547065625,
+   0.5115875
+  ],
+  "centre": [
+   0.547065625,
+   0.5115875
+  ],
+  "SG": 0.1,
+  "lam_max": 33074.52496119119,
+  "n_hard": 481,
+  "n_excluded": 2
+ },
+ "norm": {
+  "all": 8.039280684551626e-08,
+  "hard": 8.03904638674007e-08
+ },
+ "secs": 27.284228324890137,
+ "peak_rss_GB": 1.7585067749023438,
+ "peak_virtual_GB": 1.9702720642089844
+}
