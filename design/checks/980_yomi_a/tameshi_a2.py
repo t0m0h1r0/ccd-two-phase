@@ -173,6 +173,7 @@ def main(tmp, kotei, table, keep, bun):
     def case(label, name, edit, expect, target=None):
         """name を替えて読み直し、target（無ければ name）の出力と組の語を見て、戻す"""
         if bun == ("ato", "mae")[bu[0]]: return
+        if bun == "kata" and not any(w in label for w in ("状態", "始め", "決め 6", "決め 10", "決め 12", "決め 14", "決め 38", "決め 40", "決め 41", "y1・ym")): return
         ban[0] += 1; sheet = "M4" if name[0] == "M" else "S"; old = "_24_" in name; root = dan1 if old else dan2; sp = copy.copy(base[name])
         for k in ("seam", "d", "L0", "L1", "phi", "u", "spd"): sp[k] = list(sp[k])
         for k in ("curves", "mids", "head"): sp[k] = dict(sp[k])
@@ -417,7 +418,7 @@ def main(tmp, kotei, table, keep, bun):
     # 決め 25
     urho = lambda v: rec(200, lambda r: r.update(u_rho=v))
     owns = [("終わりの行が無い", cut(), is_(1, "判定不能", "NOT RUN")), ("died", cut(dict(died=298, why="x")), bad), ("欄の欠け", rec(3, lambda q: q.pop("u_rho")), bad), ("線 7 の外", lambda s: put(s["u"], 720, 1.03 * B), is_(4, "未達", lines=["7"]))]
-    for q_, n in (() if bun == "mae" else ((z, "S0"), (e, "S2 の格子 24"))):
+    for q_, n in (() if bun in ("mae", "kata") else ((z, "S0"), (e, "S2 の格子 24"))):
         for v, vl in ((nanv, "NaN"), (float("inf"), "無限")):
             sp = copy.copy(base[q_]); urho(v)(sp); mk.write(dan1, q_, sp); pr = Y.read_dan1(f"{dan1}/{q_}", q_, ksha); mk.write(dan1, q_, base[q_])
             for label, g, exp in owns:
@@ -443,7 +444,7 @@ def main(tmp, kotei, table, keep, bun):
     for q_, n in ((z, "S0"), (e, "S2 の格子 24")):
         for label, v in (("合う値の大文字", atai(q_).upper()), ("合わない大文字", chigau)):          # 相手は状態を開かないので、値は照らさない
             case(f"決め 38：相手（{n}）の start_sha256 が{label} → 使える", q_, start(v), ok, b)
-    for q_, n in (() if bun == "mae" else ((z, "S0"), (e, "S2 の格子 24"))):
+    for q_, n in (() if bun in ("mae", "kata") else ((z, "S0"), (e, "S2 の格子 24"))):
         for label, v in (("合う値の大文字", atai(q_).upper()), ("合わない大文字", chigau), ("16 進でない字", "G" * 64)):
             sp = copy.copy(base[q_]); sp["head"] = dict(start_sha256=v); mk.write(dan1, q_, sp); pr = Y.read_dan1(f"{dan1}/{q_}", q_, ksha); mk.write(dan1, q_, base[q_])
             sp = copy.copy(base[b]); sp["u"] = list(sp["u"]); put(sp["u"], 720, 1.03 * B); mk.write(dan2, b, sp); own = Y.read_run(f"{dan2}/{b}", b, ksha); mk.write(dan2, b, base[b])
@@ -492,7 +493,7 @@ def main(tmp, kotei, table, keep, bun):
             case(f"決め 36：相手（{n}）の start_sha256 が{label} → 行 1", q_, lambda s: s["head"].update(start_sha256=v), aite, b)
     case("決め 36：S の start_sha256 が 64 字の 16 進でない → 行 1", b3, lambda s: s["head"].update(start_sha256="g" * 64), words_("start_sha256"))
     case("決め 36・22：M4 の log の NaN と 16 進でない start_sha256 → 行 2、note", a, both_(("sp", lambda s: s["head"].update(start_sha256="g" * 64))), fails("欠けと違い", "start_sha256"))
-    for q_, n in (() if bun == "mae" else ((z, "S0"), (e, "S2 の格子 24"))):
+    for q_, n in (() if bun in ("mae", "kata") else ((z, "S0"), (e, "S2 の格子 24"))):
         for v, vl in ((nanv, "NaN"), (float("inf"), "無限")):
             sp = copy.copy(base[q_]); sp["head"] = dict(muL=v); mk.write(dan1, q_, sp); pr = Y.read_dan1(f"{dan1}/{q_}", q_, ksha); mk.write(dan1, q_, base[q_])
             for label, g, exp in owns:
@@ -522,7 +523,7 @@ def main(tmp, kotei, table, keep, bun):
 
 
 if __name__ == "__main__":
-    a = [v for v in sys.argv[1:] if v not in ("--nokosu", "--mae", "--ato")]
-    if len(a) != 3: raise SystemExit("使い方：tameshi_a2.py <一時の場所> <kotei980.json> <表> [--nokosu] [--mae | --ato]")
-    bun = "mae" if "--mae" in sys.argv else "ato" if "--ato" in sys.argv else ""
+    a = [v for v in sys.argv[1:] if v not in ("--nokosu", "--mae", "--ato", "--kata")]
+    if len(a) != 3: raise SystemExit("使い方：tameshi_a2.py <一時の場所> <kotei980.json> <表> [--nokosu] [--mae | --ato | --kata]（kata：状態のファイルに関わる場合だけ）")
+    bun = "mae" if "--mae" in sys.argv else "ato" if "--ato" in sys.argv else "kata" if "--kata" in sys.argv else ""
     sys.exit(main(os.path.abspath(a[0]), os.path.abspath(a[1]), os.path.abspath(a[2]), "--nokosu" in sys.argv, bun))

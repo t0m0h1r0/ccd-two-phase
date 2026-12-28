@@ -6,7 +6,7 @@ S の紙は、行 5・線 6 の窓に段 1 の S0・S2（格子 24）の値が�
 線 1〜4・7・8・K_n・e_n・B_N・3 つの曲線の量の式は、yomi_a.py（段 1 の台本）の物をそのまま呼ぶ。ここに在るのは、組・設定の照らし・語。
 
 走りの札（上から）：
-（主の決め：980_awase/KETTEI_dan2.md、e49c1b57 の決め 1〜41）
+（主の決め：980_awase/KETTEI_dan2.md、493e76b8 の決め 1〜44）
   記録が無い、終わりの行（done・died）が無い → NOT RUN → 判定不能（行 1）
   died が在る（書きかけの行も） → M4 は FAIL → 未達（行 2。訳も、頭の設定の違いも問わない）。S は INVALID → 判定不能（行 1）
   log の欄の欠け（頭の欄、歩の E・dsurf、歩 0 の E、長さの足りない欄、並びでない center・U も）・歩の欠け、歩の cells が 3 つ以上、done より前の読めない行 → INVALID（行 1）
@@ -193,6 +193,14 @@ def ayumi_ran(f, r):
     return s, [f(r, "cells", 0), f(r, "cells", 1)]
 
 
+def load_state(path):
+    """状態のファイル 1 つの配列の全部。中身が何でも、読めなければ Bad（欠け。決め 44）。壊れた中身が出す例外の型は限れないので、ここだけは全部を受ける"""
+    import numpy as np
+    try:
+        with np.load(path) as z: return {i: np.array(z[i]) for i in z.files}
+    except Exception as e: raise Bad(f"状態のファイルが読めない（欠け）：{os.path.basename(path)}（{type(e).__name__}）")
+
+
 def yuugen_de_nai(d, C, dan1):
     """(note に足す字, log の欄の名)。有限でない数を note に書くための名（語はここで決めない。決め 14）。欠けや壊れで飛ばさず、在る物を全部見る。
     log は頭と使う欄（段 1 の相手は u_rho だけ）。段 2 は状態のファイルも見る（段 1 の相手の状態は開かない）"""
@@ -216,10 +224,9 @@ def yuugen_de_nai(d, C, dan1):
         import numpy as np
         for n in [f"s_{k:03d}.npz" for k in range(C["M"] + 1)] + [f"st_{k:03d}.npz" for k in range(1, C["M"] + 1)]:
             if not os.path.isfile(f"{d}/{n}"): continue
-            try:
-                with np.load(f"{d}/{n}") as z:
-                    if not all(np.isfinite(z[i]).all() for i in z.files if z[i].dtype.kind in "fc"): files.append(n)
-            except YOMENAI: continue          # 読めないことは、札の側が言う
+            try: q = load_state(f"{d}/{n}")
+            except Bad: continue          # 読めないことは、札の側が言う
+            if not all(np.isfinite(v).all() for v in q.values() if v.dtype.kind in "fc"): files.append(n)
     part = [w + "（" + f.ji(v) + "）" for w, v in (("log の欄 ", f.nan), ("状態 ", files)) if v]
     return ("。NaN か無限の数が在る：" + "、".join(part) if part else ""), f.nan
 
@@ -310,8 +317,7 @@ def read_states(d, C, f):
     curves, cells, katachi = [], [], []
     for k in range(C["M"] + 1):
         for name, keys in ((f"s_{k:03d}.npz", ("c1", "y1", "cells")),) + (((f"st_{k:03d}.npz", ("cm", "ym")),) if k else ()):
-            with np.load(f"{d}/{name}") as z:
-                q = {i: np.array(z[i]) for i in z.files}
+            q = load_state(f"{d}/{name}")
             need(set(keys) <= set(q), "状態の欄の欠け：" + name); need(all(v.dtype.kind in "iufc" for v in q.values()), "状態の数でない欄：" + name)
             if not all(np.isfinite(v).all() for v in q.values()): f.nan.append(name)
             c = "c1" if "c1" in keys else "cm"
