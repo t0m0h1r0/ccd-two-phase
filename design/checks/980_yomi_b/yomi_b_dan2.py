@@ -4,7 +4,7 @@ python -I yomi_b_dan2.py <dan1> <dan2> <kotei980.json> <980_LINES.md> <out.json>
 曲線の道具、線 1〜5・7・8 の式、床 F、走り 1 本の欠けの確かめは、段 1 の台本 yomi_b.py の物をそのまま使う（同じ所に在る yomi_b.py を道で読む）。
 紙の走りを読む前に、その紙の組で門 require_open を呼ぶ。S の紙は 980-S-dan2 と 980-S-dan1 の両方がそろった時だけ読む（どちらかが無ければ S の走りは開かず、出力の runs に出さない）。M4 は 980-M4abc-dan2 だけで、dan1 は開かない。
 dan1 から開くのは、走りの名で名指した 8 本の log と deguchi.json（log の SHA-256 の照らし）だけ：S0 の 2 本（時刻 .25 までの u_rho。床 F）と S2 の格子 24 の 6 本（u_rho。線 6 の傾きと、語の表の行 2）。状態・bn.json・gate.jsonl と、S1 の走りは開かない。
-2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（dc3f2c59）の決め 1〜39 と足しにそろえる。"""
+2 本の台本の食い違いは、980_awase/KETTEI_dan2.md（493e76b8）の決め 1〜44 と足しにそろえる。"""
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
@@ -54,6 +54,33 @@ def gyou(f):
 
 
 Y.gyou = gyou
+# 状態の配列の型（numpy の kind）。c1・cm は複素、y1・ym は数、cells は実の数。真偽・字・ほかは数でない
+KATA = dict(c1="c", cm="c", y1="iufc", ym="iufc", cells="iuf")
+
+
+def yomu_joutai(f, *na):
+    """状態のファイルの配列。どんな中身でも、読めない・型が違う時は Kakeru（決め 43・44）。長さは呼ぶ側が照らす"""
+    b = os.path.basename(f)
+    try:
+        with np.load(f, allow_pickle=False) as q:
+            o = [np.asarray(q[k]) for k in na]
+    except Exception as e:
+        raise Y.Kakeru(f"{b} が無いか読めない（{type(e).__name__}）")
+    for k, v in zip(na, o):
+        if v.dtype.kind not in KATA[k]:
+            raise Y.Kakeru(f"{b} の {k} の型が違う")
+    return o
+
+
+def npz(f, *na):
+    """段 1 の台本の npz の替わり。型も見る"""
+    o = yomu_joutai(f, *na)
+    if not all(np.isfinite(v).all() for v in o):
+        raise Y.Kakeru(f"有限でない数：{os.path.basename(f)}")
+    return o
+
+
+Y.npz = npz
 
 
 def yurui(f):
@@ -213,7 +240,12 @@ def tomatta_nan(d):
         if f.endswith(".npz") and f.startswith(("s_", "st_")):
             try:
                 with np.load(f"{d}/{f}", allow_pickle=False) as q:
-                    joutai |= any(not np.isfinite(q[k]).all() for k in q.files if k in JOUTAI)
+                    for k in q.files:
+                        if k in JOUTAI:
+                            try:                 # 1 つの配列が読めなくても、ほかの配列の NaN は見る
+                                joutai |= bool(not np.isfinite(q[k]).all())
+                            except Exception:
+                                pass
             except Exception:                    # 読めないファイルは、欠けの側で名指す
                 pass
     return died, nan, joutai
@@ -348,11 +380,7 @@ def kake_hoka(d, name, hyou, kz, ks, chigai=None):
         return q
 
     def yomu_npz(f, *na):
-        try:
-            with np.load(f"{d}/{f}", allow_pickle=False) as q:
-                return [np.array(q[k]) for k in na]
-        except Exception as e:
-            raise Y.Kakeru(f"{f} が無いか読めない（{type(e).__name__}）")
+        return yomu_joutai(f"{d}/{f}", *na)
     try:
         kake = log_no_kake(d, name, kz)
         if kake:
@@ -458,7 +486,12 @@ class Hashiri2(Y.Hashiri):
         L = Y.gyou(s.d + "/log")
         if L and isinstance(L[0].get("head"), dict):
             s.hyou_ok = L[0]["head"].get("hyou") == hyou == kz["hyou"]["SM"]["v"]
-        super().yomu(hyou, kz, ks)
+        try:
+            super().yomu(hyou, kz, ks)
+        except Y.Kakeru:
+            raise
+        except Exception as e:                   # どんな中身でも落とさず、欠けにする（決め 44）
+            raise Y.Kakeru(f"読めない中身（{type(e).__name__}）")
         # 段 1 の台本の note は大文字の 16 進を違いと書く。違いは、下の hajime_no_terashi が大小を問わずに落とす
         s.chui = [c for c in s.chui if c != "始めの曲線が、head の start_sha256 と違う"]
         atama(s.h, s.name, hyou, kz, ks)

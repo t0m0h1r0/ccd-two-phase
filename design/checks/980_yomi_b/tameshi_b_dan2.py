@@ -8,7 +8,7 @@ import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
 os.environ["PATH"] = "/nai"                      # git も gh も見つからない形にする
-import sys, json, math, shutil, hashlib, subprocess, importlib.util, ast
+import sys, json, math, shutil, hashlib, subprocess, importlib.util, ast, zipfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -503,6 +503,66 @@ def main(moto, kotei, hyou, oki, *ONLY):
     baai("k39_nan_nashi", {A: chigai["sha"][0], C: chigai["area"][0]}, kake(A, C), MA=KK)
     baai("k39_S", {S2: tsunagu(chigai["area"][0], st)}, kake(S2), S=KK, ji=("NaN",))
 
+    # ---- 決め 40〜44：状態の配列の長さ・形・型・読めない中身。走りごとに違う形を当てて、場合の数を抑える
+    def kaku(fn, b):
+        def g(d):
+            open(f"{d}/{fn}", "wb").write(b)
+        return kw_(g)
+
+    def npy(d):
+        with open(d + "/s_003.npz", "wb") as f:
+            np.save(f, np.ones(3))
+
+    def kowareta(d):
+        with zipfile.ZipFile(d + "/st_003.npz", "w") as z:
+            z.writestr("cm.npy", b"\x93NUMPY\x01\x00gomi")
+            z.writestr("ym.npy", b"gomi")
+
+    def kagi(d):
+        np.savez(d + "/s_003.npz", c1=np.ones(24) + 0j, cells=np.zeros(2, int))
+
+    ji_ = lambda k: (lambda v: np.array(["a"] * len(np.atleast_1d(v))))
+    nk = lambda fn, **kw: kw_(nkae(fn, **kw))
+    KATACHI, KATA_ = "の形が違う", "の型が違う"
+    # 名：(替え方, 段 1 の台本の側の字, 照らしの側の字)
+    KATACHIS = [
+        ("c1_jitsu", nk("s_003.npz", c1=lambda v: v.real), "c1 " + KATA_, "c1 " + KATA_),
+        ("c1_0", nk("s_000.npz", c1=lambda v: v.real), "c1 " + KATA_, "c1 " + KATA_),
+        ("cm_jitsu", nk("st_003.npz", cm=lambda v: v.real), "cm " + KATA_, "cm " + KATA_),
+        ("y1_ji", nk("s_003.npz", y1=ji_("y1")), "y1 " + KATA_, "y1 " + KATA_),
+        ("ym_ji", nk("st_003.npz", ym=ji_("ym")), "ym " + KATA_, "ym " + KATA_),
+        ("cells_ji", nk("s_003.npz", cells=ji_("cells")), "cells " + KATA_, "cells " + KATA_),
+        ("cells_magi", nk("s_003.npz", cells=lambda v: v.astype(bool)), "cells " + KATA_, "cells " + KATA_),
+        ("cells_fukuso", nk("s_003.npz", cells=lambda v: v + 0j), "cells " + KATA_, "cells " + KATA_),
+        ("c1_nagasa", nk("s_003.npz", c1=lambda v: v[:-1]), "点の数が違う", "s_003.npz " + KATACHI),
+        ("cm_katachi", nk("st_003.npz", cm=lambda v: v[:, None]), "点の数が違う", "st_003.npz " + KATACHI),
+        ("cells_katachi", nk("s_003.npz", cells=lambda v: np.zeros(3, int)), "s_003.npz " + KATACHI, "s_003.npz " + KATACHI),
+        ("y1_mono", nk("s_003.npz", y1=lambda v: np.array([None] * 5, object)), "読めない", "読めない"),
+        ("kara", kaku("s_003.npz", b""), "読めない", "読めない"),
+        ("gomi", kaku("st_003.npz", b"PK\x03\x04gomi"), "読めない", "読めない"),
+        ("npy", kw_(npy), "読めない", "読めない"),
+        ("kowareta", kw_(kowareta), "読めない", "読めない"),
+        ("kagi", kw_(kagi), "読めない", "読めない"),
+    ]
+    st4 = nk("st_004.npz", cm=hitotsu)           # 別のファイルの NaN
+    M_HA, S_HA = D.M_NA, D.S_NA
+    for i in range(0, len(KATACHIS), 8):
+        kumi, k = KATACHIS[i:i + 8], i // 8
+        for na, runs, f_of, n_ji, gyou_ in (("M", M_HA, lambda f: f, 2, (1, HAN_)), ("M_st", M_HA, lambda f: tsunagu(f, st4), 3, (1, HAN_)),
+                                            ("M_log", M_HA, lambda f: tsunagu(NAN_, f), 3, (2, "未達")), ("S", S_HA, lambda f: f, 2, (1, HAN_))):
+            tsukau = list(zip(runs, kumi))
+            ki = {}
+            for t, x in tsukau:
+                ki.update(died_na(t) if na == "M_log" else kake(t))
+            baai(f"k40_{na}_{k}", {t: f_of(x[1]) for t, x in tsukau}, ki, S=KK if na == "S" else NASHI,
+                 MA=NASHI if na == "S" else gyou_, ji=tuple(t + "@" + x[n_ji] for t, x in tsukau))
+    # NaN と字の配列が同じファイルに在っても、NaN を見落とさない（note に書き、行 1）
+    baai("k44_nan_mix", {A: nk("s_003.npz", y1=ji_("y1"), cells=hitotsu), S3: nk("s_003.npz", y1=ji_("y1"), cells=hitotsu)}, kake(A, S3), S=KK, MA=KK,
+         ji=(A + "@有限でない数", S3 + "@有限でない数", "y1 " + KATA_))
+    # y1・ym の長さは照らさない。cells が小数の型、y1 が複素は数
+    nagai = tsunagu(nk("s_003.npz", y1=lambda v: v[:2], cells=lambda v: v.astype(float)), nk("st_003.npz", ym=lambda v: np.ones((7, 2))), nk("s_002.npz", y1=lambda v: v + 0j))
+    baai("k42_minai", {A: nagai, C: nagai, S3: nagai, S2: nagai}, {})
+
     zen = {n: ("", None, None, True) if n[0] == "S" else ("", 6, "条件付き", True) for n in D.S_NA + D.M_NA}
     # 節点の値の式は、流す側の t4.pphi の行列と照らす
     pphi = sys.modules["t4"].pphi
@@ -547,7 +607,7 @@ def main(moto, kotei, hyou, oki, *ONLY):
         notes = o["sheets"]["S"]["note"] + o["sheets"]["MA"]["note"]
         w += [f"note に「{t}」が無い" for t in ji if t[0] != "!" and "@" not in t and t not in notes]
         for n, s in (t.split("@") for t in ji if "@" in t):     # その走りの note に在る字（ほかの note が前に並んでもよい）
-            if not any(s in c for c in sai[n]["chui"]) or s not in notes:
+            if not any(s in c for c in sai[n]["chui"] + sai[n]["wake"]) or s not in notes:
                 w.append(f"{n} の note に「{s}」が無い")
         w += [f"note に「{t[1:]}」が在る" for t in ji if t[0] == "!" and t[1:] in notes]
         miru("場合 " + na, not w, "／".join(w))
