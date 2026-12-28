@@ -165,7 +165,7 @@ def main(tmp, kotei, table, keep):
         if watch[0] and ev == "open" and isinstance(args[0], (str, os.PathLike)): opened.append(os.path.relpath(os.fspath(args[0]), tmp))
         if watch[0] and ev in ("os.listdir", "os.scandir"): opened.append("ichiran:" + str(args[0]))
     sys.addaudithook(hook); watch[0] = True; reads = {s: Y.load(s, dan1, dan2, ksha) for s in ("M4", "S")}; watch[0] = False
-    want = {f"dan1/{n}/{f}" for n in Y.DAN1 for f in ("log", "deguchi.json")}; got = {f for f in opened if not f.startswith("dan2/")}
+    want = {f"dan1/{n}/{f}" for n in Y.DAN1 for f in ("log", "deguchi.json")}; got = {f for f in opened if not f.startswith(("dan2/", "../"))}          # ../ は python の部品
     check("段 1 で開いたのは、名指した 8 本の log と deguchi.json の 16 個だけ（控えは段 2 の状態も拾う）", len(Y.DAN1) == 8 and got == want and "dan2/S2_l_36_1/st_720.npz" in opened, sorted(got ^ want))
 
     def case(label, name, edit, expect, target=None):
