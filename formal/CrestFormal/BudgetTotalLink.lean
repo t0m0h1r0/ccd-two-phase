@@ -4,8 +4,11 @@ import CrestFormal.BudgetTotal
 
 /-! 研究 #842（成果物 3）：**段 2（収束の鎖）とつないだ、全運動量の欠け `S(T)`**（192 の 10 節）。
 
-`crest_total`：収束の仮定（`Core`・`SwRow`）と数え `N_替 ≤ C_ch^{−κ}`、10 節の表の 7 行、(Z1)(Z3)、(Z2) の出どころの分け
-⇒ `S(T) ≤ Ch^{p_b}`（`p_b = 5 − κ/2`）。(E2) の帰結 `N_替 ≤ C_ch^{−2}` で 4 次、条件なし（`N_替 ≤ Ch^{−3}`）で 3.5 次。
+**主な文は `crest_total_Ω`**（#1009）：収束の仮定（`Core`・`SwRow`）と数え `N_替 ≤ C_ch^{−κ}`、10 節の表の 7 行、(Z1)、(Z2) の出どころの分け
+⇒ `S(T) ≤ Ch^{p_b} + (C₇/a_min)·max_αΣ_nΩ_n^α`（`p_b = 5 − κ/2`）。点の写しの残りの和 `Σ_nΩ_n` に条件を置かず、右辺に残す。
+系①`Σ_nΩ_n ≤ C_Ω·R` だけなら `S(T) ≤ Ch^{p_b}`（`crest_total_R`）。系②`crest_total`・`crest_total_E2`・`crest_total_noE2` は、欄 (Z3) を仮定する
+**丸めの和の仮定つき**の形（次数は①と同じで、(Z3) は余分に強い）。192 の行は 2 相の粘性が同じ時の物。
+(E2) の帰結 `N_替 ≤ C_ch^{−2}` で 4 次、条件なし（`N_替 ≤ Ch^{−3}`）で 3.5 次。
 (E2) の帰結と言えるのは、`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る。
 (N1)(N2) と、曲線の誤差 `‖ξ_{θ,n}‖_{H¹}` の大きさは、段 2 の結論から出す（仮定に置かない）。
 
@@ -32,8 +35,8 @@ structure LocalBase {ι : Type*} (cb : BudgetChain.Consts) (Rb : BudgetChain.Run
   P1 : ∀ e, ∀ n < Rb.N,
     Rb.defect e n = Rb.d1 e n + Rb.d2 e n + Rb.d3 e n + Rb.d4 e n + Rb.d5 e n + Rb.d6 e n + Rb.d7 e n
 
-/-- **1 つの相の、全運動量の仮定の全部**（(N1)(N2) と曲線の誤差の大きさは入っていない）。 -/
-structure TotalLink {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (cb : BudgetChain.Consts)
+/-- **1 つの相の、全運動量の仮定**（(N1)(N2) と曲線の誤差の大きさは入っていない。**丸めの和の仮定 (Z3) も入っていない**）。 -/
+structure TotalLinkΩ {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (cb : BudgetChain.Consts)
     (Kt Cx CΞ : ℝ) (g : BudgetChain.GapConsts) (am pb : ℝ) (R : Run V) (Rb : BudgetChain.Run ι)
     (t : ℕ → ℝ) (G : BudgetChain.GapRun) (a : ℝ) : Prop where
   /-- 段 1 と段 2 の量のつなぎ -/
@@ -52,8 +55,6 @@ structure TotalLink {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (cb 
   Z1 : ∑ n ∈ range Rb.N, Rb.s n ≤ cb.Ks * Rb.h ^ (Rb.p - 1 / 2)
   /-- **(Z1)** 接線 -/
   Z1t : ∑ n ∈ range Rb.N, t n ≤ Kt * Rb.h ^ (Rb.p - 1 / 2)
-  /-- **(Z3)** 全部の箱 -/
-  Z3 : ∑ n ∈ range Rb.N, Rb.Ω n ≤ cb.KΩ * Rb.h ^ (Rb.p + 1 / 2)
   /-- **(Z2)** 全部の列の 1 歩の分け（`BudgetChain.Z2AllParts.parts`）：止めた残り・3′ の式・`ξ` の項・標本の反復の残り -/
   gap : ∀ n < Rb.N, Rb.J n ≤ g.Cρ * G.ρ n
       + g.C3p * Rb.τ * Rb.h ^ (1 / 2 : ℝ) * (Rb.h ^ (9 / 2 : ℝ) + Rb.A n) + g.cξ * Rb.τ * G.Ξ n + G.ω n
@@ -64,6 +65,14 @@ structure TotalLink {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (cb 
   /-- 曲線の誤差：`‖ξ_{θ,n}‖_{H¹} ≤ C_Ξ(max_{k≤n}𝓔_k + X)`（187 の 5 節の (2.5)：
   `C_ξ(γ^{−1/2}𝓔_n + max_{k<n}𝓔_k + τ² + S_σ + h⁵ + max θ_k²)`。`S_σ ≤ CR` は X の内） -/
   curve : ∀ n < R.N, G.Ξ n ≤ CΞ * (R.Edm n + R.X c.p)
+
+/-- **同・丸めの和の仮定つき**：`TotalLinkΩ` に (Z3) `Σ_nΩ_n ≤ K_Ωh^{p+1/2}` を足した前の形。 -/
+structure TotalLink {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (cb : BudgetChain.Consts)
+    (Kt Cx CΞ : ℝ) (g : BudgetChain.GapConsts) (am pb : ℝ) (R : Run V) (Rb : BudgetChain.Run ι)
+    (t : ℕ → ℝ) (G : BudgetChain.GapRun) (a : ℝ) : Prop
+    extends TotalLinkΩ c l cb Kt Cx CΞ g am pb R Rb t G a where
+  /-- **(Z3)** 全部の箱 -/
+  Z3 : ∑ n ∈ range Rb.N, Rb.Ω n ≤ cb.KΩ * Rb.h ^ (Rb.p + 1 / 2)
 
 /-- **段 2 の結論から段 1 の入力を出す**（`crest_budget` と同じ仮定）：収束の仮定（`Core`・`SwRow`）＋数え
 `N_替 ≤ C_c h^{−κ}`（κ ≥ 2）＋残差 `R ≤ c_R h^{p_b}` ＋つなぎ（`Link`）⇒ `BudgetChain.Base`（(N1)(N2) つき）と、
@@ -120,8 +129,10 @@ theorem crest_inputs (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (
         mul_le_mul_of_nonneg_left Xle (by linarith)
     _ = _ := by ring
 
-/-- **全運動量の欠けを段 2 とつないだ形**：`S(T) ≤ C h^{p_b}`（`p_b = 5 − κ/2`）。 -/
-theorem crest_total (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+/-- **全運動量の欠けを段 2 とつないだ形・主な文（192 の 10 節・0 節の 2 つめの表）**：
+`S(T) ≤ C h^{p_b} + (C₇/a_min)·max_αΣ_nΩ_n^α`（`p_b = 5 − κ/2`）。点の写しの残りの和に条件を置かず、右辺に残す。
+`C`・`h₀` は、相・箱の型と走りの全称の前。2 相の粘性が同じ時の行。 -/
+theorem crest_total_Ω (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (κ pb : ℝ) (hκ : 2 ≤ κ)
     (hpb : pb = 5 - κ / 2) {Kt : ℝ} (hKt : 0 ≤ Kt)
@@ -131,8 +142,8 @@ theorem crest_total (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (h
       [Fintype P] [Nonempty P] [Fintype ι] (R : Run V) (Rb : P → BudgetChain.Run ι)
       (t : P → ℕ → ℝ) (G : P → BudgetChain.GapRun) (a : P → ℝ),
       Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-κ) → R.R ≤ l.cR * R.h ^ pb →
-      R.h ≤ h0 → (∀ α, TotalLink c l cb Kt Cx CΞ g am pb R (Rb α) (t α) (G α) (a α)) →
-        BudgetChain.totalDefect Rb a ≤ C * R.h ^ pb := by
+      R.h ≤ h0 → (∀ α, TotalLinkΩ c l cb Kt Cx CΞ g am pb R (Rb α) (t α) (G α) (a α)) →
+        BudgetChain.totalDefect Rb a ≤ C * R.h ^ pb + cb.C7 / am * BudgetChain.Ωmax Rb := by
   obtain ⟨sx, h0, sx0, h0p, key⟩ :=
     crest_inputs c hc hp s hs hJF hJM l hl cb hcb Cc hCc κ pb hκ hpb
   have K0 := Consts.K_nonneg hc
@@ -143,10 +154,11 @@ theorem crest_total (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (h
   have gv : g'.Valid := by
     rw [hg']
     exact ⟨hg.Ce, hg.Cξ, hg.Cs, hg.Cρ, hg.C3p, hg.cξ, hg.Kρ, KΞ0, hg.LΛ, hg.Kω⟩
-  refine ⟨(bridge c sx l cb).CS Kt (g'.KJall (bridge c sx l cb)) Cx g'.KΞ / am, h0, h0p,
+  refine ⟨(bridge c sx l cb).CS0 Kt (g'.KJall (bridge c sx l cb)) Cx g'.KΞ / am, h0, h0p,
     fun V P ι _ _ _ _ _ R Rb t G a H S hN hR hh W => ?_⟩
   have per : ∀ α, (Rb α).Stot
-      ≤ (bridge c sx l cb).CS Kt (g'.KJall (bridge c sx l cb)) Cx g'.KΞ * R.h ^ pb := by
+      ≤ (bridge c sx l cb).CS0 Kt (g'.KJall (bridge c sx l cb)) Cx g'.KΞ * R.h ^ pb
+        + cb.C7 * BudgetChain.Ωmax Rb := by
     intro α
     have w := W α
     obtain ⟨hv, B, big⟩ := key V ι R (Rb α) H S hN hR w.link hh w.base
@@ -163,15 +175,109 @@ theorem crest_total (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (h
       · rw [hg']; exact w.ω_sum
       · rw [hg']; exact w.stop
       · rw [w.link.p, hpb]; linarith
-    have r := BudgetChain.total_order hv hKt hCx gv.KΞ B
-      ⟨w.rows.S1, w.rows.S2, w.rows.S3, w.rows.S4, w.rows.S5, w.rows.S6, w.rows.S7⟩ w.Z1 w.Z1t
-      (BudgetChain.Z2all_of_parts hv gv B parts) w.Z3 slope
-    rwa [w.link.h, w.link.p] at r
+    have r : (Rb α).Stot
+        ≤ (bridge c sx l cb).CS0 Kt (g'.KJall (bridge c sx l cb)) Cx g'.KΞ * (Rb α).h ^ (Rb α).p
+          + cb.C7 * ∑ n ∈ range (Rb α).N, (Rb α).Ω n :=
+      BudgetChain.total_order_Ω hv hKt hCx gv.KΞ B
+        ⟨w.rows.S1, w.rows.S2, w.rows.S3, w.rows.S4, w.rows.S5, w.rows.S6, w.rows.S7⟩ w.Z1 w.Z1t
+        (BudgetChain.Z2all_of_parts hv gv B parts) slope
+    have o := mul_le_mul_of_nonneg_left (BudgetChain.le_Ωmax Rb α) hcb.C7
+    rw [w.link.h, w.link.p] at r
+    linarith
   have r := BudgetChain.totalDefect_le Rb a ham (fun α => (W α).area)
     (fun α => (W α).base.h_pos) (fun α => (W α).ρ_pos) (fun α => (W α).P2) per
   exact r.trans (le_of_eq (by ring))
 
-/-- **主：`N_替 ≤ C_ch^{−2}`（(E2) の帰結。`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る）⇒ `S(T) ≤ Ch⁴`**。 -/
+/-- **系①・全運動量（残差の条件 `R ≤ c_Rh^{p_b}` だけで読んだ数）**：(Z3) でなく `Σ_nΩ_n ≤ C_Ω·R` を仮定して `S(T) ≤ C h^{p_b}`。
+`C_Ω` は走りの全称の前の数。 -/
+theorem crest_total_R (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
+    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (κ pb : ℝ) (hκ : 2 ≤ κ)
+    (hpb : pb = 5 - κ / 2) {Kt : ℝ} (hKt : 0 ≤ Kt)
+    {Cx CΞ : ℝ} (hCx : 0 ≤ Cx) (hCΞ : 0 ≤ CΞ) {g : BudgetChain.GapConsts} (hg : g.Valid)
+    {am : ℝ} (ham : 0 < am) {CΩ : ℝ} (hCΩ : 0 ≤ CΩ) :
+    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V P ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+      [Fintype P] [Nonempty P] [Fintype ι] (R : Run V) (Rb : P → BudgetChain.Run ι)
+      (t : P → ℕ → ℝ) (G : P → BudgetChain.GapRun) (a : P → ℝ),
+      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-κ) → R.R ≤ l.cR * R.h ^ pb →
+      R.h ≤ h0 → (∀ α, TotalLinkΩ c l cb Kt Cx CΞ g am pb R (Rb α) (t α) (G α) (a α)) →
+      (∀ α, ∑ n ∈ range (Rb α).N, (Rb α).Ω n ≤ CΩ * R.R) →
+        BudgetChain.totalDefect Rb a ≤ C * R.h ^ pb := by
+  obtain ⟨C, h0, h0p, key⟩ := crest_total_Ω c hc hp s hs hJF hJM l hl cb hcb Cc hCc κ pb hκ hpb hKt
+    hCx hCΞ hg ham
+  refine ⟨C + cb.C7 / am * (CΩ * l.cR), h0, h0p,
+    fun V P ι _ _ _ _ _ R Rb t G a H S hN hR hh W hΩ => ?_⟩
+  have r := key V P ι R Rb t G a H S hN hR hh W
+  have o := mul_le_mul_of_nonneg_left
+    (BudgetChain.Ωmax_le fun α => (hΩ α).trans (mul_le_mul_of_nonneg_left hR hCΩ))
+    (div_nonneg hcb.C7 ham.le)
+  rw [add_mul]
+  linarith
+
+/-- **系①・主：`N_替 ≤ C_ch^{−2}`（(E2) の帰結。`R ≤ Ch⁴` の時）⇒ `S(T) ≤ Ch⁴`**。(Z3) は仮定しない。 -/
+theorem crest_total_R_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
+    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) {Kt : ℝ} (hKt : 0 ≤ Kt)
+    {Cx CΞ : ℝ} (hCx : 0 ≤ Cx) (hCΞ : 0 ≤ CΞ) {g : BudgetChain.GapConsts} (hg : g.Valid)
+    {am : ℝ} (ham : 0 < am) {CΩ : ℝ} (hCΩ : 0 ≤ CΩ) :
+    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V P ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+      [Fintype P] [Nonempty P] [Fintype ι] (R : Run V) (Rb : P → BudgetChain.Run ι)
+      (t : P → ℕ → ℝ) (G : P → BudgetChain.GapRun) (a : P → ℝ),
+      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-(2:ℝ)) → R.R ≤ l.cR * R.h ^ (4:ℝ) →
+      R.h ≤ h0 → (∀ α, TotalLinkΩ c l cb Kt Cx CΞ g am 4 R (Rb α) (t α) (G α) (a α)) →
+      (∀ α, ∑ n ∈ range (Rb α).N, (Rb α).Ω n ≤ CΩ * R.R) →
+        BudgetChain.totalDefect Rb a ≤ C * R.h ^ (4:ℝ) := by
+  exact crest_total_R c hc hp s hs hJF hJM l hl cb hcb Cc hCc 2 4 (le_refl _) (by norm_num) hKt hCx
+    hCΞ hg ham hCΩ
+
+/-- **系①・条件なしの数え（`N_替 ≤ Ch^{−3}`）⇒ `S(T) ≤ Ch^{3.5}`**。(Z3) は仮定しない。 -/
+theorem crest_total_R_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
+    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) {Kt : ℝ} (hKt : 0 ≤ Kt)
+    {Cx CΞ : ℝ} (hCx : 0 ≤ Cx) (hCΞ : 0 ≤ CΞ) {g : BudgetChain.GapConsts} (hg : g.Valid)
+    {am : ℝ} (ham : 0 < am) {CΩ : ℝ} (hCΩ : 0 ≤ CΩ) :
+    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V P ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+      [Fintype P] [Nonempty P] [Fintype ι] (R : Run V) (Rb : P → BudgetChain.Run ι)
+      (t : P → ℕ → ℝ) (G : P → BudgetChain.GapRun) (a : P → ℝ),
+      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-(3:ℝ)) → R.R ≤ l.cR * R.h ^ (7 / 2 : ℝ) →
+      R.h ≤ h0 → (∀ α, TotalLinkΩ c l cb Kt Cx CΞ g am (7 / 2) R (Rb α) (t α) (G α) (a α)) →
+      (∀ α, ∑ n ∈ range (Rb α).N, (Rb α).Ω n ≤ CΩ * R.R) →
+        BudgetChain.totalDefect Rb a ≤ C * R.h ^ (7 / 2 : ℝ) := by
+  exact crest_total_R c hc hp s hs hJF hJM l hl cb hcb Cc hCc 3 (7 / 2) (by norm_num) (by norm_num)
+    hKt hCx hCΞ hg ham hCΩ
+
+/-- **系②・全運動量の欠けを段 2 とつないだ形・丸めの和の仮定つき（`TotalLink` の欄 (Z3)。主な文は `crest_total_Ω`）**：`S(T) ≤ C h^{p_b}`（`p_b = 5 − κ/2`）。 -/
+theorem crest_total (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
+    (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
+    (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc) (κ pb : ℝ) (hκ : 2 ≤ κ)
+    (hpb : pb = 5 - κ / 2) {Kt : ℝ} (hKt : 0 ≤ Kt)
+    {Cx CΞ : ℝ} (hCx : 0 ≤ Cx) (hCΞ : 0 ≤ CΞ) {g : BudgetChain.GapConsts} (hg : g.Valid)
+    {am : ℝ} (ham : 0 < am) :
+    ∃ C h0 : ℝ, 0 < h0 ∧ ∀ (V P ι : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+      [Fintype P] [Nonempty P] [Fintype ι] (R : Run V) (Rb : P → BudgetChain.Run ι)
+      (t : P → ℕ → ℝ) (G : P → BudgetChain.GapRun) (a : P → ℝ),
+      Core c R → SwRow c s R → R.Nsw ≤ Cc * R.h ^ (-κ) → R.R ≤ l.cR * R.h ^ pb →
+      R.h ≤ h0 → (∀ α, TotalLink c l cb Kt Cx CΞ g am pb R (Rb α) (t α) (G α) (a α)) →
+        BudgetChain.totalDefect Rb a ≤ C * R.h ^ pb := by
+  obtain ⟨C, h0, h0p, key⟩ := crest_total_Ω c hc hp s hs hJF hJM l hl cb hcb Cc hCc κ pb hκ hpb hKt
+    hCx hCΞ hg ham
+  refine ⟨C + cb.C7 / am * cb.KΩ, h0, h0p,
+    fun V P ι _ _ _ _ _ R Rb t G a H S hN hR hh W => ?_⟩
+  have r := key V P ι R Rb t G a H S hN hR hh fun α => (W α).toTotalLinkΩ
+  have o := mul_le_mul_of_nonneg_left
+    (BudgetChain.Ωmax_le (R := Rb) (b := cb.KΩ * R.h ^ pb) fun α => by
+      have w := W α
+      have z := w.Z3
+      have h1 := w.base.h_le_one
+      rw [w.link.h] at h1
+      rw [w.link.h, w.link.p] at z
+      exact z.trans (mul_le_mul_of_nonneg_left
+        (rpow_le_rpow_of_exponent_ge H.h_pos h1 (by linarith)) hcb.KΩ))
+    (div_nonneg hcb.C7 ham.le)
+  rw [add_mul]
+  linarith
+
+/-- **系②・主（丸めの和の仮定つき：欄 (Z3)）：`N_替 ≤ C_ch^{−2}`（(E2) の帰結。`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る）⇒ `S(T) ≤ Ch⁴`**。 -/
 theorem crest_total_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc)
@@ -187,7 +293,7 @@ theorem crest_total_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts)
   crest_total c hc hp s hs hJF hJM l hl cb hcb Cc hCc 2 4 (le_refl _) (by norm_num) hKt hCx hCΞ
     hg ham
 
-/-- **系：条件なし（`N_替 ≤ Ch^{−3}`）⇒ `S(T) ≤ Ch^{3.5}`**。 -/
+/-- **系②・条件なしの数え（丸めの和の仮定つき：欄 (Z3)）：`N_替 ≤ Ch^{−3}` ⇒ `S(T) ≤ Ch^{3.5}`**。 -/
 theorem crest_total_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)
     (cb : BudgetChain.Consts) (hcb : cb.Valid) (Cc : ℝ) (hCc : 0 ≤ Cc)
