@@ -6,7 +6,7 @@
   ten.V：V 検証が点の数の材料を「中」で見た版（40 桁）。hyou.M4・hyou_han.M4：新しい固定の表の SHA-256 と、「40 桁の版:design/checks/….md」。前の表（hyou.SM）では M4 を流さない。
 流す前（1 本ごと）：上の欄が埋まり、版が手元の git に在り、SHA-256 が表と同じ。木が commit どおり。計算に使うファイル・表・点の数が、この OUT の始めと同じ。OUT は新しい置き場（前の走りの状態・記録を使わない）。使えるメモリが 16 GB 以上。
 段の間：前の段が全部済み・外れ無しで、--kime が前の段までの番号と違う時だけ進む（段ごとに P 統括の 1 行が要る）。
-道具の走りの判じ（前の表 f3e581bf の 3.1 節の 4・6 の字）：足しの有りと無しがビットで同じ、ΣK_n（320 歩へ延ばす）≤ V/10000。費用の門 甲：12 本の見積もり 60 コア時間（8160212495 の ①、256 点）× 比 ≤ 96。比 ＝（足し有りの 1 歩の秒 ＋ 門の分 .6）÷ 6.0（前の表の 3.1 節の 5 の形。① に格子 24 の秒の字は無いので、6.0 を基に置いた）。外れたら 12 本の全部を流さず P 統括へ。乙（残りの全部）は判じない：引き直した 12 本の数（hiyou_12）を deguchi.jsonl に書くだけ。
+道具の走りの判じ（前の表 f3e581bf の 3.1 節の 4・6 の字）：足しの有りと無しがビットで同じ、ΣK_n（320 歩へ延ばす）≤ V/10000。費用の門 甲：12 本の見積もり 60 コア時間（8160212495 の ①、256 点）× 比 ≤ 96。比 ＝（足し有りの 1 歩の秒 ＋ 門の分 .6）÷（8.25 ＋ .6）（8.25 は ① の 60 を出した時の格子 24 の 1 歩の秒。下の HIYOU_BYOU）。外れたら 12 本の全部を流さず P 統括へ。乙（残りの全部）は判じない：引き直した 12 本の数（hiyou_12）を deguchi.jsonl に書くだけ。
 止める（前の表の 4 節の 5。1 つの紙 = この 12 本。元の紙 90b9e078 の 0 節：M4 の止まった走りは FAIL）：
   died・有限でない数 → 残りを始めず、この台本が起こした、流れている走りも PID で止める（dan980.korosu）。欄が欠けた・門がそろわない → 新しく始めないだけ。OUT/TOMERU_M4 を人が置く（読みで FAIL）→ 流れている物も止める。
   done も died も無く切れた（時間・メモリ・人）→ FAIL ではない。始めるのをやめて人へ返す（同じ命令で続く）。
@@ -16,6 +16,7 @@ import sys, os, re, json, math, time, threading, argparse, calendar; HERE = os.p
 DOUGU = "MA_l_24_1"; STEPS = 64; DAN = {0: [], 1: ["MA_l_24_1", "MA_h_24_1"], 2: ["MA_h_36_2", "MA_l_36_1", "MA_h_36_1", "MA_l_36_2", "MA_l_36_3", "MA_h_36_3", "MC_l_36_1", "MC_h_36_1"], 3: ["MA_l_48_1", "MA_h_48_1"]}; ZENBU = DAN[1] + DAN[2] + DAN[3]
 BYOU, KOMI, MC, HI0 = {"24": 6., "36": 15.5, "48": 40.5}, 1.2, 1.5, 1.5      # 1 歩の秒（門込み、64 点、空いた時。980_LINES_G7.md 5.4 節の 6・980_LINES_W.md 5.5 節）。道具の走りの後は、実測の比 × 混み 1.2。MC の 1.5 は手で置いた上の側（測っていない）。HI0：道具の走りの前の、256 点と 64 点の比の見積もり（G7 の見積もり 15.5 → 23 と同じ。実の走りは、道具の走りの実測の比だけを使う）
 HIYOU, HIYOU_SEN = 60., 96.      # 8160212495 の ①（256 点の 12 本、コア時間）と、8160598174 の 2 の甲の線
+HIYOU_BYOU = 8.25                # ① の 60 を出した時の、格子 24 の 1 歩の秒（64 点の段 1 の MA_l_24_1・MA_h_24_1 の step_secs の平均 8.615・7.896 の平均。足し込み・門は別）。比の下の数は、これに上と同じ門の分 .6 を足す
 GB, MEM, H_DOUGU = {"24": 2, "36": 3, "48": 5}, {"24": 1., "36": 1.9, "48": 3.6}, .7
 class M4(DN.Dan):
     HY, SUB = "M4", "hon"
@@ -52,7 +53,7 @@ class M4(DN.Dan):
             elif not all('"paused"' in l for l in L): raise Kireta(f"道具の走り {name} が終わらずに切れた（メモリ・時間・人か、環境の門。gamen.txt）")
             else:
                 try:
-                    import dougu980 as DG; h, q, e = KU.load(A); c = DG.hiyou(A, B); k = KO.Kazu(); o = dict(steps=len(q) - 1, bit=not DG.hazure(A, B), ten=h["ten"], byou_ari=c["step_ari"], byou_nashi=c["step_nashi"], GB=c["peak_ari"], hi=(c["step_ari"] + .6)/6., core_h=(c["cpu_ari"] + c["cpu_nashi"])/3600, sumK_320=sum(KU.K(a, h["SGM"])[tuple(k["K.shiki"])] for a in q[1:])*h["M"]/(len(q) - 1), V=KU.V(q, h)); o["hiyou_12"] = HIYOU*o["hi"]
+                    import dougu980 as DG; h, q, e = KU.load(A); c = DG.hiyou(A, B); k = KO.Kazu(); o = dict(steps=len(q) - 1, bit=not DG.hazure(A, B), ten=h["ten"], byou_ari=c["step_ari"], byou_nashi=c["step_nashi"], GB=c["peak_ari"], hi=(c["step_ari"] + .6)/(HIYOU_BYOU + .6), core_h=(c["cpu_ari"] + c["cpu_nashi"])/3600, sumK_320=sum(KU.K(a, h["SGM"])[tuple(k["K.shiki"])] for a in q[1:])*h["M"]/(len(q) - 1), V=KU.V(q, h)); o["hiyou_12"] = HIYOU*o["hi"]
                 except Exception as e: o = dict(dame="読めない：" + type(e).__name__ + ": " + str(e)[:200])
         except Tomeru as e: s.wait = str(e); s.write(nani="道具の走り", name=name, kekka="始めない・続きが在る", wake=s.wait); s.matsu(g, na, e); return
         json.dump(dict(name=name, commit=s.commit, **o), open(d + "/kekka.json", "w"), ensure_ascii=False, indent=1); s.shiraseru(g, [na]) if "died" in o.get("dame", "") else s.na.sumi(na)
