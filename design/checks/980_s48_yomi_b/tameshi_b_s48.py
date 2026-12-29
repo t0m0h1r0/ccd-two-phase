@@ -274,6 +274,24 @@ def main(moto, kotei, hyou, oki):
     kitai("inf_hoka_no_hairetsu", npz_kae("s_000.npz", yobun=np.array([math.inf])), ji=ari, **dame)
     kitai("gate_saigo_kake", kw(lambda d: open(d + "/gate.jsonl", "w").writelines(json.dumps(dict(k=k)) + "\n" for k in (1, 10))), **dame)
 
+    # bn.json の形と、真偽の配列
+    def bn_kae(f):
+        def g(d):
+            t = open(d + "/bn.json").read().strip()
+            open(d + "/bn.json", "w").write(f(t))
+        return kw(g)
+
+    def bn_atai(ji):
+        return bn_kae(lambda t: json.dumps(dict(json.loads(t), B_N="@")).replace('"@"', ji) + "\n")
+    for na, f in (("2_gyou", lambda t: t + "\n" + t + "\n"), ("kara_gyou", lambda t: t + "\n\n"), ("2_kumi_1_gyou", lambda t: t + t + "\n"),
+                  ("fukusuu_gyou_no_1_kumi", lambda t: json.dumps(json.loads(t), indent=1) + "\n"), ("narabi", lambda t: "[" + t + "]\n")):
+        kitai("bn_" + na, bn_kae(f), **dame)
+    for na, ji in (("shingi", "true"), ("1e400_kazu", "1e400"), ("1e400_ji", '"1e400"'), ("nan_ji", '"nan"'), ("inf_kazu", "Infinity"), ("null", "null"), ("ji", '"x"'), ("retsu", "[1e-8]")):
+        kitai("bn_B_N_" + na, bn_atai(ji), **dame)
+    kitai("bn_kaigyou_nashi", bn_kae(lambda t: t))
+    kitai("bool_t", npz_kae("st_003.npz", t=True), ji=("数でない",), **dame)
+    kitai("bool_hoka_no_hairetsu", npz_kae("s_000.npz", yobun=np.array([False])), ji=("数でない",), **dame)
+
     # 紙の語：欠けと未達が同時なら未達
     o, sa = nagasu("kami", {L: ato(shi), H: U(2e-11)})
     miru("欠けと未達が同時", (o["sheets"]["S"]["row"], o["sheets"]["S"]["word"]) == (4, "未達") and sa[L]["row"] == 1 and sa[H]["row"] == 4)

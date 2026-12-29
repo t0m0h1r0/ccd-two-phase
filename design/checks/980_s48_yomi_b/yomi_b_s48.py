@@ -78,6 +78,21 @@ def atama_no_chigai(h, name):
     return f"head の sha256 が、走りの版と違うか欠ける：{'・'.join(w)}" if w else None
 
 
+def bn_no_chigai(d):
+    """bn.json は、全体が 1 行の 1 つの組。B_N は真偽でなく、倍精度で有限の数（書き手 bn980.py は字で書く）。違えば字"""
+    try:
+        t = open(d + "/bn.json", encoding="utf-8").read()
+        q = json.loads(t)
+        v = q["B_N"]
+        if len(t.splitlines()) != 1 or not isinstance(q, dict):
+            return "bn.json が、1 行の 1 つの組でない"
+        if isinstance(v, bool) or not isinstance(v, (str, int, float)) or not math.isfinite(float(v)):
+            return "bn.json の B_N が、倍精度で有限の数でない"
+    except Exception as e:
+        return f"bn.json が 1 つの組として読めないか、B_N が数でない（{type(e).__name__}）"
+    return None
+
+
 def joutai_no_warui(d):
     """状態のファイル（s_*.npz・st_*.npz）の全部の配列（読みに使わない t なども）。有限でない値か、読めない・数でない配列が在れば字（決め 18）"""
     for f in sorted(os.listdir(d)):
@@ -87,7 +102,7 @@ def joutai_no_warui(d):
             with np.load(f"{d}/{f}", allow_pickle=False) as q:
                 for k in q.files:
                     a = q[k]
-                    if a.dtype.kind not in "biufc":
+                    if a.dtype.kind not in "iufc":
                         return f"{f} の {k} が数でない"
                     if not np.isfinite(a).all():
                         return f"有限でない数：{f} の {k}"
@@ -100,7 +115,7 @@ class Hashiri3(D.Hashiri2):
     def yomu(s, hyou, kz, ks):
         try:
             super().yomu(hyou, kz, ks)
-            w = atama_no_chigai(s.h, s.name) or joutai_no_warui(s.d) or han_no_chigai(s.d)
+            w = atama_no_chigai(s.h, s.name) or bn_no_chigai(s.d) or joutai_no_warui(s.d) or han_no_chigai(s.d)
             if w:
                 raise Y.Kakeru(w)
         except Y.Kakeru:
