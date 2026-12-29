@@ -302,7 +302,8 @@ structure Tab (c : Consts) (t : TabConsts) (a : Aux) (R : Run V) : Prop where
   `h⁸` の内。`κ_0` は `R` に入っていないので、`R` の項では受からない）：`≤ C_R h^{4.5}·R + C_{R2}·R² + C_{R0}·h⁸` -/
   res_sum : ∀ M ≤ R.N, R.Win c.ε c.q M →
     ∑ n ∈ range M, a.res M n ≤ t.CR * (R.h ^ 4 * √R.h) * R.R + t.CR2 * R.R ^ 2 + t.CR0 * R.h ^ 8
-  /-- 粘性の散逸：`ν‖∇e_m‖² ≤ a(e_m, e_m)`（186 の定理 K の、後ろの項なしの形） -/
+  /-- 粘性の散逸：`ν‖∇e_m‖² ≤ a(e_m, e_m)`（186 の定理 K の、後ろの項なしの形。
+  2 相の粘性の並びによっては、後ろの項つきの紙の文より強い仮定になる） -/
   D_coer : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M, t.ν * a.D M n ^ 2 ≤ R.Ar M n
   /-- `‖∇e_m‖ ≥ 0` -/
   D_nonneg : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M, 0 ≤ a.D M n

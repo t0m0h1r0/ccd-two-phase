@@ -2,7 +2,7 @@ import Mathlib
 import CrestFormal.BudgetNow
 
 /-! 研究 #842（成果物 3 の段 1 の続き）：**全運動量の欠け `S(T)` の「推論の鎖」**。
-紙：`docs/notes/192_local_balance_theorem.md`（PR #885 の先頭 `ec48fe34` の版）の 10 節。
+紙：`docs/notes/192_local_balance_theorem.md`（PR #885 の先頭 `ec48fe34` の版。`G_n`・`β_n^Θ` は 2026-12-28 の版）の 10 節。
 
 **主な文は `order_total_Ω`**：点の写しの残りの和 `Σ_nΩ_n` に条件を置かず、右辺の丸めの項に残す（#1009。192 の 0 節の 2 つめの表）。系は、①`Σ_nΩ_n ≤ Kh^p`
 （残差の条件 `R ≤ Ch^p` の内）で読む `order_total_R`、②(Z3) を仮定する**丸めの和の仮定つき**の `order_total`。次数は同じ（主 4・系 3.5）。

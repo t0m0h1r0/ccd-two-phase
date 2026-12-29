@@ -3,7 +3,7 @@ import CrestFormal.BudgetChain
 
 /-! 研究 #842（成果物 3 の段 1 の続き）：**2026-12-26 の紙の直し 2 に合わせた「推論の鎖」**。
 紙：ノート 192 の写し（`design/842_local_balance_theorem.md`、head `8d70f0ea`）の 0・3・9 節と、
-#842 の D1 8087528056・8087765330、C 8087545466・8087773166。
+#842 の D1 8087528056・8087765330、C 8087545466・8087773166。`G_n`・`β_n^Θ` は 2026-12-28 の版の 192。
 
 直しの要点（紙）：Θ の残りの隙間の標本の間に、曲線の誤差 `ξ_n` に比例する項が在る。
 - (Z2) の最大の列 `Σ_n J_n^∞ ≤ K_J h^p` は**仮定のまま**で、今の入力から出るのは `C h^{p−1/2}` まで（`Z2MaxParts`）。
@@ -812,7 +812,8 @@ structure Z2MaxParts (g : GapConsts) (R : Run ι) (G : GapRun) : Prop where
   ω_sum : ∑ n ∈ range R.N, G.ω n ≤ g.Kω * R.h ^ R.p
   /-- 標本の点の食い違いの分の和（1 歩ごとの限りではない） -/
   β_sum : ∑ n ∈ range R.N, G.β n ≤ g.Kβ * R.h ^ R.p
-  /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴`（線が `τh⁴` に比例） -/
+  /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴`（線が `τh⁴` に比例）。
+  `ρ` は**測った**隙間で、測りの反復の残りは線の外（受け先は `ω`） -/
   stop : ∑ n ∈ range R.N, G.ρ n ≤ g.Kρ * R.h ^ (4:ℝ)
   /-- `Λ_M ≥ 0` -/
   Λ_nonneg : 0 ≤ G.Λ
@@ -979,7 +980,7 @@ structure Z2AllParts (g : GapConsts) (R : Run ι) (G : GapRun) : Prop where
   ω_sum : ∑ n ∈ range R.N, G.ω n ≤ g.Kω * R.h ^ R.p
   /-- 標本の点の食い違いの分の和（187 の結論と `R ≤ Ch^p` から：192 の 9 節。1 歩ごとの限りではない。余り 0） -/
   β_sum : ∑ n ∈ range R.N, G.β n ≤ g.Kβ * R.h ^ R.p
-  /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴` -/
+  /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴`。`ρ` は**測った**隙間で、測りの反復の残りは線の外（受け先は `ω`） -/
   stop : ∑ n ∈ range R.N, G.ρ n ≤ g.Kρ * R.h ^ (4:ℝ)
   /-- 曲線の傾きの誤差：`‖ξ_{θ,n}‖_{H¹} ≤ K_Ξh^p` -/
   slope : ∀ n < R.N, G.Ξ n ≤ g.KΞ * R.h ^ R.p
@@ -1119,7 +1120,7 @@ structure BandRowsStatic (c : Consts) (cB : ℝ) (R : Run ι) : Prop extends Ban
   /-- `Ω_n^帯 ≤ Ω_n`（帯の箱の台の上の L² は、相の全体の L² 以下） -/
   Ωle : ∀ n < R.N, R.Ωband n ≤ R.Ω n
 
-/-- 界面が動かない時の帯の読みの定数の組：`K_J`・`K_Ω` が `c_𝓑^{−1/2}` 倍（192 の 3 節の系 1・2 の証明）。 -/
+/-- 界面が動かない時の帯の読みの定数の組：`K_J`・`K_Ω` が `c_𝓑^{−1/2}` 倍（192 の 3 節の系 4 の証明）。 -/
 @[reducible] noncomputable def Consts.static (c : Consts) (cB : ℝ) : Consts :=
   { c with KJ := c.KJ / √cB, KΩ := c.KΩ / √cB }
 
