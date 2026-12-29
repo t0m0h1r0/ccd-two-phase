@@ -1,0 +1,219 @@
+{
+ "two_folds": "point",
+ "points_only": {
+  "n": 100000,
+  "T1": {
+   "point": 0.9985,
+   "none": 0.0015,
+   "flat": 0.0
+  },
+  "V1": {
+   "point": 1.0,
+   "none": 0.0,
+   "flat": 0.0
+  },
+  "new1": {
+   "point": 1.0,
+   "none": 0.0,
+   "flat": 0.0
+  },
+  "new2": {
+   "point": 1.0,
+   "none": 0.0,
+   "flat": 0.0
+  },
+  "share_mu_main": 0.0
+ },
+ "constant_0.03_of_7chi_added": {
+  "n": 99261,
+  "T1": {
+   "point": 0.9982,
+   "none": 0.0018,
+   "flat": 0.0
+  },
+  "V1": {
+   "point": 0.997,
+   "none": 0.003,
+   "flat": 0.0
+  },
+  "new1": {
+   "point": 1.0,
+   "none": 0.0,
+   "flat": 0.0
+  },
+  "new2": {
+   "point": 0.0,
+   "none": 1.0,
+   "flat": 0.0
+  },
+  "share_mu_main": 0.0
+ },
+ "constant_0.1_of_7chi_added": {
+  "n": 91832,
+  "T1": {
+   "point": 0.9423,
+   "none": 0.0577,
+   "flat": 0.0
+  },
+  "V1": {
+   "point": 0.3148,
+   "none": 0.6852,
+   "flat": 0.0
+  },
+  "new1": {
+   "point": 1.0,
+   "none": 0.0,
+   "flat": 0.0
+  },
+  "new2": {
+   "point": 0.0,
+   "none": 1.0,
+   "flat": 0.0
+  },
+  "share_mu_main": 0.0
+ },
+ "constant_0.3_of_7chi_added": {
+  "n": 97031,
+  "T1": {
+   "point": 0.0,
+   "none": 1.0,
+   "flat": 0.0
+  },
+  "V1": {
+   "point": 0.0064,
+   "none": 0.9936,
+   "flat": 0.0
+  },
+  "new1": {
+   "point": 0.0,
+   "none": 1.0,
+   "flat": 0.0
+  },
+  "new2": {
+   "point": 0.0,
+   "none": 1.0,
+   "flat": 0.0
+  },
+  "share_mu_main": 0.0
+ },
+ "pairs_stop0.5": {
+  "n": 100000,
+  "T1": {
+   "point": 0.0,
+   "none": 0.513,
+   "flat": 0.487
+  },
+  "V1": {
+   "point": 1.0,
+   "none": 0.0,
+   "flat": 0.0
+  },
+  "new1": {
+   "point": 0.9994,
+   "none": 0.0006,
+   "flat": 0.0
+  },
+  "new2": {
+   "point": 0.9993,
+   "none": 0.0007,
+   "flat": 0.0
+  },
+  "share_mu_main": 1.0
+ },
+ "pairs_stop0.1": {
+  "n": 20000,
+  "T1": {
+   "point": 0.0,
+   "none": 0.7264,
+   "flat": 0.2736
+  },
+  "V1": {
+   "point": 1.0,
+   "none": 0.0,
+   "flat": 0.0
+  },
+  "new1": {
+   "point": 1.0,
+   "none": 0.0,
+   "flat": 0.0
+  },
+  "new2": {
+   "point": 1.0,
+   "none": 0.0,
+   "flat": 0.0
+  },
+  "share_mu_main": 1.0
+ },
+ "constant_mean_only": {
+  "n": 10,
+  "T1": {
+   "point": 0.0,
+   "none": 0.0,
+   "flat": 1.0
+  },
+  "V1": {
+   "point": 0.0,
+   "none": 0.0,
+   "flat": 1.0
+  },
+  "new1": {
+   "point": 0.0,
+   "none": 0.0,
+   "flat": 1.0
+  },
+  "new2": {
+   "point": 0.0,
+   "none": 0.0,
+   "flat": 1.0
+  },
+  "share_mu_main": 1.0
+ },
+ "independent_noise": {
+  "n": 134255,
+  "T1": {
+   "point": 0.0493,
+   "none": 0.5475,
+   "flat": 0.4032
+  },
+  "V1": {
+   "point": 0.0501,
+   "none": 0.7159,
+   "flat": 0.2339
+  },
+  "new1": {
+   "point": 0.1838,
+   "none": 0.7972,
+   "flat": 0.019
+  },
+  "new2": {
+   "point": 0.0278,
+   "none": 0.9533,
+   "flat": 0.019
+  },
+  "share_mu_main": 0.0648
+ },
+ "independent_noise_mean_only": {
+  "n": 63384,
+  "T1": {
+   "point": 0.0882,
+   "none": 0.6891,
+   "flat": 0.2228
+  },
+  "V1": {
+   "point": 0.1506,
+   "none": 0.6385,
+   "flat": 0.211
+  },
+  "new1": {
+   "point": 0.1506,
+   "none": 0.6267,
+   "flat": 0.2228
+  },
+  "new2": {
+   "point": 0.0882,
+   "none": 0.6891,
+   "flat": 0.2228
+  },
+  "share_mu_main": 1.0
+ }
+}
