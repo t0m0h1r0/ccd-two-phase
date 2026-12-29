@@ -1,7 +1,7 @@
 """#980 中が重い滴の波 W（W3・W4 の 12 本。Wh）と、流れに乗せた波 B（2 本）の 256 点の読みの台本 b。読みと、表の字で決まらない所は README.md。
 yomi.py Wh|B ROOT --y 流す版40桁 --dai DIR [--dan 1]                          札と欠けだけ（値を出さない。許しの行は見ない）
 yomi.py Wh ROOT --y … --dai DIR --s0 S0の場所 --open 紙のSHA256 --kumi 組 [--notrun 名 …]
-yomi.py B  ROOT --y … --dai DIR --open 紙のSHA256 --kumi 組 [--p0l DIR] [--p0h DIR] [--wl 出力.json] [--wh 出力.json] [--notrun 名 …]
+yomi.py B  ROOT --y … --dai DIR --open 紙のSHA256 --kumi 組 --g7d2 投稿番号 [--p0l DIR] [--p0h DIR] [--wl 出力.json] [--wh 出力.json] [--notrun 名 …]
 --open の時は、値を読む前に main の docs/now.md の許しの行を tools/ops/open_gate.py で照らす。
 ROOT：走りの名のフォルダが並ぶ所。DIR：流した版（Y）の design/checks/980_dai。"""
 import sys, os, re, json, math, argparse, hashlib, subprocess, collections, numpy as np
@@ -26,6 +26,8 @@ TJ = np.arange(16)/40.
 S_START = dict(l=complex(-3.51323226, 9.73412177), h=complex(-2.572124, 10.969089))
 LINE = {"W_h": (.0007, .007), "B_l": (.00035, .007), "B_h": (.0007, .007)}     # 角振動数、減衰率（割合）
 A0_MAX, RATIO, Y1_WIDTH = 1e-3, 3.3, 1e-10
+VERSIONS = dict(Wh={"元の表": "8ac8341019bfb706747d916b5d6772e36c19daa9", "軽い表の補い": "696c4238e110c44523dff289d501048652919d0b", "この紙": TABLE},     # 結果に書く版（各表の 4 節）
+                B={"元の表": "2032a2a4d65e9ddea9ab43a7c0ca9e031ec6ff39", "この紙": TABLE})
 def msteps(name):
     q = name.split("_"); n = int(q[2]); return n, q[3], int(q[4]) if len(q) == 5 else round(T*n*n/1.8)
 rms = lambda x: float(np.sqrt(np.mean(np.square(x))))
@@ -238,7 +240,7 @@ def load(d, name, evalz, values):
         elif k == 0 and done and not B: inv.append("状態 s_000 に始めの速度 y1 が無い")
         cells_of[k] = [int(x) for x in cells]
         if k not in used: continue
-        if not np.isfinite(c).all(): (fail if B else inv).append(f"状態 s_{k:03d} の曲線が有限でない"); continue
+        if not np.isfinite(c).all(): (fail if B else inv).append(f"状態 s_{k:03d} の曲線が有限でない"); o["cand"] = True; continue
         if c.shape != (2*n//3,): inv.append(f"状態 s_{k:03d} の点の数が違う"); continue
         cur[k] = c
     if differ: inv.append(f"状態の cells が{'' if B else ' 0 でないか'}記録と違う：歩 {differ[0]} ほか {len(differ)} 所")
@@ -354,6 +356,8 @@ def common(r, q):
 UNDIFF = lambda runs, key: [k for k, r in runs.items() if r[key]]
 NOWORD = "語を付けない（P 統括へ）"
 WORD = {"合格": "線の内", "未達": "FAIL（行 6）", "間": "判定不能（行 5）"}
+AWASE = "この台本は合わせの語を付けない（両方の組を読んだ後に P 統括が合わせ、V 検証が照らす）"     # 8191451683 の 11
+MINAI = {"発散": "表に定めが無いので見ていない"}                                                  # 8191451683 の 7
 def judge_wh(runs, a_ans, s0max):
     out = {}
     for nm in WH:
@@ -393,7 +397,8 @@ def judge_wh(runs, a_ans, s0max):
                 Fx = max([F, *unread]); wx, lx, hx = two_ends(d[i], d[i + 1], Fx)
                 if wx != word:
                     u.update(F_with_unread=Fx, low_with_unread=lx, high_with_unread=hx, inout_with_unread=wx)
-                    if u["label"] not in ("INVALID", "NOT RUN"): u["label"] = NOWORD
+                    if u["label"] not in ("INVALID", "NOT RUN"):
+                        u["label"] = NOWORD; u["unread_floor_runs"] = [x for x in four if out[x]["state"] != "OK"]     # 8191451683 の 4
             if len(have) < 4: u["F_note"] = f"F は読める {len(have)} 本の最大（4 本でない）"
             two = [x for x in four if 2 in out[x]["rows"]]
             if two: u["row2_runs"] = two
@@ -404,14 +409,15 @@ def judge_wh(runs, a_ans, s0max):
     setting, shad = UNDIFF(runs, "setting"), {k: runs[k]["sha_differs"] for k in out if runs[k].get("sha_differs")}
     g = dict(fails=fails, sha_differs=shad, setting_differs=setting, tenhyou_differs=UNDIFF(runs, "tenhyou"), y1_diff=[[a, b, d] for a in out for b, d in runs[a]["y1_diff"].items()],
              to_P=sorted(set(setting) | set(UNDIFF(runs, "tenhyou")) | {k for k, q in out.items() if q["state"] != "OK"}),
-             row2_units={k: u["row2_runs"] for k, u in units.items() if "row2_runs" in u}, unworded_units=[k for k, u in units.items() if u["label"] == NOWORD])
-    if shad: g.update(i=NOWORD, G4=NOWORD)
-    elif fails: g.update(i="未達", G4="未達")
-    elif setting: g.update(i=NOWORD, G4=NOWORD)
-    else: g.update(i="判定不能", G4="判定不能")
+             row2_units={k: u["row2_runs"] for k, u in units.items() if "row2_runs" in u}, unworded_units=[k for k, u in units.items() if u["label"] == NOWORD],
+             unread_floor_runs={k: u["unread_floor_runs"] for k, u in units.items() if "unread_floor_runs" in u})
+    if fails: g.update(i="未達", G4="未達")          # 固定の表の「読みの順」の「FAIL が 1 つでも在れば未達」が先
+    elif shad or setting: g.update(i=NOWORD, G4=NOWORD)
+    else: g.update(i=AWASE, G4=AWASE)
+    g["kono_kumi"] = "全部 線の内" if inside else "FAIL が在る" if fails else "判定不能"
     if inside: g["sentence"] = "中が重い滴の 12 本は線の内。格子 48 で時間 2 次と合い、答えに届いた。空間の次数は、この格子の幅では読めない"; g["i_note"] = "(イ) は軽い滴の 14 本と合わせた 26 本で 1 つ"
     g["koumoku16"] = "この台本では動かさない"
-    return dict(runs=out, units=units, group=g, a_answer=list(a_ans))
+    return dict(runs=out, units=units, group=g, a_answer=list(a_ans), not_checked=MINAI)
 def judge_b(runs, ans, p0, w):
     """ans：滴 -> a_答。p0：滴 -> (名, max sqrt(2 kin_U)) か None。w：滴 -> W の読みの出力の runs.W_?_48_1 か None"""
     out = {}
@@ -445,11 +451,12 @@ def judge_b(runs, ans, p0, w):
     setting = UNDIFF(runs, "setting"); tenhyou = UNDIFF(runs, "tenhyou")
     g = dict(fails=fails, clean_fails=[k for k in fails if runs[k]["clean"]], sha_differs={k: runs[k]["sha_differs"] for k in out if runs[k].get("sha_differs")},
              setting_differs=setting, tenhyou_differs=tenhyou, to_P=sorted(set(setting) | set(tenhyou) | {k for k, q in out.items() if q["state"] != "OK"}))
-    if g["clean_fails"]: g["G7"] = "未達"
-    elif setting or tenhyou: g["G7"] = NOWORD
-    elif all(q["label"] == "線の内" for q in out.values()): g["G7"] = "B の 2 本は線の内（G7 の語は P の 14 本と合わせて決まる）"
-    else: g["G7"] = "判定不能"
-    return dict(runs=out, group=g, a_answer={d: list(v) for d, v in ans.items()})
+    # died・有限でない数の FAIL は、版や設定が違っても「未達」のまま（8191451683 の 2・3・6）
+    if g["clean_fails"] or any(runs[k]["cand"] for k in fails): g["G7"] = "未達"
+    elif fails or setting or tenhyou: g["G7"] = NOWORD
+    else: g["G7"] = AWASE
+    g["kono_kumi"] = "2 本とも線の内" if all(q["label"] == "線の内" for q in out.values()) else "FAIL が在る" if fails else "判定不能"
+    return dict(runs=out, group=g, a_answer={d: list(v) for d, v in ans.items()}, not_checked=MINAI)
 # ---- 答えと曲線（使ってよい共有の物だけ）----
 def shared(dai, crest_dir):
     sys.path[:0] = [crest_dir, dai]
@@ -465,7 +472,7 @@ def shared(dai, crest_dir):
 def main(argv, gate_repo=None, ver_repo=None):
     p = argparse.ArgumentParser(); p.add_argument("kind", choices=("Wh", "B")); p.add_argument("root"); p.add_argument("--y", required=True); p.add_argument("--dai", required=True)
     p.add_argument("--crest", default=os.path.join(TOP, "crest/step")); p.add_argument("--dan", type=int, choices=(1, 2)); p.add_argument("--aru", type=int)
-    p.add_argument("--open"); p.add_argument("--kumi"); p.add_argument("--notrun", nargs="*", default=[])
+    p.add_argument("--open"); p.add_argument("--kumi"); p.add_argument("--notrun", nargs="*", default=[]); p.add_argument("--g7d2", type=int)
     for f in ("--s0", "--p0l", "--p0h", "--wl", "--wh"): p.add_argument(f)
     o = p.parse_args(argv); K = o.kind
     if K == "B" and o.dan: print("B に段は無い"); return 3
@@ -476,22 +483,25 @@ def main(argv, gate_repo=None, ver_repo=None):
     if o.open is not None:
         if o.open != PAPER[K][1]: print("紙の SHA-256 が違う：値を出さない"); return 3
         if not o.kumi or not re.fullmatch(KUMI[K], o.kumi): print(f"--kumi は {KUMI[K]}：値を出さない"); return 3
+        if K == "B" and not (o.g7d2 and o.g7d2 > 0): print("B は G7 の段 2 を読み終えた後にだけ開く（--g7d2 に読みの投稿番号）：値を出さない"); return 3     # 8191451683 の 8
         sys.path.append(TOP); from tools.ops.open_gate import require_open
         try: require_open(TABLE, o.kumi, **({} if gate_repo is None else dict(repo=gate_repo)))
         except SystemExit as e: print(f"許しの行の照らし：{e}"); return 3
     opened = o.open is not None
     names = BN if K == "B" else WH1 if o.dan == 1 else WH
     evalz, ans, _ = shared(os.path.abspath(o.dai), os.path.abspath(o.crest))
-    runs = {n: load(os.path.join(o.root, n), n, evalz, opened) for n in names}
+    runs = {n: load(os.path.join(o.root, n), n, evalz, False) for n in names}          # 先に、量を作らずに形を見る
     unfinished = [n for n, r in runs.items() if r["state"] == "NOTRUN"]
-    runs = cross(runs, expect, show=opened)
+    runs = cross(runs, expect, show=False)
     cand = [n for n, r in runs.items() if r["cand"]]; held = {n: r["rare"] for n, r in runs.items() if r["rare"]}
-    if not opened: print(json.dumps({n: dict(state=r["state"], why=r["why"], note=r["note"], **({"中断の形": r["rare"]} if r["rare"] else {}), **({"candidate": "「未達」の候補（died か有限でない数）"} if r["cand"] else {})) for n, r in runs.items()}, ensure_ascii=False, indent=1)); return 0
+    kouho = "「未達」の候補" if K == "B" else "「判定不能」の候補"                          # 8191451683 の 10
+    if not opened: print(json.dumps({n: dict(state=r["state"], why=r["why"], note=r["note"], **({"中断の形": r["rare"]} if r["rare"] else {}), **({"candidate": kouho + "（died か有限でない数）"} if r["cand"] else {})) for n, r in runs.items()}, ensure_ascii=False, indent=1)); return 0
     if held:          # 8191212943：中断の際の珍しい形が実の走りに在れば、どの走りの値も出さず、走りの名と形の名だけを P 統括へ
-        print(json.dumps(dict(to_P="中断の形が在る：開かずに P 統括へ", held=held, mitatsu_kouho=cand), ensure_ascii=False, indent=1)); return 3
+        print(json.dumps({"to_P": "中断の形が在る：開かずに P 統括へ", "held": held, kouho: cand}, ensure_ascii=False, indent=1)); return 3
     wait = [n for n in unfinished if n not in o.notrun]
     if wait: print("NOT RUN の走りが --notrun に無い：値を出さない " + " ".join(wait)); return 3
-    extra = dict(paper_sha256=PAPER[K][1], table=TABLE, permit=o.kumi, y=o.y, aru=o.aru)
+    runs = cross({n: load(os.path.join(o.root, n), n, evalz, True) for n in names}, expect)
+    extra = dict(paper_sha256=PAPER[K][1], table=TABLE, permit=o.kumi, y=o.y, aru=o.aru, g7d2=o.g7d2, versions=VERSIONS[K])
     if K == "Wh":
         try: s0name, s0max = load_s0(o.s0)
         except Exception as e: print(f"床の S0 が読めない：値を出さない（{type(e).__name__}: {e}）"); return 3
