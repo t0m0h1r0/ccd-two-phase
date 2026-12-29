@@ -165,7 +165,7 @@ def tsuzuri(k):
 def hashiri(root, name, hiraku=True):
     """走り 1 本。hiraku=False なら s_*.npz の中を読まず、量も出さない。
     札：INVALID（訳の番号 1 頭の ten・hyou／2 止まった／3 有限でない数／4 cells／5 頭の設定）、NOT RUN（6）、INVALID（7 欠け・食い違い）、読める"""
-    d = os.path.join(root, name); n, pos, M = toku(name); nc = 2*n//3; tau = T/M; L = gyou(d); W = {i: [] for i in range(1, 8)}; chui = []; r = dict(name=name, ryou={})
+    d = os.path.join(root, name); n, pos, M = toku(name); nc = 2*n//3; tau = T/M; L = gyou(d); W = {i: [] for i in range(1, 8)}; chui = []; r = dict(name=name, ryou={}, kiroku=bool(L), hajime={})
     koware = [(i, l) for i, l, q in L if q is None]; ok = [(i, q) for i, _, q in L if q is not None]; kowa_keys = {i: michi(l) for i, l in koware}
     # --- 頭
     heads = [(i, q["head"]) for i, q in ok if isinstance(q.get("head"), dict)]; h = heads[0][1] if heads else {}
@@ -180,6 +180,7 @@ def hashiri(root, name, hiraku=True):
         if x: chui.append("頭の台本の SHA に無いファイル：" + "・".join(x))
         if y: chui.append("頭の台本の SHA に、Y の一覧に無いファイル：" + "・".join(y))
         if h.get("start_sha256") is None: nai.append("start_sha256")
+        else: r["hajime"]["atama"] = str(h["start_sha256"])
         if chi: W[5].append("頭の設定が違う：" + "・".join(chi))
         if nai: W[7].append("頭の欄が無い：" + "・".join(nai))
         if len(heads) > 1: W[7].append(f"頭が {len(heads)} つ在る")
@@ -188,6 +189,10 @@ def hashiri(root, name, hiraku=True):
     died = [(q["died"], str(q.get("why", ""))) for _, q in ok if "died" in q] + [("？", "壊れた行の中") for i, _ in koware if ("died",) in kowa_keys[i][0]]
     done = any(q.get("done") is True for _, q in ok)      # 書きかけの done の行は NOT RUN（8173613033 の 4）
     for k, why in died: W[2].append(f"この組で止まった：{name} の歩 {k}（{why[:200]}）")
+    q = ok[-1][1].get("rec") if ok else None      # run980.py は、歩の行の次に died を書く。その間で殺された形（後ろに在ってよいのは壊れた行だけ）
+    if not died and not done and isinstance(q, dict):
+        x = [t for t, y in (("area が有限でない", isnum(q.get("area")) and not fin(q["area"])), ("点が外へ出た（bad_w が 0 でない）", isnum(q.get("bad_w")) and not q["bad_w"] == 0)) if y]
+        if x: W[2].append(f"この組で止まった：{name} の歩 {q.get('k')}（{'・'.join(x)}。died の行を書く前に切れた）")
     # --- 歩の記録
     recs, juu = {}, []; kari = []
     for i, q in ok:
@@ -247,6 +252,7 @@ def hashiri(root, name, hiraku=True):
         try:
             with np.load(f, allow_pickle=False) as q: c, ce = np.asarray(q["c1"]), np.asarray(q["cells"]) if "cells" in q else None
         except Exception: f_yomenai.append(k); continue
+        if k == 0: r["hajime"]["nakami"] = hashlib.sha256(c.tobytes()).hexdigest()
         if c.shape != (nc,) or not np.iscomplexobj(c): f_kata.append(k); continue
         if not np.isfinite(c).all(): f_nan.append(k)
         else: C[k] = c
@@ -257,7 +263,7 @@ def hashiri(root, name, hiraku=True):
     if f_c1: W[4].append(f"状態の cells が 0 でない：歩 {tsuzuri(f_c1)}")
     for t, k in (("状態のファイルが無い", f_nai), ("状態のファイルが読めない", f_yomenai), ("c1 の形が違う", f_kata), ("状態に cells が無い", f_cells)):
         if k: W[7].append(f"{t}：歩 {tsuzuri(k)}")
-    if 0 in C and h.get("start_sha256") not in (None, hashlib.sha256(C[0].tobytes()).hexdigest()): W[5].append("始めの状態が違う：s_000 の曲線が、頭の start_sha256 と合わない")
+    if len(set(r["hajime"].values())) > 1: W[5].append("始めの状態が違う：s_000 の曲線が、頭の start_sha256 と合わない")
     if not done and not died: W[6].append("記録が無い" if not L else f"done も died も無い（歩の記録 {len(recs)} / {M + 1}" + ("、paused で終わる" if ok and "paused" in ok[-1][1] else "") + "）")
     z0 = chuushin(n, pos); a16 = [a_kyokusen(C[M*j//15], z0) if M*j//15 in C else None for j in range(16)] if hiraku else []; k = [j for j, x in enumerate(a16) if x is not None and not fin(x)]
     if k: W[3].append(f"a(t_j) が有限でない：j = {tsuzuri(k)}"); a16 = [None if j in k else x for j, x in enumerate(a16)]
@@ -290,10 +296,29 @@ def yomu_s0(d):
     if sorted(u) != list(range(K + 1)): tomeru(f"時刻 .375 までの歩がそろわない（{len(u)} / {K + 1}）")
     return name, max(u.values())
 
+# ---------- 始めの状態（8184284558・8184337067） ----------
+def hajime(Q, na):
+    """同じ格子・同じ位置の走りで、始めの状態の SHA-256（頭の start_sha256 と、s_000 の c1 の中身）が 1 つでないか、1 本の中で頭と中身が違えば、その位置の走りを全部 INVALID にする。
+    途中で切れた走りも。記録の無い走りは NOT RUN のまま。戻り：(札を直した Q の写し, {位置の名: {SHA: [どの走りの頭／s_000]}})"""
+    Q = {m: dict(Q[m]) for m in na}; o = {}
+    for kumi in dict.fromkeys(toku(m)[:2] for m in na):
+        ms = [m for m in na if toku(m)[:2] == kumi]; v = {}
+        for m in ms:
+            for k, t in (("atama", "頭"), ("nakami", "s_000")):
+                if k in Q[m]["hajime"]: v.setdefault(Q[m]["hajime"][k], []).append(f"{m} の {t}")
+        if len(v) < 2: continue
+        na_ = f"格子 {kumi[0]}・位置 {kumi[1]}"; o[na_] = v
+        for m in ms:
+            q = Q[m]
+            if not q["kiroku"]: continue
+            if q["ban"] is None or q["ban"] > 5: q["ban"] = 5
+            q["fuda"] = "INVALID"; q["wake"] = q["wake"] + [f"始めの状態の SHA が {na_} の中で 1 つでない（この位置の走りは全部 INVALID）"]
+    return Q, o
+
 # ---------- 語 ----------
 def hantei(Q, dan, s0=None, aa=None):
     """Q：{名: hashiri の戻り}。s0：(名, S0 の最大)（段 2 だけ）。aa：a_答 の 16 点（試しで替える時だけ渡す）"""
-    na = DAN[1] if dan == 1 else ZENBU; t = np.arange(16)/40; aa = np.array([a_kotae(x) for x in t]) if aa is None else np.asarray(aa, float); s_k = atehame(aa[1:], t[1:]); D = {}; FA, INV, NOT, YOM, CH = [], [], [], [], []
+    na = DAN[1] if dan == 1 else ZENBU; Q, HJ = hajime(Q, na); t = np.arange(16)/40; aa = np.array([a_kotae(x) for x in t]) if aa is None else np.asarray(aa, float); s_k = atehame(aa[1:], t[1:]); D = {}; FA, INV, NOT, YOM, CH = [], [], [], [], []
     o = dict(hyou=[MOTO, HOSOKU, HYOU], dan=dan, a_kotae=aa.tolist(), s_kotae=None if s_k is None else [s_k.real, s_k.imag], hashiri=D, tani={}, yuka={})
     def ireru(f, x): (INV if f == "INVALID" else NOT).append(x)
     for m in na:
@@ -347,7 +372,10 @@ def hantei(Q, dan, s0=None, aa=None):
     wakare = {f: v for f, v in wakare.items() if len(v) > 1 or f in Y_MEI and Y_MEI[f] not in v}; o["sha_wakare"] = wakare; o["Y"] = Y_HAN
     for f, v in wakare.items():
         for h, ms in v.items(): CH.append(f"台本の SHA：{f} が {h}" + ("（Y と同じ）" if Y_MEI.get(f) == h else "（Y と違う）" if f in Y_MEI else "（Y の一覧に無いファイル）") + f"：{len(ms)} 本（{'、'.join(ms)}）")
-    if wakare and FA: CH.append("頭の台本の SHA が Y と同じ走りだけでできた走り・単位に FAIL が在る（語は付けず、P 統括へ）")
+    o["hajime_wakare"] = HJ
+    for k, v in HJ.items():
+        for h, x in v.items(): CH.append(f"始めの状態の SHA：{k} の {h}：{'、'.join(x)}")
+    if (wakare or HJ) and FA: CH.append("頭の台本の SHA が Y と同じで、始めの状態もそろった走りだけでできた走り・単位に FAIL が在る（語は付けず、P 統括へ）")
     for m in na:
         if D[m]["fuda"] != "読める" and D[m].get("sen11_naigai") == "外": CH.append(f"{m} は {D[m]['fuda']} だが、読めた量は線 11 の外")
     for g in o["tani"].values():
@@ -357,7 +385,8 @@ def hantei(Q, dan, s0=None, aa=None):
     else: o["kumi"] = "未達" if FA else "判定不能" if INV or NOT or YOM else "線の内"
     o["i"] = o["G4"] = "未達" if FA else "判定不能"
     if settei and not FA: o["kumi"] = o["i"] = o["G4"] = "付けない（設定の違う走りが在る。P 統括の 1 行まで）"      # 8173613033 の 2 の ②
-    if wakare: o["kumi"] = o["i"] = o["G4"] = "付けない（頭の台本の SHA が、走りの間か Y と違う。P 統括の 1 行まで）"      # FAIL が在っても。8174091878
+    x = (["頭の台本の SHA が、走りの間か Y と違う"] if wakare else []) + (["始めの状態の SHA が、同じ格子・位置の中で違う"] if HJ else [])
+    if x: o["kumi"] = o["i"] = o["G4"] = f"付けない（{'。'.join(x)}。P 統括の 1 行まで）"      # FAIL が在っても。8174091878・8184284558
     o["koumoku16"] = "判定不能のまま（中が重い滴の W3・W4 が無い）"
     return o
 
@@ -392,6 +421,7 @@ def main(a=None, nmon=None):
     Q = {m: hashiri(a.root, m, False) for m in na}
     if not a.hiraku:
         for m, q in Q.items(): print(f"{m}：{q['fuda']}（歩 {q['aruita']}/{toku(m)[2]}）" + "".join("\n  - " + w for w in q["wake"]))
+        for k, v in hajime(Q, na)[1].items(): print(f"始めの状態の SHA（頭だけを見た）が {k} の中で違う：" + "／".join(f"{h}：{'、'.join(x)}" for h, x in v.items()))
         if a.s0: print("床の S0：" + yomu_s0(a.s0)[0] + " は読める（値は出さない）")
         print("値は開いていない"); return 0
     if not a.ki or not a.out: raise SystemExit("開かない：--ki と --out が要る")
