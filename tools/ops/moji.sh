@@ -2,11 +2,13 @@
 # 字の照らし（#1040）。手で python を書かずに、台帳を通して呼ぶ。することは次の 2 つだけで、渡された命令や python は流さない。
 #   moji.sh same  A B    A と B の字が一字ずつ同じか（同じ：符号 0。違う：符号 3 と、最初に違う行の番号）
 #   moji.sh count A B    A の字（終わりの改行 1 つは除く）が B に何回在るか
+# 台帳の入口は、環境の変数 MOJI_LEDGER で必ず渡す（値は HOST.md の台帳の入口）。空か、無いか、ファイルでなければ、何もせず止まる（符号 2）。
+# この道具は、自分のクローンの main と同じ版を流す。名が leak で始まる .toml は断る。
 # 中で台帳の run（名と見積もりは固定）を通す。台帳が断ったら流さず、台帳の字と符号をそのまま返す。
 # 読むのは引数の 2 つのファイルだけで、中身は出さない。字の文書（.md .txt .py .sh .toml .lean）の外と、走りの出力の置き場らしい所は断る（符号 2）。
 set -u
-here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd) || exit 2
 [ "$#" -eq 3 ] && { [ "$1" = same ] || [ "$1" = count ]; } || { echo "usage: moji.sh same|count A B" >&2; exit 2; }
+[ -n "${MOJI_LEDGER:-}" ] && [ -f "$MOJI_LEDGER" ] || { echo "moji: 台帳の入口が無い（MOJI_LEDGER に HOST.md の台帳の入口を渡す）" >&2; exit 2; }
 code=$(cat <<'PY'
 import os, stat, sys
 
@@ -24,6 +26,8 @@ def read(p):
         parts = q.split(os.sep)
         if os.path.splitext(q)[1] not in (".md", ".txt", ".py", ".sh", ".toml", ".lean"):
             no("字の文書でない形のファイル")
+        if parts[-1].lower().startswith("leak") and parts[-1].lower().endswith(".toml"):
+            no("名が leak で始まる .toml")
         if any(x in ("_out", "runs", "dan1", "dan2", "dougu") or x.endswith(("_deta", "_dan1", "_dan2")) for x in parts[:-1]):
             no("走りの出力の置き場の名")
         d = os.path.dirname(q)
@@ -61,4 +65,4 @@ if not x:
 print(f"{y.count(x)} 回")
 PY
 )
-exec "$here/ledger.sh" run "moji-$$" 0.001 1 -- python3 -I -B -c "$code" "$1" "$2" "$3"
+exec bash "$MOJI_LEDGER" run "moji-$$" 0.001 1 -- python3 -I -B -c "$code" "$1" "$2" "$3"

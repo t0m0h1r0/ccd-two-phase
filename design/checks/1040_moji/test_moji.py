@@ -1,4 +1,4 @@
-"""tools/ops/moji.sh の試験。python test_moji.py 空の置き場。道具の写しを置き場に置き、隣の ledger.sh は偽物（本物の台帳は呼ばない）。
+"""tools/ops/moji.sh の試験。python test_moji.py 空の置き場。道具の写しを置き場に置き、MOJI_LEDGER で偽の ledger.sh を渡す（本物の台帳は呼ばない）。呼んだ側の環境と HOME は引き継がない。
 最初の 2 行で偽物が使われる事を確かめ、外れたら残りを流さずに終わる。"""
 import os, shutil, subprocess, sys
 
@@ -26,8 +26,12 @@ def put(p, s):
     return T + "/f/" + p
 
 
-def run(*a):
-    r = subprocess.run(["bash", T + "/ops/moji.sh", *a], capture_output=True, text=True, timeout=60)
+os.makedirs(T + "/home")
+ENV = {"PATH": "/usr/bin:/bin", "HOME": T + "/home", "LANG": "C.UTF-8", "MOJI_LEDGER": T + "/ops/ledger.sh"}
+
+
+def run(*a, env=ENV):
+    r = subprocess.run(["bash", T + "/ops/moji.sh", *a], capture_output=True, text=True, timeout=60, env=env)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -46,14 +50,14 @@ def stop():
     sys.exit(1)
 
 
-# 偽物の確かめ 1：流す前に、写しの字を見る。台帳を呼ぶのは隣の ledger.sh の 1 行だけ。
+# 偽物の確かめ 1：流す前に、写しの字を見る。台帳を呼ぶのは MOJI_LEDGER の 1 行だけ。
 code = [x.strip() for x in open(T + "/ops/moji.sh", encoding="utf-8") if not x.lstrip().startswith("#")]
-yobu = [x for x in code if "ledger" in x]
-tokoro = [x for x in code if x.startswith("here=")]
-row("台帳を呼ぶのは隣の ledger.sh の 1 行だけ", not os.path.islink(T + "/ops/moji.sh") and len(yobu) == 1 and yobu[0].startswith('exec "$here/ledger.sh" run ') and len(tokoro) == 1 and tokoro[0].startswith('here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)'), str(yobu + tokoro))
+yobu = [x for x in code if "ledger" in x.lower() and x.startswith("exec ")]
+row("台帳を呼ぶのは MOJI_LEDGER の 1 行だけ", len(yobu) == 1 and yobu[0].startswith('exec bash "$MOJI_LEDGER" run ') and not any("ledger.sh" in x for x in code), str(yobu))
 BAD and stop()
 
 a, b, c = put("d/a.md", "一行\nひみつの字\n"), put("d/b.md", "一行\nひみつの字\n"), put("d/c.md", "一行\nひみつの宇\n")
+# 偽物の確かめ 2：印だけを返す偽の台帳で 1 回流し、印と符号が返る事を見る。
 # 偽物の確かめ 2：印だけを返す偽の台帳で 1 回流し、印と符号が返る事を見る。
 ledger(MARK)
 r, o = run("same", a, b); row("偽の台帳が使われている（印と符号 7）", r == 7 and "NISE-SHIRUSHI" in o and "同じ" not in o, o)
@@ -96,5 +100,13 @@ row("ほかの働き・引数の不足・空の字・無いファイルは断る
 mae = yobi()
 got = [run(*x) for x in ((), ("same",), ("same", a), ("count", a), ("same", a, b, a), ("sh", a, b))]
 row("引数の欠け・余り・ほかの働きは、使い方を出して台帳を呼ばない", all(r == 2 and "usage:" in o for r, o in got) and yobi() == mae, str(got))
+ledger(YES)
+mae = yobi()
+nai = [{k: v for k, v in ENV.items() if k != "MOJI_LEDGER"}, {**ENV, "MOJI_LEDGER": ""}, {**ENV, "MOJI_LEDGER": T + "/ops/nai.sh"}]
+got = [run("same", a, b, env=e) for e in nai]
+row("台帳の入口が無い・空・ファイルでない：隣の ledger.sh を代わりに呼ばず、止まる", all(r == 2 and "台帳の入口が無い" in o and "同じ" not in o for r, o in got) and yobi() == mae, str(got))
+got = [run("same", a, put(p, "ひみつ")) for p in ("d/leak-local.toml", "d/LeakList.toml")]
+row("名が leak で始まる .toml は断り、中身は出さない", all(r == 2 and "読まない" in o and "ひみつ" not in o for r, o in got), str(got))
+row("対照：ほかの名の .toml は読める", run("same", put("d/project.toml", "x"), T + "/f/d/project.toml")[0] == 0)
 print(f"{N[0]} rows, {len(BAD)} bad")
 sys.exit(bool(BAD))
