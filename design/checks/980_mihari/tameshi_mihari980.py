@@ -13,7 +13,7 @@ VER = "a"*40
 HID = {n: hashlib.sha256(("hidden " + n).encode()).hexdigest() for n in ("r3r_d.py", "r3t.py", "r2move.py", "r3o2.py")}
 PATHS = [DAI + f for f in ("run980.py", "kotei980.json", "kotei_wb980.json", "start145.py", "kotei980.py", "mondai980.py", "nami980.py", "nami_omoi980.py", "wb980.py", "kn980.py")] + [
     "crest/step/setups/stop_tau_h4/stop.py"] + ["crest/step/" + f for f in ("fastA.py", "fastpy.py", "theta.py", "r2space.py", "r3g.py", "r3t.py", "r3r_d.py", "r3o2.py", "r2move.py")]
-DOC = dict(Wh="design/checks/980_LINES_Wh_256.md", B="design/checks/980_LINES_B_256.md", G7="design/checks/980_LINES_G7_256.md", SM="design/checks/980_LINES.md")
+DOC = dict(Wh="design/checks/980_LINES_Wh_256.md", B="design/checks/980_LINES_B_256.md", G7="design/checks/980_LINES_G7_256.md", SM="design/checks/980_LINES.md", W="design/checks/980_LINES_W_light_256.md")
 
 
 def sha(b):
@@ -28,12 +28,13 @@ def fake_blob(ver, path):
     if path in DOC.values():
         return ("doc " + path).encode()
     if path == DAI + "kotei980.json":
-        return json.dumps(dict(hyou={k: dict(v=HY[k]) for k in ("G7", "SM")})).encode()
+        return json.dumps(dict(hyou={k: dict(v=HY[k]) for k in ("G7", "SM", "W")})).encode()
     if path == DAI + "kotei_wb980.json":
         return json.dumps(dict(hyou={k: dict(v=HY[k]) for k in ("Wh", "B")})).encode()
     return ("file " + path).encode()
 
 
+TREE = M.tree      # 本物の読み口（命令の引数を見る行に使う）
 M.blob, M.tree = fake_blob, lambda ver: PATHS
 
 # 走りごとの設定は、見張りの式を使わず、ここに手で書く
@@ -41,6 +42,9 @@ W60 = dict(name="W_h_48_1_60", kind="W", drop="h", pos="1", N=48, Nc=32, M=60, T
 S0 = dict(name="S0_h_24_1", kind="S0", drop="h", pos="1", N=24, Nc=16, M=320, T=1., ten=64, rL=1., rH=.001, muL=.01, muH=.01, U=[0., 0.], force=False, hy="SM", centre=[.5, .5])
 BL = dict(name="B_l_48_1", kind="B", drop="l", pos="1", N=48, Nc=32, M=480, T=.375, ten=256, rL=.001, rH=1., muL=.01, muH=.01, U=[1.2, .6], force=True, hy="B", centre=[.5, .5])
 BH = dict(BL, name="B_h_48_1", drop="h", rL=1., rH=.001)
+WL24 = dict(W60, name="W_l_24_1", drop="l", N=24, Nc=16, M=120, rL=.001, rH=1., hy="W")
+WL36 = dict(WL24, name="W_l_36_1", N=36, Nc=24, M=270)
+S48 = dict(S0, name="S0_h_48_1", N=48, Nc=32, M=1280)
 P24 = dict(name="P0_l_24_1", kind="P0", drop="l", pos="1", N=24, Nc=16, M=320, T=1., ten=256, rL=.001, rH=1., muL=.01, muH=.01, U=[1.2, .6], force=False, hy="G7", centre=[.5, .5])
 P36 = dict(P24, name="P0_l_36_1", N=36, Nc=24, M=720)
 P36H = dict(P36, name="P0_h_36_1", drop="h", rL=1000., rH=1.)
@@ -50,9 +54,10 @@ C1 = lambda s, dx=0.: np.full(s["Nc"], .5 + dx + .5j, complex)
 
 def head_of(s):
     wave = s["kind"] in ("W", "B")
+    wb = s["kind"] == "B" or (s["kind"] == "W" and s["drop"] == "h")
     sh = {os.path.basename(p): sha(fake_blob(VER, p)) for p in PATHS if os.path.basename(p) not in HID and os.path.basename(p) not in ("kotei_wb980.json", "wb980.py", "nami_omoi980.py")}
     sh.update(HID)
-    notes = dict(wb980={f: sha(fake_blob(VER, DAI + f)) for f in ("wb980.py", "nami_omoi980.py", "kotei_wb980.json")}) if wave else {}
+    notes = dict(wb980={f: sha(fake_blob(VER, DAI + f)) for f in ("wb980.py", "nami_omoi980.py", "kotei_wb980.json")}) if wb else {}
     return dict(name=s["name"], kind=s["kind"], drop=s["drop"], pos=s["pos"], kazu=None, hyou=HY[s["hy"]], notes=notes, ten=s["ten"], kn=True, U=s["U"], N=s["N"], Nc=s["Nc"], M=s["M"],
                 r=s["rH"]/s["rL"], rL=s["rL"], rH=s["rH"], muL=s["muL"], muH=s["muH"], theta=.08, NTH=s["ten"]*s["Nc"], WT="mass", WL=s["rL"]/(s["rL"] + s["rH"]), SGM=.1, R=.26, center=s["centre"],
                 T=s["T"], tau=s["T"]/s["M"], force=s["force"], load=wave, CQ=.01, DEEP=0, start_sha256=sha(C1(s).tobytes()), sha256=sh)
@@ -183,6 +188,9 @@ def main(T):
         case(f"頭の {key} が違う", W60, lambda r, key=key, v=v: r.head(lambda h: h.update({key: v})), {1})
     case("頭に知らない欄", W60, lambda r: r.head(lambda h: h.update(zzz=1)), {1})
     case("台本の SHA-256 が違う", W60, lambda r: r.head(lambda h: h["sha256"].update({"run980.py": "0"*64})), {1})
+    for f in sorted(M.SHA_NAMES):
+        case(f"頭の sha256 に {f} が無い", W60, lambda r, f=f: r.head(lambda h: h["sha256"].pop(f)), {1})
+    case("頭の sha256 に余りの名", W60, lambda r: r.head(lambda h: h["sha256"].update({"r2step.py": sha(fake_blob(VER, "crest/step/r2step.py"))})), {1})
     case("読まない 4 つの SHA-256 が引数と違う", W60, None, {1}, b=M.Ban(VER, dict(HID, **{"r3t.py": "0"*64})))
     case("読まない 4 つの SHA-256 が引数に無い", W60, None, {1}, b=M.Ban(VER, {}))
     case("始めの状態が頭と違う", W60, lambda r: r.state(0, dx=1e-9), {1})
@@ -202,12 +210,34 @@ def main(T):
     # ---- 項 3
     for title, v in (("NaN", NAN), ("Infinity", INF), ("-Infinity", -INF), ("null", None)):
         case(f"欄に {title}", W60, lambda r, v=v: r.edit(30, lambda a: a.update(E=v)), {3})
-    case("知らない欄に NaN", W60, lambda r: r.edit(30, lambda a: a.update(zzz=[NAN])), {3})
-    case("sat の NaN は許さない", W60, lambda r: r.edit(30, lambda a: a.update(sat=NAN)), {3})
-    case("比の欄の NaN", W60, lambda r: r.edit(30, lambda a: a.update(e_L=NAN)), {3})
-    case("比の欄の -Infinity", W60, lambda r: r.edit(30, lambda a: a.update(st_K=-INF)), {3})
-    case("W でない走り（P）の比の欄の +Infinity", P24, lambda r: r.edit(30, lambda a: a.update(e_L=INF)), {3})
-    case("W でない走り（S0）の比の欄の +Infinity", S0, lambda r: r.edit(30, lambda a: a.update(e_L=INF)), {3})
+    # 欄の組の照らしに隠れないように、欄は全部の歩に足してから、歩 30 だけを崩す
+    def every(key, value, bad, f=lambda a: a):
+        def g(r):
+            for k in range(1, r.s["M"] + 1):
+                r.edit(k, lambda a: f(a).update({key: value}))
+            r.edit(30, lambda a: f(a).update({key: bad}))
+        return g
+
+    case("きれい：知らない欄が毎歩在る", W60, every("zzz", 1., 1.), set())
+    case("知らない欄に NaN", W60, every("zzz", [1.], [NAN]), {3})
+    case("sat の NaN は許さない", W60, every("sat", .1, NAN), {3})
+    case("比の欄の NaN", W60, every("e_L", INF, NAN), {3})
+    case("比の欄の -Infinity", W60, every("st_K", INF, -INF), {3})
+    case("W でない走り（P）の比の欄の +Infinity", P24, every("e_L", .1, INF), {3})
+    case("W でない走り（S0）の比の欄の +Infinity", S0, every("e_L", .1, INF), {3})
+
+    def drop_at_30(add, pop):
+        def g(r):
+            for k in range(1, r.s["M"] + 1):
+                r.edit(k, add)
+            r.edit(30, pop)
+        return g
+
+    case("途中の歩で知らない欄が消える", W60, drop_at_30(lambda a: a.update(zzz=1.), lambda a: a.pop("zzz")), {3})
+    case("途中の歩で知らない入れ子の鍵が消える", W60, drop_at_30(lambda a: a.update(theta={"L": 1, "H": 1}), lambda a: a["theta"].pop("H")), {3})
+    case("歩 0 の欄が歩 1 に無い", W60, lambda r: r.edit(0, lambda a: a.update(zzz=1.)), {3})
+    for title, f in (("step_secs", lambda a: a.pop("step_secs")), ("stop.curve_it", lambda a: a["stop"].pop("curve_it")), ("stop.theta_it", lambda a: a["stop"].pop("theta_it"))):
+        case(f"欄 {title} が全部の歩で無い", W60, lambda r, f=f: [r.edit(k, f) for k in range(1, 61)], {3})
     case("bad_w が 0 でない", W60, lambda r: r.edit(30, lambda a: a.update(bad_w=1e-20)), {3})
     case("cells が式と違う（W）", W60, lambda r: r.edit(30, lambda a: a.update(cells=[1, 0])), {3})
     case("lines が式と違う", W60, lambda r: r.L.__setitem__(1, r.L[1].replace('"CQ": 0.01', '"CQ": 0.02')), {3})
@@ -237,13 +267,24 @@ def main(T):
     case("流した版が 40 桁でない", W60, None, {1}, b=M.Ban("main", HID))
 
     # ---- 通し（B と床）と、出力に値が無い事
+    shaargs = [x for k, v in HID.items() for x in ("--sha", f"{k}={v}")]
+
+    def run_main(args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            try:
+                code = M.main(args)
+            except SystemExit as e:
+                code = e.code
+        return code, [l.split("\t") for l in out.getvalue().splitlines()]
+
     def toushi(title, spoil, want_code, want_floor):
         d = f"{T}/e{title}"
         for s in (BL, BH, P36, P36H):
             Run(s, d + "/hon")
         if spoil:
             spoil(d)
-        args = ["--kumi", "B", "--oki", d, "--ban", VER, "--yuka", d, "--yuka-ban", VER] + [x for k, v in HID.items() for x in ("--sha", f"{k}={v}")]
+        args = ["--kumi", "B", "--oki", d, "--ban", VER, "--yuka", f"P0_l_36_1={d}/hon/P0_l_36_1", "--yuka", f"P0_h_36_1={d}/hon/P0_h_36_1", "--yuka-ban", VER] + shaargs
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = M.main(args)
@@ -255,6 +296,40 @@ def main(T):
     toushi("きれい", None, 0, "きれい")
     toushi("床の状態に NaN", lambda d: np.savez(d + "/hon/P0_h_36_1/st_001.npz", cm=np.full(24, NAN, complex), ym=np.zeros(900)), 4, "5,4")
     toushi("床が無い", lambda d: shutil.rmtree(d + "/hon/P0_h_36_1"), 4, "5,1,2,3,4")
+
+    # ---- 床の引数（Wh の本の走りは置かない：全部が 1,2,3,4 になる。床の道だけを見る）
+    for title, s in (("S0 の 24", S0), ("S0 の 48", S48)):
+        d = f"{T}/f{s['N']}"
+        r = Run(s, d + "/dokoka")
+        code, got = run_main(["--kumi", "Wh", "--oki", d + "/nashi", "--ban", VER, "--yuka", f"{s['name']}={r.d}", "--yuka-ban", VER] + shaargs)
+        row(f"床 {title}：引数の置き場を読む", code == 4 and len(got) == 13 and all(q[1] == "1,2,3,4" for q in got[:12]) and got[12] == [s["name"], "床", "きれい"], f"code {code} {got}")
+        shutil.rmtree(d)
+    code, got = run_main(["--kumi", "Wh", "--oki", T + "/nashi", "--ban", VER, "--yuka", f"S0_h_48_1={T}/nashi/S0_h_48_1", "--yuka-ban", VER] + shaargs)
+    row("床の置き場が無ければ項 5（24 へ移らない）", code == 4 and got[12:] == [["S0_h_48_1", "床", "5,1,2,3,4"]], f"code {code} {got}")
+    for title, kumi, yuka in (("Wh で床の引数が無い", "Wh", []), ("Wh で S0_l", "Wh", ["S0_l_24_1=x"]), ("Wh で 2 つ", "Wh", ["S0_h_24_1=x", "S0_h_48_1=y"]), ("置き場の無い名", "Wh", ["S0_h_24_1"]), ("B で床が 1 つ", "B", ["P0_l_36_1=x"]), ("G7 で床", "G7", ["P0_l_36_1=x"]), ("Wl1 で床", "Wl1", ["S0_l_24_1=x"])):
+        code, got = run_main(["--kumi", kumi, "--oki", T + "/nashi", "--ban", VER] + [x for q in yuka for x in ("--yuka", q)] + shaargs)
+        row(f"引数の誤り：{title}", code == 2 and got == [], f"code {code} {got}")
+
+    # ---- 軽い滴の段 1（床は見ない）
+    d = f"{T}/wl"
+    for s in (WL24, WL36):
+        Run(s, d + "/hon")
+    code, got = run_main(["--kumi", "Wl1", "--oki", d, "--ban", VER] + shaargs)
+    row("通し Wl1 きれい", code == 0 and got == [["W_l_24_1", "きれい"], ["W_l_36_1", "きれい"]], f"code {code} {got}")
+    shutil.rmtree(d)
+
+    # ---- 版の読み口：道の指定が根から解かれる（本物の git は起こさない）
+    seen, real = [], M.subprocess.run
+
+    class Out:
+        stdout = "a\n"
+
+    M.subprocess.run = lambda cmd, **kw: (seen.append(cmd), Out())[1]
+    try:
+        TREE(VER)
+    finally:
+        M.subprocess.run = real
+    row("tree の命令に --full-tree と 2 つの道", len(seen) == 1 and "ls-tree" in seen[0] and "--full-tree" in seen[0] and seen[0][-3:] == ["--", DAI, "crest/step"], str(seen))
     print(f"{ROWS[0]} rows, {len(BAD)} bad")
     return 1 if BAD else 0
 

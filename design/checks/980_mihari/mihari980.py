@@ -1,5 +1,5 @@
 """#980 の形の見張り。走りが「きれいな形」かだけを見る。値は出さない（名と、きれい か 外れた項の番号だけ）。走りの置き場には書かない。
-python mihari980.py --kumi Wh|B|G7 --oki OUT --ban 40桁 --sha NAME=64桁 ... [--yuka OUT --yuka-ban 40桁 [--yuka-sha NAME=64桁 ...]] [--repo DIR]
+python mihari980.py --kumi Wh|B|G7|Wl1 --oki OUT --ban 40桁 --sha NAME=64桁 ... [--yuka 名=走りの置き場 ... --yuka-ban 40桁 [--yuka-sha NAME=64桁 ...]] [--repo DIR]
 項：1 頭（本数・中身・版・SHA-256・設定・始めの状態）、2 died・done・歩・行、3 欄・有限・bad_w・cells・lines・門の記録、4 状態のファイル、5 床の走り。
 符号：0 全部きれい、4 きれいでない走りが在る、2 引数の誤り。"""
 import sys, os, re, json, math, hashlib, argparse, subprocess, warnings
@@ -11,16 +11,20 @@ HYOU = dict(                                    # 固定の表の版と道、台
     Wh=("f02234a8672d408ecd2569a40c387ce7d24baaec", "design/checks/980_LINES_Wh_256.md", DAI + "kotei_wb980.json", "Wh"),
     B=("f02234a8672d408ecd2569a40c387ce7d24baaec", "design/checks/980_LINES_B_256.md", DAI + "kotei_wb980.json", "B"),
     G7=("ea294080186557580102c8af618acd27bfdeb43c", "design/checks/980_LINES_G7_256.md", DAI + "kotei980.json", "G7"),
+    W=("ec57618c49f8af9b0fc9b3236569455dbcfa151c", "design/checks/980_LINES_W_light_256.md", DAI + "kotei980.json", "W"),
     SM=("f3e581bf41e6be8f880993bbf08a49eeed3b9954", "design/checks/980_LINES.md", DAI + "kotei980.json", "SM"))
 KUMI = dict(
     Wh=[f"W_h_48_{p}{q}" for p in "123" for q in ("_60", "_120", "_240", "")],
     B=["B_l_48_1", "B_h_48_1"],
+    Wl1=["W_l_24_1", "W_l_36_1"],
     G7=[f"{k}_l_24_1" for k in ("P0", "PS", "PL", "PSe")] + [f"{k}_{d}_36_1" for d in "hl" for k in ("P0", "PS", "PL")] + [f"{k}_{d}_36_1" for d in "lh" for k in ("P0m", "PSm")])
 G7_DAN1 = {f"{k}_l_24_1" for k in ("P0", "PS", "PL", "PSe")}      # 頭は 1 本の時だけ（8195009317）
 B_YUKA = ["P0_l_36_1", "P0_h_36_1"]
+S0_YUKA = ("S0_h_48_1", "S0_h_24_1")      # どちらを床に使うかは、開く前に決めて書く物。引数で受ける
 RATIO = {"e_L", "e_H", "st_L", "st_H", "st11_L", "st11_H", "st_K"}      # 流れ 0 の相の比の欄。W_h の走りの、+Infinity だけを許す
 HIDDEN = {"r3r_d.py", "r3t.py", "r2move.py", "r3o2.py"}      # この 4 つは読まない。SHA-256 は引数で受ける
-NEEDED = {"run980.py", "kotei980.json", "start145.py", "kotei980.py", "mondai980.py", "nami980.py", "kn980.py", "stop.py", "fastA.py", "fastpy.py", "theta.py", "r3t.py"}
+SHA_NAMES = {"run980.py", "kotei980.json", "start145.py", "kotei980.py", "mondai980.py", "nami980.py", "kn980.py", "stop.py", "fastA.py", "fastpy.py", "theta.py",      # 走りの台本が頭に書く 17 個
+             "r3t.py", "r3o2.py", "r3r_d.py", "r2space.py", "r2move.py", "r3g.py"}
 HEAD_KEYS = {"name", "kind", "drop", "pos", "kazu", "hyou", "notes", "ten", "kn", "U", "N", "Nc", "M", "r", "rL", "rH", "muL", "muH", "theta", "NTH", "WT", "WL", "SGM", "R", "center", "T", "tau", "force", "load", "CQ", "DEEP", "start_sha256", "sha256"}
 ICHI = {"1": (0., 0.), "2": (.31, .17), "3": (.5, .23)}
 KN = ["work_s", "work_e", "dual_s", "dual_e", "abs_work_s", "abs_work_e", "drop", "dA", "mu", "L0", "L1", "sg", "before", "after", "abs_visc", "abs_force", "n_pts", "n_curve", "secs", "cpu", "rss_up_GB"]
@@ -28,6 +32,7 @@ KN_U = ["work_s_U", "work_e_U", "sum_s_U", "sum_e_U", "before_U", "after_U"]
 REC0 = ["E", "area", "mass_L", "mass_H", "u_rho", "umax_L", "umax_H", "dumax_L", "dumax_H", "kin_U", "surf_U", "n_own"]
 WAVE = ["dG", "dw_L", "dw_H"]
 STEP = ["work", "dsurf", "q_mid", "q_end", "resid", "bad_w", "step_secs", "step_cpu", "W_kappa", "rss_GB", "secs"]
+STOP = {"curve", "solve", "theta", "map", "curve_it", "theta_it"}
 GATE = {"k", "grad", "grad_y0", "q", "m", "eta", "kappa", "s", "st", "area", "gap", "gapmax", "omega", "qend", "W_kappa", "ratio"}
 END = {"secs", "cpu", "peak_GB", "E_next"}
 
@@ -37,7 +42,7 @@ def blob(ver, path):
 
 
 def tree(ver):
-    return subprocess.run(["git", "-C", REPO, "ls-tree", "-r", "--name-only", ver, "--", DAI, "crest/step"], capture_output=True, check=True, text=True).stdout.split("\n")
+    return subprocess.run(["git", "-C", REPO, "ls-tree", "--full-tree", "-r", "--name-only", ver, "--", DAI, "crest/step"], capture_output=True, check=True, text=True).stdout.split("\n")
 
 
 def num(v):
@@ -108,9 +113,10 @@ def spec(name):
     M = st or round(T*n*n/1.8)
     ten = 256 if (wave or kind.startswith("P")) else 64
     nc = 2*n//3
-    hy = "Wh" if kind == "W" else "B" if kind == "B" else "G7" if kind.startswith("P") else "SM"
+    wb = kind == "B" or (kind == "W" and drop == "h")      # wb980.py で流す走り（頭の notes に 3 つ）
+    hy = ("Wh" if drop == "h" else "W") if kind == "W" else "B" if kind == "B" else "G7" if kind.startswith("P") else "SM"
     return dict(name=name, kind=kind, drop=drop, pos=pos, N=n, Nc=nc, M=M, T=T, tau=T/M, ten=ten, NTH=ten*nc, rL=rL, rH=rH, muL=muL, muH=muH, r=rH/rL, WL=rL/(rL + rH), R=.26, SGM=.1, theta=.08,
-                center=[.5 + x/n for x in ICHI[pos]], U=[1.2, .6] if flow else [0., 0.], force=wave, load=wave, wave=wave, hy=hy, home=kind != "W")
+                center=[.5 + x/n for x in ICHI[pos]], U=[1.2, .6] if flow else [0., 0.], force=wave, load=wave, wave=wave, wb=wb, hy=hy, home=kind != "W")
 
 
 class Ban:
@@ -162,14 +168,14 @@ def head_ok(h, p, ban, path):
     hy = ban.hyou(p["hy"])
     if hy is None or h["hyou"] != hy:
         return False
-    if p["wave"]:
+    if p["wb"]:
         want = dict(wb980={f: ban.sha(f) for f in ("wb980.py", "nami_omoi980.py", "kotei_wb980.json")})
         if None in want["wb980"].values() or h["notes"] != want:
             return False
     elif h["notes"] != {}:
         return False
     s = h["sha256"]
-    if not (isinstance(s, dict) and NEEDED <= set(s) and all(ban.sha(k) is not None and ban.sha(k) == v for k, v in s.items())):
+    if not (isinstance(s, dict) and set(s) == SHA_NAMES and all(ban.sha(k) is not None and ban.sha(k) == v for k, v in s.items())):
         return False
     with np.load(f"{path}/s_000.npz", allow_pickle=False) as z:
         return h["start_sha256"] == hashlib.sha256(np.asarray(z["c1"]).tobytes()).hexdigest()
@@ -236,8 +242,7 @@ def rec_ok(r, p):
     if not all(num(r.get(x)) for x in STEP) or r["bad_w"] != 0:
         return False
     st, kn, es, sm = r.get("stop"), r.get("kn"), r.get("E_step"), r.get("smin_all")
-    need = {"curve", "solve", "theta", "map"}
-    if not (isinstance(st, dict) and need <= set(st) <= need | {"curve_it", "theta_it"} and all(num(st[x]) for x in need)):
+    if not (isinstance(st, dict) and set(st) == STOP and all(num(st[x]) for x in ("curve", "solve", "theta", "map"))):
         return False
     u = p["U"] != [0., 0.] and not p["force"]
     want = set(KN) | {"ndof"} | (set(KN_U) | {"U"} if u else set())
@@ -249,6 +254,11 @@ def rec_ok(r, p):
         return False
     c = r.get("cells")
     return isinstance(c, list) and len(c) == 2 and all(type(x) is int for x in c)
+
+
+def katachi(v):
+    """欄の組（入れ子の鍵も）"""
+    return {k: katachi(x) for k, x in v.items()} if isinstance(v, dict) else None
 
 
 def kiroku(L, raw, p, path):
@@ -280,6 +290,9 @@ def kiroku(L, raw, p, path):
             if ("done" in q or "paused" in q) and not (all(num(q.get(x)) for x in ("secs", "cpu", "peak_GB")) and nums(q.get("E_next"), 2)):
                 return False
     if not seen or set(R) != set(range(p["M"] + 1)):
+        return False
+    one = katachi(R[1])      # crest/step が作る欄は名を並べられないので、歩 1 からの組が同じ事を見る。歩 0 の欄は歩 1 にも在る
+    if not set(R[0]) <= set(one) or any(katachi(R[k]) != one for k in range(2, p["M"] + 1)):
         return False
     N, prev, center = p["N"], np.zeros(2, int), None
     for k in range(p["M"] + 1):
@@ -396,11 +409,15 @@ def main(argv=None):
     a.add_argument("--oki", required=True)
     a.add_argument("--ban", required=True)
     a.add_argument("--sha", action="append")
-    a.add_argument("--yuka")
+    a.add_argument("--yuka", action="append", metavar="名=その走りの置き場")
     a.add_argument("--yuka-ban")
     a.add_argument("--yuka-sha", action="append")
     a.add_argument("--repo", default=os.path.dirname(os.path.abspath(__file__)))
     o = a.parse_args(argv)
+    yuka = [q.partition("=")[::2] for q in o.yuka or []]
+    na = sorted(n for n, _ in yuka)
+    if not (all(d for _, d in yuka) and (na in [[x] for x in S0_YUKA] if o.kumi == "Wh" else na == sorted(B_YUKA) if o.kumi == "B" else not na)):
+        a.error("--yuka 名=置き場：Wh は S0_h_48_1 か S0_h_24_1 の 1 つ、B は P0_l_36_1 と P0_h_36_1、G7・Wl1 は無し")
     REPO = o.repo
     warnings.simplefilter("ignore")
     np.seterr(all="ignore")
@@ -421,15 +438,10 @@ def main(argv=None):
     for n, bad in res.items():
         hyouji(n, bad)
     worst = any(res.values())
-    if o.kumi in ("Wh", "B"):
+    if yuka:
         yb = Ban(o.yuka_ban, shas(o.yuka_sha if o.yuka_sha else o.sha))
-        if o.kumi == "Wh":
-            n = "S0_h_48_1" if o.yuka and os.path.isdir(f"{o.yuka}/dan1/S0_h_48_1") else "S0_h_24_1"
-            yuka = [(n, f"{o.yuka}/dan1/{n}")]
-        else:
-            yuka = [(n, f"{o.yuka}/hon/{n}") for n in B_YUKA]
         for n, path in yuka:
-            bad = miru(path, n, yb) if o.yuka else {1, 2, 3, 4}
+            bad = miru(path.rstrip("/"), n, yb)
             hyouji(n, bad, True)
             worst = worst or bool(bad)
     return 4 if worst else 0
