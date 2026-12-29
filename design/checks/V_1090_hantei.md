@@ -63,7 +63,7 @@
 
 ## 台本と命令
 - 台帳の名：`V-1090-zen`・`V-1090-zen2`（全部の試験、各 0.3 コア時間・2 GB）、`V-1090-gohan`（誤らせた試し、0.2・1 GB）。
-- 隔離：`env -i`、偽の HOME と偽の `gh`（先に PATH に在る事と、本物の `gh api user` が失敗する事を毎回確かめた）、`GH_TOKEN=invalid`、git の全体の設定は無し、網の無い名前空間（`unshare`）。偽の `gh` が受けた呼びは、票の一覧の読み 2 件（1 回目の通し）。
+- 隔離：`env -i`、偽の HOME と偽の `gh`（先に PATH に在る事と、本物の `gh api user` が失敗する事を毎回確かめた）、`GH_TOKEN=invalid`、git の全体の設定は無し、網の無い名前空間（`unshare`）。偽の `gh` が受けた呼びは、全部の試験 1 回につき、票の一覧の読み 2 件。
 - 中身：`python3 -m unittest discover -s tests -q`、`python3 -m unittest test_ops_roles test_ops_plan`（`tests/` の中で）。誤りは、自分の写しで `sed` で 1 行ずつ入れて戻した。
 
 ## 言えない事
