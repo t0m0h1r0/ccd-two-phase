@@ -8,7 +8,7 @@ sys.dont_write_bytecode = True; resource.setrlimit(resource.RLIMIT_AS, (3 << 30,
 os.environ.update(GIT_ALLOW_PROTOCOL="none", GIT_TERMINAL_PROMPT="0", GIT_NO_LAZY_FETCH="1", GIT_OPTIONAL_LOCKS="0")
 import numpy as np
 np.seterr(all="ignore")
-VA, VB = "1173235527637240dd8fdb0c0a38f83a8c378f91", "e8b209de7c05fc5eb97a746ec854e9f9fd4891cd"      # 読みの台本 a・b
+VA, VB = "6fc0be5c29b43c87d8b07cb4d545c05b74eeebc3", "e052a9c383c7d3f7e67cbeb2b6f01db52b6a20da"      # 読みの台本 a・b
 YV = "dc1ac14d45bfddfadbee065df0b060e88fd3ec45"                                                    # 流す版の足場（表の欄が全部入った版）
 HYOU = "f02234a8672d408ecd2569a40c387ce7d24baaec"                                                  # 固定の表
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out")
@@ -142,7 +142,7 @@ def yomu(root, name):
     """同じ記録を 2 本に。入口（main が開くか）は、1 本ごとの形・札から導く（main との合いは 7 で確かめる）"""
     o = dict(name=name); (o["a"], x1), (o["b"], x2) = tomaru(Z.hashiri, root, name, True, YS), tomaru(B.load, f"{root}/{name}", name, EV, True)
     (ka, x3), (fa, x4), (qb, x5) = tomaru(Z.katachi, root, name), tomaru(Z.hashiri, root, name, False), tomaru(B.load, f"{root}/{name}", name, EV, False); o["ochi"] = [x for x in (x1, x2, x3, x4, x5) if x]
-    if not o["ochi"]: o["ia"] = ("止まる（形）" if ka[0] else "番号が要る" if fa["fuda"] == "NOT RUN" else "開く", bool(ka[1]), ka[0]); o["ib"] = ("止まる（形）" if qb["rare"] else "番号が要る" if qb["state"] == "NOTRUN" else "開く", bool(qb["cand"]), qb["rare"])
+    if not o["ochi"]: o["ia"] = ("止まる（形）" if ka[0] else "番号が要る" if fa["fuda"] == "NOT RUN" or fa.get("kire_kake") else "開く", bool(ka[1]), ka[0]); o["ib"] = ("止まる（形）" if qb["rare"] else "番号が要る" if qb["state"] == "NOTRUN" else "開く", bool(qb["cand"]), qb["rare"])
     return o
 tsuke = lambda s: "付けない" if s.startswith(("付けない", "語を付けない")) else s
 def xa_wh(o):
@@ -481,7 +481,7 @@ print("  数だけの照らし：" + "、".join(f"{k} {v}" for k, v in c.items()
 
 print(f"# 7. 入口（main を端から端まで）、床の S0・P0、版の欄（{time.time() - T0:.0f} 秒）", flush=True)
 def s0_(name="S0_h_48_1", f=None, owari=None, **h):
-    n = int(name.split("_")[2]); tau = 1.8/n**2; d = f"{basho()}/{name}"; os.makedirs(d); K = round(T/tau); L = [dict(head=dict(atama(name, "S0", "h", "1", round(1/tau), n, 64, A.SM_SHA, T=1., tau=tau, force=False, load=False, center=[.5, .5], start_sha256="0"*64), **h)), dict(lines={}, CQ=.01)] + [dict(rec=dict(k=k, u_rho=(1e-11 if k == K else 5e-12) if k <= K else 9e-11, e_L=INF)) for k in range(K + 40)]; L = f(L) if f else L; open(d + "/log", "w").write("".join(x if isinstance(x, str) else json.dumps(x) + "\n" for x in L)); return d
+    n = int(name.split("_")[2]); tau = 1.8/n**2; d = f"{basho()}/{name}"; os.makedirs(d); K = round(T/tau); L = [dict(head=dict(atama(name, "S0", "h", "1", round(1/tau), n, 64, A.SM_SHA, T=1., tau=tau, force=False, load=False, center=[.5, .5], start_sha256="0"*64), **h)), dict(lines={}, CQ=.01)] + [dict(rec=dict(k=k, u_rho=(1e-11 if k == K else 5e-12) if k <= K else 9e-11, e_L=INF)) for k in range(round(1/tau) + 1)] + [dict(done=True)]; L = f(L) if f else L; open(d + "/log", "w").write("".join(x if isinstance(x, str) else json.dumps(x) + "\n" for x in L)); return d
 def p0_(root, drop, f=None, **h):
     name = f"P0_{drop}_36_1"; d = f"{root}/{name}"; os.makedirs(d); L = [dict(head=dict(atama(name, "P0", drop, "1", 720, 36, 256, Z.G7_SHA, T=1., tau=1/720, force=False, load=False, start_sha256="0"*64), **h))] + [dict(rec=dict(k=k, kin_U=2e-20 if k == 270 else 1e-20 if k < 270 else 1.)) for k in range(300)]; L = f(L) if f else L; open(d + "/log", "w").write("".join(x if isinstance(x, str) else json.dumps(x) + "\n" for x in L)); return d
 def kr(k): return lambda L: [q for q in L if not isrec(q) or q["rec"]["k"] < k]
