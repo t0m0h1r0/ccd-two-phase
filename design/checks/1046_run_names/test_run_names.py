@@ -106,7 +106,7 @@ ADD = [
      "        if os.path.exists(f): s.rec[name] = \"済み\"; s.namae.sumi(name); return\n        if k in s.stop or s.wait: s.namae.tome([k]) if k in s.stop else s.namae.hajimenai([name]); return\n"),
     # 「止まったかを見る」と hajime を、同じ鍵の中で
     ("        try:\n            s.mae(); t, mon = now(), 0.; ", "replace",
-     "        try:\n            s.mae()\n            with s.namae.lock:\n                if k in s.stop or s.wait: return\n                s.namae.hajime(name)\n            t, mon = now(), 0.; "),
+     "        try:\n            s.mae()\n            with s.namae.lock:\n                if k in s.stop: return\n                if s.wait: s.namae.hajimenai([name]); return\n                s.namae.hajime(name)\n            t, mon = now(), 0.; "),
     ("        except Tomeru as e: s.wait = str(e); s.write(nani=s.NANI, name=name, kekka=\"始めない\", wake=s.wait); return\n", "replace",
      "        except Tomeru as e: s.wait = str(e); s.write(nani=s.NANI, name=name, kekka=\"始めない\", wake=s.wait); s.namae.hajimenai([x for x in s.DAN if x not in s.rec], tori=[name]); return\n"),
     ("s.rec[name] = \"外れ\"; s.write(nani=s.NANI, name=name, kekka=\"外れ\", wake=\"・\".join(bad), hajime=t); return\n", "replace",
@@ -166,6 +166,19 @@ if len(sys.argv) > 2:
                     v = x.split("始まらない本 ")[1]
                     named |= set() if v == "無し" else set(v.split("・"))
             row(f"同時 3 本（{c3['shinu']} を止める）：始まらないと渡した名と show が、出口の NOT RUN と同じ", named == set(q["NOT_RUN"]) and f"始めない（{len(q['NOT_RUN'])}）" in o and "走行中（0）" in o, pr.stdout[-900:] + o)
+        # n1：鍵の中で待ちに当たった本（ほかの本が待ちを立てた後）も、渡す行に名が出る
+        a = "            s.mae()\n            with s.namae.lock:\n"
+        assert src.count(a) == 1
+        open(DAI + "/dan980.py", "w", encoding="utf-8").write(src.replace(a, "            s.mae()\n            if name == 'MA_l_36_2': s.wait = 'shiken：ここで待ち'\n            with s.namae.lock:\n"))
+        d, pr, q, out = dan("kagimae", d1 + "/out")
+        r, o = show(d + "/out/namae.jsonl")
+        named = set()
+        for x in pr.stdout.split("\n"):
+            if x.startswith("P 統括 へ"):
+                v = x.split("始まらない本 ")[1]
+                named |= set() if v == "無し" else set(v.split("・"))
+        row("鍵の中で待ちに当たった本も、渡した名に入る（出口の NOT RUN と同じ）", pr.returncode == 5 and "MA_l_36_2" in named and named == set(q["NOT_RUN"]), pr.stdout[-900:] + pr.stderr[-600:] + o)
+        open(DAI + "/dan980.py", "w", encoding="utf-8").write(src)
         d, go = NS["ba"]("dmachi", kotowaru=1)
         pr = go()
         r, o = show(d + "/out/namae.jsonl")
