@@ -92,6 +92,29 @@ def ban_no_kizu(MH, ban, want):
     return dict(sha=[k for k, v in sorted(want.items()) if ban.sha(k) != v], hyou=[k for k in MH.HYOU if not hyou_aru(ban, k)])
 
 
+def kizu(MH, d, name):
+    """完成させた無傷が項 2・3 で外れた時の手がかり：見張りの部分の関数に、行を 1 つずつ見せる。名だけで、値は無い"""
+    p = MH.spec(name)
+    L, raw, end = MH.lines_of(d + "/log")
+    o = dict(yomenai=sum(q is None for q in L), owari_kaigyou=end, kiroku=sum("rec" in (q or {}) for q in L), M=p["M"])
+    for q in L:
+        if q and "done" in q:
+            o["done_no_ran"] = sorted(set(q) ^ ({"done"} | MH.END))      # 欠けか余り
+    R = [q["rec"] for q in L if q and "rec" in q]
+    dame = [r for r in R if not MH.rec_ok(r, p)]
+    o["dame_na_ayumi"] = len(dame)
+    if dame:
+        r = dame[0]
+        st, kn = r.get("stop") or {}, r.get("kn") or {}
+        o["hajime_no_dame"] = dict(k=r.get("k"), nai=[x for x in MH.REC0 + (MH.WAVE if p["wave"] else []) + (MH.STEP if r.get("k") else []) if not MH.num(r.get(x))], yuugen=[x for x, v in r.items() if not MH.finite(v)], stop=sorted(set(st) ^ MH.STOP), kn=sorted(set(kn) ^ (set(MH.KN) | {"ndof"})))
+    if len(R) > 1:
+        o["ayumi_0_dake_no_ran"] = sorted(set(R[0]) - set(R[1]))
+        o["ran_ga_chigau_ayumi"] = [r.get("k") for r in R[2:] if MH.katachi(r) != MH.katachi(R[1])][:5]
+    g, _, ge = MH.lines_of(d + "/gate.jsonl")
+    o["mon"] = dict(ran=sorted(set(g[0] or {}) ^ MH.GATE) if g else "行が無い", k=[q and q.get("k") for q in g] == [1, *range(10, p["M"] + 1, 10)], kaigyou=ge)
+    return o
+
+
 # ---------- 実物の形に足す物
 def tasu_rec(MH, a, wave, u, ndof, nozoku=(), nozoku_kn=(), nozoku_stop=()):
     """歩の記録 a に、無い欄を足す。nozoku：元の作り手が書く欄の名（無ければ崩しなので、足さない）"""

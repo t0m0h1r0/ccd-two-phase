@@ -246,7 +246,9 @@ for n in NA14:
     MUKIZU[n] = MH.miru(f"{KAN}/_moto/{n}", n, BAN)
     T.jiko(f"完成させた無傷の {n} がきれい", not MUKIZU[n], f"項 {sorted(MUKIZU[n])}")
 if any(MUKIZU.values()):
-    print("手がかり：", T.ban_no_kizu(MH, BAN, dict(MK.han)))
+    print("手がかり（項 1）：", T.ban_no_kizu(MH, BAN, dict(MK.han)))
+    n = next(x for x in NA14 if MUKIZU[x])
+    print(f"手がかり（項 2・3、{n}。kn の余りに U と _U の 6 つが出るのは、流れの在る走りでは正しい）：", T.kizu(MH, f"{KAN}/_moto/{n}", n))
     sys.exit(2)
 han = [x for f in T.KAKUSU for x in ("--sha", f"{f}={BAN.sha(f)}")]
 

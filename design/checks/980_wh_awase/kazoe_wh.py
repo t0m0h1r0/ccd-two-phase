@@ -59,6 +59,7 @@ def kiroku2(name, h0, F):
             T.tasu_rec(MH, q["rec"], True, False, [NDY, NDY])
         if "done" in q:
             T.tasu_owari(q)
+            q.setdefault("E_next", [0., 0.])      # 見張りの項 2・3 が求める欄。重い W・B の元の作り手は書かない（G7 の作り手は書く）
     return L
 
 
@@ -327,7 +328,12 @@ for s, name in (("Wh", M6), ("Wh", "W_h_48_2"), ("Wh", "W_h_48_3_240"), ("B", BL
     if not T.jiko(f"完成させた無傷の {name} がきれい", not q["kan"]["ban"], f"項 {sorted(q['kan']['ban'])}"):
         NG = True
 if NG:
-    print("手がかり：", T.ban_no_kizu(MH, BAN, {**EXP, **EXPWB}))
+    print("手がかり（項 1）：", T.ban_no_kizu(MH, BAN, {**EXP, **EXPWB}))
+    for s, name in (("Wh", M6), ("B", BH)):
+        r = basho()
+        tsukuru(r, s, name, [J0], "D")
+        print(f"手がかり（項 2・3、{name}）：", T.kizu(MH, f"{r}/{name}", name))
+        kesu(r)
     sys.exit(2)
 for s in ("Wh", "B"):
     if any(yuka(s, S0M)["ban"].values()):
