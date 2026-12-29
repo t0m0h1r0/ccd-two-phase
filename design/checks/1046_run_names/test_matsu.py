@@ -1,0 +1,234 @@
+"""#1046 案 A（okosu・matsu）の試験。python3 -I test_matsu.py
+偽の走り（下の FAKE）と偽の台帳（下の DAICHO）だけ。本物の台帳・gh・走りは呼ばない（子の PATH は空の道）。
+置き場は一時の場所に作って消す。止めるのは、この試験が起こしたプロセスだけ（PID と始まりの刻みで）。
+①〜⑥は票の「残る場所」の 6 つ。偽の走りは、置き場の番号つきの指示（sumi 名 ／ hajime 名 ／ die 名 ／ end）を順に行う。"""
+import json, os, shlex, shutil, signal, subprocess, sys, tempfile, time
+
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOL = os.path.abspath(HERE + "/../../../tools/ops/run_names.py")
+sys.path.insert(0, os.path.dirname(TOOL))
+import run_names as RN
+
+M4 = [f"m{i}" for i in range(1, 6)]
+S = [f"s{i}" for i in range(1, 12)]
+ALL = M4 + S
+FAKE = f"""import os, signal, subprocess, sys, time
+sys.dont_write_bytecode = True
+sys.path.insert(0, {os.path.dirname(TOOL)!r})
+import run_names as R
+rec, sashizu = sys.argv[1], sys.argv[2]
+open(sashizu + "/tool", "w").write(R.__file__)
+n = R.Namae(rec, {{"M4": {M4!r}, "S": {S!r}}}, "P 統括")
+for x in ("m1", "s1", "s2"):
+    n.hajime(x)
+i = 0
+while True:
+    f = sashizu + f"/{{i}}"
+    if not os.path.exists(f):
+        time.sleep(0.05); continue
+    w = open(f).read().split(); i += 1
+    if w[0] == "end":
+        break
+    if w[0] == "die":
+        r = subprocess.run([sys.executable, "-I", "-c", "import os, signal; os.kill(os.getpid(), signal.SIGKILL)"])
+        assert r.returncode != 0
+        n.tome(["M4" if w[1].startswith("m") else "S"], tomatta=[w[1]])
+    else:
+        getattr(n, w[0])(w[1])
+"""
+DAICHO = """import subprocess, sys
+i = sys.argv.index("--")
+open(__file__ + ".used", "a").write(" ".join(sys.argv[1:3]) + "\\n")
+sys.exit(subprocess.run(sys.argv[i + 1:]).returncode)
+"""
+T = tempfile.mkdtemp(prefix="t1046-")
+ENV = {"PATH": "/nonexistent", "PYTHONDONTWRITEBYTECODE": "1"}
+BAD, NO, MINE, PROCS = [], [0], {}, []
+
+
+def row(what, ok, more=""):
+    NO[0] += 1
+    print("ok " if ok else "BAD", f"{NO[0]:2d}", what, "" if ok else "\n" + str(more), flush=True)
+    ok or BAD.append(what)
+
+
+def alive(pid):
+    return pid in MINE and RN._start(pid) == MINE[pid]
+
+
+def until(f, sec=20):
+    end = time.monotonic() + sec
+    while not f():
+        assert time.monotonic() < end, "待ちが切れた"
+        time.sleep(0.05)
+
+
+def text(p):
+    return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+
+
+class Run:
+    """待ちの命令を 1 つ起こす（自分の組で。出力はファイル）"""
+    def __init__(self, args):
+        self.out = f"{T}/out{len(PROCS)}"
+        with open(self.out, "wb") as f:
+            self.p = subprocess.Popen([sys.executable, "-I", TOOL, *args], stdout=f, stderr=f, env=ENV, start_new_session=True)
+        PROCS.append(self.p)
+
+    def end(self, sec=20):
+        code = self.p.wait(sec)
+        return code, text(self.out)
+
+
+class Hashiri:
+    """偽の走り 1 つ。okosu で起こす"""
+    def __init__(self, name, mikomi="60"):
+        self.d = f"{T}/{name}"
+        os.makedirs(self.d)
+        self.rec, self.i = self.d + "/namae.jsonl", 0
+        self.w = Run(["okosu", self.rec, "--mikomi", mikomi, "--kankaku", "0.2", "--",
+                      sys.executable, "-I", T + "/daicho.py", "run", "nise", "0", "0", "--", sys.executable, "-I", T + "/fake.py", self.rec, self.d])
+        until(lambda: '"s2"]' in text(self.rec))
+        head = text(self.w.out)
+        self.wrapper = int(head.split("起こした：PID ")[1].split("。")[0])
+        self.first = head.split("\n")[1]   # この待ちが切れた時の命令
+        e = json.loads(text(self.rec).split("\n")[0])
+        self.pid = e["pid"]
+        MINE[self.wrapper], MINE[self.pid] = RN._start(self.wrapper), e["start"]
+
+    def say(self, *cmds):
+        for c in cmds:
+            with open(self.d + "/tmp", "w") as f:
+                f.write(c)
+            os.rename(self.d + "/tmp", f"{self.d}/{self.i}")
+            self.i += 1
+
+    def wait_line(self, state, name):
+        until(lambda: any(e and e["e"] == state and name in e.get("names", []) for e in RN._events(RN._bytes(self.rec))))
+
+
+def tsugi(out):
+    """出力の中の次の命令を、そのまま流せる引数にする。無ければ None"""
+    L = out.split("\n")
+    for i, x in enumerate(L):
+        if x.startswith("次に流す命令"):
+            a = shlex.split(L[i + 1])
+            assert a[:2] == ["python3", "-I"] and a[2] == TOOL
+            return a[3:]
+
+
+def main():
+    open(T + "/fake.py", "w").write(FAKE)
+    open(T + "/daicho.py", "w").write(DAICHO)
+
+    a = Hashiri("a")
+    row("偽物の確かめ：偽の台帳を通り、偽の走りがこの木の道具を読み、子の PATH に本物の命令は無い",
+        text(T + "/daicho.py.used").startswith("run nise") and text(a.d + "/tool") == TOOL and shutil.which("gh", path=ENV["PATH"]) is None)
+
+    time.sleep(1.5)
+    row("③ 何も変わらない間は終わらない（okosu の待ち）", a.w.p.poll() is None, text(a.w.out))
+
+    a.say("die m1")
+    code, o = a.w.end()
+    row("① 16 本の中の 1 本が died：全部の終わりを待たずに終わり、止まった本と始めない 4 本の名と渡す行が出る（符号 4）",
+        code == 4 and alive(a.pid) and "止まった（1）：m1\n" in o and "始めない（4）：m2・m3・m4・m5\n" in o
+        and "P 統括 へ 1 行（分かったその回のうち）：組 M4｜止まった本 m1｜始まらない本 m2・m3・m4・m5" in o and tsugi(o) is not None, o)
+
+    nxt = tsugi(o)
+    a.say("sumi s1")
+    a.wait_line("済み", "s1")   # 待ちが居ない間の出来事
+    code, o = Run(nxt).end()
+    row("⑤ 掛け直す前の出来事を落とさず、すぐ終わる。前に知らせた本はくり返さない", code == 0 and "済み（1）：s1\n" in o and "m1" not in o.split("次に流す")[0] and "へ 1 行" not in o and tsugi(o) is not None, o)
+    w = Run(tsugi(o))
+    time.sleep(1.5)
+    still = w.p.poll() is None
+    a.say("sumi s2")
+    code, o = w.end()
+    row("③・⑤ 掛け直した待ちも、次の出来事まで終わらない", still and code == 0 and "済み（1）：s2\n" in o, o)
+    a.say("end")
+    until(lambda: not alive(a.pid) and not alive(a.wrapper))
+
+    b = Hashiri("b")
+    parent = open(f"/proc/{b.wrapper}/stat").read().rsplit(")", 1)[1].split()[1]
+    os.killpg(b.w.p.pid, signal.SIGKILL)   # この試験が起こした待ちの組だけ
+    b.w.p.wait(10)
+    time.sleep(0.5)
+    row("⑥ 待ちの命令（組ごと）を止めても、起こした走りは生きる。走りは待ちの命令の子でない", alive(b.pid) and alive(b.wrapper) and int(parent) != b.w.p.pid, parent)
+    b.say("sumi s1")
+    b.wait_line("済み", "s1")
+    code, o = Run(shlex.split(b.first)[3:]).end()
+    row("⑥ 起こした直後に出た命令で待ち直せる", code == 0 and "済み（1）：s1\n" in o, o)
+
+    w = Run(tsugi(o))
+    time.sleep(1.0)
+    still = w.p.poll() is None
+    assert alive(b.pid)
+    os.kill(b.pid, signal.SIGKILL)   # この試験が起こした偽の走りを PID で
+    code, o = w.end()
+    row("④ 台本を PID で殺すと終わる：走行中の本は止まった、始まっていない本の名も出る。次の命令は出さない（符号 4）",
+        still and code == 4 and "止まった（2）：m1・s2\n" in o and "始まっていない本が在る（" + "・".join(M4[1:] + S[2:]) + "）" in o and tsugi(o) is None, o)
+
+    c = Hashiri("c")
+    cmds = ["sumi m1"] + [f"{h} {x}" for x in ALL[1:] for h in ("hajime", "sumi")] + ["end"]
+    cmds = [x for x in cmds if x not in ("hajime s1", "hajime s2")]
+    c.say(*cmds[:5])
+    w, outs, codes, sent = c.w, [], [], 5
+    while w:
+        code, o = w.end()
+        codes.append(code)
+        outs.append(o)
+        n = tsugi(o)
+        w = Run(n) if n else None
+        c.say(*cmds[sent:sent + 8])
+        sent += 8
+    named = [x for o in outs for line in o.split("\n") if line.startswith("済み（") for x in line.split("）：")[1].split("・")]
+    every = "".join(outs)
+    row("② 全部済む対照：済みの名だけ（16 本が 1 度ずつ）で、渡す行は出ず、符号はすべて 0、最後は次の命令を出さない",
+        sorted(named) == sorted(ALL) and set(codes) == {0} and not any(x in every for x in ("へ 1 行", "止まった", "始めない")), [codes, outs])
+
+    t = time.monotonic()
+    r1 = Run(["matsu", T + "/nai.jsonl", "--yonda", "0", "--mikomi", "60"]).end()
+    open(T + "/kara.jsonl", "w").write('{"e": "済み", "names": ["x"]}\n')
+    r2 = Run(["matsu", T + "/kara.jsonl", "--yonda", "0", "--mikomi", "60"]).end()
+    r3 = Run(["matsu", c.rec, "--yonda", "3", "--mikomi", "60"]).end()
+    r4 = Run(["okosu", T + "/nai2.jsonl", "--mikomi", "60", "--", sys.executable, "-I", "-c", "pass"]).end()
+    row("記録が無い・予定の行が無い・読んだ所が行の切れ目でない・台本が予定を書かず終わる：待たずに落ちる（符号 2）",
+        [r1[0], r2[0], r3[0], r4[0]] == [2, 2, 2, 2] and time.monotonic() - t < 15, [r1, r2, r3, r4])
+
+    d = Hashiri("d")
+    os.killpg(d.w.p.pid, signal.SIGKILL)
+    d.w.p.wait(10)
+    size = str(len(RN._bytes(d.rec)))
+    code, o = Run(["matsu", d.rec, "--yonda", size, "--mikomi", "0.5", "--kankaku", "0.2"]).end()
+    row("何も起きないまま上限（見込みの 2 倍）：符号 3 で、掛け直しの命令を出さない", code == 3 and tsugi(o) is None and alive(d.pid), o)
+    d.say("end")
+    until(lambda: not alive(d.pid) and not alive(d.wrapper))
+    row("show の使い方は前のまま", Run(["show", c.rec]).end()[0] == 0 and Run(["show"]).end()[0] == 2)
+
+
+try:
+    main()
+finally:
+    for p in PROCS:
+        if p.poll() is None:
+            p.kill()
+            p.wait(10)
+    for pid in list(MINE):
+        if alive(pid):
+            os.kill(pid, signal.SIGKILL)
+    time.sleep(0.5)
+    left = []
+    for x in os.listdir("/proc"):
+        if x.isdigit() and int(x) != os.getpid():
+            try:
+                with open(f"/proc/{x}/cmdline", "rb") as f:
+                    if os.fsencode(T) in f.read():
+                        left.append(x)
+            except OSError:
+                pass
+    row("試験の後に、この置き場を使う子が残っていない（読むだけで数える）", not left, left)
+    shutil.rmtree(T)
+
+print(f"{NO[0]} rows, {len(BAD)} bad")
+sys.exit(bool(BAD))
