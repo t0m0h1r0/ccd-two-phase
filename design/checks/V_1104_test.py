@@ -227,9 +227,9 @@ def main():
     row("A6・A12 前の記録の在る道で、予定の行の前に待ちが切れた後の始めの命令：「次の待ちは要らない」と言わない", "次の待ちは要らない" not in o and m.alive(), (code, o)); m.kill()
 
     # 二重の起動
-    p = H("p"); p2 = H("p2", rec=p.rec)
-    code, o = p2.w.end(1)
-    row("A12 台本が生きているのに同じ記録で okosu：断るか、知らせる", code is not None, (code, "2 本目が起きて待っている")); p.kill(); p2.kill()
+    p = H("p")
+    code, o = tool("okosu", p.rec, "--mikomi", "60", "--", T + "/bin/python3", "-c", "pass").end()
+    row("A12 台本が生きているのに同じ記録で okosu：断るか、知らせる", "起こした" not in o, (code, o)); p.kill()
 
     # 終わりの読みと次の命令の間に台本が落ちる（中で挟む）
     q = H("q"); os.killpg(q.w.p.pid, signal.SIGKILL); q.w.end(); q.say(["hajime", "s1"], ["sumi", "s1"], ["hajime", "s2"])
