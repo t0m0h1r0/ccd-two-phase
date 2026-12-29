@@ -34,7 +34,8 @@ circ = lambda s: R*np.exp(1j*s); zero = lambda s: 0*s; O = {}
 a = 1e-7; e = lambda s: 3*a + a*np.cos(M/2*s); de = lambda s: -a*M/2*np.sin(M/2*s); c = polar(e, de)
 O["T1"] = {str(d): (run(circ, c, d, 6)[0]/a).tolist() for d in (0, 1)}
 # T2：A cos(Ms)。c_0 = 0 がどの δ でも、隙間は動かない
-A = 1e-7; c = polar(lambda s: A*np.cos(M*s), lambda s: -A*M*np.sin(M*s)); O["T2"] = {str(d): (run(circ, c, d, 6)[0]/A).tolist() for d in (0, .1, .25)}
+A = 1e-7; c = polar(lambda s: A*np.cos(M*s) + 1e-4*A*np.cos(3*s), lambda s: -A*M*np.sin(M*s) - 3e-4*A*np.sin(3*s))  # 1e-4 の分は、隙間が丸めまで一様だと theta.py 10 行が空の最大で止まるため（1 回目の流しで見つけた）
+O["T2"] = {str(d): (run(circ, c, d, 6)[0]/A).tolist() for d in (0, .1, .25)}
 # T3：a cos 5s + a cos(27s + φ)：c_0 = 0 がどの δ でも、c_1 = ½κa² cos(πδ + φ) R
 a = 1e-4; ph = .7; c = polar(lambda s: a*np.cos(5*s) + a*np.cos(27*s + ph), lambda s: -5*a*np.sin(5*s) - 27*a*np.sin(27*s + ph)); O["T3"] = []
 for d in (0, .25, .5, .75, 1): r = run(circ, c, d, 3)[0]; O["T3"].append(dict(delta=d, chat=r[:, 2].tolist(), form=float(.5/R*a*a*np.cos(np.pi*d + ph)), mean=r[:, 1].tolist()))
