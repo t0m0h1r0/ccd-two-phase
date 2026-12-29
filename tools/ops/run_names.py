@@ -18,8 +18,10 @@
     python3 -I tools/ops/run_names.py matsu OUT/namae.jsonl --yonda N --mikomi 秒
     okosu は台本を切り離して起こし（出力は --log、無ければ 記録.log）、予定の行を待ってから matsu と同じに待つ。
     matsu は、記録の N 字節目より後に済み・止まった・始めないが出るか、台本が居なくなると、名と次の命令を出して終わる。
-    --mikomi は次の本の終わりまでの見込み。上限はその 2 倍。
-    符号 0：知らせが済みだけ、または新しい知らせ無しで終わった。4：止まった・始めない・台本が居ないのに残りが在る・読めない行。3：何も起きないまま上限。2：待てない。"""
+    --mikomi は次の本の終わりまでの見込み。何も起きないままその 2 倍を超えたら、止まりの疑いを出して終わる（掛け直しをまたいで数える：--hajimari）。
+    後ろの命令の時間の上限（最大 2 時間）で切られないよう、1 回の待ちは --uchikiri 秒（既定・最大 6600）で自分で終わる。
+    符号 0：知らせが済みだけ、または新しい知らせ無しで終わった。4：止まった・始めない・台本が居ないのに残りが在る・読めない行。
+    5：打ち切り（本は流れている。掛け直す）。3：掛け直さずに見る（見込みの 2 倍を超えた、または打ち切りの時に流れている本が無い）。2：待てない。"""
 import argparse, json, os, shlex, subprocess, sys, threading, time
 
 KIGEN = "分かったその回のうち"
@@ -239,18 +241,30 @@ def _shirase(path, yonda):
     return out, 4 if bad else 0, len(b)
 
 
-def _tsugi(path, yonda, mikomi, kankaku):
+KANKAKU = 10.0
+UCHIKIRI = 6600.0   # 後ろの命令の時間の上限（最大 7200 秒）より十分手前
+NAGASHIKATA = "次に流す命令（後ろの命令で。run_in_background: true、timeout: 7200000）："
+
+
+def _tsugi(path, yonda, mikomi, kankaku, uchikiri, hajimari=None):
     cmd = ["python3", "-I", os.path.abspath(__file__), "matsu", os.path.abspath(path), "--yonda", str(yonda), "--mikomi", f"{mikomi:g}"]
     if kankaku != KANKAKU:
         cmd += ["--kankaku", f"{kankaku:g}"]
+    if uchikiri != UCHIKIRI:
+        cmd += ["--uchikiri", f"{uchikiri:g}"]
+    if hajimari is not None:
+        cmd += ["--hajimari", f"{hajimari:.3f}"]
     return " ".join(map(shlex.quote, cmd))
 
 
-KANKAKU = 10.0
+def _show_cmd(path):
+    return "状態：python3 -I " + shlex.quote(os.path.abspath(__file__)) + " show " + shlex.quote(os.path.abspath(path))
 
 
-def matsu(path, yonda, mikomi, kankaku=KANKAKU):
-    end = time.monotonic() + 2 * mikomi
+def matsu(path, yonda, mikomi, kankaku=KANKAKU, uchikiri=UCHIKIRI, hajimari=None, t0=None):
+    """hajimari：何も起きていない待ちの始まり（時刻）。知らせが出るまで、掛け直しをまたいで同じ値。t0：この命令の始まり（monotonic）"""
+    hajimari = time.time() if hajimari is None else hajimari
+    kiri = (time.monotonic() if t0 is None else t0) + uchikiri
     try:
         while True:
             got = _shirase(path, yonda)
@@ -258,11 +272,25 @@ def matsu(path, yonda, mikomi, kankaku=KANKAKU):
                 time.sleep(kankaku)   # 続けて書かれる行（止まった → 始めない）を 1 回にまとめる
                 out, code, pos = _shirase(path, yonda) or got
                 break
-            if time.monotonic() >= end:
-                print(f"何も起きないまま上限（見込み {mikomi:g} 秒の 2 倍）を超えた。掛け直しをくり返さない。show と台本を見て、止まりの疑いを渡し先へ。", flush=True)
-                print("状態：python3 -I " + shlex.quote(os.path.abspath(__file__)) + " show " + shlex.quote(os.path.abspath(path)), flush=True)
+            nokori_sec = hajimari + 2 * mikomi - time.time()
+            if nokori_sec <= 0:
+                print(f"何も起きないまま上限（見込み {mikomi:g} 秒の 2 倍）を超えた。止まりの疑い。掛け直さない。show と台本を見て、渡し先へ。")
+                print(_show_cmd(path), flush=True)
                 return 3
-            time.sleep(kankaku)
+            if time.monotonic() >= kiri:
+                (_, st, _, _, _, _), iru = _miru(path)
+                if not iru:
+                    continue   # 次の周で、台本が居ない知らせになる
+                hashiru = [x for x, s in st.items() if s == "走行中"]
+                if not hashiru:
+                    print("待ちを打ち切る：流れている本が無い。掛け直さない。show と台本を見る")
+                    print(_show_cmd(path), flush=True)
+                    return 3
+                print(f"まだ走っている（{len(hashiru)}）：{'・'.join(hashiru)}")
+                print(NAGASHIKATA)
+                print(_tsugi(path, yonda, mikomi, kankaku, uchikiri, hajimari), flush=True)
+                return 5
+            time.sleep(max(0.0, min(kankaku, nokori_sec, kiri - time.monotonic())))
         (_, st, _, _, _, _), iru = _miru(path)
     except (OSError, ValueError) as e:
         print(f"待てない：{type(e).__name__}：{e if isinstance(e, ValueError) else '記録が読めない'}", flush=True)
@@ -270,16 +298,17 @@ def matsu(path, yonda, mikomi, kankaku=KANKAKU):
     for x in out:
         print(x)
     if iru and any(v != "済み" for v in st.values()):
-        print(f"次に流す命令（後ろの命令で。時間の上限は {2 * mikomi:g} 秒より長く）：")
-        print(_tsugi(path, pos, mikomi, kankaku))
+        print(NAGASHIKATA)
+        print(_tsugi(path, pos, mikomi, kankaku, uchikiri))
     else:
         print("次の待ちは要らない（" + ("台本が居ない" if not iru else "全部済んだ") + "）")
     sys.stdout.flush()
     return code
 
 
-def okosu(path, cmd, mikomi, log=None, yotei_machi=600.0, kankaku=KANKAKU):
+def okosu(path, cmd, mikomi, log=None, yotei_machi=600.0, kankaku=KANKAKU, uchikiri=UCHIKIRI):
     """台本を切り離して起こし（2 回 fork。待ちの命令の子孫にも組にも残さない）、この起動の予定の行を待ってから matsu"""
+    t0, hajimari = time.monotonic(), time.time()
     path = os.path.abspath(path)
     log = os.path.abspath(log or path + ".log")
     try:
@@ -309,9 +338,10 @@ def okosu(path, cmd, mikomi, log=None, yotei_machi=600.0, kankaku=KANKAKU):
         print(f"台本を起こせない（{got[-1] if got else '分からない'}）", flush=True)
         return 2
     pid, start = int(got[0]), got[1]
-    print(f"起こした：PID {pid}。この待ちが切れたら流す命令（台本は起こし直さない）：", flush=True)
-    print(_tsugi(path, yonda, mikomi, kankaku), flush=True)
-    end = time.monotonic() + yotei_machi
+    print(f"起こした：PID {pid}。この待ちが知らせの前に切れたら流す命令（台本は起こし直さない。run_in_background: true、timeout: 7200000）：", flush=True)
+    print(_tsugi(path, yonda, mikomi, kankaku, uchikiri, hajimari), flush=True)
+    yotei_machi = min(yotei_machi, uchikiri)
+    end = t0 + yotei_machi
     while True:
         iru = _start(pid) == start
         try:
@@ -326,7 +356,7 @@ def okosu(path, cmd, mikomi, log=None, yotei_machi=600.0, kankaku=KANKAKU):
             print(f"予定の行が {yotei_machi:g} 秒出ない。台本（PID {pid}）は生きたまま。出力の記録（--log）を見る", flush=True)
             return 2
         time.sleep(min(kankaku, 1.0))
-    return matsu(path, yonda, mikomi, kankaku)
+    return matsu(path, yonda, mikomi, kankaku, uchikiri, hajimari, t0)
 
 
 def main(argv):
@@ -342,18 +372,24 @@ def main(argv):
     ap.add_argument("--mikomi", type=float, required=True)
     ap.add_argument("--kankaku", type=float, default=KANKAKU)
     ap.add_argument("--yonda", type=int)
+    ap.add_argument("--uchikiri", type=float, default=UCHIKIRI)
+    ap.add_argument("--hajimari", type=float)
     ap.add_argument("--log")
     ap.add_argument("--yotei-machi", type=float, default=600.0)
     a = ap.parse_args(argv)
     if not (a.mikomi > 0 and a.kankaku > 0 and a.yotei_machi > 0):
         ap.error("秒は正の数")
+    if not 0 < a.uchikiri <= UCHIKIRI:
+        ap.error(f"--uchikiri は {UCHIKIRI:g} 秒以下（短くするだけ）")
+    if a.hajimari is not None and not 0 < a.hajimari <= time.time() + 60:
+        ap.error("--hajimari が今より先（出力の命令をそのまま流す）")
     if a.nani == "matsu":
         if a.yonda is None:
             ap.error("matsu には --yonda が要る（始めは 0）")
-        return matsu(a.record, a.yonda, a.mikomi, a.kankaku)
+        return matsu(a.record, a.yonda, a.mikomi, a.kankaku, a.uchikiri, a.hajimari)
     if not cmd:
         ap.error("okosu には -- の後ろに台本の命令が要る")
-    return okosu(a.record, cmd, a.mikomi, a.log, a.yotei_machi, a.kankaku)
+    return okosu(a.record, cmd, a.mikomi, a.log, a.yotei_machi, a.kankaku, a.uchikiri)
 
 
 if __name__ == "__main__":

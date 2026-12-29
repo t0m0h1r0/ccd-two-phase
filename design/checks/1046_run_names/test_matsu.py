@@ -83,11 +83,11 @@ class Run:
 
 class Hashiri:
     """偽の走り 1 つ。okosu で起こす"""
-    def __init__(self, name, mikomi="60"):
+    def __init__(self, name, mikomi="60", more=()):
         self.d = f"{T}/{name}"
         os.makedirs(self.d)
         self.rec, self.i = self.d + "/namae.jsonl", 0
-        self.w = Run(["okosu", self.rec, "--mikomi", mikomi, "--kankaku", "0.2", "--",
+        self.w = Run(["okosu", self.rec, "--mikomi", mikomi, "--kankaku", "0.2", *more, "--",
                       sys.executable, "-I", T + "/daicho.py", "run", "nise", "0", "0", "--", sys.executable, "-I", T + "/fake.py", self.rec, self.d])
         until(lambda: '"s2"]' in text(self.rec))
         head = text(self.w.out)
@@ -116,6 +116,47 @@ def tsugi(out):
             a = shlex.split(L[i + 1])
             assert a[:2] == ["python3", "-I"] and a[2] == TOOL
             return a[3:]
+
+
+def uchikiri():
+    """打ち切り（後ろの命令の時間の上限の手前）と、掛け直しをまたぐ 2×見込み"""
+    e = Hashiri("e", more=("--uchikiri", "2"))
+    code, o = e.w.end()
+    first = shlex.split(e.first)[3:]
+    n = tsugi(o)
+    row("打ち切り（okosu の待ち）：本が流れていて台本が居れば「まだ走っている」と次の命令（符号 5）。台本は生きたまま",
+        code == 5 and "まだ走っている（3）：m1・s1・s2\n" in o and "timeout: 7200000" in o and n is not None and "--uchikiri" in n and alive(e.pid), o)
+    h = n[n.index("--hajimari") + 1]
+    row("掛け直しの命令は、始めの出力の命令と同じ始まりの時刻を持つ", h == first[first.index("--hajimari") + 1], [first, n])
+    t = time.monotonic()
+    code, o = Run(n).end()
+    row("打ち切り（matsu）：上限の前には終わらず、始まりの時刻を変えずに次の命令を出す", code == 5 and time.monotonic() - t >= 2 and tsugi(o)[tsugi(o).index("--hajimari") + 1] == h, o)
+    e.say("sumi s1")
+    e.wait_line("済み", "s1")
+    code, o = Run(tsugi(o)).end()
+    row("知らせが出たら、次の命令は始まりの時刻を持たない（数え直し）", code == 0 and "済み（1）：s1\n" in o and "--hajimari" not in tsugi(o), o)
+    e.say("sumi m1", "sumi s2")   # 台本は居るが、流れている本が無い
+    e.wait_line("済み", "s2")
+    code, o = Run(["matsu", e.rec, "--yonda", str(len(RN._bytes(e.rec))), "--mikomi", "60", "--kankaku", "0.2", "--uchikiri", "1"]).end()
+    row("打ち切りの時に流れている本が無ければ、掛け直しを勧めない（符号 3）", code == 3 and tsugi(o) is None and "流れている本が無い" in o and alive(e.pid), o)
+    e.say("end")
+    until(lambda: not alive(e.pid) and not alive(e.wrapper))
+
+    f = Hashiri("f", mikomi="3", more=("--uchikiri", "2"))   # 2×見込み＝6 秒、打ち切り 2 秒
+    w, codes, outs = f.w, [], []
+    t = time.monotonic()
+    while w and len(codes) < 10:
+        code, o = w.end()
+        codes.append(code)
+        outs.append(o)
+        n = tsugi(o)
+        w = Run(n) if n else None
+    row("2×見込みは掛け直しをまたいで数える：打ち切りのくり返しの後に超えて、掛け直しの命令を出さない（符号 3）",
+        codes[-1] == 3 and set(codes[:-1]) == {5} and 2 <= len(codes) - 1 <= 3 and w is None and "止まりの疑い" in outs[-1] and time.monotonic() - t < 9 and alive(f.pid), [codes, outs])
+    f.say("end")
+    until(lambda: not alive(f.pid) and not alive(f.wrapper))
+    r1 = Run(["matsu", f.rec, "--yonda", "0", "--mikomi", "60", "--uchikiri", "7000"]).end()
+    row("打ち切りの既定は 6600 秒（2 時間より 10 分短い）で、延ばせない", RN.UCHIKIRI == 6600 and r1[0] == 2 and tsugi(r1[1]) is None, r1)
 
 
 def main():
@@ -205,6 +246,7 @@ def main():
     d.say("end")
     until(lambda: not alive(d.pid) and not alive(d.wrapper))
     row("show の使い方は前のまま", Run(["show", c.rec]).end()[0] == 0 and Run(["show"]).end()[0] == 2)
+    uchikiri()
 
 
 try:
