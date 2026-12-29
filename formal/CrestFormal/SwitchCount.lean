@@ -431,6 +431,7 @@ theorem ex_hyp {h : ℝ} (hh : 0 < h) (N : ℕ) (hd : ℝ → ℝ) :
   refine ⟨fun p _ => ?_, fun w w0 _ M _ _ k _ p _ => ?_, fun w _ _ M _ _ k _ q _ _ => ?_,
     fun w _ _ M _ _ k _ => ?_⟩
   · have a : (readers (exGeo h) p).card ≤ (exGeo h).Qs.card := by
+      classical
       unfold readers
       exact Finset.card_filter_le _ _
     exact a.trans (le_of_eq (Finset.card_singleton ()))
@@ -450,6 +451,7 @@ theorem ex_E2 {h : ℝ} {N : ℕ} (hh : 0 < h) (h1 : h ≤ 1) (hN : (N:ℝ) * h 
   intro w _ _
   have h2 : 0 < h ^ 2 := pow_pos hh 2
   have t : (badSet ({()} : Finset Unit) (fun _ _ => (0:ℝ)) (2 * N) w h).card ≤ 2 * N + 1 := by
+    classical
     unfold badSet
     refine (Finset.card_filter_le _ _).trans (le_of_eq ?_)
     rw [Finset.card_product, Finset.card_singleton, Finset.card_range, one_mul]
