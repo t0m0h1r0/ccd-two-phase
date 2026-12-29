@@ -1,0 +1,53 @@
+もと 4 本 4 秒
+{"門が閉じている（段 1・2 の許しだけ）": [{"fugou": 1, "kaita": false}, {"fugou": 1, "kaita": false}], "形 A": {"a": {"S0_l_48_1": [null, null], "S0_h_48_1": [null, null]}, "b": {"S0_l_48_1": [null, null], "S0_h_48_1": [null, null]}, "kumi": [null, null], "byou": [5.0, 3.4], "err": ["", ""]}, "形 B": {"a": {"S0_l_48_1": [null, null], "S0_h_48_1": [null, null]}, "b": {"S0_l_48_1": [null, null], "S0_h_48_1": [null, null]}, "kumi": [null, null], "byou": [5.6, 3.4], "err": ["", ""]}}
+控えの有り無しで同じ A S0_l_48_1
+控えの有り無しで同じ A S0_h_48_1
+控えの有り無しで同じ B S0_l_48_1
+控えの有り無しで同じ B S0_h_48_1
+A F あふれ・線5 内：語が違う  a None None {'5': True, '8': True} 語はまだ出ない。線 5・8 は内（合格の語ではない）。F の和が倍精度であふれた（値は null） || b 10 判定不能 {'5': None, '8': None} 測りが数を出せなかった：ValueError | 
+A F あふれ・線5 外：行が違う  a 3 判定不能 {'5': False, '8': True} 読めない：線 5 の外だが、床 F が 1e-11 を超える（反復の残りと分けられない）。F の和が倍精度であふれた（値は null） || b 10 判定不能 {'5': None, '8': None} 測りが数を出せなかった：ValueError | 
+A died 書きかけ：線・札が違う  a 1 判定不能 {'5': None, '8': None} 途中で止まった（died） || b 1 判定不能 {'5': None, '8': None} log の 501 行目が読めない | 
+A done の後に読めない行：線・札が違う  a 1 判定不能 {'5': None, '8': None} 終わりの行が最後でない || b 1 判定不能 {'5': None, '8': None} log の 1285 行目が読めない | 
+A 途中に読めない行：線・札が違う  a 1 判定不能 {'5': None, '8': None} log に読めない行 || b 1 判定不能 {'5': None, '8': None} log の 501 行目が読めない | 
+A 空の行：線・札が違う  a 1 判定不能 {'5': None, '8': None} log に読めない行 || b 1 判定不能 {'5': None, '8': None} log の 501 行目が読めない | 
+A head 2 本：語が違う  a None None {'5': True, '8': True} 語はまだ出ない。線 5・8 は内（合格の語ではない） || b 1 判定不能 {'5': None, '8': None} log の頭（head）が 1 つでない | 
+A head が 2 行め：線・札が違う  a 1 判定不能 {'5': None, '8': None} head が無い || b 1 判定不能 {'5': None, '8': None} log の頭（head）が 1 つでない | 
+B F あふれ・線5 内：語が違う  a None None {'5': True, '8': True} 語はまだ出ない。線 5・8 は内（合格の語ではない）。F の和が倍精度であふれた（値は null） || b 10 判定不能 {'5': None, '8': None} 測りが数を出せなかった：ValueError | 
+B F あふれ・線5 外：行が違う  a 3 判定不能 {'5': False, '8': True} 読めない：線 5 の外だが、床 F が 1e-11 を超える（反復の残りと分けられない）。F の和が倍精度であふれた（値は null） || b 10 判定不能 {'5': None, '8': None} 測りが数を出せなかった：ValueError | 
+B 状態 余りの欄が NaN：語が違う  a 1 判定不能 {'5': None, '8': None} 状態に NaN か無限の数。NaN か無限の数が在る：状態 （st_700.npz） || b None None {'5': True, '8': True}  | 
+B ファイル無し bn.json：語が違う  a None None {'5': True, '8': True} 語はまだ出ない。線 5・8 は内（合格の語ではない） || b 1 判定不能 {'5': None, '8': None} ファイルが無い：bn.json | 
+B bn.json の name が違う：語が違う  a None None {'5': True, '8': True} 語はまだ出ない。線 5・8 は内（合格の語ではない） || b 1 判定不能 {'5': None, '8': None} bn.json の name が違う | 
+B bn.json が読めない：語が違う  a None None {'5': True, '8': True} 語はまだ出ない。線 5・8 は内（合格の語ではない） || b 1 判定不能 {'5': None, '8': None} bn.json の 1 行目が読めない | 
+B bn.json の B_N が NaN：語が違う  a None None {'5': True, '8': True} 語はまだ出ない。線 5・8 は内（合格の語ではない） || b 1 判定不能 {'5': None, '8': None} 有限でない数：bn.json の B_N | 
+B 頭の違い kind：語が違う・期待と違う（b）  a 1 判定不能 {'5': None, '8': None} head の kind が表と違う || b None None {'5': True, '8': True}  | 
+B 頭の違い drop：語が違う・期待と違う（b）  a 1 判定不能 {'5': None, '8': None} head の drop が表と違う || b None None {'5': True, '8': True}  | 
+B 頭の違い pos：語が違う・期待と違う（b）  a 1 判定不能 {'5': None, '8': None} head の pos が表と違う || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い run980.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：run980.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い start145.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：start145.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い kotei980.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：kotei980.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い mondai980.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：mondai980.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い nami980.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：nami980.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い kn980.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：kn980.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い stop.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：stop.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い fastA.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：fastA.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い fastpy.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：fastpy.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い r3t.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：r3t.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い r3o2.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：r3o2.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い r3r_d.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：r3r_d.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い r2space.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：r2space.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い r2move.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：r2move.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い r3g.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：r3g.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 違い theta.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：theta.py || b None None {'5': True, '8': True}  | 
+B 頭 sha256 欠け theta.py：語が違う  a 1 判定不能 {'5': None, '8': None} 頭の sha256 が、流している版 8447b7bf と違うか無い：theta.py || b None None {'5': True, '8': True}  | 
+B died 書きかけ：線・札が違う  a 1 判定不能 {'5': None, '8': None} 途中で止まった（died） || b 1 判定不能 {'5': None, '8': None} log の 501 行目が読めない | 
+B done の後に読めない行：線・札が違う  a 1 判定不能 {'5': None, '8': None} 終わりの行が最後でない || b 1 判定不能 {'5': None, '8': None} log の 1285 行目が読めない | 
+B 途中に読めない行：線・札が違う  a 1 判定不能 {'5': None, '8': None} log に読めない行 || b 1 判定不能 {'5': None, '8': None} log の 501 行目が読めない | 
+B 空の行：線・札が違う  a 1 判定不能 {'5': None, '8': None} log に読めない行 || b 1 判定不能 {'5': None, '8': None} log の 501 行目が読めない | 
+B head 2 本：語が違う  a None None {'5': True, '8': True} 語はまだ出ない。線 5・8 は内（合格の語ではない） || b 1 判定不能 {'5': None, '8': None} log の頭（head）が 1 つでない | 
+B head が 2 行め：線・札が違う  a 1 判定不能 {'5': None, '8': None} head が無い || b 1 判定不能 {'5': None, '8': None} log の頭（head）が 1 つでない | 
+圧力の差し替え R_A だけ外 [False, True] (4, '未達', False) (4, '未達', False)
+圧力の差し替え 名目だけ外 [True, False] (4, '未達', False) (4, '未達', False)
+圧力の差し替え NaN None (1, '判定不能', None) (10, '判定不能', None)
+圧力の差し替え inf None (1, '判定不能', None) (10, '判定不能', None)
+組の語 16 通り、違い []
+{"baai": 336, "nagashita": 480, "wake": {"同じ": 435, "語が違う": 26, "行が違う": 2, "線・札が違う": 10, "語が違う・期待と違う（b）": 3}} 338 秒、最大 0.22 GB
