@@ -77,7 +77,7 @@ class Maker:
         du = 1e-12 if nashi else 1e-3
         st = spec.get("state", {})
         cross, shift = st.get("cross", CROSS[n]), st.get("k", 0)
-        head = dict(yomi.head_table(name, self.prefix, M), ten=256, hyou=yomi.HYOU_SHA)
+        head = dict(yomi.head_table(name, self.prefix, M), ten=256, hyou=yomi.HYOU_SHA, kazu=None)
         head.update(spec.get("head", {}))
         lim = dict(curve=2.6e-14, solve=1e-11, theta=3e-11, map=8.9e-16)
         recs = []
@@ -119,6 +119,7 @@ class Maker:
             L[2 + k] = L[2 + k][:-7]
         if spec.get("broken_done"):
             L[-1] = L[-1][:-1]
+        L += spec.get("raw", [])
         if spec.get("empty"):
             L = []
         for f in ("log",):
@@ -199,7 +200,7 @@ def cases():
     add("kake_enext", 1, {ps: dict(no_enext=True)}, {ps: INV}, no)
     add("kake_kiroku", 1, {ps: dict(set=[(9, ["kn", "L0"], None)])}, {ps: INV}, no)
     add("kake_joutai", 1, {ps: dict(rm_state=[17])}, {ps: INV}, no)
-    add("yuugen_joutai", 1, {ps: dict(nan_state=[17])}, {ps: FAIL}, fu)
+    add("yuugen_joutai", 1, {ps: dict(nan_state=[17])}, {ps: INV}, no)
     add("kireta", 1, {ps: dict(cut=40)}, {ps: NR}, no)
     add("nai_hashiri", 1, {ps: None}, {ps: NR}, no)
     add("nai_nashi", 1, {p0: None}, {p0: NR, **{n: INV for n in L24}}, no)
@@ -228,8 +229,23 @@ def cases():
     add("kake_stop", 1, {ps: dict(set=[(9, ["stop", "theta"], None)])}, {ps: INV}, no)
     add("kake_bad_w", 1, {ps: dict(set=[(9, ["bad_w"], None)])}, {ps: INV}, no)
     add("kake_lines", 1, {ps: dict(no_lines=True)}, {ps: INV}, no)
-    add("nashi_joutai_nan", 1, {p0: dict(nan_state=[17])}, {p0: FAIL, **{n: INV for n in L24}}, fu)
-    add("owari_y1_nan", 1, {ps: dict(nan_state=[320])}, {ps: FAIL}, fu)
+    add("nashi_joutai_nan", 1, {p0: dict(nan_state=[17])}, {p0: INV, **{n: INV for n in L24}}, no)
+    add("owari_y1_nan", 1, {ps: dict(nan_state=[320])}, {ps: INV}, no)
+    # 訂正 8171322057 と 2 回めの直し
+    frag, other = 'ore_U": NaN, "after', '{"rec": {"k": 5, "umax_L": NaN'
+    add("kire_kowareta_sen", 1, {ps: dict(cut=40, raw=['{"rec": {"k": 40, "kn": {"before_U": NaN'])}, {ps: FAIL}, fu)
+    add("kire_kire_hashi", 1, {ps: dict(cut=40, raw=[frag])}, {ps: NR}, no)
+    add("kire_sen_de_nai", 1, {ps: dict(cut=40, raw=[other])}, {ps: NR}, no)
+    add("owari_kire_hashi", 1, {ps: dict(raw=[frag])}, {ps: INV}, no)
+    add("settei_kazu", 1, {ps: dict(head=dict(kazu=dict(file="x", sha256="0")))}, {ps: INV}, tk)
+    add("settei_theta", 1, {ps: dict(head=dict(theta=0.05))}, {ps: INV}, tk)
+    add("settei_CQ", 1, {ps: dict(head=dict(CQ=0.001))}, {ps: INV}, tk)
+    add("ten64_NTH64", 1, {ps: dict(head=dict(ten=64, NTH=64 * 16))}, {ps: INV}, no)
+    add("settei_NTH", 1, {ps: dict(head=dict(NTH=64 * 16))}, {ps: INV}, tk)
+    add("nashi_dual_nan", 1, {p0: dict(set=[(5, ["kn", "dual_s"], nan)])}, {p0: INV}, no)
+    add("nashi_cells_chigai", 1, {p0: dict(set=[(9, ["cells"], [1, 0])])}, {p0: INV, **{n: INV for n in L24}}, no)
+    add("kake_K_ato_sen12", 1, {ps: dict(set=[(11, ["kn", "n_pts"], None)], E={100: 1.002 * E0})}, {ps: INV}, no)
+    add("kire_K_ato_sen12", 1, {ps: dict(cut=200, set=[(11, ["kn", "n_pts"], None)], E={100: 1.002 * E0})}, {ps: NR}, no)
     add("dan2_PSm_soto", 2, {"PSm_h_36_1": dict(E={300: 1.002 * E0})}, {"PSm_h_36_1": FAIL}, fu)
     return c
 

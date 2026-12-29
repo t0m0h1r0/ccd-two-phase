@@ -22,7 +22,11 @@ BREAK = [
     ("頭の設定の違いは INVALID", 'if res["settei"]:\n        return fin("INVALID"', 'if False:\n        return fin("INVALID"', "settei_muL"),
     ("頭の設定の違いで組の語を付けない", 'if settei:\n        o["G7"]', 'if False:\n        o["G7"]', "settei_died"),
     ("同じ走りの cells の照らし", "elif not (isinstance(rc, list) and cells == rc):", "elif False:", "cells_kiroku_chigai"),
-    ("状態の有限", "if nonfin:\n        return fin(", "if False:\n        return fin(", "nashi_joutai_nan"),
+    ("状態の有限は欠け", "if nonfin:\n        miss.append", "if False:\n        miss.append", "nashi_joutai_nan"),
+    ("壊れた行の線の欄は FAIL", "nonfin |= sen\n", "pass\n", "kire_kowareta_sen"),
+    ("kazu の照らし", 'if h.get("kazu") is not None:', "if False:", "settei_kazu"),
+    ("NTH を 2 重に数えない", 'del want["NTH"]', "pass", "ten64_NTH64"),
+    ("NaN の欄が在る無しの走りも比べに使う", 'r["gyou"] not in ("頭", "設定", "NOT RUN")', 'r["gyou"] not in ("頭", "設定", 1, "NOT RUN")', "nashi_dual_nan"),
     ("E_next は 2 つめだけ", '\\[[^,\\]]*, *(?:-?Infinity|NaN)', '\\[[^\\]]*(?:Infinity|NaN)', "enext0_nan_kowareta"),
 ]
 

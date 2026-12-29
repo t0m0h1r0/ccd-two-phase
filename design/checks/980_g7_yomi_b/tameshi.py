@@ -191,6 +191,12 @@ def main(out):
     row("欠けと超え → INVALID のまま超えを並べる", k("kake_to_stop")["koe"][0]["k"] == 9 and k("kake_to_sen12")["koe"][0]["sen"] == "12")
     row("頭の設定の違いは並べて P 統括へ", all("muL" in R[c]["kami_no_go"]["settei_no_chigai"]["PS_l_24_1"][0] and "PS_l_24_1" in R[c]["kami_no_go"]["P_toukatsu_e"] for c in ("settei_muL", "settei_died")))
     row("線 15：stop・bad_w・lines が欠けたら pass でない", all(k(c)["sen"]["15"]["ok"] is False and k(c)["sen"]["15"]["sorou"] is False for c in ("kake_stop", "kake_bad_w", "kake_lines")))
+    row("壊れた行の字を並べて P へ（欄が決まらない・線に使わない）", all(k(c)["kowareta_no_ji"] and "PS_l_24_1" in R[c]["kami_no_go"]["P_toukatsu_e"] for c in ("kire_kire_hashi", "kire_sen_de_nai", "owari_kire_hashi"))
+        and not k("kire_kowareta_sen")["kowareta_no_ji"])
+    row("kazu・theta・CQ・NTH の違いは settei に出る", all(R[c]["kami_no_go"]["settei_no_chigai"] for c in ("settei_kazu", "settei_theta", "settei_CQ", "settei_NTH")) and not R["ten64_NTH64"]["kami_no_go"]["settei_no_chigai"])
+    row("K_n が欠けた後の線 12 の超えを並べ、始めないの印", all([(x["sen"], x["k"], x["K_n_no_kake"]) for x in k(c)["koe"]] == [("12", 100, True)] and k(c)["hajimenai"] and R[c]["kami_no_go"]["atarashiku_hajimenai"] for c in ("kake_K_ato_sen12", "kire_K_ato_sen12")),
+        k("kake_K_ato_sen12")["koe"])
+    row("超えも FAIL も無い走りには、始めないの印が無い", not R["yoi_dan1"]["kami_no_go"]["atarashiku_hajimenai"])
     row("本物の門は 1 度も呼ばれていない", not REAL)
     print(f"試し {NO[0]} 行、外れ {len(BAD)}、{time.time() - t0:.0f} s")
     return 1 if BAD else 0
