@@ -113,11 +113,11 @@ def hantei1(o1, NC, repro, ell):
     if p is None: bad5.append("相 p が無い")
     else:
         i = "LH".index(p)
-        if len(repro) <= i or repro[i] != tab[256][p]["x"]: bad5.append("256 点の相 p の列が再現の列と違う")
+        if len(repro) <= i or not np.array_equal(repro[i], tab[256][p]["x"], equal_nan=True): bad5.append("256 点の相 p の列が再現の列と違う")
     if bad5: return 5, "読めない（測りが動いていない）", None, p, tab, dict(bad=bad5)
     a, b, c = (tab[m][p] for m in MS); info = {}
     if not np.isfinite([v for q in (a, b, c) for key in ("x", "e_bar", "c", "Q") for v in q[key]]).all(): return 6, "読めない（有限でない数）", None, p, tab, info
-    g = {m: float(np.abs(o1[m][p]["rec"][0][0] - o1[2*m][p]["rec"][0][0][::2]).max()) for m in (256, 512)}; lim = max(1e-3*a["x"][0], a["x"][6]); info.update(gap0=g, gap0_lim=lim)
+    g = {m: float(np.abs(o1[m][p]["rec"][0][0] - o1[2*m][p]["rec"][0][0][::2]).max()) for m in (256, 512)}; lim = max(1e-3*a["x"][0], a["x"][6]); info.update(gap0_ok={m: v <= lim for m, v in g.items()})     # 照らしは合否だけ（紙 3.4）
     if not all(v <= lim for v in g.values()): return 7, "読めない（同じ始めから出ていない）", None, p, tab, info
     Q256, S256 = a["Q"][6], a["S"][6]; mu = [q["mu"] for q in (a, b, c)]; chi = [q["chi"] for q in (a, b, c)]; H = max(abs(mu[0]), 7*chi[0]); G = max(abs(mu[0]), chi[0]); info.update(H=H, G=G)
     if Q256 > S256:
@@ -142,9 +142,10 @@ def shiken2(Q, stop, path, k, p, gyou, T, moto_rec, mu0):
             if changed[-1] == 0: return 14, "読めない（測りが動いていない）", None, changed
             def fn(call): set_points(Q.T3, 256, NC); return hakaru(stop, lambda: call(p))[0]
             rec = at_theta(Q, stop, st, k, fn); q, R = ryou(rec)
-            if len(rec) != 7 or any(n != 256*NC for n in q["len"]) or not np.isfinite(q["x"]).all(): return 14, "読めない（測りが動いていない）", None, changed
+            if len(rec) != 7 or any(n != 256*NC for n in q["len"]) or not np.isfinite(q["x"] + q["e_bar"] + q["c"]).all(): return 14, "読めない（測りが動いていない）", None, changed
             Ds.append(float(np.abs(R[6] - R0[6]).max()) if gyou == 9 else abs(q["mu"] - mu0))     # 行 9：6 回の後の r_i の差の最大。行 12：mu の差
-    except (Exception, Cut) as e: return 14, f"読めない（測りが動いていない：{type(e).__name__}）", None, changed
+            if not np.isfinite(Ds[-1]): return 14, "読めない（測りが動いていない）", None, changed
+    except (Exception, Cut) as e: return 14, "読めない（測りが動いていない）", None, changed, type(e).__name__
     D = max(Ds)
     if D >= T/2: return 15, "丸めの側", D, changed
     if D <= T/10: return 16, "写しの反復の側（振れでは動かない）" if gyou == 9 else "点でも振れでも下がらない側", D, changed
@@ -153,9 +154,11 @@ def judge(Q, stop, log, path, ki=None):
     """1 本の判定。戻り = 書いてよい欄だけの dict"""
     head, died = read_log(log); n = died["died"]; ell = stop.line("theta"); g, v = gyou123(died)
     o = dict(name=head["name"], n=n, v=v, line=died["why"][len(HEAD):].split()[0] if died["why"].startswith(HEAD) else None, ell=ell, secs={}, python=platform.python_version(), numpy=np.__version__)
+    o["retsu"] = "計算し直した物"
     def end(row, word): o.update(row=row, word=word, peak_GB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/2**20); return o
     if g: return end(*g)
-    assert os.path.basename(path) == f"s_{n - 1:03d}.npz", "状態のファイルが s_{n-1} でない"; assert Q.T3.NTH == 256*Q.NC, "1 区間 256 点の走りでない（紙の表の外）"
+    if os.path.basename(path) != f"s_{n - 1:03d}.npz": raise RuntimeError("状態のファイルが s_{n-1} でない")
+    if Q.T3.NTH != 256*Q.NC: raise RuntimeError("1 区間 256 点の走りでない（紙の表の外）")
     o["state_sha256"] = hashlib.sha256(open(path, "rb").read()).hexdigest()
     if ki:
         r = subprocess.run(["git", "-C", ki, "rev-parse", "HEAD"], capture_output=True, text=True, env=dict(os.environ, GIT_OPTIONAL_LOCKS="0")); o["run_tree"] = r.stdout.strip() or None
@@ -168,18 +171,20 @@ def judge(Q, stop, log, path, ki=None):
         o["saigen_x"] = dict(zip("LH", repro))
         t = time.process_time(); o1 = shiken1(Q, stop, state(path), k); o["secs"]["shiken1"] = time.process_time() - t
         row, word, T, p, tab, info = hantei1(o1, Q.NC, repro, ell)
-    except (Exception, Cut) as e: return end(R, f"読めない（測りが動いていない：{type(e).__name__}）")
+    except (Exception, Cut) as e: o["exc"] = type(e).__name__; return end(R, "読めない（測りが動いていない）")
     o.update(p=p, table=tab, **info)
     if T is None: return end(row, word)
     o.update(row_to_shiken2=row, T=T); t = time.process_time(); budget(CPU2)
-    r2, w2, D, changed = shiken2(Q, stop, path, k, p, row, T, o1[256][p]["rec"], tab[256][p]["mu"]); o["secs"]["shiken2"] = time.process_time() - t; o.update(D=D, changed=changed)
+    r2, w2, D, changed, *exc = shiken2(Q, stop, path, k, p, row, T, o1[256][p]["rec"], tab[256][p]["mu"]); o["secs"]["shiken2"] = time.process_time() - t; o.update(D=D, changed=changed)
+    if exc: o["exc"] = exc[0]
     return end(r2, w2)
 def main(a):
     kazu = os.path.abspath(a[a.index("--kazu") + 1]) if "--kazu" in a else None; out, log, path = a[:3]; name = os.path.basename(out.rstrip("/"))
-    assert not os.path.realpath(out).startswith(os.path.dirname(os.path.dirname(os.path.realpath(log))) + os.sep), "OUT が走りの置き場の中"
+    if os.path.realpath(out).startswith(os.path.dirname(os.path.dirname(os.path.realpath(log))) + os.sep): print("止めた：OUT が走りの置き場の中"); return 3
     limit_as()
     try:
-        head, died = read_log(log); assert head["name"] == name and died, "名が違う／died の行が無い"
+        head, died = read_log(log)
+        if head["name"] != name or not died: raise RuntimeError("名が違う／died の行が無い")
         Q, stop = load(name, kazu, head["kn"]); o = judge(Q, stop, log, path, os.environ["KI"])
     except BaseException as e: print(f"止めた：{type(e).__name__}（中身は出さない）"); return 3
     os.makedirs(out, exist_ok=True); json.dump(o, open(out + "/tomari.json", "w"), ensure_ascii=False, indent=1)

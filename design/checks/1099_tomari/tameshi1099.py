@@ -20,7 +20,7 @@ def tameshi(Q, stop, d, name):
     import theta
     path, log = d + "/s_002.npz", d + "/log"; tsukuru(Q, path); line0, T3 = stop.line, Q.T3
     def run(tag):
-        t = time.time(); o = M.judge(Q, stop, log, path); json.dump(o, open(f"{d}/{tag}.json", "w"), ensure_ascii=False, indent=1); print(f"  [{tag}] 経過 {time.time() - t:.0f} 秒 " + json.dumps({k: o.get(k) for k in ("v", "ell", "p", "bad", "gap0", "gap0_lim", "H", "G", "T", "D", "changed", "secs", "peak_GB")}, ensure_ascii=False), flush=True)
+        t = time.time(); o = M.judge(Q, stop, log, path); json.dump(o, open(f"{d}/{tag}.json", "w"), ensure_ascii=False, indent=1); print(f"  [{tag}] 経過 {time.time() - t:.0f} 秒 " + json.dumps({k: o.get(k) for k in ("v", "ell", "p", "bad", "gap0_ok", "H", "G", "T", "D", "changed", "secs", "peak_GB")}, ensure_ascii=False), flush=True)
         for m, q in o.get("table", {}).items():
             a = q[o["p"] or "L"]; print(f"    m={m} 相 {o['p']} x6={a['x'][-1]:.4e} mu={a.get('mu', float('nan')):.4e} chi={a.get('chi', float('nan')):.4e} S6={a['S'][-1]:.4e} Q6={a['Q'][-1]:.4e}")
         return o
