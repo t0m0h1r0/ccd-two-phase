@@ -21,7 +21,8 @@ KUMI = dict(
 G7_DAN1 = {f"{k}_l_24_1" for k in ("P0", "PS", "PL", "PSe")}      # 頭は 1 本の時だけ（8195009317）
 B_YUKA = ["P0_l_36_1", "P0_h_36_1"]
 S0_YUKA = ("S0_h_48_1", "S0_h_24_1")      # どちらを床に使うかは、開く前に決めて書く物。引数で受ける
-RATIO = {"e_L", "e_H", "st_L", "st_H", "st11_L", "st11_H", "st_K"}      # 流れ 0 の相の比の欄。W_h の走りの、+Infinity だけを許す
+RATIO = {"e_L", "e_H", "st_L", "st_H", "st11_L", "st11_H", "st_K"}      # 流れ 0 の相の比の欄。W の走りだけ、有限でなくてよい（8195448187 の 2）
+S0_RATIO = {"sat", "e_L", "e_H"}      # 床の S0 の走りだけ、有限でなくてよい（8195448187 の 1）
 HIDDEN = {"r3r_d.py", "r3t.py", "r2move.py", "r3o2.py"}      # この 4 つは読まない。SHA-256 は引数で受ける
 SHA_NAMES = {"run980.py", "kotei980.json", "start145.py", "kotei980.py", "mondai980.py", "nami980.py", "kn980.py", "stop.py", "fastA.py", "fastpy.py", "theta.py",      # 走りの台本が頭に書く 17 個
              "r3t.py", "r3o2.py", "r3r_d.py", "r2space.py", "r2move.py", "r3g.py"}
@@ -230,8 +231,9 @@ def rec_ok(r, p):
     k = r.get("k")
     if type(k) is not int:
         return False
+    free = RATIO if p["kind"] == "W" else S0_RATIO if p["kind"] == "S0" else set()
     for key, v in r.items():
-        if p["kind"] == "W" and key in RATIO and isinstance(v, float) and v == math.inf:
+        if key in free and isinstance(v, float):
             continue
         if not finite(v):
             return False
