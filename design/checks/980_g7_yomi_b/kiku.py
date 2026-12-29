@@ -16,8 +16,14 @@ BREAK = [
     ("横切り", "if mv >= 1 else", "if mv >= 0.5 else", "yokogiranai"),
     ("行 6", "if up:", "if False:", "gyou6_fueru"),
     ("停止の線", "if not v <= lim[q]:", "if not v <= 3 * lim[q]:", "stop_koeta"),
-    ("最後の歩の E_next", 'b = (get(R[k + 1], "kn", "before_U") if k + 1 < len(R) else None) if k < M else (nx[1] if isinstance(nx, list) and len(nx) > 1 else None)',
-     'b = get(R[min(k + 1, M)], "kn", "before_U")', "sen12_saigo_soto"),
+    ("最後の歩の E_next", 'if k < M else (nx[1] if isinstance(nx, list) and len(nx) > 1 else None)',
+     'if k < M else get(R.get(M), "kn", "before_U")', "sen12_saigo_soto"),
+    ("切れでも有限でない数は FAIL", 'if L["died"] is not None or L["nonfin"]:', 'if L["died"] is not None or (L["nonfin"] and L["done"]):', "kire_yuugen"),
+    ("頭の設定の違いは INVALID", 'if res["settei"]:\n        return fin("INVALID"', 'if False:\n        return fin("INVALID"', "settei_muL"),
+    ("頭の設定の違いで組の語を付けない", 'if settei:\n        o["G7"]', 'if False:\n        o["G7"]', "settei_died"),
+    ("同じ走りの cells の照らし", "elif not (isinstance(rc, list) and cells == rc):", "elif False:", "cells_kiroku_chigai"),
+    ("状態の有限", "if nonfin:\n        return fin(", "if False:\n        return fin(", "nashi_joutai_nan"),
+    ("E_next は 2 つめだけ", '\\[[^,\\]]*, *(?:-?Infinity|NaN)', '\\[[^\\]]*(?:Infinity|NaN)', "enext0_nan_kowareta"),
 ]
 
 

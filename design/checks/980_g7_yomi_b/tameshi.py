@@ -110,7 +110,7 @@ def main(out):
     for drop, rho in (("l", 1.0), ("h", 1.0)):
         q = dk.one(zero, m.state(24, a=1e-3), 24, drop)
         want = 0.5 * rho * 1e-6 * (1 - A)
-        row(f"D（{drop}）：外の一様な速さ 1e-3 → 1/2 rho_H a^2 (1 - A)", abs(q["D"] / want - 1) < 1e-3 and abs(q["D_sen"]) < 1e-20 and q["bad"] == 0, (q, want))
+        row(f"D（{drop}）：外の一様な速さ 1e-3 → 1/2 rho_H a^2 (1 - A)", abs(q["D"] / want - 1) < 1e-3 and abs(q["D_sen"]) < 1e-20, (q, want))
     d = 1e-3
     got = dk.line(c, tsukuru.circle(24, 0.26 + d))
     want = -0.1 * math.pi * d * d / 0.26
@@ -129,6 +129,23 @@ def main(out):
         row("同じ係数で cells だけ 3 ずれる → D は同じにならない（戻しが効いている）", abs(w / base - 1) > 1, w)
     except dkyoku.Dame:
         row("同じ係数で cells だけ 3 ずれる → D は同じにならない（戻しが効いている）", True)
+
+    try:
+        dk.one(zero, m.state(24, a=1e-3, r=0.36), 24, "l")
+        row("D：乱れつきの相の空間に節点が無い点 → 0 で埋めず欠け", False)
+    except dkyoku.Dame as e:
+        row("D：乱れつきの相の空間に節点が無い点 → 0 で埋めず欠け", "節点" in str(e), str(e))
+    bad0 = out + "/_states/nan0.npz"
+    q = dict(np.load(zero))
+    q["y1"] = q["y1"].copy()
+    q["y1"][0] = np.nan
+    np.savez(bad0, **q)
+    for label, a, b, kind in (("無しの側", bad0, m.state(24, a=1e-3), dkyoku.Dame), ("乱れつきの側", zero, bad0, dkyoku.Yuugen)):
+        try:
+            dk.one(a, b, 24, "l")
+            row(f"D：有限でない数が{label}", False)
+        except (dkyoku.Dame, dkyoku.Yuugen) as e:
+            row(f"D：有限でない数が{label} → {kind.__name__}", type(e) is kind, repr(e))
 
     # 3. 場合
     results = {}
@@ -165,6 +182,15 @@ def main(out):
     row("died：行 2 で未達、残りを止める字", w["gyou2"] == ["PS_l_24_1"] and any("止める" in b for b in w["bun"]), w)
     row("died_ten64：P 統括へ", R["died_ten64"]["kami_no_go"]["P_toukatsu_e"] == ["PS_l_24_1"])
     row("yoi_dan2：14 本は全部線の内、B で判定不能", any("14 本は、全部線の内" in b for b in R["yoi_dan2"]["kami_no_go"]["bun"]))
+    k = lambda c, n="PS_l_24_1": R[c]["hashiri"][n]
+    row("切れた走りの超えは、歩・欄・値を並べる", [(x["sen"], x["k"], x["ran"]) for x in k("kire_stop")["koe"]] == [("停止の線", 9, "stop.solve")]
+        and k("kire_soto_no_ten")["koe"][0]["sen"] == "外の点" and (k("kire_sen12")["koe"][0]["sen"], k("kire_sen12")["koe"][0]["k"]) == ("12", 20)
+        and k("kire_sen13", "P0_l_24_1")["koe"][0]["sen"] == "13", k("kire_stop")["koe"])
+    row("NOT RUN・INVALID の超え → 残りを新しく始めず P 統括へ", all(R[c]["kami_no_go"]["koe_no_aru_NOT_RUN_INVALID"] for c in ("kire_stop", "kake_to_stop", "kake_to_sen12"))
+        and any("新しく始めず" in b for b in R["kake_to_stop"]["kami_no_go"]["bun"]))
+    row("欠けと超え → INVALID のまま超えを並べる", k("kake_to_stop")["koe"][0]["k"] == 9 and k("kake_to_sen12")["koe"][0]["sen"] == "12")
+    row("頭の設定の違いは並べて P 統括へ", all("muL" in R[c]["kami_no_go"]["settei_no_chigai"]["PS_l_24_1"][0] and "PS_l_24_1" in R[c]["kami_no_go"]["P_toukatsu_e"] for c in ("settei_muL", "settei_died")))
+    row("線 15：stop・bad_w・lines が欠けたら pass でない", all(k(c)["sen"]["15"]["ok"] is False and k(c)["sen"]["15"]["sorou"] is False for c in ("kake_stop", "kake_bad_w", "kake_lines")))
     row("本物の門は 1 度も呼ばれていない", not REAL)
     print(f"試し {NO[0]} 行、外れ {len(BAD)}、{time.time() - t0:.0f} s")
     return 1 if BAD else 0

@@ -75,14 +75,16 @@ class Maker:
         for k, v in spec.get("E", {}).items():
             e[k] = v
         du = 1e-12 if nashi else 1e-3
-        head = dict(name=self.prefix + name, ten=256, hyou=yomi.HYOU_SHA, kn=True, M=M, N=n, U=[1.2, 0.6],
-                    rL=1e-3 if drop == "l" else 1e3, rH=1.0, muL=0.01, muH=0.01, tau=1.0 / M)
+        st = spec.get("state", {})
+        cross, shift = st.get("cross", CROSS[n]), st.get("k", 0)
+        head = dict(yomi.head_table(name, self.prefix, M), ten=256, hyou=yomi.HYOU_SHA)
         head.update(spec.get("head", {}))
         lim = dict(curve=2.6e-14, solve=1e-11, theta=3e-11, map=8.9e-16)
         recs = []
         for k in range(M + 1):
-            a = dict(k=k, surf_U=0.0, umax_L=1.0, dumax_L=du, dumax_H=du, cells=[CROSS[n] if k == M else 0, 0])
+            a = dict(k=k, surf_U=0.0, umax_L=1.0, dumax_L=du, dumax_H=du)          # 本物の rec[0] には cells が無い
             if k:
+                a["cells"] = [(cross if k == M else 0) + shift, 0]
                 bu, au = e[k - 1], e[k]
                 a.update(dsurf=0.0, bad_w=0.0, E_step=dict(before=0.5, after=0.5, visc=0.0),
                          stop=dict(curve=1e-16, solve=1e-15, theta=1e-12, map=2e-16, curve_it=[3]),
@@ -101,7 +103,7 @@ class Maker:
                 del o[path[-1]]
             else:
                 o[path[-1]] = v
-        done = dict(done=True, E_next=[0.0, e[M]])
+        done = dict(done=True, E_next=[spec.get("enext0", 0.0), spec.get("enext1", e[M])])
         if spec.get("no_enext"):
             del done["E_next"]
         L = [json.dumps(dict(head=head)), json.dumps(dict(lines=lim, CQ=0.01))] + [json.dumps(dict(rec=a)) for a in recs]
@@ -111,8 +113,14 @@ class Maker:
             L = L[: 2 + spec["cut"]]
         else:
             L.append(json.dumps(done))
+        if spec.get("no_lines"):
+            del L[1]
         for k in spec.get("broken", []):
             L[2 + k] = L[2 + k][:-7]
+        if spec.get("broken_done"):
+            L[-1] = L[-1][:-1]
+        if spec.get("empty"):
+            L = []
         for f in ("log",):
             if os.path.lexists(f"{d}/{f}"):
                 os.remove(f"{d}/{f}")
@@ -146,7 +154,8 @@ L24 = ["PS_l_24_1", "PL_l_24_1", "PSe_l_24_1"]
 def cases():
     """(名, 段, 走りの替え, 札の外れ（ほかは達成済み）, G7 の語)"""
     ps, ph, p0 = "PS_l_24_1", "PS_h_36_1", "P0_l_24_1"
-    no, fu = "判定不能", "未達"
+    no, fu, tk = "判定不能", "未達", "付けない（P 統括の 1 行まで）"
+    nan, inf = float("nan"), float("inf")
     c = []
     add = lambda n, dan, ch, want, g: c.append((n, dan, ch, want, g))
     add("yoi_dan1", 1, {}, {}, no)
@@ -196,6 +205,31 @@ def cases():
     add("nai_nashi", 1, {p0: None}, {p0: NR, **{n: INV for n in L24}}, no)
     add("stop_koeta", 1, {ps: dict(set=[(9, ["stop", "solve"], 2e-11)])}, {ps: FAIL}, fu)
     add("soto_no_ten", 1, {ps: dict(set=[(9, ["bad_w"], 1e-3)])}, {ps: FAIL}, fu)
+    # P 統括の決め 8170934305
+    add("kire_yuugen", 1, {ps: dict(cut=40, set=[(5, ["kn", "before_U"], nan)])}, {ps: FAIL}, fu)
+    add("kire_stop", 1, {ps: dict(cut=40, set=[(9, ["stop", "solve"], 2e-11)])}, {ps: NR}, no)
+    add("kire_soto_no_ten", 1, {ps: dict(cut=40, set=[(9, ["bad_w"], 1e-3)])}, {ps: NR}, no)
+    add("kire_sen12", 1, {ps: dict(cut=40, E={20: 1.002 * E0})}, {ps: NR}, no)
+    add("kire_sen13", 1, {p0: dict(cut=40, set=[(7, ["dumax_H"], 1.01e-9 * yomi.U_ABS)])}, {p0: NR, **{n: INV for n in L24}}, no)
+    add("karappo", 1, {ps: dict(empty=True)}, {ps: NR}, no)
+    add("kakikake_gyou", 1, {ps: dict(cut=40, broken=[39])}, {ps: NR}, no)
+    add("kake_to_stop", 1, {ps: dict(set=[(11, ["kn", "L0"], None), (9, ["stop", "solve"], 2e-11)])}, {ps: INV}, no)
+    add("kake_to_sen12", 1, {ps: dict(rm_state=[17], E={100: 1.002 * E0})}, {ps: INV}, no)
+    add("settei_muL", 1, {ps: dict(head=dict(muL=0.02))}, {ps: INV}, tk)
+    add("settei_died", 1, {ps: dict(head=dict(muL=0.02), died=50)}, {ps: FAIL}, tk)
+    add("settei_kire", 1, {ps: dict(head=dict(force=True), cut=40)}, {ps: INV}, tk)
+    add("settei_yuugen", 1, {ps: dict(head=dict(N=36), set=[(5, ["dumax_L"], nan)])}, {ps: FAIL}, tk)
+    add("atama_kake", 1, {ps: dict(head=dict(muL=None))}, {ps: INV}, no)
+    add("cells_kiroku_chigai", 1, {ps: dict(set=[(9, ["cells"], [1, 0])])}, {ps: INV}, no)
+    add("enext0_nan", 1, {ps: dict(enext0=nan)}, {}, no)
+    add("enext0_nan_kowareta", 1, {ps: dict(enext0=nan, broken_done=True)}, {ps: NR}, no)
+    add("enext1_nan", 1, {ps: dict(enext1=inf)}, {ps: FAIL}, fu)
+    add("enext1_nan_kowareta", 1, {ps: dict(enext1=nan, broken_done=True)}, {ps: FAIL}, fu)
+    add("kake_stop", 1, {ps: dict(set=[(9, ["stop", "theta"], None)])}, {ps: INV}, no)
+    add("kake_bad_w", 1, {ps: dict(set=[(9, ["bad_w"], None)])}, {ps: INV}, no)
+    add("kake_lines", 1, {ps: dict(no_lines=True)}, {ps: INV}, no)
+    add("nashi_joutai_nan", 1, {p0: dict(nan_state=[17])}, {p0: FAIL, **{n: INV for n in L24}}, fu)
+    add("owari_y1_nan", 1, {ps: dict(nan_state=[320])}, {ps: FAIL}, fu)
     add("dan2_PSm_soto", 2, {"PSm_h_36_1": dict(E={300: 1.002 * E0})}, {"PSm_h_36_1": FAIL}, fu)
     return c
 

@@ -29,9 +29,40 @@ def load_crest(repo):
     return r2space, curve
 
 
+def hayai_ne(q, lo, hi, val):
+    """cut._roots_monotone と同じ二分法を python の float の Horner で回す（np.polyval を呼ばない）。
+    中点が端と同じになったら、後の回は何も動かさないので止める：結果は元とビットで同じ。"""
+    p = [float(v) for v in q]
+    p.reverse()
+    a, b, val = float(lo), float(hi), float(val)
+
+    def f(x):
+        y = 0.0
+        for c in p:
+            y = y * x + c
+        return y - val
+
+    ue = f(a) > 0
+    for _ in range(200):
+        m = 0.5 * (a + b)
+        tomaru = m == a or m == b
+        if (f(m) > 0) == ue:
+            a = m
+        else:
+            b = m
+        if tomaru or b - a < 1e-17:
+            break
+    return 0.5 * (a + b)
+
+
 class Dkyoku:
-    def __init__(self, repo):
+    def __init__(self, repo, hayai=True):
         self.R, self.C = load_crest(repo)
+        import cut
+        self.cut = cut
+        self.osoi = cut._roots_monotone if cut._roots_monotone is not hayai_ne else self.R._osoi
+        self.R._osoi = self.osoi
+        self.ne = hayai_ne if hayai else self.osoi      # hayai=False は、照らしのための元の遅い根
         self.spaces, self.cache = {}, {}
 
     def space(self, c, n):
@@ -39,6 +70,7 @@ class Dkyoku:
         key = (n, c.tobytes())
         if key not in self.spaces:
             R = self.R
+            R._roots_monotone = self.cut._roots_monotone = self.ne
             cv = R.Curve(c, n)
             pts, _ = R.cell_points(cv, NG, NS, NC_GAUSS, NGC)
             lut, off, count, n0 = {}, {}, {}, 0
@@ -62,21 +94,22 @@ class Dkyoku:
         return self.spaces[key]
 
     def vel(self, S, ph, y, x, z, n):
-        """相 ph の多項式を点に当てる。bad = 6x6 の節点の欠けた点の数"""
+        """相 ph の多項式を点に当てる。6x6 の節点が 1 つでも欠けた点が在れば、0 で埋めず「欠け」。戻りの 3 つめは 0"""
         t, o = S["lut"][ph], S["off"][ph]
-        u, v, bad = np.empty(len(x)), np.empty(len(x)), 0
+        u, v = np.empty(len(x)), np.empty(len(x))
         for s in range(0, len(x), 4096):
             e = slice(s, s + 4096)
             i, k, Sx, Sy = self.R.local(x[e], z[e], n, 1)
             idx = t[((i[:, None] + np.arange(-2, 4)) % n)[:, :, None], ((k[:, None] + np.arange(-2, 4)) % n)[:, None, :]]
-            Y = np.where(idx >= 0, y[o + np.maximum(idx, 0)], 0.0)
-            bad += int((idx < 0).any((1, 2)).sum())
+            if (idx < 0).any():
+                raise Dame("点の速さに要る節点が、相の空間に無い")
+            Y = y[o + idx]
             u[e] = np.einsum("pa,pab,pb->p", Sx[0], Y, Sy[1])
             v[e] = -np.einsum("pa,pab,pb->p", Sx[1], Y, Sy[0])
         if ph == "H":
             u += y[o + S["count"]["H"]]
             v += y[o + S["count"]["H"] + 1]
-        return u, v, bad
+        return u, v, 0
 
     def line(self, c0, c1):
         """(gamma/2) oint (eta_s^2 - eta^2/R^2) ds。c0・c1 は同じ座標。eta は無しの曲線の外向き法線に沿った隔たり。
@@ -107,8 +140,22 @@ class Dkyoku:
         eta_s = np.fft.ifft(1j * k * np.fft.fft(eta)).real / sp
         return float(GAMMA / 2 * np.sum((eta_s ** 2 - eta ** 2 / R_DROP ** 2) * sp) / 64)
 
+    def state(self, f):
+        """状態 1 つ：(c1・y1・cells が全部有限か, cells の 2 つの数)。読めなければ (None, None)。同じ中身は 1 回"""
+        st = os.stat(f)
+        key = ("s", st.st_dev, st.st_ino, st.st_mtime_ns, st.st_size)
+        if key not in self.cache:
+            try:
+                a = np.load(f)
+                v = [a["c1"], a["y1"], a["cells"]]
+                fin = bool(all(np.isfinite(q).all() for q in v))
+                self.cache[key] = (fin, [int(q) if np.isfinite(q) else None for q in v[2]])
+            except Exception:
+                self.cache[key] = (None, None)
+        return self.cache[key]
+
     def one(self, f0, f1, n, drop):
-        """状態のファイル 2 つ -> D と、点ごとの |u' - u| の最大、欠けた節点の点の数。同じ中身（同じ inode の組）は 1 回だけ計る"""
+        """状態のファイル 2 つ -> D と、点ごとの |u' - u| の最大。同じ中身（同じ inode の組）は 1 回だけ計る"""
         st = [os.stat(f) for f in (f0, f1)]
         key = (n, drop) + tuple((q.st_dev, q.st_ino, q.st_mtime_ns, q.st_size) for q in st)
         if key not in self.cache:
@@ -118,23 +165,24 @@ class Dkyoku:
                 c1, y1, cl1 = b["c1"], b["y1"], b["cells"]
             except Exception as e:
                 raise Dame("状態が読めない：" + type(e).__name__)
-            if not all(np.isfinite(q).all() for q in (c0, y0, c1, y1, cl0, cl1)):
+            if not all(np.isfinite(q).all() for q in (c1, y1, cl1)):
                 raise Yuugen("状態に有限でない数")
+            if not all(np.isfinite(q).all() for q in (c0, y0, cl0)):
+                raise Dame("比べる無しの走りの状態に有限でない数")
             if len(c0) != 2 * n // 3 or len(c1) != len(c0):
                 raise Dame("状態の曲線の長さが違う")
             S0, S1 = self.space(c0, n), self.space(c1, n)
             if len(y0) != S0["ndof"] or len(y1) != S1["ndof"]:
                 raise Dame("状態の係数の長さが、作り直した空間と違う")
             move = complex(*(cl0 - cl1)) / n      # 無しの座標 = 乱れつきの座標 + (cells1 - cells0)/N
-            total, du, bad = 0.0, 0.0, 0
+            total, du = 0.0, 0.0
             for ph, rho in zip("LH", RHO[drop]):
                 x, z, w = S0["pts"][ph]
-                u0, v0, b0 = self.vel(S0, ph, y0, x, z, n)
-                u1, v1, b1 = self.vel(S1, ph, y1, x + move.real, z + move.imag, n)
+                u0, v0, _ = self.vel(S0, ph, y0, x, z, n)
+                u1, v1, _ = self.vel(S1, ph, y1, x + move.real, z + move.imag, n)
                 q = (u1 - u0) ** 2 + (v1 - v0) ** 2
                 total += 0.5 * rho * float(w @ q)
                 du = max(du, float(np.sqrt(q.max())))
-                bad += b0 + b1
             line = self.line(c0, c1 - move)
-            self.cache[key] = dict(D=total + line, D_men=total, D_sen=line, du_max=du, bad=bad)
+            self.cache[key] = dict(D=total + line, D_men=total, D_sen=line, du_max=du)
         return self.cache[key]
