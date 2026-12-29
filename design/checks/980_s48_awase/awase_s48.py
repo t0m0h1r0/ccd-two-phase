@@ -1,4 +1,4 @@
-"""#980 段 3（格子 48 の S0 の 2 本）の読みの台本 a（e0f14601）・b（3e43d49e）の突き合わせ。作った入力と偽の門だけ。
+"""#980 段 3（格子 48 の S0 の 2 本）の読みの台本 a・b の突き合わせ。1 回目は a e0f14601・b 3e43d49e、2 回目は a 7c80aa80・b 391311fe（1 回目の形は 799c7b07 のこのファイル）。作った入力と偽の門だけ。
 awase_s48.py <oki> <kekka.json> [場合の名の頭 ...]
 <oki>（この台本の外で用意する）：ki/（a・b の版の design/checks/980_s48_yomi_a・_b をそのまま置いた木）、moto/（8447b7bf の ba.py・a14.py・curve.py・t4.py・bn980.py）、kotei980.json（8447b7bf）、980_LINES.md（f3e581bf）
 もとの入力は 2 つの形で作る：形 A = a の作り手（tameshi_s48_a.Make）、形 B = b の作り手（tsukuri_b.Moto を 1280 歩にした物）。足りない物だけを足す（ASHI に書く）。
@@ -69,9 +69,9 @@ def kaku(f, s):
     open(f, "w", encoding="utf-8").write(s)
 def gyou(rows): return "".join((q if isinstance(q, str) else json.dumps(q)) + "\n" for q in rows)
 GATE = "".join(json.dumps(dict(k=k, q=1e-15, qend=1e-15)) + "\n" for k in [1, *range(10, M + 1, 10)])
-ASHI = {"A": "bn.json（b の作り手の物）", "B": "頭の sha256 の 17 ファイル、deguchi.json の commit、gate.jsonl の 129 歩"}
+ASHI = {"A": "なし", "B": "頭の sha256 の 17 ファイル、deguchi.json の commit、gate.jsonl の 129 歩"}
 for n in (L, H):
-    shutil.copy(f"{MOTO}/B/{n}/bn.json", f"{MOTO}/A/{n}/bn.json"); d = f"{MOTO}/B/{n}"
+    d = f"{MOTO}/B/{n}"
     rows = [json.loads(l) for l in open(d + "/log")]; rows[0]["head"]["sha256"] = dict(a.FILES); kaku(d + "/log", gyou(rows)); kaku(d + "/gate.jsonl", GATE)
     q = json.load(open(d + "/deguchi.json")); q.update(log_sha256=sha(d + "/log"), gate_sha256=sha(d + "/gate.jsonl"), commit=a.HAN); kaku(d + "/deguchi.json", json.dumps(q, ensure_ascii=False, indent=1))
 print(f"もと 4 本 {time.time() - t0:.0f} 秒", flush=True)
@@ -213,7 +213,9 @@ baai("行3 F ちょうど・線5外", ren(U(2e-11), Fk(1e-11)), MI); baai("行3 
 baai("行3 速さだけ外・F 大", ren(rk(5, 2e-9, "umax_H"), Fk(2e-11)), HAN, H); baai("F 大・線5 内", Fk(1e-9), UCHI)
 baai("F 大・線5 内・線8 外", ren(Fk(1e-9), ku(640, 3, 2e-5)), MI); baai("F 大・線5・8 外（主の決め）", ren(U(2e-11), Fk(2e-11), ku(640, 3, 2e-5)), HAN); baai("F 小・線5・8 外", ren(U(2e-11), ku(640, 3, 2e-5)), MI)
 baai("F stop.theta だけで大", ren(U(2e-11), rk(5, 1e-3, "stop", "theta"), rk(5, 1e-13, "E_step", "visc")), HAN); baai("F 粘性の仕事が負", ren(U(2e-11), rk(5, -1e-20, "E_step", "visc")), MI)
-baai("F あふれ・線5 内", lambda s: [s.oku(k, 1e308, "kn", "dual_s") for k in (5, 6)], None); baai("F あふれ・線5 外", ren(U(2e-11), lambda s: [s.oku(k, 1e308, "kn", "dual_s") for k in (5, 6)]), (None, "判定不能"))
+af = lambda s: [s.oku(k, 1e308, "kn", "dual_s") for k in (5, 6)]; JU = (10, "判定不能")
+baai("F あふれ・線5 内", af, JU); baai("F あふれ・線5 外", ren(U(2e-11), af), JU); baai("F あふれ・線8 外", ren(af, ku(640, 3, 2e-5)), JU); baai("F あふれ・線5・8 外", ren(U(2e-11), af, ku(640, 3, 2e-5)), JU, H)
+baai("恒等式の差があふれる・線は内", rk(5, 1e308, "kn", "work_s"), None); baai("恒等式の差があふれる・線5 外", ren(U(2e-11), rk(5, 1e308, "kn", "work_s")), None)
 # 線 8
 for e, ki in ((.99e-12, UCHI), (1.01e-12, MI), (-.99e-12, UCHI), (-1.01e-12, MI)): baai(f"線8 面積 {e}", ku(640, 3, 0., 1 + e), ki)
 baai("線8 面積 終わりの歩だけ", ku(M, 3, 0., 1 + 5e-12), MI); baai("線8 面積 歩1だけ", lambda s: s.kyokusen([1], mk.kei(3, 0., 1 + 5e-12)), MI)
@@ -250,14 +252,14 @@ for f, k in (("s_1280.npz", "y1"), ("st_001.npz", "ym")): baai(f"状態 inf {f} 
 # 状態の形・型・欠け
 for f, k in (("s_700.npz", "c1"), ("s_700.npz", "y1"), ("s_700.npz", "cells"), ("st_700.npz", "cm"), ("st_700.npz", "ym")): baai(f"状態 欄の欠け {f} {k}", lambda s, f=f, k=k: s.npz(f, **{k: None}), G1)
 baai("状態 c1 の長さ", lambda s: s.npz("s_700.npz", c1=C0[:-1]), G1); baai("状態 cm の長さ", lambda s: s.npz("st_700.npz", cm=C0[:-1]), G1); baai("状態 c1 が実数", lambda s: s.npz("s_700.npz", c1=C0.real), G1); baai("状態 cells が小数の型", lambda s: s.npz("s_700.npz", cells=np.zeros(2)), G1); baai("状態 cells 3 つ", lambda s: s.npz("s_700.npz", cells=np.zeros(3, int)), G1); baai("状態 y1 が字", lambda s: s.npz("s_700.npz", y1=np.array(["a"])), G1); baai("状態 余りの欄", lambda s: s.npz("s_700.npz", t=np.zeros(1)), UCHI)
-baai("状態 余りの欄が NaN", lambda s: s.npz("st_700.npz", t=np.array(nan)), None); baai("始めの cells が 0 でない", lambda s: s.npz("s_000.npz", cells=np.array([1, 0])), G1)
+baai("状態 余りの欄が NaN", lambda s: s.npz("st_700.npz", t=np.array(nan)), G1); baai("始めの cells が 0 でない", lambda s: s.npz("s_000.npz", cells=np.array([1, 0])), G1)
 kesu = lambda f: lambda s: s.ato.append(lambda d: os.remove(f"{d}/{f}"))
 for f in ("log", "gate.jsonl", "deguchi.json", "s_000.npz", "s_1280.npz", "st_001.npz"): baai("ファイル無し " + f, kesu(f) if f != "deguchi.json" else "DEGUCHI", G1)
-baai("ファイル無し bn.json", kesu("bn.json"), None)
+baai("ファイル無し bn.json", kesu("bn.json"), G1)
 def hanbun(s): f = s.d + "/s_700.npz"; x = open(f, "rb").read(); os.remove(f); open(f, "wb").write(x[:len(x) // 2])
 baai("状態が途中で切れた", hanbun, G1)
 bnk = lambda **k: lambda s: kaku(s.d + "/bn.json", json.dumps({**json.load(open(s.d + "/bn.json")), **k}))
-baai("bn.json の name が違う", bnk(name=H), None); baai("bn.json の B_N が違う", bnk(B_N="1e-3"), None); baai("bn.json が読めない", lambda s: kaku(s.d + "/bn.json", "{"), None); baai("bn.json の B_N が NaN", bnk(B_N="nan"), None)
+baai("bn.json の name が違う", bnk(name=H), G1); baai("bn.json の B_N が違う", bnk(B_N="1e-3"), None); baai("bn.json が読めない", lambda s: kaku(s.d + "/bn.json", "{"), G1); baai("bn.json の B_N が NaN", bnk(B_N="nan"), G1)
 c2 = mk.coef(.5 + .5j + R * np.exp(1j * (mk.t + .02 * np.sin(2 * mk.t + .7))))
 def hajime(c):
     def f(s): s.kyokusen(range(M + 1), c); s.head["start_sha256"] = hashlib.sha256(c.tobytes()).hexdigest()
@@ -272,8 +274,8 @@ for k, v in CHI.items(): baai("頭の違い " + k, hd(**{k: v}), G1); baai("頭�
 for k in "rL rH muL muH SGM R T tau CQ N M".split(): baai("頭 NaN " + k, hd(**{k: nan}), G1); baai("頭 null " + k, hd(**{k: None}), G1)
 baai("頭 center の NaN", hd(center=[nan, .5]), G1); baai("頭 start_sha256 が大文字", lambda s: s.head.update(start_sha256=s.head["start_sha256"].upper()), UCHI)
 for k, v in dict(r=5., theta=.1, WT="x", WL=.1, notes=["x"]).items(): baai("頭 使わない欄 " + k, hd(**{k: v}), None)
-for f in a.FILES: baai("頭 sha256 違い " + f, lambda s, f=f: s.head["sha256"].update({f: "0" * 64}), G1 if f == "kotei980.json" else None)
-baai("頭 sha256 欠け theta.py", lambda s: s.head["sha256"].pop("theta.py"), None); baai("頭 sha256 余り", lambda s: s.head["sha256"].update({"x.py": "0" * 64}), None)
+for f in a.FILES: baai("頭 sha256 違い " + f, lambda s, f=f: s.head["sha256"].update({f: "0" * 64}), G1)
+baai("頭 sha256 欠け theta.py", lambda s: s.head["sha256"].pop("theta.py"), G1); baai("頭 sha256 余り", lambda s: s.head["sha256"].update({"x.py": "0" * 64}), None)
 # 行の形
 gy = lambda g: lambda s: setattr(s, "rows", g(s.rows))
 died = dict(died=498, why="RuntimeError: stop line not reached"); end = dict(secs=1., cpu=1., peak_GB=1., E_next=[1e-30, 1e-30])
@@ -281,7 +283,7 @@ baai("died", gy(lambda q: q[:500] + [died]), G1); baai("died 書きかけ", gy(l
 baai("途中（終わりの行なし）", gy(lambda q: q[:500]), G1); baai("途中 線5 外", ren(U(2e-11), gy(lambda q: q[:500])), G1); baai("done の行だけ無い", gy(lambda q: q[:-1]), G1); baai("paused で終わる", gy(lambda q: q[:500] + [dict(paused=497, **end)]), G1)
 baai("paused・resumed の後に済む", gy(lambda q: q[:500] + [dict(paused=497, **end), dict(resumed=497)] + q[500:]), UCHI); baai("resumed だけ", gy(lambda q: q[:500] + [dict(resumed=497)] + q[500:]), UCHI)
 baai("done 2 本", gy(lambda q: q + [q[-1]]), G1); baai("done の後に行", gy(lambda q: q + [dict(x=1)]), G1); baai("done の後に読めない行", gy(lambda q: q + ["{"]), G1); baai("done が false", gy(lambda q: q[:-1] + [{**q[-1], "done": False}]), G1); baai("途中に読めない行", gy(lambda q: q[:500] + ['{"rec": {'] + q[500:]), G1); baai("空の行", gy(lambda q: q[:500] + [""] + q[500:]), None)
-baai("lines 無し", gy(lambda q: q[:1] + q[2:]), G1); baai("head 無し", gy(lambda q: q[1:]), G1); baai("head 2 本", gy(lambda q: q[:1] + q), None); baai("head が 2 行め", gy(lambda q: [q[1], q[0]] + q[2:]), G1)
+baai("lines 無し", gy(lambda q: q[:1] + q[2:]), G1); baai("head 無し", gy(lambda q: q[1:]), G1); baai("head 2 本", gy(lambda q: q[:1] + q), G1); baai("head が 2 行め", gy(lambda q: [q[1], q[0]] + q[2:]), G1)
 baai("歩が欠ける", gy(lambda q: q[:600] + q[601:]), G1); baai("歩が重なる", gy(lambda q: q[:600] + q[599:]), G1); baai("歩が入れ替わる", gy(lambda q: q[:600] + [q[601], q[600]] + q[602:]), G1); baai("歩 1281 が余る", gy(lambda q: q[:-1] + [dict(rec={**q[-2]["rec"], "k": 1281}), q[-1]]), G1); baai("歩 0 が無い", gy(lambda q: q[:2] + q[3:]), G1)
 # 出口の記録・門
 dg = lambda **k: lambda s: s.dg.append(lambda q: q.update(k)); dp = lambda k: lambda s: s.dg.append(lambda q: q.pop(k))
@@ -289,6 +291,17 @@ for k, v in dict(name=H, steps=720, log_sha256="0" * 64, gate_sha256="0" * 64, c
 baai("出口の commit が短い", dg(commit="8447b7bf"), None); baai("出口が並び", lambda s: s.dg.append(lambda q: s.__dict__.update(narabi=1)), G1)
 gt = lambda g: lambda s: kaku(s.d + "/gate.jsonl", "".join(g(open(s.d + "/gate.jsonl").read().splitlines(True))))
 baai("門 終わりが無い", gt(lambda q: q[:-1]), G1); baai("門 途中が無い", gt(lambda q: q[:50] + q[51:]), G1); baai("門 余り", gt(lambda q: q + ['{"k": 5}\n']), G1); baai("門 重なり", gt(lambda q: q + q[-1:]), G1); baai("門 順", gt(lambda q: [q[1], q[0]] + q[2:]), G1); baai("門 読めない行", gt(lambda q: q + ["{\n"]), G1); baai("門 空", gt(lambda q: []), G1)
+
+# 2 回目に足した場合（直しで新しく生まれ得る違い）
+bnt = lambda t: lambda s: kaku(s.d + "/bn.json", t); bnq = lambda s: json.load(open(s.d + "/bn.json"))
+baai("bn.json が空", bnt(""), G1); baai("bn.json が並び", bnt("[]"), G1); baai("bn.json の name が無い", lambda s: bnt(json.dumps({k: v for k, v in bnq(s).items() if k != "name"}))(s), G1); baai("bn.json の B_N が無い", lambda s: bnt(json.dumps({k: v for k, v in bnq(s).items() if k != "B_N"}))(s), G1)
+baai("bn.json の B_N が無限", bnk(B_N="+inf"), G1); baai("bn.json の B_N が数の NaN", bnk(B_N=nan), G1); baai("bn.json の B_N が null", bnk(B_N=None), G1); baai("bn.json の B_N が数でない字", bnk(B_N="x"), G1); baai("bn.json の B_N が 0", bnk(B_N="0.0"), UCHI)
+baai("bn.json が 2 行", lambda s: bnt(json.dumps(bnq(s)) + "\n" + json.dumps(bnq(s)) + "\n")(s), None); baai("bn.json の B_N が 1e400", bnk(B_N="1e400"), None); baai("bn.json の B_N が真偽", bnk(B_N=True), None); baai("bn.json 無しと線5 外", ren(U(2e-11), kesu("bn.json")), G1)
+baai("head と lines が 2 本ずつ", gy(lambda q: q[:2] + q), G1); baai("head の 2 本めが途中", gy(lambda q: q[:500] + q[:1] + q[500:]), G1); baai("head の 2 本めが null", gy(lambda q: q[:500] + [dict(head=None)] + q[500:]), G1); baai("head 2 本と線5 外", ren(U(2e-11), gy(lambda q: q[:1] + q)), G1)
+baai("状態 余りの欄が inf（s_）", lambda s: s.npz("s_000.npz", x=np.array([inf])), G1); baai("状態 t が NaN と線5 外", ren(U(2e-11), lambda s: s.npz("st_001.npz", t=np.array(nan))), G1); baai("状態 余りの欄が字", lambda s: s.npz("s_700.npz", x=np.array(["a"])), None); baai("状態 余りの欄が真偽", lambda s: s.npz("s_700.npz", x=np.array([True])), None)
+baai("状態 余りのファイル s_1281", lambda s: os.link(s.d + "/s_1280.npz", s.d + "/s_1281.npz"), None); baai("状態 余りのファイル s_1281 が NaN", lambda s: np.savez(s.d + "/s_1281.npz", c1=cn, y1=np.zeros(1), cells=np.zeros(2, int)), None); baai("状態 書きかけの s_700.npz.tmp.npz", lambda s: open(s.d + "/s_700.npz.tmp.npz", "wb").write(b"x"), None)
+baai("頭 sha256 余りと線5 外", ren(U(2e-11), lambda s: s.head["sha256"].update({"x.py": "0" * 64})), None); baai("頭 sha256 の値が大文字", lambda s: s.head["sha256"].update({"r3g.py": a.FILES["r3g.py"].upper()}), None); baai("頭 sha256 の値が null", lambda s: s.head["sha256"].update({"r3g.py": None}), G1)
+baai("頭の違い kind と線5 外", ren(U(2e-11), hd(kind="S1")), G1); baai("頭の違い drop と died", ren(hd(drop="h"), gy(lambda q: q[:500] + [died])), G1)
 
 nari, kazu = [], 0; B_DAKE = ("頭", "字", "歩0", "状態", "出口", "門", "ファイル", "bn", "始め", "歩")          # 作り手の形に依らない場合は、形 B だけで流す
 for f in "AB":
