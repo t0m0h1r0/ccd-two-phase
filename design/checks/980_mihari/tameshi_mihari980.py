@@ -97,7 +97,7 @@ class Run:
         for k in range(s["M"] + 1):
             r.state(k)
         for k in range(1, s["M"] + 1):
-            np.savez(f"{r.d}/st_{k:03d}.npz", cm=C1(s), ym=np.zeros(900))
+            np.savez(f"{r.d}/st_{k:03d}.npz", cm=C1(s), ym=np.zeros(900), t=0.)
         r.gate([1, *range(10, s["M"] + 1, 10)])
 
     def write(r, end="\n"):
@@ -273,7 +273,11 @@ def main(T):
     case("状態が空のファイル", W60, lambda r: open(r.d + "/st_007.npz", "wb").close(), {4})
     case("状態に NaN", W60, lambda r: r.state(7, y=np.full(900, NAN)), {4})
     case("状態に Infinity（複素）", W60, lambda r: r.state(7, c1=np.full(32, complex(INF, 0))), {4})
-    case("状態の欄が違う", W60, lambda r: np.savez(r.d + "/st_007.npz", ym=np.zeros(900)), {4})
+    case("状態の欄が違う", W60, lambda r: np.savez(r.d + "/st_007.npz", ym=np.zeros(900), t=0.), {4})
+    st7 = lambda r, **kw: np.savez(r.d + "/st_007.npz", cm=C1(r.s), ym=np.zeros(900), **kw)
+    case("状態の t が配列", W60, lambda r: st7(r, t=np.zeros(3)), set())
+    case("状態の t が無い", W60, lambda r: st7(r), {4})
+    case("状態の t が NaN", W60, lambda r: st7(r, t=NAN), {4})
     case("状態の長さが違う", W60, lambda r: r.state(7, y=np.zeros(899)), {4})
     case("余りの状態", W60, lambda r: r.state(61), {4})
     case("書きかけの状態が残る", W60, lambda r: open(r.d + "/s_007.tmp.npz", "wb").close(), {4})
@@ -310,7 +314,7 @@ def main(T):
         shutil.rmtree(d)
 
     toushi("きれい", None, 0, "きれい")
-    toushi("床の状態に NaN", lambda d: np.savez(d + "/hon/P0_h_36_1/st_001.npz", cm=np.full(24, NAN, complex), ym=np.zeros(900)), 4, "5,4")
+    toushi("床の状態に NaN", lambda d: np.savez(d + "/hon/P0_h_36_1/st_001.npz", cm=np.full(24, NAN, complex), ym=np.zeros(900), t=0.), 4, "5,4")
     toushi("床が無い", lambda d: shutil.rmtree(d + "/hon/P0_h_36_1"), 4, "5,1,2,3,4")
 
     # ---- 床の引数（Wh の本の走りは置かない：全部が 1,2,3,4 になる。床の道だけを見る）

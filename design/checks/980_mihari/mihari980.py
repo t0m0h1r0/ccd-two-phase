@@ -337,7 +337,7 @@ def joutai(L, p, path):
     """項 4：走りが書く全部の状態"""
     M, Nc = p["M"], p["Nc"]
     want = {f"s_{k:03d}.npz": ("c1", "y1", "cells") for k in range(M + 1)}
-    want.update({f"st_{k:03d}.npz": ("cm", "ym") for k in range(1, M + 1)})
+    want.update({f"st_{k:03d}.npz": ("cm", "ym", "t") for k in range(1, M + 1)})
     if {f for f in os.listdir(path) if re.fullmatch(r"(s|st)_.*\.npz", f)} != set(want):
         return False
     ndof = {q["rec"].get("k"): q["rec"].get("kn", {}).get("ndof") for q in L if q is not None and isinstance(q.get("rec"), dict) and isinstance(q["rec"].get("kn", {}), dict)}
@@ -350,6 +350,10 @@ def joutai(L, p, path):
         for key, v in a.items():
             if key == "cells":
                 if v.shape != (2,) or v.dtype.kind != "i":
+                    return False
+                continue
+            if key == "t":  # 形（長さ・型）は字に無い。有限の数か、有限な数の配列
+                if v.size == 0 or v.dtype.kind not in "fiuc" or not np.isfinite(v).all():
                     return False
                 continue
             if v.ndim != 1 or v.size == 0 or v.dtype.kind not in "fc" or not np.isfinite(v).all():
