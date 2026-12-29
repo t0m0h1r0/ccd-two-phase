@@ -430,6 +430,12 @@ def one_run(out, name, prefix, dk, prior):
             res["sen"]["12"] = dict(ok=ok, worst_koe=w, worst_koe_wari_E0=over_zero(w, E[0]), k=where)
     if L["died"] is not None or L["nonfin"]:
         why = (["died：" + L["died"]] if L["died"] is not None else []) + (["有限でない数が出た（走り " + name + "）：" + "、".join(f"欄 {q}・歩 {L['nonfin_ho'].get(q, [])[:5]}" for q in L["nonfin"])] if L["nonfin"] else [])
+        # 無しの走りは、FAIL でも、終わっていて 𝓔′ と dumax がそろえば比べに使う（元の表の 1 節は「流れていない・終わっていない時」）
+        if (is_nashi(name) and L["died"] is None and L["done"] is not None and not L["broken"] and not res["settei"] and full_E
+                and [a.get("k") for a in R] == list(range(M + 1))
+                and all(num(a.get(q)) and math.isfinite(a[q]) for a in R for q in ("dumax_L", "dumax_H"))
+                and not state_check(dk, d, L, M)[1]):
+            keep.update(E=E, ok_hikaku=True)
         return fin("FAIL", 2, why + ["この組で壊れた"] + settei_ji(res))
     if res["settei"]:
         return fin("INVALID", "設定", settei_ji(res) + miss)

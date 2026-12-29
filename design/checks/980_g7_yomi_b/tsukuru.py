@@ -243,7 +243,11 @@ def cases():
     add("ten64_NTH64", 1, {ps: dict(head=dict(ten=64, NTH=64 * 16))}, {ps: INV}, no)
     add("settei_NTH", 1, {ps: dict(head=dict(NTH=64 * 16))}, {ps: INV}, tk)
     add("nashi_dual_nan", 1, {p0: dict(set=[(5, ["kn", "dual_s"], nan)])}, {p0: INV}, no)
-    add("nashi_worksU_nan", 1, {p0: dict(set=[(5, ["kn", "work_s_U"], nan)])}, {p0: FAIL, **{n: INV for n in L24}}, fu)
+    add("nashi_worksU_nan", 1, {p0: dict(set=[(5, ["kn", "work_s_U"], nan)])}, {p0: FAIL}, fu)      # FAIL でも比べには使う
+    add("nashi_fail_dumax_nan", 1, {p0: dict(set=[(5, ["dumax_L"], nan)])}, {p0: FAIL, **{n: INV for n in L24}}, fu)
+    add("nashi_fail_E_nan", 1, {p0: dict(set=[(5, ["kn", "before_U"], nan)])}, {p0: FAIL, **{n: INV for n in L24}}, fu)
+    add("nashi_fail_cells", 1, {p0: dict(set=[(5, ["kn", "work_s_U"], nan), (9, ["cells"], [1, 0])])}, {p0: FAIL, **{n: INV for n in L24}}, fu)
+    add("nashi_fail_settei", 1, {p0: dict(set=[(5, ["kn", "work_s_U"], nan)], head=dict(muL=0.02))}, {p0: FAIL, **{n: INV for n in L24}}, tk)
     add("nashi_kowareta", 1, {p0: dict(broken=[9])}, {p0: INV, **{n: INV for n in L24}}, no)
     add("nashi_kowareta_worksU_nan", 1, {p0: dict(set=[(5, ["kn", "work_s_U"], nan)], broken=[5])}, {p0: FAIL, **{n: INV for n in L24}}, fu)
     add("midare_worksU_nan", 1, {ps: dict(set=[(5, ["kn", "work_s_U"], nan)])}, {ps: FAIL}, fu)
