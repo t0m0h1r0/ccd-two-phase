@@ -4,13 +4,13 @@
 
 # #1135 の答え：表が替わる数の限りを、(E2) そのものから出す
 
-**この紙の時点で Lean は流していない**（流すのは主）。下の「出る」は、Lean の字に書いた証明の筋の事で、入口（`formal/check.py`）が通った事ではない。
+**Lean は通った**（主の足し）：`95bcb519d967728d478c40ff49155d9722b84f9a` の木で、入口 `formal/check.py` の全体の検査が通った（定理 1526・宣言 3318、`leanprover/lean4:v4.36.0`、mathlib `fc4f59e577fe`。台帳の名 `T-1135-full`、CPU 秒 1654）。流したのは主で、V 検証の前。副の書いた字は、始めの流し（`T-1135-build1`）で例の数えの 2 か所（`DecidablePred` の合成）だけが通らず、主が `classical` を 2 か所足した（`T-1135-build2` で 1 ファイルが通った）。定理の文と仮定は、副の字のまま。通ったのは「仮定の欄の下で、推論の鎖が通る」事で、欄が今の CREST で成る事ではない。
 
 ## 読んだ版
 main `1318eab3968c568bd006173262cfba75306c2af8` の上の `c0dae9d5`（問いの紙）。読んだ所：187 の 137 行・5.2 節（1240〜1300 行のうち、(E2)・帰結・数えの定理・循環の所）、`ConvergenceChain.lean`（頭の注・定数・`Run`・`Win`・`Core`・`SwRow`・6c 節・8 節の例）、`HorizonPartner.lean` の頭〜3 節、`EnergyChain.prop_E_win` の文、`formal/README.md`、`formal/check.py` の落とす書き方の行。Mathlib は、使う補題の名と形だけを共有の実体で見た（読むだけ）。
 
 ## 結論
-1. **出る（紙の筋として）**。`convergence_win_E2` の仮定 `InWin 4 h₁ R (cnt M ≤ …)` は、(E2) と、名前つきの仮定 (i)(ii)、それに「1 つの角を読む表の場所は有界」から出る（`SwitchCount.inWin_of_E2`）。
+1. **出る**。`convergence_win_E2` の仮定 `InWin 4 h₁ R (cnt M ≤ …)` は、(E2) と、名前つきの仮定 (i)(ii)、それに「1 つの角を読む表の場所は有界」から出る（`SwitchCount.inWin_of_E2`）。
 2. C の式：**`N_替 ≤ (2c_表·C_* + 2c_接·T/c₁)h^{−2} ≤ (2c_表 + 2c_接T/c₁)(C_* + 1)h^{−2}`**（`cntC`・`cntC_le`）。窓の定数 w・`C_d`・`h` の線に依らない。
 3. 4 次へのつなぎは 1 本（`SwitchCount.convergence_of_E2`）。
 4. 仮定が空でない例（`nonvacuous`）：悪い（角・半歩）の数・替わった数・誤差が、どれも 0 でない。ただし `c_接 = 0`。
@@ -53,7 +53,7 @@ main `1318eab3968c568bd006173262cfba75306c2af8` の上の `c0dae9d5`（問いの
 ## 自分で確かめた所・読んだだけの所
 - 自分で引いた：上の筋、C の式、負の w の所、例の欄。
 - 読んだだけ：187 の (E2)・帰結・数えの定理、`ConvergenceChain` の証明の中。
-- 流していない：Lean の全部。
+- 副は Lean を流していない（主が流した：頭の行）。
 
 ## 元の紙の字で気付いた所（直していない）
 - 187 の (E2) の定めは、終わりの時刻 `t_{2N}` で「`t_{k+1}`」が無い時の読みを書いていない。
@@ -64,7 +64,7 @@ main `1318eab3968c568bd006173262cfba75306c2af8` の上の `c0dae9d5`（問いの
 今の CREST が (i)(ii) を満たす事。(E2) が今の界面で成る事（数えの定理 1・2 は紙のまま）。187 の収束の全体を Lean で証明した事。`R` が `Ch⁴` より大きい列。`c_接 ≥ 1` の例（作っていない）。
 
 ## 命令
-流した物は、読むだけの命令（`sed`・`grep`・`git`）だけ。確かめは主：
+副が流した物は、読むだけの命令（`sed`・`grep`・`git`）だけ。主が流した物（どちらも `rc = 0`）：
 ```
 python3 -I formal/check.py run -- lake env lean CrestFormal/SwitchCount.lean
 python3 -I formal/check.py
