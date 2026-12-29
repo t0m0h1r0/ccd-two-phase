@@ -1,7 +1,7 @@
 """作った入力の試し。本物の走りは読まない。test.py（DIR は git から _src に出す）"""
 import os, sys, json, math, shutil, subprocess, io, contextlib, hashlib, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import yomi as Y
-VER = "1ac5b3661cbaa6545c041132f07030537a9f6276"
+VER = "f14db4ffaba82f4ad487ba5900d69b877bec9f41"
 SRC, TMP = HERE + "/_src", HERE + "/_shiken"
 for d in (SRC, TMP): shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 tar = subprocess.run(["git", "-C", HERE + "/../../..", "archive", "--format=tar", VER + ":design/checks/980_dai"], check=True, capture_output=True).stdout
@@ -98,7 +98,7 @@ def write(root, n, extra_of=None, head_up=None):
     d = f"{root}/{n}"; os.makedirs(d, exist_ok=True); N, p, M = Y.msteps(n); nc = 2*N//3; ctr = [.5 + x/N for x in Y.SHIFT[p]]
     h = dict(name=n, kind="W", drop="l", pos=p, kazu=None, hyou=Y.HYOU, ten=256, kn=True, U=[0., 0.], N=N, Nc=nc, M=M, r=1000., rL=.001, rH=1., muL=.01, muH=.01, theta=.08,
              NTH=256*nc, WT="mass", WL=.001/1.001, SGM=.1, R=.26, center=ctr, T=.375, tau=.375/M, force=True, load=True, CQ=.01, DEEP=0)
-    h["sha256"] = {"run980.py": "x"}; h["start_sha256"] = hashlib.sha256(np.asarray(curve_of(nc, ctr, 0., 0.), complex).tobytes()).hexdigest(); h.update(head_up or {})
+    h["sha256"] = dict(Y.Y_SHA); h["start_sha256"] = hashlib.sha256(np.asarray(curve_of(nc, ctr, 0., 0.), complex).tobytes()).hexdigest(); h.update(head_up or {})
     L = [dict(head=h), dict(lines=dict(curve=1e-9, solve=1e-9, theta=1e-9, map=1e-15), CQ=.01)]
     for k in range(M + 1):
         r = dict(k=k, area=.2, u_rho=1e-3, E=1e-6, mass_L=.2, theta=1e-13, **{x: float("inf") for x in ("st_L", "st_H", "st11_L", "st11_H", "e_L", "e_H")})
@@ -221,6 +221,36 @@ r = ratios(3.2, 4); r["W_l_48_2"].update(a0=base[0] + .01); g = J(r); ok(g["unit
 for part, want in ((1e-10, "線の内"), (1e-3, "語を付けない（P 統括へ）")):
     r = mk(); r["W_l_48_1_60"].update(state="INVALID", a=None, a0=None, esum=None, epart=part)
     u = J(r)["units"]["10t_pos1_d2d3"]; ok(u["label"] == want and ("F_with_unread" in u) == (part == 1e-3), f"読めない走りの F {part}")
+# ---- 台本の SHA は Y の定数（8174091878）----
+def blob(p): return hashlib.sha256(subprocess.run(["git", "-C", HERE + "/../../..", "show", f"{VER}:{p}"], check=True, capture_output=True).stdout).hexdigest()
+paths = {k: ("design/checks/980_dai/" if "980" in k or k == "start145.py" else "crest/step/") + ("setups/stop_tau_h4/" if k == "stop.py" else "") + k for k in Y.Y_SHA}
+ok(Y.Y_COMMIT == VER and len(Y.Y_SHA) == 17 and all(blob(p) == Y.Y_SHA[k] for k, p in paths.items()), "定数は Y の中身")
+ok(Y.Y_SHA["run980.py"] == "62607adc174418176d7c6523fa6128b56f0e8851469680e52d1ce4e8861d136a", "run980 の SHA")
+other = {**Y.Y_SHA, "run980.py": "0"*64}
+def sha_case(off, fail=None, head=None):
+    for n in Y.NAMES: write(ROOT, n, head_up=(head or dict(sha256=other)) if n in off else None)
+    r = all_()
+    if fail: a = list(wave(complex(S.real, S.imag*1.001))); r[fail].update(a=a, a0=a[0])
+    return r, Y.judge(r, ANS, 1e-11)
+NOWORD = "語を付けない（P 統括へ）"
+r, g = sha_case([]); ok(not g["group"]["sha_differs"] and g["group"]["i"] == "判定不能" and all(x["state"] == "OK" for x in r.values()), "全部 Y")
+for off, what in (([Y.NAMES[13]], "1 本だけ違う"), (Y.NAMES, "全部そろって違う"), (Y.NAMES[::2], "半々"), (Y.NAMES[1:], "Y は 1 本だけ")):
+    r, g = sha_case(off); G = g["group"]
+    ok(sorted(G["sha_differs"]) == sorted(off) and G["i"] == G["G4"] == NOWORD and "sentence" not in G, what)
+    ok(all((r[n]["state"] == "INVALID") == (n in off) for n in Y.NAMES) and all(g["runs"][n]["sha256"]["run980.py"] == (other if n in off else Y.Y_SHA)["run980.py"] for n in Y.NAMES), what + "：走りの札と SHA の並び")
+    ok(all("line11" in g["runs"][n] for n in Y.LINE11) and all("inout" in u for u in g["units"].values()), what + "：線の内外を並べる")
+r, g = sha_case([Y.NAMES[0]], fail="W_l_48_2"); ok(g["group"]["i"] == NOWORD and "W_l_48_2" in g["group"]["fails"], "Y の走りに FAIL が在っても組の語を付けない")
+r, g = sha_case([]); a = list(wave(complex(S.real, S.imag*1.001))); r["W_l_48_2"].update(a=a, a0=a[0]); ok(Y.judge(r, ANS, 1e-11)["group"]["i"] == "未達", "全部 Y の FAIL は未達")
+r, g = sha_case(["W_l_48_1"], head=dict(sha256={k: v for k, v in Y.Y_SHA.items() if k != "theta.py"})); ok(r["W_l_48_1"]["state"] == "INVALID" and g["group"]["i"] == NOWORD, "SHA の欄の欠け")
+# 始めの状態の SHA：同じ格子・位置で違えば、その組の全部を選ばない
+def start_case(off):
+    for n in Y.NAMES: write(ROOT, n)
+    r = {n: Y.load(f"{ROOT}/{n}", n, evalz) for n in Y.NAMES}
+    for n in off: r[n]["start"] = "0"*64
+    Y.cross(r); return r, Y.judge(r, ANS, 1e-11)["group"]
+four = [n for n in Y.NAMES if n.startswith("W_l_48_2")]
+for off, what in ((four[:1], "1 本だけ"), (four[:2], "半々"), (four[:3], "3 本")):
+    r, G = start_case(off); ok(sorted(G["sha_differs"]) == sorted(four) and G["i"] == NOWORD and all((r[n]["state"] == "INVALID") == (n in four) for n in Y.NAMES), "始めの状態 " + what)
 # 段 1 は S0 無しで、48 の記録が無くても読む
 permit("980-Wl-256-dan1")
 for n in Y.NAMES[2:]: shutil.rmtree(f"{ROOT}/{n}")

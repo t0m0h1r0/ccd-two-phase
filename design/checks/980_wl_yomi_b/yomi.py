@@ -9,6 +9,27 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HYOU = "83315623e1bacb302e98a7389a23c9032ab8a17041d5d7c87a89b3b8f728d5ae"      # ec57618c の表の SHA-256
 VERSION = "ec57618c49f8af9b0fc9b3236569455dbcfa151c"      # 許しの行に書く表の版
 GROUP = {1: "980-Wl-256-dan1", 2: "980-Wl-256-dan2"}
+# 流す版 Y の台本。走りの頭の sha256（run980 が書く 17 個）は、これと丸ごと同じでなければならない
+Y_COMMIT = "f14db4ffaba82f4ad487ba5900d69b877bec9f41"
+Y_SHA = {
+    "run980.py": "62607adc174418176d7c6523fa6128b56f0e8851469680e52d1ce4e8861d136a",
+    "kotei980.json": "659f77c9fe956a4fc5e6aaa59a4fa364881da031166818e624dd71ffe3b62eb1",
+    "start145.py": "234ec29b68b6ae1369d1bca100f104c20a6d3d0288684c743300609956b10505",
+    "kotei980.py": "3d531e0a4b3bfc33f1c2c62d5593898a467bc53403cd3d5065494d920a63d8d6",
+    "mondai980.py": "a71927eb3b9f806f30aa5e16e9e59c917b6b9ab6519f17eec21a63e21094d18d",
+    "nami980.py": "00801b7736ab1ad0e71c63ea63cb3641f04c702742ac8ae374b0d521e8e303dd",
+    "kn980.py": "3212fb5e552ae5a2ef1dc0edd7334deeaaacf54659706e6cb3187c8b397b301a",
+    "stop.py": "fd91f0a4b282cfb90862d7be8f080c0b71fc7e325dc0424dab6fb9ccfccb2709",
+    "fastA.py": "8e289adfbe029fda83afcd91b718ea607c26331c325ba295b90f77bfea94e380",
+    "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6",
+    "r3t.py": "d67a98b2d88d8d742bca500c45438c983752f58d7f063f407734728f839a24a0",
+    "r3o2.py": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",
+    "r3r_d.py": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",
+    "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
+    "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+    "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+    "theta.py": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a",
+}
 R, EPS, TH0, GAM, T, TEN = .26, .02, .1, .1, .375, 256
 SHIFT = {"1": (0., 0.), "2": (.31, .17), "3": (.5, .23)}
 P48 = [f"W_l_48_{p}{s}" for s in ("_60", "_120", "_240", "") for p in "123"]
@@ -210,22 +231,23 @@ def load(d, name, evalz):
         except (KeyError, TypeError, ZeroDivisionError): pass
     return o
 def cross(runs):
-    """走りの間の SHA の違い：頭の台本の SHA は全部で同じ、始めの状態の SHA は同じ格子・位置で同じ。一番多い値でない走り（同数なら全部）を設定の違いとする"""
-    groups = collections.defaultdict(list)
+    """台本の SHA は Y の定数と照らす。始めの状態の SHA は同じ格子・位置で全部同じ。違えばどれも選ばない（sha_differs：組の語を付けない）"""
+    def mark(nm, t):
+        r = runs[nm]; r["setting"].append(t); r.setdefault("sha_differs", []).append(t)
+        if r["state"] == "OK": r["why"] = []
+        r["why"].append(t)
+        if r["state"] != "NOTRUN": r["state"] = "INVALID"
+    starts = collections.defaultdict(list)
     for nm, r in runs.items():
         n, p, _ = msteps(nm)
-        if r["sha"] is not None: groups["台本の SHA", ""].append((nm, r["sha"]))
-        if r["start"] is not None: groups["始めの状態の SHA", f"{n}_{p}"].append((nm, r["start"]))
-    for (what, _), v in groups.items():
-        c = collections.Counter(x for _, x in v).most_common()
-        if len(c) < 2: continue
-        best = c[0][0] if c[0][1] > c[1][1] else None
-        for nm, x in v:
-            if x != best:
-                t = f"{what} が走りの間で違う"; r = runs[nm]; r["setting"].append(t)
-                if r["state"] == "OK": r["why"] = []
-                r["why"].append(t)
-                if r["state"] != "NOTRUN": r["state"] = "INVALID"
+        if r["sha"] is not None:
+            got = json.loads(r["sha"]); got = got if isinstance(got, dict) else {}
+            off = sorted(k for k in set(got) | set(Y_SHA) if got.get(k) != Y_SHA.get(k))
+            if off: mark(nm, f"台本の SHA が Y と違う：{'・'.join(off[:4])}（{len(off)}）")
+        if r["start"] is not None: starts[n, p].append(nm)
+    for v in starts.values():
+        if len({runs[nm]["start"] for nm in v}) > 1:
+            for nm in v: mark(nm, "始めの状態の SHA が同じ格子・位置の走りの間で違う")
     return runs
 def load_s0(d):
     """床の S0：頭の ten・hyou は見ない。時刻 .375 までの u_rho の最大。読めなければ例外"""
@@ -247,6 +269,7 @@ def judge(runs, a_ans, s0max, dan=2):
         r = runs[nm]; q = dict(state=r["state"], why=r["why"], note=r["note"], rows=[])
         if dan == 2 and r["esum"] is not None: q["F_a"] = floor(r["esum"], s0max); q["F_sum_part"] = floor(r["esum"], 0.); q["F_S0_part"] = floor(0., s0max)
         if r["area"] is not None: q["area_drift"] = r["area"]
+        if r.get("sha") is not None: q["sha256"] = json.loads(r["sha"]); q["start_sha256"] = r.get("start")
         row2 = []
         if r["a"] is not None:
             a = np.array(r["a"]); q["a"] = r["a"]; q["a0_off"] = float(abs(r["a0"] - a_ans[0]))
@@ -268,10 +291,11 @@ def judge(runs, a_ans, s0max, dan=2):
             if r["state"] == "INVALID": q["rows"].append(1)
         out[nm] = q
     setting = [k for k in out if runs[k]["setting"]]; tenhyou = [k for k in out if runs[k]["tenhyou"]]
+    shad = {k: runs[k]["sha_differs"] for k in out if runs[k].get("sha_differs")}
     to_P = sorted(set(setting) | set(tenhyou) | {k for k, q in out.items() if q["state"] != "OK"})
     res = dict(runs=out, a_answer=a_ans.tolist(), s_answer=None if s_ans is None else [s_ans.real, s_ans.imag])
     if dan == 1:
-        res["group"] = dict(stage=1, setting_differs=setting, tenhyou_differs=tenhyou, to_P=to_P); return res
+        res["group"] = dict(stage=1, sha_differs=shad, setting_differs=setting, tenhyou_differs=tenhyou, to_P=to_P); return res
     units = {}
     for p in "123":
         four = [f"W_l_48_{p}{s}" for s in ("_60", "_120", "_240", "")]
@@ -295,9 +319,10 @@ def judge(runs, a_ans, s0max, dan=2):
             units[f"10t_pos{p}_d{i + 1}d{i + 2}"] = u
     fails = [k for k, q in out.items() if q["label"].startswith("FAIL")] + [k for k, u in units.items() if u["label"].startswith("FAIL")]
     inside = all(q["label"] in ("線の内", "記録（線は単位で）") for q in out.values()) and all(u["label"] == "線の内" for u in units.values())
-    g = dict(fails=fails, setting_differs=setting, tenhyou_differs=tenhyou, to_P=to_P,
+    g = dict(fails=fails, sha_differs=shad, setting_differs=setting, tenhyou_differs=tenhyou, to_P=to_P,
              row2_units={k: u["row2_runs"] for k, u in units.items() if "row2_runs" in u}, unworded_units=[k for k, u in units.items() if u["label"].startswith("語を付けない")])
-    if fails: g.update(i="未達", G4="未達")
+    if shad: g.update(i="語を付けない（P 統括へ）", G4="語を付けない（P 統括へ）")     # SHA の違いは FAIL が在っても付けない（8174091878）
+    elif fails: g.update(i="未達", G4="未達")
     elif setting: g.update(i="語を付けない（P 統括へ）", G4="語を付けない（P 統括へ）")
     else: g.update(i="判定不能", G4="判定不能")
     if inside: g["sentence"] = "中が軽い滴の 14 本は線の内。格子 48 で時間 2 次と合い、答えに届いた。空間の次数は、この格子の幅では読めない"
