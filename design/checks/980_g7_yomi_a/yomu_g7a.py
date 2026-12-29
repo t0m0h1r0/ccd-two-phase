@@ -10,7 +10,7 @@ from tools.ops import open_gate
 HAN, HYOU = "ea294080186557580102c8af618acd27bfdeb43c", "8c738eb8383bac42355b060465c7cc7af584dbc279668c63300b2e60e5d52bc7"
 KAMI = {"この紙": HAN + ":design/checks/980_LINES_G7_256.md", "元の表": "1d153bfaca16070163fccf5bc6de7ee43ab3f1e1:design/checks/980_LINES_G7.md", "読みの補い": "b8b83508b60aec1d2f7e7b80d2c72a1eef043180:design/checks/980_hosoku_G7.md"}
 KUMI = {1: "980-G7-256-dan1", 2: "980-G7-256-dan2"}      # 組の名（P 統括 8170934305 の「足す字」5 で確定）
-HOUSHIKI = dict(theta=.08, WT="mass", CQ=.01, DEEP=0)      # 表に数の無い、方式の設定（流す版 1ac5b366 の字）。違えば注意に書くだけ
+HOUSHIKI = dict(theta=.08, WT="mass", CQ=.01, DEEP=0)      # 方式の設定（表に数が無いので、流す版 1ac5b366 の字）。違えば、頭の設定の違いに数える
 STEP_KI, KOTEI = "ac216ce456f7f2872295358e4b956b1b650b760e", "75b50249b7e13a89f4f613fb66127b79b756295645f6b77525c81019739d2007"      # 流す版 1ac5b366 の crest/step の木と、kotei980.json の SHA-256
 DAN = {1: ["P0_l_24_1", "PS_l_24_1", "PL_l_24_1", "PSe_l_24_1"], 2: [f"{k}_{d}_36_1" for d in "hl" for k in ("P0", "PS", "PL")] + [f"{k}_{d}_36_1" for d in "lh" for k in ("P0m", "PSm")]}
 TEN, U, UA, GA, RR, AMARI, SEN13, HI3, HI4 = 256, (1.2, .6), math.hypot(1.2, .6), .1, .26, 1.001, 1e-9, 1000., 10000.
@@ -62,9 +62,9 @@ def atama(h, n, nise=""):
     if h is None: return [], [], ["頭が無い"]
     k, d, g, M, m, _ = kata(n); mi, mo = MU[d, m]; x = {}; kake = [p for p in ("ten", "hyou") if h.get(p) is None]
     chigai = [f"{p} = {h[p]!r}" for p, v in (("ten", TEN), ("hyou", HYOU)) if h.get(p) is not None and (h[p] != v or isinstance(h[p], bool))]; nc = 2*g//3
-    motome = dict(name=nise + n, kind=k, drop=d, pos="1", N=g, Nc=nc, M=M, NTH=(h["ten"] if su(h.get("ten")) else TEN)*nc, U=list(U), r=1000. if d == "l" else 1e-3, WL=(1e-3 if d == "l" else 1000.)/((1e-3 if d == "l" else 1000.) + 1.), rL=1e-3 if d == "l" else 1000., rH=1., muL=mi, muH=mo, SGM=GA, R=RR, T=1., tau=1/M, center=[.5, .5], kn=True, kazu=None, force=False, load=False)
+    motome = dict(name=nise + n, kind=k, drop=d, pos="1", N=g, Nc=nc, M=M, NTH=(h["ten"] if su(h.get("ten")) else TEN)*nc, U=list(U), r=1000. if d == "l" else 1e-3, WL=(1e-3 if d == "l" else 1000.)/((1e-3 if d == "l" else 1000.) + 1.), rL=1e-3 if d == "l" else 1000., rH=1., muL=mi, muH=mo, SGM=GA, R=RR, T=1., tau=1/M, center=[.5, .5], kn=True, kazu=None, force=False, load=False, **HOUSHIKI)
     def onaji(a, b): return len(a) == len(b) and all(onaji(p, q) for p, q in zip(a, b)) if isinstance(b, list) and isinstance(a, list) else abs(a - b) <= 1e-12*abs(b) if su(a) and su(b) else type(a) is type(b) and a == b
-    return chigai, [f"頭の {p} = {h[p]!r}（表は {v!r}）" for p, v in motome.items() if p in h and not onaji(h[p], v)], [f"頭の {p} が無い" for p in kake + [p for p in motome if p not in h]]
+    return chigai, [f"頭の {p} = {h[p]!r}（{'流す版' if p in HOUSHIKI else '表'}は {v!r}）" for p, v in motome.items() if p in h and not onaji(h[p], v)], [f"頭の {p} が無い" for p in kake + [p for p in motome if p not in h]]
 class Hashiri:
     """走り 1 本の読み。量はどれも、欄がそろわなければ None（欠けは s.kake に名指す）"""
     def __init__(s, n, d, nise=""):
@@ -77,8 +77,6 @@ class Hashiri:
         s.owari = q.end is not None and len(q.r) == s.M + 1 and not q.koware
         h = toru(q.head, "sha256", "kotei980.json")
         if h != KOTEI: s.chuui.append("頭に在る kotei980.json の SHA-256 が、流す版 1ac5b366 の物と違う（か、無い）：eps を確かめていない")
-        a = [f"{p} = {toru(q.head, p)!r}（流す版は {v!r}）" for p, v in HOUSHIKI.items() if toru(q.head, p) != v]
-        if a: s.chuui.append("頭の、表に数の無い方式の設定が、流す版と違う（か、無い）：" + "・".join(a))
         if q.nan_hoka: s.chuui.append(f"線に使わない欄に、有限でない数（{len(q.nan_hoka)} 個）：{q.nan_hoka[:8]}")
         s.E = s.SK = s.hi = s.K = None
         if s.chigai: return                               # この紙の走りでない：値を使わない
