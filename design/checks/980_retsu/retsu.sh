@@ -4,7 +4,9 @@
 # retsu.tsv（タブ区切り・9 欄。改行で終わる行だけ読む）：名 望むj 最小の本数 1本のGB 前提 照らし 依る名 木 命令（{J}=本数）
 # 照らし：木の中で流す。標準出力が <置き場>/<名>.basho.mae.txt と字まで同じで符号 0 の時だけ起こす（空なら無し）
 # soto.tsv：PID j 1本のGB
-# 試し用の替え：RETSU_SHU（秒）・RETSU_SHIMEKIRI（date -d の字）・RETSU_MEMINFO
+# 試し用の替え：RETSU_SHU（秒）・RETSU_SHIMEKIRI（date -d の字）・RETSU_MEMINFO・RETSU_KYOU_FILE（今日の字 1 行）
+# 聞き直し：符号 5 で台帳の 1 日の線の断りだけの組は、UTC の日が替わった後に 1 日 1 回起こし直す（依る行と後の行は待つ）。
+# <置き場>/<名>.deba（1 行に 1 つ、走りのディレクトリの親の絶対の道）が要る。前の回の物は .kaime<回> へ移す。
 set -u
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 
@@ -34,7 +36,47 @@ kazu() { [[ $1 =~ ^[1-9][0-9]*$ ]]; }
 gbka() { [[ $1 =~ ^[0-9]+(\.[0-9]+)?$ ]] && [ "$(mb "$1")" -gt 0 ]; }
 ichido() { [ -n "${mita[$1]-}" ] && return; mita[$1]=1; shift; log "$*"; }
 
-jotai() { # 名 -> 済み／止まり／走り／未
+KOTOWARI='台帳が断った：[A-Za-z0-9_]+: NO \(day would reach [0-9.e+]+ > [0-9.]+ core-hours\)$'
+kyou() {
+  local d=
+  if [ -n "${RETSU_KYOU_FILE-}" ]; then read -r d 2>/dev/null < "$RETSU_KYOU_FILE"; else d=$(date -u +%F); fi
+  [[ $d =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && echo "$d"
+}
+hinosen() { # 名 : 出力が日の線の断りだけで、止まった走りの字が無い
+  local l=$O/$1.log
+  [ -f "$l" ] && [ -r "$l" ] || return 1
+  grep -aqE -- "$KOTOWARI" "$l" || return 1
+  ! grep -aE '台帳が断った|^待ち：|始めない・続きが在る' "$l" | grep -aqvE -- "$KOTOWARI" || return 1
+  ! grep -a '止まった本 ' "$l" | sed 's/止まった本 無し//g' | grep -aq '止まった本 ' || return 1
+  ! grep -aqE ' 外れ |止めた|切れた|止まらない' "$l"
+}
+deba() { # 名 : .deba の下の走りが全部 deguchi.json を持つ（在るかだけ見る）
+  local f=$O/$1.deba d s k=0
+  [ -f "$f" ] && [ -r "$f" ] || return 1
+  while IFS= read -r d || [ -n "$d" ]; do
+    [[ $d == /?* ]] || return 1
+    d=${d%/}
+    [ -d "${d%/*}/" ] || return 1
+    k=$((k + 1))
+    [ -e "$d" ] || [ -L "$d" ] || continue
+    [ -d "$d" ] && [ -r "$d" ] && [ -x "$d" ] || return 1
+    for s in "$d"/* "$d"/.[!.]* "$d"/..?*; do
+      [ -d "$s" ] && [ ! -e "$s/deguchi.json" ] && return 1
+    done
+  done < "$f"
+  [ $k -gt 0 ]
+}
+utsusu() { # 名 断り : 前の回の物を .kaime<回> の名へ移し、聞き直しを記録
+  local n=$1 k=1 x
+  while [ -e "$O/$n.owari.kaime$k" ]; do k=$((k + 1)); done
+  for x in owari log j kiroku.txt matsu pid; do
+    [ ! -e "$O/$n.$x" ] || mv -- "$O/$n.$x" "$O/$n.$x.kaime$k" || return 1
+  done
+  echo "$(date -u +%FT%TZ) 回数=$k 断り=$2" >> "$O/$n.kikinaoshi"
+  log "聞き直す $n 回数=$k"
+}
+
+jotai() { # 名 -> 済み／止まり／走り／未／聞直（聞き直し待ち）
   local n=$1 p=
   if [ ! -e "$O/$n.owari" ]; then
     if [ -e "$O/$n.pid" ]; then
@@ -47,7 +89,17 @@ jotai() { # 名 -> 済み／止まり／走り／未
       return
     fi
   fi
-  [ "$(cat "$O/$n.owari")" = 0 ] && echo 済み || echo 止まり
+  case $(cat "$O/$n.owari") in
+    0) echo 済み ;;
+    5) # .matsu が在れば判じ済み（走りの出力は、起こす直前にもう一度見る）
+      if [ -z "${dame[$n]-}" ] && { [ -e "$O/$n.matsu" ] || { hinosen "$n" && deba "$n"; }; }; then
+        [ -e "$O/$n.matsu" ] || { p=$(kyou) && echo "$p" > "$O/$n.matsu"; }
+        echo 聞直
+      else
+        echo 止まり
+      fi ;;
+    *) echo 止まり ;;
+  esac
 }
 
 kazoeru() { # sj・smb＝生きている組の和、ikiteru＝列の組で走っている数
@@ -80,7 +132,11 @@ zentei() { # 名 前提 木
   ( cd "$3" && timeout 600 bash -c "$2" ) > "$O/$1.basho.txt" 2>&1 < /dev/null 9>&-
 }
 
-terasu() { # 名 照らし 木 -> 外れは riyu に理由
+kazufuse() { sed -E 's/(走りの頭（hyou・ten）：)[0-9]+( 個)/\1N\2/g' "$1"; }
+onaji() { # mae ima 聞き直しか
+  if [ -n "$3" ]; then cmp -s <(kazufuse "$1") <(kazufuse "$2"); else cmp -s "$1" "$2"; fi
+}
+terasu() { # 名 照らし 木 聞き直しか -> 外れは riyu に理由
   local mae=$O/$1.basho.mae.txt ima=$O/$1.basho.ima.txt rc
   riyu=
   [ -z "$2" ] && return 0
@@ -89,7 +145,7 @@ terasu() { # 名 照らし 木 -> 外れは riyu に理由
   if [ $rc != 0 ]; then riyu="命令の符号 $rc"
   elif [ ! -e "$mae" ]; then riyu="mae が無い"
   elif [ ! -f "$mae" ] || [ ! -r "$mae" ] || [ ! -r "$ima" ]; then riyu="読めない"
-  elif ! cmp -s "$mae" "$ima"; then riyu="mae と字が違う"
+  elif ! onaji "$mae" "$ima" "${4-}"; then riyu="mae と字が違う"
   fi
   [ -z "$riyu" ]
 }
@@ -117,7 +173,7 @@ okosu() { # 名 J MB 木 命令
 }
 
 mawari() { # 列を上から見る。nokori＝まだ起こしていない行の数
-  local line f n want min gb zen tera irai dir cmd d s machi akiJ akiM J m kb tsumari=0
+  local line f n want min gb zen tera irai dir cmd d s machi akiJ akiM J m kb tsumari=0 naoshi mae_t hi kyo kj
   local -a deps
   nokori=0
   [ -r "$O/retsu.tsv" ] || { nokori=1; return; }
@@ -129,11 +185,19 @@ mawari() { # 列を上から見る。nokori＝まだ起こしていない行の�
       ichido "gyo:$line" "行の形が違う：読まない（名=${n//[^A-Za-z0-9._-]/?}）"; continue
     fi
     want=${f[1]} min=${f[2]} gb=${f[3]} zen=${f[4]} tera=${f[5]} irai=${f[6]} dir=${f[7]} cmd=${f[8]}
-    [ -e "$O/$n.pid" ] || [ -e "$O/$n.owari" ] && continue
+    naoshi=
+    if [ -e "$O/$n.pid" ] || [ -e "$O/$n.owari" ]; then
+      [ "$(jotai "$n")" = 聞直 ] || continue
+      naoshi=1
+      kj=$(grep -aoE -- "$KOTOWARI" "$O/$n.log" | tail -n 1)
+      ichido "matsu:$n" "聞き直し待ち 名=$n 断り=$kj"
+    fi
     [ -n "${dame[$n]-}" ] && continue
     if ! { kazu "$want" && kazu "$min" && gbka "$gb" && [ "$min" -le "$want" ] &&
            [ "$min" -le $JMAX ] && [ $((min * $(mb "$gb"))) -le $MBMAX ]; }; then
-      ichido "gyo:$line" "行の数が違うか上限に入らない：読まない（名=$n）"; continue
+      ichido "gyo:$line" "行の数が違うか上限に入らない：読まない（名=$n）"
+      [ -n "$naoshi" ] && { tsumari=1; nokori=$((nokori + 1)); }
+      continue
     fi
     machi=0
     IFS=' ,' read -r -a deps <<< "$irai"
@@ -148,7 +212,15 @@ mawari() { # 列を上から見る。nokori＝まだ起こしていない行の�
     done
     [ -n "${dame[$n]-}" ] && continue
     nokori=$((nokori + 1))
-    [ $machi = 0 ] && [ $tsumari = 0 ] || continue
+    # 聞き直し待ちの組は、起こせるまで後の行を止める
+    mae_t=$tsumari
+    [ -n "$naoshi" ] && tsumari=1
+    [ $machi = 0 ] && [ $mae_t = 0 ] || continue
+    if [ -n "$naoshi" ]; then
+      hi= kyo=$(kyou)
+      read -r hi 2>/dev/null < "$O/$n.matsu"
+      [[ -n $hi && $kyo > $hi ]] || continue
+    fi
     zentei "$n" "$zen" "$dir" || continue
     m=$(mb "$gb")
     akiJ=$((JMAX - sj))
@@ -160,13 +232,23 @@ mawari() { # 列を上から見る。nokori＝まだ起こしていない行の�
     # 本数・GB・メモリが足りない時は、後の行を先に入れない
     if [ "$J" -lt "$min" ] || [ "${kb:-0}" -lt $KBMIN ]; then tsumari=1; continue; fi
     zentei "$n" "$zen" "$dir" || continue # 起こす直前にもう一度
-    if ! terasu "$n" "$tera" "$dir"; then
-      dame[$n]=1; nokori=$((nokori - 1))
+    if [ -n "$naoshi" ] && ! deba "$n"; then
+      dame[$n]=1; nokori=$((nokori - 1)); tsumari=$mae_t
+      log "聞き直さない：走りの出力 名=$n"
+      continue
+    fi
+    if ! terasu "$n" "$tera" "$dir" "$naoshi"; then
+      dame[$n]=1; nokori=$((nokori - 1)); tsumari=$mae_t
       log "起こさない：照らし 名=$n 理由=$riyu"
       continue
     fi
     [ "$(date +%s)" -lt "$END" ] || return
+    if [ -n "$naoshi" ]; then
+      utsusu "$n" "$kj" || continue
+      unset "mita[owari:$n]" "mita[matsu:$n]"
+    fi
     okosu "$n" "$J" "$m" "$dir" "$cmd" || { tsumari=1; continue; }
+    tsumari=$mae_t
     kiroku "$n" "$J" "$tera" "$dir"
     sj=$((sj + J)); smb=$((smb + J * m)); ikiteru=$((ikiteru + 1)); nokori=$((nokori - 1))
   done < "$O/retsu.tsv"

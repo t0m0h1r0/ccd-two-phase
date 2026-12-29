@@ -131,5 +131,141 @@ t "照らし：違う組に依る行も起こさない" nai "$D/ato.pid"
 t "照らし：mae 無しは起こさない" nai "$D/nashi.pid"
 t "照らし：mae 無しの理由" ichi "名=nashi 理由=mae が無い"
 
+# 聞き直し（偽の組と偽の断りの字だけ）
+N=$T/nise.sh
+cat > "$N" <<'EOF'
+# 名 断る回数（断りの出力は <名>.de）
+echo x >> "$1.kaisu"
+if [ "$(wc -l < "$1.kaisu")" -le "$2" ]; then cat "$1.de"; exit 5; fi
+echo "済み 1・外れ 0・流していない 0"
+EOF
+K='台帳が断った：gumi_a: NO (day would reach 1.5e+03 > 1200 core-hours)'
+FUTSUU="$K
+待ち：$K
+始めない・続きが在る：$K
+X へ 1 行（試し）：組 gumi_a｜止まった本 無し｜始まらない本 A・B
+済み 3・外れ 0・流していない 2"
+kyouwa() { echo "$1" > "$D/kyou"; export RETSU_KYOU_FILE="$D/kyou"; }
+oku() { mkdir -p "$D/out_$1"; echo "$D/out_$1/hon" > "$D/$1.deba"; }
+nise() { oku "$1"; printf '%s\n' "$3" > "$D/$1.de"; gyo "$1" 1 1 1 "" "${4-}" "bash '$N' $1 $2"; } # 名 断る回数 出力 依る名
+kai() { [ "$(wc -l < "$D/$1.kaisu")" = "$2" ]; }
+naiji() { ! grep -q -- "$1" "$D/retsu.log"; }
+hiniti() { local i; for i in $(seq 100); do grep -qx "$2" "$D/$1.matsu" 2>/dev/null && return 0; sleep 0.2; done; return 1; }
+ura() { bash "$R" "$D" >> "$D/retsu.log" 2>&1 < /dev/null & P=$!; }
+
+ba hibi 60
+kyouwa 2030-01-01
+gyo z 1 1 1 "" "" 'sleep 1'
+nise a 1 "$FUTSUU"
+gyo b 1 1 1 'test -e ato.go' "" 'sleep 1'
+gyo c 1 1 1 "" a 'grep -qx 0 a.owari'
+ura
+matsu "聞き直し待ち 名=a "
+touch "$D/ato.go"
+sleep 3
+t "①前の行は起きる" aru "起こす z "
+t "①同じ日は起きない" kai a 1
+t "①後の行は待つ" nai "$D/b.pid"
+t "①依る行は待つ" nai "$D/c.pid"
+t "①依る行を止まりにしない" naiji "起こさない"
+t "①待ちの日" grep -qx 2030-01-01 "$D/a.matsu"
+kyouwa 2030-01-02
+wait "$P"
+t "①翌日に起きて済む" grep -qx 0 "$D/a.owari"
+t "①起こしたのは 2 回" kai a 2
+t "①後の行は聞き直しの後" mae "聞き直す a " "起こす b "
+t "①依る行は済みの後" grep -qx 0 "$D/c.owari"
+t "①待ちの記録は 1 度" ichi "聞き直し待ち 名=a "
+t "①前の回を残す" grep -q "台帳が断った" "$D/a.log.kaime1"
+t "①聞き直しの記録" grep -q "回数=1 断り=台帳が断った：gumi_a: NO (day would reach" "$D/a.kikinaoshi"
+
+ba hoka 60
+kyouwa 2030-01-01
+nise p 9 '台帳が断った：gumi_p: NO (paused today)'
+nise m 9 '台帳が断った：gumi_m: NO (memory would reach 30 > 24 GB)'
+nise w 9 ''
+nise x 9 "$K
+台帳が断った：gumi_x: NO (paused today)"
+hashiru
+kyouwa 2030-01-02
+hashiru
+for n in p m w x; do
+  t "②ほかの断りは起きない $n" kai "$n" 1
+  t "②待ちにしない $n" nai "$D/$n.matsu"
+done
+
+ba tomatta 60
+kyouwa 2030-01-01
+nise k 9 "$K"
+mkdir -p "$D/out_k/hon/hashiri1"
+nise h 9 "$K
+X へ 1 行（試し）：組 h｜止まった本 A｜始まらない本 無し"
+nise s 9 "$K
+本 A 外れ 1"
+hashiru
+kyouwa 2030-01-02
+hashiru
+for n in k h s; do
+  t "③止まった走りの組は起きない $n" kai "$n" 1
+  t "③待ちにしない $n" nai "$D/$n.matsu"
+done
+
+ba nidome 60
+kyouwa 2030-01-01
+nise a 9 "$K"
+ura
+matsu "聞き直し待ち 名=a "
+kyouwa 2030-01-02
+hiniti a 2030-01-02
+sleep 3
+t "④日が替わって 1 回だけ起きる" kai a 2
+kill "$P"; wait "$P" 2>/dev/null
+ura
+sleep 3
+t "④起こし直しても同じ日は起きない" kai a 2
+t "④待ちの日は新しい回の日" grep -qx 2030-01-02 "$D/a.matsu"
+kill "$P"; wait "$P" 2>/dev/null
+
+ba kazudake 60
+kyouwa 2030-01-01
+echo "走りの頭（hyou・ten）：0 個" > "$D/a.src"
+cp "$D/a.src" "$D/a.basho.mae.txt"
+TERASHI="cat a.src" nise a 1 "$K"
+ura
+matsu "聞き直し待ち 名=a "
+echo "走りの頭（hyou・ten）：3 個" > "$D/a.src"
+kyouwa 2030-01-02
+wait "$P"
+t "⑤個の数だけ違えば起きる" kai a 2
+t "⑤済む" grep -qx 0 "$D/a.owari"
+
+ba jichigai 60
+kyouwa 2030-01-01
+echo "走りの頭（hyou・ten）：0 個 v1" > "$D/a.src"
+cp "$D/a.src" "$D/a.basho.mae.txt"
+TERASHI="cat a.src" nise a 1 "$K"
+gyo b 1 1 1 "" a 'sleep 1'
+ura
+matsu "聞き直し待ち 名=a "
+echo "走りの頭（hyou・ten）：3 個 v2" > "$D/a.src"
+kyouwa 2030-01-02
+wait "$P"
+t "⑤ほかの字が違えば起きない" kai a 1
+t "⑤理由" ichi "名=a 理由=mae と字が違う"
+t "⑤依る行は起こさない" nai "$D/b.pid"
+
+ba debanashi 60
+kyouwa 2030-01-01
+nise a 9 "$K"
+rm "$D/a.deba"
+nise e 9 "$K"
+: > "$D/e.deba"
+hashiru
+kyouwa 2030-01-02
+hashiru
+t "⑥.deba が無ければ起きない" kai a 1
+t "⑥.deba が空なら起きない" kai e 1
+unset RETSU_KYOU_FILE
+
 echo "結果：通る $ok 外れ $ng"
 [ "$ng" = 0 ]
