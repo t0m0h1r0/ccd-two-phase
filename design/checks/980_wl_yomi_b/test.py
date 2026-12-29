@@ -280,11 +280,11 @@ def vel(n, y1):
     with np.load(f) as z: keep = {k: z[k] for k in z.files if k != "y1"}
     np.savez(f, **keep, **({} if y1 is None else dict(y1=y1)))
 r = all_(); ok(all(x["state"] == "OK" for x in r.values()) and len({x["vel0"] for x in r.values()}) == 1, "速度が同じなら全部 OK")
-Y2 = Y1.copy(); Y2[7] = np.nextafter(Y2[7], 2.)
+Y2 = Y1.copy(); Y2[7] += 1e-6
 vel("W_l_48_2_120", Y2); r = all_(); g = Y.judge(r, ANS, 1e-11); G = g["group"]
-ok(all(r[n]["state"] == "INVALID" for n in four) and sorted(G["sha_differs"]) == sorted(four) and G["i"] == G["G4"] == NOWORD and "sentence" not in G, "速度の 1 ulp の違いで位置の全部が INVALID")
+ok(all(r[n]["state"] == "INVALID" for n in four) and sorted(G["sha_differs"]) == sorted(four) and G["i"] == G["G4"] == NOWORD and "sentence" not in G, "速度の違いで位置の全部が INVALID")
 ok(r["W_l_48_1"]["state"] == "OK" and r["W_l_48_3"]["state"] == "OK" and g["units"]["10t_pos1_d1d2"]["label"] == "線の内", "ほかの位置は読む")
-ok("始めの速度" in r["W_l_48_2"]["why"][0] and r["W_l_48_2_120"]["vel0"] in r["W_l_48_2"]["why"][0] and "W_l_48_2_120 のs_000" in r["W_l_48_2"]["why"][0]
+ok("始めの速度" in r["W_l_48_2"]["why"][0] and "W_l_48_2_60・W_l_48_2_120 = " in r["W_l_48_2"]["why"][0]
    and "line11" in g["runs"]["W_l_48_2"] and g["runs"]["W_l_48_2_120"]["y1_sha256"] == r["W_l_48_2_120"]["vel0"], "違いを並べ、線の内外も並べる")
 a = list(wave(complex(S.real, S.imag*1.001))); r["W_l_48_1"].update(a=a, a0=a[0]); G = Y.judge(r, ANS, 1e-11)["group"]; ok(G["i"] == NOWORD and "W_l_48_1" in G["fails"], "ほかの位置の FAIL が在っても組の語なし")
 cut_off("W_l_48_2_60", True); vel("W_l_48_2_60", Y2); vel("W_l_48_2_120", Y1); r = all_(); ok(r["W_l_48_2_60"]["state"] == "INVALID" and r["W_l_48_2"]["state"] == "INVALID", "切れた走りの速度の違い")
@@ -294,6 +294,24 @@ r = ratios(3.2, 4); g = J(r); ok(g["units"]["10t_pos2_d1d2"]["sentence"] == "格
 permit("980-Wl-256-dan2"); vel("W_l_48_3_240", Y2); code, out = run("--open", Y.HYOU, "--s0", S0); g = json.loads(out) if code == 0 else {}
 ok(code == 0 and len(g["runs"]) == 14 and g["group"]["i"] == NOWORD and sum(q["state"] == "INVALID" for q in g["runs"].values()) == 4, "段 2 を端から端まで")
 write(ROOT, "W_l_48_3_240")
+# ---- 始めの速度の幅（8189024269）----
+for n in Y.NAMES: write(ROOT, n)
+def vcase(base_y, other_y):
+    for n in four: vel(n, base_y)
+    vel("W_l_48_2_120", other_y); r = all_(); G = Y.judge(r, ANS, 1e-11)["group"]
+    d = {(a, b): x for a, b, x in G["y1_diff"]}; return r, G, d
+def bump(y, x): z = y.copy(); z[25] += x; return z
+big, small = 100*Y1, 1e-3*Y1
+for base_y, x, same, what in ((Y1, 0., True, "バイトが同じ"), (Y1, 2.3e-16, True, "丸めの差"), (Y1, .9e-10, True, "幅のすぐ内"), (Y1, 1.1e-10, False, "幅のすぐ外"),
+                              (big, .9e-8, True, "大きい y1 の内"), (big, 1.1e-8, False, "大きい y1 の外"), (small, .9e-10, True, "小さい y1 は 1 で割る：内"), (small, 1.1e-10, False, "小さい y1：外")):
+    r, G, d = vcase(base_y, bump(base_y, x))
+    ok(all((r[n]["state"] == "OK") == same for n in four) and bool(G["sha_differs"]) != same and (G["i"] == NOWORD) != same, "速度 " + what)
+    got = d[("W_l_48_2_60", "W_l_48_2_120")]; ok(len(G["y1_diff"]) == 18 and (got == 0.) == (x == 0.) and (got <= 1e-10) == same, "差を並べる " + what)
+for other_y, what in ((Y1[:-1], "形が違う"), (bump(Y1, np.nan), "NaN")):
+    r, G, d = vcase(Y1, other_y); ok(all(r[n]["state"] == "INVALID" for n in four) and G["i"] == NOWORD and r["W_l_48_1"]["state"] == "OK", "速度 " + what)
+for n in four: vel(n, Y1)
+vel("W_l_48_2_60", bump(Y1, -.7e-10)); vel("W_l_48_2", bump(Y1, .7e-10)); r = all_(); ok(all(r[n]["state"] == "INVALID" for n in four), "基準とは幅の内でも、超える対が在る")
+for n in four: write(ROOT, n)
 # 段 1 は S0 無しで、48 の記録が無くても読む
 permit("980-Wl-256-dan1")
 for n in Y.NAMES[2:]: shutil.rmtree(f"{ROOT}/{n}")

@@ -8,6 +8,7 @@ import sys, os, re, json, math, argparse, hashlib, collections, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 HYOU = "83315623e1bacb302e98a7389a23c9032ab8a17041d5d7c87a89b3b8f728d5ae"      # ec57618c の表の SHA-256
 VERSION = "ec57618c49f8af9b0fc9b3236569455dbcfa151c"      # 許しの行に書く表の版
+Y1_WIDTH = 1e-10     # 始めの速度の「同じ」の幅（8189024269）
 GROUP = {1: "980-Wl-256-dan1", 2: "980-Wl-256-dan2"}
 # 流す版 Y の台本。走りの頭の sha256（run980 が書く 17 個）は、これと丸ごと同じでなければならない
 Y_COMMIT = "f14db4ffaba82f4ad487ba5900d69b877bec9f41"
@@ -122,7 +123,7 @@ def head_diff(h, name):
     return [k for k, v in want.items() if k in h and not same(h[k], v)], [k for k in [*want, "sha256", "start_sha256"] if k not in h]
 def load(d, name, evalz):
     """1 本を読む。state: OK / INVALID / NOTRUN。why は訳の並び（1 つめが札の訳）"""
-    o = dict(state="NOTRUN", why=[], note=[], tenhyou=[], setting=[], a=None, a0=None, esum=None, epart=None, area=None, sha=None, start=None, start0=None, vel0=None, log=False)
+    o = dict(state="NOTRUN", why=[], note=[], tenhyou=[], setting=[], a=None, a0=None, esum=None, epart=None, area=None, sha=None, start=None, start0=None, vel0=None, y1=None, y1_diff={}, log=False)
     L, broken, after = read_log(d)
     if L is None: o["why"] = ["記録が無い"]; return o
     o["log"] = True
@@ -201,7 +202,7 @@ def load(d, name, evalz):
             (lost if k in used else o["note"]).append(f"s_{k:03d}（{type(e).__name__}）"); continue
         if cells.any() or (k and at.get(k) is not None and list(cells) != at[k]): differ.append(k)
         if k == 0: o["start0"] = hashlib.sha256(np.asarray(c).tobytes()).hexdigest()
-        if y1 is not None: o["vel0"] = hashlib.sha256(y1.tobytes()).hexdigest()
+        if y1 is not None: o["vel0"] = hashlib.sha256(y1.tobytes()).hexdigest(); o["y1"] = y1
         elif k == 0 and done: inv.append("状態 s_000 に始めの速度 y1 が無い")
         if k not in used: continue
         if not np.isfinite(c).all(): inv.append(f"状態 s_{k:03d} の曲線が有限でない"); continue
@@ -233,8 +234,13 @@ def load(d, name, evalz):
         try: o["area"] = max(abs(r["area"]/recs[0]["area"] - 1) for r in recs)
         except (KeyError, TypeError, ZeroDivisionError): pass
     return o
+def y1_diff(a, b):
+    """max|Δy1| / max(max|y1|, 1)。バイトが同じなら 0。形が違えば無限大。max|y1| は対の小さい方（厳しい側）"""
+    if a.shape != b.shape: return math.inf
+    if a.tobytes() == b.tobytes(): return 0.
+    return float(np.max(np.abs(a - b))/max(min(np.max(np.abs(a)), np.max(np.abs(b))), 1.))
 def cross(runs):
-    """台本の SHA は Y の定数と照らす。始めの状態の SHA（頭の値と s_000 の中身）と始めの速度（s_000 の y1）は同じ格子・位置で全部同じ（8184284558）。
+    """台本の SHA は Y の定数と照らす。始めの状態の SHA（頭の値と s_000 の中身）は同じ格子・位置で全部同じ（8184284558）。始めの速度（s_000 の y1）は幅の内（8189024269）。
     違えばどれも選ばない：当たる走りは、途中で切れた物（paused も）も INVALID、sha_differs が在れば組の語を付けない。記録の無い走りは NOT RUN のまま"""
     def mark(nm, t):
         r = runs[nm]; r["setting"].append(t); r.setdefault("sha_differs", []).append(t)
@@ -249,14 +255,22 @@ def cross(runs):
             if off: mark(nm, f"台本の SHA が Y と違う：{'・'.join(off[:4])}（{len(off)}）")
         if r["log"]: groups[n, p].append(nm)
     for (n, p), v in groups.items():
-        for what, keys in (("始めの状態", (("頭", "start"), ("s_000", "start0"))), ("始めの速度", (("s_000", "vel0"),))):
-            seen = collections.defaultdict(list)                   # SHA の値 -> 走りと出どころ
-            for nm in v:
-                for where, key in keys:
-                    if runs[nm][key] is not None: seen[runs[nm][key]].append(f"{nm} の{where}")
-            if len(seen) > 1:
-                t = f"{what}の SHA が格子 {n}・位置 {p} で違う：" + "／".join(f"{x} = {'、'.join(who)}" for x, who in sorted(seen.items(), key=lambda q: str(q[0])))
-                for nm in v: mark(nm, t)
+        seen = collections.defaultdict(list)                       # 始めの曲線の SHA の値 -> 走りと出どころ
+        for nm in v:
+            for where, key in (("頭", "start"), ("s_000", "start0")):
+                if runs[nm][key] is not None: seen[runs[nm][key]].append(f"{nm} の{where}")
+        if len(seen) > 1:
+            t = f"始めの状態の SHA が格子 {n}・位置 {p} で違う：" + "／".join(f"{x} = {'、'.join(who)}" for x, who in sorted(seen.items(), key=lambda q: str(q[0])))
+            for nm in v: mark(nm, t)
+        have = [nm for nm in v if runs[nm]["y1"] is not None]; over = []
+        for nm in have: runs[nm]["y1_diff"] = {}
+        for i, a in enumerate(have):                               # 全部の対。差は超えなくても並べる
+            for b in have[i + 1:]:
+                d = y1_diff(runs[a]["y1"], runs[b]["y1"]); runs[a]["y1_diff"][b] = d
+                if not d <= Y1_WIDTH: over.append(f"{a}・{b} = {d:.3e}")
+        if over:
+            t = f"始めの速度の差が格子 {n}・位置 {p} で {Y1_WIDTH:g} を超える：" + "、".join(over)
+            for nm in v: mark(nm, t)
     return runs
 def load_s0(d):
     """床の S0：頭の ten・hyou は見ない。時刻 .375 までの u_rho の最大。読めなければ例外"""
@@ -301,10 +315,11 @@ def judge(runs, a_ans, s0max, dan=2):
         out[nm] = q
     setting = [k for k in out if runs[k]["setting"]]; tenhyou = [k for k in out if runs[k]["tenhyou"]]
     shad = {k: runs[k]["sha_differs"] for k in out if runs[k].get("sha_differs")}
+    pairs = [[a, b, d] for a in out for b, d in runs[a].get("y1_diff", {}).items()]
     to_P = sorted(set(setting) | set(tenhyou) | {k for k, q in out.items() if q["state"] != "OK"})
     res = dict(runs=out, a_answer=a_ans.tolist(), s_answer=None if s_ans is None else [s_ans.real, s_ans.imag])
     if dan == 1:
-        res["group"] = dict(stage=1, sha_differs=shad, setting_differs=setting, tenhyou_differs=tenhyou, to_P=to_P); return res
+        res["group"] = dict(stage=1, y1_diff=pairs, sha_differs=shad, setting_differs=setting, tenhyou_differs=tenhyou, to_P=to_P); return res
     units = {}
     for p in "123":
         four = [f"W_l_48_{p}{s}" for s in ("_60", "_120", "_240", "")]
@@ -329,7 +344,7 @@ def judge(runs, a_ans, s0max, dan=2):
             units[f"10t_pos{p}_d{i + 1}d{i + 2}"] = u
     fails = [k for k, q in out.items() if q["label"].startswith("FAIL")] + [k for k, u in units.items() if u["label"].startswith("FAIL")]
     inside = all(q["label"] in ("線の内", "記録（線は単位で）") for q in out.values()) and all(u["label"] == "線の内" for u in units.values())
-    g = dict(fails=fails, sha_differs=shad, setting_differs=setting, tenhyou_differs=tenhyou, to_P=to_P,
+    g = dict(fails=fails, y1_diff=pairs, sha_differs=shad, setting_differs=setting, tenhyou_differs=tenhyou, to_P=to_P,
              row2_units={k: u["row2_runs"] for k, u in units.items() if "row2_runs" in u}, unworded_units=[k for k, u in units.items() if u["label"].startswith("語を付けない")])
     if shad: g.update(i="語を付けない（P 統括へ）", G4="語を付けない（P 統括へ）")     # SHA の違いは FAIL が在っても付けない（8174091878）
     elif fails: g.update(i="未達", G4="未達")
