@@ -52,7 +52,7 @@ class Kiroku:
         hb, ato = [], False      # hb = 頭ごとの組 [頭の行, 頭, その lines の (行, 中身), 後に歩の記録か died が在る]。ato = 次の頭の前に、歩の記録か done・died が在った
         try: z = json.loads(L[0]); yomeru = isinstance(z, dict) and "head" in z
         except Exception: yomeru = False
-        s.fumei = any(x.strip() for x in L) and not yomeru and not (len(L) == 1 and not s.b.endswith(b"\n"))      # 頭の 1 行目が読めない（P 統括 8190009453 の 3）。改行の無い 1 行だけ（書きかけ）は、前の NOT RUN のまま
+        s.fumei = any(x.strip() for x in L) and not yomeru      # 頭の 1 行目が読めない（P 統括 8190009453 の 3）。改行の無い書きかけの 1 行だけも数える（8191212943 の P2）。空・空の行だけは NOT RUN のまま
         for i, l in enumerate(L):
             try: q = json.loads(l); assert isinstance(q, dict)
             except Exception:
@@ -109,17 +109,19 @@ def han_subete(q):
     if q.fumei: return []
     return list(dict.fromkeys(x for h in q.heads or [q.head] for x in han_chigai(h, q)))
 def dan1_han(okiba, m, nise=""):
-    """段 1 の 4 本の版（8190009453 の 4）。--mae が読んだ記録と同じ物（SHA-256）だけから、頭を照らす。戻り：(版の違う走り, 頭が読めず FAIL でもない走り)"""
-    hc, fm = {}, []
+    """段 1 の 4 本の版と設定（8190009453 の 4、8191212943）。--mae が読んだ記録と同じ物（SHA-256）だけから、記録を作った側の頭を照らす。札は --mae のまま。戻り：(版の違う走り, 頭が読めず FAIL でもない走り, 頭が読めない走りの全部, 設定の違う走り)"""
+    hc, fm, yomenai, settei = {}, [], [], []
     for n in DAN[1]:
         f = f"{okiba}/{nise}{n}/log"; moto = toru(m, "hashiri", n, "log_sha256")
         if os.path.exists(f) != (moto is not None): raise SystemExit(f"段 1 の走り {n} の記録の有る無しが、--mae の読んだ時と違う")
         if moto is None: continue
         q = Kiroku(f)
         if q.sha != moto: raise SystemExit(f"段 1 の走り {n} の記録が、--mae の読んだ物と違う")
+        if q.fumei: yomenai.append(n)
         if q.fumei and m["fuda"][n] != "FAIL": fm.append(n)
+        if atama_subete(q, n, nise)[1]: settei.append(n)
         if han_subete(q): hc[n] = han_subete(q)
-    return hc, fm
+    return hc, fm, yomenai, settei
 class Hashiri:
     """走り 1 本の読み。量はどれも、欄がそろわなければ None（欠けは s.kake に名指す）"""
     def __init__(s, n, d, nise=""):
@@ -285,15 +287,15 @@ def yomu(okiba, dan=2, mae=None, gate=None, D=None, nise=""):
     for n, x in X.items():                                                   # 2 本の台本の合う幅（4.2 節の行 1、補いの 1 節）
         nk = [float(y.E[0]) for y in X.values() if y.aite == (x.aite or n) and y.E is not None and math.isfinite(y.E[0])]; e = float(x.E[0]) if x.aite and x.E is not None else min(nk) if not x.aite and nk else None
         x.haba = dict(E=None if e is None else 1e-9*e, SK=None if e is None else 1e-9*e, hi=1e-12, D_hi=1e-3, **({} if e is not None or x.aite else {"ji": "乱れつきの走りの 𝓔′(0) が無い：道具の走りの 𝓔′(0) の一番小さい物を使う（この台本は開かない）"}))
-    hc1, fm = dan1_han(okiba, m, nise) if m else ({}, [])
-    hc = {**hc1, **{n: x.han for n, x in X.items() if getattr(x, "han", [])}}; fm += [n for n, x in X.items() if x.q and x.q.fumei and x.fuda[0] == "INVALID"]; yomenai = [n for n, x in X.items() if x.q and x.q.fumei]; H = {n: x.dasu() for n, x in X.items()}; f = {n: h["fuda"] for n, h in H.items()}; zen = {**(m["fuda"] if m else {}), **f}; mada = [n for d in DAN for n in DAN[d] if n not in zen]; go = kumi_no_go(list(zen.values()) + ["まだ読んでいない"]*bool(mada)); fail = [n for n in zen if zen[n] == "FAIL"]; sc = [n for n, x in X.items() if x.settei]; sz = (m["settei_chigai"] if m else []) + sc; hk = (m["koe_no_hashiri"] if m else []) + [n for n, x in X.items() if x.koe and x.fuda[0] in ("NOT RUN", "INVALID")]; go = None if sz else go
+    hc1, fm, y1, sz1 = dan1_han(okiba, m, nise) if m else ({}, [], [], [])
+    hc = {**hc1, **{n: x.han for n, x in X.items() if getattr(x, "han", [])}}; fm += [n for n, x in X.items() if x.q and x.q.fumei and x.fuda[0] == "INVALID"]; yomenai = y1 + [n for n, x in X.items() if x.q and x.q.fumei]; H = {n: x.dasu() for n, x in X.items()}; f = {n: h["fuda"] for n, h in H.items()}; zen = {**(m["fuda"] if m else {}), **f}; mada = [n for d in DAN for n in DAN[d] if n not in zen]; go = kumi_no_go(list(zen.values()) + ["まだ読んでいない"]*bool(mada)); fail = [n for n in zen if zen[n] == "FAIL"]; sc = [n for n, x in X.items() if x.settei]; sz = sz1 + sc; hk = (m["koe_no_hashiri"] if m else []) + [n for n, x in X.items() if x.koe and x.fuda[0] in ("NOT RUN", "INVALID")]; go = None if sz else go
     naru = sorted(n for n, h in H.items() if h["kiroku"].get("cells が 0 でない")) + (m["cells_naru"] if m else [])
     g7 = dict(go="未達" if fail else "判定不能", wake=["FAIL の走り：" + "・".join(fail) + "（B を待たない。残りを、流れている物も止める）"] if fail else ["B の 2 本が流れていない（NOT RUN）か、この紙では読んでいない"] + ([f"まだ読んでいない走り {len(mada)} 本"] if mada else []) + [f"{n}：{zen[n]}" for n in zen if zen[n] not in ("達成済み", "条件付き")])
     if sz: g7 = dict(go=None, wake=["頭の設定が表と違う走り：" + "・".join(sz) + "。P 統括の 1 行まで、組の語を付けない"] + ["FAIL の走り：" + "・".join(fail)]*bool(fail))
     if go in ("全部線の内", "条件付き") and not mada: g7["kaite_yoi"] = "P・Pε・Pμ の 14 本は、全部線の内"; g7["jouken"] = [n for n in zen if zen[n] == "条件付き"]
     if hc or fm: go = None; g7 = dict(go=None, wake=["走りの版が Y と違う走り：" + "・".join(hc) + "。多数決をせず、組の語を付けず P 統括へ"]*bool(hc) + ["頭の 1 行目が読めず、died の無い走り：" + "・".join(fm) + "。G7 の語を付けず P 統括へ"]*bool(fm) + ([g7["wake"][0]] if sz else []) + ["FAIL の走り：" + "・".join(fail)]*bool(fail))
     if yomenai: g7["wake"] = g7["wake"] + ["頭の 1 行目が読めない走り：" + "・".join(yomenai)]
-    return dict(daihon="980_g7d2_yomi_a/yomu_g7d2a.py", han=dict(y=Y_BAN, chigai=hc, dan1="段 1 の 4 本の頭を照らした（--mae が読んだ記録と SHA-256 が同じ物）" if m else "段 1 の結果を重ねていない"), atama_yomenai=yomenai + [n for n in fm if n not in yomenai], mon_main_dan1=sha1, daihon_sha256={q: hashlib.sha256(open(f"{HERE}/{q}", "rb").read()).hexdigest() for q in ("yomu_g7d2a.py", "d_g7a.py")}, kami=KAMI, hyou=HYOU, ten=TEN, dan=dan, kumi=KUMI[dan], mon_main=sha, fuda=f, dan_no_go=None if sc or hc or fm else kumi_no_go(list(f.values())), juuyon=dict(go=go, fuda=zen, mada=mada), G7=g7, tomeru=bool(fail), hajimenai=bool(fail or hk), koe_no_hashiri=hk, settei_chigai=sz, yakusoku=dict(tomeru="FAIL：残りを、流れている物も止める（元の表の 5.4 節の 2）", hajimenai="NOT RUN・INVALID でも、線の超えが読めた走りが在る：残りを新しく始めず P 統括へ。流れている物は続ける（8170934305 の足す字 2）"), kime="P 統括 8170934305・8190009453", cells_naru=naru, soeru=[dict(ji=t, hashiri=[n for n in DAN[1] + DAN[2] if any(n.startswith(q + "_") for q in a.split())] if a else "全部") for a, t in SOERU], chuui=["PL_l_24_1 は P と Pε の 1 本。2 つの証拠として数えない", "この JSON は台本 1 本の読み。2 本の語と値（kurabe の幅 haba）が合うまで、語は決まらない"], hashiri=H)
+    return dict(daihon="980_g7d2_yomi_a/yomu_g7d2a.py", han=dict(y=Y_BAN, chigai=hc, dan1="段 1 の 4 本の頭を照らした（--mae が読んだ記録と SHA-256 が同じ物）" if m else "段 1 の結果を重ねていない"), atama_yomenai=yomenai, mon_main_dan1=sha1, daihon_sha256={q: hashlib.sha256(open(f"{HERE}/{q}", "rb").read()).hexdigest() for q in ("yomu_g7d2a.py", "d_g7a.py")}, kami=KAMI, hyou=HYOU, ten=TEN, dan=dan, kumi=KUMI[dan], mon_main=sha, fuda=f, dan_no_go=None if sc or hc or fm else kumi_no_go(list(f.values())), juuyon=dict(go=go, fuda=zen, mada=mada), G7=g7, tomeru=bool(fail), hajimenai=bool(fail or hk), koe_no_hashiri=hk, settei_chigai=sz, yakusoku=dict(tomeru="FAIL：残りを、流れている物も止める（元の表の 5.4 節の 2）", hajimenai="NOT RUN・INVALID でも、線の超えが読めた走りが在る：残りを新しく始めず P 統括へ。流れている物は続ける（8170934305 の足す字 2）"), kime="P 統括 8170934305・8190009453・8191212943", cells_naru=naru, soeru=[dict(ji=t, hashiri=[n for n in DAN[1] + DAN[2] if any(n.startswith(q + "_") for q in a.split())] if a else "全部") for a, t in SOERU], chuui=["PL_l_24_1 は P と Pε の 1 本。2 つの証拠として数えない", "この JSON は台本 1 本の読み。2 本の語と値（kurabe の幅 haba）が合うまで、語は決まらない"], hashiri=H)
 def mae_no(f, dan, nise):
     if f is None: return None
     if dan != 2: raise SystemExit("--mae は、段 2 を読む時だけ")
