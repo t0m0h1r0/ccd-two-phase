@@ -323,7 +323,7 @@ def records_perturbed(L, M, E, K, P0):
     v, k = top(du)
     base = None
     if P0 is not None:
-        base = [max(a["dumax_L"], a["dumax_H"]) for a in P0["rec"]]
+        base = [max(a["dumax_L"], a["dumax_H"]) if all(num(a.get(q)) and math.isfinite(a[q]) for q in ("dumax_L", "dumax_H")) else None for a in P0["rec"]]      # 無しの走りの欠けは None
     o["sokudo_no_sa"] = dict(hajime=du[0], saidai=v, saidai_jikoku=k * tau, P0_hajime=base[0] if base else None, P0_saidai_no_jikoku=base[k] if base else None)
     return o, miss
 
@@ -430,10 +430,9 @@ def one_run(out, name, prefix, dk, prior):
             res["sen"]["12"] = dict(ok=ok, worst_koe=w, worst_koe_wari_E0=over_zero(w, E[0]), k=where)
     if L["died"] is not None or L["nonfin"]:
         why = (["died：" + L["died"]] if L["died"] is not None else []) + (["有限でない数が出た（走り " + name + "）：" + "、".join(f"欄 {q}・歩 {L['nonfin_ho'].get(q, [])[:5]}" for q in L["nonfin"])] if L["nonfin"] else [])
-        # 無しの走りは、FAIL でも、終わっていて 𝓔′ と dumax がそろえば比べに使う（元の表の 1 節は「流れていない・終わっていない時」）
+        # 無しの走りは、FAIL でも、終わっていて 𝓔′ がそろえば比べに使う（行 3 と D。元の表の 1 節は「流れていない・終わっていない時」）
         if (is_nashi(name) and L["died"] is None and L["done"] is not None and not L["broken"] and not res["settei"] and full_E
                 and [a.get("k") for a in R] == list(range(M + 1))
-                and all(num(a.get(q)) and math.isfinite(a[q]) for a in R for q in ("dumax_L", "dumax_H"))
                 and not state_check(dk, d, L, M)[1]):
             keep.update(E=E, ok_hikaku=True)
         return fin("FAIL", 2, why + ["この組で壊れた"] + settei_ji(res))
@@ -478,7 +477,7 @@ def one_run(out, name, prefix, dk, prior):
             res["kiroku"].update({k: "当てない" for k in ("heri", "modori", "tsugime", "D")})
     res["kiroku"]["cells_owari"] = R[-1].get("cells") if R else None
     keep["E"] = E if full_E else None
-    keep["ok_hikaku"] = bool(not cells_ng and not L["broken"] and full_E and L["done"] is not None and [a.get("k") for a in R] == list(range(M + 1)) and all(num(a.get("dumax_L")) and num(a.get("dumax_H")) for a in R))
+    keep["ok_hikaku"] = bool(not cells_ng and not L["broken"] and full_E and L["done"] is not None and [a.get("k") for a in R] == list(range(M + 1)))
     if miss:
         return fin("INVALID", 1, miss + (["読めた超えが在る（koe）"] if res["koe"] else []))
     if not res["sen"]["15"]["ok"]:
