@@ -11,8 +11,20 @@
 渡す行と記録には、値も訳の字も入れない（名だけ）。渡す期限は「分かったその回のうち」。
 
 読む側（何も書かない）：python3 -I tools/ops/run_names.py show OUT/namae.jsonl
-    符号 0：止まった・始めないが無い。4：在る（渡す行も出す）か、読めない行が在る。2：記録が無い・予定の行が無い。"""
-import json, os, sys, threading, time
+    符号 0：止まった・始めないが無い。4：在る（渡す行も出す）か、読めない行が在る。2：記録が無い・予定の行が無い。
+
+起こす側（担当の会話が、後ろの命令として流す。本ごとに 1 回起きて終わる。常駐しない）：
+    符号 5 ＝ まだ走っている。画面に「失敗」と出ても、走りの失敗ではない。出た命令で待ち直す。
+    台本が生きている記録には、okosu は 2 本目を起こさない。
+    python3 -I tools/ops/run_names.py okosu OUT/namae.jsonl --mikomi 秒 -- 台本の命令 ...
+    python3 -I tools/ops/run_names.py matsu OUT/namae.jsonl --yonda N --mikomi 秒
+    okosu は台本を切り離して起こし（出力は --log、無ければ 記録.log）、予定の行を待ってから matsu と同じに待つ。
+    matsu は、記録の N 字節目より後に済み・止まった・始めないが出るか、台本が居なくなると、名と次の命令を出して終わる。
+    --mikomi は次の本の終わりまでの見込み。何も起きないままその 2 倍を超えたら、止まりの疑いを出して終わる（掛け直しをまたいで数える：--hajimari）。
+    後ろの命令の時間の上限（最大 2 時間）で切られないよう、1 回の待ちは --uchikiri 秒（既定・最大 6600）で自分で終わる。
+    符号 0：知らせが済みだけ、または新しい知らせ無しで終わった。4：止まった・始めない・台本が居ないのに残りが在る・読めない行。
+    5：打ち切り（走りは続いている。掛け直す）。3：掛け直さずに見る（見込みの 2 倍を超えた、または打ち切りの時に全部の本が済みか止まった）。2：待てない。"""
+import argparse, json, os, shlex, subprocess, sys, threading, time
 
 KIGEN = "分かったその回のうち"
 
@@ -164,8 +176,258 @@ def show(path, out=print):
     return 4 if lines else 0
 
 
+def _bytes(path):
+    with open(path, "rb") as f:
+        b = f.read()
+    return b[:b.rfind(b"\n") + 1]   # 書きかけの行は、次に読む
+
+
+def _events(b):
+    """(行の中身か、読めなければ None) の並び"""
+    for line in b.split(b"\n")[:-1]:
+        if not line:
+            continue
+        try:
+            e = json.loads(line.decode("utf-8", errors="replace"))
+            e["e"]
+            if e["e"] in ("走行中", "済み", "止まった", "始めない"):
+                e["names"] = [str(x) for x in e["names"]]
+        except (ValueError, KeyError, TypeError):
+            e = None
+        yield e
+
+
+def _miru(path):
+    """(read の結果, 台本が居るか)。台本が居ないと見た後で読み直し、終わる直前の行を落とさない"""
+    while True:
+        pid, start = read(path)[3]
+        iru = start is not None and _start(pid) == start
+        r = read(path)
+        if not iru:
+            return r, False
+        if start is not None and _start(pid) == start:
+            return r, True
+
+
+def _fureta(b):
+    """今の台本（最後の予定の行を書いたプロセス）が行を書いた本。ほかの本の状態は、前の台本の物"""
+    ev = [e for e in _events(b) if e]
+    ima = [(e.get("pid"), e.get("start")) for e in ev if e["e"] == "yotei"][-1:]
+    return {x for e in ev if "names" in e and [(e.get("pid"), e.get("start"))] == ima for x in e["names"]}
+
+
+def _totta(path):
+    """(記録の字, read の結果, 台本が居るか)。読む間に記録が伸びたら読み直し、3 つを同じ所でそろえる"""
+    while True:
+        b = _bytes(path)
+        r, iru = _miru(path)
+        if _bytes(path) == b:
+            return b, r, iru
+
+
+def _shirase(path, yonda):
+    """yonda より後の知らせ。無ければ None。在れば (出す行, 符号, 次に読む所, 台本が居るか, 全部済んだか)"""
+    b, (kumi, st, to, _, shinda, _), iru = _totta(path)
+    fureta = _fureta(b)
+    if yonda < 0 or yonda > len(b) or (yonda and b[yonda - 1:yonda] != b"\n"):
+        raise ValueError("--yonda が記録の行の切れ目でない（記録が替わった疑い）")
+    new = list(_events(b[yonda:]))
+    got = {s: list(dict.fromkeys(x for e in new if e and e["e"] == s for x in e["names"])) for s in ("済み", "止まった", "始めない")}
+    # 行に残らない止まり（書いた台本が居ない走行中の本）。台本が生きている時は、流し直しか走行中の行が新しい時だけ知らせる
+    nagashi = any(e and e["e"] == "yotei" for e in new)
+    hajime = {x for e in new if e and e["e"] == "走行中" for x in e["names"]}
+    dead = [x for x in shinda if not iru or nagashi or x in hajime]
+    got["止まった"] = list(dict.fromkeys(got["止まった"] + dead))
+    broken = sum(e is None for e in new)
+    # 流し直しでは、前の台本の「済み・止まった・始めない」は、今の台本が触れるまで残りの本
+    nokori = [x for x, s in st.items() if s in ("予定", "走行中") or x not in fureta]
+    owari = all(v == "済み" and x in fureta for x, v in st.items())   # 止まった本が残る間は、台本が居なくなるまで待つ
+    if iru and not owari and not broken and not any(got.values()):
+        return None
+    out = [f"{s}（{len(v)}）：{'・'.join(v)}" for s, v in got.items() if v]
+    bad = bool(got["止まった"] or got["始めない"] or broken)
+    mada = [x for x, s in st.items() if s == "予定" or x not in fureta]
+    if not iru:
+        out.append("台本のプロセスは居ない")
+        if nokori:
+            bad = True
+    touched = {k for k, v in kumi.items() if set(v) & set(got["止まった"] + got["始めない"] + ([] if iru else nokori))}
+    out += okuru(kumi, st, to, touched)
+    if not iru and mada:
+        out.append(f"{to} へ 1 行（{KIGEN}）：台本のプロセスが居ないのに、始まっていない本が在る（{'・'.join(mada)}）。止まった疑い")
+    if broken:
+        out.append(f"読めない行が {broken} 行在る。記録を人が見る")
+    return out, 4 if bad else 0, len(b), iru, owari
+
+
+KANKAKU = 10.0
+UCHIKIRI = 6600.0   # 後ろの命令の時間の上限（最大 7200 秒）より十分手前
+NAGASHIKATA = "次に流す命令（後ろの命令で。run_in_background: true、timeout: 7200000）："
+
+
+def _tsugi(path, yonda, mikomi, kankaku, uchikiri, hajimari=None):
+    cmd = ["python3", "-I", os.path.abspath(__file__), "matsu", os.path.abspath(path), "--yonda", str(yonda), "--mikomi", f"{mikomi:g}"]
+    if kankaku != KANKAKU:
+        cmd += ["--kankaku", f"{kankaku:g}"]
+    if uchikiri != UCHIKIRI:
+        cmd += ["--uchikiri", f"{uchikiri:g}"]
+    if hajimari is not None:
+        cmd += ["--hajimari", f"{hajimari:.3f}"]
+    return " ".join(map(shlex.quote, cmd))
+
+
+def _show_cmd(path):
+    return "状態：python3 -I " + shlex.quote(os.path.abspath(__file__)) + " show " + shlex.quote(os.path.abspath(path))
+
+
+def matsu(path, yonda, mikomi, kankaku=KANKAKU, uchikiri=UCHIKIRI, hajimari=None, t0=None):
+    """hajimari：何も起きていない待ちの始まり（時刻）。知らせが出るまで、掛け直しをまたいで同じ値。t0：この命令の始まり（monotonic）"""
+    hajimari = time.time() if hajimari is None else hajimari
+    kiri = (time.monotonic() if t0 is None else t0) + uchikiri
+    try:
+        while True:
+            got = _shirase(path, yonda)
+            if got:
+                time.sleep(kankaku)   # 続けて書かれる行（止まった → 始めない）を 1 回にまとめる
+                out, code, pos, iru, owari = _shirase(path, yonda) or got
+                break
+            nokori_sec = hajimari + 2 * mikomi - time.time()
+            if nokori_sec <= 0:
+                print(f"何も起きないまま上限（見込み {mikomi:g} 秒の 2 倍）を超えた。止まりの疑い。掛け直さない。show と台本を見て、渡し先へ。")
+                b, (_, st, _, _, _, _), _ = _totta(path)
+                fureta = _fureta(b)
+                for midashi, v in (("流れている本", [x for x, s in st.items() if s == "走行中"]),
+                                   ("始まっていない本", [x for x, s in st.items() if s != "走行中" and (s == "予定" or x not in fureta)])):
+                    if v:
+                        print(f"{midashi}（{len(v)}）：{'・'.join(v)}")
+                print("show で流れていると分かれば、直前の matsu の命令の --mikomi を長くし、--hajimari を外して待ち直す。")
+                print(_show_cmd(path), flush=True)
+                return 3
+            if time.monotonic() >= kiri:
+                b, (_, st, _, _, _, _), iru = _totta(path)
+                if not iru:
+                    continue   # 次の周で、台本が居ない知らせになる
+                hashiru = [x for x, s in st.items() if s == "走行中"]
+                fureta = _fureta(b)
+                # 本の前の道具の走り・本と本の間・台帳の待ちは、流れている本が無くても走りは続く
+                if not hashiru and all(s in ("済み", "止まった") and x in fureta for x, s in st.items()):
+                    print("待ちを打ち切る：流れている本も、始まっていない本も無い。掛け直さない。show と台本を見る")
+                    print(_show_cmd(path), flush=True)
+                    return 3
+                print(f"まだ走っている（{len(hashiru)}）：{'・'.join(hashiru)}" if hashiru else "まだ走っている（流れている本は無い。台本は居て、始まっていない本が在る）")
+                print(NAGASHIKATA)
+                print(_tsugi(path, yonda, mikomi, kankaku, uchikiri, hajimari), flush=True)
+                return 5
+            time.sleep(max(0.0, min(kankaku, nokori_sec, kiri - time.monotonic())))
+    except (OSError, ValueError) as e:
+        print(f"待てない：{type(e).__name__}：{e if isinstance(e, ValueError) else '記録が読めない'}", flush=True)
+        return 2
+    for x in out:
+        print(x)
+    if iru and not owari:
+        print(NAGASHIKATA)
+        print(_tsugi(path, pos, mikomi, kankaku, uchikiri))
+    else:
+        print("次の待ちは要らない（" + ("台本が居ない" if not iru else "全部済んだ") + "）")
+    sys.stdout.flush()
+    return code
+
+
+def okosu(path, cmd, mikomi, log=None, yotei_machi=600.0, kankaku=KANKAKU, uchikiri=UCHIKIRI):
+    """台本を切り離して起こし（2 回 fork。待ちの命令の子孫にも組にも残さない）、この起動の予定の行を待ってから matsu"""
+    t0, hajimari = time.monotonic(), time.time()
+    path = os.path.abspath(path)
+    log = os.path.abspath(log or path + ".log")
+    try:
+        yonda = len(_bytes(path)) if os.path.exists(path) else 0
+        try:
+            mae, hajime = read(path)[3]
+        except (FileNotFoundError, ValueError):
+            mae, hajime = None, None   # 記録が無い・予定の行が無い
+        if hajime is not None and _start(mae) == hajime:
+            print(f"起こさない：この記録の台本（PID {mae}）が生きている。状態は show で見る。待つだけなら次の命令")
+            print(_tsugi(path, yonda, mikomi, kankaku, uchikiri), flush=True)
+            return 2
+        out = open(log, "ab")
+    except OSError as e:
+        print(f"起こさない：記録か出力の置き場が使えない（{type(e).__name__}）", flush=True)
+        return 2
+    r, w = os.pipe()
+    sys.stdout.flush()
+    mid = os.fork()
+    if mid == 0:
+        try:
+            os.setsid()
+            p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=out, stderr=out)
+            os.write(w, f"{p.pid} {_start(p.pid)}".encode())
+        except BaseException as e:
+            os.write(w, f"0 {type(e).__name__}".encode())
+        finally:
+            os._exit(0)
+    os.close(w)
+    out.close()
+    with os.fdopen(r) as f:
+        got = f.read().split()
+    os.waitpid(mid, 0)
+    if len(got) != 2 or got[0] == "0":
+        print(f"台本を起こせない（{got[-1] if got else '分からない'}）", flush=True)
+        return 2
+    pid, start = int(got[0]), got[1]
+    print(f"起こした：PID {pid}。予定の行を待っている。ここで切れたら、台本は起こし直さず、今の予定の行が記録に出てから matsu（出力の記録：{log}）", flush=True)
+    yotei_machi = min(yotei_machi, uchikiri)
+    end = t0 + yotei_machi
+    while True:
+        iru = _start(pid) == start
+        try:
+            if any(e and e["e"] == "yotei" for e in _events(_bytes(path)[yonda:])):
+                break
+        except OSError:
+            pass
+        if not iru:
+            print(f"台本が、予定の行を書かずに終わった。出力の記録 {log} を見る", flush=True)
+            return 2
+        if time.monotonic() >= end:
+            print(f"予定の行が {yotei_machi:g} 秒出ない。台本（PID {pid}）は生きたまま。出力の記録 {log} を見る", flush=True)
+            return 2
+        time.sleep(min(kankaku, 1.0))
+    # 前の走りの記録を見る命令にならないよう、今の予定の行を見た後で出す
+    print("予定の行が出た。この待ちが知らせの前に切れたら流す命令（台本は起こし直さない。run_in_background: true、timeout: 7200000）：")
+    print(_tsugi(path, yonda, mikomi, kankaku, uchikiri, hajimari), flush=True)
+    return matsu(path, yonda, mikomi, kankaku, uchikiri, hajimari, t0)
+
+
+def main(argv):
+    if len(argv) == 2 and argv[0] == "show":
+        return show(argv[1])
+    cmd = []
+    if argv[:1] == ["okosu"] and "--" in argv:
+        i = argv.index("--")
+        argv, cmd = argv[:i], argv[i + 1:]
+    ap = argparse.ArgumentParser(prog="run_names.py", usage="run_names.py show RECORD | okosu RECORD --mikomi 秒 -- 命令 ... | matsu RECORD --yonda N --mikomi 秒")
+    ap.add_argument("nani", choices=["okosu", "matsu"])
+    ap.add_argument("record")
+    ap.add_argument("--mikomi", type=float, required=True)
+    ap.add_argument("--kankaku", type=float, default=KANKAKU)
+    ap.add_argument("--yonda", type=int)
+    ap.add_argument("--uchikiri", type=float, default=UCHIKIRI)
+    ap.add_argument("--hajimari", type=float)
+    ap.add_argument("--log")
+    ap.add_argument("--yotei-machi", type=float, default=600.0)
+    a = ap.parse_args(argv)
+    if not (a.mikomi > 0 and a.kankaku > 0 and a.yotei_machi > 0):
+        ap.error("秒は正の数")
+    if not 0 < a.uchikiri <= UCHIKIRI:
+        ap.error(f"--uchikiri は {UCHIKIRI:g} 秒以下（短くするだけ）")
+    if a.hajimari is not None and not 0 < a.hajimari <= time.time() + 60:
+        ap.error("--hajimari が今より先（出力の命令をそのまま流す）")
+    if a.nani == "matsu":
+        if a.yonda is None:
+            ap.error("matsu には --yonda が要る（始めは 0）")
+        return matsu(a.record, a.yonda, a.mikomi, a.kankaku, a.uchikiri, a.hajimari)
+    if not cmd:
+        ap.error("okosu には -- の後ろに台本の命令が要る")
+    return okosu(a.record, cmd, a.mikomi, a.log, a.yotei_machi, a.kankaku, a.uchikiri)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] != "show":
-        print("usage: run_names.py show RECORD")
-        sys.exit(2)
-    sys.exit(show(sys.argv[2]))
+    sys.exit(main(sys.argv[1:]))
