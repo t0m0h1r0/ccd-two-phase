@@ -131,10 +131,10 @@
     }
    }
   ],
-  "CPU": 0.010842751999999845,
-  "head": "94ce3d034e1427d731b4252c31c9d10db44fefa3",
+  "CPU": 0.011485835000000222,
+  "head": "06a5deb3add9c378ed951e09a14bbbecdb0e50da",
   "sha256": {
-   "1067_kazoe.py": "b31ca57189342949db3b02d6a1c9434821dba205fea22562a40532b697b108d8",
+   "1067_kazoe.py": "9a15e130ee9319d41d69838174bc99bb7f3b60fc27322a69d2279689a9986e4f",
    "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
    "t4.py": "5ae79548d996e65fc464cd1eb53e823b21ac71d3b9abb9f9f44bcd4264c37ce1",
    "cut.py": "a1b7766731a468ce65b6a7f8e25bf037c5c279aeb4d0d343a9dc3cc032ceb437",
@@ -145,8 +145,8 @@
   },
   "numpy": "2.5.5"
  },
- "byou_CPU": 40.245253819,
- "saidai_GB": 0.6698989868164062,
+ "byou_CPU": 2.331107143,
+ "saidai_GB": 0.06997299194335938,
  "rei2": {
   "kekka": {
    "N": 24,
