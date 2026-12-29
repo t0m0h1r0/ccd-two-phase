@@ -271,6 +271,55 @@ kyouwa 2030-01-02
 hashiru
 t "⑥.deba が無ければ起きない" kai a 1
 t "⑥.deba が空なら起きない" kai e 1
+ba sonota 60
+kyouwa 2030-01-01
+nise r 9 "$K"
+printf '%s\n' "$K" > "$D/r.de"
+sed -i '$d' "$D/retsu.tsv"
+gyo r 1 1 1 "" "" "echo x >> r.kaisu; cat r.de; exit 4"
+nise q 9 "台帳が断った：gumi_q: NO (paused today)、$K"
+nise u 9 "$K
+名: NO (paused today)"
+nise v 9 "$K
+道具の走りで止まった（died）"
+nise y 9 "$K"
+echo "$D/out_y/hom" > "$D/y.deba"
+hashiru
+kyouwa 2030-01-02
+hashiru
+t "⑦符号が 5 でなければ起きない" kai r 1
+t "⑦1 行に断り 2 つは起きない" kai q 1
+t "⑦生の NO が在れば起きない" kai u 1
+t "⑦died が在れば起きない" kai v 1
+t "⑦.deba の打ち間違いは起きない" kai y 1
+
+ba herudake 60
+kyouwa 2030-01-01
+echo "走りの頭（hyou・ten）：3 個" > "$D/a.src"
+cp "$D/a.src" "$D/a.basho.mae.txt"
+TERASHI="cat a.src" nise a 1 "$K"
+ura
+matsu "聞き直し待ち 名=a "
+echo "走りの頭（hyou・ten）：2 個" > "$D/a.src"
+kyouwa 2030-01-02
+wait "$P"
+t "⑧個の数が減れば起きない" kai a 1
+
+ba fuda 60
+kyouwa 2030-01-01
+for n in b c a; do nise $n 1 "$K"; mkdir -p "$D/out_$n/hon/r1"; : > "$D/out_$n/hon/r1/deguchi.json"; done
+echo '{"utc": "x", "e": "済み", "names": ["r1"]}' > "$D/out_a/namae_1.jsonl"
+echo '{"utc": "x", "e": "走行中", "names": ["r1"]}' > "$D/out_b/namae_1.jsonl"
+echo '{"utc": "x", "e": "止まった", "names": ["r1"]}
+{"utc": "x", "e": "済み", "names": ["r1"]}' > "$D/out_c/namae_1.jsonl"
+ura
+matsu "聞き直し待ち 名=a "
+kyouwa 2030-01-02
+wait "$P"
+t "⑨札が済みなら起きる" kai a 2
+t "⑨札が済みでなければ起きない" kai b 1
+t "⑨止まった札が在れば起きない" kai c 1
+
 unset RETSU_KYOU_FILE
 
 echo "結果：通る $ok 外れ $ng"

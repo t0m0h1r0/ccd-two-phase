@@ -46,9 +46,22 @@ hinosen() { # 名 : 出力が日の線の断りだけで、止まった走りの
   local l=$O/$1.log
   [ -f "$l" ] && [ -r "$l" ] || return 1
   grep -aqE -- "$KOTOWARI" "$l" || return 1
-  ! grep -aE '台帳が断った|^待ち：|始めない・続きが在る' "$l" | grep -aqvE -- "$KOTOWARI" || return 1
+  ! grep -aE '台帳が断った|待ち：|始めない・続きが在る' "$l" | grep -aqvE -- "$KOTOWARI" || return 1
+  # 1 行に断りが 2 つ以上・日の線のほかの断りの字が 1 つでも在れば、聞き直さない
+  ! grep -aqE '台帳が断った.*台帳が断った|NO \(.*NO \(|meter is not running|paused today|name already reserved|memory would reach' "$l" || return 1
+  # 日の線の形を全部消した後に、ほかの断り（NO (）が残れば、聞き直さない
+  ! sed -E "s/${KOTOWARI%\$}//g" "$l" | grep -aq 'NO (' || return 1
   ! grep -a '止まった本 ' "$l" | sed 's/止まった本 無し//g' | grep -aq '止まった本 ' || return 1
-  ! grep -aqE '外れ [1-9]| 外れ |止めた|切れた|止まらない' "$l"
+  ! grep -aqE '外れ [1-9]| 外れ |止めた|切れた|止まらない|died' "$l"
+}
+fuda() { # OUT 名 : 名の記録（namae*.jsonl、名と札だけ）に済みが在り、止まったが無い
+  local f ok=0
+  for f in "$1"/namae*.jsonl; do
+    [ -f "$f" ] && [ -r "$f" ] || continue
+    grep -a '"e": "止まった"' "$f" | grep -aqF "\"$2\"" && return 1
+    grep -a '"e": "済み"' "$f" | grep -aqF "\"$2\"" && ok=1
+  done
+  [ $ok = 1 ]
 }
 deba() { # 名 : .deba の下の走りが全部 deguchi.json を持つ（在るかだけ見る）
   local f=$O/$1.deba d s k=0
@@ -56,12 +69,14 @@ deba() { # 名 : .deba の下の走りが全部 deguchi.json を持つ（在る�
   while IFS= read -r d || [ -n "$d" ]; do
     [[ $d == /?* ]] || return 1
     d=${d%/}
+    [[ ${d##*/} =~ ^(hon|dan[0-9]+)$ ]] || return 1 # 道の打ち間違いで確かめが空にならないように
     [ -d "${d%/*}/" ] || return 1
     k=$((k + 1))
     [ -e "$d" ] || [ -L "$d" ] || continue
     [ -d "$d" ] && [ -r "$d" ] && [ -x "$d" ] || return 1
     for s in "$d"/* "$d"/.[!.]* "$d"/..?*; do
-      [ -d "$s" ] && [ ! -e "$s/deguchi.json" ] && return 1
+      [ -d "$s" ] || continue
+      [ -e "$s/deguchi.json" ] && fuda "${d%/*}" "${s##*/}" || return 1
     done
   done < "$f"
   [ $k -gt 0 ]
@@ -93,7 +108,7 @@ jotai() { # 名 -> 済み／止まり／走り／未／聞直（聞き直し待�
     0) echo 済み ;;
     5) # .matsu が在れば判じ済み（走りの出力は、起こす直前にもう一度見る）
       if [ -z "${dame[$n]-}" ] && { [ -e "$O/$n.matsu" ] || { hinosen "$n" && deba "$n"; }; }; then
-        [ -e "$O/$n.matsu" ] || { p=$(kyou) && echo "$p" > "$O/$n.matsu"; }
+        grep -qxE '[0-9]{4}-[0-9]{2}-[0-9]{2}' "$O/$n.matsu" 2>/dev/null || { p=$(kyou) && echo "$p" > "$O/$n.matsu"; }
         echo 聞直
       else
         echo 止まり
@@ -133,8 +148,11 @@ zentei() { # 名 前提 木
 }
 
 kazufuse() { sed -E 's/(走りの頭（hyou・ten）：)[0-9]+( 個)/\1N\2/g' "$1"; }
-onaji() { # mae ima 聞き直しか
-  if [ -n "$3" ]; then cmp -s <(kazufuse "$1") <(kazufuse "$2"); else cmp -s "$1" "$2"; fi
+kazu_no() { sed -nE 's/.*走りの頭（hyou・ten）：([0-9]+) 個.*/\1/p' "$1" | awk '{ s += $1 } END { print s + 0 }'; }
+onaji() { # mae ima 聞き直しか（聞き直しは「個」の数だけ前以上を許す）
+  if [ -n "$3" ]; then
+    cmp -s <(kazufuse "$1") <(kazufuse "$2") && [ "$(kazu_no "$2")" -ge "$(kazu_no "$1")" ]
+  else cmp -s "$1" "$2"; fi
 }
 terasu() { # 名 照らし 木 聞き直しか -> 外れは riyu に理由
   local mae=$O/$1.basho.mae.txt ima=$O/$1.basho.ima.txt rc
@@ -232,7 +250,7 @@ mawari() { # 列を上から見る。nokori＝まだ起こしていない行の�
     # 本数・GB・メモリが足りない時は、後の行を先に入れない
     if [ "$J" -lt "$min" ] || [ "${kb:-0}" -lt $KBMIN ]; then tsumari=1; continue; fi
     zentei "$n" "$zen" "$dir" || continue # 起こす直前にもう一度
-    if [ -n "$naoshi" ] && ! deba "$n"; then
+    if [ -n "$naoshi" ] && ! { hinosen "$n" && deba "$n"; }; then
       dame[$n]=1; nokori=$((nokori - 1)); tsumari=$mae_t
       log "聞き直さない：走りの出力 名=$n"
       continue
