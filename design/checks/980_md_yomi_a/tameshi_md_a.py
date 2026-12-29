@@ -2,8 +2,11 @@
   python -I tameshi_md_a.py <一時の場所（無いこと）> <Y の kotei980.json> <表 980_LINES_M4_d.md> [--nokosu]
 一時の場所に木を作り、yomi_md_a.py の写しと、git を呼ばない偽の tools/ops/open_gate.py を置く。偽の門が使われる事を先に確かめ、外れたら何も試さない。
 作った走り：P は 2.5 周期の余弦（正と負の両方）。E は両辺の式から組む（E- = E+ + 右辺 - dsurf + P - Phi）ので、両辺は丸めで合う。"""
-import sys, os, copy, hashlib, json, math, random, shutil, subprocess
+import sys, os
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"): os.environ[_v] = "1"
+import copy, hashlib, json, math, random, shutil, subprocess
 from fractions import Fraction as Fr
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAKE = '''"""偽の門（試し専用）。git を呼ばない"""
@@ -19,6 +22,8 @@ VER, GROUP = "5085c57baeff86bb292e09b184e67c7971ea7cf8", "980-M4d-256"
 A, B = NAMES = ["MD_l_36_1", "MD_h_36_1"]
 M, G, R, LEN, E0 = 720, 0.1, 0.26, 1.6, 0.01
 AREA = ((LEN - 0.01) / 2) ** 2 / math.pi            # g (L - 2 sqrt(pi A)) = .001
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "crest", "step")); from curve import area_quad      # 状態の曲線の面積は、方式の側の式で作る（台本の式と別）
+MARU = np.exp(2j * math.pi * np.arange(24) / 24); C1 = .5 + .5j + MARU * math.sqrt(AREA / area_quad(MARU))
 NAN, INF = float("nan"), float("inf")
 C0 = [math.cos(2 * math.pi * 2.5 * (n + .5) / M + .3) for n in range(M)]
 P0 = [.01 * c / sum(max(q, 0) for q in C0) for c in C0]      # 正の仕事の和 .01、V = .01 + .001 + .01 = .021
@@ -36,8 +41,8 @@ def base():
 def rows_of(name, s, meta):
     drop = name.split("_")[1]
     head = dict(name=name, kind="MD", drop=drop, pos="1", kazu=None, hyou=meta["hyou"], notes={}, ten=256, kn=True, U=[0.0, 0.0], N=36, Nc=24, M=M, r=1.0, rL=.001 if drop == "l" else 1.0, rH=1.0 if drop == "l" else .001,
-                muL=.01, muH=.01, NTH=6144, SGM=G, R=R, center=[.5, .5], T=1.0, tau=1 / M, force=True, load=False, sha256={"kotei980.json": meta["kotei"]})
-    E = E0; rec = lambda k, E: dict(k=k, E=E, area=AREA, u_rho=.01, umax_L=.02, umax_H=.01, e_L=NAN)      # e_L：線に使わない欄は nan でもよい
+                muL=.01, muH=.01, NTH=6144, SGM=G, R=R, center=[.5, .5], T=1.0, tau=1 / M, force=True, load=False, start_sha256=hashlib.sha256(C1.tobytes()).hexdigest(), sha256={"kotei980.json": meta["kotei"]})
+    E = E0; rec = lambda k, E: dict(k=k, E=E, kin_U=E, area=AREA, u_rho=.01, umax_L=.02, umax_H=.01, e_L=NAN)      # e_L：線に使わない欄は nan でもよい
     rows = [dict(head=head), dict(lines=dict(curve=1.0), CQ=.01), dict(rec=rec(0, E))]
     for n in range(M):
         ds = G * (s["L1"][n] - s["L0"][n]); rhs = -2 * s["ws"][n] - s["we"][n] - s["drop"][n] + G * .5 * s["dA"][n]
@@ -48,14 +53,19 @@ def rows_of(name, s, meta):
     return rows + [dict(done=True, secs=1.0, cpu=1.0, peak_GB=.5, E_next=[E, 0.0])]
 
 
-def write(hon, name, s, meta, head=None, rows=None):
+def jou(d, k, cells=(0, 0), c=C1):
+    """歩 k の状態のファイル"""
+    np.savez(f"{d}/s_{k:03d}.npz", c1=c, y1=np.zeros(3), cells=np.array(cells, int))
+    if k: np.savez(f"{d}/st_{k:03d}.npz", cm=c, ym=np.zeros(3), t=0.)
+
+
+def write(hon, name, s, meta, head=None, rows=None, nuku=()):
     d = f"{hon}/{name}"
     if not os.path.isdir(d):
         os.makedirs(d)
         for k in range(M + 1):
-            open(f"{d}/s_{k:03d}.npz", "w").close()
-            if k: open(f"{d}/st_{k:03d}.npz", "w").close()
-    q = rows_of(name, s, meta); q[0]["head"].update(head or {})
+            jou(d, k)
+    q = rows_of(name, s, meta); q[0]["head"].update(head or {}); [q[0]["head"].pop(x) for x in nuku]
     if rows: q = rows(q)
     with open(d + "/log", "w") as f: f.writelines((x if isinstance(x, str) else json.dumps(x)) + "\n" for x in q)
     with open(d + "/gate.jsonl", "w") as f: f.writelines(json.dumps(dict(k=k)) + "\n" for k in [1, *range(10, M + 1, 10)])
@@ -143,7 +153,7 @@ def main(tmp, kotei, table, keep):
     # --- 全部の内
     case("2 本とも内：PASS、組は語を付けず「条件付き か 達成済み」。ほかの置き場（FIFO）は開かない", {}, lambda r, k: set(r) == set(NAMES) and all(fu(x) == PASS and soto(x) == [] and x["ryou"]["ryouhen"]["au"] for x in r.values()) and k["word"] is None and "条件付き か 達成済み" in k["note"])
     q = last["q"]; u = q["runs"][A]["ryou"]
-    check("V の内訳と、必ず添える字", math.isclose(u["V"], VV, rel_tol=1e-9) and math.isclose(u["V_uchiwake"]["E_0"], .01) and math.isclose(u["V_uchiwake"]["hyoumen"], .001, rel_tol=1e-9) and math.isclose(u["V_uchiwake"]["sei_no_shigoto"], .01, rel_tol=1e-9) and len(q["soeru_ji"]) == 6 and "基の設定" in q["soeru_ji"][0], u)
+    check("V の内訳と、必ず添える字", math.isclose(u["V"], VV, rel_tol=1e-9) and math.isclose(u["V_uchiwake"]["E_0"], .01) and math.isclose(u["V_uchiwake"]["hyoumen"], .001, rel_tol=1e-9) and math.isclose(u["V_uchiwake"]["sei_no_shigoto"], .01, rel_tol=1e-9) and len(q["soeru_ji"]) == 6 and "基の設定" in q["soeru_ji"][0] and "出していない" in q["sougoto_E"], u)
     P_ = lambda i: P0[i]
     # --- 元の紙の「効く事の確かめ」3 つ、線の内と外
     case("1 歩だけ E に 2V/1000 を足す：FAIL", {A: dict(spec=tasu(seam={9: 2 * VV / 1000}))}, lambda r, k: fu(r[A]) == F5 and {"1", "2", "4"} <= set(soto(r[A])) and k["word"] == "未達")
@@ -197,67 +207,116 @@ def main(tmp, kotei, table, keep):
     case("乱れた入力：線の値と内外が、有理数で組んだ別の式と合う", {A: dict(spec=midare)}, terasu); print("   差の最大", mid.get("sa"))
 
     # --- 頭の ten・hyou（一番先）
-    died = lambda q: q[:40] + [dict(died=38, why="RuntimeError: x")]; nan = rec(7, lambda r: r["kn"].update(L1=NAN)); kowa = lambda q: q + ['{"rec": {"k": 7']
-    for t, w in (("64", 64), ("字の 256", "256"), ("無し", None), ("真偽", True)): case(f"ten が {t}：INVALID", {A: dict(head=dict(ten=w))}, is_(INV, "判定不能", "頭の ten"))
-    for t, w in (("でたらめ", "0" * 64), ("a〜c の表", "5079d2778f08b3798aebed0543a518ef2d6b65ffd4033310509ee12358ad7270")): case(f"hyou が{t}：INVALID、線を組まない", {A: dict(head=dict(hyou=w))}, lambda r, k: is_(INV, "判定不能", "頭の hyou")(r, k) and r[A]["lines"] is None)
+    died = lambda q: q[:40] + [dict(died=38, why="RuntimeError: x")]; nan = rec(7, lambda r: r["kn"].update(L1=NAN)); kowa = lambda q: q + ['{"rec": {"k": 7']; sen1 = tasu(phi={9: 0.0}, seam={9: 1e-9})
+    for t, w in (("64", 64), ("字の 256", "256"), ("null", None), ("真偽", True)): case(f"ten が {t}：INVALID", {A: dict(head=dict(ten=w))}, is_(INV, "判定不能", "頭の ten"))
+    for t, w in (("でたらめ", "0" * 64), ("a〜c の表", "5079d2778f08b3798aebed0543a518ef2d6b65ffd4033310509ee12358ad7270")): case(f"hyou が{t}：INVALID", {A: dict(head=dict(hyou=w))}, is_(INV, "判定不能", "頭の hyou"))
+    for w in ("ten", "hyou"): case(f"{w} の欄が無い ＋ died：INVALID が先（P 統括の 2）", {A: dict(nuku=[w], rows=died)}, is_(INV, "判定不能", f"頭の {w} が無い", "止まった（died）"))
     case("ten 違い ＋ died：INVALID が先で、died は並べる", {A: dict(head=dict(ten=64), rows=died)}, is_(INV, "判定不能", "止まった（died）"))
     case("hyou 違い ＋ 有限でない数：INVALID が先", {A: dict(head=dict(hyou="x"), rows=nan)}, is_(INV, "判定不能", "有限でない数"))
     case("ten 違い ＋ もう 1 本が died：組は未達", {A: dict(head=dict(ten=64)), B: dict(rows=died)}, lambda r, k: fu(r[A]) == INV and fu(r[B]) == F2 and k["word"] == "未達")
+    case("ten 違い ＋ 同じ走りの muL 違い：組は判定不能（設定違いで語を止めない）", {A: dict(head=dict(ten=64, muL=.02))}, is_(INV, "判定不能", "頭の muL"))
+    case("ten 違い ＋ 線 1 の外：INVALID、外れは並べる", {A: dict(head=dict(ten=64), spec=sen1)}, is_(INV, "判定不能", "線 1 の外"))
     # --- died
-    case("died：FAIL（行 2）、歩を名指す", {A: dict(rows=died)}, lambda r, k: is_(F2, "未達", "止まった")(r, k) and r[A]["tomatta"]["k"] == 38 and r[A]["lines"] is None)
+    case("died：FAIL（行 2）、歩を名指す", {A: dict(rows=died)}, lambda r, k: is_(F2, "未達", "止まった", "外れは無い")(r, k) and r[A]["tomatta"]["k"] == 38 and r[A]["lines"] is None)
+    case("died ＋ 止まる前の線 1 の外：FAIL、外れを並べる", {A: dict(rows=died, spec=sen1)}, is_(F2, "未達", "読めた 36 歩の線：線 1 の外：歩 10 から 1 歩"))
     case("died ＋ 壊れた行：FAIL", {A: dict(rows=lambda q: kowa(died(q)))}, is_(F2, "未達", "壊れた行"))
     case("died の行が壊れている：FAIL", {A: dict(rows=lambda q: q[:40] + ['{"died": 38, "why": "Run'])}, is_(F2, "未達", "止まった"))
-    case("died ＋ 欄の欠け ＋ head が無い：FAIL", {A: dict(rows=lambda q: died(q)[1:])}, is_(F2, "未達", "head が無い"))
-    case("died ＋ 頭の設定の違い：走りは FAIL、組の語は付けない", {A: dict(head=dict(muL=.02), rows=died)}, lambda r, k: is_(F2, None, "頭の muL")(r, k) and "FAIL の走りが在る" in k["note"])
+    for t in ('"died": 38, "why": "Run"}', 'died": 38, "wh', 'ied": 38, "why": "Run"}'): case(f"died の行の前が欠けた切れ端 {t}：FAIL", {A: dict(rows=lambda q: q[:40] + [t])}, is_(F2, "未達", "止まった"))
+    case("died ＋ 欄の欠け ＋ 頭の欄の欠け：FAIL", {A: dict(nuku=["muL"], rows=lambda q: rec(9, lambda r: r["kn"].pop("mu"))(died(q)))}, is_(F2, "未達", "頭の muL が無い", "欄の欠け kn.mu"))
+    case("died ＋ head の行が無い：INVALID が先（ten・hyou が無い）、died を並べる", {A: dict(rows=lambda q: died(q)[1:])}, is_(INV, "判定不能", "止まった", "head が無い"))
+    case("died ＋ head の行が壊れているが、ten・hyou の字は表と同じ：FAIL", {A: dict(rows=lambda q: [json.dumps(q[0])[:-3]] + died(q)[1:])}, is_(F2, "未達", "壊れた行 1"))
+    case("died ＋ 頭の設定の違い：走りは FAIL、組の語は付けない", {A: dict(head=dict(muL=.02), rows=died)}, lambda r, k: is_(F2, None, "頭の muL")(r, k) and f"設定の違う走りの FAIL：{A}" in k["note"])
     case("died と、もう 1 本の切れ：未達", {A: dict(rows=died), B: dict(rows=lambda q: q[:100])}, lambda r, k: fu(r[A]) == F2 and fu(r[B]) == NR and k["word"] == "未達")
     # --- 有限でない数
     for t, fn in (("kn.L1 が NaN", nan), ("work が NaN", rec(7, lambda r: r.update(work=NAN))), ("E_step.visc が inf", rec(3, lambda r: r["E_step"].update(visc=INF))), ("dsurf が -inf", rec(3, lambda r: r.update(dsurf=-INF))),
-                  ("kn.n_pts が桁あふれ", rec(3, lambda r: r["kn"].update(n_pts=10 ** 400))), ("記録 0 の area が NaN", rec(0, lambda r: r.update(area=NAN))), ("E_next[0] が NaN", lambda q: q[:-1] + [dict(done=True, E_next=[NAN, 0.0])])):
-        case(f"線に使う欄：{t}：FAIL", {A: dict(rows=fn)}, is_(F2, "未達", "有限でない数"))
+                  ("kn.n_pts が桁あふれ", rec(3, lambda r: r["kn"].update(n_pts=10 ** 400))), ("記録 0 の area が NaN", rec(0, lambda r: r.update(area=NAN))), ("歩の後の area が NaN", rec(3, lambda r: r.update(area=NAN))), ("E_next[0] が NaN", lambda q: q[:-1] + [dict(done=True, E_next=[NAN, 0.0])]),
+                  *((f"stop.{w} が NaN", rec(3, lambda r, w=w: r["stop"].update({w: NAN}))) for w in ("curve", "solve", "theta", "map"))):
+        case(f"線に使う欄・stop・area：{t}：FAIL", {A: dict(rows=fn)}, is_(F2, "未達", "有限でない数"))
     case("有限でない数 ＋ 壊れた行：FAIL", {A: dict(rows=lambda q: kowa(nan(q)))}, is_(F2, "未達"))
     case("有限でない数 ＋ 欄の欠け：FAIL", {A: dict(rows=lambda q: rec(9, lambda r: r["kn"].pop("mu"))(nan(q)))}, is_(F2, "未達", "欄の欠け kn.mu"))
+    case("有限でない数 ＋ 余り ＋ 頭の欄の欠け：FAIL", {A: dict(nuku=["force"], rows=lambda q: nan(q) + [dict(done=True, E_next=[1.0, 0.0])])}, is_(F2, "未達", "余り", "頭の force が無い"))
     case("有限でない数 ＋ 切れ（done 無し）：FAIL", {A: dict(rows=lambda q: nan(q)[:100])}, is_(F2, "未達"))
     case("壊れた行の中の、線に使う欄の NaN：FAIL", {A: dict(rows=lambda q: q[:50] + [json.dumps(dict(rec=dict(q[50]["rec"], work=NAN)))[:-4]] + q[51:])}, is_(F2, "未達", "の work"))
     case("壊れた done の行の中の E_next が NaN：FAIL", {A: dict(rows=lambda q: q[:-1] + ['{"done": true, "E_next": [NaN, 0'])}, is_(F2, "未達", "E_next"))
-    for t, fn in (("u_rho", rec(3, lambda r: r.update(u_rho=NAN))), ("kn.dual_s", rec(3, lambda r: r["kn"].update(dual_s=NAN))), ("kn.drop", rec(3, lambda r: r["kn"].update(drop=NAN))), ("歩の後の area", rec(3, lambda r: r.update(area=NAN))), ("E（meas）", rec(3, lambda r: r.update(E=NAN)))):
-        case(f"線に使わない欄の有限でない数（{t}）：語は替えない", {A: dict(rows=fn)}, is_(PASS, None))
+    for t in ("u_rho", "umax_L", "umax_H", "E", "kin_U", "kn.dual_s", "kn.dual_e", "kn.drop"):
+        w = t.split("."); fn = rec(3, lambda r: (r["kn"] if len(w) > 1 else r).update({w[-1]: NAN}))
+        case(f"記録だけの欄の NaN（{t}）、done：INVALID", {A: dict(rows=fn)}, is_(INV, "判定不能", "記録だけの欄"))
+    case("記録だけの欄の NaN、done 無し：NOT RUN で並べる", {A: dict(rows=lambda q: rec(3, lambda r: r.update(u_rho=NAN))(q)[:100])}, is_(NR, "判定不能", "記録だけの欄"))
+    case("比の欄の inf：並べるだけ", {A: dict(rows=rec(3, lambda r: r.update(o_dev=INF)))}, is_(PASS, None, "o_dev"))
     # --- 切れ
     case("切れ（done も died も無い）：NOT RUN", {A: dict(rows=lambda q: q[:100])}, is_(NR, "判定不能", "最後の記録は k = 97"))
+    case("切れ ＋ 線 1a・1 の外：NOT RUN、外れを並べる", {A: dict(spec=tasu(phi={9: 0.0}, seam={9: 1e-9}, amari={96: 1e-9}), rows=lambda q: q[:100])}, is_(NR, "判定不能", "線 1 の外：歩 10", "線 1a の外：歩 97"))
     case("切れ ＋ 最後の行が書きかけ：NOT RUN", {A: dict(rows=lambda q: q[:100] + ['{"rec": {"k": 98, "E'])}, is_(NR, "判定不能", "壊れた行"))
     case("paused で終わり：NOT RUN", {A: dict(rows=lambda q: q[:100] + [dict(paused=97, E_next=[1.0, 0.0])])}, is_(NR, "判定不能", "paused"))
-    case("paused と resumed を挟んで done：PASS", {A: dict(rows=lambda q: q[:100] + [dict(paused=97, E_next=[1.0, 0.0]), dict(resumed=97)] + q[100:])}, is_(PASS, None))
-    case("log が空：NOT RUN、もう 1 本が在るので組は判定不能", {A: dict(rows=lambda q: [], after=lambda d: (open(d + "/log", "w").close(), lambda: None)[1])}, is_(NR, "判定不能"))
-    # --- done で欠け
+    case("paused と resumed を挟んで done：PASS（余りに数えない）", {A: dict(rows=lambda q: q[:100] + [dict(paused=97, E_next=[1.0, 0.0]), dict(resumed=97)] + q[100:])}, is_(PASS, None))
+    karappo = lambda d: (open(d + "/log", "w").close(), lambda: None)[1]
+    def nakusu(d): os.remove(d + "/log"); return lambda: None
+    case("log が空、もう 1 本は PASS：判定不能", {A: dict(after=karappo)}, is_(NR, "判定不能", "log が空"))
+    case("log が空、相手も空：判定不能", {A: dict(after=karappo), B: dict(after=karappo)}, is_(NR, "判定不能"))
+    case("log が空、相手は無い：判定不能", {A: dict(after=karappo), B: dict(after=nakusu)}, is_(NR, "判定不能"))
+    # --- done で欠け・食い違い
     def kesu(f):
         def g(d): os.rename(f"{d}/{f}", f"{d}/{f}.aside"); return lambda: os.rename(f"{d}/{f}.aside", f"{d}/{f}")
         return g
     for t, fn in (("歩の欠け", lambda q: q[:50] + q[51:]), ("最後の歩の欠け", lambda q: q[:-2] + q[-1:]), ("欄の欠け（kn.work_s）", rec(7, lambda r: r["kn"].pop("work_s"))), ("欄が null", rec(7, lambda r: r.update(work=None))), ("欄が字", rec(7, lambda r: r.update(work="1"))),
-                  ("線に使わない欄の欠け（kn.dual_s）", rec(7, lambda r: r["kn"].pop("dual_s"))), ("E_next の欠け", lambda q: q[:-1] + [dict(done=True)]), ("壊れた行", kowa), ("head が無い", lambda q: q[1:]), ("lines の行が無い", lambda q: q[:1] + q[2:]),
-                  ("done の行が壊れている", lambda q: q[:-1] + ['{"done": true, "secs": 1']), ("中身の違う同じ歩が 2 つ", lambda q: q[:50] + [dict(rec=dict(q[50]["rec"], work=1.0))] + q[50:])):
+                  ("記録だけの欄の欠け（kn.dual_s）", rec(7, lambda r: r["kn"].pop("dual_s"))), ("stop.curve の欠け", rec(7, lambda r: r["stop"].pop("curve"))), ("記録の cells の欠け", rec(7, lambda r: r.pop("cells"))), ("E_next の欠け", lambda q: q[:-1] + [dict(done=True)]), ("壊れた行", kowa), ("head が無い", lambda q: q[1:]), ("lines の行が無い", lambda q: q[:1] + q[2:]),
+                  ("done の行が壊れている", lambda q: q[:-1] + ['{"done": true, "secs": 1']), ('{"rec": null} の行', lambda q: q[:50] + [dict(rec=None)] + q[50:]), ("知らない行", lambda q: q[:50] + [dict(x=1)] + q[50:])):
         case(f"done で{t}：INVALID", {A: dict(rows=fn)}, is_(INV, "判定不能"))
+    for w in ("muL", "force", "kazu", "sha256", "start_sha256", "N"): case(f"頭の欄 {w} が無い：欠け（INVALID）で、設定の違いに数えない", {A: dict(nuku=[w])}, lambda r, k: is_(INV, "判定不能", f"頭の {w}")(r, k) and r[A]["chigau"] == [])
+    case("kn.sg が 1 歩だけ違う：食い違い（INVALID）", {A: dict(rows=rec(5, lambda r: r["kn"].update(sg=.2)))}, lambda r, k: is_(INV, "判定不能", "kn.sg")(r, k) and r[A]["chigau"] == [])
+    case("dsurf が γ(L1−L0) と 2e-13 違う：食い違い（INVALID）", {A: dict(rows=rec(5, lambda r: r.update(dsurf=r["dsurf"] + 2e-13)))}, is_(INV, "判定不能", "dsurf と"))
+    case("dsurf の差が 5e-14（幅 1e-13 の内）：PASS", {A: dict(rows=rec(5, lambda r: r.update(dsurf=r["dsurf"] + 5e-14)))}, is_(PASS, None))
+    case("記録の歩が欠けた所の前後の線の外れを並べる：INVALID", {A: dict(spec=tasu(phi={9: 0.0, 99: 0.0}, seam={9: 1e-9, 99: 1e-9}), rows=lambda q: q[:50] + q[51:])}, is_(INV, "判定不能", "線 1 の外：歩 10 から 2 歩"))
     for f in ("s_200.npz", "st_720.npz", "deguchi.json"): case(f"done で {f} の欠け：INVALID。線の値は並べる", {A: dict(after=kesu(f))}, lambda r, k: is_(INV, "判定不能", "記録から組んだ線は「PASS」")(r, k) and soto(r[A]) == [])
-    case("deguchi.json の欠け ＋ 線 1 の外：INVALID のまま、外れを隠さない", {A: dict(spec=tasu(phi={9: 0.0}, seam={9: 1e-9}), after=kesu("deguchi.json"))}, is_(INV, "判定不能", "「FAIL」", "線 1 の外"))
-    def kakikae(d):
-        with open(d + "/gate.jsonl", "a") as f: f.write("{}\n")
-        return lambda: None
-    case("gate.jsonl の SHA-256 が deguchi.json と違う：INVALID", {A: dict(after=kakikae)}, is_(INV, "判定不能", "gate_sha256"))
-    # --- 超え
-    nobasu = lambda q: q[:-1] + [dict(rec=dict(q[-2]["rec"], k=M + 1, E_step=dict(before=q[-1]["E_next"][0], after=q[-1]["E_next"][0], visc=0.0)))] + q[-1:]
-    case("超え：721 歩目の記録：並べるだけで PASS", {A: dict(rows=nobasu)}, is_(PASS, None, "より後の記録 1 個"))
-    case("超え：同じ中身の歩が 2 度：並べるだけ", {A: dict(rows=lambda q: q[:50] + [q[50]] + q[50:])}, is_(PASS, None, "2 度"))
-    case("超え：done の後の行：並べるだけ", {A: dict(rows=lambda q: q + [dict(resumed=720)])}, is_(PASS, None, "done の後"))
-    def fuyasu(d): open(d + "/s_721.npz", "w").close(); return lambda: os.remove(d + "/s_721.npz")
-    case("超え：状態のファイル：並べるだけ", {A: dict(after=fuyasu)}, is_(PASS, None, "状態のファイル 1 個"))
+    case("deguchi.json の欠け ＋ 線 1 の外：INVALID のまま、外れを隠さない", {A: dict(spec=sen1, after=kesu("deguchi.json"))}, is_(INV, "判定不能", "「FAIL」", "線 1 の外"))
+    def mon(fn, awase):
+        """gate.jsonl の行を直す。awase：deguchi.json の SHA-256 も合わせる"""
+        def g(d):
+            with open(d + "/gate.jsonl") as f: L = f.readlines()
+            with open(d + "/gate.jsonl", "w") as f: f.writelines(fn(L))
+            if awase:
+                with open(d + "/deguchi.json") as f: q = json.load(f)
+                with open(d + "/deguchi.json", "w") as f: json.dump(dict(q, gate_sha256=sha(d + "/gate.jsonl")), f)
+            return lambda: None
+        return g
+    case("gate.jsonl の SHA-256 が deguchi.json と違う：INVALID", {A: dict(after=mon(lambda L: L + ["\n"], False))}, is_(INV, "判定不能", "gate_sha256"))
+    case("gate.jsonl の歩の欠け：INVALID", {A: dict(after=mon(lambda L: L[:30] + L[31:], True))}, is_(INV, "判定不能", "gate.jsonl の歩"))
+    case("gate.jsonl の壊れた行：INVALID", {A: dict(after=mon(lambda L: L[:-1] + ['{"k": 72'], True))}, is_(INV, "判定不能", "gate.jsonl"))
+    # --- 状態の中
+    def jt(k, f=None, **kw):
+        def g(d):
+            f(d) if f else jou(d, k, **kw)
+            return lambda: jou(d, k)
+        return g
+    case("状態の cells が記録と違う：INVALID", {A: dict(after=jt(300, cells=(1, 0)))}, is_(INV, "判定不能", "記録 300 の cells"))
+    case("状態の曲線が記録の area と違う（半径 1e-6 倍）：INVALID", {A: dict(after=jt(300, c=.5 + .5j + (C1 - .5 - .5j) * (1 + 1e-6)))}, is_(INV, "判定不能", "記録 300 の area"))
+    case("状態の曲線のずれが 1e-9 の内：PASS", {A: dict(after=jt(300, c=.5 + .5j + (C1 - .5 - .5j) * (1 + 1e-10)))}, is_(PASS, None))
+    case("始めの曲線が頭の start_sha256 と違う：INVALID", {A: dict(after=jt(0, c=C1 * (1 + 1e-15)))}, is_(INV, "判定不能", "start_sha256"))
+    case("状態の c1 に NaN：INVALID", {A: dict(after=jt(300, c=np.where(np.arange(24) == 3, NAN, C1)))}, is_(INV, "判定不能", "壊れた状態"))
+    case("状態の点の数が違う：INVALID", {A: dict(after=jt(300, c=C1[:16]))}, is_(INV, "判定不能", "壊れた状態"))
+    def tsubusu(p):
+        def f(d):
+            with open(f"{d}/{p}", "wb") as h: h.write(b"PK")
+        return f
+    for p in ("s_300.npz", "st_300.npz"): case(f"{p} が壊れている：INVALID", {A: dict(after=jt(300, f=tsubusu(p)))}, is_(INV, "判定不能", "壊れた状態"))
+    case("箱のずらし（cells）が記録と状態でそろう：PASS で、数える", {A: dict(rows=rec(300, lambda r: r.update(cells=[1, 0])), after=jt(300, cells=(1, 0)))}, lambda r, k: fu(r[A]) == PASS and r[A]["ryou"]["cells"]["zero_de_nai_kazu"] == 1 and r[A]["ryou"]["cells"]["hajime"] == 300)
+    # --- 余り
+    nobasu = lambda q: q[:-1] + [dict(rec=dict(q[-2]["rec"], k=M + 1, E_step=dict(before=5.0, after=5.0, visc=0.0)))] + q[-1:]
+    case("余り：721 歩目の記録：INVALID。その値を線に使わない", {A: dict(rows=nobasu)}, lambda r, k: is_(INV, "判定不能", "より後の記録 1 個", "「PASS」")(r, k) and soto(r[A]) == [])
+    for t, fn in (("同じ中身の歩が 2 度", lambda q: q[:50] + [q[50]] + q[50:]), ("中身の違う同じ歩が 2 つ", lambda q: q[:50] + [dict(rec=dict(q[50]["rec"], work=1.0))] + q[50:]), ("done の後の行", lambda q: q + [q[1]]), ("done が 2 つ", lambda q: q + [q[-1]]), ("head が 2 つ", lambda q: q[:1] + q), ("逆順", lambda q: q[:2] + [q[3], q[2]] + q[4:])):
+        case(f"余り：{t}：INVALID", {A: dict(rows=fn)}, is_(INV, "判定不能", "余り"))
+    case("余り ＋ died：FAIL が先", {A: dict(rows=lambda q: q[:1] + died(q))}, is_(F2, "未達", "余り"))
     # --- 頭のほかの設定
     for kw in (dict(muL=.02), dict(force=False), dict(M=320), dict(N=24), dict(name=B), dict(kn=False), dict(NTH=1536), dict(sha256={"kotei980.json": "0" * 64}), dict(rL=1.0), dict(center=[.51, .5]), dict(tau="x"), dict(kazu=dict(file="x"))):
         case(f"頭の {next(iter(kw))} が違う：並べて、走りにも組にも語を付けない", {A: dict(head=kw)}, is_(AT, None, "頭の " + next(iter(kw))))
-    case("頭の設定の違い ＋ もう 1 本が FAIL：組の語は付けず、FAIL を書く", {A: dict(head=dict(muL=.02)), B: dict(rows=died)}, lambda r, k: fu(r[A]) == AT and k["word"] is None and f"FAIL の走りが在る：{B}" in k["note"])
-    case("頭の設定の違い ＋ 線 1 の外：表の数で組めば FAIL、と並べる", {A: dict(head=dict(muL=.02), spec=tasu(phi={9: 0.0}, seam={9: 1e-9}))}, is_(AT, None, "表の数で組めば FAIL"))
-    case("記録の kn.sg が違う：設定の違い", {A: dict(rows=rec(5, lambda r: r["kn"].update(sg=.2)))}, is_(AT, None, "kn.sg"))
+    chi = dict(head=dict(muL=.02))
+    case("設定の違い ＋ 正しい設定のもう 1 本が died：未達（P 統括の 1）", {A: chi, B: dict(rows=died)}, lambda r, k: fu(r[A]) == AT and k["word"] == "未達" and "頭の muL" in k["note"])
+    case("設定の違い ＋ 正しい設定のもう 1 本が線 1 の外：未達", {A: chi, B: dict(spec=sen1)}, lambda r, k: fu(r[A]) == AT and fu(r[B]) == F5 and k["word"] == "未達")
+    case("設定の違い ＋ もう 1 本が INVALID：組の語は付けない", {A: chi, B: dict(rows=kowa)}, lambda r, k: fu(r[B]) == INV and k["word"] is None)
+    case("設定の違う走りだけが線 1 の外：組の語は付けず、FAIL を書く", {A: dict(chi, spec=sen1)}, lambda r, k: is_(AT, None, "表の数で組めば「FAIL」")(r, k) and f"設定の違う走りの FAIL：{A}" in k["note"])
     # --- 組の順
     case("判定不能 と PASS：判定不能", {A: dict(spec=tasu(n_pts=10 ** 8))}, lambda r, k: fu(r[B]) == PASS and k["word"] == "判定不能")
     case("FAIL と 判定不能：未達", {A: dict(spec=tasu(n_pts=10 ** 8)), B: dict(spec=tasu(phi={9: 0.0}, seam={9: 1e-9}))}, lambda r, k: fu(r[A])[1] == 4 and fu(r[B]) == F5 and k["word"] == "未達")
-    case("箱のずらし（cells）を数える", {A: dict(rows=rec(300, lambda r: r.update(cells=[1, 0])))}, lambda r, k: r[A]["ryou"]["cells"]["zero_de_nai_kazu"] == 1 and r[A]["ryou"]["cells"]["hajime"] == 300)
     print(f"{sum(done)}/{len(done)} 期待どおり")
     if not keep: shutil.rmtree(tmp)
     return 0 if all(done) else 1
