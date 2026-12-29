@@ -35,7 +35,7 @@ def main():
     for k in ((3, 1), (-2, 4)): e = DG.D(A, *zurasu(c1, y1, K1, k, N), rho, ga, Rr)[0]; tsuji(f"乱れつきだけ cells = {k}：D は同じ", abs(e/d - 1) < 1e-11, f"{e/d - 1:.1e}")
     a = zurasu(c0, y0, K0, (3, 1), N); e = DG.D(DG.Nashi(*a, N), c1, y1, z, rho, ga, Rr)[0]; tsuji("無しだけ cells = (3, 1)：D は同じ", abs(e/d - 1) < 1e-9, f"{e/d - 1:.1e}")
     q = list(zurasu(c1, y1, K1, (1, 0), N)); q[2] = z
-    try: e = DG.D(A, *q, rho, ga, Rr)[0]; tsuji("cells を書かないと D が替わる（効く事）", abs(e/d - 1) > 1, f"{e/d:.1e} 倍")
+    try: e = DG.D(A, *q, rho, ga, Rr)[0]; tsuji("cells を書かないと、D が合う幅 1e-3 の 100 倍より替わる（効く事）", abs(e/d - 1) > .1, f"{e/d:.1e} 倍")
     except DG.Kake as x: tsuji("cells を書かないと出せない（効く事）", True, x)
     try: DG.D(A, c1, y1[:-1], z, rho, ga, Rr); tsuji("係数が 1 つ足りない", False)
     except DG.Kake: tsuji("係数が 1 つ足りない → 欠け", True)
