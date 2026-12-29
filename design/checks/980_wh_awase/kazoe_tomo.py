@@ -2,7 +2,7 @@
 枝：v/980-kazoe
 先に見た物：#980 の 8194801811・8195009317・8194991575・8194759369（主の写し）、突き合わせの台本 65a6936d の 980_wh_awase/、読みの台本 a 6fc0be5c・b e052a9c3、見張り c8c99165 の 980_mihari/、G7 の突き合わせ f0b28249 の 980_g7d2_awase2/ と結果 657a0ae8 の README、G7 の読みの台本 a b4f7e1e6（段 1 は 791bedce）・b da29840c。走りの記録・状態・値と、crest/step の r3r_d.py・r3t.py・r2move.py・r3o2.py は開いていない
 
-#980：突き合わせの作り物の入力の全部の組に見張り（c8c99165）を当て、「きれい」と言う組の a・b の割れを数える。この file は、2 本（kazoe_wh.py＝重い W と B、kazoe_g7.py＝G7）が共に使う部分。
+#980：突き合わせの作り物の入力の全部の組に見張り（MIHARI の版）を当て、「きれい」と言う組の a・b の割れを数える。この file は、2 本（kazoe_wh.py＝重い W と B、kazoe_g7.py＝G7）が共に使う部分。
 足し方：崩し（場合ごとの替え）は 1 つも替えない。元の作り物が書かない物だけを足す。
   1 歩の記録の欄（見張りの項 3 が名で求める物）、done の欄、門の記録 gate.jsonl、状態 st_001〜st_M。
   2 重い W・B：崩しの前の記録に足し、その上に同じ崩しを当てる。床の S0・P0 も、同じ最大を持つ全部の形の走りに作り直す。
@@ -14,7 +14,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.abspath(HERE + "/../../..")
-MIHARI = "c8c991650d7e767e7acd414aea835adc59b6bb69"      # 見張りの版
+MIHARI = "fc186aa0beeaf9c0e73760f4445a9bfe24a7c61b"      # 見張りの版（項 6 を足した版。中：成る 8201375276）
 KAKUSU = ("r3r_d.py", "r3t.py", "r2move.py", "r3o2.py")      # 中を見せない 4 つ。SHA-256 だけを取る
 sha = lambda b: hashlib.sha256(b).hexdigest()
 

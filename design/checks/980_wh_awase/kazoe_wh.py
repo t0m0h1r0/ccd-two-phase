@@ -102,7 +102,7 @@ def tsukuru(root, s, name, js, o, a=None, F=1e-8):
 
 
 def miru(q, d, name):
-    q.update(ban=MH.miru(d, name, BAN), hajime=hajime(d), sig=shirushi(d))
+    q.update(ban=MH.miru(d, name, BAN), hajime=hajime(d), h6=MH.hajime(d), sig=shirushi(d))
 
 
 def kuzusu2(s, name, js, o, a=None, F=1e-8, root=None):
@@ -233,6 +233,8 @@ def atsumeru(s, Q):
             if len(set(g.values())) > 1:
                 for m in g:
                     ban[m].add(1)
+        for m in MH.kou6({m: Q[m]["h6"] for m in WH}):
+            ban[m].add(6)
     return ban
 
 
@@ -454,6 +456,8 @@ def main_to_kuraberu(s, kae):
 b = main_to_kuraberu("Wh", {})
 b = main_to_kuraberu("Wh", {M6: "使わない歩の状態が無い", "W_h_48_2_120": "始めの曲線の SHA が違う"})
 T.jiko("壊した走りと、始めの状態の違う位置だけがきれいでない", {m for m, v in b.items() if v} == {M6, *(m for m in WH if bunkai(m)[2] == "2")}, str(b))
+b = main_to_kuraberu("Wh", {"W_h_48_1_120": "y1 が 1e-6 違う"})
+T.jiko("y1 の違う位置 1 の 4 本だけが項 6", {m for m, v in b.items() if 6 in v} == {m for m in WH if bunkai(m)[2] == "1"}, str(b))
 main_to_kuraberu("B", {})
 main_to_kuraberu("B", {BH: "使わない歩の状態が壊れている"})
 
