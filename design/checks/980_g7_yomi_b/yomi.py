@@ -23,7 +23,6 @@ GAMMA = 0.1
 STOPS = ("curve", "solve", "theta", "map")
 KN_LINE = ("before_U", "after_U", "work_s_U", "work_e_U", "n_pts", "n_curve", "sg", "mu", "dA")
 LINE_KEYS = {"before_U", "after_U", "work_s_U", "work_e_U", "n_pts", "n_curve", "sg", "mu", "dA", "surf_U", "dumax_L", "dumax_H", "dsurf", "visc", "bad_w", *STOPS}
-K_DAKE = {"after_U", "work_s_U", "work_e_U", "n_pts", "n_curve", "sg", "mu", "dA", "dsurf", "visc"}      # K_n だけが使う欄。線 12 を当てない無しの走りでは、線に使う欄でない
 NONFIN = re.compile(r'"(\w+)": \[?(?:-?Infinity|NaN)')
 NONFIN_END = re.compile(r'"E_next": \[[^,\]]*, *(?:-?Infinity|NaN)')      # 使うのは 2 つめだけ
 
@@ -49,8 +48,9 @@ def get(a, *path):
     return a
 
 
-def read_log(f, keys=LINE_KEYS):
+def read_log(f):
     head, lines, recs, done, died, broken, nonfin, kire = None, None, [], None, None, 0, set(), []
+    ho = {}          # 有限でない数の在る欄 -> 歩
     for l in open(f, errors="replace").read().splitlines():
         if '{"died"' in l:
             died = died or "（訳の行が壊れている）"
@@ -59,8 +59,11 @@ def read_log(f, keys=LINE_KEYS):
             assert isinstance(q, dict)
         except Exception:
             broken += 1
-            sen = {k for k in NONFIN.findall(l) if k in keys} | ({"E_next"} if NONFIN_END.search(l) else set())
+            sen = {k for k in NONFIN.findall(l) if k in LINE_KEYS} | ({"E_next"} if NONFIN_END.search(l) else set())
             nonfin |= sen
+            m = re.search(r'"k": (\d+)', l)
+            for q in sen:
+                ho.setdefault(q, set()).add(int(m.group(1)) if m else "歩の読めない壊れた行")
             if not sen and ("NaN" in l or "Infinity" in l):
                 kire.append(l)          # 欄の名が決まらないか、線に使わない欄
             if '{"died"' in l:
@@ -85,11 +88,14 @@ def read_log(f, keys=LINE_KEYS):
         for w in ("kn", "E_step", "stop"):
             if isinstance(a.get(w), dict):
                 flat.update(a[w])
-        nonfin |= {k for k in keys if num(flat.get(k)) and not math.isfinite(flat[k])}
+        for q in [k for k in LINE_KEYS if num(flat.get(k)) and not math.isfinite(flat[k])]:
+            nonfin.add(q)
+            ho.setdefault(q, set()).add(a.get("k"))
     if done and isinstance(done.get("E_next"), list):
         if any(num(v) and not math.isfinite(v) for v in done["E_next"][1:2]):
             nonfin.add("E_next")
-    return dict(head=head, lines=lines, rec=recs, done=done, died=died, broken=broken, nonfin=sorted(nonfin), kire=kire)
+            ho.setdefault("E_next", set()).add("終わり")
+    return dict(head=head, lines=lines, rec=recs, done=done, died=died, broken=broken, nonfin=sorted(nonfin), kire=kire, nonfin_ho={q: sorted(v, key=str) for q, v in ho.items()})
 
 
 def by_k(L):
@@ -223,7 +229,7 @@ def overs(L, name, M, E, K):
                 o.append(dict(sen="12", k=k, ran="E'", atai=E[k], kagiri=1.001 * E[0] + acc, K_n_no_kake=kake))      # 欠けが在れば右辺は下の見積もり
             if k == M:
                 break
-            if K[k] is None:
+            if K[k] is None or not math.isfinite(K[k]):
                 kake = True
             else:
                 acc += K[k]
@@ -377,17 +383,13 @@ def one_run(out, name, prefix, dk, prior):
     if not os.path.isfile(d + "/log"):
         return fin("NOT RUN", "NOT RUN", ["記録が無い"])
     try:
-        L = read_log(d + "/log", LINE_KEYS - K_DAKE if is_nashi(name) else LINE_KEYS)
+        L = read_log(d + "/log")
     except Exception as e:
         return fin("INVALID", 1, ["記録が読めない：" + type(e).__name__])
     keep["L"] = L
     h = L["head"]
     res["settei"] = head_check(h, name, prefix, M)[0]
     miss = missing_fields(L, name, prefix, M, d)
-    if is_nashi(name):
-        hi = sorted({k for a in L["rec"] for w in (a, a.get("kn"), a.get("E_step")) if isinstance(w, dict) for k, v in w.items() if k in K_DAKE and num(v) and not math.isfinite(v)})
-        if hi:
-            miss.append("線に使わない欄の有限でない数：" + "・".join(hi))
     E, K = series(L, M)
     res["koe"] = overs(L, name, M, E, K)
     if h is not None and (h.get("ten") not in (None, TEN) or h.get("hyou") not in (None, HYOU_SHA)):
@@ -414,6 +416,9 @@ def one_run(out, name, prefix, dk, prior):
                 ok = False
                 break
             rhs = 1.001 * E[0] + acc
+            if not (math.isfinite(rhs) and math.isfinite(E[k])):
+                ok = None if ok else False          # 有限でない数の先は、線 12 の内とも外とも言わない
+                break
             if not E[k] <= rhs:
                 ok = False
             exc = E[k] - rhs
@@ -424,7 +429,7 @@ def one_run(out, name, prefix, dk, prior):
         if w is not None:
             res["sen"]["12"] = dict(ok=ok, worst_koe=w, worst_koe_wari_E0=over_zero(w, E[0]), k=where)
     if L["died"] is not None or L["nonfin"]:
-        why = (["died：" + L["died"]] if L["died"] is not None else []) + (["線に使う欄の有限でない数：" + "・".join(L["nonfin"])] if L["nonfin"] else [])
+        why = (["died：" + L["died"]] if L["died"] is not None else []) + (["有限でない数が出た（走り " + name + "）：" + "、".join(f"欄 {q}・歩 {L['nonfin_ho'].get(q, [])[:5]}" for q in L["nonfin"])] if L["nonfin"] else [])
         return fin("FAIL", 2, why + ["この組で壊れた"] + settei_ji(res))
     if res["settei"]:
         return fin("INVALID", "設定", settei_ji(res) + miss)

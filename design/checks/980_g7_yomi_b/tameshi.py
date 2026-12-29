@@ -197,6 +197,10 @@ def main(out):
     row("K_n が欠けた後の線 12 の超えを並べ、始めないの印", all([(x["sen"], x["k"], x["K_n_no_kake"]) for x in k(c)["koe"]] == [("12", 100, True)] and k(c)["hajimenai"] and R[c]["kami_no_go"]["atarashiku_hajimenai"] for c in ("kake_K_ato_sen12", "kire_K_ato_sen12")),
         k("kake_K_ato_sen12")["koe"])
     row("超えも FAIL も無い走りには、始めないの印が無い", not R["yoi_dan1"]["kami_no_go"]["atarashiku_hajimenai"])
+    for c, n in (("nashi_worksU_nan", "P0_l_24_1"), ("midare_worksU_nan", "PS_l_24_1")):
+        w = " ".join(k(c, n)["wake"])
+        row(f"{c}：有限でない数が出た（欄・歩・走り）。線 12 の外とは書かない", "有限でない数が出た" in w and n in w and "欄 work_s_U・歩 [5]" in w and "線 12" not in w
+            and not [x for x in k(c, n)["koe"] if x["sen"] == "12"] and k(c, n)["sen"].get("12", {}).get("ok") is not False, (w, k(c, n)["sen"].get("12")))
     row("本物の門は 1 度も呼ばれていない", not REAL)
     print(f"試し {NO[0]} 行、外れ {len(BAD)}、{time.time() - t0:.0f} s")
     return 1 if BAD else 0
