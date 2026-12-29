@@ -48,7 +48,7 @@ hinosen() { # 名 : 出力が日の線の断りだけで、止まった走りの
   grep -aqE -- "$KOTOWARI" "$l" || return 1
   ! grep -aE '台帳が断った|^待ち：|始めない・続きが在る' "$l" | grep -aqvE -- "$KOTOWARI" || return 1
   ! grep -a '止まった本 ' "$l" | sed 's/止まった本 無し//g' | grep -aq '止まった本 ' || return 1
-  ! grep -aqE ' 外れ |止めた|切れた|止まらない' "$l"
+  ! grep -aqE '外れ [1-9]| 外れ |止めた|切れた|止まらない' "$l"
 }
 deba() { # 名 : .deba の下の走りが全部 deguchi.json を持つ（在るかだけ見る）
   local f=$O/$1.deba d s k=0

@@ -205,6 +205,12 @@ nise s 9 "$K
 hashiru
 kyouwa 2030-01-02
 hashiru
+nise j 9 "$K
+済み 3・外れ 1・流していない 2"
+hashiru
+kyouwa 2030-01-03
+hashiru
+t "③締めの行の外れ 1 は起きない" kai j 1
 for n in k h s; do
   t "③止まった走りの組は起きない $n" kai "$n" 1
   t "③待ちにしない $n" nai "$D/$n.matsu"
