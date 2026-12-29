@@ -25,10 +25,13 @@ def kakuri(base, ato=()):
         os.makedirs(d, exist_ok=True)
     for c in NISE:
         with open(f"{nise}/{c}", "w") as f:
-            f.write(f"#!/bin/sh\necho nise-{c} >&2\nexit 97\n")
+            # 木の台本は git で差し替えた版を照らすので、木を渡した時だけ、読む 4 つを本物へ通す
+            toosu = 'if [ "$1" = -C ]; then case "$3" in status|rev-parse|show|diff) exec /usr/bin/git "$@";; esac; fi\n' if c == "git" and ato else ""
+            f.write(f"#!/bin/sh\n{toosu}echo nise-{c} >&2\nexit 97\n")
         os.chmod(f"{nise}/{c}", 0o700)
     env = {"PATH": os.pathsep.join([nise, *ato]), "HOME": home, "TMPDIR": tmp, "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
-           "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1"}
+           "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1",
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0", "GIT_ALLOW_PROTOCOL": "", "GIT_OPTIONAL_LOCKS": "0"}
     os.environ.clear()
     os.environ.update(env)
     code = f"import json, os, shutil; print(json.dumps([dict(os.environ), {{c: shutil.which(c) for c in {NISE!r}}}]))"
