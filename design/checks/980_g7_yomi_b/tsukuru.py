@@ -170,12 +170,16 @@ def cases():
     flat[600] = flat[599]
     add("gyou6_taira_1", 2, {ph: dict(E=flat)}, {}, no)
     add("cells_zurashi", 1, {ps: dict(state=dict(k=3))}, {}, no)
-    add("yokogiranai", 1, {ps: dict(state=dict(cross=23))}, {ps: NT}, no)
-    add("yokogiru_25", 1, {ps: dict(state=dict(cross=25))}, {}, no)
+    four = [p0] + L24
+    add("yokogiranai", 1, {n: dict(state=dict(cross=23)) for n in four}, {n: NT for n in four}, no)
+    add("yokogiru_25", 1, {n: dict(state=dict(cross=25)) for n in four}, {}, no)
+    add("eta_tooi", 1, {ps: dict(state=dict(cross=23))}, {ps: INV}, no)      # 乱れつきだけ 6/24 ずれる：D が出ない
     add("died", 1, {ps: dict(died=50)}, {ps: FAIL}, fu)
     add("died_kowareta", 1, {ps: dict(died=50, broken=[9], set=[(11, ["kn"], None)])}, {ps: FAIL}, fu)
     add("died_ten64", 1, {ps: dict(died=50, head=dict(ten=64))}, {ps: INV}, no)
     add("died_nashi", 1, {p0: dict(died=50)}, {p0: FAIL, **{n: INV for n in L24}}, fu)
+    add("ten_nai", 1, {ps: dict(head=dict(ten=None))}, {ps: INV}, no)
+    add("died_ten_nai", 1, {ps: dict(died=50, head=dict(ten=None))}, {ps: FAIL}, fu)
     add("hyou_mae", 1, {ps: dict(head=dict(hyou="751e6b916381969b827a81363010d22032bec4177f373a34e8df2e188a32e390"))}, {ps: INV}, no)
     add("yuugen_dumax", 1, {ps: dict(set=[(5, ["dumax_L"], float("nan"))])}, {ps: FAIL}, fu)
     add("yuugen_kowareta_gyou", 1, {ps: dict(set=[(5, ["kn", "before_U"], float("inf"))], broken=[5])}, {ps: FAIL}, fu)

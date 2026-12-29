@@ -120,7 +120,7 @@ def missing_fields(L, name, prefix, M, d):
     else:
         kind, drop, n, _ = name.split("_")
         rl = (1e-3, 1.0) if drop == "l" else (1e3, 1.0)
-        want = dict(name=prefix + name, M=M, N=int(n), kn=True)
+        want = dict(name=prefix + name, M=M, N=int(n), kn=True, ten=TEN, hyou=HYOU_SHA)
         o += [f"頭の {k} が違うか無い" for k, v in want.items() if h.get(k) != v]
         if not (isinstance(h.get("U"), list) and len(h["U"]) == 2 and all(abs(a - b) < 1e-12 for a, b in zip(h["U"], U))):
             o.append("頭の U が違うか無い")
@@ -289,7 +289,7 @@ def one_run(out, name, prefix, dk, prior):
         return fin("INVALID", 1, ["記録が読めない：" + type(e).__name__])
     keep["L"] = L
     h = L["head"]
-    if h is not None and (h.get("ten") != TEN or h.get("hyou") != HYOU_SHA):
+    if h is not None and (h.get("ten") not in (None, TEN) or h.get("hyou") not in (None, HYOU_SHA)):
         extra = (["記録に died が在る"] if L["died"] is not None else []) + (["線の欄に有限でない数"] if L["nonfin"] else [])
         return fin("INVALID", "頭", [f"頭の ten・hyou がこの紙と違う（ten={h.get('ten')!r}）。P 統括へ"] + extra)
     miss = missing_fields(L, name, prefix, M, d)
