@@ -141,7 +141,7 @@ def head_diff(h, name):
 def load(d, name, evalz, values):
     """1 本を読む。state: OK / INVALID / FAIL（B の行 2）/ NOTRUN。why は訳の並び（1 つめが札の訳）。values=False は量を作らない"""
     o = dict(state="NOTRUN", why=[], note=[], tenhyou=[], setting=[], a=None, a0=None, epart=None, esum=None, area=None, sha=None, wb=None, start=None, start0=None,
-             vel0=None, y1=None, y1_diff={}, log=False, g=None, cells_end=None, home=None, clean=True)
+             vel0=None, y1=None, y1_diff={}, log=False, g=None, cells_end=None, home=None, clean=True, rare=[], cand=False)
     L, broken, after = read_log(d)
     if L is None: o["why"] = ["記録が無い"]; return o
     o["log"] = True
@@ -163,6 +163,12 @@ def load(d, name, evalz, values):
     for l in broken:
         for k in broken_nonfinite(l): (bad if B or k in USED else listed).setdefault(k, []).append("壊れた行")
     (fail if B else inv).extend(f"有限でない数：{k}（歩 {v[0]} ほか {len(v)} 所）" for k, v in bad.items())
+    o["cand"] = bool(died or bad or any('"died"' in l for l in broken))      # 8191212943：died か有限でない数は「未達」の候補
+    if broken: o["rare"].append("書きかけか壊れた行")
+    if len(heads) > 1: o["rare"].append("頭の重なり")
+    if not L and not broken: o["rare"].append("空の記録")
+    if (L or broken) and not heads: o["rare"].append("頭が読めない")
+    if broken and not L: inv.append("書きかけの行だけで、読める行が無い")      # 8191212943 の P2
     o["note"] += [f"線に使わない欄の有限でない数：{k}（{len(v)} 所）" for k, v in listed.items() if k != "?"]
     if ndone > 1: inv.append("done が 2 つ以上")
     if after: inv.append(f"done の後の行 {after}")
@@ -479,7 +485,10 @@ def main(argv, gate_repo=None, ver_repo=None):
     runs = {n: load(os.path.join(o.root, n), n, evalz, opened) for n in names}
     unfinished = [n for n, r in runs.items() if r["state"] == "NOTRUN"]
     runs = cross(runs, expect, show=opened)
-    if not opened: print(json.dumps({n: dict(state=r["state"], why=r["why"], note=r["note"]) for n, r in runs.items()}, ensure_ascii=False, indent=1)); return 0
+    cand = [n for n, r in runs.items() if r["cand"]]; held = {n: r["rare"] for n, r in runs.items() if r["rare"]}
+    if not opened: print(json.dumps({n: dict(state=r["state"], why=r["why"], note=r["note"], **({"中断の形": r["rare"]} if r["rare"] else {}), **({"candidate": "「未達」の候補（died か有限でない数）"} if r["cand"] else {})) for n, r in runs.items()}, ensure_ascii=False, indent=1)); return 0
+    if held:          # 8191212943：中断の際の珍しい形が実の走りに在れば、どの走りの値も出さず、走りの名と形の名だけを P 統括へ
+        print(json.dumps(dict(to_P="中断の形が在る：開かずに P 統括へ", held=held, mitatsu_kouho=cand), ensure_ascii=False, indent=1)); return 3
     wait = [n for n in unfinished if n not in o.notrun]
     if wait: print("NOT RUN の走りが --notrun に無い：値を出さない " + " ".join(wait)); return 3
     extra = dict(paper_sha256=PAPER[K][1], table=TABLE, permit=o.kumi, y=o.y, aru=o.aru)
