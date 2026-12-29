@@ -2,7 +2,7 @@
 固定の表：Wh は 980_LINES_Wh_256.md、B は 980_LINES_B_256.md（どちらも f02234a8。1 区間 256 点）と、替わらない行は元の 980_LINES_WH.md（8ac83410）・980_LINES_B.md（2032a2a4）の 5 節。下の節の番号は元の表の物。形は g7980.py・w980.py と同じ。別の木、別の OUT で流す。
   python wb_dan980.py Wh OUT --ledger 台帳の入口 --naru 8170295794 --dan 0|1|2 [--karui W（軽い滴）の OUT] [--kime P 統括の投稿（段 2）] [--s0 S0_h の読み] [-j 本数] [--yotei]
   python wb_dan980.py B OUT --ledger 台帳の入口 --naru 8170295794 --dan 0|1 [--karui W（軽い滴）の OUT] [--omoi Wh の OUT] [--kime P 統括の投稿（段 1）] [-j 本数] [--yotei]
-  この台本が見ない物（表 f02234a8 の 3・5 節。流す者がする）：P 統括の 1 行（番号を求めるのは Wh の段 2 と B の段 1 の --kime だけ）、出力の場所の照らし（WB_JOUKEN.md の basho）、費用の門（Wh の段 1 の前 C₁ ≤ 33、段 2 の前 C_Wh ≤ 99、B の本の前の滴ごとの C_B ≤ 17.5）。
+  この台本が見ない物（表 f02234a8 の 3・5 節。流す者がする）：P 統括の 1 行（番号を求めるのは Wh の段 2 と B の段 1 の --kime だけ）、出力の場所の照らし（WB_JOUKEN.md の basho）、費用の門（Wh の段 1 の前 C₁ ≤ 40、段 2 の前 C_Wh ≤ 115、B の本の前の滴ごとの C_B ≤ 21）。
   python wb_dan980.py --ireru chi3 の出た字のファイル …：W_h_*・B_* の行を、出たまま w_chi980.json へ入れ、流す前の条件の今を出す
 まだ始まらない形は g7980 と同じ（ten.V と、Wh・B それぞれの hyou・hyou_han。前の 64 点の表は hyou_64。点の数は ten.W・ten.B）。
 流す前（1 本ごと。g7980 の物に足す分）。OUT/tameshi.txt は、答えの分かる例の出た字（tameshi_omoi980 の 25 行と tameshi_wb980 の 4 行。B の軽い滴は tameshi980 --nami の 15 行も）：
