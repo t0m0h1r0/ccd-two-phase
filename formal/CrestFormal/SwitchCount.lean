@@ -292,7 +292,7 @@ theorem steps_le {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {c
   rw [rpow_neg_two hh, ← div_eq_mul_inv, div_div, le_div_iff₀ (mul_pos hc.c1 h2)]
   exact (mul_le_mul_of_nonneg_left lo (Nat.cast_nonneg M)).trans hz
 
-/-- つなぎで使う `h` の線：`min(hd w, hd (|w|), hE(C_d(|w| + 1)))`。w ≥ 0 なら `min(hd w, hE(C_d(w + 1)))`。 -/
+/-- つなぎで使う `h` の線：`min(hd w, hd |w|, hE(C_d(|w| + 1)))`。w ≥ 0 なら `min(hd w, hE(C_d(w + 1)))`。 -/
 noncomputable def line (Cd : ℝ) (hd hE : ℝ → ℝ) (w : ℝ) : ℝ :=
   min (hd w) (min (hd (|w|)) (hE (Cd * (|w| + 1))))
 
