@@ -75,6 +75,7 @@ def e_n(q, h):
 
 # ---- 記録 ----
 USED = ("area", "kn.dual_s", "kn.dual_e", "stop.theta", "stop.map", "stop.curve", "stop.solve", "E_step.visc")   # ここの有限でない数は INVALID。ほかの欄は並べるだけ
+USED2 = ("E", "kin_U", "umax_L", "umax_H", "u_rho", "drop", "kn.drop")     # 段 2 で足す欄（8190287283、8172514032 の 5 の字）
 STOPS = ("curve", "solve", "theta", "map")
 def nonfinite(v, path=""):
     if isinstance(v, dict):
@@ -121,13 +122,13 @@ def head_diff(h, name):
         if isinstance(b, float): return isinstance(a, (int, float)) and abs(a - b) <= 1e-12*max(1., abs(b))
         return a == b
     return [k for k, v in want.items() if k in h and not same(h[k], v)], [k for k in [*want, "sha256", "start_sha256"] if k not in h]
-def load(d, name, evalz):
+def load(d, name, evalz, dan=2):
     """1 本を読む。state: OK / INVALID / NOTRUN。why は訳の並び（1 つめが札の訳）"""
     o = dict(state="NOTRUN", why=[], note=[], tenhyou=[], setting=[], a=None, a0=None, esum=None, epart=None, area=None, sha=None, start=None, start0=None, vel0=None, y1=None, y1_diff={}, log=False)
     L, broken, after = read_log(d)
     if L is None: o["why"] = ["記録が無い"]; return o
     o["log"] = True
-    n, p, M = msteps(name); inv = []
+    n, p, M = msteps(name); inv = []; used_keys = USED + (USED2 if dan == 2 else ())
     h = next((q["head"] for q in L if isinstance(q.get("head"), dict)), None)
     recs = [q["rec"] for q in L if isinstance(q.get("rec"), dict)]
     ndone = sum(bool(q.get("done")) for q in L); done = ndone > 0
@@ -139,9 +140,9 @@ def load(d, name, evalz):
     elif any('"died"' in l for l in broken): inv.append("止まった（壊れた行に died）")
     bad, listed = {}, {}
     for r in recs:
-        for k in nonfinite(r): (bad if k in USED else listed).setdefault(k, []).append(r.get("k"))
+        for k in nonfinite(r): (bad if k in used_keys else listed).setdefault(k, []).append(r.get("k"))
     for l in broken:
-        for k in broken_nonfinite(l): (bad if k in USED else listed).setdefault(k, []).append("壊れた行")
+        for k in broken_nonfinite(l): (bad if k in used_keys else listed).setdefault(k, []).append("壊れた行")
     inv += [f"有限でない数：{k}（歩 {v[0]} ほか {len(v)} 所）" for k, v in bad.items()]
     o["note"] += [f"線に使わない欄の有限でない数：{k}（{len(v)} 所）" for k, v in listed.items()]
     if ndone > 1: inv.append("done が 2 つ以上")
@@ -239,7 +240,7 @@ def y1_diff(a, b):
     if a.shape != b.shape: return math.inf
     if a.tobytes() == b.tobytes(): return 0.
     return float(np.max(np.abs(a - b))/max(min(np.max(np.abs(a)), np.max(np.abs(b))), 1.))
-def cross(runs):
+def cross(runs, show=True):
     """台本の SHA は Y の定数と照らす。始めの状態の SHA（頭の値と s_000 の中身）は同じ格子・位置で全部同じ（8184284558）。始めの速度（s_000 の y1）は幅の内（8189024269）。
     違えばどれも選ばない：当たる走りは、途中で切れた物（paused も）も INVALID、sha_differs が在れば組の語を付けない。記録の無い走りは NOT RUN のまま"""
     def mark(nm, t):
@@ -267,7 +268,7 @@ def cross(runs):
         for i, a in enumerate(have):                               # 全部の対。差は超えなくても並べる
             for b in have[i + 1:]:
                 d = y1_diff(runs[a]["y1"], runs[b]["y1"]); runs[a]["y1_diff"][b] = d
-                if not d <= Y1_WIDTH: over.append(f"{a}・{b} = {d:.3e}")
+                if not d <= Y1_WIDTH: over.append(f"{a}・{b} = {d:.3e}" if show else f"{a}・{b}")     # 開かない呼び方は show=False
         if over:
             t = f"始めの速度の差が格子 {n}・位置 {p} で {Y1_WIDTH:g} を超える：" + "、".join(over)
             for nm in v: mark(nm, t)
@@ -377,9 +378,11 @@ def main(argv, gate_repo=None):
         except SystemExit as e: print(f"許しの行の照らし：{e}"); return 3
     names = NAMES if o.dan == 2 else NAMES[:2]
     evalz, ans, _ = shared(os.path.abspath(o.dai), os.path.abspath(o.crest))
-    runs = cross({n: load(os.path.join(o.root, n), n, evalz) for n in names})
+    runs = {n: load(os.path.join(o.root, n), n, evalz, o.dan) for n in names}
+    unfinished = [n for n, r in runs.items() if r["state"] == "NOTRUN"]     # 違いで INVALID にする前の NOT RUN
+    runs = cross(runs, show=o.open is not None)
     if o.open is None: print(json.dumps({n: dict(state=r["state"], why=r["why"], note=r["note"]) for n, r in runs.items()}, ensure_ascii=False, indent=1)); return 0
-    wait = [n for n, r in runs.items() if r["state"] == "NOTRUN" and n not in o.notrun]
+    wait = [n for n, r in runs.items() if (n in unfinished if o.dan == 2 else r["state"] == "NOTRUN") and n not in o.notrun]
     if wait: print("NOT RUN の走りが --notrun に無い：値を出さない " + " ".join(wait)); return 3
     extra = dict(paper_sha256=HYOU, table=VERSION, permit=GROUP[o.dan]); s0max = None
     if o.dan == 2:

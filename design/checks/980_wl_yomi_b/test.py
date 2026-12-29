@@ -157,7 +157,7 @@ o = edit(lambda L: L[:-1]); ok(o["state"] == "NOTRUN" and o["a"] is None, "done 
 o = edit(lambda L: L[:50] + [L[50][:40]]); ok(o["state"] == "NOTRUN", "書きかけの行")
 o = edit(lambda L: L[:50] + ['{"rec": {"k": 48, "area": NaN, "u_']); ok(o["state"] == "INVALID", "壊れた行の中の NaN")
 o = edit(upd(5, kn=dict(dual_s=float("nan"), dual_e=0.))); ok(o["state"] == "INVALID", "NaN の残り")
-o = edit(upd(5, u_rho=float("inf"))); ok(o["state"] == "OK" and any("u_rho" in x for x in o["note"]), "線に使わない欄の inf は並べる")
+o = edit(upd(5, mass_L=float("inf"))); ok(o["state"] == "OK" and any("mass_L" in x for x in o["note"]), "線に使わない欄の inf は並べる")
 o = edit(upd(0, e_L=float("nan"))); ok(o["state"] == "OK" and o["note"] and not o["why"], "比の欄の NaN は並べるだけ")
 o = edit(upd(5, E_step={})); ok(o["state"] == "INVALID", "欄の欠け")
 o = edit(upd(5, cells=[1, 0])); ok(o["state"] == "INVALID", "cells")
@@ -179,7 +179,7 @@ for n in Y.NAMES: write(ROOT, n)
 def state(o, want, what): ok(o["state"] == want, what + f" → {o['state']} {o['why'][:2]}")
 state(one(), "OK", "無傷（比の欄は Infinity）")
 cut = lambda line: (lambda L: L[:50] + [line])
-for line, want, what in (('{"rec": {"k": 48, "E": NaN, "u_', "NOTRUN", "線に使わない欄の NaN の切れ"),
+for line, want, what in (('{"rec": {"k": 48, "mass_L": NaN, "u_', "NOTRUN", "線に使わない欄の NaN の切れ"),
                          ('{"rec": {"k": 48, "theta": NaN, "u_', "NOTRUN", "stop の外の theta の NaN の切れ"),
                          ('{"rec": {"k": 48, "stop": {"theta": NaN, "ma', "INVALID", "stop.theta の NaN の切れ"),
                          ('{"rec": {"k": 48, "kn": {"dual_s": Infinity', "INVALID", "dual_s の切れ"),
@@ -312,6 +312,55 @@ for other_y, what in ((Y1[:-1], "形が違う"), (bump(Y1, np.nan), "NaN")):
 for n in four: vel(n, Y1)
 vel("W_l_48_2_60", bump(Y1, -.7e-10)); vel("W_l_48_2", bump(Y1, .7e-10)); r = all_(); ok(all(r[n]["state"] == "INVALID" for n in four), "基準とは幅の内でも、超える対が在る")
 for n in four: write(ROOT, n)
+# ---- 段 2 の寄せ（8190287283）----
+for n in Y.NAMES: write(ROOT, n)
+def one1(n="W_l_24_1"): return Y.load(f"{ROOT}/{n}", n, evalz, 1)
+for key in ("E", "kin_U", "umax_L", "umax_H", "u_rho", "drop", "kn.drop"):
+    for k in (0, 5):
+        if key == "kn.drop" and k == 0: continue
+        up = dict(kn=dict(dual_s=1e-13, dual_e=1e-13, drop=float("nan"))) if key == "kn.drop" else {key: float("nan")}
+        o2 = edit(upd(k, **up)); ok(o2["state"] == "INVALID" and any(key in w for w in o2["why"]) and one1()["state"] == "OK", f"段 2 は INVALID、段 1 は前のまま：歩 {k} の {key}")
+for line, what in (('{"rec": {"k": 48, "E": NaN, "u_', "E"), ('{"rec": {"k": 48, "umax_H": Infinity, "u_', "umax_H")):
+    o2 = edit(cut(line)); ok(o2["state"] == "INVALID" and one1()["state"] == "NOTRUN", "壊れた行の " + what)
+write(ROOT, "W_l_24_1")
+# 子：log が空の走り。寅：切れた走りは、違いで INVALID になっても名指すまで開かない
+permit("980-Wl-256-dan2")
+def opened(*extra): return run("--open", Y.HYOU, "--s0", S0, *extra)
+for how, what in ((lambda: open(ROOT + "/W_l_48_2/log", "w").close(), "子：log が空"), (lambda: cut_off("W_l_48_2", False), "切れ"), (lambda: cut_off("W_l_48_2", True), "paused")):
+    write(ROOT, "W_l_48_2"); how(); vel("W_l_48_2_60", bump(Y1, 1e-6))
+    ok(opened()[0] == 3, "寅（速度）" + what + "：名指さないと開かない")
+    code, out = opened("--notrun", "W_l_48_2"); g = json.loads(out) if code == 0 else {}
+    ok(code == 0 and g["runs"]["W_l_48_2"]["state"] == "INVALID" and g["group"]["i"] == NOWORD, "寅（速度）" + what + "：名指すと開き INVALID")
+    vel("W_l_48_2_60", Y1); write(ROOT, "W_l_48_2_60", head_up=dict(start_sha256="1"*64)); ok(opened()[0] == 3, "寅（曲線）" + what)
+    write(ROOT, "W_l_48_2_60")
+cut_off("W_l_48_2", False, dict(sha256=other)); ok(opened()[0] == 3 and opened("--notrun", "W_l_48_2")[0] == 0, "違う版の切れた走りも名指すまで開かない")
+write(ROOT, "W_l_48_2")
+# 開かない呼び方は差の値を出さない
+vel("W_l_48_2_60", bump(Y1, 1e-6)); code, out = run(); brief = json.loads(out)
+ok(code == 0 and brief["W_l_48_2"]["state"] == "INVALID" and "W_l_48_2_60・W_l_48_2_120" in out and "e-0" not in out and "y1_diff" not in out, "--open 無しは差の値を出さない")
+code, out = opened(); ok(code == 0 and "1.000e-06" in out, "--open では差を出す")
+vel("W_l_48_2_60", Y1)
+# 段 1 の出しは 3e9e99ca と同じ
+import importlib.util
+os.makedirs(TMP + "/mae/a/b/c"); old_src = subprocess.run(["git", "-C", HERE + "/../../..", "-c", "safe.directory=*", "show", "3e9e99ca25c7ec7948a5a05af7d481b55c5bf9c9:design/checks/980_wl_yomi_b/yomi.py"], check=True, capture_output=True, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull}).stdout
+open(TMP + "/mae/a/b/c/mae.py", "wb").write(old_src); os.makedirs(TMP + "/mae/tools/ops"); shutil.copy(HERE + "/../../../tools/ops/open_gate.py", TMP + "/mae/tools/ops/open_gate.py")
+spec = importlib.util.spec_from_file_location("mae", TMP + "/mae/a/b/c/mae.py"); M0 = importlib.util.module_from_spec(spec); spec.loader.exec_module(M0)
+def both(*extra):
+    res = []
+    for mod in (Y, M0):
+        b = io.StringIO()
+        with contextlib.redirect_stdout(b): code = mod.main([ROOT, "--dai", SRC, "--crest", CREST, "--dan", "1", *extra], gate_repo=GATE)
+        res.append((code, b.getvalue()))
+    return res
+permit("980-Wl-256-dan1")
+for n in Y.NAMES[:2]: write(ROOT, n)
+forms = [("無傷", lambda: None), ("u_rho の NaN", lambda: edit(upd(5, u_rho=float("nan")))), ("E の NaN の切れ", lambda: edit(cut('{"rec": {"k": 48, "E": NaN, "u_'))), ("切れ", lambda: cut_off("W_l_24_1", False)),
+         ("違う版の切れ", lambda: cut_off("W_l_24_1", True, dict(sha256=other))), ("始めが違う切れ", lambda: cut_off("W_l_24_1", False, dict(start_sha256="1"*64))), ("area の NaN", lambda: edit(upd(5, area=float("nan"))))]
+for what, how in forms:
+    write(ROOT, "W_l_24_1"); how()
+    for extra in ((), ("--open", Y.HYOU), ("--open", Y.HYOU, "--notrun", "W_l_24_1")):
+        new, old = both(*extra); ok(new == old, f"段 1 は前と同じ：{what} {extra[2:] if len(extra) > 2 else len(extra)}")
+for n in Y.NAMES[:2]: write(ROOT, n)
 # 段 1 は S0 無しで、48 の記録が無くても読む
 permit("980-Wl-256-dan1")
 for n in Y.NAMES[2:]: shutil.rmtree(f"{ROOT}/{n}")
