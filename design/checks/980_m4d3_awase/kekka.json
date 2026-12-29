@@ -1,0 +1,1327 @@
+{
+ "inputs": {
+  "a": "cf97e0f198a7b47d02311325eeb0d8660d4b3f86",
+  "b": "ae88f26ab5ffc0ee52448a3726afe9fdc725baac",
+  "table": "cda161667c80a5208f7cf85c57c653155624541b",
+  "awase_sha256": "c2faf91b71f9261451a52139bbfba61cbd4155943a09e4934151027f95a04b72"
+ },
+ "summary": [
+  "数えた場合 118（A 27・B 53・T 35・S 3）",
+  "語の割れ 23（A 2・B 1・T 20・S 0）、うち入口の違い 4",
+  "行だけの差 0",
+  "語は同じで走りの欄だけの差 0",
+  "数に入れない場合 0：無し"
+ ],
+ "broken": [],
+ "cases": [
+  {
+   "src": "A",
+   "name": "a_mada",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_uchi",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_sen1",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_sen1a",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_sen2_4",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_sen3",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_sen4",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_gyou3",
+   "a": "判定不能（行 3）",
+   "b": "判定不能（行 3）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_gyou4",
+   "a": "判定不能（行 4）",
+   "b": "判定不能（行 4）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_gyou3_to_miti",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_ten64",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_hyou",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_ten_died",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_kotei_sha",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_M720",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_N36",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_muL",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_ho_tarinai",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_died",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_visc_inf",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_u_rho_nan",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_deguchi_nai",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_hyou_1ji",
+   "a": "止め（自分で止めた）",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": true,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_kotei_hyou",
+   "a": "止め（自分で止めた）",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": true,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_yurushi_nashi",
+   "a": "止め（自分で止めた）",
+   "b": "止め（自分で止めた）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_yurushi_hoka",
+   "a": "止め（自分で止めた）",
+   "b": "止め（自分で止めた）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "A",
+   "name": "a_yomanai",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "zenbu",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "sen1",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "sen1a",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "sen2",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "sen3",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "sen4",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "gyou3_phi",
+   "a": "判定不能（行 3）",
+   "b": "判定不能（行 3）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "gyou3_E",
+   "a": "判定不能（行 3）",
+   "b": "判定不能（行 3）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "gyou4",
+   "a": "判定不能（行 4）",
+   "b": "判定不能（行 4）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "kikime_2V",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "kikime_1a",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "kikime_K2",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "sen1_uchi",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "sen1a_uchi",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "sen2_uchi",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "sen3_uchi",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "sen4_uchi",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "gyou4_uchi",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "tsuzuki",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "nan_hoka",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "hajime_chigau",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "cells",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "ho_kake",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "ho_tarinai",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "ran_kake",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "nan_M",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "owari_nai",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "E_next_nai",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "s_nai",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "st_nai",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "mon_nai",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "log_kae",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "hosuu_36",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "koushi_36",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "nensei_A100",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "kotei_sha",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "namae",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "area",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "B",
+   "name": "tomatta",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "zenchou_katahou",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "nai_ryouhou",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "nai_katahou",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "kake_to_FAIL",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "ten_64",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "ten_nai",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "ten_ji",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "ten_died",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "hyou_mae",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "hyou_nai",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "hyou_died",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "ten_hyou_died",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "ten_to_FAIL",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "B",
+   "name": "ten_to_died",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "zenchou",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "zenchou_sen4",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "head_2",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.hyou_ok",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "done_2",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "lines_nai",
+   "a": "語を出さない",
+   "b": "語はまだ出ない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "log_yomenai_gyou",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "log_bytes",
+   "a": "語を出さない",
+   "b": "止め（UnicodeDecodeError）",
+   "ware": true,
+   "iriguchi": true,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "log_kire",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "gate_ho_kake",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "gate_yomenai",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "deguchi_sha_ran_nai",
+   "a": "語を出さない",
+   "b": "語はまだ出ない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "deguchi_name",
+   "a": "語を出さない",
+   "b": "語はまだ出ない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "deguchi_steps",
+   "a": "語を出さない",
+   "b": "語はまだ出ない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "T_dake",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "T_nai",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "tau",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "M_shousuu",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "ten_shousuu",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "rL",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "kotei_sha_nai",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "kotei_T_1",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "s_nan",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "s_kowareta",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "cells_chigau",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "area0_fu",
+   "a": "止め（ValueError）",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": true,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "dsurf_nan",
+   "a": "語を出さない",
+   "b": "語はまだ出ない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "dsurf_zure",
+   "a": "未達（行 5）",
+   "b": "語はまだ出ない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.線1a"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "sg_1ulp",
+   "a": "語はまだ出ない",
+   "b": "語を出さない",
+   "ware": true,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": [
+    "MA_l_48_1.complete",
+    "MA_l_48_1.線1",
+    "MA_l_48_1.線1a",
+    "MA_l_48_1.線2",
+    "MA_l_48_1.線3",
+    "MA_l_48_1.線4"
+   ]
+  },
+  {
+   "src": "T",
+   "name": "E_next_nan",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "L0_inf",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "umax_inf",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "area_uchi",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "died_hajime",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "rec_nashi_died",
+   "a": "語を出さない",
+   "b": "語を出さない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "T",
+   "name": "P_fugou",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "S",
+   "name": "sakai_sen4",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "S",
+   "name": "sakai_sen1a",
+   "a": "語はまだ出ない",
+   "b": "語はまだ出ない",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  },
+  {
+   "src": "S",
+   "name": "sakai_sen1",
+   "a": "未達（行 5）",
+   "b": "未達（行 5）",
+   "ware": false,
+   "iriguchi": false,
+   "gyou_dake": false,
+   "naka": []
+  }
+ ]
+}
