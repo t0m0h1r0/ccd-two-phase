@@ -26,12 +26,32 @@ def namae(p, M): return f"W_l_48_{p}" + ("" if M == 480 else f"_{M}")
 DAN = {1: ["W_l_24_1", "W_l_36_1"], 2: [namae(p, M) for M in HOSOI for p in "123"]}
 ZENBU = DAN[1] + DAN[2]
 FUTO5 = ["W_l_24_1", "W_l_36_1", "W_l_48_1", "W_l_48_2", "W_l_48_3"]
-KI_SHA = {"crest/step/curve.py": "c6066d93de71ee2da66fbefdd221f9ddec38ce097b0a59f3d52ba712beb54b72",      # 1ac5b366 の物
+KI_SHA = {"crest/step/curve.py": "c6066d93de71ee2da66fbefdd221f9ddec38ce097b0a59f3d52ba712beb54b72",      # 読むために借りる物（Y でも 1ac5b366 でも同じ）
           "crest/step/ba.py": "043eaac0565883e18a56978b389f2ad7e51eab60f3bd65769c11d298849bfc8d",
           "crest/step/a14.py": "f5d9de857ba2ef584f60188940f8dde49dab5e06f2dfeb0f1b42e03403367ea1",
           "crest/step/t4.py": "5ae79548d996e65fc464cd1eb53e823b21ac71d3b9abb9f9f44bcd4264c37ce1",
           "design/checks/980_dai/nami980.py": "00801b7736ab1ad0e71c63ea63cb3641f04c702742ac8ae374b0d521e8e303dd",
           "design/checks/980_dai/start145.py": "234ec29b68b6ae1369d1bca100f104c20a6d3d0288684c743300609956b10505"}
+Y_HAN = "f14db4ffaba82f4ad487ba5900d69b877bec9f41"                                       # 正しい版（流す版 Y）。頭の sha256 に run980.py が書く 17 のファイルの、この commit での SHA-256
+Y_SHA = {"design/checks/980_dai/run980.py": "62607adc174418176d7c6523fa6128b56f0e8851469680e52d1ce4e8861d136a",
+         "design/checks/980_dai/kotei980.json": "659f77c9fe956a4fc5e6aaa59a4fa364881da031166818e624dd71ffe3b62eb1",
+         "design/checks/980_dai/start145.py": "234ec29b68b6ae1369d1bca100f104c20a6d3d0288684c743300609956b10505",
+         "design/checks/980_dai/kotei980.py": "3d531e0a4b3bfc33f1c2c62d5593898a467bc53403cd3d5065494d920a63d8d6",
+         "design/checks/980_dai/mondai980.py": "a71927eb3b9f806f30aa5e16e9e59c917b6b9ab6519f17eec21a63e21094d18d",
+         "design/checks/980_dai/nami980.py": "00801b7736ab1ad0e71c63ea63cb3641f04c702742ac8ae374b0d521e8e303dd",
+         "design/checks/980_dai/kn980.py": "3212fb5e552ae5a2ef1dc0edd7334deeaaacf54659706e6cb3187c8b397b301a",
+         "crest/step/setups/stop_tau_h4/stop.py": "fd91f0a4b282cfb90862d7be8f080c0b71fc7e325dc0424dab6fb9ccfccb2709",
+         "crest/step/fastA.py": "8e289adfbe029fda83afcd91b718ea607c26331c325ba295b90f77bfea94e380",
+         "crest/step/fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6",
+         "crest/step/r3t.py": "d67a98b2d88d8d742bca500c45438c983752f58d7f063f407734728f839a24a0",
+         "crest/step/r3o2.py": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",
+         "crest/step/r3r_d.py": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",
+         "crest/step/r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
+         "crest/step/r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+         "crest/step/r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+         "crest/step/theta.py": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a"}
+Y_MEI = {f.rsplit("/", 1)[1]: h for f, h in Y_SHA.items()}
+HISSU = ("run980.py", "nami980.py", "start145.py")                                        # 頭に無ければ欠けとする物。ほかの無い名は並べる
 
 def toku(name):
     """名 -> (格子, 位置, 歩の数)"""
@@ -154,9 +174,11 @@ def hashiri(root, name, hiraku=True):
             if not onaji(h.get(k), v): W[1].append(f"頭の {k} が" + ("無い" if k not in h else f"違う（{h[k]}）" if k == "ten" else "この表の SHA-256 と違う"))
     if heads:
         w = yoyaku_atama(name); nai = [k for k in w if k not in h]; chi = [k for k in w if k in h and not onaji(h[k], w[k])]; sh = h.get("sha256")
-        for f in ("nami980.py", "start145.py"):
-            if not isinstance(sh, dict) or f not in sh: nai.append("sha256." + f)
-            elif sh[f] != KI_SHA["design/checks/980_dai/" + f]: chi.append("sha256." + f)
+        sh = sh if isinstance(sh, dict) else {}; r["sha"] = {f: str(v) for f, v in sorted(sh.items())}; r["sha_chigau"] = [f for f in Y_MEI if f in sh and sh[f] != Y_MEI[f]]
+        nai += ["sha256." + f for f in HISSU if f not in sh]; x = [f for f in Y_MEI if f not in sh and f not in HISSU]; y = [f for f in sh if f not in Y_MEI]
+        if r["sha_chigau"]: W[5].append(f"頭の台本の SHA が、流す版 Y（{Y_HAN[:8]}）と違う：" + "・".join(r["sha_chigau"]))
+        if x: chui.append("頭の台本の SHA に無いファイル：" + "・".join(x))
+        if y: chui.append("頭の台本の SHA に、Y の一覧に無いファイル：" + "・".join(y))
         if h.get("start_sha256") is None: nai.append("start_sha256")
         if chi: W[5].append("頭の設定が違う：" + "・".join(chi))
         if nai: W[7].append("頭の欄が無い：" + "・".join(nai))
@@ -240,7 +262,7 @@ def hashiri(root, name, hiraku=True):
     z0 = chuushin(n, pos); a16 = [a_kyokusen(C[M*j//15], z0) if M*j//15 in C else None for j in range(16)] if hiraku else []; k = [j for j, x in enumerate(a16) if x is not None and not fin(x)]
     if k: W[3].append(f"a(t_j) が有限でない：j = {tsuzuri(k)}"); a16 = [None if j in k else x for j, x in enumerate(a16)]
     # --- 札
-    ban = next((i for i in range(1, 8) if W[i]), None); r["fuda"] = "読める" if ban is None else "NOT RUN" if ban == 6 else "INVALID"; r["ban"] = ban; r["settei"] = bool(W[5])
+    ban = next((i for i in range(1, 8) if W[i]), None); r["fuda"] = "読める" if ban is None else "NOT RUN" if ban == 6 else "INVALID"; r["ban"] = ban; r["settei"] = bool(W[5]); r.setdefault("sha", {}); r.setdefault("sha_chigau", [])
     r["wake"] = [w for i in (range(1, 8) if done or died else (1, 2, 3, 4, 5, 6)) for w in W[i]]; r["chui"] = chui + ([] if done or died else ["途中の記録で読めた外れ：" + w for w in W[7] if "欠け" not in w and "無い" not in w]); r["aruita"] = len([k for k in recs if k])
     if not hiraku: return r
     # --- 量（札に依らず、読めた分だけ）
@@ -317,6 +339,15 @@ def hantei(Q, dan, s0=None, aa=None):
     sousa = [m for m in na if Q[m]["ban"] == 1]; settei = [m for m in na if Q[m]["settei"]]
     if sousa: CH.insert(0, "頭の ten・hyou が違う走り（P 統括へ）：" + "、".join(sousa))
     if settei: CH.append("頭の設定か始めの状態が違う走り（P 統括へ。その走りを使う単位の外れは FAIL に数えない）：" + "、".join(settei))
+    # 頭の台本の SHA（8174091878）：多数決をしない。1 本でも Y と違うか、走りの間で違えば、どれも選ばず、全部を並べ、組の語を付けない
+    fs = sorted({f for m in na for f in Q[m]["sha"]}); wakare = {f: {} for f in fs}
+    for m in na:
+        for f in fs:
+            if f in Q[m]["sha"]: wakare[f].setdefault(Q[m]["sha"][f], []).append(m)
+    wakare = {f: v for f, v in wakare.items() if len(v) > 1 or f in Y_MEI and Y_MEI[f] not in v}; o["sha_wakare"] = wakare; o["Y"] = Y_HAN
+    for f, v in wakare.items():
+        for h, ms in v.items(): CH.append(f"台本の SHA：{f} が {h}" + ("（Y と同じ）" if Y_MEI.get(f) == h else "（Y と違う）" if f in Y_MEI else "（Y の一覧に無いファイル）") + f"：{len(ms)} 本（{'、'.join(ms)}）")
+    if wakare and FA: CH.append("頭の台本の SHA が Y と同じ走りだけでできた走り・単位に FAIL が在る（語は付けず、P 統括へ）")
     for m in na:
         if D[m]["fuda"] != "読める" and D[m].get("sen11_naigai") == "外": CH.append(f"{m} は {D[m]['fuda']} だが、読めた量は線 11 の外")
     for g in o["tani"].values():
@@ -326,6 +357,7 @@ def hantei(Q, dan, s0=None, aa=None):
     else: o["kumi"] = "未達" if FA else "判定不能" if INV or NOT or YOM else "線の内"
     o["i"] = o["G4"] = "未達" if FA else "判定不能"
     if settei and not FA: o["kumi"] = o["i"] = o["G4"] = "付けない（設定の違う走りが在る。P 統括の 1 行まで）"      # 8173613033 の 2 の ②
+    if wakare: o["kumi"] = o["i"] = o["G4"] = "付けない（頭の台本の SHA が、走りの間か Y と違う。P 統括の 1 行まで）"      # FAIL が在っても。8174091878
     o["koumoku16"] = "判定不能のまま（中が重い滴の W3・W4 が無い）"
     return o
 
@@ -335,7 +367,7 @@ def kai(ki):
     f = os.path.join(ki, "design/checks/980_dai/w_chi980.json"); return [dict(name=q["name"], **q["chi"]) for q in json.load(open(f)) if q["name"] in FUTO5 and q["eps"] == EPS and isinstance(q.get("chi"), dict)] if os.path.exists(f) else []
 def ji(x, f=".4g"): return "無い" if x is None else format(x, f)
 def hyouji(o):
-    p = print; D = o["hashiri"]; p("版：元の表 {}、読みの補い {}、この表（256 点）{}".format(*o["hyou"]))
+    p = print; D = o["hashiri"]; p("版：元の表 {}、読みの補い {}、この表（256 点）{}".format(*o["hyou"]) + f"、流す版 Y {o['Y']}")
     if o["S0"]: p(f"床の S0：{o['S0']['hashiri']}（64 点の走り）、|u|_rho の最大 {o['S0']['saidai']:.3e}")
     p("\n| 走り | 札 | 歩 | E | 角振動数の外れ % | 減衰率の外れ % | 線 11 | 面積の外れ | e_n の和の分 | F_a |\n" + "| --- "*10 + "|")
     for m, g in D.items(): p(f"| {m} | {g['fuda']} | {g['aruita']}/{toku(m)[2]} | {ji(g['E'])} | {ji(None if g.get('omega') is None else 100*g['omega'])} | {ji(None if g.get('gensui') is None else 100*g['gensui'])} | {g.get('sen11', '当てない')}{'（読めた量は' + g['sen11_naigai'] + '）' if g['fuda'] != '読める' and g.get('sen11_naigai') else ''} | {ji(g.get('menseki'))} | {ji(g.get('F_a_nokori'))} | {ji(g.get('F_a'))}{'' if g.get('F_a_zenbu', True) else '（途中まで）'} |")

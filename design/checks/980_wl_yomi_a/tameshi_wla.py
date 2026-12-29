@@ -1,4 +1,4 @@
-"""作った入力だけの試し（本物の走りの記録は開かない）：python tameshi_wla.py KI OUT。KI：1ac5b366 の木（crest/step の 4 つと 980_dai の 2 つで足りる）。OUT：空の場所（終わったら消してよい）。
+"""作った入力だけの試し（本物の走りの記録は開かない）：python tameshi_wla.py KI OUT。KI：流す版 Y（f14db4ff）の木（crest/step の 4 つと 980_dai の 2 つで足りる）。git の中で流す（Y の中身を引く）。OUT：空の場所（終わったら消してよい）。
 走りの記録の形は run980.py（1ac5b366）の字から起こした。曲線は、a(t_j) が決めた数になるように振幅を合わせて作る。"""
 import sys, os, io, json, math, shutil, hashlib, contextlib; import numpy as np; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import yomu_wla as Y
 KI, OUT = sys.argv[1:3]; assert not os.path.exists(OUT) or not os.listdir(OUT); os.makedirs(OUT, exist_ok=True); Y.kariru(KI); from t4 import pphi
@@ -32,7 +32,7 @@ def e_kiroku(name, F, s0=1e-13):
     n, p, M = Y.toku(name); return max(F*Y.WARU - 10*s0, 0.)/M/2
 def tsukuru(root, name, a, ds=1e-16, kowasu=None, c_kowasu=None):
     n, p, M = Y.toku(name); tau = Y.T/M; nc = 2*n//3; z0 = Y.chuushin(n, p); d = f"{root}/{name}"; os.makedirs(d); CC = [awaseru(n, z0, x) for x in a]; c = lambda k: CC[min(round(15*k/M), 15)]; INF = math.inf
-    head = dict(Y.yoyaku_atama(name), ten=256, hyou=Y.HYOU_SHA, notes={}, start_sha256=hashlib.sha256(CC[0].tobytes()).hexdigest(), sha256={"nami980.py": Y.KI_SHA["design/checks/980_dai/nami980.py"], "start145.py": Y.KI_SHA["design/checks/980_dai/start145.py"], "run980.py": "0"*64}); LI = Y.teishi(n, tau)
+    head = dict(Y.yoyaku_atama(name), ten=256, hyou=Y.HYOU_SHA, notes={}, start_sha256=hashlib.sha256(CC[0].tobytes()).hexdigest(), sha256=dict(Y.Y_MEI)); LI = Y.teishi(n, tau)
     kn = lambda: dict(work_s=1e-20, work_e=1e-20, dual_s=ds, dual_e=0., before=.5, after=.5, L0=1.6, L1=1.6, drop=1e-9, dA=0., mu=1., sg=.1); m = lambda k: dict(e_L=INF, e_H=INF, mass_L=.2, mass_H=.8, e_G=1e-6, E=.5, mom=[0., 0.], area=math.pi*Y.R**2*(1 + 1e-13*(k % 3)), sat=1e-16, u_rho=.1, umax_L=.2, umax_H=.2, kin_U=.5, surf_U=1e-9, dumax_L=.2, dumax_H=.2, n_own=100, dG=1e-6, dw_L=1e-4, dw_H=1e-4)      # 流れ 0 の相の比の欄 e_L・e_H・st_*・st11_* は Infinity が「無傷」（8173613033）
     L = [dict(head=head), dict(lines=LI, CQ=.01), dict(rec=dict(k=0, **m(0)))] + [dict(rec=dict(k=k, cells=[0, 0], stop=dict(curve=LI["curve"]*.1, curve_it=[1e-9, 1e-15], solve=LI["solve"]*.5, theta=0., theta_it=[[1e-9, 1e-17]], map=0.), **m(k), kn=kn(), st_L=INF, st_H=INF, st11_L=INF, st11_H=INF, st_K=.5, st_G=1e-6, dsurf=1e-6, work=1e-6, bad_w=0., theta=dict(L=[1, 1e-15], H=[1, 1e-15]), curve=[[.1], [.1]], E_step=dict(before=.5, after=.5, visc=1e-9))) for k in range(1, M + 1)] + [dict(done=True, secs=1., cpu=1., peak_GB=1., E_next=[.5, .5])]
     L = kowasu(L) if kowasu else L; open(d + "/log", "w").write("".join(x if isinstance(x, str) else json.dumps(x) + "\n" for x in L))
@@ -150,6 +150,33 @@ tate("頭の ten だけが違う：INVALID → 判定不能、並べて P 統括
 C_ = ippon("W_l_48_1_60", kowasu=niru(hd(muL=.02))); g = kae({**C_, **ippon("W_l_48_2", nami(s_(.001, 0)))}); row("設定の違う走りが在っても、正しい走りの FAIL は「未達」", (g["kumi"], g["i"], g["G4"]) == ("未達",)*3); g = kae(ippon("W_l_48_1", nami(s_(.001, 0)), kowasu=niru(hd(muL=.02)))); row("設定の違う走りだけの外れ：FAIL に数えず、語を付けず、並べる", not g["FAIL"] and TK(0, g) and sum("の外" in x for x in g["chui"]) >= 1)
 g = kae({**C_, **{m: q for m, q in ichi("1", d=(2.5e-4, 1e-4, 5e-5), F=1e-10).items() if m != "W_l_48_1_60"}}); row("設定の違う走りの単位は INVALID、同じ位置の正しい単位の FAIL は「未達」", g["tani"]["1:1"]["go"] == "INVALID" and g["tani"]["1:2"]["go"] == "未達" and g["kumi"] == "未達")
 q = ippon("W_l_48_1_60", np.abs(AA) + .01); g = kae(q); row("行 2 の走りを使う線 10t の単位は別に読み、走りの名と単位を並べる", g["tani"]["1:1"]["go"] in ("合格", "未達", "間") and any("Delta1/Delta2" in x and "W_l_48_1_60" in x for x in g["chui"]))
+# ---------- 3 の 3 頭の台本の SHA（8174091878） ----------
+print("## 頭の台本の SHA：正しい版は Y だけ、多数決をしない")
+import subprocess; gs = lambda f: hashlib.sha256(subprocess.run(["git", "-C", HERE, "show", f"{Y.Y_HAN}:{f}"], capture_output=True, check=True).stdout).hexdigest()
+row("定数の 17 と、借りる 6 つは、Y の commit の中身と同じ", len(Y.Y_SHA) == len(Y.Y_MEI) == 17 and all(gs(f) == h for f, h in {**Y.Y_SHA, **Y.KI_SHA}.items())); row("run980.py の SHA は、渡された値", Y.Y_MEI["run980.py"] == "62607adc174418176d7c6523fa6128b56f0e8851469680e52d1ce4e8861d136a")
+def kubi(names, q=None, **sha):
+    """無傷の走り（か q の走り）の、頭の台本の SHA だけを替える（None は消す）。状態は元の置き場を指す"""
+    root = basho(); o = {}
+    for m in names:
+        s = os.path.abspath(f"{(q or {}).get(m, MOTO)}/{m}"); os.makedirs(f"{root}/{m}"); L = open(s + "/log").read().split("\n", 1); h = json.loads(L[0])
+        for f, v in sha.items(): f = f.replace("__", "."); h["head"]["sha256"].pop(f, None) if v is None else h["head"]["sha256"].update({f: v})
+        open(f"{root}/{m}/log", "w").write(json.dumps(h) + "\n" + L[1]); [os.symlink(f"{s}/{x}", f"{root}/{m}/{x}") for x in os.listdir(s) if x.startswith("s_")]; o[m] = Y.hashiri(root, m)
+    return o
+X_, Z_ = "a"*64, "b"*64; NUKE = lambda g: all(g[k].startswith("付けない（頭の台本の SHA") for k in ("kumi", "i", "G4")); SH = lambda g: [x for x in g["chui"] if x.startswith("台本の SHA：")]
+g = kae(); row("無傷（14 本とも Y）：前と同じ「線の内」", g["kumi"] == "線の内" and not g["sha_wakare"] and not g["chui"])
+q = kubi(["W_l_48_2"], run980__py=X_); g = kae(q); row("1 本だけ違う：その走りは INVALID、組の語を付けず、両方の SHA と走りを並べる", NUKE(g) and FD(q["W_l_48_2"]) == ("INVALID", 5) and len(SH(g)) == 2 and any("13 本" in x and "Y と同じ" in x for x in SH(g)) and any("1 本（W_l_48_2）" in x and "Y と違う" in x and X_ in x for x in SH(g)) and g["hashiri"]["W_l_48_2"]["sen11_naigai"] == "内" and g["tani"]["2:2"]["ryoutan"] == "合格")
+HA = Y.ZENBU[::2]; g = kae(kubi(HA, run980__py=X_)); row("半々（7 本ずつ）：同じ", NUKE(g) and len(SH(g)) == 2 and all("7 本" in x for x in SH(g)) and not g["FAIL"])
+T13 = kubi([m for m in Y.ZENBU if m != "W_l_36_1"], run980__py=X_); g = kae(T13); row("13 本が Y と違い 1 本だけ Y：多い方を正しいと見ない", NUKE(g) and [m for m in Y.ZENBU if Q0[m]["fuda"] == "読める" and g["hashiri"][m]["fuda"] == "読める"] == ["W_l_36_1"])
+g = kae(kubi(Y.ZENBU, run980__py=X_)); row("全部がそろって Y と違う：同じ。読めた量は全部並べる", NUKE(g) and len(g["INVALID"]) == 14 + 6 and len(SH(g)) == 1 and "14 本" in SH(g)[0] and all(x["ryoutan"] == "合格" for x in g["tani"].values()) and all(g["hashiri"][m]["sen11_naigai"] == "内" for m in Y.FUTO5[2:]))
+g = kae({**kubi(HA, run980__py=X_), **kubi([m for m in Y.ZENBU if m not in HA], run980__py=Z_)}); row("2 つに割れ、どちらも Y と違う：同じ", NUKE(g) and len(SH(g)) == 2 and all("Y と違う" in x for x in SH(g)))
+SOTO_ = ippon("W_l_48_1", nami(s_(.001, 0))); g = kae({**SOTO_, **kubi(["W_l_48_3_60"], run980__py=X_)}); row("1 本が違い、Y の走りに FAIL が在る：語は付けず、FAIL と、Y の走りだけの FAIL である事を並べる", NUKE(g) and any("線 11 の外：W_l_48_1" in x for x in g["FAIL"]) and any("Y と同じ走りだけ" in x for x in g["chui"]))
+q = kubi(["W_l_48_1"], {"W_l_48_1": f"{OUT}/k{KAI[0] - 1}"}, run980__py=X_); g = kae(q); row("違う走りだけに線 11 の外：FAIL に数えず、外を並べる", NUKE(g) and not [x for x in g["FAIL"] if "線 11" in x] and any("線 11 の外" in x for x in g["chui"]), str(g["FAIL"])[:80])
+g = kae(kubi(["W_l_48_2"], kotei980__json=X_)); row("kotei980.json（表の欄）だけが違う：同じ", NUKE(g) and all("kotei980.json" in x for x in SH(g))); g = kae(kubi(["W_l_48_2"], stop__py=X_)); row("stop.py だけが違う：同じ", NUKE(g))
+q = kubi(["W_l_48_2"], run980__py=None); g = kae(q); row("run980.py の SHA が頭に無い：欠け（INVALID → 判定不能）", FD(q["W_l_48_2"]) == ("INVALID", 7) and g["kumi"] == "判定不能"); q = kubi(["W_l_48_2"], theta__py=None); g = kae(q); row("ほかのファイルが頭に無い：札は替えず、並べる", FD(q["W_l_48_2"]) == ("読める", None) and g["kumi"] == "線の内" and "theta.py" in q["W_l_48_2"]["chui"][0])
+g = kae(kubi(["W_l_48_2"], atarashii__py=X_)); h = kae({**kubi(["W_l_48_2"], atarashii__py=X_), **kubi(["W_l_48_3"], atarashii__py=Z_)}); row("Y の一覧に無いファイル：並べるだけ。走りの間で違えば語を付けない", g["kumi"] == "線の内" and NUKE(h))
+g = Y.hantei({**{m: Q0[m] for m in Y.DAN[1]}, **kubi(["W_l_36_1"], run980__py=X_)}, 1); row("段 1 でも同じ", NUKE(g)); b = io.StringIO()
+with contextlib.redirect_stdout(b): Y.hyouji(kae(kubi(["W_l_48_2"], run980__py=X_)))
+row("画面にも、全部の走りの SHA の別れと「付けない」が出て、「線の内」の文は出ない", b.getvalue().count("【必ず並べる】台本の SHA：run980.py") == 2 and "14 本：付けない" in b.getvalue() and "書いてよい文" not in b.getvalue())
 # ---------- 4 S0 と入口 ----------
 print("## 床の S0 と、開く前の門")
 def s0(name="S0_l_48_1", f=None, kiru=None):
