@@ -5,11 +5,13 @@ python -I yomi_md_b.py <走りの置き場（名の入れ物の親。通し台�
 頭で、走りの物を 1 つも開かず、一覧も取らないうちに、門 tools/ops/open_gate.py の require_open を呼ぶ。門を飛ばす口は無い。
 
 走り 1 本の札（上から順に当て、最初の物）：
-  INVALID（行 1）：頭が読めて、ten か hyou が表と違う
-  FAIL（行 2）   ：died の在る行（壊れた行の字 "died" も）、または線に使う欄の有限でない数。欄の欠けや壊れた行が在っても
-  設定違い       ：頭のほかの設定が違う（並べる。組の語を付けない）
+  INVALID（行 1）：頭が読めて、ten か hyou が表と違うか無い
+  FAIL（行 2）   ：died の在る行（壊れた行の字 "died" も）、線に使う欄の有限でない数（壊れた行の中で欄の名が読める物も）、有限の値の和があふれる（発散）。欄の欠けや壊れた行が在っても
+  設定違い       ：頭のほかの設定の値が違う（並べる）
+  INVALID（行 1）：頭の欄が無い、余りの行（頭・lines が 2 つ、同じ歩が 2 度、歩が多い、知らない行。paused・resumed は数えない）
   NOT RUN        ：記録が無い、または done が無い（切れ）
   INVALID（行 1）：done なのに欠け・食い違い
+組の語（表の 3.2 節）：正しい設定の走りが FAIL なら「未達」。そうでなく、設定違いの走りが在れば（その走りの FAIL だけでも）語を付けない
   行 3・行 4（判定不能）、行 5（未達）、線の内（語は人が付ける）
 
 歩 n（記録 k = n + 1）：E_n^+ = E_step.before（終わりは done の E_next[0]）、E_{n+1}^- = E_step.after、L_n^+ = kn.L0、L_{n+1}^- = kn.L1（終わりの L^+ は L1）、P = work、Phi = E_step.visc
@@ -24,7 +26,7 @@ ident_dn_max：max_n |d_n - (-2 work_s - work_e - drop + sg mu dA)|（両辺の�
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
-import sys, json, math, hashlib, importlib.util, resource
+import sys, json, math, re, hashlib, importlib.util, resource
 resource.setrlimit(resource.RLIMIT_AS, (2 * 2**30, 2 * 2**30))
 from fractions import Fraction as Fr
 import numpy as np
@@ -34,11 +36,18 @@ HYOU_SHA = "3a7a505a8a2c32b54e383e6740ee34682ac332b7dddfbaa9a5a5c6a7c3154017"   
 KOTEI_SHA = "a628b7e83f2281129076d6f7896ea3b5e3b9c985f429560c7a8fa4782e46340c"      # 流す版 Y（36db5408）の kotei980.json。力の数はここからしか辿れない
 TEN_SU = 256
 KUMI = "980-M4d-256"
+DSURF_HABA = 1e-12      # 欄 dsurf と gamma (L1 - L0) の食い違いと見る幅：差 > DSURF_HABA x gamma x (|L0| + |L1|)
 NA = ["MD_l_36_1", "MD_h_36_1"]
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SEN = ("1", "1a", "2", "3", "4", "5", "6", "7", "8")      # 出力の形は a〜c の台本と同じ。5〜8 は d に無く、いつも null
-# 線に使う欄（有限でない数は FAIL）。歩 0 は area だけ
-TSUKAU = [("E_step", "before"), ("E_step", "after"), ("E_step", "visc"), ("work",)] + [("kn", k) for k in ("work_s", "work_e", "dA", "mu", "L0", "L1", "sg", "n_pts", "n_curve")]
+# 線の式に入る欄
+SHIKI = [("E_step", "before"), ("E_step", "after"), ("E_step", "visc"), ("work",)] + [("kn", k) for k in ("work_s", "work_e", "dA", "mu", "L0", "L1", "sg", "n_pts", "n_curve")]
+# 線に使う欄と同じに扱う物（有限でない数は FAIL、無ければ INVALID）。歩 0 は area だけ
+TSUKAU = SHIKI + [("dsurf",), ("area",)] + [("stop", k) for k in ("curve", "solve", "theta", "map")]
+# 記録だけの欄（有限でない数と欠けは INVALID）。ほかの欄の有限でない数は並べるだけ
+KIROKU = [(k,) for k in ("u_rho", "umax_L", "umax_H", "E", "kin_U")]
+KIROKU_AYUMI = [("kn", k) for k in ("dual_s", "dual_e", "drop")]
+TOKEN = re.compile(r'''"(?:[^"\\]|\\.)*"|[{}\[\],:]|[^\s{}\[\],:"]+''')
 
 
 def mon():
@@ -111,10 +120,57 @@ def hiku(q, michi):
     return q
 
 
+def yuugen(v):
+    """倍精度の有限の数か（大きすぎる整数は、有限でないと見る）"""
+    try:
+        return math.isfinite(v)
+    except OverflowError:
+        return False
+
+
+def chikai(x, v):
+    return suu(x) and yuugen(x) and math.isclose(x, v, rel_tol=1e-12)
+
+
+def kowareta_hiyuugen(l):
+    """読めない行の中で、欄の名（入れ物の道）が読めて、値が NaN・Infinity の、線に使う欄"""
+    o, st, key, mae = [], [], None, None
+    for m in TOKEN.finditer(l):
+        t = m.group()
+        if t in "{[":
+            st.append([t, key, 0])
+            key = None
+        elif t in "}]":
+            if st:
+                st.pop()
+            key = None
+        elif t == ",":
+            if st and st[-1][0] == "[":
+                st[-1][2] += 1
+            else:
+                key = None
+        elif t == ":":
+            key = mae
+        elif t[0] == '"':
+            mae = t[1:-1]
+        elif t in ("NaN", "Infinity", "-Infinity"):
+            if st and st[-1][0] == "[":
+                if st[-1][1] == "E_next" and st[-1][2] == 0:
+                    o.append("E_next")
+            else:
+                michi = tuple(e[1] for e in st if e[1] is not None) + (key,)
+                o += [".".join(f) for f in TSUKAU if michi[-len(f):] == f]
+    return o
+
+
+class Hassan(Exception):
+    """有限の値の式があふれた"""
+
+
 def kazu(v, na):
     if not suu(v):
         raise Kakeru(f"欄が欠けた：{na}")
-    if not math.isfinite(v):
+    if not yuugen(v):
         raise Kakeru(f"有限でない数：{na}")
     return v
 
@@ -184,6 +240,8 @@ def hozon(r1, b, l, g, area0):
         o["sen1"].append(math.fsum((b[n + 1], -b[n], -P, -W, -K)))
         if "drop" in k and suu(k["drop"]):
             o["sa"].append(abs(d - math.fsum((-2 * k["work_s"], -k["work_e"], -k["drop"], men))))
+    if not all(yuugen(v) for x in o.values() for v in (x if isinstance(x, list) else [x])):
+        raise Hassan()
     return o
 
 
@@ -191,8 +249,11 @@ def sen_no_retsu(o):
     """線ごとの、歩の左辺 − 右辺"""
     kei = lambda x: [math.fsum(x[:i + 1]) for i in range(len(x))]
     R, S = kei(o["r"]), kei([max(v, 0.) for v in o["s"]])
-    return {"1": o["sen1"], "1a": [d - k for d, k in zip(o["d"], o["K"])], "2": [a - v / 1000 for a, v in zip(R, o["V"])],
-            "3": [-v / 100 - a for a, v in zip(R, o["V"])], "4": [a - v / 1000 for a, v in zip(S, o["V"])]}
+    x = {"1": o["sen1"], "1a": [d - k for d, k in zip(o["d"], o["K"])], "2": [a - v / 1000 for a, v in zip(R, o["V"])],
+         "3": [-v / 100 - a for a, v in zip(R, o["V"])], "4": [a - v / 1000 for a, v in zip(S, o["V"])]}
+    if not all(yuugen(v) for y in x.values() for v in y):
+        raise Hassan()
+    return x
 
 
 class Hashiri:
@@ -201,6 +262,7 @@ class Hashiri:
         s.hyou_ok, s.complete, s.wake, s.chui, s.sai = False, False, [], [], {}
         s.lines = {k: dict(**{"pass": None}, worst=None) for k in SEN}
         s.ident = s.row = s.word = s.fuda = None
+        s.chigai = []                            # 頭の、値の違う設定
         s.aru = False                            # 記録（log）が在る
         s.handan(hyou, kz, ks)
 
@@ -218,51 +280,104 @@ class Hashiri:
         hd = [q["head"] for q in L if "head" in q]
         hs = [h for h in hd if isinstance(h, dict)]
         s.hyou_ok = bool(hs) and all(h.get("hyou") == hyou == kz["hyou"]["Md"]["v"] == HYOU_SHA for h in hs)
-        ten_ok = all(type(h.get("ten")) is int and h["ten"] == TEN_SU for h in hs)
+        ten_ok = all(suu(h.get("ten")) and h["ten"] == TEN_SU for h in hs)
         if hs and not (s.hyou_ok and ten_ok):     # この組の走りではない。died より先
-            return s.kimeru("INVALID", 1, "判定不能", "INVALID（この組の走りではない。P 統括へ）：" + "、".join(([] if s.hyou_ok else ["hyou が、固定の表の SHA-256 と違う"]) + ([] if ten_ok else [f"頭の ten が {TEN_SU} でない"])))
-        chigai = s.settei(hs[0], kz, ks) if hs else []
+            try:
+                s.koe(hs, kz)
+            except Hassan:
+                s.chui.append("超えは数えられない（式があふれる）")
+            return s.kimeru("INVALID", 1, "判定不能", "INVALID（この組の走りではない。P 統括へ）：" + "、".join(([] if s.hyou_ok else ["hyou が無いか、固定の表の SHA-256 と違う"]) + ([] if ten_ok else [f"頭の ten が無いか、{TEN_SU} でない"])))
+        chigai, nashi = s.settei(hs[0], kz, ks) if hs else ([], [])
+        s.chigai = chigai
+        kaku = (["頭の設定も違う：" + "・".join(chigai)] if chigai else []) + (["頭の欄が無い：" + "・".join(nashi)] if nashi else [])
         fail = [f"歩 {q['died']} で止まった（{q.get('why', '')}）" for q in L if "died" in q]
         fail += [f"読めない {i} 行目に died の字が在る" for i, l in bad if '"died"' in l]
-        yuugen = s.yuugen_de_nai(L)
-        if yuugen:
-            fail.append("線に使う欄が有限でない数：" + "、".join(yuugen))
+        yuugen_ = s.yuugen_de_nai(L) + [f"読めない {i} 行目の {m}" for i, l in bad for m in kowareta_hiyuugen(l)]
+        if yuugen_:
+            fail.append("線に使う欄が有限でない数：" + "、".join(yuugen_))
+        try:
+            s.koe(hs, kz)
+        except Hassan:
+            fail.append("発散：有限の値の式があふれる")
         if fail:
-            s.koe(hs, kz)
-            return s.kimeru("FAIL", 2, "未達", "FAIL（行 2）：" + "、".join(fail), *(["頭の設定も違う：" + "・".join(chigai)] if chigai else []))
+            return s.kimeru("FAIL", 2, "未達", "FAIL（行 2）：" + "、".join(fail), *kaku)
         if chigai:
-            s.koe(hs, kz)
-            return s.kimeru("設定違い", None, None, "頭の設定が違う：" + "・".join(chigai))
+            return s.kimeru("設定違い", None, None, "頭の設定が違う：" + "・".join(chigai), *kaku[1:])
+        amari = s.amari(kz)
+        if nashi or amari:
+            return s.kimeru("INVALID", 1, "判定不能", *(["頭の欄が欠けた：" + "・".join(nashi)] if nashi else []), *(["余りの行：" + "・".join(amari)] if amari else []))
         if not any("done" in q for q in L):
-            s.koe(hs, kz)
             return s.kimeru("NOT RUN", None, None, "切れた（done も died も無い）")
         try:
             s.zenbu(kz)
-        except (Kakeru, OSError, ValueError, TypeError, KeyError, OverflowError) as e:
-            s.lines = {k: dict(**{"pass": None}, worst=None) for k in SEN}
-            s.ident = None
-            s.koe(hs, kz)
+        except Hassan:
+            s.keshi()
+            return s.kimeru("FAIL", 2, "未達", "FAIL（行 2）：発散：有限の値の式があふれる")
+        except (Kakeru, OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError, ZeroDivisionError) as e:
+            s.keshi()
             return s.kimeru("INVALID", 1, "判定不能", str(e) if isinstance(e, Kakeru) else f"読めない（{type(e).__name__}）")
         s.complete = True
         s.go()
 
+    def keshi(s):
+        s.lines = {k: dict(**{"pass": None}, worst=None) for k in SEN}
+        s.ident = None
+
     def settei(s, h, kz, ks):
-        """ten・hyou のほかの、違う頭の欄の名"""
-        o = []
-        if h.get("name") != s.name: o.append("name")
-        if h.get("kn") is not True: o.append("kn")
-        if h.get("force") is not True: o.append("force")
+        """ten・hyou のほかの、頭の欄の (値の違う名, 無い名)"""
+        _, drop, n, pos = s.name.split("_")
+        nc = 2 * int(n) // 3
+        chigau, nashi = [], []
+
+        def miru(na, ok, q=h, k=None):
+            k = k or na
+            if k not in q:
+                nashi.append(na)
+            elif not ok(q[k]):
+                chigau.append(na)
+
+        onaji = lambda v: lambda x: type(x) is type(v) and x == v
+        miru("name", onaji(s.name))
+        miru("kn", lambda x: x is True)
+        miru("force", lambda x: x is True)
+        miru("load", lambda x: x is False)
+        miru("kind", onaji("MD"))
+        miru("drop", onaji(drop))
+        miru("pos", onaji(pos))
+        miru("kazu", lambda x: x is None)
+        miru("Nc", lambda x: chikai(x, nc))
+        miru("NTH", lambda x: chikai(x, TEN_SU * nc))
+        ten2 = lambda v: lambda x: isinstance(x, list) and len(x) == 2 and all(chikai(a, b) for a, b in zip(x, v))
+        miru("center", ten2([.5 + c / int(n) for c in kz["kyotsu"]["ichi"]["v"][pos]]))
+        miru("U", ten2([0., 0.]))
         sh = h.get("sha256")
-        if not isinstance(sh, dict) or sh.get("kotei980.json") != ks: o.append("sha256 の kotei980.json")
+        if isinstance(sh, dict):
+            miru("sha256 の kotei980.json", lambda x: x == ks, sh, "kotei980.json")
+        else:
+            (chigau if "sha256" in h else nashi).append("sha256 の kotei980.json")
         for k, v in kitei_no_kazu(kz, s.name).items():
-            x = h.get(k)
-            if x is not None and not (suu(x) and math.isclose(x, v, rel_tol=1e-12)):
-                o.append(k)
+            miru(k, lambda x: chikai(x, v))
+        return chigau, nashi
+
+    def amari(s, kz):
+        """流す台本の正しい記録からは出ない行。paused・resumed は数えない"""
+        L, o = s.L, []
+        M = kitei_no_kazu(kz, s.name)["M"]
+        for k in ("head", "lines"):
+            if sum(k in q for q in L) > 1:
+                o.append(f"{k} が 2 つ以上")
+        ks = [q["rec"].get("k") for q in L if isinstance(q.get("rec"), dict)]
+        if any(type(k) is not int or not 0 <= k <= M for k in ks):
+            o.append("歩の番号が 0〜M の外")
+        if len(ks) != len({repr(k) for k in ks}):
+            o.append("同じ歩が 2 度")
+        if any(not set(q) & {"head", "lines", "rec", "done", "died", "paused", "resumed"} for q in L):
+            o.append("知らない行")
         return o
 
     def yuugen_de_nai(s, L):
         o = []
-        warui = lambda v: suu(v) and not math.isfinite(v)
+        warui = lambda v: suu(v) and not yuugen(v)
         for q in L:
             a = q.get("rec")
             if isinstance(a, dict):
@@ -276,7 +391,7 @@ class Hashiri:
         return o
 
     def koe(s, hs, kz):
-        """読み切らない走りで、記録の始めから続けて読める歩だけに線を当て、超えを並べる（札も語も替えない）"""
+        """記録の始めから続けて読める歩だけに線を当て、超えを並べる（超えは札も語も替えない。式があふれれば Hassan）"""
         try:
             h = hs[0]
             g = kitei_no_kazu(kz, s.name)
@@ -285,18 +400,18 @@ class Hashiri:
                 a = q.get("rec")
                 if isinstance(a, dict) and type(a.get("k")) is int:
                     r.setdefault(a["k"], a)
-            yoi = lambda a: all(suu(hiku(a, m)) and math.isfinite(hiku(a, m)) for m in TSUKAU)
+            yoi = lambda a: all(suu(hiku(a, m)) and yuugen(hiku(a, m)) for m in SHIKI)
             m = 0
             while m + 1 in r and yoi(r[m + 1]):
                 m += 1
             area0 = hiku(r.get(0), ("area",))
-            if not m or not (suu(area0) and math.isfinite(area0) and area0 > 0):
+            if not m or not (suu(area0) and yuugen(area0) and area0 > 0):
                 return
             r1 = [r[k] for k in range(1, m + 1)]
             b = [a["E_step"]["before"] for a in r1]
             l = [a["kn"]["L0"] for a in r1]
             nx = [q["E_next"][0] for q in s.L if "done" in q and isinstance(q.get("E_next"), list) and q["E_next"]]
-            owari = m == g["M"] and nx and suu(nx[0]) and math.isfinite(nx[0])
+            owari = m == g["M"] and nx and suu(nx[0]) and yuugen(nx[0])
             if owari:
                 x = sen_no_retsu(hozon(r1, b + [nx[0]], l + [r1[-1]["kn"]["L1"]], g["SGM"], area0))
             else:                                # 最後の歩は、次の歩の E^+ が無いので、線 1a だけ
@@ -306,7 +421,9 @@ class Hashiri:
             s.sai["koe"] = dict(ayumi=m, sen=koeta, head_name=h.get("name"))
             if koeta:
                 s.chui.append("超え（参考。札も語も替えない）：" + "、".join(f"線 {k}（歩 {v}）" for k, v in koeta.items()))
-        except (ValueError, TypeError, KeyError, OverflowError, IndexError) as e:
+        except (OverflowError, ValueError):     # 欄は有限と見てあるので、和か積があふれた
+            raise Hassan()
+        except (TypeError, KeyError, AttributeError, IndexError, ZeroDivisionError) as e:
             s.chui.append(f"超えは数えられない（{type(e).__name__}）")
 
     def zenbu(s, kz):
@@ -322,7 +439,11 @@ class Hashiri:
         M = h["M"]
         if type(M) is not int:
             raise Kakeru("head の M の形が違う")
+        if not any(isinstance(q.get("lines"), dict) for q in L):
+            raise Kakeru("lines の行が欠けた")
         r = [q["rec"] for q in L if "rec" in q]
+        if not all(isinstance(a, dict) for a in r):
+            raise Kakeru("rec の形が違う（null ほか）")
         if [a.get("k") for a in r] != list(range(M + 1)):
             raise Kakeru("歩が欠けたか、重なった")
         end = [q for q in L if "done" in q]
@@ -333,13 +454,19 @@ class Hashiri:
             raise Kakeru("欄が欠けた：E_next")
         Eend = kazu(nx[0], "E_next")
         for a in r:
-            for k in ("area", "u_rho", "umax_L", "umax_H"):
-                toru(a, k)
+            toru(a, "area")
+            for m in KIROKU:
+                toru(a, *m)
         if not r[0]["area"] > 0:
             raise Kakeru("始めの面積が正でない")
         for a in r[1:]:
-            for m in TSUKAU + [("stop", "theta"), ("stop", "map")] + [("kn", k) for k in ("dual_s", "dual_e", "drop")]:
+            for m in TSUKAU + KIROKU_AYUMI:
                 toru(a, *m)
+            if "cells" not in a:
+                raise Kakeru(f"欄が欠けた：歩 {a['k']} の cells")
+            k_, g_ = a["kn"], h["SGM"]
+            if abs(a["dsurf"] - g_ * (k_["L1"] - k_["L0"])) > DSURF_HABA * g_ * (abs(k_["L0"]) + abs(k_["L1"])):
+                raise Kakeru(f"歩 {a['k']} の dsurf が gamma (L1 - L0) と食い違う")
             if a["kn"]["sg"] != h["SGM"]:
                 raise Kakeru("kn.sg が head の SGM と違う")
         C = []
@@ -348,7 +475,7 @@ class Hashiri:
             if c.ndim != 1 or len(c) < 6 or ce.shape != (2,):
                 raise Kakeru(f"s_{k:03d}.npz の形が違う")
             C.append((c.astype(complex), ce.astype(float)))
-            if k and "cells" in r[k] and [int(v) for v in ce] != r[k]["cells"]:
+            if k and [int(v) for v in ce] != r[k]["cells"]:
                 raise Kakeru(f"歩 {k} の cells が、log と状態で違う")
             if k:
                 cm, _ = npz(f"{s.d}/st_{k:03d}.npz", "cm", "ym")
@@ -369,6 +496,13 @@ class Hashiri:
             q = json.load(open(s.d + "/deguchi.json", encoding="utf-8"))
         except ValueError:
             raise Kakeru("deguchi.json が読めない")
+        if not isinstance(q, dict):
+            raise Kakeru("deguchi.json の形が違う")
+        if "log_sha256" not in q:
+            raise Kakeru("欄が欠けた：deguchi.json の log_sha256")
+        for k, v in (("name", s.name), ("steps", M)):
+            if type(q.get(k)) is not type(v) or q[k] != v:
+                raise Kakeru(f"deguchi.json の {k} が無いか、違う")
         for k, f in (("log_sha256", "log"), ("gate_sha256", "gate.jsonl")):
             if k not in q:
                 s.chui.append(f"deguchi.json に {k} が無く、照らせない")
@@ -377,7 +511,12 @@ class Hashiri:
         if h.get("start_sha256") not in (None, hashlib.sha256(C[0][0].tobytes()).hexdigest()):
             s.chui.append("始めの曲線が、head の start_sha256 と違う")
         s.sai["yuugen_de_nai_ran"] = hoka(r)
-        s.ateru(r, Eend, h["SGM"])
+        if s.sai["yuugen_de_nai_ran"]:
+            s.chui.append("記録に有限でない数の在る欄（線にも記録の照らしにも使わない。並べるだけ）：" + "・".join(s.sai["yuugen_de_nai_ran"]))
+        try:
+            s.ateru(r, Eend, h["SGM"])
+        except (OverflowError, ValueError):
+            raise Hassan()
 
     def ateru(s, r, Eend, g):
         b = [a["E_step"]["before"] for a in r[1:]] + [Eend]
@@ -420,18 +559,18 @@ def yomu_gate(f):
 
 
 def kumi_no_go(H):
-    """d の語（表の 3.2 節）。FAIL が在れば未達。2 本とも記録が無い・設定違いが在る時は語を付けない。次に判定不能。残りは人"""
+    """d の語（表の 3.2 節）。正しい設定の FAIL が在れば未達。設定違いが在る・2 本とも記録が無い時は語を付けない。次に判定不能。残りは人"""
     narabi = "、".join(f"{q.name}：{q.fuda}" + (f" 行 {q.row}" if q.row else "") + (f"（{'・'.join(q.wake)}）" if q.wake else "") for q in H)
     chui = [f"{q.name}：{'・'.join(q.chui)}" for q in H if q.chui]
     kazoe = f"止まった走り（行 2）{sum(q.row == 2 for q in H)} 本・NOT RUN {sum(q.fuda == 'NOT RUN' for q in H)} 本・欠けた走り（行 1）{sum(q.row == 1 for q in H)} 本"
     o = lambda row, word, *t: dict(row=row, word=word, note="。".join([*t, narabi, kazoe] + chui))
-    a = [q for q in H if q.fuda == "FAIL"]
+    a = [q for q in H if q.fuda == "FAIL" and not q.chigai]
     if a:
         return o(min(q.row for q in a), "未達", "d の 2 本の読み")
     if not any(q.aru for q in H):
         return o(None, None, "語を付けない：2 本とも記録が無い（流していないなら、新しい語を付けない。置き場の違いは人が見る）")
-    if any(q.fuda == "設定違い" for q in H):
-        return o(None, None, "組の語を付けない：頭の設定が違う走りが在る")
+    if any(q.chigai for q in H):
+        return o(None, None, "組の語を付けない：頭の設定が違う走りが在る（P 統括へ）")
     a = [q for q in H if q.fuda in ("INVALID", "NOT RUN", "判定不能")]
     if a:
         return o(min((q.row for q in a if q.row), default=None), "判定不能", "d の 2 本の読み")

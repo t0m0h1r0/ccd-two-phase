@@ -101,7 +101,9 @@ def main(moto, kotei, hyou, oki, kowashi=None):
         if na in ("work_otosu", "work_gyaku") and not o["runs"][T.A]["ident_dn_max"] > .002: w.append("両辺が合ってしまう")
         if na == "zenbu" and "条件付きか達成済みか" not in nt: w.append("人が付ける字")
         if na.startswith("set_") and fuda_nai(nt): w.append("違う欄が並ばない")
-        if na in ("kire_koe", "kake_koe") and "超え（参考。札も語も替えない）：線 " not in nt: w.append("超えが並ばない")
+        if na == "nan_hi" and "並べるだけ" not in nt: w.append("比の欄が並ばない")
+        if na.startswith("hassan_") and "発散" not in nt: w.append("発散の字")
+        if na in ("kire_koe", "kake_koe", "ten_koe") and "超え（参考。札も語も替えない）：線 " not in nt: w.append("超えが並ばない")
         if na == "ryouhou_nai" and "2 本とも記録が無い" not in nt: w.append("流していないの字")
         if na == "cells" and "替わった歩：3" not in nt: w.append("cells の字")
         if na.startswith(("ten_", "hyou_")) and ("で止まった" in nt or "INVALID（この組の走りではない" not in nt): w.append("INVALID の字")
@@ -138,6 +140,8 @@ def fuda_nai(nt):
 KOWASHI = {      # 壊した写し。試しが外れを出す事を見る
     "end_V": ('o["V"].append(Vk)', 'o["V"].append(Vk); o["V"][:] = [Vk] * len(o["V"])'),
     "ten_minai": ("if hs and not (s.hyou_ok and ten_ok):", "if hs and not s.hyou_ok:"),
+    "chigai_fail": ('q.fuda == "FAIL" and not q.chigai', 'q.fuda == "FAIL"'),
+    "kowareta_minai": ('for i, l in bad for m in kowareta_hiyuugen(l)', 'for i, l in bad for m in []'),
     "died_saki": ("if hs and not (s.hyou_ok and ten_ok):", 'if hs and not (s.hyou_ok and ten_ok) and not any("died" in q for q in L):'),
     "fu_minai": ('("負の仕事の和", "fu_no_shigoto")', '("負の仕事の和", "sumPhi")'),
 }

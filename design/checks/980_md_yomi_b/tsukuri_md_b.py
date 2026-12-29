@@ -47,6 +47,13 @@ def kw(f):
     return lambda q: q.kowasu.append(f)
 
 
+def gyou_kowasu(f):
+    def g(d):
+        t = open(d + "/log").read().splitlines(True)
+        open(d + "/log", "w").write("".join(f(t)))
+    return kw(g)
+
+
 def hd(**k):
     return lambda q: q.h.update(**k)
 
@@ -119,7 +126,7 @@ baai("nan_hoka", {B: jk(lambda J: rec(J, 0).update(e_L=math.nan, sat=math.inf))}
 shinu = jk(lambda J: J[:4] + [dict(died=2, why="RuntimeError: stop line not reached")])
 IV = lambda run=A: {run: ("INVALID", 1, "")}
 baai("ten_64", {A: hd(ten=64)}, IV(), GH(1))
-baai("ten_shousuu", {A: hd(ten=256.)}, IV(), GH(1))
+baai("shousuu_256", {A: hd(ten=256.)})
 baai("ten_nai", {A: lambda q: q.h.pop("ten") and None}, IV(), GH(1))
 baai("hyou_chigau", {B: hd(hyou="0" * 64)}, IV(B), GH(1))
 baai("ten_died", {A: ryou(hd(ten=64), shinu)}, IV(), GH(1))
@@ -135,18 +142,77 @@ baai("set_M", {A: lambda q: q.h.update(M=5, tau=q.h["T"] / 5)}, SC())
 baai("set_ten_ga_nai_hoka", {A: hd(muH=.001), B: kw(lambda d: os.remove(d + "/gate.jsonl"))}, {A: ("設定違い", None, ""), B: ("INVALID", 1, "")})
 FD = lambda run=A: {run: ("FAIL", 2, "")}
 GD = (2, "未達")
-baai("set_died", {A: ryou(hd(muL=1e-4), shinu)}, FD(), GD)
+baai("set_died", {A: ryou(hd(muL=1e-4), shinu)}, FD())      # FAIL が設定違いの走りだけ：組の語なし
+baai("set_sen", {A: ryou(hd(muL=1e-4), oku(s=lambda q: [-1.5e-3 * V(q), 1.5e-3 * V(q), 0., 0.]))}, SC())
 baai("set_to_FAIL", {A: hd(muL=1e-4), B: oku(s=lambda q: [-1.5e-3 * V(q), 1.5e-3 * V(q), 0., 0.])}, {**SC(), B: ("FAIL", 5, "4")}, GF)
+for _k, _v in (("NTH", 4096), ("Nc", 16), ("kind", "MA"), ("drop", "h"), ("pos", "2"), ("kazu", {"file": "x"}), ("center", [.5, .51]), ("U", [1., 0.]), ("load", True), ("force", 1)):
+    baai("set_h_" + _k, {A: hd(**{_k: _v})}, SC())
+baai("set_M_ookii", {A: hd(M=10**400)}, SC())
+
+
+def otosu(k):
+    return lambda q: q.h.pop(k) and None or None
+
+
+for _k in ("NTH", "Nc", "kind", "drop", "pos", "kazu", "center", "U", "load", "force", "kn", "name", "sha256"):
+    baai("atama_nai_" + _k, {A: otosu(_k)}, IV(), GH(1))
+baai("atama_nai_died", {A: ryou(otosu("force"), shinu)}, FD(), GD)
+baai("atama_nai_kire", {A: ryou(otosu("force"), jk(lambda J: J[:-1]))}, IV(), GH(1))
+
+
+def kae_ran(k, f):
+    return jk(lambda J: f(rec(J, k)) and None)
+
+
+for _k in ("curve", "solve", "theta", "map"):
+    baai("nan_stop_" + _k, {A: kae_ran(2, lambda a, _k=_k: a["stop"].update({_k: math.nan}))}, FD(), GD)
+baai("stop_curve_nai", {A: kae_ran(2, lambda a: a["stop"].pop("curve"))}, IV(), GH(1))
+baai("nan_area_2", {A: kae_ran(2, lambda a: a.update(area=math.nan))}, FD(), GD)
+for _k in ("E", "kin_U", "umax_L"):
+    baai("nan_kiroku_" + _k, {A: kae_ran(2, lambda a, _k=_k: a.update({_k: math.nan}))}, IV(), GH(1))
+baai("nan_hi", {A: kae_ran(2, lambda a: a.update(e_L=math.inf, q_mid=math.nan))})
+baai("nan_dsurf", {A: kae_ran(2, lambda a: a.update(dsurf=math.nan))}, FD(), GD)
+baai("dsurf_nai", {A: kae_ran(2, lambda a: a.pop("dsurf"))}, IV(), GH(1))
+baai("dsurf_chigau", {A: kae_ran(2, lambda a: a.update(dsurf=a["dsurf"] + 1e-9))}, IV(), GH(1))
+baai("hassan_work", {A: jk(lambda J: [rec(J, k).update(work=1e308) for k in (1, 2, 3)] and None)}, FD(), GD)
+baai("hassan_visc", {A: jk(lambda J: [rec(J, k)["E_step"].update(visc=1.7e308, after=1.7e308) for k in (1, 2)] and None)}, FD(), GD)
+baai("ookii_n_pts", {A: kae_ran(2, lambda a: a["kn"].update(n_pts=10**400))}, FD(), GD)
+baai("ookii_u_rho", {A: kae_ran(2, lambda a: a.update(u_rho=10**400))}, IV(), GH(1))
+baai("rec_null", {A: jk(lambda J: J[:-1] + [dict(rec=None)] + J[-1:])}, IV(), GH(1))
+# 壊れた行の中の、欄の名の読める NaN・inf
+kowasu_nan = lambda s: gyou_kowasu(lambda t: t[:3] + [s + "\n"] + t[3:])
+baai("kowareta_work", {A: kowasu_nan('{"rec": {"k": 2, "work": NaN, "E_st')}, FD(), GD)
+baai("kowareta_stop", {A: kowasu_nan('{"rec": {"k": 2, "stop": {"curve_it": 9, "map": Infinity, "x')}, FD(), GD)
+baai("kowareta_after", {A: kowasu_nan('{"rec": {"E_step": {"before": 1.0, "after": -Infinity')}, FD(), GD)
+baai("kowareta_E_next", {A: gyou_kowasu(lambda t: t[:-1] + ['{"done": true, "E_next": [NaN, 0.'])}, FD(), GD)
+baai("kowareta_hoka", {A: kowasu_nan('{"rec": {"kn": {"before": NaN}, "e_L": NaN')}, IV(), GH(1))
+# 出口の記録・lines・余りの行・cells
+
+
+def deguchi(f):
+    def g(d):
+        q = json.load(open(d + "/deguchi.json"))
+        f(q)
+        json.dump(q, open(d + "/deguchi.json", "w"))
+    return kw(g)
+
+
+baai("deguchi_log_nai", {A: deguchi(lambda q: q.pop("log_sha256"))}, IV(), GH(1))
+baai("deguchi_steps", {A: deguchi(lambda q: q.update(steps=3))}, IV(), GH(1))
+baai("deguchi_name", {A: deguchi(lambda q: q.update(name="MD_h_36_1"))}, IV(), GH(1))
+baai("lines_nai", {A: jk(lambda J: [q for q in J if "lines" not in q])}, IV(), GH(1))
+baai("paused_resumed", {A: jk(lambda J: J[:4] + [dict(paused=1, secs=1.), dict(resumed=1)] + J[4:])})
+baai("amari_shiranai", {A: jk(lambda J: J[:3] + [dict(x=1)] + J[3:])}, IV(), GH(1))
+baai("amari_atama", {A: jk(lambda J: J[:1] + J)}, IV(), GH(1))
+baai("amari_atama_kire", {A: jk(lambda J: (J[:1] + J)[:-1])}, IV(), GH(1))
+baai("amari_onaji_ho", {A: jk(lambda J: J[:-1] + J[-2:])}, IV(), GH(1))
+baai("amari_ho_5", {A: jk(lambda J: J[:-1] + [dict(rec=dict(J[-2]["rec"], k=5))] + J[-1:])}, IV(), GH(1))
+baai("cells_nai", {A: kae_ran(2, lambda a: a.pop("cells"))}, IV(), GH(1))
+baai("ten_hassan", {A: ryou(hd(ten=64), jk(lambda J: [rec(J, k).update(work=1e308) for k in (1, 2, 3)] and None))}, IV(), GH(1))
+baai("ten_koe", {A: ryou(hd(ten=64), oku(s=lambda q: [-1.5e-3 * V(q), 1.5e-3 * V(q), 0., 0.]))}, IV(), GH(1))
 # ---- died と有限でない数：欠けや壊れた行が在っても FAIL
 baai("died", {A: shinu}, FD(), GD)
 baai("died_1", {B: jk(lambda J: J[:3] + [dict(died=1, why="LinAlgError: x")])}, FD(B), GD)
-
-
-def gyou_kowasu(f):
-    def g(d):
-        t = open(d + "/log").read().splitlines(True)
-        open(d + "/log", "w").write("".join(f(t)))
-    return kw(g)
 
 
 baai("died_kowareta_gyou", {A: ryou(shinu, gyou_kowasu(lambda t: t[:2] + ["{kowareta\n"] + t[2:]))}, FD(), GD)
