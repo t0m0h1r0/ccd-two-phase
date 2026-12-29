@@ -42,6 +42,9 @@ def yomu(kae={}, dan=1, D=nise_D, mae=None, nashi=(), gate=nise_mon, Z=Y):
     for n in Y.DAN[dan]:
         if n in kae: tsukuru(d, n, **kae[n])
         elif n not in nashi: os.symlink(f"{BASE}/{N_}{n}", f"{d}/{N_}{n}")
+    for n in Y.DAN[1] if dan == 2 and mae else ():      # --mae を渡す段 2 は、段 1 の記録の頭も見る。kae に段 1 の名を書けば、--mae を作った時と同じ作りにする
+        if n in kae: tsukuru(d, n, **kae[n])
+        else: os.symlink(f"{BASE}/{N_}{n}", f"{d}/{N_}{n}")
     r = json.loads(json.dumps(Y.kiyoi(Z.yomu(d, dan, mae, gate, D, N_)), allow_nan=False)); shutil.rmtree(d); return r
 def miru(na, n, f, g, hoka="7", wake=None, dan=1, **k):
     """n の札が (f, 行 g)。ほかの走りは、hoka = "7" なら全部 行 7"""
@@ -122,7 +125,7 @@ def main():
     for p in ("L0", "L1"): miru(f"無しの走りの {p} の欠けは数えない", P0, H, 7, kae={P0: dict(rec=kaeru(100, "kn", p, kesu=True))}); miru(f"無しの走りの {p} の NaN は数えない", P0, H, 7, kae={P0: dict(rec=kaeru(100, "kn", p, v=math.nan))})
     miru("無しの走りの dual_s の欠けは数える（残りの和）", P0, "INVALID", 1, kae={P0: dict(rec=kaeru(100, "kn", "dual_s", kesu=True))})
     miru("inf：E_next", PS, F, 2, kae={PS: dict(end=lambda e: e.update(E_next=[1., math.inf]))}); miru("欠け：E_next", PS, "INVALID", 1, kae={PS: dict(end=lambda e: e.pop("E_next"))}); miru("NaN ＋ ほかの欄の欠け", PS, F, 2, kae={PS: dict(rec=lambda k, a: (kaeru(100, "surf_U", v=math.nan)(k, a), kaeru(50, "kn", "mu", kesu=True)(k, a)))}); miru("NaN ＋ done なし", PS, F, 2, kae={PS: dict(rec=kaeru(9, "dumax_L", v=-math.inf), moji=lambda L: L[:30])}); miru("NaN が抜けた歩の後の、読めた行", PS, F, 2, kae={PS: dict(rec=kaeru(100, "surf_U", v=math.nan), moji=lambda L: L[:50] + L[51:200])}); miru("真偽値の欄は欠け", PS, "INVALID", 1, kae={PS: dict(rec=kaeru(9, "kn", "mu", v=True))}); r = miru("NaN：無しの走り", P0, F, 2, hoka="", kae={P0: dict(rec=kaeru(9, "surf_U", v=math.nan))}); tsuji("無しの走りの 𝓔′ が NaN → 比べる走りは INVALID", r["hashiri"][PS]["fuda"] == "INVALID")
-    miru("壊れた行（途中の字切れ）", PS, "INVALID", 1, wake="壊れた行", kae={PS: dict(moji=lambda L: L[:50] + [L[50][:40]] + L[51:])}); miru("壊れた行（知らない種類）", PS, "INVALID", 1, kae={PS: dict(moji=lambda L: L[:5] + ['{"x": 1}'] + L[5:])}); miru("歩が 1 つ抜けた", PS, "INVALID", 1, kae={PS: dict(moji=lambda L: L[:50] + L[51:])}); miru("最後の歩が無い（done は在る）", PS, "INVALID", 1, wake="行のはず", kae={PS: dict(moji=lambda L: L[:-2] + L[-1:])}); miru("resumed・paused の行は壊れと見ない", PS, H, 7, kae={PS: dict(moji=lambda L: L[:50] + ['{"paused": 47, "secs": 1.0}', '{"resumed": 47}'] + L[50:])}); miru("空の記録", PS, "NOT RUN", None, kae={PS: dict(moji=lambda L: [])}); miru("lines の行が無い", PS, "INVALID", 1, kae={PS: dict(moji=lambda L: L[:1] + L[2:])}); miru("lines が NaN", PS, F, 2, kae={PS: dict(moji=lambda L: [L[0], L[1].replace("8.9e-16", "NaN")] + L[2:])}); miru("書きかけの行で終わる（done なし）", PS, "NOT RUN", None, kae={PS: dict(moji=lambda L: L[:90] + [L[90][:33]], npz=False)}); miru("書きかけの done", PS, "NOT RUN", None, kae={PS: dict(moji=lambda L: L[:-1] + ['{"done": tr'])}); miru("頭も無い、done も無い", PS, "NOT RUN", None, kae={PS: dict(moji=lambda L: L[2:9], npz=False)})
+    miru("壊れた行（途中の字切れ）", PS, "INVALID", 1, wake="壊れた行", kae={PS: dict(moji=lambda L: L[:50] + [L[50][:40]] + L[51:])}); miru("壊れた行（知らない種類）", PS, "INVALID", 1, kae={PS: dict(moji=lambda L: L[:5] + ['{"x": 1}'] + L[5:])}); miru("歩が 1 つ抜けた", PS, "INVALID", 1, kae={PS: dict(moji=lambda L: L[:50] + L[51:])}); miru("最後の歩が無い（done は在る）", PS, "INVALID", 1, wake="行のはず", kae={PS: dict(moji=lambda L: L[:-2] + L[-1:])}); miru("resumed・paused の行は壊れと見ない", PS, H, 7, kae={PS: dict(moji=lambda L: L[:50] + ['{"paused": 47, "secs": 1.0}', '{"resumed": 47}'] + L[50:])}); miru("空の記録", PS, "NOT RUN", None, kae={PS: dict(moji=lambda L: [])}); miru("lines の行が無い", PS, "INVALID", 1, kae={PS: dict(moji=lambda L: L[:1] + L[2:])}); miru("lines が NaN", PS, F, 2, kae={PS: dict(moji=lambda L: [L[0], L[1].replace("8.9e-16", "NaN")] + L[2:])}); miru("書きかけの行で終わる（done なし）", PS, "NOT RUN", None, kae={PS: dict(moji=lambda L: L[:90] + [L[90][:33]], npz=False)}); miru("書きかけの done", PS, "NOT RUN", None, kae={PS: dict(moji=lambda L: L[:-1] + ['{"done": tr'])}); miru("頭も無い、done も無い（頭の 1 行目が読めない：8190009453 の 3）", PS, "INVALID", 1, kae={PS: dict(moji=lambda L: L[2:9], npz=False)})
     # ---- 8a. 壊れた行の中の有限でない数（P 統括 8171322057）
     kowasu = lambda ji: (lambda L: L[:-1] + [ji] + L[-1:], lambda L: L[:60] + [ji])
     for ji, na in (('{"rec": {"k": 321, "dumax_L": NaN, "du', "dumax_L"), ('{"rec": {"k": 58, "stop": {"theta": Infinity, "ma', "stop.theta"), ('{"rec": {"kn": {"dA": -Infinity', "dA が行の終わり"), ('{"done": true, "E_next": [1.0, NaN', "E_next の 2 つめ")):
@@ -144,7 +147,7 @@ def main():
         r = miru(f"done なし ＋ {na}の超え → NOT RUN で並べる", n, "NOT RUN", None, hoka="", wake="の超え", kae={n: {**k, "moji": lambda L: L[:110] + [L[110][:20]], "npz": False}}); tsuji(f"同：超えの並び {na}（途中）", KO(r, n) == [w] and r["hajimenai"] and not r["tomeru"] and r["hashiri"][n]["P_toukatsu_he"], KO(r, n))
     r = yomu({PS: dict(moji=lambda L: L[:110], npz=False)}); tsuji("超えの無い NOT RUN は、止める字も始めない字も出さない", not r["hajimenai"] and not r["tomeru"] and not r["hashiri"][PS]["P_toukatsu_he"]); r = miru("抜けた歩の後の、読めた行の超え", PS, "INVALID", 1, wake="stop.map", kae={PS: dict(rec=kaeru(200, "stop", "map", v=1.), moji=lambda L: L[:50] + L[51:])}); tsuji("同：歩の番号", KO(r, PS) == [("15", 200, "stop.map")])
     r = miru("頭が違う ＋ 超え：INVALID で並べ、始めない", PS, "INVALID", 1, kae={PS: dict(head=dict(ten=64, NTH=1024), rec=kaeru(9, "stop", "map", v=1.))}); tsuji("同", r["hajimenai"] and KO(r, PS) == [("15", 9, "stop.map")]); r = miru("done ＋ 停止の線の超え ＋ D が出せない → INVALID", PS, "INVALID", 1, wake="stop.map", kae={PS: dict(rec=kaeru(9, "stop", "map", v=1.))}, D=lambda *a: {**nise_D(*a), PS: DG.Kake("無い")}); e = E12_(PS); e[320] = 2*e[0]; r = miru("線 12 の外の歩が全部 koe に在る", PS, F, 5, kae={PS: dict(E=e, K=1e-6*e[0]/320)}); tsuji("同：sen の歩と同じ", [x[1] for x in KO(r, PS)] == r["hashiri"][PS]["sen"]["12"]["soto_k"] == [100, 320] and r["tomeru"] and r["hajimenai"])
-    q = yomu({PS: dict(rec=futatsu(kaeru(9, "stop", "map", v=1.), kesu))}, Z=M1); json.dump(q, open(f1, "w")); r = yomu(dan=2, mae=f1); tsuji("段 1 の、超えの在る INVALID を重ねる → 始めない", r["hajimenai"] and r["koe_no_hashiri"] == [PS] and r["juuyon"]["go"] == "判定不能"); json.dump(yomu({PS: dict(head=dict(SGM=.2))}, Z=M1), open(f1, "w")); r = yomu(dan=2, mae=f1); tsuji("段 1 の頭の設定の違いを重ねる → 14 本と G7 の語を付けない", r["juuyon"]["go"] is r["G7"]["go"] is None and r["dan_no_go"] == "全部線の内")
+    q = yomu({PS: dict(rec=futatsu(kaeru(9, "stop", "map", v=1.), kesu))}, Z=M1); json.dump(q, open(f1, "w")); r = yomu({PS: dict(rec=futatsu(kaeru(9, "stop", "map", v=1.), kesu))}, dan=2, mae=f1); tsuji("段 1 の、超えの在る INVALID を重ねる → 始めない", r["hajimenai"] and r["koe_no_hashiri"] == [PS] and r["juuyon"]["go"] == "判定不能"); json.dump(yomu({PS: dict(head=dict(SGM=.2))}, Z=M1), open(f1, "w")); r = yomu({PS: dict(head=dict(SGM=.2))}, dan=2, mae=f1); tsuji("段 1 の頭の設定の違いを重ねる → 14 本と G7 の語を付けない", r["juuyon"]["go"] is r["G7"]["go"] is None and r["dan_no_go"] == "全部線の内")
     def niban(d, n, k, c): z = np.exp(2j*np.pi*np.arange(16)/16)*.26 + .5; np.savez(f"{d}/{N_}{n}/s_{k:03d}.npz", c1=z, y1=np.zeros(5), cells=np.array(c))
     for na, c, f in (("合う", [0, 0], H), ("違う", [1, 0], "INVALID")): d = f"{T}/c_{na}"; [tsukuru(d, n) for n in Y.DAN[1]]; niban(d, PS, 7, c); r = json.loads(json.dumps(Y.kiyoi(Y.yomu(d, 1, None, nise_mon, nise_D, N_)))); tsuji(f"途中の歩の状態と記録の cells が{na}", r["fuda"][PS] == f and r["fuda"][PL] == H, r["hashiri"][PS]["wake"]); shutil.rmtree(d)
     miru("走りの間の cells の違いは数えない", PS, H, 7, kae={PS: dict(c=[30, 15])})
@@ -175,18 +178,22 @@ def main():
     # ---- 12. 紙の字・main
     g = lambda v: subprocess.run(["git", "-C", Y.ROOT, "show", v], capture_output=True, check=True).stdout.decode(); K = g(Y.KAMI["この紙"]) + g(Y.KAMI["元の表"]); tsuji("必ず添える字は、元の紙の字のまま", all(t in K for _, t in Y.SOERU), [t for _, t in Y.SOERU if t not in K]); a = {tuple(x["hashiri"]) for x in r1["soeru"] if x["hashiri"] != "全部"}; tsuji("添える字の当たる走り", a == {("P0m_l_36_1", "PSm_l_36_1", "P0m_h_36_1", "PSm_h_36_1"), ("P0m_h_36_1", "PSm_h_36_1"), ("PL_l_24_1", "PL_l_36_1")}, a); tsuji("14 本の名と数が表のとおり", len(set(Y.DAN[1] + Y.DAN[2])) == 14 and sum(Y.kata(n)[5] is None for n in Y.DAN[1] + Y.DAN[2]) == 5)
     hankata(r1m)
-    d = T + "/main"; [tsukuru(d, n, nise="") for n in Y.DAN[2]]; Y.open_gate.require_open = nise_mon; a, Y.tashikame, b, DG.retsu = Y.tashikame, lambda: None, DG.retsu, nise_D; MON.clear(); o = io.StringIO(); f = T + "/kekka.json"
-    with contextlib.redirect_stdout(o): Y.main([d, "--out", f])
-    r = json.load(open(f)); tsuji("main：偽の門を 1 回通り、JSON を書き、画面は語だけ", MON == [(Y.HAN, "980-G7-256-dan2")] and r["dan_no_go"] == "全部線の内" and "e-" not in o.getvalue(), o.getvalue())
-    try: Y.main([d, "--out", f]); ok = False
+    atamakata()
+    d = T + "/main"; [tsukuru(d, n, nise="") for n in Y.DAN[1] + Y.DAN[2]]; fm = T + "/main_dan1.json"; json.dump(json.loads(json.dumps(Y.kiyoi(M1.yomu(d, 1, None, nise_mon, nise_D, "")), allow_nan=False)), open(fm, "w")); Y.open_gate.require_open = nise_mon; a, Y.tashikame, b, DG.retsu = Y.tashikame, lambda: None, DG.retsu, nise_D; MON.clear(); o = io.StringIO(); f = T + "/kekka.json"
+    with contextlib.redirect_stdout(o): Y.main([d, "--mae", fm, "--out", f])
+    r = json.load(open(f)); tsuji("main：偽の門を 1 回通り、JSON を書き、画面は語だけ", MON == [(Y.HAN, "980-G7-256-dan2"), (Y.HAN, "980-G7-256-dan1")] and r["dan_no_go"] == "全部線の内" and "e-" not in o.getvalue(), o.getvalue())
+    try: Y.main([d, "--mae", fm, "--out", f]); ok = False
     except SystemExit: ok = True
     tsuji("main：結果を上書きしない", ok); Y.open_gate.require_open = nise_kotowaru; HIRAITA.clear()
-    try: Y.main([d, "--out", T + "/x.json"]); ok = False
+    try: Y.main([d, "--mae", fm, "--out", T + "/x.json"]); ok = False
     except SystemExit: ok = not os.path.exists(T + "/x.json") and not any(q.startswith(d) for q in HIRAITA)
     tsuji("main：門が断れば開かず、書かない", ok); Y.open_gate.require_open = nise_mon
-    try: Y.main([d, "--dan", "1", "--out", T + "/y.json"]); ok = False
+    try: Y.main([d, "--dan", "1", "--mae", fm, "--out", T + "/y.json"]); ok = False
     except SystemExit: ok = not os.path.exists(T + "/y.json")
-    tsuji("main：段 1 は読めない（--dan の口が無い）", ok); Y.tashikame, DG.retsu = a, b
+    tsuji("main：段 1 は読めない（--dan の口が無い）", ok)
+    try: Y.main([d, "--out", T + "/z.json"]); ok = False
+    except SystemExit: ok = not os.path.exists(T + "/z.json")
+    tsuji("main：--mae は必ず要る", ok); Y.tashikame, DG.retsu = a, b
 def hankata(r1m):
     """走りの版の照らしと、--mae の受け方"""
     PS, PH, f1 = "PS_l_36_1", "PS_h_36_1", T + "/dan1h.json"; json.dump(r1m, open(f1, "w")); Z2 = Y.DAN[2]; w = Y.y_sha()
@@ -196,11 +203,11 @@ def hankata(r1m):
     def waru(x, n="run980.py"): return dict(head=dict(sha256={**w, n: x}))
     def nashi_go(na, kae, soto, mae=f1, fail=()):
         r = yomu(kae, dan=2, mae=mae); ok = sorted(r["han"]["chigai"]) == sorted(soto) and r["dan_no_go"] is None and r["juuyon"]["go"] is None and r["G7"]["go"] is None and "kaite_yoi" not in r["G7"] and r["tomeru"] == bool(fail) and all(any(n in x for x in r["G7"]["wake"]) for n in (*soto, *fail)) and all(r["hashiri"][n]["han_chigai"] and r["hashiri"][n]["han_sha256"] is not False for n in soto); tsuji("版：" + na, ok, r["han"], r["G7"], r["fuda"]); return r
-    r = yomu(dan=2, mae=f1); tsuji("版：全部 Y → 語が付く", r["han"]["chigai"] == {} and r["juuyon"]["go"] == "全部線の内" and r["dan_no_go"] == "全部線の内" and r["hashiri"][PS]["han_sha256"] == w and r["hashiri"][PS]["start_sha256"] is None and "照らしていない" in r["han"]["dan1"], r["han"])
+    r = yomu(dan=2, mae=f1); tsuji("版：全部 Y → 語が付く", r["han"]["chigai"] == {} and r["juuyon"]["go"] == "全部線の内" and r["dan_no_go"] == "全部線の内" and r["hashiri"][PS]["han_sha256"] == w and r["hashiri"][PS]["start_sha256"] is None and "頭を照らした" in r["han"]["dan1"], r["han"])
     r = nashi_go("1 本だけ違う（札と線は出す）", {PS: waru("0"*64)}, [PS]); tsuji("版：違う走りの札と線は変えない", r["hashiri"][PS]["fuda"] == "達成済み" and r["hashiri"][PS]["sen"]["12"]["pass"] is True, r["hashiri"][PS]["wake"])
     nashi_go("半々", {n: waru("0"*64) for n in Z2[:5]}, Z2[:5]); nashi_go("全部がそろって Y と違う（多数を正しいと見ない）", {n: waru("0"*64) for n in Z2}, Z2); nashi_go("多い方が違う（9 本）", {n: waru("0"*64) for n in Z2[1:]}, Z2[1:])
     for n in w: nashi_go("名ごと " + n, {PS: waru("1"*64, n)}, [PS])
-    nashi_go("名が 1 つ無い", {PS: dict(head=dict(sha256={p: v for p, v in w.items() if p != "stop.py"}))}, [PS]); nashi_go("知らない名が 1 つ多い", {PS: waru("2"*64, "hoka.py")}, [PS]); nashi_go("sha256 が無い", {PS: dict(head=dict(sha256="KESU"))}, [PS]); nashi_go("頭の行が無い", {PS: dict(moji=lambda L: L[1:])}, [PS])
+    nashi_go("名が 1 つ無い", {PS: dict(head=dict(sha256={p: v for p, v in w.items() if p != "stop.py"}))}, [PS]); nashi_go("知らない名が 1 つ多い", {PS: waru("2"*64, "hoka.py")}, [PS]); nashi_go("sha256 が無い", {PS: dict(head=dict(sha256="KESU"))}, [PS])
     e = moto_E(PH); e[700] = 1.002*e[0]; r = nashi_go("正しい版の走りの FAIL と、別の走りの版違い → 語は付けず、FAIL を名指して止める", {PS: waru("0"*64), PH: dict(E=e)}, [PS], fail=[PH]); tsuji("版：FAIL の札と線の外は残る", r["fuda"][PH] == "FAIL" and r["hashiri"][PH]["sen"]["12"]["pass"] is False)
     r = nashi_go("版違いの走りの FAIL", {PH: dict(E=e, **waru("0"*64))}, [PH], fail=[PH])
     r = yomu({PS: waru("0"*64), PH: dict(head=dict(SGM=.2))}, dan=2, mae=f1); tsuji("版違いと設定の違いが両方：両方を並べ、語は付けない", r["G7"]["go"] is None and any(PS in x for x in r["G7"]["wake"]) and any(PH in x for x in r["G7"]["wake"]) and r["settei_chigai"] == [PH], r["G7"])
@@ -212,6 +219,58 @@ def hankata(r1m):
         try: yomu(dan=2, mae=T + "/x1.json"); ok = False
         except SystemExit: ok = True
         tsuji("重ねない：" + na, ok)
+def atamakata():
+    """頭が 2 本・頭の 1 行目が読めない・段 1 の版（P 統括 8190009453 の 1・3・4・5）"""
+    PS, PH, P1, f1 = "PS_l_36_1", "PS_h_36_1", "PS_l_24_1", T + "/dan1a.json"; w = Y.y_sha(); r1m = yomu(Z=M1); json.dump(r1m, open(f1, "w")); furui = {**w, "run980.py": "0"*64}; H = "達成済み"
+    def kae(l, **k): q = json.loads(l); q["head"].update(k); return json.dumps(q)
+    def futa(k1={}, k2={}, ato=lambda L: L): return lambda L: ato([kae(L[0], **k1), L[1], kae(L[0], **k2), *L[1:]])
+    def miru2(na, kae_, n, fuda, go, mae=f1, **hoka):
+        r = yomu(kae_, dan=2, mae=mae); h = r["hashiri"].get(n); ok = (h is None or h["fuda"] == fuda) and r["G7"]["go"] == go and (go is None) == (r["juuyon"]["go"] is None) == (r["dan_no_go"] is None) and all(r[k] == v for k, v in hoka.items()); tsuji(na, ok, h and (h["fuda"], h["wake"]), r["G7"], r["juuyon"]["go"], r["dan_no_go"], r["han"], r["atama_yomenai"], r["settei_chigai"]); return r
+    # 1：同じ中身の頭が歩 0 の前に重なる
+    for na, k in (("2 本", 1), ("3 本", 2)): r = miru2("同じ頭と lines が " + na + "（歩 0 の前）→ 1 本と読む", {PS: dict(moji=lambda L: L[:2]*k + L)}, PS, H, "判定不能"); tsuji("同じ頭 " + na + "：14 本は全部線の内", r["juuyon"]["go"] == "全部線の内" and r["han"]["chigai"] == {})
+    miru2("同じ頭 2 本で切れた（歩の記録なし）→ NOT RUN", {PS: dict(moji=lambda L: L[:2]*2)}, PS, "NOT RUN", "判定不能")
+    miru2("間に歩の記録が在る同じ頭 → INVALID", {PS: dict(moji=lambda L: L[:3] + L[:2] + L[3:])}, PS, "INVALID", "判定不能")
+    miru2("1 本目に lines が無い → INVALID", {PS: dict(moji=lambda L: L[:1] + L)}, PS, "INVALID", "判定不能")
+    miru2("lines の中身が違う 2 本 → INVALID", {PS: dict(moji=lambda L: [L[0], json.dumps(dict(lines=LN, CQ=.02)), *L])}, PS, "INVALID", "判定不能")
+    # 5：中身の違う頭 2 本は、記録を作った側（後の頭）で版と設定を見る
+    miru2("前の頭だけ版が古い → INVALID、版の違いにしない", {PS: dict(moji=futa(k1=dict(sha256=furui)))}, PS, "INVALID", "判定不能", settei_chigai=[])
+    r = miru2("作った側の頭の版が古い → INVALID、語を付けない", {PS: dict(moji=futa(k2=dict(sha256=furui)))}, PS, "INVALID", None); tsuji("作った側の版の違いを並べる", list(r["han"]["chigai"]) == [PS] and r["hashiri"][PS]["han_sha256"] == furui)
+    miru2("前の頭だけ設定が違う → INVALID、設定の違いにしない", {PS: dict(moji=futa(k1=dict(SGM=.2)))}, PS, "INVALID", "判定不能", settei_chigai=[])
+    miru2("作った側の頭の設定が違う → INVALID、語を付けない", {PS: dict(moji=futa(k2=dict(SGM=.2)))}, PS, "INVALID", None, settei_chigai=[PS])
+    miru2("前の頭だけ ten = 64 → INVALID", {PS: dict(moji=futa(k1=dict(ten=64, NTH=1536)))}, PS, "INVALID", "判定不能")
+    r = miru2("作った側の頭の ten = 64 → INVALID", {PS: dict(moji=futa(k2=dict(ten=64, NTH=1536)))}, PS, "INVALID", "判定不能"); tsuji("ten の違いを理由に書く", any("この紙と違う" in x for x in r["hashiri"][PS]["wake"]))
+    miru2("違う頭 2 本で切れた → NOT RUN でなく INVALID", {PS: dict(moji=futa(k1=dict(SGM=.2), ato=lambda L: L[:6]))}, PS, "INVALID", "判定不能")
+    died = lambda L: L[:-1] + [json.dumps(dict(died=720, why="x"))]
+    miru2("違う頭 2 本で died → FAIL（読みの順の字）", {PS: dict(moji=futa(k1=dict(SGM=.2), ato=died))}, PS, "FAIL", "未達")
+    # 3：頭の 1 行目が読めない
+    nori = lambda ato=lambda L: L: (lambda L: ato([L[0] + L[0], *L[1:]]))
+    for na, m in (("頭が二重に付いた行", nori()), ("頭の行が無い", lambda L: L[1:]), ("二重の行で切れた（done も died も無い）", nori(lambda L: L[:6]))):
+        r = miru2(na + " → INVALID、語を付けない", {PS: dict(moji=m)}, PS, "INVALID", None, atama_yomenai=[PS]); tsuji(na + "：読めないと書き、版の違いには数えない", r["han"]["chigai"] == {} and any("1 行目が読めない" in x for x in r["hashiri"][PS]["wake"]) and any("1 行目が読めない" in x for x in r["G7"]["wake"]) and r["hashiri"][PS]["P_toukatsu_he"])
+    r = miru2("読めない頭で died → FAIL、未達のまま付ける", {PS: dict(moji=nori(died))}, PS, "FAIL", "未達", atama_yomenai=[PS]); tsuji("died でも読めないと書く", r["tomeru"] and any("1 行目が読めない" in x for x in r["hashiri"][PS]["wake"]) and any("1 行目が読めない" in x for x in r["G7"]["wake"]))
+    miru2("読めない頭で有限でない数 → FAIL、未達", {PS: dict(moji=nori(), rec=kaeru(9, "surf_U", v=float("nan")))}, PS, "FAIL", "未達")
+    e = moto_E(PH); e[700] = 1.002*e[0]; r = miru2("読めない頭の INVALID と、別の走りの FAIL → 語は付けず FAIL を名指す", {PS: dict(moji=nori()), PH: dict(E=e)}, PS, "INVALID", None); tsuji("FAIL を名指して止める", r["tomeru"] and any(PH in x for x in r["G7"]["wake"]))
+    g = T + "/kireta"; l = open(f"{BASE}/{N_}{PS}/log").readline(); open(g, "w").write(l[:40]); a = Y.Kiroku(g).fumei; open(g, "w").write(l[:40] + "\n"); b = Y.Kiroku(g).fumei; open(g, "w").write(""); tsuji("改行の無い書きかけの 1 行・空は、読めない頭に数えない。改行が在れば数える", (a, b, Y.Kiroku(g).fumei) == (False, True, False))
+    # 4：段 1 の版
+    def dan1(na, k, go, chigai, yomenai=(), **hoka):
+        json.dump(yomu(k, Z=M1), open(T + "/dan1b.json", "w")); r = miru2(na, k, None, None, go, mae=T + "/dan1b.json", **hoka); tsuji(na + "：名指し", list(r["han"]["chigai"]) == list(chigai) and r["atama_yomenai"] == list(yomenai) and "頭を照らした" in r["han"]["dan1"] and all(any(n in x for x in r["G7"]["wake"]) for n in (*chigai, *yomenai)), r["han"], r["G7"])
+    dan1("段 1 の 1 本の版が違う → 語を付けない", {P1: dict(head=dict(sha256=furui))}, None, [P1])
+    dan1("段 1 の 4 本がそろって違う → 語を付けない", {n: dict(head=dict(sha256=furui)) for n in Y.DAN[1]}, None, Y.DAN[1])
+    dan1("段 1 の作った側の頭の版が違う", {P1: dict(moji=futa(k2=dict(sha256=furui)))}, None, [P1])
+    dan1("段 1 の頭が読めない（died なし）→ 語を付けない", {P1: dict(moji=nori())}, None, [], [P1])
+    dan1("段 1 の頭が読めなくて died → 未達のまま付ける", {P1: dict(moji=nori(died))}, "未達", [], [])
+    for na, f in (("段 1 の記録が --mae の読んだ後で違う", lambda d: tsukuru(d, P1, head=dict(sha256=furui))), ("段 1 の記録が無い", lambda d: None)):
+        d = T + "/s1"; os.makedirs(d); [os.symlink(f"{BASE}/{N_}{n}", f"{d}/{N_}{n}") for n in Y.DAN[2] + Y.DAN[1] if n != P1]; f(d)
+        try: Y.yomu(d, 2, f1, nise_mon, nise_D, N_); ok = False
+        except SystemExit: ok = True
+        tsuji("止まる：" + na, ok); shutil.rmtree(d)
+    MON.clear(); HIRAITA.clear(); Y.yomu(BASE, 2, f1, nise_mon, nise_D, N_); tsuji("--mae を渡す段 2 は、段 2 と段 1 の門を通る", MON == [(Y.HAN, "980-G7-256-dan2"), (Y.HAN, "980-G7-256-dan1")])
+    def dan1_dame(han, kumi):
+        if kumi.endswith("dan1"): raise Y.open_gate.NotOpen("開かない：偽の門")
+        return "0"*40
+    HIRAITA.clear()
+    try: Y.yomu(BASE, 2, f1, dan1_dame, nise_D, N_); ok = False
+    except SystemExit: ok = not any(q.startswith(BASE) or q == f1 for q in HIRAITA)
+    tsuji("段 1 の許しの行が無ければ、何も開かず止まる", ok)
 if __name__ == "__main__":
     try: main()
     finally: shutil.rmtree(T); shutil.rmtree(M1.HERE_MOTO)
