@@ -353,7 +353,9 @@ def main():
     d.w.p.wait(10)
     size = str(len(RN._bytes(d.rec)))
     code, o = Run(["matsu", d.rec, "--yonda", size, "--mikomi", "0.5", "--kankaku", "0.2"]).end()
-    row("何も起きないまま上限（見込みの 2 倍）：符号 3 で、掛け直しの命令を出さない", code == 3 and tsugi(o) is None and alive(d.pid), o)
+    nokori = [x for x, s in RN.read(d.rec)[1].items() if s in ("予定", "走行中")]
+    row("何も起きないまま上限（見込みの 2 倍）：残る本の名を出し、符号 3 で、掛け直しの命令を出さない",
+        code == 3 and tsugi(o) is None and alive(d.pid) and bool(nokori) and all(x in o for x in nokori), o)
     d.say("end")
     until(lambda: not alive(d.pid) and not alive(d.wrapper))
     row("show の使い方は前のまま", Run(["show", c.rec]).end()[0] == 0 and Run(["show"]).end()[0] == 2)

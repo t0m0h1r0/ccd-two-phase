@@ -294,6 +294,12 @@ def matsu(path, yonda, mikomi, kankaku=KANKAKU, uchikiri=UCHIKIRI, hajimari=None
             nokori_sec = hajimari + 2 * mikomi - time.time()
             if nokori_sec <= 0:
                 print(f"何も起きないまま上限（見込み {mikomi:g} 秒の 2 倍）を超えた。止まりの疑い。掛け直さない。show と台本を見て、渡し先へ。")
+                b, (_, st, _, _, _, _), _ = _totta(path)
+                fureta = _fureta(b)
+                for midashi, v in (("流れている本", [x for x, s in st.items() if s == "走行中"]),
+                                   ("始まっていない本", [x for x, s in st.items() if s != "走行中" and (s == "予定" or x not in fureta)])):
+                    if v:
+                        print(f"{midashi}（{len(v)}）：{'・'.join(v)}")
                 print("show で流れていると分かれば、直前の matsu の命令の --mikomi を長くし、--hajimari を外して待ち直す。")
                 print(_show_cmd(path), flush=True)
                 return 3
