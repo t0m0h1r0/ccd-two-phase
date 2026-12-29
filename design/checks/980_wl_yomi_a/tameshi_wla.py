@@ -1,0 +1,152 @@
+"""作った入力だけの試し（本物の走りの記録は開かない）：python tameshi_wla.py KI OUT。KI：1ac5b366 の木（crest/step の 4 つと 980_dai の 2 つで足りる）。OUT：空の場所（終わったら消してよい）。
+走りの記録の形は run980.py（1ac5b366）の字から起こした。曲線は、a(t_j) が決めた数になるように振幅を合わせて作る。"""
+import sys, os, io, json, math, shutil, hashlib, contextlib; import numpy as np; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import yomu_wla as Y
+KI, OUT = sys.argv[1:3]; assert not os.path.exists(OUT) or not os.listdir(OUT); os.makedirs(OUT, exist_ok=True); Y.kariru(KI); from t4 import pphi
+KZ, BAD = [0], []
+def row(what, ok, show=""): KZ[0] += 1; BAD.append(what) if not ok else None; print(f"{'ok ' if ok else 'BAD'} {KZ[0]:3d} {what}  {show}", flush=True)
+def tomaru(f):
+    try: f(); return None
+    except SystemExit as e: return str(e.code)
+t = np.arange(16)/40; AA = np.array([Y.a_kotae(x) for x in t]); SK = Y.atehame(AA[1:], t[1:])
+# ---------- 作る側（読む台本の積分を使わない所は、名に「別」と書く） ----------
+NODE = {}
+def naisou(z):
+    n = len(z); NODE.setdefault(n, np.linalg.inv(np.stack([pphi(np.arange(n)*1. - m, n) for m in range(n)], 1))); return NODE[n] @ z
+def kei(n, z0, al):
+    """rho^2 = R^2 + 2 R eps R al cos 3(th - TH0) を、角度の等間隔の節点で通る曲線（滴の中心 z0）"""
+    nc = 2*n//3; th = 2*np.pi*np.arange(nc)/nc; return naisou(z0 + np.sqrt(Y.R**2*(1 + 2*Y.EPS*al*np.cos(3*(th - Y.TH0))))*np.exp(1j*th))
+def awaseru(n, z0, a):
+    """a(t) の値が a になる曲線（割線法）"""
+    f = lambda x: Y.a_kyokusen(kei(n, z0, x), z0) - a; x, y = a, a + 1e-3; fx, fy = f(x), f(y)
+    for _ in range(20):
+        if fx == fy or abs(fy) < 1e-15: break
+        x, fx, y = y, fy, y - fy*(y - x)/(fy - fx); fy = f(y)
+    return kei(n, z0, y)
+RMS = lambda x: math.sqrt(np.mean(np.asarray(x)**2)); U1 = np.r_[0., np.cos(11*t[1:] + .4)]; U1 /= RMS(U1[1:])
+def nami(s, C=None):
+    """当てはめの答えが s ちょうどになる a(t)"""
+    if C is None: A = np.c_[np.exp(SK*t[1:]).real, -np.exp(SK*t[1:]).imag]; x = np.linalg.lstsq(A, AA[1:], rcond=None)[0]; C = complex(*x)
+    return (C*np.exp(s*t)).real
+def e_kiroku(name, F, s0=1e-13):
+    """e_n の和の分が F（F_a の単位、S0 の分を引いた後）になる dual_s"""
+    n, p, M = Y.toku(name); return max(F*Y.WARU - 10*s0, 0.)/M/2
+def tsukuru(root, name, a, ds=1e-16, kowasu=None, c_kowasu=None):
+    n, p, M = Y.toku(name); tau = Y.T/M; nc = 2*n//3; z0 = Y.chuushin(n, p); d = f"{root}/{name}"; os.makedirs(d); CC = [awaseru(n, z0, x) for x in a]; c = lambda k: CC[min(round(15*k/M), 15)]; INF = math.inf
+    head = dict(Y.yoyaku_atama(name), ten=256, hyou=Y.HYOU_SHA, notes={}, start_sha256=hashlib.sha256(CC[0].tobytes()).hexdigest(), sha256={"nami980.py": Y.KI_SHA["design/checks/980_dai/nami980.py"], "start145.py": Y.KI_SHA["design/checks/980_dai/start145.py"], "run980.py": "0"*64}); LI = Y.teishi(n, tau)
+    kn = lambda: dict(work_s=1e-20, work_e=1e-20, dual_s=ds, dual_e=0., before=.5, after=.5, L0=1.6, L1=1.6, drop=1e-9, dA=0., mu=1., sg=.1); m = lambda k: dict(e_L=INF, e_H=INF, mass_L=.2, mass_H=.8, e_G=1e-6, E=.5, mom=[0., 0.], area=math.pi*Y.R**2*(1 + 1e-13*(k % 3)), sat=1e-16, u_rho=.1, umax_L=.2, umax_H=.2, dG=1e-6, dw_L=1e-4, dw_H=1e-4)
+    L = [dict(head=head), dict(lines=LI, CQ=.01), dict(rec=dict(k=0, **m(0)))] + [dict(rec=dict(k=k, cells=[0, 0], stop=dict(curve=LI["curve"]*.1, curve_it=[1e-9, 1e-15], solve=LI["solve"]*.5, theta=0., theta_it=[[1e-9, 1e-17]], map=0.), **m(k), kn=kn(), st_L=INF, st_H=INF, st11_L=INF, st11_H=INF, dsurf=1e-6, work=1e-6, bad_w=0., theta=dict(L=[1, 1e-15], H=[1, 1e-15]), curve=[[.1], [.1]], E_step=dict(before=.5, after=.5, visc=1e-9))) for k in range(1, M + 1)] + [dict(done=True, secs=1., cpu=1., peak_GB=1., E_next=[.5, .5])]
+    L = kowasu(L) if kowasu else L; open(d + "/log", "w").write("".join(x if isinstance(x, str) else json.dumps(x) + "\n" for x in L))
+    for k in range(M + 1):
+        x = dict(c1=c(k), y1=np.zeros(3), cells=np.zeros(2, int)); x = c_kowasu(k, x) if c_kowasu else x
+        if x is not None: np.savez(f"{d}/s_{k:03d}.npz", **x)
+    return Y.hashiri(root, name)
+def yoso(d=(4e-4, 1e-4, 2.5e-5), s=None, F=1e-7):
+    """位置 1 つの、60〜480 歩の a と dual_s。Delta が d ちょうど、480 歩の当てはめが s ちょうど"""
+    b = nami(SK if s is None else s); a = {480: b, 240: b + d[2]*U1}; a[120] = a[240] + d[1]*U1; a[60] = a[120] + d[0]*U1; return a, F
+KAI = [0]
+def basho(): KAI[0] += 1; r = f"{OUT}/k{KAI[0]}"; os.makedirs(r); return r
+MOTO = basho(); Q0 = {}
+for m in Y.DAN[1]: Q0[m] = tsukuru(MOTO, m, AA + 1e-4*U1)
+A0, F0 = yoso()
+for m in Y.DAN[2]: Q0[m] = tsukuru(MOTO, m, A0[Y.toku(m)[2]], e_kiroku(m, F0))
+S0 = ("S0_l_48_1", 1e-13)
+def kae(kw=None, dan=2, s0=S0, **q): return Y.hantei({**Q0, **(kw or {}), **q}, dan, s0)
+def ichi(p, **k):
+    """位置 p の 4 本を作り直す"""
+    a, F = yoso(**k); r = basho(); return {Y.namae(p, M): tsukuru(r, Y.namae(p, M), a[M], e_kiroku(Y.namae(p, M), F)) for M in Y.HOSOI}
+def ippon(name, a=None, **k): n, p, M = Y.toku(name); return {name: tsukuru(basho(), name, (AA + 1e-4*U1 if n < 48 else A0[M]) if a is None else a, e_kiroku(name, F0) if n == 48 else 1e-16, **k)}
+FD = lambda q: (q["fuda"], q["ban"])
+# ---------- 1 量 ----------
+print("## 量（別の解と照らす）")
+r = np.random.default_rng(1)
+for n, p in ((24, "1"), (36, "1"), (48, "2"), (48, "3")):      # 別：角度の一様な標本を、曲線の値から角度を逆に解いて取る（台形則）
+    z0 = Y.chuushin(n, p); c = kei(n, z0, .6) + 1e-3*Y.R*r.standard_normal(2*n//3); th = 2*np.pi*(np.arange(40000) + .5)/40000; nc = 2*n//3; s = (th*nc/(2*np.pi)) % nc
+    for _ in range(30): z = Y.EVALZ(c, s) - z0; dz = Y.EVALZ(c, s, 1); s = s - np.angle(z*np.exp(-1j*th))/((np.conj(z)*dz).imag/np.abs(z)**2)
+    b = np.mean(np.abs(Y.EVALZ(c, s) - z0)*np.cos(3*(th - Y.TH0)))*2/(Y.R*Y.EPS); d = abs(b - Y.a_kyokusen(c, z0)); row(f"a(t)：格子 {n}・位置 {p} のゆがめた曲線を、角度の標本（別）で", d < 1e-9, f"差 {d:.0e}")
+d = max(abs(Y.a_kyokusen(kei(24, 0j, x), 0j) - x) for x in (.7, -.4)); row("a(t)：3 つ山の曲線で、振幅そのもの（eps^2 と補間の桁の差）", 1e-9 < d < 2e-2, f"{d:.0e}")
+lin = np.exp(-1j*math.pi/4 + (-3.51323226 + 9.73412177j)*t).real; d = np.abs(AA - lin).max(); row("a_答：線形の Re e^{-i pi/4 + st} と、eps^2 の桁だけ違う", 1e-7 < d < 1e-3, f"{d:.1e}"); d = max(abs(Y.a_kotae(x) - Y.NAMI.answer(x)) for x in t); row("a_答：nami980.answer と同じ", d < 1e-14, f"{d:.0e}")
+from scipy.optimize import least_squares
+for i, s in enumerate((-3.4 + 9.8j, -3.0 + 10.4j, -4.5 + 9.0j)):
+    y = ((.8 - .5j)*np.exp(s*t[1:])).real; d = abs(Y.atehame(y, t[1:]) - s); row(f"当てはめ：作った a(t) の s = {s} を返す", d < 1e-10, f"{d:.0e}")
+    y = y + 1e-3*r.standard_normal(15); g = Y.atehame(y, t[1:]); f = lambda q: ((q[0] + 1j*q[1])*np.exp((q[2] + 1j*q[3])*t[1:])).real - y; b = least_squares(f, [.8, -.5, s.real, s.imag], xtol=1e-15, ftol=1e-15, gtol=1e-15).x; d = abs(g - complex(b[2], b[3])); row("  でたらめを足した a(t) で、別の最小二乗（scipy、信頼域）と同じ", d < 1e-6, f"{d:.0e}")
+row("当てはめ：a_答 の s は、固有の値の近く", abs(SK - (-3.51323226 + 9.73412177j)) < 5e-3, f"{SK:.6f}"); row("当てはめ：有限でない数は、収束しない", Y.atehame(np.r_[AA[1:15], np.nan], t[1:]) is None)
+hazu = np.array([(-1)**j for j in range(16)], float); row("当てはめ：1 点ごとに符号が替わる a は、収束しない", Y.atehame(hazu[1:], t[1:]) is None)
+q = dict(kn=dict(dual_s=2e-12, dual_e=3e-12), E_step=dict(visc=4e-6), stop=dict(theta=5e-14, map=6e-16)); w = 2*2e-12 + 3e-12 + math.sqrt(1.*4e-6/(.001*.01))*(5e-14 + 6e-16); row("e_n：手の式と同じ", abs(Y.nokori(q, .001)/w - 1) < 1e-14)
+row("F_a の割る数は .80836 eps（表の .01617）", abs(Y.WARU/Y.EPS - .80836) < 1e-5 and abs(Y.WARU - .01617) < 1e-5, f"{Y.WARU:.6f}"); row("床：S0 の分を渡した時だけ値が出て、渡さないと止まる（補いの 2 節の②）", abs(Y.yuka(1e-12, 1e-13) - 2e-12/Y.WARU) < 1e-20 and "S0" in (tomaru(lambda: Y.yuka(1e-12, None)) or ""))
+row("Delta：作った差のとおり", all(abs(x/y - 1) < 1e-8 for x, y in zip(kae()["yuka"]["1"]["Delta"], (4e-4, 1e-4, 2.5e-5))))
+# ---------- 2 線 ----------
+print("## 線と語")
+o = kae(); row("全部が線の内：14 本は「線の内」、(イ)・G4 は判定不能のまま", (o["kumi"], o["i"], o["G4"]) == ("線の内", "判定不能", "判定不能") and not o["FAIL"] + o["INVALID"] + o["NOT_RUN"] + o["yomenai"] + o["chui"], str(o["yomenai"] + o["INVALID"])[:200]); row("  線 10t の 6 つが合格、線 11 の 3 つが内", [g["go"] for g in o["tani"].values()] == ["合格"]*6 and [o["hashiri"][m]["sen11"] for m in Y.FUTO5[2:]] == ["内"]*3)
+row("時間の比 3.5 は合格、3.2 は未達（表の 5.3 節）", [Y.ryoutan(x*1e-5, 1e-5, 0.)[0] for x in (3.5, 3.2)] == ["合格", "未達"]); o = kae(ichi("2", d=(3.5*3.2*2.5e-5, 3.2*2.5e-5, 2.5e-5), F=1e-10)); row("  走りから：Delta1/Delta2 = 3.5 は合格、Delta2/Delta3 = 3.2 は未達", [o["tani"][k]["go"] for k in ("2:1", "2:2")] == ["合格", "未達"] and o["kumi"] == o["i"] == o["G4"] == "未達")
+row("線のすぐ内と外：3.3 ちょうどは合格、3.3(1 - 1e-12) は未達（床 0）", [Y.ryoutan(x, 1., 0.)[0] for x in (3.3, 3.3*(1 - 1e-12))] == ["合格", "未達"])
+F = .1; ed = lambda A: Y.ryoutan(A, 1., F)[0]; row("両端：合格 → 間 → 未達（床 .1、境 4.16 と 2.44）", [ed(3.3*1.2 + .2 + 1e-9), ed(3.3*1.2 + .2 - 1e-9), ed(3.3*.8 - .2), ed(3.3*.8 - .2 - 1e-9)] == ["合格", "間", "間", "未達"])
+row("割れない：Delta3 <= 2F は「間」（表の 5.3 節）。ちょうど 0 も、両方 0 も", [Y.ryoutan(*x)[0] for x in ((1., .1, .1), (1., .2, .1), (1., 0., 0.))] == ["間"]*3); w = Y.ryoutan(20., 1.9, 1.); row("補いの 1 節の例（F = 1、20、1.9）は「間」、合格の端は約 4.6", w[0] == "間" and abs(w[1] - 18/3.9) < 1e-12 and w[2] is None)
+o = kae(ichi("3", d=(4e-4, 1e-4, 2.5e-5), F=6e-6)); row("比の 1 つが合格でなく「間」：判定不能", o["tani"]["3:2"]["go"] == "間" and o["kumi"] == "判定不能" and not o["FAIL"], str([(g["go"], round(g["shita"], 2), round(g["ue"], 2)) for g in o["tani"].values() if g["ichi"] == "3"]))
+o = kae(ichi("3", d=(2e-4, 1e-4, 1e-5), F=6e-6)); row("比の 1 つが間で、1 つが未達：組は未達（隠さない）", [o["tani"][k]["go"] for k in ("3:1", "3:2")] == ["未達", "間"] and o["kumi"] == "未達")
+x = ichi("1"); w = Y.namae("1", 60); x.update({w: tsukuru(basho(), w, A0[60], e_kiroku(w, 6e-6))}); o = kae(x); row("床は、同じ位置の 4 つの F_a の一番大きい物を、2 つの比の両方に使う", all(abs(o["tani"][k]["F"]/6e-6 - 1) < 1e-9 for k in ("1:1", "1:2")) and abs(o["tani"]["2:1"]["F"]/1e-7 - 1) < 1e-9 and o["tani"]["1:2"]["go"] == "間")
+def s_(om, ga): return complex(SK.real*(1 + ga), SK.imag*(1 + om))
+for om, ga, w in ((.00034, 0, "内"), (.00036, 0, "FAIL"), (-.00034, 0, "内"), (-.00036, 0, "FAIL"), (0, .0069, "内"), (0, .0071, "FAIL"), (0, -.0071, "FAIL"), (.001, 0, "FAIL")):
+    q = ippon("W_l_48_1", nami(s_(om, ga))); g = kae(q); h = g["hashiri"]["W_l_48_1"]; row(f"線 11：角振動数 {100*om:+.3f} %・減衰率 {100*ga:+.2f} % は{w}", h["sen11"] == w and abs(h["omega"] - abs(om)) < 1e-9 and abs(h["gensui"] - abs(ga)) < 1e-8 and (w == "内" or g["kumi"] == "未達"))
+q = ippon("W_l_48_2", nami(s_(.001, 0))); g = kae(q); row("線 11 は位置 2・3 にも当たる", [x for x in g["FAIL"] if x.startswith("線 11")] == [x for x in g["FAIL"] if "線 11 の外：W_l_48_2（W2）" in x] != []); q = ippon("W_l_36_1", nami(s_(.01, 0))); g = kae(q); row("格子 36 の外れは線 11 に当てない（並べるだけ）", g["kumi"] == "線の内" and abs(g["hashiri"]["W_l_36_1"]["omega"] - .01) < 1e-9)
+q = ippon("W_l_48_1_60", np.abs(AA) + .01); g = kae(q); row("符号が 1 度も替わらない a：試しにならない → 判定不能", FD(q["W_l_48_1_60"]) == ("読める", None) and any("符号" in x for x in g["yomenai"]))
+for b, w in ((.9e-3, False), (1.1e-3, True)): a = A0[120].copy(); a[0] = AA[0] + b; g = kae(ippon("W_l_48_3_120", a)); row(f"a(0) の外れ {b:.1e} は、{'行 2（判定不能）' if w else '当たらない'}", bool(g["hashiri"]["W_l_48_3_120"]["gyou2"]) is w and g["kumi"] == ("判定不能" if w else "線の内"))
+q = ippon("W_l_24_1", hazu*.9 + np.r_[AA[0] - .9, np.zeros(15)]); g = kae(q); row("格子 24 の当てはめが収束しない：「読めない」→ 判定不能（FAIL ではない）", g["hashiri"]["W_l_24_1"]["atehame"] == "収束しない" and g["kumi"] == "判定不能" and not g["FAIL"]); q = ippon("W_l_48_1", hazu*.9 + np.r_[AA[0] - .9, np.zeros(15)]); g = kae(q); row("  格子 48 なら、線 11 は「読めない」で、線 10t は別に読む", g["hashiri"]["W_l_48_1"]["sen11"] == "読めない" and g["tani"]["1:2"]["go"] == "未達")
+z = Q0["W_l_48_2"]["ryou"]["a"]; keep = Y.chuushin; Y.chuushin = lambda n, p: keep(n, "1"); w = Y.hashiri(MOTO, "W_l_48_2")["ryou"]["a"]; Y.chuushin = keep; d = max(abs(a - b) for a, b in zip(z, w)); row("位置 2 の走りを位置 1 の中心で読むと合わない（2 本の合う幅 1e-10 より、ずっと大きい）", d > 1e-5 and max(abs(a - b) for a, b in zip(z, A0[480])) < 1e-13, f"差 {d:.1e}")
+o = Y.hantei({m: Q0[m] for m in Y.DAN[1]}, 1); row("段 1：2 本だけで読め、床と線 10t・11 を出さない。(イ) は判定不能", o["kumi"].startswith("（段 1") and not o["tani"] and o["i"] == "判定不能" and "sen11" not in o["hashiri"]["W_l_36_1"])
+# ---------- 3 記録 ----------
+print("## 記録の外れ")
+def rec(L, k): return next(x["rec"] for x in L if isinstance(x, dict) and x.get("rec", {}).get("k") == k)
+def niru(f):
+    def g(L): return f(L) or L
+    return g
+def tate(what, f, fuda, ban, word=None, name="W_l_48_1_60", c=None, more=None):
+    q = ippon(name, kowasu=niru(f) if f else None, c_kowasu=c); g = kae(q); x = FD(q[name]); row(what, x == (fuda, ban) and (word is None or g["kumi"] == word) and (more is None or more(q[name], g)), f"{x} {'／'.join(q[name]['wake'])[:150]}"); return g
+def owari(k, why): return lambda L: L[:3 + k] + [dict(died=k, why=why)]
+def wo(p, v, k=7):
+    def f(L):
+        q = rec(L, k)
+        for x in p[:-1]: q = q[x]
+        if v is None: q.pop(p[-1])
+        else: q[p[-1]] = v
+    return f
+def ryouhou(*f):
+    def g(L):
+        for x in f: L = x(L) or L
+        return L
+    return g
+hd = lambda **k: lambda L: L[0]["head"].update(k); nashi = lambda *k: lambda L: [L[0]["head"].pop(x) for x in k] and None; tochuu = lambda L: L[:40]; NAN = math.nan
+row("素の走り：正しい記録の Infinity（e_L・st_L ほか 6 欄。相手の流れが 0）は外れにしない", FD(Q0["W_l_48_1"]) == ("読める", None) and Q0["W_l_48_1"]["hajime_inf"] == 2*481 + 4*480 and not Q0["W_l_48_1"]["chui"])
+g = tate("60 歩だけ died：INVALID、1:1 は INVALID、1:2 は読む、組は判定不能", owari(9, "RuntimeError: stop line not reached: theta"), "INVALID", 2, "判定不能", c=lambda k, x: x if k < 9 else None, more=lambda q, g: g["tani"]["1:1"]["go"] == "INVALID" and g["tani"]["1:2"]["go"] == "合格" and "この組で止まった" in q["wake"][0] and not g["FAIL"])
+g = kae({**ippon("W_l_48_1_60", kowasu=owari(9, "x"), c_kowasu=lambda k, x: x if k < 9 else None), **ippon("W_l_48_2", nami(s_(.001, 0)))}); row("FAIL と INVALID が両方：組・(イ)・G4 は未達、項目 16 は動かさない", (g["kumi"], g["i"], g["G4"]) == ("未達",)*3 and "判定不能" in g["koumoku16"])
+tate("died の後に切れた行が在っても、died", lambda L: L[:20] + [dict(died=17, why="x"), '{"rec": {"k": 1'], "INVALID", 2); tate("壊れた行の中の died も、died", lambda L: L[:20] + ['{"died": 17, "why": "Run'], "INVALID", 2)
+tate("頭の ten が違う：INVALID が先（died が在っても）", ryouhou(hd(ten=64), owari(9, "x")), "INVALID", 1, more=lambda q, g: any("ten" in x for x in g["chui"]) and any("止まった" in x for x in q["wake"])); tate("頭の hyou が前の表（64 点）", hd(hyou="1006703c64488ebdf8b1c93542719689b80ee93a138830c292e1770425ac0745"), "INVALID", 1); tate("頭の hyou が無い", nashi("hyou"), "INVALID", 1)
+tate("線に使う欄（dual_s）の NaN：done が在っても INVALID", wo(("kn", "dual_s"), NAN), "INVALID", 3, "判定不能"); tate("  done も died も無くても INVALID（NOT RUN にしない）", ryouhou(wo(("stop", "theta"), NAN), tochuu), "INVALID", 3); tate("  Infinity（visc）も", wo(("E_step", "visc"), math.inf), "INVALID", 3); tate("  stop.curve の NaN も", wo(("stop", "curve"), NAN), "INVALID", 3)
+tate("  壊れた行の中で、欄の名が読める NaN も INVALID", lambda L: L[:30] + ['{"rec": {"k": 28, "stop": {"curve": 1e-15, "theta": NaN, "ma'], "INVALID", 3); tate("  壊れた行で、欄の名が読めない NaN は NOT RUN（字を並べる）", lambda L: L[:30] + ['NaN, 1.0], "x": 3'], "NOT RUN", 6, more=lambda q, g: len(q["kowareta_gyou"]) == 1); tate("  壊れた行の theta で、stop の中か決まらない物も NOT RUN", lambda L: L[:30] + ['"theta": NaN, "q'], "NOT RUN", 6); tate("  歩の欄の theta（重ね直しの列）の NaN は、stop.theta と混ぜない", wo(("theta",), dict(L=[1, NAN])), "読める", None, "線の内", more=lambda q, g: len(q["chui"]) == 1)
+tate("表の記録の欄（area）の NaN：done が在れば INVALID", wo(("area",), NAN), "INVALID", 7); tate("  done が無ければ NOT RUN", ryouhou(wo(("area",), NAN), tochuu), "NOT RUN", 6); tate("表が名指さない欄（sat）の NaN：札は替えず、並べる", wo(("sat",), NAN), "読める", None, "線の内", more=lambda q, g: "sat" in q["chui"][0])
+tate("曲線 c1 の NaN：INVALID", None, "INVALID", 3, c=lambda k, x: {**x, "c1": x["c1"]*NAN} if k == 8 else x); tate("欄が欠ける（dual_e）：INVALID、残りの比は読む", wo(("kn", "dual_e"), None), "INVALID", 7, "判定不能", more=lambda q, g: g["tani"]["1:2"]["go"] == "合格"); tate("  数でない字も欠け", wo(("kn", "dual_e"), "nan"), "INVALID", 7)
+tate("歩が 1 つ欠ける", lambda L: L[:20] + L[21:], "INVALID", 7); tate("同じ歩が 2 度", lambda L: L[:21] + L[20:], "INVALID", 7); tate("61 歩目が在る", lambda L: L[:-1] + [dict(rec=dict(rec(L, 60), k=61)), L[-1]], "INVALID", 7); tate("頭が 2 つ", lambda L: L[:1] + L, "INVALID", 7); tate("状態のファイルが 1 つ無い", None, "INVALID", 7, c=lambda k, x: x if k != 8 else None, more=lambda q, g: g["tani"]["1:1"]["ryoutan"] is None); tate("状態の c1 の形が違う", None, "INVALID", 7, c=lambda k, x: {**x, "c1": x["c1"][:-1]} if k == 8 else x)
+tate("resumed・paused の行は、余りに数えない", lambda L: L[:30] + [dict(paused=27, secs=1.), dict(resumed=27)] + L[30:], "読める", None, "線の内"); tate("paused で終わる：NOT RUN", lambda L: L[:30] + [dict(paused=27, secs=1.)], "NOT RUN", 6, "判定不能", more=lambda q, g: "paused" in q["wake"][0] and g["tani"]["1:1"]["go"] == "NOT RUN"); tate("行の途中で切れる：NOT RUN", lambda L: L[:30] + ['{"rec": {"k": 28, "ce'], "NOT RUN", 6); tate("空の記録：NOT RUN", lambda L: [""], "NOT RUN", 6, c=lambda k, x: None); q = Y.hashiri(basho(), "W_l_48_1_60"); row("置き場が無い：NOT RUN", FD(q) == ("NOT RUN", 6)); tate("done が在り、間の行が壊れている：INVALID", lambda L: L[:30] + ['{"rec": {"k": 28, "ce\n'] + L[31:], "INVALID", 7)
+tate("cells が 0 でない歩：INVALID", wo(("cells",), [1, 0]), "INVALID", 4); tate("  状態の cells も", None, "INVALID", 4, c=lambda k, x: {**x, "cells": np.array([0, 1])} if k == 5 else x); tate("頭の設定（粘性）が違う：INVALID で P 統括へ", hd(muL=.02), "INVALID", 5, more=lambda q, g: any("頭の設定" in x for x in g["chui"])); tate("  done が無くても", ryouhou(hd(theta=.1), tochuu), "INVALID", 5); tate("  died が在れば、止まった事が先", ryouhou(hd(CQ=.1), owari(9, "x")), "INVALID", 2); tate("頭の欄が無いだけ（kn）：欠け", nashi("kn"), "INVALID", 7); tate("  足し無しの走り（kn = false）は設定の違い", hd(kn=False), "INVALID", 5)
+tate("停止の線を超えた歩が在るのに done", wo(("stop", "solve"), 1e-3), "INVALID", 7); tate("lines の式の違い", lambda L: L[1]["lines"].update(theta=1.), "INVALID", 7); tate("始めの曲線が、頭の印と合わない", hd(start_sha256="0"*64), "INVALID", 7)
+q = ippon("W_l_48_1", nami(s_(.001, 0)), kowasu=niru(wo(("cells",), [1, 0]))); g = kae(q); row("INVALID の走りの、線の外の量：FAIL にせず、必ず並べる", g["hashiri"]["W_l_48_1"]["sen11"] == "INVALID" and not g["FAIL"] and any("線 11 の外" in x for x in g["chui"]) and g["kumi"] == "判定不能")
+x = ichi("1", d=(2e-4, 1e-4, 2.5e-5)); w = Y.namae("1", 60); x.update({w: tsukuru(basho(), w, yoso(d=(2e-4, 1e-4, 2.5e-5))[0][60], e_kiroku(w, F0), kowasu=niru(wo(("cells",), [1, 0])))}); g = kae(x); row("INVALID の単位の、線 10t の外：同じ", g["tani"]["1:1"]["go"] == "INVALID" and g["tani"]["1:1"]["ryoutan"] == "未達" and any("線 10t の外" in x for x in g["chui"]) and not g["FAIL"])
+w = Y.namae("1", 60); q = {w: tsukuru(basho(), w, A0[60], e_kiroku(w, 6e-6), kowasu=niru(wo(("cells",), [1, 0])))}; g = kae(q); row("読めない走りの床を入れると語が替わる時：読める走りの床で語を付け、並べる", g["tani"]["1:2"]["go"] == "合格" and any("「間」に替わる" in x for x in g["chui"]))
+# ---------- 4 S0 と入口 ----------
+print("## 床の S0 と、開く前の門")
+def s0(name="S0_l_48_1", f=None, kiru=None):
+    n = int(name.split("_")[2]); tau = 1.8/n**2; K = round(.375/tau); r = basho(); os.makedirs(f"{r}/{name}"); h = dict(Y.yoyaku_atama("W_l_24_1"), name=name, kind="S0", N=n, Nc=2*n//3, M=round(1/tau), NTH=64*(2*n//3), center=[.5, .5], T=1., tau=tau, force=False, load=False, ten=64, hyou=Y.SM_SHA)
+    L = [dict(head=h)] + [dict(rec=dict(k=k, u_rho=1e-13*(1 + (k == K)) if k <= K else 9e-13)) for k in range(K + 6)]; f and f(L); open(f"{r}/{name}/log", "w").write("".join(json.dumps(x) + "\n" for x in L[:kiru])); return f"{r}/{name}"
+D48 = s0(); row("S0：時刻 .375 ちょうどまでの最大（後の歩は入れない）", Y.yomu_s0(D48) == ("S0_l_48_1", 2e-13)); row("  格子 24 でも", Y.yomu_s0(s0("S0_l_24_1"))[1] == 2e-13)
+for w, d in (("途中で切れた", s0(kiru=100)), ("u_rho が NaN", s0(f=lambda L: L[5]["rec"].update(u_rho=NAN))), ("頭の滴が違う", s0(f=lambda L: L[0]["head"].update(drop="h"))), ("頭が 256 点", s0(f=lambda L: L[0]["head"].update(ten=256))), ("渡されていない", None)): row(f"  {w} S0 では開かない", "開かない" in (tomaru(lambda: Y.yomu_s0(d)) or ""))
+NM = []; mon = lambda v, k: NM.append((v, k)) or "0"*40
+def yobu(*a, nmon=mon):
+    b = io.StringIO()
+    with contextlib.redirect_stdout(b): e = tomaru(lambda: Y.main(list(a), nmon))
+    return e, b.getvalue()
+os.makedirs(MOTO + "/W_l_48_1_480"); e, b = yobu(MOTO, "--dan", "2"); row("値を開かない読み：札だけ。W_l_48_1_480 は数えない", e is None and b.count("：読める（") == 14 and "数えない置き場（組の名でない）：W_l_48_1_480" in b and "値は開いていない" in b and not NM)
+F = OUT + "/o.json"; e, b = yobu(MOTO, "--dan", "2", "--hiraku", "--ki", KI, "--out", F); row("--s0 が無いと、値を出さずに止まる", "S0" in e and "| E |" not in b and not NM); e, b = yobu(MOTO, "--dan", "2", "--hiraku", "--ki", KI, "--out", F, "--s0", D48); o = json.load(open(F)); row("端から端まで：許しの組の名を聞き、14 本を読む", e is None and NM == [(Y.HYOU, "980-Wl-256-dan2")] and "14 本：線の内" in b and o["kumi"] == "線の内" and o["S0"]["saidai"] == 2e-13); print("\n".join("    " + x for x in b.splitlines()))
+def damena(v, k): raise SystemExit("開かない：許しの行が無い")
+e, b = yobu(MOTO, "--dan", "1", "--hiraku", "--ki", KI, "--out", OUT + "/o1.json", nmon=damena); row("許しの行が無いと、値を出さずに止まる", "許し" in e and "|" not in b and not os.path.exists(OUT + "/o1.json")); e, b = yobu(MOTO, "--dan", "1", "--hiraku", "--ki", KI, "--out", OUT + "/o1.json"); row("段 1 の端から端まで", e is None and NM[-1][1] == "980-Wl-256-dan1" and "2 本（段 1）" in b)
+shutil.move(MOTO + "/W_l_48_3", OUT + "/yoke"); a = (MOTO, "--dan", "2", "--hiraku", "--ki", KI, "--out", F, "--s0", D48); e, b = yobu(*a); row("流していない走りが在ると、P 統括の番号が無い限り開かない", "終わっていない" in e); e, b = yobu(*a, "--kime", "8170934305"); row("  番号が在れば開き、NOT RUN と書く", e is None and "【NOT RUN】W_l_48_3" in b and "14 本：判定不能" in b); shutil.move(OUT + "/yoke", MOTO + "/W_l_48_3")
+k2 = OUT + "/ki2"; shutil.copytree(KI, k2); open(k2 + "/crest/step/curve.py", "a").write("\n"); row("木の curve.py が見た版と違うと、開かない", "見た版と違う" in (tomaru(lambda: Y.kariru(k2)) or ""))
+print(f"\n{KZ[0]} 行、外れ {len(BAD)}"); [print("外れ：" + x) for x in BAD]; sys.exit(bool(BAD))
