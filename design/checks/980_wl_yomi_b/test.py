@@ -111,7 +111,7 @@ def write(root, n, extra_of=None, head_up=None):
     for k in range(M + 1):
         if k % (M//15) == 0:
             tt = k*.375/M; prev = curve_of(nc, ctr, tt, (amp_of(M)*math.sin(20*tt)) if N == 48 else 0.)
-        np.savez(f"{d}/s_{k:03d}.npz", c1=prev, cells=np.zeros(2, int))
+        np.savez(f"{d}/s_{k:03d}.npz", c1=prev, y1=Y1, cells=np.zeros(2, int))
 # ---- 許しの行の偽の main（ファイルだけの git。網の通信は通らない形にする）----
 os.environ.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_ALLOW_PROTOCOL="file", GIT_TERMINAL_PROMPT="0",
                   GIT_AUTHOR_NAME="shiken", GIT_AUTHOR_EMAIL="shiken@invalid", GIT_COMMITTER_NAME="shiken", GIT_COMMITTER_EMAIL="shiken@invalid")
@@ -125,6 +125,7 @@ permit()
 git(TMP, "clone", "-q", UP, GATE)
 assert git(GATE, "remote", "get-url", "origin") == UP and os.path.realpath(git(GATE, "rev-parse", "--show-toplevel")) == os.path.realpath(GATE)
 ROOT = TMP + "/runs"
+Y1 = np.linspace(-1., 1., 50)
 for n in Y.NAMES: write(ROOT, n)
 def s0(name="S0_l_48_1", steps=None, u=1e-11):
     d = f"{TMP}/{name}"; os.makedirs(d, exist_ok=True); tau = 1.8/48**2; M = steps or 1280
@@ -268,10 +269,31 @@ r = all_(); ok(all(x["state"] == "OK" for x in r.values()), "戻すと全部 OK"
 write(ROOT, "W_l_48_2_60", head_up=dict(start_sha256="1"*64)); r = all_(); why = r["W_l_48_2"]["why"][0]
 ok("1"*64 in why and "W_l_48_2_60 の頭" in why and r["W_l_48_2"]["start"] in why and r["W_l_48_1"]["state"] == "OK" and r["W_l_24_1"]["state"] == "OK", "SHA の値と走りを添え、ほかの位置は読む")
 write(ROOT, "W_l_48_2_60")
-np.savez(ROOT + "/W_l_48_2/s_000.npz", c1=np.ones(32, complex), cells=np.zeros(2, int)); r = all_(); ok(all(r[n]["state"] == "INVALID" for n in four), "s_000 の中身だけが違う")
+np.savez(ROOT + "/W_l_48_2/s_000.npz", c1=np.ones(32, complex), y1=Y1, cells=np.zeros(2, int)); r = all_(); ok(all(r[n]["state"] == "INVALID" for n in four), "s_000 の中身だけが違う")
 write(ROOT, "W_l_48_2"); shutil.rmtree(ROOT + "/W_l_48_2"); write(ROOT, "W_l_48_2_60", head_up=dict(start_sha256="1"*64)); r = all_()
 ok(r["W_l_48_2"]["state"] == "NOTRUN" and r["W_l_48_2_120"]["state"] == "INVALID", "記録の無い走りは NOT RUN のまま")
 write(ROOT, "W_l_48_2"); write(ROOT, "W_l_48_2_60")
+# ---- 段 2：始めの速度、語の字 ----
+for n in Y.NAMES: write(ROOT, n)
+def vel(n, y1):
+    f = f"{ROOT}/{n}/s_000.npz"
+    with np.load(f) as z: keep = {k: z[k] for k in z.files if k != "y1"}
+    np.savez(f, **keep, **({} if y1 is None else dict(y1=y1)))
+r = all_(); ok(all(x["state"] == "OK" for x in r.values()) and len({x["vel0"] for x in r.values()}) == 1, "速度が同じなら全部 OK")
+Y2 = Y1.copy(); Y2[7] = np.nextafter(Y2[7], 2.)
+vel("W_l_48_2_120", Y2); r = all_(); g = Y.judge(r, ANS, 1e-11); G = g["group"]
+ok(all(r[n]["state"] == "INVALID" for n in four) and sorted(G["sha_differs"]) == sorted(four) and G["i"] == G["G4"] == NOWORD and "sentence" not in G, "速度の 1 ulp の違いで位置の全部が INVALID")
+ok(r["W_l_48_1"]["state"] == "OK" and r["W_l_48_3"]["state"] == "OK" and g["units"]["10t_pos1_d1d2"]["label"] == "線の内", "ほかの位置は読む")
+ok("始めの速度" in r["W_l_48_2"]["why"][0] and r["W_l_48_2_120"]["vel0"] in r["W_l_48_2"]["why"][0] and "W_l_48_2_120 のs_000" in r["W_l_48_2"]["why"][0]
+   and "line11" in g["runs"]["W_l_48_2"] and g["runs"]["W_l_48_2_120"]["y1_sha256"] == r["W_l_48_2_120"]["vel0"], "違いを並べ、線の内外も並べる")
+a = list(wave(complex(S.real, S.imag*1.001))); r["W_l_48_1"].update(a=a, a0=a[0]); G = Y.judge(r, ANS, 1e-11)["group"]; ok(G["i"] == NOWORD and "W_l_48_1" in G["fails"], "ほかの位置の FAIL が在っても組の語なし")
+cut_off("W_l_48_2_60", True); vel("W_l_48_2_60", Y2); vel("W_l_48_2_120", Y1); r = all_(); ok(r["W_l_48_2_60"]["state"] == "INVALID" and r["W_l_48_2"]["state"] == "INVALID", "切れた走りの速度の違い")
+write(ROOT, "W_l_48_2_60"); vel("W_l_48_2_120", None); o = one("W_l_48_2_120"); ok(o["state"] == "INVALID" and any("y1" in w for w in o["why"]), "done の走りに速度が無い")
+write(ROOT, "W_l_48_2_120")
+r = ratios(3.2, 4); g = J(r); ok(g["units"]["10t_pos2_d1d2"]["sentence"] == "格子 48 で、時間 2 次と合わない" and "sentence" not in g["units"]["10t_pos2_d2d3"] and g["group"]["koumoku16"] == "判定不能", "行 6 の字と項目 16")
+permit("980-Wl-256-dan2"); vel("W_l_48_3_240", Y2); code, out = run("--open", Y.HYOU, "--s0", S0); g = json.loads(out) if code == 0 else {}
+ok(code == 0 and len(g["runs"]) == 14 and g["group"]["i"] == NOWORD and sum(q["state"] == "INVALID" for q in g["runs"].values()) == 4, "段 2 を端から端まで")
+write(ROOT, "W_l_48_3_240")
 # 段 1 は S0 無しで、48 の記録が無くても読む
 permit("980-Wl-256-dan1")
 for n in Y.NAMES[2:]: shutil.rmtree(f"{ROOT}/{n}")
