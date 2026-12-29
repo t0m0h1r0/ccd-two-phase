@@ -1255,3 +1255,110 @@ def test_917_v_heading_is_a_verdict(monkeypatch, tmp_path):
 ], ids=["unreadable_v_dropped", "early_return", "sticky_guard", "identity_guard"])
 def test_917_mutants_fail(old, new, monkeypatch, tmp_path):
     assert _battery917(_mc917(old, new), monkeypatch, tmp_path) != []
+
+
+# ---- #1039: a PR that still has a needs: label is refused (gh and git are fakes; nothing real is reached) -----------
+def _battery_needs(M, monkeypatch, empty):
+    """Failed expectations (empty = ok). gh is faked first: nothing to find on PATH, no token, no config."""
+    import contextlib
+    import io
+    import shutil
+    import types
+    monkeypatch.setenv("PATH", str(empty))
+    monkeypatch.setenv("GH_CONFIG_DIR", str(empty))
+    for k in ("GH_TOKEN", "GITHUB_TOKEN"):
+        monkeypatch.delenv(k, raising=False)
+    api = {"probe-1039": "fake-1039"}
+
+    def output(cmd, **k):
+        assert cmd[:2] == ["gh", "api"], cmd
+        return json.dumps(next(v for key, v in api.items() if key in cmd[2])).encode()
+    M.subprocess = types.SimpleNamespace(check_output=output, run=lambda *a, **k: pytest.fail("偽物に無い呼び出し"))
+    M.problem_reasons = lambda *a: []
+    assert shutil.which("gh") is None                                                  # the fake is what is used
+    assert M.subprocess.check_output(["gh", "api", "probe-1039"]) == b'"fake-1039"'
+
+    api["/files?"] = [{"filename": "design/x.md", "status": "added", "deletions": 0}]           # a C-only place
+    c_ok = com(C_OK, "2026-12-02T14:00:00Z")
+    e_ok = com(E_OK, "2026-12-02T14:01:00Z")
+
+    def main(labels, comments=(c_ok, e_ok), body=""):
+        api["/comments?"] = list(comments)
+        api["/pulls/9"] = dict(sha=H, body=body, labels=labels, branch="k/x")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = M.main(["9"])
+        return code, json.loads(out.getvalue())["reasons"]
+
+    f = []
+    for labels in ([], ["owner:k", "status:review", "needs-v", "x needs:v"]):
+        if main(labels) != (0, []):
+            f.append("control: no needs: label passes %r" % labels)
+    for label in ("needs:c", "needs:e", "needs:v", "Needs:V", "needs:user"):
+        code, why = main(["owner:k", label])
+        if code != 1 or len(why) != 1 or "札 %s が残っている" % label not in why[0]:
+            f.append("a left label passes: " + label)
+    code, why = main(["needs:v", "needs:e"])
+    if code != 1 or not any("needs:e・needs:v" in x for x in why):
+        f.append("every left label is named")
+    code, why = main(["needs:e"], comments=(c_ok,))                  # the label still asks for E, as before
+    if code != 1 or "E：判定のコメントが無い" not in why:
+        f.append("the label no longer adds its slot")
+    if main([], comments=(c_ok,)) != (0, []):
+        f.append("control: C alone passes a C-only place")
+    code, why = main([], comments=(c_ok,), body="要る監修：E")         # what keeps the request after the label is off
+    if code != 1 or why != ["E：判定のコメントが無い"]:
+        f.append("the body's line does not keep the slot")
+    return f
+
+
+def test_needs_label_refused(monkeypatch, tmp_path):
+    assert _battery_needs(_mc917(), monkeypatch, tmp_path) == []
+
+
+@pytest.mark.parametrize("old,new", [
+    ("    reasons += needs_reasons(pr.get(\"labels\"))\n", ""),
+    ("if l.lower().startswith(NEEDS))", "if l.lower() in [v[\"label\"] for v in ROLES.values()])"),
+    ("if l.lower().startswith(NEEDS))", "if l.startswith(NEEDS))"),
+], ids=["not_checked", "role_labels_only", "case_sensitive"])
+def test_needs_mutants_fail(old, new, monkeypatch, tmp_path):
+    assert _battery_needs(_mc917(old, new), monkeypatch, tmp_path) != []
+
+
+FAKE_GH_NEEDS = r"""#!/usr/bin/env bash
+d="$(dirname "$0")"
+case "$*" in
+  "pr view 498 --json baseRefName --jq .baseRefName") echo main ;;
+  *"pulls/498 --jq "*) echo '{"sha": "2a0d7a160836f9eaa3c7f46a5f9896702473087a", "body": "", "labels": '"$(cat "$d/labels")"'}' ;;
+  *"pulls/498/files"*) echo '[{"filename": "a.py", "status": "added", "additions": 3, "deletions": 0}]' ;;
+  *"issues/498/comments"*) cat "$d/comments.json" ;;
+  "pr merge 498"*) echo "$*" >> "$d/merge.log"; echo merged ;;
+  "pr view 498 --json state --jq .state") echo MERGED ;;
+  *) echo "unexpected gh $*" >&2; exit 9 ;;
+esac
+"""
+
+
+def test_merge_pr_refuses_a_needs_label(tmp_path):
+    """merge_pr.sh as a program, in an environment built from nothing; stops before it if gh or git is not the fake."""
+    script = pathlib.Path(copied(tmp_path)).parent / "merge_pr.sh"
+    b = tmp_path / "bin"
+    b.mkdir()
+    (b / "gh").write_text(FAKE_GH_NEEDS)
+    (b / "git").write_text("#!/usr/bin/env bash\nexit 0\n")
+    for name in ("gh", "git"):
+        (b / name).chmod(0o755)
+    (b / "comments.json").write_text(json.dumps([com(C_OK, "2026-12-02T14:00:00Z"), com(E_OK, "2026-12-02T14:01:00Z")]),
+                                     encoding="utf-8")
+    env = {"PATH": os.pathsep.join([str(b), os.path.dirname(sys.executable), "/usr/bin", "/bin"]), "HOME": str(tmp_path),
+           "GH_CONFIG_DIR": str(tmp_path), "TMPDIR": str(tmp_path), "LANG": "C.UTF-8"}
+    found = subprocess.run(["bash", "-c", "command -v gh; command -v git"], env=env, capture_output=True, text=True)
+    assert found.stdout.split() == [str(b / "gh"), str(b / "git")], found.stdout          # otherwise nothing is run
+
+    def run(labels):
+        (b / "labels").write_text(json.dumps(labels))
+        return subprocess.run(["bash", str(script), "498"], cwd=tmp_path, env=env, capture_output=True, text=True)
+    r = run(["needs:v"])
+    assert r.returncode == 1 and "needs:v が残っている" in r.stdout and not (b / "merge.log").exists(), r.stdout + r.stderr
+    r = run([])
+    assert "--match-head-commit" in (b / "merge.log").read_text(), r.stdout + r.stderr

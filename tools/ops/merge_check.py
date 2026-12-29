@@ -48,6 +48,9 @@ roles     (ai-research-harness #294 の【11】) the roles' letters, headings (�
 problems  (ai-research-harness #304) an open ticket labelled 問題 stops the PRs in its 止める範囲; a PR whose body has the line
             `対策：#<ticket>` passes that ticket. The rules are in ONE place, the harness's tools/ops/problems.py: this
             tool loads it from the harness clone beside this one (keep it on main) or from the shared copy. Neither: refused.
+needs     (#1039) a PR that still has a label starting with "needs:" is refused, whatever the verdicts (needs_reasons).
+            A needs: label adds its slot only while it is on the PR (extra_from): a request that must stay after the
+            label is taken off goes into the body's line 要る監修：.
 Usage: python tools/ops/merge_check.py <pr-number>  -> prints JSON with the FULL head sha it checked; exit 0 iff ok.
 """
 
@@ -88,6 +91,7 @@ ROLES = {
     "V": {"heading": "【V", "label": "needs:v", "branches": ("v/",)},
 }
 OTHER_BRANCHES = ("a/", "b/", "d/", "design/", "f/", "g/", "t/", "n/", "k/", "p/")   # 判定の役でない書き手の枝
+NEEDS = "needs:"                             # この頭の札が残る PR は通さない（役の表に無い札も）
 SLOTS = ("C", "E")                           # 要る判定の枠の名（PATH_RULES と、拒む理由の行の字）
 EITHER = "|".join(SLOTS)                     # どちらか 1 つの枠で足りる場所（PATH_RULES の "C|E"）
 PROOF_BRANCH, PROOF_SLOT = "c/", "E"         # 証明だけの PR：この枝なら、この枠だけ
@@ -169,7 +173,8 @@ def names_head(body, head_sha):
 
 # harness #144 の場所の規則（F：研究の側にも同じ規則。ai-research-harness の tools/ops/verdict.py の PATH_RULES を写した）。
 # 上から順に、最初に当たった行を使う。"C"・"E"＝その担当、"C,E"＝両方、"C|E"＝どちらか 1 人の OK で足りる（ただし、もう一方が
-# 判定を書いていれば、その最新も OK であること）。当たらない場所は両方。ラベル needs:・本文の「要る監修：」は、担当を足すだけ。
+# 判定を書いていれば、その最新も OK であること）。当たらない場所は両方。ラベル needs:・本文の「要る監修：」は、担当を足すだけ
+# （needs: の札が残る間は、判定がそろっても通さない：needs_reasons）。
 # 1 行目は F（#520）の足し：外部の調べのノートは C 1 人。"*" を含む行は fnmatch、他は場所の頭の一致。
 PATH_RULES = (
     ("docs/notes/*_external_survey*.md", "C"),
@@ -298,6 +303,15 @@ def extra_from(labels, body):
     for m in BODY_NEED.finditer(body or ""):
         who += [r for r in ROLES if r in m.group(1)]
     return tuple(s for r in who for s in slots_of(r))
+
+
+def needs_reasons(labels):
+    """Reasons (empty = ok): labels starting with NEEDS still on the PR (#1039)."""
+    left = sorted(l for l in labels or [] if l.lower().startswith(NEEDS))
+    if not left:
+        return []
+    return ["札 %s が残っている：判定が済んでから外す（札で足した担当は、外すと要らなくなる。まだ要るなら、先に本文に「要る監修：」の行を足す）"
+            % "・".join(left)]
 
 
 def v_reasons(body, head, files, branch, full_sha, fetch_at, on_branch, compare):
@@ -962,6 +976,7 @@ def main(argv):
         reasons += identity_reasons(c_ok["body"], _fetch_at(head), head, _fetch_at("main"),
                                     [x["filename"] for x in entries], (e_ok or {}).get("body", ""), _compare_to(head),
                                     _fetch_at(old) if old else None)
+    reasons += needs_reasons(pr.get("labels"))
     reasons += deletions_listed(entries, pr["body"])
     reasons += impact_listed(entries, pr["body"], n)
     reasons += problem_reasons(n, pr.get("body"), branch, files)
