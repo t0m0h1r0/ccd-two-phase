@@ -1,6 +1,6 @@
 """#1067：角を越える替わりの L = K*(P_+ - 1)（Z_- の上）と、主角の cos の最小 σ_min(Q_+^T M Q_-) を数える台本。CREST の作用素（crest/step/ の r2space・t4・cut・curve、
 r3o2 の curve_ops_w）をそのまま使う。量の定め・見込み・読みの線は 1067_kazoe.md。語は出さない（読みは V 検証）。走りの状態は読まない。
-使い方：1067_kazoe.py tameshi 1 2 3 4 5   （答えの分かる例。1067_tameshi.json に書き足す）
+使い方：1067_kazoe.py tameshi 1 2 3 4 5 6 （答えの分かる例。1067_tameshi.json に書き足す）
         1067_kazoe.py honban <線の紙の commit 40 桁> <出力の json>   （決めた置き方の前後の組。1 回だけ。出力が在れば始めない）"""
 import sys, os, re, ast, json, math, time, types, hashlib, resource, subprocess, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); NE = os.path.dirname(os.path.dirname(HERE)); STEP = os.path.join(NE, "crest", "step"); sys.path.insert(0, STEP)
@@ -163,6 +163,11 @@ def marume():
     """例 5：決めた置き方の c（表は作らない）を、法線の向きに丸めの大きさだけ動かした時の、切れたセル・一覧・M・C・K* の替わり"""
     c, s, n = kyokusen(KETTEI); N = KETTEI["N"]; i, k = KETTEI["p"]; W = [sayou(KETTEI, c + d*n, s, n) for d in (0., -2e-15, 2e-15)]; f = lambda A, B: float(np.abs(A - B).max()/np.abs(A).max()); b = W[0]
     return [dict(zurashi=d, sayuu_no_seru_ga_kireteiru=dict(hidarishita=(i - 1, k - 1) in q["cut"], migiue=(i, k) in q["cut"]), kireta_seru=len(q["cut"]), ndof=q["ndof"], ichiran=len(q["T"]), ichiran_onaji=q["T"] == b["T"], **({f"sa_{x}": f(b[x], q[x]) for x in "MCK"} if q["T"] == b["T"] else {})) for d, q in zip((0., -2e-15, 2e-15), W)]
+def s_zero_no_terashi():
+    """例 6：S_0 の作り（shin が呼ぶ s_zero）を CREST の大きさで通す。1 < w < 2 の置き方。2 つの次元の数え方が合う（合わなければ止まる）事と、S_0 が S_- にも S_+ にも入る事だけ。L・σ・比・次元は出さない"""
+    c, s, n = kyokusen(W15); W = sayou(W15, c, s, n); h = ETAS[0]/W15["N"]; tm, tp = hyou(W15["N"], c - h*n, W), hyou(W15["N"], c + h*n, W); M = W["M"]; Q = s_zero(tm, tp, M); o = {}
+    for x, t in (("S_m", tm), ("S_p", tp)): B = kitei(t["E"][:, nokosu(t)], M); e = Q - B @ (B.T @ M @ Q); o["hazure_" + x] = float(np.sqrt(np.abs(np.linalg.eigvalsh(e.T @ M @ e)).max()))
+    return dict(futatsu_no_kazoe_ga_au=True, hyou_ga_chigau=bool(tm["E"].shape != tp["E"].shape), **o)
 
 # ---- 入口 ----
 def sen_no_commit(x):
@@ -172,11 +177,12 @@ def han():
     sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest(); return dict(head=subprocess.run(["git", "-C", NE, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(), sha256={os.path.basename(f): sha(f) for f in [os.path.abspath(__file__)] + [os.path.join(STEP, q + ".py") for q in ("r2space", "t4", "cut", "curve", "ba", "a14", "r3o2")]}, numpy=np.__version__)
 def kaku(f, d):
     d = {**d, "byou_CPU": time.process_time(), "saidai_GB": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/2**20}; json.dump(d, open(f, "w"), ensure_ascii=False, indent=1, default=float); print("書いた", os.path.basename(f), "CPU %.0f 秒 %.2f GB" % (d["byou_CPU"], d["saidai_GB"]))
-REI = {"1": chiisai, "2": lambda: hitotsu(KETTEI, "同じ", (0, 0), kakusu=True), "3": lambda: hitotsu(W06, "前後", (0, 0)), "4": lambda: [hitotsu(W15, "前後", (6, 0), seisuu=True), hitotsu(W30, "前後", (1, 0), seisuu=True)], "5": marume}
+REI = {"1": chiisai, "2": lambda: hitotsu(KETTEI, "同じ", (0, 0), kakusu=True), "3": lambda: hitotsu(W06, "前後", (0, 0)), "4": lambda: [hitotsu(W15, "前後", (6, 0), seisuu=True), hitotsu(W30, "前後", (1, 0), seisuu=True)], "5": marume, "6": s_zero_no_terashi}
 if __name__ == "__main__":
     if len(sys.argv) == 4 and sys.argv[1] == "honban":
         if not sen_no_commit(sys.argv[2]): sys.exit("始めない：線の紙の commit（40 桁）が無い")
         if os.path.exists(sys.argv[3]): sys.exit("始めない：出力が既に在る（本番は 1 回だけ）")
+        if not os.access(os.path.dirname(os.path.abspath(sys.argv[3])), os.W_OK): sys.exit("始めない：出力の場所に書けない")
         kaku(sys.argv[3], dict(iriguchi="honban", sen=sys.argv[2], **han(), kekka=honban()))
     elif len(sys.argv) > 2 and sys.argv[1] == "tameshi" and set(sys.argv[2:]) <= set(REI):
         f = os.path.join(HERE, "1067_tameshi.json"); d = json.load(open(f)) if os.path.exists(f) else {}
