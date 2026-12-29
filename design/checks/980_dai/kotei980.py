@@ -40,7 +40,7 @@ class Kazu:
         if e: raise SystemExit("固定の表に要る数が空：" + "、".join(e))
     def bussei(s, name):
         """滴 L・外 H の密度と粘性、表面張力、時刻と歩の数、Theta の点の数"""
-        kind, drop, n, pos, st = parse(name); f, b, v = KINDS[kind]; ro = s[f"{f}.{drop}.rho_omoi"]; rk = ro/s["kyotsu.mitsudohi"]; mo, mk = (s[f"{f}.{drop}.mu"],)*2 if v == 1 else (s[f"{f}.{drop}100.mu_omoi"], s[f"{f}.{drop}100.mu_karui"]); inn = drop == "l"; T = s[f + ".T"]; q = T*n*n/s["kyotsu.tau_h2"]; M = st or round(q); T = T if st or abs(q - M) < 1e-9 else M*s["kyotsu.tau_h2"]/n**2; assert v == 1 or abs(max(mo/mk, mk/mo)/s["kyotsu.nenseihi"] - 1) < 1e-12, "粘性比が 100 でない"
+        kind, drop, n, pos, st = parse(name); f, b, v = KINDS[kind]; ro = s[f"{f}.{drop}.rho_omoi"]; rk = ro/s["kyotsu.mitsudohi"]; mo, mk = (s[f"{f}.{drop}.mu"],)*2 if v == 1 else (s[f"{f}.{drop}100.mu_omoi"], s[f"{f}.{drop}100.mu_karui"]); inn = drop == "l"; T = s[f + ".T"]; q = T*n*n/s["kyotsu.tau_h2"]; M = st or round(q); T = T if (st and f != "S") or abs(q - M) < 1e-9 else M*s["kyotsu.tau_h2"]/n**2; assert v == 1 or abs(max(mo/mk, mk/mo)/s["kyotsu.nenseihi"] - 1) < 1e-12, "粘性比が 100 でない"
         return dict(rL=rk if inn else ro, rH=ro if inn else rk, muL=mk if inn else mo, muH=mo if inn else mk, gamma=s[f"{f}.{drop}.gamma"], T=T, M=M, ten=64 if v == 1 else 256)
 def env(k, name): b = k.bussei(name); n = parse(name)[2]; return dict(RHO=repr(b["rH"]/b["rL"]), RV=repr(b["muH"]/b["muL"]), M=b["M"], NTH=b["ten"]*(2*n//3))
 if __name__ == "__main__":
