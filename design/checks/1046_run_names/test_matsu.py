@@ -17,11 +17,12 @@ FAKE = f"""import os, signal, subprocess, sys, time
 sys.dont_write_bytecode = True
 sys.path.insert(0, {os.path.dirname(TOOL)!r})
 import run_names as R
-rec, sashizu = sys.argv[1], sys.argv[2]
+rec, sashizu, saisho = sys.argv[1], sys.argv[2], sys.argv[3]
 open(sashizu + "/tool", "w").write(R.__file__)
 n = R.Namae(rec, {{"M4": {M4!r}, "S": {S!r}}}, "P 統括")
-for x in ("m1", "s1", "s2"):
+for x in saisho.split(",") if saisho != "-" else ():
     n.hajime(x)
+open(sashizu + "/ready", "w").close()
 i = 0
 while True:
     f = sashizu + f"/{{i}}"
@@ -83,17 +84,18 @@ class Run:
 
 class Hashiri:
     """偽の走り 1 つ。okosu で起こす"""
-    def __init__(self, name, mikomi="60", more=()):
+    def __init__(self, name, mikomi="60", more=(), rec=None, saisho="m1,s1,s2"):
         self.d = f"{T}/{name}"
         os.makedirs(self.d)
-        self.rec, self.i = self.d + "/namae.jsonl", 0
+        self.rec, self.i = rec or self.d + "/namae.jsonl", 0   # rec を渡すと、同じ記録で流し直す
         self.w = Run(["okosu", self.rec, "--mikomi", mikomi, "--kankaku", "0.2", *more, "--",
-                      sys.executable, "-I", T + "/daicho.py", "run", "nise", "0", "0", "--", sys.executable, "-I", T + "/fake.py", self.rec, self.d])
-        until(lambda: '"s2"]' in text(self.rec))
+                      sys.executable, "-I", T + "/daicho.py", "run", "nise", "0", "0", "--", sys.executable, "-I", T + "/fake.py", self.rec, self.d, saisho])
+        until(lambda: os.path.exists(self.d + "/ready") and "切れたら流す命令" in text(self.w.out))
         head = text(self.w.out)
         self.wrapper = int(head.split("起こした：PID ")[1].split("。")[0])
-        self.first = head.split("\n")[1]   # この待ちが切れた時の命令
-        e = json.loads(text(self.rec).split("\n")[0])
+        L = head.split("\n")
+        self.first = L[[i for i, x in enumerate(L) if "切れたら流す命令" in x][0] + 1]   # この待ちが切れた時の命令
+        e = [json.loads(x) for x in text(self.rec).split("\n") if '"yotei"' in x][-1]
         self.pid = e["pid"]
         MINE[self.wrapper], MINE[self.pid] = RN._start(self.wrapper), e["start"]
 
@@ -138,7 +140,11 @@ def uchikiri():
     e.say("sumi m1", "sumi s2")   # 台本は居るが、流れている本が無い
     e.wait_line("済み", "s2")
     code, o = Run(["matsu", e.rec, "--yonda", str(len(RN._bytes(e.rec))), "--mikomi", "60", "--kankaku", "0.2", "--uchikiri", "1"]).end()
-    row("打ち切りの時に流れている本が無ければ、掛け直しを勧めない（符号 3）", code == 3 and tsugi(o) is None and "流れている本が無い" in o and alive(e.pid), o)
+    row("打ち切りの時に流れている本が無くても、始まっていない本が在り台本が居れば、掛け直しの命令を出す（符号 5）", code == 5 and tsugi(o) is not None and "流れている本は無い" in o and alive(e.pid), o)
+    e.say(*[f"sumi {x}" for x in M4[1:] + S[2:-1]], f"die {S[-1]}")
+    e.wait_line("止まった", S[-1])
+    code, o = Run(["matsu", e.rec, "--yonda", str(len(RN._bytes(e.rec))), "--mikomi", "60", "--kankaku", "0.2", "--uchikiri", "1"]).end()
+    row("打ち切りの時に全部の本が済みか止まったなら、掛け直しを勧めない（符号 3）", code == 3 and tsugi(o) is None and "始まっていない本も無い" in o and alive(e.pid), o)
     e.say("end")
     until(lambda: not alive(e.pid) and not alive(e.wrapper))
 
@@ -157,6 +163,110 @@ def uchikiri():
     until(lambda: not alive(f.pid) and not alive(f.wrapper))
     r1 = Run(["matsu", f.rec, "--yonda", "0", "--mikomi", "60", "--uchikiri", "7000"]).end()
     row("打ち切りの既定は 6600 秒（2 時間より 10 分短い）で、延ばせない", RN.UCHIKIRI == 6600 and r1[0] == 2 and tsugi(r1[1]) is None, r1)
+
+
+AIDA = f"""import os, signal, sys, time
+sys.dont_write_bytecode = True
+sys.path.insert(0, {os.path.dirname(TOOL)!r})
+import run_names as R
+pid, start = int(sys.argv[1]), sys.argv[2]
+moto, kai = R._shirase, []
+
+
+def hasamu(path, yonda):
+    r = moto(path, yonda)
+    if r:
+        kai.append(1)
+        if len(kai) == 2 and R._start(pid) == start:   # 知らせを読んだ直後に、偽の走りを PID で止める
+            os.kill(pid, signal.SIGKILL)
+            while R._start(pid) == start:
+                time.sleep(0.05)
+    return r
+
+
+R._shirase = hasamu
+sys.exit(R.main(sys.argv[3:]))
+"""
+
+
+def owaraseru(h):
+    h.say("end")
+    until(lambda: not alive(h.pid) and not alive(h.wrapper))
+
+
+def nagashinaoshi_tometa():
+    """M1 の 1 つめ：組を止めて終わった記録で流し直し、その組の 1 本目の前に台本が居なくなる"""
+    g = Hashiri("g1")
+    g.say(*[f"sumi {x}" for x in S], "die m1", "end")
+    until(lambda: not alive(g.pid) and not alive(g.wrapper))
+    g.w.end()
+    h = Hashiri("g2", rec=g.rec, saisho="-")
+    time.sleep(0.5)
+    still = h.w.p.poll() is None
+    os.kill(h.pid, signal.SIGKILL)
+    code, o = h.w.end()
+    row("M1：止まって終わった記録の流し直しで台本が居なくなると、前の台本の本も「始まっていない」と名が出る（符号 4）",
+        still and code == 4 and "始まっていない本が在る（" + "・".join(ALL) + "）" in o, o)
+
+
+def nagashinaoshi_zenbu():
+    """M1 の 2 つめ：全部済んだ記録で流し直し、本の前（道具の走り）の間"""
+    g = Hashiri("z1")
+    g.say(*[f"sumi {x}" for x in ALL], "end")
+    until(lambda: not alive(g.pid) and not alive(g.wrapper))
+    g.w.end()
+    h = Hashiri("z2", rec=g.rec, saisho="-")
+    time.sleep(1.5)
+    still = h.w.p.poll() is None
+    row("M1：全部済んだ記録の流し直しでは、台本が生きている間「全部済んだ」で終わらない", still, text(h.w.out))
+    h.say("die m1")
+    code, o = h.w.end()
+    row("M1：その後の停止が届く（符号 4、次の命令を出す）", still and code == 4 and "止まった（1）：m1" in o and tsugi(o) is not None, o)
+    owaraseru(h)
+
+
+def yonda_ato():
+    """m2：知らせを読んだ直後に台本が落ちる"""
+    open(T + "/aida.py", "w").write(AIDA)
+    h = Hashiri("h")
+    os.killpg(h.w.p.pid, signal.SIGKILL)
+    h.w.p.wait(10)
+    h.say("sumi s1")
+    h.wait_line("済み", "s1")
+    r = subprocess.run([sys.executable, "-I", T + "/aida.py", str(h.pid), MINE[h.pid], "matsu", h.rec, "--yonda", "0", "--mikomi", "60", "--kankaku", "0.2"],
+                       capture_output=True, text=True, env=ENV, timeout=20)
+    n = tsugi(r.stdout)
+    code, o = Run(n).end() if n else (None, "")
+    row("m2：知らせを読んだ直後に台本が落ちても「台本が居ない」で黙って終わらず、次の待ちで残りの名が出る（符号 4）",
+        not alive(h.pid) and r.returncode == 0 and code == 4 and "始まっていない本が在る（" in o and "m2" in o, r.stdout + o)
+
+
+def nijuu():
+    """m3：生きた台本の在る記録で okosu をもう一度"""
+    h = Hashiri("i")
+    mark = T + "/nihonme"
+    open(T + "/shirushi.py", "w").write("import sys\nopen(sys.argv[1], 'w').close()\n")
+    code, o = Run(["okosu", h.rec, "--mikomi", "60", "--", sys.executable, "-I", T + "/shirushi.py", mark]).end()
+    row("m3：生きた台本の在る記録では 2 本目を起こさない（符号 2）", code == 2 and "生きている" in o and not os.path.exists(mark) and alive(h.pid), o)
+    owaraseru(h)
+
+
+def yotei_mae():
+    """m4：前の記録が在り、今の予定の行の前に待ちが切れる"""
+    g = Hashiri("y1")
+    owaraseru(g)
+    g.w.end()
+    open(T + "/nemuru.py", "w").write("import time\ntime.sleep(60)\n")
+    w = Run(["okosu", g.rec, "--mikomi", "60", "--kankaku", "0.2", "--", sys.executable, "-I", T + "/nemuru.py"])
+    until(lambda: "起こした：PID " in text(w.out) and "\n" in text(w.out))
+    pid = int(text(w.out).split("起こした：PID ")[1].split("。")[0])
+    MINE[pid] = RN._start(pid)
+    time.sleep(0.5)
+    os.killpg(w.p.pid, signal.SIGKILL)
+    w.p.wait(10)
+    o = text(w.out)
+    row("m4：予定の行の前に待ちが切れても、前の台本を見る matsu の命令は出ていない", alive(pid) and " matsu /" not in o and "予定の行を待っている" in o and g.rec + ".log" in o, o)
+    os.kill(pid, signal.SIGKILL)
 
 
 def main():
@@ -236,6 +346,7 @@ def main():
     r4 = Run(["okosu", T + "/nai2.jsonl", "--mikomi", "60", "--", sys.executable, "-I", "-c", "pass"]).end()
     row("記録が無い・予定の行が無い・読んだ所が行の切れ目でない・台本が予定を書かず終わる：待たずに落ちる（符号 2）",
         [r1[0], r2[0], r3[0], r4[0]] == [2, 2, 2, 2] and time.monotonic() - t < 15, [r1, r2, r3, r4])
+    row("m6：台本が予定を書かずに終わった時の字に、出力の記録の場所が出る", T + "/nai2.jsonl.log" in r4[1], r4)
 
     d = Hashiri("d")
     os.killpg(d.w.p.pid, signal.SIGKILL)
@@ -246,7 +357,11 @@ def main():
     d.say("end")
     until(lambda: not alive(d.pid) and not alive(d.wrapper))
     row("show の使い方は前のまま", Run(["show", c.rec]).end()[0] == 0 and Run(["show"]).end()[0] == 2)
-    uchikiri()
+    for f in (uchikiri, nagashinaoshi_tometa, nagashinaoshi_zenbu, yonda_ato, nijuu, yotei_mae):
+        try:
+            f()
+        except Exception as ex:   # 1 つの形が落ちても、ほかの形を流す
+            row(f"{f.__name__}：途中で落ちた", False, repr(ex))
 
 
 try:
