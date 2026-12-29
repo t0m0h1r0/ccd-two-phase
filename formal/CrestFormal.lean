@@ -55,6 +55,7 @@ import CrestFormal.L2.Bootstrap
 import CrestFormal.A.EnergyParts
 import CrestFormal.BudgetChain
 import CrestFormal.ConvergenceChain
+import CrestFormal.SwitchCount
 import CrestFormal.BudgetNow
 import CrestFormal.BudgetNowLink
 import CrestFormal.EnergyChain
