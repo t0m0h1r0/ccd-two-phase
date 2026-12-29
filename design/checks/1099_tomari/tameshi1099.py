@@ -1,6 +1,6 @@
 """#1099 の試し（作った状態だけ。走りの置き場・記録・状態は開かない）。tameshi1099.sh から流す。
-tameshi1099.py tameshi OUT 名 [--kazu FILE]   紙 3.4 の作った状態での試し 5 つ（と、その対照）
-tameshi1099.py hakaru  OUT 名 [--kazu FILE]   再現の 1 歩・試験 1・試験 2（3 回）の秒とメモリ
+tameshi1099.py OUT tameshi 名 [--kazu FILE]   紙 3.4 の作った状態での試し 5 つ（と、その対照）
+tameshi1099.py OUT hakaru  名 [--kazu FILE]   再現の 1 歩・試験 1・試験 2（3 回）の秒とメモリ
 状態：組の始めの曲線に、作った渦（走りの数ではない）の速度を入れ、s_002 の形で書く（歩の番号 3）。"""
 import sys, os, json, time, resource; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np, tomari1099 as M
@@ -66,7 +66,7 @@ def hakaru(Q, stop, d):
         for p in "LH": q = M.ryou(o1[m][p]["rec"])[0]; print(f"  m={m} {p} x6={q['x'][-1]:.3e} mu={q['mu']:.3e} chi={q['chi']:.3e} Q6={q['Q'][-1]:.3e}")
     r = clock("試験 2（256 点、3 回）", lambda: M.shiken2(Q, stop, path, 2, "L", 12, 1., o1[256]["L"]["rec"], M.ryou(o1[256]["L"]["rec"])[0]["mu"])); print("  値の替わった係数の数", r[3], "D", r[2])
 if __name__ == "__main__":
-    a = sys.argv[1:]; kazu = os.path.abspath(a[a.index("--kazu") + 1]) if "--kazu" in a else None; what, out, name = a[:3]; d = out.rstrip("/"); os.makedirs(d, exist_ok=True)
+    a = sys.argv[1:]; kazu = os.path.abspath(a[a.index("--kazu") + 1]) if "--kazu" in a else None; out, what, name = a[:3]; d = out.rstrip("/"); os.makedirs(d, exist_ok=True)
     M.limit_as(); Q, stop = M.load(name, kazu)
     tameshi(Q, stop, d, name) if what == "tameshi" else hakaru(Q, stop, d)
     sys.exit(bool(BAD))
