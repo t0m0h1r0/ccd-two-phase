@@ -1,10 +1,10 @@
 """yomi_md_a.py（M4 の d）を、作った入力と偽の門で確かめる。実の走りは読まない。
-  python -I tameshi_md_a.py <一時の場所（無いこと）> <Y の kotei980.json> <表 980_LINES_M4_d.md> [--nokosu]
+  python -I tameshi_md_a.py <一時の場所（無いこと）> <Y の kotei980.json> <表 980_LINES_M4_d.md> [--nokosu] [--dake=場合の名の正規表現（「2 本とも内」と「③」を含める）]
 一時の場所に木を作り、yomi_md_a.py の写しと、git を呼ばない偽の tools/ops/open_gate.py を置く。偽の門が使われる事を先に確かめ、外れたら何も試さない。
 作った走り：P は 2.5 周期の余弦（正と負の両方）。E は両辺の式から組む（E- = E+ + 右辺 - dsurf + P - Phi）ので、両辺は丸めで合う。"""
 import sys, os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"): os.environ[_v] = "1"
-import copy, hashlib, json, math, random, shutil, subprocess
+import copy, hashlib, json, math, random, re, shutil, subprocess
 from fractions import Fraction as Fr
 import numpy as np
 
@@ -87,7 +87,7 @@ def tasu(**kw):
     return g
 
 
-def main(tmp, kotei, table, keep):
+def main(tmp, kotei, table, keep, dake=None):
     os.makedirs(tmp)                       # 在れば止まる
     tool, ops, hon = tmp + "/tree/design/checks/980_md_yomi_a", tmp + "/tree/tools/ops", tmp + "/hon"
     os.makedirs(tool); os.makedirs(ops); os.makedirs(hon); shutil.copy(HERE + "/yomi_md_a.py", tool)
@@ -131,6 +131,7 @@ def main(tmp, kotei, table, keep):
     for n in ("MD_l_24_1", "MA_l_36_1", "MD_h_36_2"): os.makedirs(f"{hon}/{n}"); os.mkfifo(f"{hon}/{n}/log")      # 開けば止まらなくなる物
 
     def case(label, edits, expect):
+        if dake and not re.search(dake, label): return
         """edits：名 -> dict(spec=…, head=…, rows=…, after=置き場を受けて直し、戻す関数を返す)"""
         modosu = []
         for n, kw in edits.items():
@@ -264,8 +265,10 @@ def main(tmp, kotei, table, keep):
         case(f"done で{t}：INVALID", {A: dict(rows=fn)}, is_(INV, "判定不能"))
     for w in ("muL", "force", "kazu", "sha256", "start_sha256", "N"): case(f"頭の欄 {w} が無い：欠け（INVALID）で、設定の違いに数えない", {A: dict(nuku=[w])}, lambda r, k: is_(INV, "判定不能", f"頭の {w}")(r, k) and r[A]["chigau"] == [])
     case("kn.sg が 1 歩だけ違う：食い違い（INVALID）", {A: dict(rows=rec(5, lambda r: r["kn"].update(sg=.2)))}, lambda r, k: is_(INV, "判定不能", "kn.sg")(r, k) and r[A]["chigau"] == [])
-    case("dsurf が γ(L1−L0) と 2e-13 違う：食い違い（INVALID）", {A: dict(rows=rec(5, lambda r: r.update(dsurf=r["dsurf"] + 2e-13)))}, is_(INV, "判定不能", "dsurf と"))
-    case("dsurf の差が 5e-14（幅 1e-13 の内）：PASS", {A: dict(rows=rec(5, lambda r: r.update(dsurf=r["dsurf"] + 5e-14)))}, is_(PASS, None))
+    HD = 1e-12 * G * 2 * LEN      # 食い違いの幅（3.2e-13）
+    for t, x in (("足す", 1.05), ("引く", -1.05)): case(f"dsurf が γ(L1−L0) と幅の 1.05 倍違う（{t}）：食い違い（INVALID）", {A: dict(rows=rec(5, lambda r: r.update(dsurf=r["dsurf"] + x * HD)))}, is_(INV, "判定不能", "dsurf と"))
+    case("dsurf の差が幅の −.95 倍（内）：食い違いに数えず PASS", {A: dict(rows=rec(5, lambda r: r.update(dsurf=r["dsurf"] - .95 * HD)))}, lambda r, k: fu(r[A]) == PASS and "dsurf と" not in str(r[A]["wake"] + r[A]["naraberu"]))
+    case("dsurf の差が幅の ＋.95 倍（内）：食い違いに数えない。この入力の K_n（約 1e-13）は超えるので線 1a の外", {A: dict(rows=rec(5, lambda r: r.update(dsurf=r["dsurf"] + .95 * HD)))}, lambda r, k: out(["1a"])(r, k) and "dsurf と" not in str(r[A]["wake"] + r[A]["naraberu"]))
     case("記録の歩が欠けた所の前後の線の外れを並べる：INVALID", {A: dict(spec=tasu(phi={9: 0.0, 99: 0.0}, seam={9: 1e-9, 99: 1e-9}), rows=lambda q: q[:50] + q[51:])}, is_(INV, "判定不能", "線 1 の外：歩 10 から 2 歩"))
     for f in ("s_200.npz", "st_720.npz", "deguchi.json"): case(f"done で {f} の欠け：INVALID。線の値は並べる", {A: dict(after=kesu(f))}, lambda r, k: is_(INV, "判定不能", "記録から組んだ線は「PASS」")(r, k) and soto(r[A]) == [])
     case("deguchi.json の欠け ＋ 線 1 の外：INVALID のまま、外れを隠さない", {A: dict(spec=sen1, after=kesu("deguchi.json"))}, is_(INV, "判定不能", "「FAIL」", "線 1 の外"))
@@ -323,6 +326,6 @@ def main(tmp, kotei, table, keep):
 
 
 if __name__ == "__main__":
-    a = [v for v in sys.argv[1:] if v != "--nokosu"]
+    a = [v for v in sys.argv[1:] if not v.startswith("--")]
     if len(a) != 3: raise SystemExit("使い方：tameshi_md_a.py <一時の場所> <Y の kotei980.json> <表> [--nokosu]")
-    sys.exit(main(os.path.abspath(a[0]), os.path.abspath(a[1]), os.path.abspath(a[2]), "--nokosu" in sys.argv))
+    sys.exit(main(os.path.abspath(a[0]), os.path.abspath(a[1]), os.path.abspath(a[2]), "--nokosu" in sys.argv, next((v[7:] for v in sys.argv if v.startswith("--dake=")), None)))

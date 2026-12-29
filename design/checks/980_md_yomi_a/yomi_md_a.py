@@ -28,7 +28,7 @@ GROUP = "980-M4d-256"
 NAMES = ("MD_l_36_1", "MD_h_36_1")
 TEN, N, M, NC, R, GAMMA, MU, TAU = 256, 36, 720, 24, 0.26, 0.1, 0.01, 1 / 720
 LINES = ("1", "1a", "2", "3", "4")
-HABA_DSURF, HABA_AREA = 1e-13, 1e-9      # dsurf と γ(L1 − L0) の差（絶対）、記録の area と状態の曲線の面積の差（相対。元の台本と同じ数）
+HABA_DSURF, HABA_AREA = 1e-12, 1e-9      # dsurf と γ(L1 − L0) の差（γ(|L0| + |L1|) に対する比）、記録の area と状態の曲線の面積の差（相対。元の台本と同じ数）
 KN = ("L0", "L1", "work_s", "work_e", "mu", "dA", "n_pts", "n_curve", "sg")      # 線に使う欄（kn の中）
 ES = ("before", "after", "visc")                                                # 同（E_step の中）
 TOP = ("work", "dsurf")                                                         # 同（歩の記録の頭）
@@ -222,7 +222,7 @@ def yomu(d, name):
     kake += [f"欄の欠け {p}（{len(v)} 個、始めは k = {v[0]}）" for p, v in ran.items()]
     yoi = lambda r, *P: all(shurui(toru(r, *p)) == "ok" for p in P)
     for t, v in ((f"食い違い：kn.sg が {GAMMA} でない", [k for k, r in by.items() if k and yoi(r, ("kn", "sg")) and not math.isclose(r["kn"]["sg"], GAMMA, rel_tol=1e-12)]),
-                 ("食い違い：dsurf と γ(L1 − L0)", [k for k, r in by.items() if k and yoi(r, ("dsurf",), ("kn", "L0"), ("kn", "L1")) and not abs(r["dsurf"] - GAMMA * (r["kn"]["L1"] - r["kn"]["L0"])) <= HABA_DSURF])):
+                 ("食い違い：dsurf と γ(L1 − L0)", [k for k, r in by.items() if k and yoi(r, ("dsurf",), ("kn", "L0"), ("kn", "L1")) and not abs(r["dsurf"] - GAMMA * (r["kn"]["L1"] - r["kn"]["L0"])) <= HABA_DSURF * GAMMA * (abs(r["kn"]["L0"]) + abs(r["kn"]["L1"]))])):
         if v: kake.append(f"{t}（{len(v)} 歩、始めは {min(v)}）")
     if ends:
         if shurui(toru(ends[0][1], "E_next", 0)) == "nashi": kake.append("終わりの E_next の欠け")
