@@ -9,7 +9,7 @@ if case == "T1":
     CH = [lambda d: (1 + np.cos(d))/2, lambda d: -np.sin(d)/2, lambda d: -np.cos(d)/2, lambda d: np.sin(d)/2]
     c0, y0 = np.zeros(2), np.array([1., 0.]); Wf = lambda x, z: 1 + 0*x; gW = lambda x, z: np.stack([0*x, 0*x], 1)
 else:
-    MODES = [("c", 1, 0), ("s", 1, 0), ("c", 0, 1), ("s", 0, 1), ("c", 1, 1), ("s", 1, 1), ("c", 1, -1), ("s", 2, 1), ("c", 2, -1), ("c", 3, 0), ("U", 0, 0), ("V", 0, 0)]; KC = [1]; NU = .1; KS = 1.; CON = True; n = 40; ETA0 = .4
+    MODES = [("c", 1, 0), ("s", 1, 0), ("c", 0, 1), ("s", 0, 1), ("c", 1, 1), ("s", 1, 1), ("c", 1, -1), ("s", 2, 1), ("c", 2, -1), ("c", 3, 0), ("U", 0, 0)]; KC = [1]; NU = .1; KS = 1.; CON = True; n = 40; ETA0 = .4
     a = 2.; X0 = lambda d: np.exp(a*(np.cos(d) - 1))
     CH = [X0, lambda d: -a*np.sin(d)*X0(d), lambda d: (a*a*np.sin(d)**2 - a*np.cos(d))*X0(d), lambda d: (a*np.sin(d) + 3*a*a*np.sin(d)*np.cos(d) - a**3*np.sin(d)**3)*X0(d)]
     c0 = np.array([.3, -.2]); r = np.random.default_rng(1060); y0 = .3*r.standard_normal(len(MODES))
