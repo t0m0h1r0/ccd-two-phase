@@ -66,7 +66,7 @@ B の片方の滴だけを始める時（もう片方が 17.5 を超えた・W �
 ```bash
 basho() { local k=$1 t c h f q q2 w=0 n=0; case $k in Wh) t=W;; B) t=B;; *) echo "Wh | B"; return 2;; esac; c=$(git rev-parse HEAD)
   h=$(sed -n '/^ "hyou": {/,/^ }/s/^  "'$k'": {"v": "\([0-9a-f]*\)".*/\1/p' kotei_wb980.json); q=$(sed -n '/^ "ten": {/,/^ }/s/^  "'$t'": {"v": \([0-9]*\),.*/\1/p' kotei980.json)
-  echo "木 $c（替えた所 $(git status --porcelain -- . ../../../crest/step | wc -l)）｜hyou.$k ${h:-空}｜ten.$t ${q:-空}"; echo "tameshi.txt：$(grep -oE '^[0-9]+ rows, [0-9]+ bad' "$O/tameshi.txt" 2>/dev/null | tr '\n' '・' | grep . || echo 無い)"
+  echo "木 $c（替えた所 $(git status --porcelain -- . ../../../crest/step | wc -l)）｜hyou.$k ${h:-空}｜ten.$t ${q:-空}"; echo "tameshi.txt：$(grep -oE '^[0-9]+ rows, [0-9]+ bad' "$O/tameshi.txt" 2>/dev/null | paste -sd, | grep . || echo 無い)"
   [ "$(ls -A "$O")" = tameshi.txt ] && { echo "出力の場所：tameshi.txt のほかは空 → 始める時"; return 0; }
   grep -q "\"commit\": \"$c\"" "$O/hajime.json" 2>/dev/null && echo "始めの commit：同じ" || { echo "始めの commit：違うか、記録が無い"; w=1; }
   while IFS= read -r f; do n=$((n + 1)); q2=$(head -1 "$f"); [[ "$q2" == *"\"hyou\": \"$h\""* && "$q2" == *"\"ten\": $q,"* ]] || { echo "頭が違う：${f#"$O"/}"; w=1; }; done < <(find "$O" -name log | sort)
