@@ -1,11 +1,14 @@
 """#980：波 W（中が重い滴、12 本、256 点。--shu Wh）と、流れに乗せた波 B（2 本、256 点。--shu B）を読む台本 a。値の前に書いた。読みは README.md。
   python yomu_wh.py ROOT --shu Wh|B [--dan 1]                                   値を出さない：札・歩の数・外れの訳だけ（--dan 1 は Wh の段 1 の 4 本）
-  python yomu_wh.py ROOT --shu Wh --hiraku --ki KI --y Y --kumi 組 --s0 DIR --out F     開く
-  python yomu_wh.py ROOT --shu B  --hiraku --ki KI --y Y --kumi 組 --p0 DIR|nashi --out F [--w 読みの出力.json …]
+  python yomu_wh.py ROOT --shu Wh --hiraku --ki KI --y Y --s0 DIR --out F                 開く（許しの行の組の名は 980-Wh-256-dan2）
+  python yomu_wh.py ROOT --shu B  --hiraku --ki KI --y Y --p0 DIR --g7yomi 番号 --out F [--w 読みの出力.json …]      開く（980-B-256）
   --kime 番号：流していない・途中の走りが在るまま開く時の P 統括の決め。--aa 番号：Y の crest/step が (あ) の版と違う時の、(あ) と同じ形の 1 本が「合う」の投稿
-  --y1-haba 数：Wh で、始めの速度 y1 の差を「同じ」とする幅（開く前に P 統括が決めた時だけ。渡さなければ SHA-256 の一致）
+  --g7yomi 番号：G7 の段 2 を読み終えた投稿。無ければ B は開かない
+値の前の決め 11 件は P 統括 8191451683（案は 8191437534）。固定の表の「読みの順」とぶつかれば、表が先。
 土台は yomu_wla.py（c4594271 の物。SHA-256 で照らして読み込み、記録の字の読み・当てはめ・曲線の積分・e_n・両端の式を使う）。"""
 import sys, os, re, json, math, hashlib, argparse, itertools, subprocess
+sys.dont_write_bytecode = True      # 借りる木（--ki）に物を書かない
+for k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"): os.environ.setdefault(k, "1")
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import yomu_wla as A
@@ -22,6 +25,8 @@ MOTO = {"Wh": "8ac8341019bfb706747d916b5d6772e36c19daa9", "B": "2032a2a4d65e9dde
 G7_SHA = "8c738eb8383bac42355b060465c7cc7af584dbc279668c63300b2e60e5d52bc7"      # P0 の走りの表（980_LINES_G7_256.md、ea294080）
 CREST_AA = "ac216ce456f7f2872295358e4b956b1b650b760e"                             # (あ) を流した版の crest/step の木
 REPO = HERE                                                                       # Y の中身を引く git の木（試しで替える）
+KUMI = {"Wh": "980-Wh-256-dan2", "B": "980-B-256"}; KUMI_DAN1 = "980-Wh-256-dan1"      # 許しの行の組の名（決め 9）。段 1 は、元の表の 5.4 節の 1 で値を開かないので、この台本に開く口は無い
+HABA = 1e-10                                                                      # y1 の「同じ」の幅（決め 1、8189024269 の 1）
 TEN, T, R, GAM = 256, .375, .26, .1
 EPS = {"l": .02, "h": .025}
 S_HAJIME = {"l": complex(-3.51323226, 9.73412177), "h": complex(-2.572124, 10.969089)}
@@ -102,7 +107,7 @@ NAI_OK = {("lines",), ("head",), ("done",)}
 def hashiri(root, name, hiraku=True, Y=None):
     """札：INVALID（番号 1 頭の ten・hyou／2 止まった／3 有限でない数／4 cells／5 設定・版／7 欠け）、FAIL（B の行 2）、NOT RUN（6）、読める"""
     d = os.path.join(root, name); kind, drop, n, pos, M = toku(name); B = kind == "B"; shu = "B" if B else "Wh"; nc = 2*n//3; tau = T/M; L = gyou(d)
-    W = {i: [] for i in range(1, 8)}; chui = []; r = dict(name=name, drop=drop, ryou={}, kiroku=bool(L), hajime={}, sha_chigau=[], y1=None, atama_yomenai=False, settei=False, wake_fail=[])
+    W = {i: [] for i in range(1, 8)}; chui = []; r = dict(name=name, drop=drop, ryou={}, kiroku=bool(L), ari=os.path.exists(os.path.join(d, "log")), hajime={}, sha_chigau=[], y1=None, atama_yomenai=False, settei=False, wake_fail=[])
     koware = [(i, l) for i, l, q in L if q is None]; ok = [(i, q) for i, _, q in L if q is not None]; kk = {i: A.michi(l) for i, l in koware}
     # --- 頭
     heads = [(i, q["head"]) for i, q in ok if isinstance(q.get("head"), dict)]; h = heads[0][1] if heads else {}
@@ -236,17 +241,18 @@ def hashiri(root, name, hiraku=True, Y=None):
         x = [j for j, v in enumerate(a16) if v is not None and not fin(v)]
         if x: W[3].append(f"a(t_j) が有限でない：j = {tsuzuri(x)}"); a16 = [None if j in x else v for j, v in enumerate(a16)]
     # --- 札
-    if B:
-        hoka_ = hoka + sen15
+    r["chigai"] = list(W[5])
+    if B:      # 表の「読みの順」が先：died か有限でない数（どの欄でも）が在れば、欠け・壊れた行・版や設定の違いが在っても FAIL。INVALID が先になるのは頭の ten・hyou だけ（決め 2・3・6・7）
+        r["sen15"] = sen15; kuichigai = (["記録の cells と状態の cells が違う"] if f_fugou else []) + (["lines が、停止の線の式と違う"] if li and not lines_ok else [])
         if W[1] and heads: fuda, ban = "INVALID", 1
-        elif died or W[3]: fuda, ban = "FAIL", 2
-        elif r["atama_yomenai"] and hoka: fuda, ban = "FAIL", 2      # P 統括 8191212943 の P1：有限でない数が在れば未達
+        elif died or W[3] or hoka: fuda, ban = "FAIL", 2
+        elif kuichigai: fuda, ban = "INVALID", 7      # 決め 7。途中で切れた走りでも
         elif done and W[7] or r["atama_yomenai"] or r.get("atama_2"): fuda, ban = "INVALID", 7
         elif W[5]: fuda, ban = "INVALID", 5
-        elif hoka_: fuda, ban = "FAIL", 2
+        elif sen15: fuda, ban = "FAIL", 2
         elif not done: fuda, ban = "NOT RUN", 6
         else: fuda, ban = "読める", None
-        r["wake"] = list(dict.fromkeys(W[1] + W[2] + W[3] + hoka_ + W[5] + (W[7] if done or r["atama_yomenai"] or died else []) + W[6]))
+        r["wake"] = list(dict.fromkeys(W[1] + W[2] + W[3] + hoka + sen15 + W[5] + (W[7] if fuda in ("FAIL", "INVALID") or done else []) + W[6]))
     else:
         ban = next((i for i in range(1, 8) if W[i]), None); fuda = "読める" if ban is None else "NOT RUN" if ban == 6 else "INVALID"
         r["wake"] = [w for i in (range(1, 8) if done or died else (1, 2, 3, 4, 5, 6)) for w in W[i]]
@@ -294,7 +300,7 @@ def yomu_p0(root, drop):
 
 # ---------- 中断の際の珍しい形（P 統括 8191212943）：実の走りに在れば、開かずに走りの名と形の名だけを P へ ----------
 def katachi(root, name):
-    """log の字だけを見る。戻り：(形の名の並び, 「未達」の候補の訳の並び)"""
+    """log の字だけを見る。終わった走りの壊れた行も含む（決め 10）。戻り：(形の名の並び, 候補の訳の並び)"""
     f = os.path.join(root, name, "log"); L = gyou(os.path.join(root, name)); B = name.startswith("B_"); o = []
     if not os.path.exists(f): return o, []
     s = open(f, "rb").read(); ok = [(i, q) for i, _, q in L if q is not None]; heads = [(i, q["head"]) for i, q in ok if isinstance(q.get("head"), dict)]; owari = any("died" in q or q.get("done") is True for _, q in ok)
@@ -311,25 +317,34 @@ def katachi(root, name):
     m = (["died が在る"] if any("died" in q for _, q in ok) or any(q is None and ("died",) in A.michi(l)[0] for _, l, q in L) else []) + (["有限でない数が在る（log）"] if any((A.michi(l)[1] if B else [p for p in A.michi(l)[1] if A.tsukau(p)]) for _, l, _ in L) else [])
     return o, m
 def kouho(root, na):
-    """(珍しい形の行, 「未達」の候補の行)"""
+    """(珍しい形の行, 候補の行)。候補の語は、B が「未達」、W が「判定不能」（決め 10）"""
     x = {m: katachi(root, m) for m in na}
-    return [f"{m}：{'・'.join(k)}" for m, (k, _) in x.items() if k], [f"{m}：「未達」の候補（{'・'.join(c)}）" for m, (_, c) in x.items() if c]
+    return [f"{m}：{'・'.join(k)}" for m, (k, _) in x.items() if k], [f"{m}：「{'未達' if m.startswith('B_') else '判定不能'}」の候補（{'・'.join(c)}）" for m, (_, c) in x.items() if c]
 
 # ---------- 組の照らし ----------
-def hajime_wakare(Q, haba=None):
-    """Wh：同じ位置の 4 本の、始めの曲線の SHA-256 と始めの速度 y1。戻り：違いの訳の並びと、対の表"""
-    o, tsui = [], []
+def hajime_wakare(Q):
+    """Wh：同じ位置の 4 本の、始めの曲線（SHA-256 の一致）と始めの速度 y1（SHA-256 が同じか、max|差|/max(max|y1|, 1) が HABA 以下）。決め 1。
+    戻り：違いの訳の並び、対の表、外れた位置の並び"""
+    o, tsui, soto = [], [], []
     for p in "123":
         ms = [namae(p, M) for M in HOSOI if namae(p, M) in Q]
         v = {x for m in ms for x in Q[m]["hajime"].values()}
-        if len(v) > 1: o.append(f"始めの状態の SHA が、位置 {p} の中で違う：" + "／".join(f"{x}：{'、'.join(m for m in ms if x in Q[m]['hajime'].values())}" for x in sorted(v)))
+        if len(v) > 1: soto.append(p); o.append(f"始めの状態の SHA が、位置 {p} の中で違う：" + "／".join(f"{x}：{'、'.join(m for m in ms if x in Q[m]['hajime'].values())}" for x in sorted(v)))
         for a, b in itertools.combinations([m for m in ms if Q[m]["y1"] is not None], 2):
             x, y = Q[a]["y1"], Q[b]["y1"]; same = x.shape == y.shape and x.tobytes() == y.tobytes(); d = None
             if x.shape == y.shape:
                 with np.errstate(all="ignore"): d = 0. if same else float(np.max(np.abs(x - y), initial=0.)/max(np.max(np.abs(x), initial=0.), np.max(np.abs(y), initial=0.), 1.))
-            yes = same or (haba is not None and d is not None and d <= haba); tsui.append(dict(a=a, b=b, sa=d, sha_onaji=same, onaji=yes))
-            if not yes: o.append(f"始めの速度 y1 が違う：{a} と {b}、差 {ji(d, '.3e') if d is not None else '長さが違う'}")
-    return o, tsui
+            yes = same or (d is not None and d <= HABA); tsui.append(dict(a=a, b=b, sa=d, sha_onaji=same, onaji=yes))
+            if not yes: soto.append(p); o.append(f"始めの速度 y1 が違う：{a} と {b}、差 {ji(d, '.3e') if d is not None else '長さが違う'}")
+    return o, tsui, sorted(set(soto))
+def ichi_invalid(Q, soto):
+    """外れた位置の走りを全部 INVALID にした写し。log が空の走りも（決め 5 の「子」）。log の無い（流していない）走りは NOT RUN のまま"""
+    Q = {m: dict(q) for m, q in Q.items()}
+    for m in [namae(p, M) for p in soto for M in HOSOI]:
+        q = Q[m]
+        if not q["ari"]: continue
+        q.update(fuda="INVALID", ban=5 if q["ban"] is None or q["ban"] > 5 else q["ban"], wake=q["wake"] + ["始めの曲線か y1 が、同じ位置の中で違う（この位置の走りは全部 INVALID）"])
+    return Q
 def tsukenai(Q, hj=()):
     """組の語を付けない訳"""
     o = []
@@ -342,10 +357,17 @@ def tsukenai(Q, hj=()):
     x = [m for m, q in Q.items() if m.startswith("B_") and q["atama_yomenai"] and q["fuda"] != "FAIL"]
     if x: o.append("頭が読めない走りが在る（died 無し：" + "、".join(x) + "。8190009453 の 3）")
     return o + list(hj)
+def kumi_go(FA, w, hoka):
+    """表が先：FAIL が 1 つでも在れば未達（付けない訳がほかの走りに在っても）。次に、付けない訳が在れば付けない"""
+    return "未達" if FA else f"付けない（{'。'.join(w)}。P 統括へ）" if w else hoka
+def narabe(Q, FA, w):
+    """必ず並べる：頭の違う走りと、FAIL と付けない訳が両方在る時の訳"""
+    x = [m for m, q in Q.items() if q["ban"] == 1]
+    return (["頭の ten・hyou が違うか、照らせない走り（P 統括へ）：" + "、".join(x)] if x else []) + ([f"FAIL が在るので、表の字のとおり未達。ほかに、語を付けない訳が在る（P 統括へ）：{'。'.join(w)}"] if FA and w else [])
 
 def kazu_(Q, drop, m, t):
     """1 本の、答えとの比べと当てはめ"""
-    g = dict(fuda=Q[m]["fuda"], ban=Q[m]["ban"], wake=Q[m]["wake"], chui=Q[m]["chui"], aruita=Q[m]["aruita"], **Q[m]["ryou"]); a = g.get("a", [None]*16); g["mi"] = mi = all(x is not None for x in a)
+    g = dict(fuda=Q[m]["fuda"], ban=Q[m]["ban"], wake=Q[m]["wake"], chui=Q[m]["chui"], chigai=Q[m]["chigai"], aruita=Q[m]["aruita"], **Q[m]["ryou"]); a = g.get("a", [None]*16); g["mi"] = mi = all(x is not None for x in a)
     return g, a, mi
 def atehame_(g, a, mi, aa, s_k, drop):
     s = atehame(a[1:], (np.arange(16)/40)[1:], S_HAJIME[drop]) if mi else None; g["s"] = None if s is None else [s.real, s.imag]
@@ -357,12 +379,12 @@ def atehame_(g, a, mi, aa, s_k, drop):
 def kotae(drop):
     t = np.arange(16)/40; return np.array([a_kotae(x, drop) for x in t])
 
-def hantei_wh(Q, s0, aa=None, haba=None):
-    Q = {m: Q[m] for m in WH}; t = np.arange(16)/40; aa = kotae("h") if aa is None else np.asarray(aa, float); s_k = atehame(aa[1:], t[1:], S_HAJIME["h"])
+def hantei_wh(Q, s0, aa=None):
+    hj, tsui, soto_ichi = hajime_wakare({m: Q[m] for m in WH}); Q = ichi_invalid({m: Q[m] for m in WH}, soto_ichi); t = np.arange(16)/40; aa = kotae("h") if aa is None else np.asarray(aa, float); s_k = atehame(aa[1:], t[1:], S_HAJIME["h"])
     D, FA, INV, NOT, YOM, CH = {}, [], [], [], [], []
     ireru = lambda f, x: (INV if f == "INVALID" else NOT).append(x)
     o = dict(shu="Wh", hyou=[MOTO["Wh"], HYOU], a_kotae=aa.tolist(), s_kotae=None if s_k is None else [s_k.real, s_k.imag], hashiri=D, tani={}, yuka={})
-    hj, tsui = hajime_wakare(Q, haba); o["y1_tsui"] = tsui
+    o["y1_tsui"], o["hazureta_ichi"] = tsui, soto_ichi
     for m in WH:
         g, a, mi = kazu_(Q, "h", m, t); D[m] = g
         if g["fuda"] != "読める": ireru(g["fuda"], m)
@@ -388,22 +410,20 @@ def hantei_wh(Q, s0, aa=None, haba=None):
             m3 = na4[i:i + 3]; f3 = [Q[m]["fuda"] for m in m3]; a1, a2 = De[i], De[i + 1]; g = dict(ichi=p, hi=f"Delta{i + 1}/Delta{i + 2}", A=a1, B=a2, hi_no_kazu=a1/a2 if a1 is not None and a2 else None); o["tani"][f"{p}:{i + 1}"] = g; f = F if F is not None else F2
             if a1 is not None and a2 is not None and f is not None:
                 g["ryoutan"], g["shita"], g["ue"] = A.ryoutan(a1, a2, f); g["waru_mae"] = [a1 - 2*f, a2 + 2*f, a1 + 2*f, a2 - 2*f]; g["F"] = f
-                if F2 != f and A.ryoutan(a1, a2, F2)[0] != g["ryoutan"]: g["yuka_de_kawaru"] = [[f, g["ryoutan"]], [F2, A.ryoutan(a1, a2, F2)[0]]]
+                if F2 != f and A.ryoutan(a1, a2, F2)[0] != g["ryoutan"]: g["yuka_de_kawaru"] = [[f, g["ryoutan"]], [F2, A.ryoutan(a1, a2, F2)[0]]]; g["yuka_hashiri"] = [m for m, v, y in zip(na4, Fs, yo) if not y and v is not None and v > f]
             else: g["ryoutan"] = None
             g["go"] = "INVALID" if "INVALID" in f3 else "NOT RUN" if "NOT RUN" in f3 else "付けない" if "yuka_de_kawaru" in g else g["ryoutan"]
             x = f"位置 {p} の {g['hi']}"
             if g["go"] == "未達": FA.append(f"線 10t の外：{x}（{', '.join(m3)}）。格子 48 で、時間 2 次と合わない")
             elif g["go"] == "間": YOM.append(f"線 10t が「間」：{x}。次数は読めない")
-            elif g["go"] == "付けない": YOM.append(f"{x}：読めない走りの床を入れると語が替わる（{g['yuka_de_kawaru']}）。P 統括へ")
+            elif g["go"] == "付けない": YOM.append(f"{x}：読めない走り（{'、'.join(g['yuka_hashiri'])}）の床を入れると語が替わる（{g['yuka_de_kawaru']}）。合格に数えない（判定不能）。P 統括へ")
             elif g["go"] in ("INVALID", "NOT RUN"):
                 ireru(g["go"], x)
                 if g["ryoutan"] == "未達": CH.append(f"{x} は {g['go']} だが、読めた量は線 10t の外")
             if any(D[m]["gyou2"] for m in m3): CH.append(f"{x}（語は「{g['go']}」）は、行 2（試しにならない）の走りを使っている")
-    w = tsukenai(Q, hj); o.update(FAIL=FA, INVALID=INV, NOT_RUN=NOT, yomenai=YOM, chui=CH, tsukenai=w, S0=dict(hashiri=s0[0], saidai=s0[1]))
-    o["kumi"] = "未達" if FA else "判定不能" if INV or NOT or YOM else "線の内"
-    o["i"] = "未達" if FA else "判定不能（軽い滴の 14 本の読みと合わせて 1 つ）" if o["kumi"] == "線の内" else "判定不能"
-    o["G4"] = "未達" if FA else "判定不能"
-    if w: o["kumi"] = o["i"] = o["G4"] = f"付けない（{'。'.join(w)}。P 統括へ）"
+    w = tsukenai(Q, hj); CH[:0] = narabe(Q, FA, w); o.update(FAIL=FA, INVALID=INV, NOT_RUN=NOT, yomenai=YOM, chui=CH, tsukenai=w, S0=dict(hashiri=s0[0], saidai=s0[1]))
+    o["kumi"] = kumi_go(FA, w, "判定不能" if INV or NOT or YOM else "線の内"); o["G4"] = kumi_go(FA, w, "判定不能")
+    o["i"] = kumi_go(FA, w, "付けない（軽い滴の 14 本の読みと合わせて 1 つ。P 統括が合わせ、V 検証が照らす）")      # 決め 11
     return o
 
 def hantei_b(Q, aa=None, p0=None, waku=None):
@@ -416,23 +436,24 @@ def hantei_b(Q, aa=None, p0=None, waku=None):
         x = [y for y in a if y is not None]; g["fugou_kawaru"] = (min(x) < 0 < max(x)) if mi else None
         g["E"] = nijou(np.array(a[1:]) - ak[1:])/nijou(ak[1:]) if mi else None
         soto = atehame_(g, a, mi, ak, s_k, d)
-        if g["fuda"] == "FAIL": go = "FAIL"; FA.append(f"行 2（この組で壊れた）：{m}：" + "／".join(g["wake"][:3]))
+        if g["fuda"] == "FAIL": go = "FAIL"; FA.append(f"行 2（この組で壊れた）：{m}：" + "／".join(g["wake"][:3]) + (f"。版・設定の違い：{'・'.join(g['chigai'])}（P 統括へ）" if g["chigai"] else ""))
         elif g["fuda"] != "読める": go = g["fuda"]; (INV if go == "INVALID" else NOT).append(m)
         elif g["fugou_kawaru"] is False: go = "試しにならない"; YOM.append(f"{m}：a(t) の符号が 1 度も替わらない")
         elif g["omega"] is None: go = "読めない"; YOM.append(f"{m}：当てはめが収束しない（行 8。線 14 は当てない）")
         elif soto: go = "FAIL"; FA.append(f"線 14 の外（行 5）：{m} の" + "・".join(soto))
         else: go = "線の内"
         if go != "FAIL" and soto: CH.append(f"{m} は {go} だが、読めた量は線 14 の外：" + "・".join(soto))
+        if go != "FAIL" and Q[m]["sen15"]: CH.append(f"{m} は {go} だが、線 15 の外の記録が在る：" + "、".join(Q[m]["sen15"]))
         g["go"] = go
         v = (p0 or {}).get(d, (None, "渡されていない")); g["F_B_nokori"] = None if g.get("e_wa") is None else g["e_wa"]/waru(d); g["F_B_zenbu"] = g.get("e_kazu") == 480
         g["F_B_P0"] = None if v[0] is None else 10*v[0]/waru(d); g["P0"] = v[1]
         w = (waku or {}).get(m.replace("B_", "W_"))
         if w and mi and w.get("a") and all(y is not None for y in w["a"]):
             g["W_sa"] = dict(a_rms=nijou(np.array(a) - np.array(w["a"])), omega=None if not (g["s"] and w.get("s")) else g["s"][1] - w["s"][1], gensui=None if not (g["s"] and w.get("s")) else g["s"][0] - w["s"][0])
-    w = tsukenai(Q); o.update(FAIL=FA, INVALID=INV, NOT_RUN=NOT, yomenai=YOM, chui=CH, tsukenai=w)
-    o["kumi"] = "未達" if FA else "判定不能" if INV or NOT or YOM else "2 本は線の内"
-    if w: o["kumi"] = f"付けない（{'。'.join(w)}。P 統括へ）"
-    o["G7"] = "付けない（P の 14 本の読みと合わせて 16 本で 1 つ" + ("。B に FAIL が在る：版の決めに当たらなければ未達" if FA else "") + "）"
+    w = tsukenai(Q); CH[:0] = narabe({m: Q[m] for m in BB}, FA, w); o.update(FAIL=FA, INVALID=INV, NOT_RUN=NOT, yomenai=YOM, chui=CH, tsukenai=w)
+    o["kumi"] = kumi_go(FA, w, "判定不能" if INV or NOT or YOM else "2 本は線の内")
+    o["G7"] = kumi_go(FA, w, "付けない（P の 14 本の読みと合わせて 16 本で 1 つ。P 統括が合わせ、V 検証が照らす）")      # 決め 11
+    o["hassan"] = "行 2 の「発散」は、表に定めが無いので見ていない（見た物：died、有限でない数、停止の線の超え、外の点）"      # 決め 7
     return o
 
 # ---------- 出し ----------
@@ -467,7 +488,7 @@ def hyouji(o):
     for k, t in (("FAIL", "FAIL"), ("INVALID", "INVALID"), ("NOT_RUN", "NOT RUN"), ("yomenai", "読めない"), ("chui", "必ず並べる"), ("tsukenai", "語を付けない訳")):
         for x in o[k]: p(f"【{t}】{x}")
     if B:
-        p(f"\nB の 2 本：{o['kumi']}\nG7：{o['G7']}")
+        p(f"\nB の 2 本：{o['kumi']}\nG7：{o['G7']}\n{o['hassan']}")
         p("結果には、元の表の 4.4 節の 1〜8 と、256 点の紙の 2 節の足し、固有の形の速度の食い違い 1.0e-5 の 1 行（中が重い滴）を添える。dw_L・dw_H は書かない。1 人の読み（台本 a）で、もう 1 本と合うまで語にしない")
     else:
         p(f"\n中が重い滴の 12 本：{o['kumi']}\n(イ)：{o['i']}　G4：{o['G4']}　項目 16：この台本では動かさない")
@@ -476,10 +497,10 @@ def hyouji(o):
 
 def main(a=None, nmon=None):
     P = argparse.ArgumentParser(); P.add_argument("root"); P.add_argument("--shu", choices=("Wh", "B"), required=True); P.add_argument("--dan", type=int, choices=(1,)); P.add_argument("--hiraku", action="store_true")
-    for k in ("ki", "y", "kumi", "s0", "p0", "kime", "aa", "out"): P.add_argument("--" + k)
-    P.add_argument("--w", action="append", default=[]); P.add_argument("--y1-haba", type=float)
+    for k in ("ki", "y", "s0", "p0", "g7yomi", "kime", "aa", "out"): P.add_argument("--" + k)
+    P.add_argument("--w", action="append", default=[])
     a = P.parse_args(a); B = a.shu == "B"
-    if a.dan and (B or a.hiraku): raise SystemExit("開かない：--dan 1 は Wh の、値を出さない読みだけ（段 1 の後は値を開かない）")
+    if a.dan and (B or a.hiraku): raise SystemExit("開かない：--dan 1 は Wh の、値を出さない読みだけ（元の表の 5.4 節の 1：段 1 の後は a・Delta・外れを開かない。別に読むと決まれば、組の名は " + KUMI_DAN1 + "）")
     na = BB if B else WH1 if a.dan else WH
     yo = [x for x in sorted(os.listdir(a.root)) if x.startswith("B_" if B else "W_h_") and x not in (BB if B else WH)]
     if yo: print("数えない置き場（組の名でない）：" + "、".join(yo))
@@ -492,23 +513,24 @@ def main(a=None, nmon=None):
             for w in hajime_wakare(Q)[0]: print(w)
         for w in katachi_: print("中断の際の珍しい形（開かずに P 統括へ）：" + w)
         print("値は開いていない"); return 0
-    for k in ("ki", "y", "kumi", "out") + (("p0",) if B else ("s0",)):
+    for k in ("ki", "y", "out") + (("p0",) if B else ("s0",)):
         if not getattr(a, k): raise SystemExit(f"開かない：--{k} が要る")
-    if not re.search("-B" if B else "-Wh-", a.kumi): raise SystemExit("開かない：--kumi の組の名が、--shu と合わない")
+    if B and not re.fullmatch(r"\d{6,}", a.g7yomi or ""): raise SystemExit("開かない：B は、G7 の段 2 を読み終えた後にだけ開く（8191451683 の 8）。その読みの投稿の番号を --g7yomi で渡す")
+    if B and not os.path.isdir(a.p0): raise SystemExit("開かない：--p0 の置き場（P0_*_36_1 の親）が無い。「床なし」と書いて開く口は無い（8191451683 の 8）")
     if katachi_: raise SystemExit("開かない：中断の際の珍しい形が在る走りが在る。走りの名と形の名を P 統括へ（8191212943）：" + "／".join(katachi_) + ("。" + "／".join(kouho_) if kouho_ else ""))
     mada = [m for m in na if Q[m]["fuda"] == "NOT RUN"]
     if mada and not re.fullmatch(r"\d{6,}", a.kime or ""): raise SystemExit("開かない：終わっていない走りが在る（" + "、".join(mada) + "）。P 統括が止めると決めた後なら --kime 番号")
     if nmon is None: sys.path.insert(0, os.path.abspath(os.path.join(HERE, "../../.."))); from tools.ops.open_gate import require_open as nmon
-    yurushi = nmon(HYOU, a.kumi)
+    yurushi = nmon(HYOU, KUMI[a.shu])
     Y = han(a.y, a.shu, a.aa); s0 = None if B else yomu_s0(a.s0); kariru(a.ki, Y)
     Q = {m: hashiri(a.root, m, True, Y) for m in na}
     if B:
-        p0 = {d: (None, "nashi") if a.p0 == "nashi" else yomu_p0(a.p0, d) for d in "lh"}; waku = {}
+        p0 = {d: yomu_p0(a.p0, d) for d in "lh"}; waku = {}
         for f in a.w: waku.update(json.load(open(f))["hashiri"])
         o = hantei_b(Q, None, p0, waku)
         for m in BB: o["hashiri"][m]["name_drop"] = m.split("_")[1]
-    else: o = hantei_wh(Q, s0, None, a.y1_haba)
-    o.update(mitatsu_kouho=kouho_, Y=a.y, kumi_na=a.kumi, yurushi=yurushi, kime=a.kime, aa=a.aa, y1_haba=a.y1_haba, daihon={"yomu_wh.py": sha(__file__), "yomu_wla.py": DODAI})
+    else: o = hantei_wh(Q, s0)
+    o.update(mitatsu_kouho=kouho_, Y=a.y, kumi_na=KUMI[a.shu], yurushi=yurushi, kime=a.kime, aa=a.aa, g7yomi=a.g7yomi, y1_haba=None if B else HABA, daihon={"yomu_wh.py": sha(__file__), "yomu_wla.py": DODAI})
     o["kai"] = kai(a.y, BB + [m.replace("B_", "W_") for m in BB] if B else ["W_h_36_1"] + FUTO3, a.shu)
     hyouji(o)
     with open(a.out, "w") as f: json.dump(o, f, ensure_ascii=False, indent=1)
