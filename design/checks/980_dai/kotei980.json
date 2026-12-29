@@ -12,8 +12,8 @@
  "hyou_han": {
   "G7": {"v": "ea294080186557580102c8af618acd27bfdeb43c:design/checks/980_LINES_G7_256.md", "moto": "256 点の、新しい G7 の固定の表の版と道：「40 桁の commit:design/checks/….md」。上の hyou.G7 と一緒に入れる"},
   "W": {"v": "ec57618c49f8af9b0fc9b3236569455dbcfa151c:design/checks/980_LINES_W_light_256.md", "moto": "同じ。軽い滴の W"},
-  "Wh": {"v": null, "moto": "同じ。重い滴の W（hyou.Wh は kotei_wb980.json）"},
-  "B": {"v": null, "moto": "同じ。B（hyou.B は kotei_wb980.json）"}
+  "Wh": {"v": "f02234a8672d408ecd2569a40c387ce7d24baaec:design/checks/980_LINES_Wh_256.md", "moto": "同じ。重い滴の W（hyou.Wh は kotei_wb980.json）"},
+  "B": {"v": "f02234a8672d408ecd2569a40c387ce7d24baaec:design/checks/980_LINES_B_256.md", "moto": "同じ。B（hyou.B は kotei_wb980.json）"}
  },
  "ten": {
   "G7": {"v": 256, "moto": "1 区間の標本の点の数。P 統括 8160486720（8160299617 の字を直した版。訂正は 8160598174 の 1）。G7 の P・Pε。Pμ は元から 256（粘性比 100）で、この欄を読まない"},
