@@ -39,8 +39,8 @@ class W(G.G7):
         if o: raise G.Tomeru("流す前の chi：" + "・".join(o))
         if not mado(e) >= 12.3: raise G.Tomeru(f"窓が足りない（{mado(e):.1f}）。eps を上げ戻さず P 統括へ")
         if not os.path.exists(f) or "15 rows, 0 bad" not in open(f).read(): raise G.Tomeru("OUT/nami.txt に、答えの分かる例 15 行が合った字が無い")
-    def shirabe(s, d, name):
-        o = DN.Dan.shirabe(s, d, name)
+    def shirabe_(s, d, name):
+        o = DN.Dan.shirabe_(s, d, name)
         if o and o[0].startswith("途中で止まった"): return o
         r = KU.load(d)[1]
         if not all({"dG", "dw_L", "dw_H", "mass_L"} <= set(a) for a in r): o.append("欄が欠けた（波）")

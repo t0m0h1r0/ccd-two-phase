@@ -65,8 +65,8 @@ class B(Kyotsu, G.G7):
         try: super().yomu_dougu(kaku)
         finally: q, G.DOUGU = G.DOUGU, a
         [s.mada.setdefault(f"B_{n[2]}_48_1", f"道具の走り {n} がまだ") for n in a if n not in q]
-    def shirabe(s, d, name):
-        o = DN.Dan.shirabe(s, d, name)
+    def shirabe_(s, d, name):
+        o = DN.Dan.shirabe_(s, d, name)
         if o and o[0].startswith("途中で止まった"): return o
         r = KU.load(d)[1]
         if not all({"dG", "mass_L"} <= set(a) for a in r) or not all({"cells", "bad_w"} <= set(a) for a in r[1:]): o.append("欄が欠けた（波・cells・bad_w）")

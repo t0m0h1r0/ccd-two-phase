@@ -2,17 +2,17 @@
   道具の走り：python g7980.py OUT --ledger 台帳の入口 --naru T 理論の「成る」の投稿の番号 --dan 0 [-j 本数] [--yotei]
   段 1（4 本）：同じ OUT で --dan 1。段 2（10 本）：--dan 2 --kime P 統括の決めの投稿の番号（段 1 の後の 1 行。無ければ始まらない）。同じ命令をもう 1 度流すと、済んだ物を飛ばし、途中の走りは最後の歩の次から続ける。
 まだ始まらない形：kotei980.json の ten.V（V 検証が点の数の決めを見た版）か、hyou.G7・hyou_han.G7（256 点の新しい固定の表の SHA-256 と、版と道）が空なら、1 本も流さない。hyou.G7 に前の 64 点の表 1d153bfa の SHA-256（hyou_64.G7）が入っていても流さない。点の数は同じ紙の ten.G7（256）の 1 か所。
-流す前（1 本ごと）：木が commit どおり、hyou.G7 が固定の表の SHA-256 と同じ、14 本の数がそろう、使えるメモリが 16 GB 以上、計算に使うファイルが道具の走りの時の commit と同じ。
+流す前（1 本ごと）：木が commit どおり、hyou.G7 が固定の表の SHA-256 と同じ、14 本の数がそろう、使えるメモリが 16 GB 以上、1 本ごとの上限（RLIMIT_AS。台帳の GB の 2 倍 − 1。jogen980.sh）、計算に使うファイルが道具の走りの時の commit と同じ。
   出力の場所 OUT（表の 3 節。W・Wh・B には掛からない）：始める時に無いか空。続けるのは、OUT/hajime.json の hyou・ten・ten.V・commit が今と同じで、済みの走りの頭の hyou・ten も同じ時だけ。違えば 1 本も始めない。
 道具の走り：PS_l・PL_l・PS_h・PL_h の _24_1、足しの無し 64 歩 ＋ 有り 64 歩（dougu980.sh）。判じ（5.1 節の 3〜7）は dougu980.g7。外れた組は「乱れの形 x 滴」で NOT RUN：
   ビットが違う・歩が足りない・stop が lines を超える・格子 24 の 5 か 6 の外れ → その単位の全部。格子 36 だけの 5・6 の外れ → 格子 36 の分だけ。費用の門（M4 の甲の形。P 統括 8168102957 の 1）：q =（足し有りの 1 歩の秒の中央の値 + .6）÷ 10.59、C = 50 q。1 歩の秒は 4 組の一番大きい物（途中で止まった組は除く。1 組も終えていなければ数が無い）。C が 80 以下でない・数が無い → 14 本を 1 本も始めない（式と数は dougu980.py の頭）。
   道具の走りが途中で止まった・有限でない数 → 語を付けず「256 点の道具の走りで止まった」と名指し、同じ単位で返す。残る組は流してよい。
 段：1 は P0_l を先に、残りは同時でよい。2 は ① h の P0・PS・PL ② l の 3 本 ③ Pμ の 4 本。1 本ごとに 走り → 門 → 機械の確かめ。
-止める：記録に died が在る・数が有限でない → FAIL（5.4 節の 2）：残りを始めず、この台本が起こした、流れている走りも PID で止める。欄が欠けた・門がそろわない → 新しく始めない。OUT/TOMERU_G7 を人が置く（読みで FAIL が出た時）→ 同じく止める（次の 1 本の始めの前か、30 秒ごとの見張りで）。
+止める：記録に died が在る・線に使う数が有限でない → 欄が欠けても、行が壊れていても FAIL（5.4 節の 2 と、ea294080 の 2 節の読みの順）：残りを始めず、この台本が起こした、流れている走りも PID で止める。欄が欠けた・門がそろわない → 新しく始めない。OUT/TOMERU_G7 を人が置く（読みで FAIL が出た時）→ 同じく止める（次の 1 本の始めの前か、30 秒ごとの見張りで）。
   止まった・始まらない時は、組・止まった本（止めた本を含む）・始まらない本・渡し先の 1 行を出す（dan980.shiraseru。#1046 の形。状態は `run_names.py show OUT/namae_<段>.jsonl`）。止める所（PID で、予約を残さずに）は dan980.korosu。
   done も died も無く切れた（メモリ・時間・人）→ FAIL ではない。始めるのをやめて人へ返す（同じ命令で続く）。
 出口：OUT/deguchi.jsonl・OUT/deguchi_<段>.json。測った値は出さない（道具の走りは、表が読むのを許した物だけ）。符号：0 済み、4 外れか止めた物が在る（P 統括へ）、5 続きが在る。"""
-import sys, os, re, json, time, math, threading, argparse, calendar, concurrent.futures as cf
+import sys, os, re, json, time, math, threading, argparse, calendar, concurrent.futures as cf; os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")      # 台本の親と照らしも 1 スレッド（走りは env.sh）
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import dan980 as DN, dougu980 as DG, kumu980 as KU, kotei980 as KO
 from dan980 import Tomeru, Kireta, Tometa, now, sha, git; DN.SHIRUSHI["P"] = "G7"
 DOUGU = ["PS_l_24_1", "PL_l_24_1", "PS_h_24_1", "PL_h_24_1"]; STEPS = 64
@@ -77,7 +77,7 @@ class G7(DN.Dan):
             if os.path.exists(d): os.rename(d, f"{d}.tochuu{int(time.time())}")      # 途中で切れた物は、続けると歩の数が替わるので、よけて始めから
             r, t = s.run(name, round(H_DOUGU*bairitsu(name), 2), ["bash", s.dg, str(STEPS), d], na=na)
         except Tomeru as e: s.wait = str(e); s.write(nani="道具の走り", name=name, kekka="始めない", wake=s.wait); s.matsu(g, na); return
-        A, B = (f"{d}/{w}/{name}" for w in ("ari", "nashi")); L = [open(x + "/log").read().splitlines()[-1][:12] if os.path.exists(x + "/log") else "" for x in (A, B)]
+        A, B = (f"{d}/{w}/{name}" for w in ("ari", "nashi")); L = [DN.owari(x + "/log") for x in (A, B)]
         if all(any(w in l for w in OWARI) for l in L):
             try: o = DG.g7(A, B)
             except Exception as e: o = dict(dame="読めない：" + type(e).__name__ + ": " + str(e)[:200])
@@ -96,14 +96,15 @@ class G7(DN.Dan):
         if s.HIYOU_SEN is None or not C and s.wait: return
         n = max(C, key=lambda n: math.inf if math.isnan(C[n]) else C[n], default=None); w = "" if C and C[n] <= s.HIYOU_SEN else "費用の門：" + (f"14 本の引き直し {C[n]:.2f} コア時間が {s.HIYOU_SEN:.0f} 以下でない（一番大きい道具の走り {n}）" if C else "終わりまで流れた道具の走りが無く、1 歩の秒が無い")
         if w: s.stop[s.HY] = w
-        if kaku: s.write(nani="費用の門", name=n, kekka="外れ" if w else "通る", wake=w, hiyou_14=C.get(n), sen=s.HIYOU_SEN)
+        if kaku: s.write(nani="費用の門", name=n, kekka="外れ" if w else "通る", wake=w, hiyou_14=C.get(n), sen=s.HIYOU_SEN, kigen_made_3hon=round(3*(calendar.timegm(time.strptime(DN.KIGEN, "%Y-%m-%dT%H:%M:%SZ")) - time.time())/3600, 1))      # 乙の U（3 本 x 期限までの時間）。残り全部 Z は手で足して投稿に並べる。門ではない
     # ---- 段
-    def shirabe(s, d, name):
-        o = super().shirabe(d, name)
+    YOBI = ("dumax_L", "dumax_H")
+    def shirabe_(s, d, name):
+        o = super().shirabe_(d, name)
         if o and o[0].startswith("途中で止まった"): return o
         r = KU.load(d)[1]; fin = lambda v: isinstance(v, (int, float)) and math.isfinite(v)
         if not all({"before_U", "after_U", "work_s_U", "work_e_U"} <= set(a.get("kn", {})) for a in r[1:]) or not all({"dumax_L", "dumax_H", "surf_U"} <= set(a) for a in r): o.append("欄が欠けた（U を引いた形）")
-        elif not all(fin(a["dumax_L"]) and fin(a["dumax_H"]) for a in r): o.append("有限でない数")
+        if not all(fin(a.get("dumax_L", 0.)) and fin(a.get("dumax_H", 0.)) for a in r): o.append("有限でない数")
         return o
     def mit(s, name): a, b = byou(name); return a, b, KO.Kazu().bussei(name)["M"]
     def ippon(s, name):
@@ -116,7 +117,7 @@ class G7(DN.Dan):
             s.mae()
             if not any(w in tail() for w in ('"done"', '"died"')): s.run(name, round(1.5*a*M/3600, 2), ["bash", s.go, d, "run"], gb, na=name)
             if '"done"' in tail(): t1 = time.time(); s.run(name, round(1.5*b*M/3600, 2), ["bash", s.go, d, "gate"], gb); mon = (time.time() - t1)/3600
-            elif '"died"' not in tail(): raise Kireta(f"{name} が終わらずに切れた（メモリ・時間・人か、環境の門。gamen.txt。FAIL ではない）")
+            elif '"died"' not in tail() and not (s.HY in s.FAIL_DIED and s.nama(d)): raise Kireta(f"{name} が終わらずに切れた（メモリ・時間・人か、環境の門。gamen.txt。FAIL ではない）")
             bad = s.shirabe(d, name)
         except Tomeru as e: s.wait = s.wait or str(e); s.write(nani=s.NANI, name=name, kekka="始めない・続きが在る", wake=str(e)); s.matsu(s.HY, name, e); return
         except Tometa:

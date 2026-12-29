@@ -14,10 +14,10 @@ FAKES = dict(g7=kae(hiku("tameshi_g7980.py"), ('if what == "gate"', NERU + 'if w
 FAKES["wb"] = FAKES["w"]
 for a, b in (('K = 64 if dg else M;', 'K = 64 if dg and q[0] == "B" else M;'), ('["hyou"]["W"]["v"]', '["hyou"]["B" if q[0] == "B" else "Wh"]["v"]'), ('cells=[int(bool(X.get("cells")) and k > 50), 0]', 'bad_w=0, cells=[(k > 28)*6*int(q[0] == "B"), 0]'), ('if dg else dict(done=True', 'if dg and K < M else dict(done=True')): assert FAKES["wb"].count(a) == 1, a; FAKES["wb"] = FAKES["wb"].replace(a, b)
 DAICHO = r'''import sys, os, json, time, fcntl, subprocess
-T, D = sys.argv[1], sys.argv[2]; a = sys.argv[3:]; assert a[0] == "run" and a[4] == "--"
+T, D = sys.argv[1], sys.argv[2]; a = sys.argv[3:]; assert a[0] == "run" and a[4] == "--"; b = a[8:] if a[6].endswith("/980_dai/jogen980.sh") else a[5:]      # b：上限の包みの中の命令
 def yoyaku(f):
     with open(D + "/lock", "w") as k: fcntl.flock(k, fcntl.LOCK_EX); g = D + "/yoyaku.json"; r = json.load(open(g)) if os.path.exists(g) else {}; f(r); json.dump(r, open(g, "w"))
-if not (a[5] == "bash" and a[6].startswith(T + "/")): print("偽の台帳：置き場の外の台本は起こさない"); sys.exit(9)
+if not (b[0] == "bash" and b[1].startswith(T + "/")): print("偽の台帳：置き場の外の台本は起こさない"); sys.exit(9)
 if os.path.exists(D + "/osoi_" + a[1]): open(D + "/kiita_" + a[1], "w").close(); time.sleep(3)
 if os.path.exists(D + "/kotowaru_" + a[1]): print(f"{a[1]}: NO (nise)"); print(f"{a[1]}: not started"); sys.exit(1)
 yoyaku(lambda r: r.update({a[1]: a[2:4]})); print(f"{a[1]}: yes (nise)")

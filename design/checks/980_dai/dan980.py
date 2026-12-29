@@ -10,13 +10,17 @@ python dan980.py OUT --ledger 台帳の入口 [-j 本数（1〜3）] [--yotei]
   紙が止まった・本が始まらない時：組・止まった本（止めた本を含む）・始まらない本・渡し先の 1 行を画面と記録に出す（shiraseru。形は #1046 の tools/ops/run_names.py。状態は `run_names.py show OUT/namae.jsonl`）。台帳が断った・メモリが足りない・木が替わった → 何も新しく始めない（後で同じ命令で続ける）。
 出口の記録：OUT/deguchi.jsonl（1 件 1 行）と OUT/deguchi.json（まとめ。NOT RUN の組と訳を含む）。段 1 の測った値は、画面にも出口の記録にも出さない（道具の走りの秒・ΣK_n・V だけ書く）。
 符号：0 全部済み、4 どれかの紙を止めた（P 統括へ）、5 続きが在る（台帳・メモリ・木）。"""
-import sys, os, json, math, time, signal, hashlib, subprocess, threading, argparse, concurrent.futures as cf
+import sys, os, re, json, math, time, signal, hashlib, subprocess, threading, argparse, concurrent.futures as cf
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../.."); sys.path.insert(0, HERE); import kotei980 as KO, kumu980 as KU; sys.path.append(ROOT + "/tools/ops")
 try: import run_names as RN      # #1046 の道具。字は替えない
 except ImportError: RN = None
 SHIRUSHI = {"S": "S", "M": "M4"}; kami = lambda n: SHIRUSHI[n[0]]; HYOU = ("f3e581bf41e6be8f880993bbf08a49eeed3b9954", "design/checks/980_LINES.md")
 DOUGU = ["S2_l_24_1", "MA_l_24_1"]; DAN1 = ["S0_l_24_1", "S0_h_24_1", "MA_l_24_1", "MA_h_24_1", "S1_l_24_1", "S1_h_24_1"] + [f"S2_{d}_24_{p}" for p in "123" for d in "lh"]; STEPS = 64; H_DOUGU, H_HON, GB = .45, 1.1, 2      # 見積もり（980_hiyou.md の混んだ時の数。1 本は門を含む）
 sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest(); now = lambda: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+def owari(f):
+    """記録の終わりの行の頭。died の行が在れば、その後に切れた行・壊れた行が在っても died"""
+    L = open(f, errors="replace").read().splitlines() if os.path.exists(f) else []; return "" if not L else '{"died"' if any('{"died"' in l for l in L) else L[-1][:12]
+def jogen(gb): return 2*gb - 1      # 1 本ごとの上限（RLIMIT_AS、GB）。台帳の GB 2・3・5 → 3・5・9。流れている M4 の格子 36・256 点は、仮想の一番大きい所で 2.5、実で 2.3 GB（2 本の /proc の数。12-29）
 def git(*a): return subprocess.run(["git", "-C", ROOT, *a], capture_output=True)
 class Tomeru(Exception): pass
 class Kireta(Tomeru): """done も died も無く切れた（メモリ・時間・人か、環境の門）：FAIL ではない（元の紙 90b9e078 の 0 節：NOT RUN で、同じ設定のまま続けてよい）"""
@@ -93,7 +97,7 @@ class Dan:
         """前の回に外れた本。先に見直す：止まった走りなら、何も始めずにまた止まる"""
         g = s.matome_f(); m = json.load(open(g))["hazure"] if os.path.exists(g) else []; return [n for n in L if n in m or '"died"' in s.tail(n)]
     def matome_f(s): return s.out + "/deguchi.json"
-    def tail(s, name): f = f"{s.out}/{s.SUB}/{name}/log"; return open(f).read().splitlines()[-1][:12] if os.path.exists(f) and os.path.getsize(f) else ""
+    def tail(s, name): return owari(f"{s.out}/{s.SUB}/{name}/log")
     TOMERU_KOROSU = True      # 人が TOMERU_<紙> を置いた時（読みで FAIL が出た）に、流れている物も止めるか
     def mihari(s, owari, k):
         while not owari.wait(s.o.mihari):
@@ -120,7 +124,7 @@ class Dan:
         with s.lock:
             if k in s.fail or na and (k in s.stop or s.wait): raise Tometa(s.stop.get(k) or s.wait)
             if na: s.pend[name] = na
-            p = s.pp[name] = subprocess.Popen(["bash", s.o.ledger, "run", name, str(h), str(gb), "--", *cmd], cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            p = s.pp[name] = subprocess.Popen(["bash", s.o.ledger, "run", name, str(h), str(gb), "--", "bash", HERE + "/jogen980.sh", str(jogen(gb)), *cmd], cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         while na and p.poll() is None and not ko(p.pid): time.sleep(.1)      # 台帳が「はい」と答えて、走りを起こすまで
         def hajime():
             with s.lock: k in s.fail or s.na.hajime(na); s.pend.pop(name, None)
@@ -157,15 +161,33 @@ class Dan:
     def hoka(s, r):
         """有限でない数の在る、ほかの欄の名"""
         f = lambda v: any(map(f, v.values())) if isinstance(v, dict) else any(map(f, v)) if isinstance(v, list) else isinstance(v, float) and not math.isfinite(v); return sorted({k for a in r for k, v in a.items() if f(v)})
+    YOBI = ()      # YO に足す、紙ごとの欄
+    def nama(s, d):
+        """記録の生の行から、FAIL に当たる物だけ（途中で止まった・有限でない数）。欄が欠けても、行が壊れていても見る（読みの順：G7 の表 ea294080 の 2 節）"""
+        f = d + "/log"; L = open(f, errors="replace").read().splitlines() if os.path.exists(f) else []; q = next((l[l.index('{"died"'):] for l in L if '{"died"' in l), None); R, B = [], []
+        if q is not None:
+            try: return ["途中で止まった：" + str(json.loads(q).get("why", ""))]
+            except ValueError: return ["途中で止まった：（訳の行が壊れている）"]
+        for l in L:
+            try: a = json.loads(l); a = a.get("rec") if isinstance(a, dict) else None; isinstance(a, dict) and R.append(a)
+            except ValueError: B.append(l)
+        y = {*s.YO, *s.YOBI}; z = y | {*s.YO1}; ko = {"dual_s", "dual_e", "work_s", "work_e", "work_s_U", "work_e_U", "before", "after", "before_U", "after_U", "visc", "L0", "L1", "mu", "dA", "sg", "drop", "abs_visc", "abs_force", "theta", "map", "solve", "curve"} | {k for a in R for w in ("kn", "E_step", "stop") if isinstance(a.get(w), dict) for k in a[w]}
+        return ["有限でない数"] if any(set(s.hoka([a])) & (z if a.get("k") else y) for a in R) or any(k in (y if '"k": 0,' in l else z | ko) for l in B for k in re.findall(r'"(\w+)": \[?(?:-?Infinity|NaN)', l)) else []
     def shirabe(s, d, name):
+        """機械の確かめ：生の行の物を先に、読めた分の物を後に。読めなくても投げない"""
+        o = s.nama(d)
+        if o and o[0].startswith("途中で止まった"): return o
+        try: q = s.shirabe_(d, name)
+        except Exception as e: q = ["記録が読めない：" + type(e).__name__]
+        return o + [x for x in q if x not in o]
+    def shirabe_(s, d, name):
         """機械の確かめ（値は出さない）：歩を終えた、止まっていない、数が有限、欄がそろう。悪い所の一覧"""
-        h, r, e = KU.load(d); o = []; L = open(d + "/log").read().splitlines(); need = {"dual_s", "dual_e", "work_s", "work_e", "L0", "L1", "mu", "dA", "n_pts", "n_curve"}
-        if any('"died"' in l[:12] for l in L): return ["途中で止まった：" + json.loads(L[-1]).get("why", "")]
+        h, r, e = KU.load(d); o = []; need = {"dual_s", "dual_e", "work_s", "work_e", "L0", "L1", "mu", "dA", "n_pts", "n_curve"}
         if "done" not in e or r[-1]["k"] != h["M"] or len(r) != h["M"] + 1: o.append("予定の歩を終えていない")
         if h["hyou"] != KO.Kazu().d["hyou", s.HY] or h["name"] != name or not h["kn"]: o.append("head（固定の表・名・足し）")
-        if not all(need <= set(a.get("kn", {})) and {"theta", "map", "solve", "curve"} <= set(a["stop"]) and "visc" in a["E_step"] for a in r[1:]): o.append("欄が欠けた")
+        if not all(need <= set(a.get("kn", {})) and {"theta", "map", "solve", "curve"} <= set(a["stop"]) and "visc" in a["E_step"] for a in r[1:]) or not all(k in a for a in r for k in s.YO): o.append("欄が欠けた")
         fin = lambda v: all(map(fin, v.values())) if isinstance(v, dict) else all(map(fin, v)) if isinstance(v, list) else not isinstance(v, float) or math.isfinite(v)
-        if not all(all(k in a for k in s.YO) and fin({k: a[k] for k in s.YO}) for a in r) or not all(fin({k: a.get(k) for k in s.YO1}) for a in r[1:]): o.append("有限でない数")      # 線と床に使う欄だけ。ほかの比の欄は、速度 0 の始めなどで inf・nan になる（名を出口に書く）
+        if not all(fin({k: a.get(k) for k in s.YO}) for a in r) or not all(fin({k: a.get(k) for k in s.YO1}) for a in r[1:]): o.append("有限でない数")      # 線と床に使う欄だけ。ほかの比の欄は、速度 0 の始めなどで inf・nan になる（名を出口に書く）
         g = d + "/gate.jsonl"; K = [json.loads(l)["k"] for l in open(g)] if os.path.exists(g) else []
         if K != [1, *range(10, h["M"] + 1, 10)]: o.append("門の歩がそろっていない")
         if len([f for f in os.listdir(d) if f.startswith("s_") and f.endswith(".npz")]) != h["M"] + 1: o.append("状態のファイルの数")
