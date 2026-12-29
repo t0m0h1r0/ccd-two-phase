@@ -93,7 +93,8 @@ def a_runner():
             for n, h in q["hashiri"].items():
                 runs[n] = dict(fuda=h["fuda"], gyou=h["gyou"], sen={s: v.get("pass") for s, v in h["sen"].items() if v.get("ateru")}, wake=[str(x)[:160] for x in h["wake"]][:4])
         go = r["G7"]["go"]
-        return dict(runs=runs, G7=go or "付けない", riyuu=None if go else ("版" if r["han"]["chigai"] else "設定"), juuyon=r["juuyon"]["go"] or "付けない",
+        wk = " ".join(r["G7"]["wake"])
+        return dict(runs=runs, G7=go or "付けない", riyuu=None if go else ("版" if r["han"]["chigai"] else "頭" if "頭の 1 行目が読めず" in wk else "設定"), juuyon=r["juuyon"]["go"] or "付けない", atama=sorted(r["atama_yomenai"]),
                     hajimenai=bool(r["hajimenai"] or r1["hajimenai"]), hajimenai_dan2=r["hajimenai"], tomeru=r["tomeru"], han=sorted(r["han"]["chigai"]), dan1_go=r1["dan_no_go"], dan2_go=r["dan_no_go"])
     return one
 
@@ -110,10 +111,10 @@ def b_runner():
         g = k["G7"]
         riyuu = None
         if g.startswith("付けない"):
-            riyuu, g = ("版" if "版" in g else "設定"), "付けない"
+            riyuu, g = ("版" if "版" in g else "頭" if "頭が読めない" in g else "設定"), "付けない"
         f = [h["fuda"] for h in runs.values()]
         j = "付けない" if riyuu == "設定" or k["settei_no_chigai"] or riyuu else "未達" if "FAIL" in f else "判定不能" if any(x not in ("達成済み", "条件付き") for x in f) else "条件付き" if "条件付き" in f else "全部線の内"
-        return dict(runs=runs, G7=g, riyuu=riyuu, juuyon=j, hajimenai=k["atarashiku_hajimenai"], tomeru=bool(k["FAIL"]), han=sorted(k["han_no_chigai"]), han_fumei=k["han_fumei"])
+        return dict(runs=runs, G7=g, riyuu=riyuu, juuyon=j, hajimenai=k["atarashiku_hajimenai"], tomeru=bool(k["FAIL"]), han=sorted(k["han_no_chigai"]), atama=sorted(k["atama_yomenai"]), atama2=k["atama2"])
     return one
 
 

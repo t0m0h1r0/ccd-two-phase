@@ -208,7 +208,7 @@ class Maker(tsukuru.Maker):
             if L is None:
                 os.remove(d + "/log")
             else:
-                open(d + "/log", "w").write("\n".join(L) + "\n")
+                open(d + "/log", "w").write(L if isinstance(L, str) else "\n".join(L) + "\n")
 
 
 def main():
@@ -218,6 +218,8 @@ def main():
     for name in yomi.DAN[1] + yomi.DAN[2]:
         m.run(f"{out}/_moto/nise_{name}", name, {})
     sakai(); han(); hashiri_no_katachi()
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import sai_bamen
+    sai_bamen.sai(add, ins, post_two_heads, E0, yomi)
     meta = [] if not W2 else [x for x in NEW if x[0].startswith(("sk3", "sk4"))]
     for cname, dan, ch, want, g in ([] if W2 else tsukuru.cases()):
         meta.append(("b:" + cname, "?", ch))

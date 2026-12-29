@@ -7,5 +7,5 @@ G=$(git -C "$me" rev-parse --absolute-git-dir)
 case $2 in
   tsukuru) bash "$me/junbi.sh" "$w" && GIT_DIR=$G $P -B "$me/tsukuru_awase.py" "$w" ;;
   a|b) GIT_DIR=$G $P -B "$me/nagasu.py" $2 "$w" ;;
-  awase) $P -B "$me/awase.py" "$w" "$me/awase.json" ;;
+  awase) $P -B "$me/awase.py" "$w" "$me/awase2.json" ;;
 esac

@@ -29,7 +29,7 @@ for c in cases:
                     d.setdefault("sen", {})[f"{h}:{s}"] = [p, q, x["fuda"]]
             elif p is not None or q is not None:
                 n["sen_katagawa"] += 1
-    for k in ("G7", "riyuu", "juuyon", "hajimenai", "tomeru", "han"):
+    for k in ("G7", "riyuu", "juuyon", "hajimenai", "tomeru", "han", "atama"):
         n["go"] += 1
         if a[k] != b[k]:
             d[k] = [a[k], b[k]]

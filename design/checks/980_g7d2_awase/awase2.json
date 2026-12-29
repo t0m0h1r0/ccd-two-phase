@@ -1,0 +1,3539 @@
+{
+"kazu": {
+"cases": 499,
+"fuda": 6986,
+"gyou": 103,
+"sen": 13554,
+"sen_katagawa": 9,
+"go": 3493
+},
+"rows": [
+{
+"dir": "c021",
+"name": "b:died_ten64",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"頭",
+"INVALID"
+]
+},
+"G7": [
+"付けない",
+"判定不能"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"判定不能"
+]
+}
+},
+{
+"dir": "c025",
+"name": "b:hyou_mae",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"頭",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c050",
+"name": "b:settei_muL",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"設定",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c052",
+"name": "b:settei_kire",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"設定",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c054",
+"name": "b:atama_kake",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"G7": [
+"付けない",
+"判定不能"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"判定不能"
+]
+}
+},
+{
+"dir": "c063",
+"name": "b:nashi_joutai_nan",
+"wake": "?",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"状態に有限でない数（歩 [17]）"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c069",
+"name": "b:settei_kazu",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"設定",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c070",
+"name": "b:settei_theta",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"設定",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c071",
+"name": "b:settei_CQ",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"設定",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c072",
+"name": "b:ten64_NTH64",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"頭",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c073",
+"name": "b:settei_NTH",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"設定",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c079",
+"name": "b:nashi_fail_cells",
+"wake": "?",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PL_l_24_1": {
+"a": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"比べる無しの走り P0_l_24_1 が無い・終わっていない・比べられない"
+]
+}
+},
+"PS_l_24_1": {
+"a": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"比べる無しの走り P0_l_24_1 が無い・終わっていない・比べられない"
+]
+}
+},
+"PSe_l_24_1": {
+"a": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"比べる無しの走り P0_l_24_1 が無い・終わっていない・比べられない"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c084",
+"name": "b:nashi_cells_chigai",
+"wake": "?",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PL_l_24_1": {
+"a": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"比べる無しの走り P0_l_24_1 が無い・終わっていない・比べられない"
+]
+}
+},
+"PS_l_24_1": {
+"a": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"比べる無しの走り P0_l_24_1 が無い・終わっていない・比べられない"
+]
+}
+},
+"PSe_l_24_1": {
+"a": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"比べる無しの走り P0_l_24_1 が無い・終わっていない・比べられない"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c096",
+"name": "b:han_to_settei",
+"wake": "?",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"gyou": {
+"PS_h_36_1": [
+1,
+"設定",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c100",
+"name": "b:atama_kowareta_yuugen",
+"wake": "?",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"fuda": {
+"PS_h_36_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": true,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 5:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+]
+}
+},
+{
+"dir": "c103",
+"name": "b:atama2_onaji",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+}
+},
+"juuyon": [
+"判定不能",
+"全部線の内"
+]
+}
+},
+{
+"dir": "c105",
+"name": "b:atama2_muL_mae",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"G7": [
+"付けない",
+"判定不能"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"判定不能"
+]
+}
+},
+{
+"dir": "c106",
+"name": "b:atama2_muL_ushiro",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"設定",
+"INVALID"
+]
+},
+"G7": [
+"判定不能",
+"付けない"
+],
+"riyuu": [
+null,
+"設定"
+],
+"juuyon": [
+"判定不能",
+"付けない"
+]
+}
+},
+{
+"dir": "c109",
+"name": "b:atama2_ten_mae",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"G7": [
+"付けない",
+"判定不能"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"判定不能"
+]
+}
+},
+{
+"dir": "c110",
+"name": "b:atama2_ten_ushiro",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"頭",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c114",
+"name": "b:atama2_died",
+"wake": "?",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"G7": [
+"付けない",
+"未達"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"未達"
+]
+}
+},
+{
+"dir": "c115",
+"name": "b:atama2_nashi",
+"wake": "?",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"G7": [
+"付けない",
+"判定不能"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"判定不能"
+]
+}
+},
+{
+"dir": "c183",
+"name": "atama2_onaji_l_24_1",
+"wake": "W",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+}
+},
+"juuyon": [
+"判定不能",
+"全部線の内"
+]
+}
+},
+{
+"dir": "c184",
+"name": "atama2_settei_ok_l_24_1",
+"wake": "V",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"G7": [
+"付けない",
+"判定不能"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"判定不能"
+]
+}
+},
+{
+"dir": "c185",
+"name": "atama2_ok_settei_l_24_1",
+"wake": "V",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"設定",
+"INVALID"
+]
+},
+"G7": [
+"判定不能",
+"付けない"
+],
+"riyuu": [
+null,
+"設定"
+],
+"juuyon": [
+"判定不能",
+"付けない"
+]
+}
+},
+{
+"dir": "c186",
+"name": "atama2_ten64_ok_l_24_1",
+"wake": "V",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"G7": [
+"付けない",
+"判定不能"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"判定不能"
+]
+}
+},
+{
+"dir": "c187",
+"name": "atama2_ok_ten64_l_24_1",
+"wake": "V",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"頭",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c195",
+"name": "atama2_ok_settei_h_36_1",
+"wake": "V",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"gyou": {
+"PS_h_36_1": [
+1,
+"設定",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c197",
+"name": "atama2_ok_ten64_h_36_1",
+"wake": "V",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"gyou": {
+"PS_h_36_1": [
+1,
+"頭",
+"INVALID"
+]
+},
+"G7": [
+"付けない",
+"判定不能"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"判定不能"
+]
+}
+},
+{
+"dir": "c315",
+"name": "dan_fail1_settei2",
+"wake": "V",
+"kae": [
+"PS_h_36_1",
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_h_36_1": [
+1,
+"設定",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c316",
+"name": "dan_settei1_fail2",
+"wake": "V",
+"kae": [
+"PS_h_36_1",
+"PS_l_24_1"
+],
+"chigai": {
+"gyou": {
+"PS_l_24_1": [
+1,
+"設定",
+"INVALID"
+]
+}
+}
+},
+{
+"dir": "c321",
+"name": "x_a_kire_midare2_nan",
+"wake": "H",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"fuda": {
+"PS_h_36_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": true,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+]
+}
+},
+{
+"dir": "c323",
+"name": "x_a_kire_midare2_cut_nan",
+"wake": "H",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"fuda": {
+"PS_h_36_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+]
+}
+},
+{
+"dir": "c326",
+"name": "x_a_kire_nashi2_nan",
+"wake": "H",
+"kae": [
+"P0_h_36_1"
+],
+"chigai": {
+"fuda": {
+"P0_h_36_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"頭の 1 行目が読めない",
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+]
+}
+},
+{
+"dir": "c328",
+"name": "x_a_kire_nashi2_cut_nan",
+"wake": "H",
+"kae": [
+"P0_h_36_1"
+],
+"chigai": {
+"fuda": {
+"P0_h_36_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+]
+}
+},
+{
+"dir": "c330",
+"name": "x_a_kire_midare1_died",
+"wake": "H",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"atama": [
+[],
+[
+"PS_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c331",
+"name": "x_a_kire_midare1_nan",
+"wake": "H",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": true,
+"12": null
+},
+"wake": [
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+],
+"atama": [
+[],
+[
+"PS_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c332",
+"name": "x_a_kire_midare1_cut",
+"wake": "H",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 40 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本",
+"終わりの欄（done）が無い"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c333",
+"name": "x_a_kire_midare1_cut_nan",
+"wake": "H",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+],
+"atama": [
+[],
+[
+"PS_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c335",
+"name": "x_a_kire_nashi1_died",
+"wake": "H",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"atama": [
+[],
+[
+"P0_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c336",
+"name": "x_a_kire_nashi1_nan",
+"wake": "H",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+],
+"atama": [
+[],
+[
+"P0_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c337",
+"name": "x_a_kire_nashi1_cut",
+"wake": "H",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 40 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本",
+"終わりの欄（done）が無い"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c338",
+"name": "x_a_kire_nashi1_cut_nan",
+"wake": "H",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+],
+"atama": [
+[],
+[
+"P0_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c341",
+"name": "x_a_nori_midare2_nan",
+"wake": "W",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"fuda": {
+"PS_h_36_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": true,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+]
+}
+},
+{
+"dir": "c343",
+"name": "x_a_nori_midare2_cut_nan",
+"wake": "W",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"fuda": {
+"PS_h_36_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+]
+}
+},
+{
+"dir": "c346",
+"name": "x_a_nori_nashi2_nan",
+"wake": "W",
+"kae": [
+"P0_h_36_1"
+],
+"chigai": {
+"fuda": {
+"P0_h_36_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"頭の 1 行目が読めない",
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+]
+}
+},
+{
+"dir": "c348",
+"name": "x_a_nori_nashi2_cut_nan",
+"wake": "W",
+"kae": [
+"P0_h_36_1"
+],
+"chigai": {
+"fuda": {
+"P0_h_36_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+]
+}
+},
+{
+"dir": "c350",
+"name": "x_a_nori_midare1_died",
+"wake": "W",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"atama": [
+[],
+[
+"PS_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c351",
+"name": "x_a_nori_midare1_nan",
+"wake": "W",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": true,
+"12": null
+},
+"wake": [
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+],
+"atama": [
+[],
+[
+"PS_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c352",
+"name": "x_a_nori_midare1_cut",
+"wake": "W",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 40 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本",
+"終わりの欄（done）が無い"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c353",
+"name": "x_a_nori_midare1_cut_nan",
+"wake": "W",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+],
+"atama": [
+[],
+[
+"PS_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c355",
+"name": "x_a_nori_nashi1_died",
+"wake": "W",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"atama": [
+[],
+[
+"P0_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c356",
+"name": "x_a_nori_nashi1_nan",
+"wake": "W",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+],
+"atama": [
+[],
+[
+"P0_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c357",
+"name": "x_a_nori_nashi1_cut",
+"wake": "W",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 40 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本",
+"終わりの欄（done）が無い"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c358",
+"name": "x_a_nori_nashi1_cut_nan",
+"wake": "W",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"この組で壊れた",
+"線に使う欄に、有限でない数（1 個）：['歩 9:kn.before_U']"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"頭の 1 行目が読めない",
+"線の欄に有限でない数（before_U）",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本"
+]
+}
+}
+},
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"未達",
+"付けない"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+],
+"atama": [
+[],
+[
+"P0_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c370",
+"name": "x_b_ten_ushiro_midare2_died",
+"wake": "V",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"gyou": {
+"PS_h_36_1": [
+1,
+"頭",
+"INVALID"
+]
+},
+"G7": [
+"付けない",
+"判定不能"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"判定不能"
+]
+}
+},
+{
+"dir": "c377",
+"name": "x_b_ten_ushiro_nashi2_died",
+"wake": "V",
+"kae": [
+"P0_h_36_1"
+],
+"chigai": {
+"gyou": {
+"P0_h_36_1": [
+1,
+"頭",
+"INVALID"
+]
+},
+"G7": [
+"付けない",
+"判定不能"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"判定不能"
+]
+}
+},
+{
+"dir": "c381",
+"name": "x_b_muL_mae_midare1_died",
+"wake": "V",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"G7": [
+"付けない",
+"未達"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"未達"
+]
+}
+},
+{
+"dir": "c382",
+"name": "x_b_muL_ushiro_midare1_died",
+"wake": "V",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"G7": [
+"未達",
+"付けない"
+],
+"riyuu": [
+null,
+"設定"
+],
+"juuyon": [
+"未達",
+"付けない"
+]
+}
+},
+{
+"dir": "c383",
+"name": "x_b_ten_mae_midare1_died",
+"wake": "V",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {},
+"wake": [
+"頭が、この紙と違う：ten = 64",
+"died も在る",
+"頭の設定が表と違う（P 統括の 1 行まで、組の語を付けない）：頭の NTH = 4096（表は 1024）"
+]
+},
+"b": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"died：nise",
+"この組で壊れた",
+"頭・lines が 2 本以上で、同じ中身が歩の記録の前に並ぶ形でない"
+]
+}
+}
+},
+"G7": [
+"付けない",
+"未達"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"未達"
+],
+"hajimenai": [
+false,
+true
+],
+"tomeru": [
+false,
+true
+]
+}
+},
+{
+"dir": "c384",
+"name": "x_b_ten_ushiro_midare1_died",
+"wake": "V",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "FAIL",
+"gyou": 2,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"この組で壊れた",
+"止まった歩 50：nise"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": "頭",
+"sen": {},
+"wake": [
+"頭の ten・hyou がこの紙と違う（ten=64）。P 統括へ",
+"記録に died が在る",
+"頭・lines が 2 本以上で、同じ中身が歩の記録の前に並ぶ形でない"
+]
+}
+}
+},
+"G7": [
+"未達",
+"判定不能"
+],
+"juuyon": [
+"未達",
+"判定不能"
+],
+"hajimenai": [
+true,
+false
+],
+"tomeru": [
+true,
+false
+]
+}
+},
+{
+"dir": "c391",
+"name": "x_b_ten_ushiro_midare2_nan",
+"wake": "V",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"gyou": {
+"PS_h_36_1": [
+1,
+"頭",
+"INVALID"
+]
+},
+"G7": [
+"付けない",
+"判定不能"
+],
+"riyuu": [
+"設定",
+null
+],
+"juuyon": [
+"付けない",
+"判定不能"
+]
+}
+},
+{
+"dir": "c403",
+"name": "x_c_onaji_midare1_cut",
+"wake": "W",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 40 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"頭・lines が 2 本以上で、同じ中身が歩の記録の前に並ぶ形でない",
+"終わりの欄（done）が無い",
+"歩の行が 0〜M の順に M + 1 本でない"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c406",
+"name": "x_c_sha_mae_midare1_cut",
+"wake": "V",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 40 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"頭・lines が 2 本以上で、同じ中身が歩の記録の前に並ぶ形でない",
+"終わりの欄（done）が無い",
+"歩の行が 0〜M の順に M + 1 本でない"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c409",
+"name": "x_c_sha_ushiro_midare1_cut",
+"wake": "V",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 40 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"頭・lines が 2 本以上で、同じ中身が歩の記録の前に並ぶ形でない",
+"終わりの欄（done）が無い",
+"歩の行が 0〜M の順に M + 1 本でない"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c421",
+"name": "x_c_onaji_nashi1_cut",
+"wake": "W",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 40 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"頭・lines が 2 本以上で、同じ中身が歩の記録の前に並ぶ形でない",
+"終わりの欄（done）が無い",
+"歩の行が 0〜M の順に M + 1 本でない"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c424",
+"name": "x_c_sha_mae_nashi1_cut",
+"wake": "V",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 40 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"頭・lines が 2 本以上で、同じ中身が歩の記録の前に並ぶ形でない",
+"終わりの欄（done）が無い",
+"歩の行が 0〜M の順に M + 1 本でない"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c427",
+"name": "x_c_sha_ushiro_nashi1_cut",
+"wake": "V",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 40 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false,
+"13": null
+},
+"wake": [
+"頭・lines が 2 本以上で、同じ中身が歩の記録の前に並ぶ形でない",
+"終わりの欄（done）が無い",
+"歩の行が 0〜M の順に M + 1 本でない"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c436",
+"name": "x_d_kakikake_midare2",
+"wake": "W",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"fuda": {
+"PS_h_36_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 0 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false
+},
+"wake": [
+"頭の 1 行目が読めない",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本",
+"終わりの欄（done）が無い"
+]
+}
+}
+},
+"G7": [
+"判定不能",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"判定不能",
+"付けない"
+],
+"atama": [
+[],
+[
+"PS_h_36_1"
+]
+]
+}
+},
+{
+"dir": "c437",
+"name": "x_d_kakikake_midare1",
+"wake": "W",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 0 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false
+},
+"wake": [
+"頭の 1 行目が読めない",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本",
+"終わりの欄（done）が無い"
+]
+}
+}
+},
+"G7": [
+"判定不能",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"判定不能",
+"付けない"
+],
+"atama": [
+[],
+[
+"PS_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c439",
+"name": "x_d_kakikake_nl_midare1",
+"wake": "W",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 0 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false
+},
+"wake": [
+"頭の 1 行目が読めない",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本",
+"終わりの欄（done）が無い"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c445",
+"name": "x_d_kara_kakikake_midare1",
+"wake": "H",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 0 行、壊れた行 2。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false
+},
+"wake": [
+"頭の 1 行目が読めない",
+"頭の行が無いか、壊れている",
+"壊れた行 2 本",
+"終わりの欄（done）が無い"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c446",
+"name": "x_d_nan_kakikake_midare2",
+"wake": "H",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"fuda": {
+"PS_h_36_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 0 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false
+},
+"wake": [
+"頭の 1 行目が読めない",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本",
+"終わりの欄（done）が無い"
+]
+}
+}
+},
+"G7": [
+"判定不能",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"判定不能",
+"付けない"
+],
+"atama": [
+[],
+[
+"PS_h_36_1"
+]
+]
+}
+},
+{
+"dir": "c447",
+"name": "x_d_nan_kakikake_midare1",
+"wake": "H",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 0 行、壊れた行 1。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false
+},
+"wake": [
+"頭の 1 行目が読めない",
+"頭の行が無いか、壊れている",
+"壊れた行 1 本",
+"終わりの欄（done）が無い"
+]
+}
+}
+},
+"G7": [
+"判定不能",
+"付けない"
+],
+"riyuu": [
+null,
+"頭"
+],
+"juuyon": [
+"判定不能",
+"付けない"
+],
+"atama": [
+[],
+[
+"PS_l_24_1"
+]
+]
+}
+},
+{
+"dir": "c449",
+"name": "x_d_kara_atama_midare1",
+"wake": "H",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "NOT RUN",
+"gyou": null,
+"sen": {
+"15": false,
+"12": null
+},
+"wake": [
+"done も died も無い（続いて読めた記録 0 行、壊れた行 2。メモリ切れ・時間切れ・人が止めた・流れている途中のどれか）"
+]
+},
+"b": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": false
+},
+"wake": [
+"頭の 1 行目が読めない",
+"頭の行が無いか、壊れている",
+"壊れた行 2 本",
+"終わりの欄（done）が無い"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c450",
+"name": "x_d_saki_kara",
+"wake": "H",
+"kae": [
+"PS_h_36_1"
+],
+"chigai": {
+"G7": [
+"付けない",
+"判定不能"
+],
+"riyuu": [
+"頭",
+null
+],
+"juuyon": [
+"付けない",
+"判定不能"
+],
+"atama": [
+[
+"PS_h_36_1"
+],
+[]
+]
+}
+},
+{
+"dir": "c478",
+"name": "x_g_ps1_shizuka",
+"wake": "W",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+}
+},
+"juuyon": [
+"判定不能",
+"全部線の内"
+]
+}
+},
+{
+"dir": "c482",
+"name": "x_g_ps1_sen12",
+"wake": "W",
+"kae": [
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": false
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）",
+"D(t)：出していない",
+"線 12 の超え：𝓔′（1 歩）歩 100・値 3.006e-07・線 3.003e-07"
+]
+},
+"b": {
+"fuda": "FAIL",
+"gyou": 5,
+"sen": {
+"15": true,
+"12": false
+},
+"wake": [
+"線 12（k=100）"
+]
+}
+}
+},
+"G7": [
+"判定不能",
+"未達"
+],
+"juuyon": [
+"判定不能",
+"未達"
+],
+"tomeru": [
+false,
+true
+]
+}
+},
+{
+"dir": "c483",
+"name": "x_g_p01_shizuka",
+"wake": "W",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+},
+"PL_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"比べる無しの走り P0_l_24_1 が、流れていないか終わっていない（か、頭が表と違う）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+},
+"PS_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"比べる無しの走り P0_l_24_1 が、流れていないか終わっていない（か、頭が表と違う）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+},
+"PSe_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"比べる無しの走り P0_l_24_1 が、流れていないか終わっていない（か、頭が表と違う）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+}
+},
+"juuyon": [
+"判定不能",
+"全部線の内"
+]
+}
+},
+{
+"dir": "c487",
+"name": "x_g_p01_sen12",
+"wake": "W",
+"kae": [
+"P0_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+},
+"PL_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"比べる無しの走り P0_l_24_1 が、流れていないか終わっていない（か、頭が表と違う）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "試しにならない",
+"gyou": 3,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"𝓔′(0) が、無しの走りの最大の 1000 倍より小さい"
+]
+}
+},
+"PS_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"比べる無しの走り P0_l_24_1 が、流れていないか終わっていない（か、頭が表と違う）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "試しにならない",
+"gyou": 3,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"𝓔′(0) が、無しの走りの最大の 1000 倍より小さい"
+]
+}
+},
+"PSe_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"比べる無しの走り P0_l_24_1 が、流れていないか終わっていない（か、頭が表と違う）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "試しにならない",
+"gyou": 3,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"𝓔′(0) が、無しの走りの最大の 1000 倍より小さい"
+]
+}
+}
+}
+}
+},
+{
+"dir": "c488",
+"name": "x_g_dan1_zenbu_shizuka",
+"wake": "W",
+"kae": [
+"P0_l_24_1",
+"PL_l_24_1",
+"PS_l_24_1",
+"PSe_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+},
+"PL_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）",
+"比べる無しの走り P0_l_24_1 が、流れていないか終わっていない（か、頭が表と違う）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+},
+"PS_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）",
+"比べる無しの走り P0_l_24_1 が、流れていないか終わっていない（か、頭が表と違う）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+},
+"PSe_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）",
+"比べる無しの走り P0_l_24_1 が、流れていないか終わっていない（か、頭が表と違う）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+}
+},
+"juuyon": [
+"判定不能",
+"全部線の内"
+]
+}
+},
+{
+"dir": "c492",
+"name": "x_g_dan1_zenbu_sen12",
+"wake": "W",
+"kae": [
+"P0_l_24_1",
+"PL_l_24_1",
+"PS_l_24_1",
+"PSe_l_24_1"
+],
+"chigai": {
+"fuda": {
+"P0_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"13": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+},
+"PL_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": false
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）",
+"比べる無しの走り P0_l_24_1 が、流れていないか終わっていない（か、頭が表と違う）",
+"D(t)：出していない",
+"線 12 の超え：𝓔′（1 歩）歩 100・値 3.006e-07・線 3.003e-07"
+]
+},
+"b": {
+"fuda": "試しにならない",
+"gyou": 3,
+"sen": {
+"15": true,
+"12": false
+},
+"wake": [
+"𝓔′(0) が、無しの走りの最大の 1000 倍より小さい"
+]
+}
+},
+"PS_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": false
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）",
+"比べる無しの走り P0_l_24_1 が、流れていないか終わっていない（か、頭が表と違う）",
+"D(t)：出していない",
+"線 12 の超え：𝓔′（1 歩）歩 100・値 3.006e-07・線 3.003e-07"
+]
+},
+"b": {
+"fuda": "試しにならない",
+"gyou": 3,
+"sen": {
+"15": true,
+"12": false
+},
+"wake": [
+"𝓔′(0) が、無しの走りの最大の 1000 倍より小さい"
+]
+}
+},
+"PSe_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": false
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）",
+"比べる無しの走り P0_l_24_1 が、流れていないか終わっていない（か、頭が表と違う）",
+"D(t)：出していない",
+"線 12 の超え：𝓔′（1 歩）歩 100・値 3.006e-07・線 3.003e-07"
+]
+},
+"b": {
+"fuda": "試しにならない",
+"gyou": 3,
+"sen": {
+"15": true,
+"12": false
+},
+"wake": [
+"𝓔′(0) が、無しの走りの最大の 1000 倍より小さい"
+]
+}
+}
+},
+"hajimenai": [
+true,
+false
+]
+}
+},
+{
+"dir": "c498",
+"name": "x_g_ps1_dan2_died",
+"wake": "W",
+"kae": [
+"PL_h_36_1",
+"PS_l_24_1"
+],
+"chigai": {
+"fuda": {
+"PS_l_24_1": {
+"a": {
+"fuda": "INVALID",
+"gyou": 1,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"壊れた行 [3, 4]（2 行）",
+"D(t)：出していない"
+]
+},
+"b": {
+"fuda": "達成済み",
+"gyou": 7,
+"sen": {
+"15": true,
+"12": true
+},
+"wake": [
+"短い時間の頑健性を、基本版の範囲で"
+]
+}
+}
+}
+}
+}
+]
+}

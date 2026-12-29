@@ -1,7 +1,7 @@
 #!/bin/bash
 # bash junbi.sh 空の置き場（自分の worktree の中）：2 本の台本を commit から取り出す。ほかの役の worktree は読まない・そこで流さない
 set -eu; w=$1; me=$(cd "$(dirname "$0")" && pwd); r=$(git -C "$me" rev-parse --show-toplevel)
-A=4416ded3b8a610e28aed8ff6bddaecc6c84a4f76; B=919d4dbe3dcd6a08cc5fbff355c94a5ee368e91d; A1=791bedceef2a6ce7de33dc721487521ea79ec13e
+A=6c6a846452b308a2ede749d2a9f94e580f02b93b; B=da29840ceb2846487a37934b4fe5b717e00ccadc; A1=791bedceef2a6ce7de33dc721487521ea79ec13e
 mkdir -p "$w/a" "$w/b" "$w/in"
 git -C "$r" archive $A design/checks/980_g7d2_yomi_a tools/ops crest/step > "$w/a.tar" && tar -xf "$w/a.tar" -C "$w/a"
 git -C "$r" archive $A1 design/checks/980_g7_yomi_a > "$w/a1.tar" && tar -xf "$w/a1.tar" -C "$w/a"
