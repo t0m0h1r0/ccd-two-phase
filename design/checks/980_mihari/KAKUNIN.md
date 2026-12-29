@@ -141,3 +141,11 @@
 
 ## 命令
 `git ls-tree -r --name-only [--full-tree] dc1ac14d -- design/checks/980_dai/ crest/step`（根と `design/checks/980_mihari` の両方で、行の数）、`git cat-file blob <版>:<表> | sha256sum`、`git diff --stat <S0 の版> dc1ac14d -- <上のファイル> crest/step`、`git show <版>:<道>`、`gh api repos/t0m0h1r0/ccd-two-phase/issues/comments/<番号> --jq .body`。
+
+# 差（`5a4035be` から `c8c991650d7e767e7acd414aea835adc59b6bb69`）：V の主が自分で見た
+
+P 統括の決め 8199673502（名の足しだけなので主 1 人の判定でよい。直しを書いたのは別の副）。
+
+**判定：成る。** 差は、`S0_RATIO` に `st_L`・`st_H`・`st11_L`・`st11_H` を名で足した事（合わせて 7 つ）と、試しの行、README の当たる行だけ。`st_K` と W・P・B の扱いは替わらない。主が台帳で流した試しは 188 行・外れ 0。
+
+床の式は 4 つを使わない：固定の表 `f3e581bf` の `design/checks/980_LINES.md` の 1.3 節が床に使う台本の欄は `dual_s`・`dual_e`・`stop.theta`・`stop.map`・`E_step.visc`（S2 は `u_rho` の大きさも）で、この紙と Wh の表 `f02234a8` に `st_L`・`st_H`・`st11` を名指す行は無い。
