@@ -55,6 +55,11 @@ def jotai(d, k):
     if c.ndim != 1 or c.dtype != complex or y.ndim != 1 or y.dtype != float or m.shape != (2,) or m.dtype.kind != "i": raise Kake(f"状態 {k} の形が違う")
     if not (np.isfinite(c).all() and np.isfinite(y).all()): raise HiYuugen(f"状態 {k} に有限でない数")
     return c, y, m
+def cells(d, k):
+    """状態 k の cells だけ（記録との照らしに使う）。無い・読めない時は None"""
+    try:
+        with np.load(f"{d}/s_{k:03d}.npz", allow_pickle=False) as q: return [int(v) for v in q["cells"]]
+    except Exception: return None
 class Nashi:
     """無しの走りの状態 1 つ：自分の点での u、相ごとの、点のセルと基底の値"""
     def __init__(s, c, y, m, N):
