@@ -297,7 +297,7 @@ def matsu(path, yonda, mikomi, kankaku=KANKAKU, uchikiri=UCHIKIRI, hajimari=None
                 b, (_, st, _, _, _, _), _ = _totta(path)
                 fureta = _fureta(b)
                 for midashi, v in (("流れている本", [x for x, s in st.items() if s == "走行中"]),
-                                   ("始まっていない本", [x for x, s in st.items() if s != "走行中" and (s == "予定" or x not in fureta)])):
+                                   ("始まっていない本", [x for x, s in st.items() if s in ("予定", "始めない") or (s != "走行中" and x not in fureta)])):
                     if v:
                         print(f"{midashi}（{len(v)}）：{'・'.join(v)}")
                 print("show で流れていると分かれば、直前の matsu の命令の --mikomi を長くし、--hajimari を外して待ち直す。")
@@ -346,7 +346,7 @@ def okosu(path, cmd, mikomi, log=None, yotei_machi=600.0, kankaku=KANKAKU, uchik
             mae, hajime = None, None   # 記録が無い・予定の行が無い
         if hajime is not None and _start(mae) == hajime:
             print(f"起こさない：この記録の台本（PID {mae}）が生きている。状態は show で見る。待つだけなら次の命令")
-            print(_tsugi(path, yonda, mikomi, kankaku, uchikiri), flush=True)
+            print(_tsugi(path, 0, mikomi, kankaku, uchikiri), flush=True)   # 0 から：まだ読んでいない停止を飛ばさない
             return 2
         out = open(log, "ab")
     except OSError as e:
@@ -373,7 +373,7 @@ def okosu(path, cmd, mikomi, log=None, yotei_machi=600.0, kankaku=KANKAKU, uchik
         print(f"台本を起こせない（{got[-1] if got else '分からない'}）", flush=True)
         return 2
     pid, start = int(got[0]), got[1]
-    print(f"起こした：PID {pid}。予定の行を待っている。ここで切れたら、台本は起こし直さず、今の予定の行が記録に出てから matsu（出力の記録：{log}）", flush=True)
+    print(f"起こした：PID {pid}。予定の行を待っている。ここで切れたら、台本は起こし直さず、今の予定の行が記録に出てから matsu --yonda 0（出力の記録：{log}）", flush=True)
     yotei_machi = min(yotei_machi, uchikiri)
     end = t0 + yotei_machi
     while True:
