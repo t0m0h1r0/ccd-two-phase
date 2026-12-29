@@ -145,6 +145,14 @@ r = basho(); hen(M6, root=r); open(f"{r}/{M6}/log", "w").close(); KQ = Z.hashiri
 row("決め 5（子）：外れた位置に log が空の走り：INVALID", (KQ["fuda"], KQ["ban"]) == ("NOT RUN", 6) and ichi1(wh({M6: KQ, P1[1]: y2}))[0] == ("INVALID", 5))
 row("  外れの無い位置なら NOT RUN のまま。log の無い（流していない）走りは、外れた位置でも NOT RUN", ichi1(wh({M6: KQ}))[0] == ("NOT RUN", 6) and ichi1(wh({M6: NQ, P1[1]: y2})) == [("NOT RUN", 6)] + [("INVALID", 5)]*3)
 one("決め 5（丑）：area の NaN の行の後に続けて、また切れた：INVALID", "INVALID", 2, lambda L: (wo(5, ("area",), math.nan)(L) or L[:20]), kumi="判定不能")
+# 後の決め 5：線に使わない欄（E ほか）の有限でない数の後に、died の行の前で切れた Wh
+def kiru5(p, v=math.nan): return lambda L: wo(5, p, v)(L) or L[:20]
+one("後 5：E の NaN の後に切れた：INVALID（NOT RUN ではない）。1:1 は INVALID、1:2 は読む", "INVALID", 3, kiru5(("E",)), kumi="判定不能", more=lambda q, o: o["tani"]["1:1"]["go"] == "INVALID" and o["tani"]["1:2"]["go"] == "合格" and M6 in o["INVALID"] and not o["NOT_RUN"] and not o["FAIL"] and any("E が有限でない" in x and "続け直さない" in x for x in q["wake"]))
+for p, v in ((("umax_L",), math.inf), (("kin_U",), math.nan), (("kn", "drop"), math.nan), (("dG",), math.nan), (("E_step", "after"), math.nan)): one(f"  {'.'.join(p)} が {v} でも INVALID", "INVALID", 3, kiru5(p, v), kumi="判定不能")
+one("  後に続けて、また切れた（最後の行でない）：INVALID", "INVALID", 3, lambda L: wo(5, ("E",), math.nan)(L) or L[:12] + [dict(resumed=9)] + L[12:20], kumi="判定不能")
+one("  壊れた行の中の E の NaN でも INVALID", "INVALID", 3, lambda L: L[:20] + ['{"rec": {"k": 18, "E": NaN, "ar\n'], kumi="判定不能")
+one("  正しい走りでも Infinity の欄（e_L）だけなら、切れた走りは NOT RUN のまま", "NOT RUN", 6, kiru5(("e_L",), math.inf), kumi="判定不能"); one("  done が在る走りの e_L の Infinity は、読める（前のまま）", "読める", None, wo(5, ("e_L",), math.inf), kumi="線の内")
+one("  done が在る走りの E の NaN は、INVALID（前のまま）", "INVALID", 7, wo(5, ("E",), math.nan), kumi="判定不能"); one("  done が在る走りの、線にも表の記録にも使わない欄（dG）の NaN は、読んで並べる（前のまま）", "読める", None, wo(5, ("dG",), math.nan), kumi="線の内", more=lambda q, o: any("dG" in x for x in q["chui"]))
 # 決め 4：読めない走りの床で語が替わる単位
 one("決め 4：読めない走りの床を入れると替わる単位：付けない → 判定不能。単位と走りの名、P へ", "INVALID", 4, lambda L: wo(7, ("kn", "dual_s"), 1.5e-6)(L) or wo(8, ("cells",), [1, 0])(L), kumi="判定不能", more=lambda q, o: o["tani"]["1:2"]["go"] == "付けない" and o["tani"]["1:2"]["yuka_hashiri"] == [M6] and any("位置 1 の Delta2/Delta3" in x and M6 in x and "P 統括へ" in x for x in o["yomenai"]) and o["tani"]["2:2"]["go"] == "合格")
 kw = {M6: hen(M6, died(9)), "W_h_48_2": FQ}; o = wh(kw); row("INVALID と FAIL が両方：未達", o["kumi"] == o["i"] == o["G4"] == "未達")
@@ -173,7 +181,11 @@ bone("停止の線を超えた歩（done 在り）：FAIL", L_, "FAIL", "FAIL", 
 bone("done も died も無い：NOT RUN", H_, "NOT RUN", "NOT RUN", lambda L: L[:30], kumi="判定不能")
 bone("歩が欠けて done：INVALID", L_, "INVALID", "INVALID", lambda L: L[:20] + L[21:], kumi="判定不能")
 bone("記録の cells と状態の cells が違う：INVALID", L_, "INVALID", "INVALID", wo(300, ("cells",), [9, 9]))
-bone("kn が無くても（床の記録だけ）線 14 は読む", L_, "読める", "線の内", wo(7, ("kn",), None))
+bone("後 8：kn が無い（床の記録に要る）：done が在っても INVALID", L_, "INVALID", "INVALID", wo(7, ("kn",), None), kumi="判定不能")      # 前の版の期待は「読める・線の内」
+for p in (("kn", "dual_s"), ("kn", "dual_e"), ("E_step", "visc"), ("area",), ("stop", "map"), ("bad_w",), ("cells",)): bone(f"  {'.'.join(p)} が無い：done が在っても INVALID", H_, "INVALID", "INVALID", wo(7, p, None), kumi="判定不能")
+bone("  欄が無く、died も在る：FAIL が先", L_, "FAIL", "FAIL", lambda L: wo(7, ("kn",), None)(L) or died(9)(L), kumi="未達"); bone("  欄が無く、ほかの欄に有限でない数も在る：FAIL が先", L_, "FAIL", "FAIL", lambda L: wo(7, ("kn",), None)(L) or wo(9, ("dG",), math.nan)(L), kumi="未達")
+bone("  書いてある歩に欄が無くて、途中で切れた：INVALID", L_, "INVALID", "INVALID", lambda L: wo(7, ("kn", "dual_s"), None)(L) or L[:30], kumi="判定不能")
+bone("  元の表が B に求めない欄（B の kin_U）が無いだけなら読む", L_, "読める", "線の内", wo(7, ("kin_U",), None), kumi="2 本は線の内")
 bone("頭が読めず died：FAIL", L_, "FAIL", "FAIL", lambda L: died(9)(L)[1:]); bone("頭が読めず died 無し：INVALID、語を付けない", L_, "INVALID", "INVALID", lambda L: L[1:], kumi="付けない")
 bone("同じ頭 2 本・間に歩が無い：1 本と同じ", L_, "読める", "線の内", lambda L: L[:2] + L[:2] + L[2:], kumi="2 本は線の内")
 bone("中身の違う頭 2 本：INVALID、語を付けない", L_, "INVALID", "INVALID", lambda L: L[:2] + [dict(head=dict(L[0]["head"], CQ=.01, x=1)), L[1]] + L[2:], kumi="付けない")
@@ -190,11 +202,22 @@ hz = np.array([(-1)**j for j in range(16)], float)*.9; q = tsukuru(basho(), L_, 
 q = tsukuru(basho(), H_, nami_("h", .0005)); row("滴で線が違う：.05 % は重い滴で内、軽い滴の線なら外", bb({H_: q})["hashiri"][H_]["go"] == "線の内" and Z.SEN_OMEGA["l"] < .0005 < Z.SEN_OMEGA["h"])
 # ---------- S0・P0・入口 ----------
 print("## 床の S0・P0、入口")
-def s0(name="S0_h_48_1", f=None, kiru=None):
-    n = int(name.split("_")[2]); tau = 1.8/n**2; K = round(.375/tau); r = basho(); h = dict(Z.atama("W_h_48_1"), name=name, kind="S0", N=n, Nc=2*n//3, M=round(1/tau), NTH=64*(2*n//3), center=[.5, .5], T=1., tau=tau, force=False, load=False, ten=64, hyou=A.SM_SHA)
-    L = [dict(head=h)] + [dict(rec=dict(k=k, u_rho=1e-13*(1 + (k == K)) if k <= K else 9e-13)) for k in range(K + 6)]; f and f(L); kiroku(name, L[:kiru], r); return f"{r}/{name}"
-D48 = s0(); row("S0_h：時刻 .375 までの最大", Z.yomu_s0(D48) == ("S0_h_48_1", 2e-13) and Z.yomu_s0(s0("S0_h_24_1"))[1] == 2e-13)
+def s0(name="S0_h_48_1", f=None, kiru=None, r=None):
+    """時刻 1 までの全部の歩と done。f(L) は行の並びを直す（並びを返さなければ、その場の直し）"""
+    n = int(name.split("_")[2]); tau = 1.8/n**2; K = round(.375/tau); r = r or basho(); h = dict(Z.atama("W_h_48_1"), name=name, kind="S0", N=n, Nc=2*n//3, M=round(1/tau), NTH=64*(2*n//3), center=[.5, .5], T=1., tau=tau, force=False, load=False, ten=64, hyou=A.SM_SHA)
+    L = [dict(head=h)] + [dict(rec=dict(k=k, u_rho=1e-13*(1 + (k == K)) if k <= K else 9e-13)) for k in range(h["M"] + 1)] + [dict(done=True)]; L = f and f(L) or L; kiroku(name, L[:kiru], r); return f"{r}/{name}"
+D48 = s0(); row("S0_h：時刻 .375 までの最大", Z.yomu_s0(D48) == ("S0_h_48_1", 2e-13, []) and Z.yomu_s0(s0("S0_h_24_1")) == ("S0_h_24_1", 2e-13, []))
 for w, d in (("S0_l の名", D48.replace("S0_h", "S0_l")), ("滴が l の頭", s0(f=lambda L: L[0]["head"].update(drop="l"))), ("切れた", s0(kiru=100)), ("渡していない", None)): row(f"S0：{w} なら開かない", "開かない" in (tomaru(lambda: Z.yomu_s0(d)) or ""))
+# 後の決め 13：格子 48 は時刻 .375 が歩 480、終わりが歩 1280。格子 24 は 120 と 320
+def futa(f=None, f24=None): r = basho(); s0("S0_h_24_1", f24, r=r); return s0(f=f, r=r)
+SHIN = lambda k: lambda L: L[:1 + k] + [dict(died=k, why="x")]
+row("後 13：両方とも使えるなら、格子 48", Z.yomu_s0(futa()) == ("S0_h_48_1", 2e-13, []))
+for w, f in (("時刻 .375 の後の died", SHIN(700)), ("時刻 .375 の前の died", SHIN(300)), ("最後の歩の後の died", lambda L: L[:-1] + [dict(died=1280, why="x")]), ("時刻 .375 の後の歩の欠け（done 在り）", lambda L: L[:900] + L[901:]), ("時刻 .375 の後で切れた", lambda L: L[:1000]), ("歩はそろい done が無い", lambda L: L[:-1])):
+    q = Z.yomu_s0(futa(f)); row(f"後 13：格子 48 に{w}：使わず、格子 24 へ。訳を並べる", q[:2] == ("S0_h_24_1", 2e-13) and len(q[2]) == 1 and q[2][0].startswith("S0_h_48_1："), str(q))
+for w, d in (("格子 48 に時刻 .375 の後の died、格子 24 は無い", s0(f=SHIN(700))), ("両方に時刻 .375 の後の died", futa(SHIN(700), SHIN(200)))): e = tomaru(lambda: Z.yomu_s0(d)) or ""; row(f"後 13：{w}：開かない。両方の名を書く", "開かない" in e and "S0_h_48_1" in e and "S0_h_24_1" in e, e)
+row("  格子 24 だけを渡し、時刻 .375 の後の died：開かない", "開かない" in (tomaru(lambda: Z.yomu_s0(s0("S0_h_24_1", SHIN(200)))) or ""))
+row("  置き場が別なら、2 つ渡せる（渡す順に依らない）", Z.yomu_s0([s0("S0_h_24_1"), s0(f=SHIN(700))])[0] == "S0_h_24_1" and Z.yomu_s0([s0("S0_h_24_1"), D48])[0] == "S0_h_48_1")
+row("  格子 48 の頭が違う時は、次へ移らずに止まる（前のまま）", "頭が違う" in (tomaru(lambda: Z.yomu_s0(futa(lambda L: L[0]["head"].update(drop="l")))) or ""))
 PR = basho()
 for d in "lh":
     n = f"P0_{d}_36_1"; kiroku(n, [dict(head=dict(name=n, drop=d, N=36, M=720, T=1., ten=256, hyou=Z.G7_SHA))] + [dict(rec=dict(k=k, kin_U=2e-20 if k <= 270 else 1.)) for k in range(300)], PR)
@@ -212,6 +235,7 @@ e, b = yobu(MOTO, "--shu", "Wh", "--dan", "1", "--hiraku"); row("--dan 1 と --h
 F = OUT + "/o.json"; AR = (MOTO, "--shu", "Wh", "--hiraku", "--ki", YR, "--y", Y, "--s0", D48, "--out", F)
 e, b = yobu(*AR); o = json.load(open(F)); row("Wh の端から端まで：門に固定の版と組を聞く", e is None and NM == [(Z.HYOU, "980-Wh-256-dan2")] and "12 本：線の内" in b and o["kumi"] == "線の内" and o["kai"], str((e, NM, o.get("kumi"))))
 print("\n".join("    " + x for x in b.splitlines()[:6] + b.splitlines()[-4:]))
+F2 = OUT + "/o2.json"; e, b = yobu(*AR[:-3], futa(SHIN(700)), "--out", F2); o = json.load(open(F2)) if os.path.exists(F2) else {}; row("後 13：端から端まで：使った S0 の名と、使わなかった S0 の訳を書く", e is None and "床の S0：S0_h_24_1" in b and "使わなかった床の S0：S0_h_48_1：止まった" in b and o["S0"]["hashiri"] == "S0_h_24_1", str(e))
 def damena(v, k): raise SystemExit("開かない：許しの行が無い")
 os.remove(F); e, b = yobu(*AR, nmon=damena); row("許しの行が無いと、値を出さずに止まる", "許し" in (e or "") and "|" not in b and not os.path.exists(F))
 FB = OUT + "/b.json"; BA = (MB, "--shu", "B", "--hiraku", "--ki", YR, "--y", Y, "--out", FB); G7Y = ("--g7yomi", "8190000000")
@@ -236,6 +260,9 @@ mezu("終わった走りの壊れた行（Wh）：開かない（決め 10）", 
 mezu("died と壊れた行（B）：開かず、「未達」の候補と書く", lambda L: died(9)(L) + ['{"x\n'], "壊れた行", "未達", moto=MB, names=Z.BB, shu="B")
 mezu("線に使う欄の NaN の在る、切れた走り：候補と書く", lambda L: wo(7, ("kn", "dual_s"), math.nan)(L) or L[:30] + L[:1], "頭の重なり", "判定不能")
 mezu("died の行の前に切れた形：開かない", lambda L: wo(5, ("bad_w",), 1)(L) or L[:20], "died の行の前に切れた形")
+mezu("後 5：E の NaN の後に切れた Wh：開かず、「判定不能」の候補と書く", lambda L: wo(5, ("E",), math.nan)(L) or L[:20], "died の行の前に切れた形", "判定不能")
+mezu("  e_L の Infinity だけで切れた Wh は、珍しい形でなく「終わっていない走り」で止まる", lambda L: wo(5, ("e_L",), math.inf)(L) or L[:20], "終わっていない走りが在る")
+mezu("後 8：欄が無くて途中で切れた B：札は INVALID でも、番号が無い限り開かない", lambda L: wo(7, ("kn", "dual_s"), None)(L) or L[:30], "終わっていない走りが在る", moto=MB, names=Z.BB, shu="B")
 mezu("B：同じ頭 2 本・間に歩が無い（決まった形）は開く", lambda L: L[:2] + L[:2] + L[2:], None, moto=MB, names=Z.BB, shu="B")
 mezu("B：中身の違う頭 2 本：開かない", lambda L: L[:2] + [dict(head=dict(L[0]["head"], x=1)), L[1]] + L[2:], "頭の重なり", moto=MB, names=Z.BB, shu="B")
 bone("頭が読めず died 無し、線に使う欄に有限でない数：FAIL（P1）", L_, "FAIL", "FAIL", lambda L: wo(7, ("stop", "theta"), math.nan)(L) or L[1:])
