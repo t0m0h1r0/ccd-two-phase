@@ -4,7 +4,7 @@
 最初に tools/ops/open_gate.py の require_open を呼ぶ。許しが無ければ、走りのファイルは在るかも見ない。名指した 2 本のほかの置き場は開かない。
 記号：歩 k = 1..720（表の n = k-1）。E+_{k-1} = 歩 k の E_step.before（最後の E+ は E_next[0]）、E-_k = E_step.after、P = work、Phi = E_step.visc、g = gamma。
   L+_{k-1} = kn.L0、L-_k = kn.L1、L+_k = 次の歩の L0（最後の歩は自分の L1）、W = -g (L+_k - L+_{k-1})。
-  d = E-_k - E+_{k-1} + dsurf - P + Phi、 s = (E+_k - E-_k) + g (L+_k - L-_k)、 r = E+_k - E+_{k-1} - P - W + Phi、
+  d = E-_k - E+_{k-1} + g (L-_k - L+_{k-1}) - P + Phi（dsurf は食い違いの照らしだけに使う）、 s = (E+_k - E-_k) + g (L+_k - L-_k)、 r = E+_k - E+_{k-1} - P - W + Phi、
   K = (before + after + g L0 + g L1 + |P| + |Phi|)(n_pts + 2 n_curve) 2^-53 + 2|work_s| + |work_e| + |g mu dA|、
   V_k = E+_0 + g (L0_1 - 2 sqrt(pi A_0)) + sum_{j<=k} max(P_j, 0)（歩 k までの正の仕事だけ）。V = V_720。
 線の値（左辺 - 右辺。0 以下なら内）：1 = (E+_k - E+_{k-1}) - (P + W + K)、1a = d - K、2 = sum r - V_k/1000、3 = -V_k/100 - sum r、4 = sum max(s, 0) - V_k/1000。
@@ -180,13 +180,15 @@ def yomu(d, name):
     # --- 止まった・有限でない数（欠けや壊れた行より先に見る）
     fail = []
     dead = [q for _, q in rows if "died" in q]
-    if dead or any(re.search(r'died"\s*:|"why"\s*:', s) for _, s in broken):    # why の欄は died の行にしか無い。前が欠けた切れ端も拾う
+    if dead or any(re.search(r'\{\s*"died|died"|"why"\s*:', s) for _, s in broken):    # why の欄は died の行にしか無い。前が欠けた切れ端も拾う
         o["tomatta"] = dict(k=dead[0]["died"] if dead and shurui(dead[0]["died"]) == "ok" else None, why=str(dead[0].get("why"))[:300] if dead else None)
         fail.append("止まった（died）" + (f"：記録 k = {o['tomatta']['k']}" if o["tomatta"]["k"] is not None else ""))
     inf = [f"記録 {r.get('k')} の {ji(p)}" for r in recs for p in [AREA] + ([] if r.get("k") == 0 else SEN + TOME) if shurui(toru(r, *p)) == "inf"]
     inf += ["終わりの E_next[0]" for _, q in ends if shurui(toru(q, "E_next", 0)) == "inf"]
     for i, s in broken:
-        inf += [f"壊れた行 {i} の {m.group(1)}" for m in YABURE.finditer(s)]
+        if '"rec"' in s: t = s[s.index('"rec"'):]
+        else: t = "" if re.search(r'(lines|head)"\s*:|"CQ"\s*:', s) else s      # lines・head の行の curve・theta などは、歩の記録の欄でない
+        inf += [f"壊れた行 {i} の {m.group(1)}" for m in YABURE.finditer(t)]
         if re.search(r'E_next"\s*:\s*\[\s*(NaN|-?Infinity)', s): inf.append(f"壊れた行 {i} の E_next[0]")
     if inf: fail.append(f"線に使う欄の有限でない数 {len(inf)} 個：" + "、".join(inf[:5]))
     for p in HOKA + KIROKU:
@@ -221,7 +223,7 @@ def yomu(d, name):
             if k and not (isinstance(c, list) and len(c) == 2 and all(type(q) is int for q in c)): ran.setdefault("cells", []).append(k)
     kake += [f"欄の欠け {p}（{len(v)} 個、始めは k = {v[0]}）" for p, v in ran.items()]
     yoi = lambda r, *P: all(shurui(toru(r, *p)) == "ok" for p in P)
-    for t, v in ((f"食い違い：kn.sg が {GAMMA} でない", [k for k, r in by.items() if k and yoi(r, ("kn", "sg")) and not math.isclose(r["kn"]["sg"], GAMMA, rel_tol=1e-12)]),
+    for t, v in ((f"食い違い：kn.sg が {GAMMA} でない", [k for k, r in by.items() if k and yoi(r, ("kn", "sg")) and r["kn"]["sg"] != GAMMA]),
                  ("食い違い：dsurf と γ(L1 − L0)", [k for k, r in by.items() if k and yoi(r, ("dsurf",), ("kn", "L0"), ("kn", "L1")) and not abs(r["dsurf"] - GAMMA * (r["kn"]["L1"] - r["kn"]["L0"])) <= HABA_DSURF * GAMMA * (abs(r["kn"]["L0"]) + abs(r["kn"]["L1"]))])):
         if v: kake.append(f"{t}（{len(v)} 歩、始めは {min(v)}）")
     if ends:
@@ -259,24 +261,31 @@ def yomu(d, name):
 
 
 def yometa(by, E_next):
-    """そろわない記録の、読めた所だけの線の外れ。1・1a は組める歩の全部、2・3・4 は歩 1 から続く所まで。語に使わない"""
-    g = GAMMA; soto = {q: [] for q in LINES}; tsuzuku = 0 in by and 1 in by; kazu = 0
-    if tsuzuku: V = by[1]["E_step"]["before"] + g * (by[1]["kn"]["L0"] - 2 * math.sqrt(math.pi * by[0]["area"])); sr = sp = 0.0
+    """そろわない記録の、読めた所だけの線の外れ。1・1a は組める歩の全部、2・3・4 は歩 1 から続く所まで。（組めた歩の数, 外れ, あふれたか）"""
+    g = GAMMA; soto = {q: [] for q in LINES}; tsuzuku = 0 in by and 1 in by; kazu = 0; V = sr = sp = 0.0; afure = False
+    wa = [0.0] * 4                                                # 読めた歩の、正の仕事・負の仕事・散逸・K_n の和（あふれを見るだけ）
+    if tsuzuku: V = by[1]["E_step"]["before"] + g * (by[1]["kn"]["L0"] - 2 * math.sqrt(math.pi * by[0]["area"]))
     for k in range(1, M + 1):
         if k not in by: tsuzuku = False; continue
-        r = by[k]; y, e, P, Phi = r["kn"], r["E_step"], r["work"], r["E_step"]["visc"]
+        r = by[k]; y, e, P, Phi = r["kn"], r["E_step"], float(r["work"]), float(r["E_step"]["visc"])
         K = (abs(e["before"]) + abs(e["after"]) + g * (abs(y["L0"]) + abs(y["L1"])) + abs(P) + abs(Phi)) * (y["n_pts"] + 2 * y["n_curve"]) * 2.0 ** -53 + 2 * abs(y["work_s"]) + abs(y["work_e"]) + abs(g * y["mu"] * y["dA"])
-        if not e["after"] - e["before"] + r["dsurf"] - P + Phi - K <= 0: soto["1a"].append(k)
+        d = e["after"] - e["before"] + g * (y["L1"] - y["L0"]) - P + Phi; mita = [d, K]
+        wa = [a + b for a, b in zip(wa, (max(P, 0.0), max(-P, 0.0), Phi, K))]
+        if not d - K <= 0: soto["1a"].append(k)
         if k < M and k + 1 in by: En, Ln = by[k + 1]["E_step"]["before"], by[k + 1]["kn"]["L0"]
         elif k == M and E_next is not None: En, Ln = E_next, y["L1"]
-        else: tsuzuku = False; continue
-        kazu += 1; W = -g * (Ln - y["L0"])
-        if not En - e["before"] - (P + W + K) <= 0: soto["1"].append(k)
-        if tsuzuku:
-            V += max(P, 0.0); sr += En - e["before"] - P - W + Phi; sp += max((En - e["after"]) + g * (Ln - y["L1"]), 0.0)
-            for q, x in (("2", sr - V / 1000), ("3", -V / 100 - sr), ("4", sp - V / 1000)):
-                if not x <= 0: soto[q].append(k)
-    return kazu, [f"線 {q} の外：歩 {v[0]} から {len(v)} 歩" for q, v in soto.items() if v]
+        else: En = None; tsuzuku = False
+        if En is not None:
+            kazu += 1; W = -g * (Ln - y["L0"]); z = En - e["before"] - P - W + Phi; s = (En - e["after"]) + g * (Ln - y["L1"]); mita += [W, z, s]
+            if not En - e["before"] - (P + W + K) <= 0: soto["1"].append(k)
+            if tsuzuku:
+                V += max(P, 0.0); sr += z; sp += max(s, 0.0); mita += [V, sr, sp]
+                for q, x in (("2", sr - V / 1000), ("3", -V / 100 - sr), ("4", sp - V / 1000)):
+                    if not x <= 0: soto[q].append(k)
+        afure |= not all(map(math.isfinite, mita + wa))
+    E = [r["E_step"]["before"] for k, r in by.items() if k] + ([E_next] if E_next is not None else [])
+    afure |= not math.isfinite(V) or bool(E) and not math.isfinite(max(E) - min(E))
+    return kazu, [f"線 {q} の外：歩 {v[0]} から {len(v)} 歩" for q, v in soto.items() if v], afure
 
 
 def hakaru(by, E_next):
@@ -292,7 +301,7 @@ def hakaru(by, E_next):
         k, e, P = r["kn"], r["E_step"], float(r["work"]); Phi = float(e["visc"]); W = -g * (Lp[n + 1] - Lp[n])
         maru = (abs(e["before"]) + abs(e["after"]) + g * (abs(k["L0"]) + abs(k["L1"])) + abs(P) + abs(Phi)) * (k["n_pts"] + 2 * k["n_curve"]) * 2.0 ** -53
         men = g * k["mu"] * k["dA"]; K = maru + 2 * abs(k["work_s"]) + abs(k["work_e"]) + abs(men)
-        d = e["after"] - Ep[n] + r["dsurf"] - P + Phi
+        d = e["after"] - Ep[n] + g * (k["L1"] - k["L0"]) - P + Phi
         s = (Ep[n + 1] - e["after"]) + g * (Lp[n + 1] - k["L1"])
         z = Ep[n + 1] - Ep[n] - P - W + Phi
         Vk += max(P, 0.0); sr += z; sp += max(s, 0.0)
@@ -330,22 +339,24 @@ GO = {"FAIL": "未達", "INVALID": "判定不能", "NOT RUN": "判定不能", "�
 
 
 def ippon(d, name):
-    o = yomu(d, name); by, E_next = o["by"], o["E_next"]; out = dict(lines=None, ryou=None, retsu=None); nb = o["naraberu"]; fail_aru = o["row"] == 2
+    o = yomu(d, name); by, E_next = o["by"], o["E_next"]; out = dict(lines=None, ryou=None, retsu=None); nb = o["naraberu"]; fail_aru = o["row"] == 2; afure = False
     if len(by) == M + 1 and E_next is not None:
         try: L, Q, C = hakaru(by, E_next); json.dumps([L, Q, C], allow_nan=False)
-        except (OverflowError, ValueError): L = None
-        if L is None:
-            if o["fuda"] is None: o.update(fuda="FAIL", row=2, wake=["有限の欄から組んだ量が有限でない（発散）"]); fail_aru = True
-            else: nb.append("有限の欄から組んだ量が有限でない（発散）")
+        except (OverflowError, ValueError): afure = True
         else:
             out.update(lines=L, ryou=Q, retsu=C); fuda, row, wake, more = hanjiru(L, Q); fail_aru |= fuda == "FAIL"
             if o["fuda"] is None: o.update(fuda=fuda, row=row, wake=wake); nb += more
             else: nb.append(f"札は {o['fuda']}。記録から組んだ線は「{fuda}」：" + "、".join(wake + more))
             if not Q["ryouhen"]["au"]: nb.append(f"d_n の両辺が合わない歩が {Q['ryouhen']['awanai_kazu']}（始めは歩 {Q['ryouhen']['awanai_hajime']}）。語に使わない")
     elif by:
-        try: n, soto = yometa(by, E_next)
-        except OverflowError: n, soto = 0, ["有限の欄から組んだ量が有限でない（発散）"]
-        nb.append(f"札は {o['fuda']}。読めた {n} 歩の線：" + ("、".join(soto) or "外れは無い"))
+        try: n, soto, afure = yometa(by, E_next)
+        except OverflowError: afure = True
+        else: nb.append(f"札は {o['fuda']}。読めた {n} 歩の線：" + ("、".join(soto) or "外れは無い"))
+    if afure:                                                     # 有限の欄の和があふれた：行 2 の「発散」。欠け・切れより先、ten・hyou の違いと died より後
+        t = "有限の欄から組んだ量が有限でない（発散）"
+        if o["saki"] or o["row"] == 2: nb.append(t)
+        else: nb += [f"{o['fuda']} に当たる訳：{q}" for q in o["wake"]]; o.update(fuda="FAIL", row=2, wake=[t])
+        fail_aru = True
     tome = bool(o["chigau"]) and not o["saki"]                # 組の語を止める設定の違い。ten・hyou の違う走りは、判定不能に決まっているので数えない
     if o["chigau"]:
         nb += [f"設定の違い：{q}" for q in o["chigau"]]
