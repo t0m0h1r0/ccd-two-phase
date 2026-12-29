@@ -48,6 +48,8 @@ S48 = dict(S0, name="S0_h_48_1", N=48, Nc=32, M=1280)
 P24 = dict(name="P0_l_24_1", kind="P0", drop="l", pos="1", N=24, Nc=16, M=320, T=1., ten=256, rL=.001, rH=1., muL=.01, muH=.01, U=[1.2, .6], force=False, hy="G7", centre=[.5, .5])
 P36 = dict(P24, name="P0_l_36_1", N=36, Nc=24, M=720)
 P36H = dict(P36, name="P0_h_36_1", drop="h", rL=1000., rH=1.)
+WH12 = [dict(W60, name=f"W_h_48_{p}{q}", pos=p, M=m, centre=c) for p, c in (("1", [.5, .5]), ("2", [.5 + .31/48, .5 + .17/48]), ("3", [.5 + .5/48, .5 + .23/48]))
+        for q, m in (("_60", 60), ("_120", 120), ("_240", 240), ("", 480))]
 
 C1 = lambda s, dx=0.: np.full(s["Nc"], .5 + dx + .5j, complex)
 
@@ -316,13 +318,68 @@ def main(T):
     toushi("きれい", None, 0, "きれい")
     toushi("床の状態に NaN", lambda d: np.savez(d + "/hon/P0_h_36_1/st_001.npz", cm=np.full(24, NAN, complex), ym=np.zeros(900), t=0.), 4, "5,4")
     toushi("床が無い", lambda d: shutil.rmtree(d + "/hon/P0_h_36_1"), 4, "5,1,2,3,4")
+    toushi("始めの速度が 2 本で違っても、B に項 6 は無い", lambda d: np.savez(d + "/hon/B_h_48_1/s_000.npz", c1=C1(BH), y1=np.ones(900), cells=np.zeros(2, int)), 0, "きれい")
 
-    # ---- 床の引数（Wh の本の走りは置かない：全部が 1,2,3,4 になる。床の道だけを見る）
+    # ---- 項 6：比べる所だけ
+    y3 = np.r_[3., np.arange(4.)]
+    moto = {s["name"]: ("c" + s["pos"], y3 + float(s["pos"])) for s in WH12}      # 位置が違えば、曲線も y1 も違う
+    ichi = lambda p: {s["name"] for s in WH12 if s["pos"] == p}
+
+    def kou6(title, kae, want):
+        got = M.kou6({n: v for n, v in dict(moto, **kae).items() if v != "無い"})
+        row(f"項 6 {title}", got == want, f"got {sorted(got)}")
+
+    a60, a120, a240, a480 = [s["name"] for s in WH12[:4]]
+    mk = lambda d: ("c1", y3 + 1. + d)      # 位置 1 の max|y1| は 4
+    kou6("位置の間では比べない", {}, set())
+    kou6("y1 の差が幅のすぐ内（3.9e-10/4）", {a120: mk(3.9e-10)}, set())
+    kou6("y1 の差が幅のすぐ外（4.1e-10/4）", {a120: mk(4.1e-10)}, ichi("1"))
+    kou6("始めの 1 本とは幅の内で、残りの 2 本の間が幅の外", {a120: mk(3e-10), a480: mk(-3e-10)}, ichi("1"))
+    small = {n: ("c1", np.full(5, .01)) for n in ichi("1")}
+    kou6("max|y1| が 1 より小さければ 1 で割る：内（9e-11）", dict(small, **{a60: ("c1", np.full(5, .01) + 9e-11)}), set())
+    kou6("max|y1| が 1 より小さければ 1 で割る：外（1.1e-10）", dict(small, **{a60: ("c1", np.full(5, .01) + 1.1e-10)}), ichi("1"))
+    kou6("y1 の長さが違う", {a240: ("c1", np.r_[y3 + 1., 0.])}, ichi("1"))
+    kou6("始めの曲線の SHA-256 が違う", {a240: ("c9", y3 + 1.)}, ichi("1"))
+    kou6("始めの状態の読めない走りが在る", {a240: None}, ichi("1"))
+    kou6("走りの名が無い", {a240: "無い"}, ichi("1"))
+    kou6("2 つの位置で違う", {a240: ("c9", y3 + 1.), "W_h_48_3": ("c3", y3)}, ichi("1") | ichi("3"))
+    d = T + "/h6"
+    os.makedirs(d)
+    c = C1(W60)
+    for title, z, want in (("読める", dict(c1=c, y1=y3), True), ("y1 が無い", dict(c1=c), False), ("c1 が無い", dict(y1=y3), False), ("y1 に NaN", dict(c1=c, y1=y3*NAN), False), ("y1 が複素", dict(c1=c, y1=y3 + 0j), False), ("y1 が空", dict(c1=c, y1=y3[:0]), False), ("y1 が 2 列", dict(c1=c, y1=np.ones((5, 2))), False)):
+        np.savez(d + "/s_000.npz", **z)
+        got = M.hajime(d)
+        row(f"項 6 の読み口 {title}", got is not None and got[0] == sha(c.tobytes()) and np.array_equal(got[1], y3) if want else got is None)
+    open(d + "/s_000.npz", "wb").write(b"PK\x03\x04broken")
+    row("項 6 の読み口 壊れた状態", M.hajime(d) is None)
+    row("項 6 の読み口 置き場が無い", M.hajime(T + "/nashi") is None)
+    shutil.rmtree(d)
+
+    # ---- 項 6：重い滴の W の 12 本の通し。1 本の s_000 を替えて流し、戻す
+    d = f"{T}/wh"
+    W = {s["name"]: Run(s, d + "/hon") for s in WH12}
+    for m in ichi("2"):
+        W[m].state(0, y=np.full(900, .5))      # 位置 2 だけ、始めの速度が違う（比べないので、きれい）
+    whargs = ["--kumi", "Wh", "--oki", d, "--ban", VER, "--yuka", f"{S0['name']}={base[S0['name']].d}", "--yuka-ban", VER] + shaargs
+    z0 = lambda r, y=0.: r.state(0, y=np.full(900, y))
+    kyoku = lambda r: (r.state(0, dx=1e-9), r.head(lambda h: h.update(start_sha256=sha(C1(r.s, 1e-9).tobytes()))), r.write())
+    for title, f, want in (("無傷", z0, {}), ("y1 が幅の内", lambda r: z0(r, 9e-11), {}), ("y1 が幅の外", lambda r: z0(r, 1.1e-10), {n: "6" for n in ichi("1")}),
+                           ("y1 の長さが違う", lambda r: r.state(0, y=np.zeros(901)), {n: "6" for n in ichi("1")}),
+                           ("y1 が NaN", lambda r: z0(r, NAN), {**{n: "6" for n in ichi("1")}, a120: "4,6"}),
+                           ("始めの曲線が頭ごと違う", kyoku, {n: "1,6" for n in ichi("1")})):      # 最後の形は頭も替える（戻さない）
+        f(W[a120])
+        code, got = run_main(whargs)
+        z0(W[a120])
+        exp = [[s["name"], want.get(s["name"], "きれい")] for s in WH12] + [[S0["name"], "床", "きれい"]]
+        row(f"通し Wh {title}", code == (4 if want else 0) and got == exp, f"code {code} {got}")
+    shutil.rmtree(d)
+
+    # ---- 床の引数（Wh の本の走りは置かない：全部が 1,2,3,4,6 になる。床の道だけを見る）
     for title, s in (("S0 の 24", S0), ("S0 の 48", S48)):
         d = f"{T}/f{s['N']}"
         r = Run(s, d + "/dokoka")
         code, got = run_main(["--kumi", "Wh", "--oki", d + "/nashi", "--ban", VER, "--yuka", f"{s['name']}={r.d}", "--yuka-ban", VER] + shaargs)
-        row(f"床 {title}：引数の置き場を読む", code == 4 and len(got) == 13 and all(q[1] == "1,2,3,4" for q in got[:12]) and got[12] == [s["name"], "床", "きれい"], f"code {code} {got}")
+        row(f"床 {title}：引数の置き場を読む", code == 4 and len(got) == 13 and all(q[1] == "1,2,3,4,6" for q in got[:12]) and got[12] == [s["name"], "床", "きれい"], f"code {code} {got}")
         shutil.rmtree(d)
     code, got = run_main(["--kumi", "Wh", "--oki", T + "/nashi", "--ban", VER, "--yuka", f"S0_h_48_1={T}/nashi/S0_h_48_1", "--yuka-ban", VER] + shaargs)
     row("床の置き場が無ければ項 5（24 へ移らない）", code == 4 and got[12:] == [["S0_h_48_1", "床", "5,1,2,3,4"]], f"code {code} {got}")
@@ -337,6 +394,9 @@ def main(T):
     code, got = run_main(["--kumi", "Wl1", "--oki", d, "--ban", VER] + shaargs)
     row("通し Wl1 きれい", code == 0 and got == [["W_l_24_1", "きれい"], ["W_l_36_1", "きれい"]], f"code {code} {got}")
     shutil.rmtree(d)
+    for kumi, many in (("G7", 14), ("Wl1", 2)):
+        code, got = run_main(["--kumi", kumi, "--oki", T + "/nashi", "--ban", VER] + shaargs)
+        row(f"流していない {kumi} に項 6 は無い", code == 4 and len(got) == many and all(q[1:] == ["1,2,3,4"] for q in got), f"code {code} {got}")
 
     # ---- 版の読み口：道の指定が根から解かれる（本物の git は起こさない）
     seen, real = [], M.subprocess.run

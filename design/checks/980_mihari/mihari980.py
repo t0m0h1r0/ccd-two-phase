@@ -1,8 +1,8 @@
 """#980 の形の見張り。走りが「きれいな形」かだけを見る。値は出さない（名と、きれい か 外れた項の番号だけ）。走りの置き場には書かない。
 python mihari980.py --kumi Wh|B|G7|Wl1 --oki OUT --ban 40桁 --sha NAME=64桁 ... [--yuka 名=走りの置き場 ... --yuka-ban 40桁 [--yuka-sha NAME=64桁 ...]] [--repo DIR]
-項：1 頭（本数・中身・版・SHA-256・設定・始めの状態）、2 died・done・歩・行、3 欄・有限・bad_w・cells・lines・門の記録、4 状態のファイル、5 床の走り。
+項：1 頭（本数・中身・版・SHA-256・設定・始めの状態）、2 died・done・歩・行、3 欄・有限・bad_w・cells・lines・門の記録、4 状態のファイル、5 床の走り、6 同じ位置の走りの始めの状態（Wh だけ）。
 符号：0 全部きれい、4 きれいでない走りが在る、2 引数の誤り。"""
-import sys, os, re, json, math, hashlib, argparse, subprocess, warnings
+import sys, os, re, json, math, hashlib, argparse, itertools, subprocess, warnings
 import numpy as np
 
 REPO = "."
@@ -36,6 +36,7 @@ STEP = ["work", "dsurf", "q_mid", "q_end", "resid", "bad_w", "step_secs", "step_
 STOP = {"curve", "solve", "theta", "map", "curve_it", "theta_it"}
 GATE = {"k", "grad", "grad_y0", "q", "m", "eta", "kappa", "s", "st", "area", "gap", "gapmax", "omega", "qend", "W_kappa", "ratio"}
 END = {"secs", "cpu", "peak_GB", "E_next"}
+HABA = 1e-10      # 項 6：始めの速度 y1 の幅（8200976562）
 
 
 def blob(ver, path):
@@ -392,6 +393,35 @@ def miru(path, name, ban):
     return bad
 
 
+def hajime(path):
+    """項 6 で比べる物：s_000 の（始めの曲線 c1 の SHA-256, 始めの速度 y1）。読めないか、y1 が有限な実数の 1 列でなければ None"""
+    try:
+        with np.load(f"{path}/s_000.npz", allow_pickle=False) as z:
+            c, y = np.asarray(z["c1"]), np.asarray(z["y1"])
+        ok = y.ndim == 1 and y.size > 0 and y.dtype.kind == "f" and np.isfinite(y).all()
+        return (hashlib.sha256(c.tobytes()).hexdigest(), y) if ok else None
+    except Exception:
+        return None
+
+
+def onaji(p, q):
+    """hajime の答え 2 つが同じか。y1 の SHA-256 が同じなら差は 0 なので、幅だけで見る。割る数は、2 本の max|y1| の小さい方（狭い側）"""
+    (a, x), (b, y) = p, q
+    if a != b or x.shape != y.shape:
+        return False
+    return bool(np.max(np.abs(x - y))/max(min(np.max(np.abs(x)), np.max(np.abs(y))), 1.) <= HABA)
+
+
+def kou6(H):
+    """項 6（重い滴の W だけ）。H：{走りの名: hajime の答え}。戻り：満たさない位置の走りの名（その位置の全部）。読めない走りの在る位置も満たさない"""
+    g = {}
+    for n in KUMI["Wh"]:
+        p = spec(n)
+        g.setdefault((p["drop"], p["N"], p["pos"]), []).append(n)
+    dame = [v for v in g.values() if any(H.get(n) is None for n in v) or not all(onaji(H[a], H[b]) for a, b in itertools.combinations(v, 2))]
+    return {n for v in dame for n in v}
+
+
 def hyouji(name, bad, yuka=False):
     s = "きれい" if not bad else ",".join(map(str, ([5] if yuka else []) + sorted(bad)))
     tag = "床\t" if yuka else ""
@@ -441,6 +471,9 @@ def main(argv=None):
         if len(set(map(str, g.values()))) > 1:
             for n in g:
                 res[n].add(1)
+    if o.kumi == "Wh":
+        for n in kou6({n: hajime(f"{o.oki}/hon/{n}") for n in KUMI["Wh"]}):
+            res[n].add(6)
     for n, bad in res.items():
         hyouji(n, bad)
     worst = any(res.values())
