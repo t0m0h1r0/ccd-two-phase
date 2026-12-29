@@ -54,6 +54,14 @@ def gyou_kowasu(f):
     return kw(g)
 
 
+def deguchi(f):
+    def g(d):
+        q = json.load(open(d + "/deguchi.json"))
+        f(q)
+        json.dump(q, open(d + "/deguchi.json", "w"))
+    return kw(g)
+
+
 def hd(**k):
     return lambda q: q.h.update(**k)
 
@@ -189,14 +197,6 @@ baai("kowareta_hoka", {A: kowasu_nan('{"rec": {"kn": {"before": NaN}, "e_L": NaN
 # 出口の記録・lines・余りの行・cells
 
 
-def deguchi(f):
-    def g(d):
-        q = json.load(open(d + "/deguchi.json"))
-        f(q)
-        json.dump(q, open(d + "/deguchi.json", "w"))
-    return kw(g)
-
-
 baai("deguchi_log_nai", {A: deguchi(lambda q: q.pop("log_sha256"))}, IV(), GH(1))
 baai("deguchi_steps", {A: deguchi(lambda q: q.update(steps=3))}, IV(), GH(1))
 baai("deguchi_name", {A: deguchi(lambda q: q.update(name="MD_h_36_1"))}, IV(), GH(1))
@@ -217,7 +217,7 @@ baai("died_1", {B: jk(lambda J: J[:3] + [dict(died=1, why="LinAlgError: x")])}, 
 
 baai("died_kowareta_gyou", {A: ryou(shinu, gyou_kowasu(lambda t: t[:2] + ["{kowareta\n"] + t[2:]))}, FD(), GD)
 baai("died_gyou_ga_kowareta", {A: gyou_kowasu(lambda t: t[:4] + ['{"died": 2, "why": "Runt'])}, FD(), GD)
-baai("died_atama_nai", {A: ryou(shinu, gyou_kowasu(lambda t: t[1:]))}, FD(), GD)
+baai("died_atama_nai", {A: ryou(shinu, gyou_kowasu(lambda t: t[1:]))}, IV(), GH(1))
 baai("nan_work", {A: jk(lambda J: rec(J, 2).update(work=math.nan))}, FD(), GD)
 baai("inf_kn", {B: jk(lambda J: rec(J, 4)["kn"].update(L1=math.inf))}, FD(B), GD)
 baai("nan_area0", {A: jk(lambda J: rec(J, 0).update(area=math.nan))}, FD(), GD)
@@ -233,7 +233,7 @@ GN = (None, H)
 baai("kire", {A: jk(lambda J: J[:-1])}, NR(), GN)
 baai("paused", {A: jk(lambda J: J[:5] + [dict(paused=2, secs=1.)])}, NR(), GN)
 baai("kakikake", {A: gyou_kowasu(lambda t: t[:4] + [t[4][:30]])}, NR(), GN)
-baai("kara", {A: gyou_kowasu(lambda t: [])}, NR(), GN)
+baai("kara", {A: gyou_kowasu(lambda t: [])}, IV(), GH(1))      # 頭の行が無い
 baai("kire_koe", {A: ryou(oku(s=lambda q: [-1.5e-3 * V(q), 1.5e-3 * V(q), 0., 0.]), jk(lambda J: J[:-1]))}, NR(), GN)
 nakusu = kw(lambda d: os.rename(d, d + ".doko"))
 baai("katahou_nai", {A: nakusu}, NR(), GN)
@@ -254,6 +254,42 @@ baai("done_kowareta_gyou", {A: gyou_kowasu(lambda t: t[:2] + ["{kowareta\n"] + t
 baai("log_kae", {A: gyou_kowasu(lambda t: t[:-1] + [t[-1].replace('"secs": 1.0', '"secs": 2.0')])}, IV(), GH(1))
 baai("area_chigau", {A: jk(lambda J: rec(J, 2).update(area=rec(J, 2)["area"] * (1 + 2e-9)))}, IV(), GH(1))
 baai("kake_koe", {A: ryou(oku(s=lambda q: [-1.5e-3 * V(q), 1.5e-3 * V(q), 0., 0.]), kw(lambda d: os.remove(d + "/gate.jsonl")))}, IV(), GH(1))
+
+
+baai("nan_atama_nai", {A: ryou(jk(lambda J: rec(J, 2).update(work=math.nan)), gyou_kowasu(lambda t: t[1:]))}, IV(), GH(1))
+baai("died_atama_kire", {A: ryou(shinu, gyou_kowasu(lambda t: [t[0][:40] + "\n"] + t[1:]))}, IV(), GH(1))
+for _n, _s in (("mae_E_step", '_step": {"before": 1.0, "after": NaN}'), ("mae_oya_nai", 'ore": 1.0, "after": -Infinity, "x'), ("mae_work", '1.0}, "work": NaN, "y'),
+               ("mae_map", 'p": {"curve_it": 9, "map": Infinity'), ("why", 'ed": 2, "why": "RuntimeError: stop')):
+    baai("kowareta_" + _n, {A: gyou_kowasu(lambda t, _s=_s: t[:3] + [_s + "\n"] + t[3:])}, FD(), GD)
+baai("kowareta_lines", {A: gyou_kowasu(lambda t: t[:3] + ['{"lines": {"curve": NaN, "z\n'] + t[3:])}, IV(), GH(1))
+# 記録だけの drop、start_sha256、門の並び、出口の gate_sha256、done の後の行
+baai("nan_drop", {A: kae_ran(2, lambda a: a["kn"].update(drop=math.nan))}, IV(), GH(1))
+_st = lambda **k: jk(lambda J: J[0]["head"].update(**k))
+baai("atama_nai_start_sha256", {A: jk(lambda J: J[0]["head"].pop("start_sha256") and None)}, IV(), GH(1))
+baai("atama_nai_start_died", {A: ryou(jk(lambda J: J[0]["head"].pop("start_sha256") and None), shinu)}, FD(), GD)
+baai("start_chigau", {A: _st(start_sha256="0" * 64)}, IV(), GH(1))
+baai("start_chigau_kire", {A: ryou(_st(start_sha256="0" * 64), jk(lambda J: J[:-1]))}, IV(), GH(1))
+
+
+def gate(ks):
+    return kw(lambda d: open(d + "/gate.jsonl", "w").writelines(json.dumps(dict(k=k)) + "\n" for k in ks) and None)
+
+
+def gate_deguchi(ks):      # 門の字を替え、出口の SHA-256 も合わせる（歩の並びの照らしだけが効く）
+    def g(d):
+        open(d + "/gate.jsonl", "w").writelines(json.dumps(dict(k=k)) + "\n" for k in ks)
+        q = json.load(open(d + "/deguchi.json"))
+        q["gate_sha256"] = hashlib.sha256(open(d + "/gate.jsonl", "rb").read()).hexdigest()
+        json.dump(q, open(d + "/deguchi.json", "w"))
+    return kw(g)
+
+
+baai("gate_ooi", {A: gate_deguchi([1, 2])}, IV(), GH(1))
+baai("gate_nido", {A: gate_deguchi([1, 1])}, IV(), GH(1))
+baai("gate_onaji", {A: gate_deguchi([1])})
+baai("deguchi_gate_nai", {A: deguchi(lambda q: q.pop("gate_sha256"))}, IV(), GH(1))
+baai("done_ato_resumed", {A: jk(lambda J: J + [dict(resumed=4), dict(paused=4, secs=1.)])})
+baai("done_ato_hoka", {A: jk(lambda J: J + [dict(x=1)])}, IV(), GH(1))
 
 
 def tsukuru(na, kotei, saki):

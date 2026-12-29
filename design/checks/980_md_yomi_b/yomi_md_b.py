@@ -47,7 +47,6 @@ TSUKAU = SHIKI + [("dsurf",), ("area",)] + [("stop", k) for k in ("curve", "solv
 # 記録だけの欄（有限でない数と欠けは INVALID）。ほかの欄の有限でない数は並べるだけ
 KIROKU = [(k,) for k in ("u_rho", "umax_L", "umax_H", "E", "kin_U")]
 KIROKU_AYUMI = [("kn", k) for k in ("dual_s", "dual_e", "drop")]
-TOKEN = re.compile(r'''"(?:[^"\\]|\\.)*"|[{}\[\],:]|[^\s{}\[\],:"]+''')
 
 
 def mon():
@@ -133,33 +132,23 @@ def chikai(x, v):
 
 
 def kowareta_hiyuugen(l):
-    """読めない行の中で、欄の名（入れ物の道）が読めて、値が NaN・Infinity の、線に使う欄"""
-    o, st, key, mae = [], [], None, None
-    for m in TOKEN.finditer(l):
-        t = m.group()
-        if t in "{[":
-            st.append([t, key, 0])
-            key = None
-        elif t in "}]":
-            if st:
-                st.pop()
-            key = None
-        elif t == ",":
-            if st and st[-1][0] == "[":
-                st[-1][2] += 1
-            else:
-                key = None
-        elif t == ":":
-            key = mae
-        elif t[0] == '"':
-            mae = t[1:-1]
-        elif t in ("NaN", "Infinity", "-Infinity"):
-            if st and st[-1][0] == "[":
-                if st[-1][1] == "E_next" and st[-1][2] == 0:
-                    o.append("E_next")
-            else:
-                michi = tuple(e[1] for e in st if e[1] is not None) + (key,)
-                o += [".".join(f) for f in TSUKAU if michi[-len(f):] == f]
+    """読めない行の中で、値が NaN・Infinity の、線に使う欄。欄の名の字から後ろへたどって入れ物を探し、
+    入れ物の名が読めなければ（前が欠けた）、末の名だけで当てる"""
+    o = []
+    if re.search(r'"E_next"\s*:\s*\[\s*(?:NaN|-?Infinity)', l):
+        o.append("E_next")
+    for m in re.finditer(r'"(\w+)"\s*:\s*(?:NaN|-?Infinity)', l):
+        na, fukasa, oya = m.group(1), 0, None
+        for i in range(m.start() - 1, -1, -1):
+            if l[i] == "}":
+                fukasa += 1
+            elif l[i] == "{":
+                if not fukasa:
+                    q = re.search(r'"(\w+)"\s*:\s*$', l[:i])
+                    oya = q.group(1) if q else None
+                    break
+                fukasa -= 1
+        o += [".".join(f) for f in TSUKAU if f[-1] == na and (len(f) == 1 or oya in (None, f[0]))]
     return o
 
 
@@ -238,8 +227,13 @@ def hozon(r1, b, l, g, area0):
         Vk += max(P, 0.)
         o["d"].append(d); o["s"].append(se); o["r"].append(math.fsum((b[n + 1], -b[n], -P, -W, Ph))); o["K"].append(K); o["V"].append(Vk)
         o["sen1"].append(math.fsum((b[n + 1], -b[n], -P, -W, -K)))
-        if "drop" in k and suu(k["drop"]):
-            o["sa"].append(abs(d - math.fsum((-2 * k["work_s"], -k["work_e"], -k["drop"], men))))
+        if suu(k.get("drop")) and yuugen(k["drop"]):     # 記録だけの欄。無い・有限でないは、記録の照らし（INVALID）の仕事
+            try:
+                v = abs(d - math.fsum((-2 * k["work_s"], -k["work_e"], -k["drop"], men)))
+            except (OverflowError, ValueError):
+                v = None
+            if v is not None and yuugen(v):
+                o["sa"].append(v)
     if not all(yuugen(v) for x in o.values() for v in (x if isinstance(x, list) else [x])):
         raise Hassan()
     return o
@@ -281,17 +275,19 @@ class Hashiri:
         hs = [h for h in hd if isinstance(h, dict)]
         s.hyou_ok = bool(hs) and all(h.get("hyou") == hyou == kz["hyou"]["Md"]["v"] == HYOU_SHA for h in hs)
         ten_ok = all(suu(h.get("ten")) and h["ten"] == TEN_SU for h in hs)
-        if hs and not (s.hyou_ok and ten_ok):     # この組の走りではない。died より先
+        if not hs or not (s.hyou_ok and ten_ok):  # ten・hyou が違うか無い（頭の行が無い・読めないも）。died より先
             try:
-                s.koe(hs, kz)
+                s.koe(hs or [{}], kz)
             except Hassan:
                 s.chui.append("超えは数えられない（式があふれる）")
+            if not hs:
+                return s.kimeru("INVALID", 1, "判定不能", "INVALID（この組の走りではない。P 統括へ）：頭（head）の行が無いか、読めない")
             return s.kimeru("INVALID", 1, "判定不能", "INVALID（この組の走りではない。P 統括へ）：" + "、".join(([] if s.hyou_ok else ["hyou が無いか、固定の表の SHA-256 と違う"]) + ([] if ten_ok else [f"頭の ten が無いか、{TEN_SU} でない"])))
-        chigai, nashi = s.settei(hs[0], kz, ks) if hs else ([], [])
+        chigai, nashi = s.settei(hs[0], kz, ks)
         s.chigai = chigai
         kaku = (["頭の設定も違う：" + "・".join(chigai)] if chigai else []) + (["頭の欄が無い：" + "・".join(nashi)] if nashi else [])
         fail = [f"歩 {q['died']} で止まった（{q.get('why', '')}）" for q in L if "died" in q]
-        fail += [f"読めない {i} 行目に died の字が在る" for i, l in bad if '"died"' in l]
+        fail += [f"読めない {i} 行目に died の行の字が在る" for i, l in bad if '"died"' in l or re.search(r'"why"\s*:', l)]      # why は died の行にしか無い
         yuugen_ = s.yuugen_de_nai(L) + [f"読めない {i} 行目の {m}" for i, l in bad for m in kowareta_hiyuugen(l)]
         if yuugen_:
             fail.append("線に使う欄が有限でない数：" + "、".join(yuugen_))
@@ -303,9 +299,9 @@ class Hashiri:
             return s.kimeru("FAIL", 2, "未達", "FAIL（行 2）：" + "、".join(fail), *kaku)
         if chigai:
             return s.kimeru("設定違い", None, None, "頭の設定が違う：" + "・".join(chigai), *kaku[1:])
-        amari = s.amari(kz)
+        amari = s.amari(kz) + (["始めの状態が、head の start_sha256 と違う"] if s.hajime_chigau(hs[0]) else [])
         if nashi or amari:
-            return s.kimeru("INVALID", 1, "判定不能", *(["頭の欄が欠けた：" + "・".join(nashi)] if nashi else []), *(["余りの行：" + "・".join(amari)] if amari else []))
+            return s.kimeru("INVALID", 1, "判定不能", *(["頭の欄が欠けた：" + "・".join(nashi)] if nashi else []), *(["余りの行ほか：" + "・".join(amari)] if amari else []))
         if not any("done" in q for q in L):
             return s.kimeru("NOT RUN", None, None, "切れた（done も died も無い）")
         try:
@@ -350,6 +346,8 @@ class Hashiri:
         ten2 = lambda v: lambda x: isinstance(x, list) and len(x) == 2 and all(chikai(a, b) for a, b in zip(x, v))
         miru("center", ten2([.5 + c / int(n) for c in kz["kyotsu"]["ichi"]["v"][pos]]))
         miru("U", ten2([0., 0.]))
+        if not isinstance(h.get("start_sha256"), str):
+            nashi.append("start_sha256")
         sh = h.get("sha256")
         if isinstance(sh, dict):
             miru("sha256 の kotei980.json", lambda x: x == ks, sh, "kotei980.json")
@@ -358,6 +356,16 @@ class Hashiri:
         for k, v in kitei_no_kazu(kz, s.name).items():
             miru(k, lambda x: chikai(x, v))
         return chigau, nashi
+
+    def hajime_chigau(s, h):
+        """始めの状態（s_000.npz の c1）と head の start_sha256 が違う。状態が読めなければ False（done の走りは後で欠けになる）"""
+        if not isinstance(h.get("start_sha256"), str):
+            return False
+        try:
+            c, = npz(s.d + "/s_000.npz", "c1")
+        except Kakeru:
+            return False
+        return h["start_sha256"] != hashlib.sha256(c.astype(complex).tobytes()).hexdigest()
 
     def amari(s, kz):
         """流す台本の正しい記録からは出ない行。paused・resumed は数えない"""
@@ -447,7 +455,8 @@ class Hashiri:
         if [a.get("k") for a in r] != list(range(M + 1)):
             raise Kakeru("歩が欠けたか、重なった")
         end = [q for q in L if "done" in q]
-        if len(end) != 1 or L[-1] is not end[0] or end[0]["done"] is not True:
+        ato = L[next(i for i, q in enumerate(L) if "done" in q) + 1:] if end else []
+        if len(end) != 1 or end[0]["done"] is not True or any(not set(q) & {"paused", "resumed"} or set(q) & {"head", "lines", "rec", "died"} for q in ato):
             raise Kakeru("終わりの行（done）の形が違う")
         nx = end[0].get("E_next")
         if not isinstance(nx, list) or not nx:
@@ -488,8 +497,8 @@ class Hashiri:
         if any(ce.any() for _, ce in C):
             s.chui.append("箱の真ん中へ戻した（cells が 0 でない）。替わった歩：" + "・".join(str(k) for k in range(1, M + 1) if (C[k][1] != C[k - 1][1]).any()))
         g = [q.get("k") for q in yomu_gate(s.d + "/gate.jsonl")]
-        if not {1, *range(10, M + 1, 10)} <= set(g):
-            raise Kakeru("門（gate.jsonl）の歩が欠けた")
+        if g != [1, *range(10, M + 1, 10)]:
+            raise Kakeru("門（gate.jsonl）の歩の並びが違う（欠け・余り・2 度）")
         if not os.path.isfile(s.d + "/deguchi.json"):
             raise Kakeru("ファイルが無い：deguchi.json")
         try:
@@ -505,11 +514,9 @@ class Hashiri:
                 raise Kakeru(f"deguchi.json の {k} が無いか、違う")
         for k, f in (("log_sha256", "log"), ("gate_sha256", "gate.jsonl")):
             if k not in q:
-                s.chui.append(f"deguchi.json に {k} が無く、照らせない")
-            elif q[k] != hashlib.sha256(open(f"{s.d}/{f}", "rb").read()).hexdigest():
+                raise Kakeru(f"欄が欠けた：deguchi.json の {k}")
+            if q[k] != hashlib.sha256(open(f"{s.d}/{f}", "rb").read()).hexdigest():
                 raise Kakeru(f"{f} の SHA-256 が、出口の記録と違う")
-        if h.get("start_sha256") not in (None, hashlib.sha256(C[0][0].tobytes()).hexdigest()):
-            s.chui.append("始めの曲線が、head の start_sha256 と違う")
         s.sai["yuugen_de_nai_ran"] = hoka(r)
         if s.sai["yuugen_de_nai_ran"]:
             s.chui.append("記録に有限でない数の在る欄（線にも記録の照らしにも使わない。並べるだけ）：" + "・".join(s.sai["yuugen_de_nai_ran"]))
@@ -526,7 +533,7 @@ class Hashiri:
             w = max(x)
             s.lines[sen] = {"pass": w <= 0, "worst": w}
             s.sai.setdefault("sen", {})[sen] = dict(aru_ho=x.index(w) + 1)
-        s.ident = max(o["sa"])
+        s.ident = max(o["sa"]) if len(o["sa"]) == len(r) - 1 else None
         P = [a["work"] for a in r[1:]]
         V = o["V"][-1]
         s.sai.update(V=V, E0=o["E0"], hyoumen_yobun=o["yobun"], sei_no_shigoto=math.fsum(max(p, 0.) for p in P), fu_no_shigoto=math.fsum(max(-p, 0.) for p in P),
