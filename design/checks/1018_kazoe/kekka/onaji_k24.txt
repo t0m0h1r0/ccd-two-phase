@@ -1,0 +1,15 @@
+step  8  velocity error, light phase (drop), L2   3.4298805258e-04  kept 3.4298805258e-04  relative difference 0.0e+00  ok
+step  8  velocity error, heavy phase, L2          1.2404206113e-04  kept 1.2404206113e-04  relative difference 0.0e+00  ok
+step  8  interface, largest distance              2.9251951276e-04  kept 2.9251951276e-04  relative difference 0.0e+00  ok
+step  8  kinetic energy                           1.8542486399e-01  kept 1.8542486399e-01  relative difference 0.0e+00  ok
+step 16  velocity error, light phase (drop), L2   7.5441675657e-04  kept 7.5441675657e-04  relative difference 0.0e+00  ok
+step 16  velocity error, heavy phase, L2          7.0096997882e-04  kept 7.0096997882e-04  relative difference 0.0e+00  ok
+step 16  interface, largest distance              9.4085085293e-04  kept 9.4085085293e-04  relative difference 0.0e+00  ok
+step 16  kinetic energy                           1.7850040710e-01  kept 1.7850040710e-01  relative difference 0.0e+00  ok
+step 24  velocity error, light phase (drop), L2   1.3901711098e-03  kept 1.3901711098e-03  relative difference 0.0e+00  ok
+step 24  velocity error, heavy phase, L2          2.1525474306e-03  kept 2.1525474306e-03  relative difference 0.0e+00  ok
+step 24  interface, largest distance              2.1309011529e-03  kept 2.1309011529e-03  relative difference 0.0e+00  ok
+step 24  kinetic energy                           1.7175835071e-01  kept 1.7175835071e-01  relative difference 0.0e+00  ok
+area, every step: relative difference 2.2e-16
+points outside the space (weight): 0
+steps over a stop line: []

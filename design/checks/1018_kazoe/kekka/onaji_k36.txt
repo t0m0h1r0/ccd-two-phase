@@ -1,0 +1,9 @@
+states: 109 and 109 files, 109 of 109 common names bit-identical
+setting differs in: [] | script sha256 that differ: ['fastA.py', 'fastpy.py', 'r2space.py', 'r3o2.py', 'r3r_d.py']
+e_L un_L   largest relative difference, steps 0..54: 0.0e+00  line 1e-08
+e_H un_H   largest relative difference, steps 0..54: 0.0e+00  line 1e-08
+e_G        largest relative difference, steps 0..54: 0.0e+00  line 1e-08
+E          largest relative difference, steps 0..54: 0.0e+00  line 1e-12
+area       largest relative difference, steps 0..54: 0.0e+00  line 1e-12
+bad_w: steps that differ: 0
+SAME
