@@ -189,10 +189,11 @@ def hashiri(root, name, hiraku=True):
     died = [(q["died"], str(q.get("why", ""))) for _, q in ok if "died" in q] + [("？", "壊れた行の中") for i, _ in koware if ("died",) in kowa_keys[i][0]]
     done = any(q.get("done") is True for _, q in ok)      # 書きかけの done の行は NOT RUN（8173613033 の 4）
     for k, why in died: W[2].append(f"この組で止まった：{name} の歩 {k}（{why[:200]}）")
-    q = ok[-1][1].get("rec") if ok else None      # run980.py は、歩の行の次に died を書く。その間で殺された形（後ろに在ってよいのは壊れた行だけ）
-    if not died and not done and isinstance(q, dict):
-        x = [t for t, y in (("area が有限でない", isnum(q.get("area")) and not fin(q["area"])), ("点が外へ出た（bad_w が 0 でない）", isnum(q.get("bad_w")) and not q["bad_w"] == 0)) if y]
-        if x: W[2].append(f"この組で止まった：{name} の歩 {q.get('k')}（{'・'.join(x)}。died の行を書く前に切れた）")
+    for i, q in ok if not died and not done else ():      # run980.py は、歩の行の次に died を書く。その間で殺された形（続けてまた切れた時は、後ろに歩の行が在る：8190287283 の丑。最後の行に限らない）
+        a = q.get("rec")
+        if not isinstance(a, dict): continue
+        x = [t for t, y in (("area が有限でない", isnum(a.get("area")) and not fin(a["area"])), ("点が外へ出た（bad_w が 0 でない）", isnum(a.get("bad_w")) and not a["bad_w"] == 0)) if y]
+        if x: W[2].append(f"この組で止まった：{name} の歩 {a.get('k')}（{'・'.join(x)}。died の行を書く前に切れた。log の行 {i}）")
     # --- 歩の記録
     recs, juu = {}, []; kari = []
     for i, q in ok:
