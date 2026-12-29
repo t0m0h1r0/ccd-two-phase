@@ -23,6 +23,7 @@ GAMMA = 0.1
 STOPS = ("curve", "solve", "theta", "map")
 KN_LINE = ("before_U", "after_U", "work_s_U", "work_e_U", "n_pts", "n_curve", "sg", "mu", "dA")
 LINE_KEYS = {"before_U", "after_U", "work_s_U", "work_e_U", "n_pts", "n_curve", "sg", "mu", "dA", "surf_U", "dumax_L", "dumax_H", "dsurf", "visc", "bad_w", *STOPS}
+K_DAKE = {"after_U", "work_s_U", "work_e_U", "n_pts", "n_curve", "sg", "mu", "dA", "dsurf", "visc"}      # K_n だけが使う欄。線 12 を当てない無しの走りでは、線に使う欄でない
 NONFIN = re.compile(r'"(\w+)": \[?(?:-?Infinity|NaN)')
 NONFIN_END = re.compile(r'"E_next": \[[^,\]]*, *(?:-?Infinity|NaN)')      # 使うのは 2 つめだけ
 
@@ -48,7 +49,7 @@ def get(a, *path):
     return a
 
 
-def read_log(f):
+def read_log(f, keys=LINE_KEYS):
     head, lines, recs, done, died, broken, nonfin, kire = None, None, [], None, None, 0, set(), []
     for l in open(f, errors="replace").read().splitlines():
         if '{"died"' in l:
@@ -58,7 +59,7 @@ def read_log(f):
             assert isinstance(q, dict)
         except Exception:
             broken += 1
-            sen = {k for k in NONFIN.findall(l) if k in LINE_KEYS} | ({"E_next"} if NONFIN_END.search(l) else set())
+            sen = {k for k in NONFIN.findall(l) if k in keys} | ({"E_next"} if NONFIN_END.search(l) else set())
             nonfin |= sen
             if not sen and ("NaN" in l or "Infinity" in l):
                 kire.append(l)          # 欄の名が決まらないか、線に使わない欄
@@ -84,7 +85,7 @@ def read_log(f):
         for w in ("kn", "E_step", "stop"):
             if isinstance(a.get(w), dict):
                 flat.update(a[w])
-        nonfin |= {k for k in LINE_KEYS if num(flat.get(k)) and not math.isfinite(flat[k])}
+        nonfin |= {k for k in keys if num(flat.get(k)) and not math.isfinite(flat[k])}
     if done and isinstance(done.get("E_next"), list):
         if any(num(v) and not math.isfinite(v) for v in done["E_next"][1:2]):
             nonfin.add("E_next")
@@ -376,13 +377,17 @@ def one_run(out, name, prefix, dk, prior):
     if not os.path.isfile(d + "/log"):
         return fin("NOT RUN", "NOT RUN", ["記録が無い"])
     try:
-        L = read_log(d + "/log")
+        L = read_log(d + "/log", LINE_KEYS - K_DAKE if is_nashi(name) else LINE_KEYS)
     except Exception as e:
         return fin("INVALID", 1, ["記録が読めない：" + type(e).__name__])
     keep["L"] = L
     h = L["head"]
     res["settei"] = head_check(h, name, prefix, M)[0]
     miss = missing_fields(L, name, prefix, M, d)
+    if is_nashi(name):
+        hi = sorted({k for a in L["rec"] for w in (a, a.get("kn"), a.get("E_step")) if isinstance(w, dict) for k, v in w.items() if k in K_DAKE and num(v) and not math.isfinite(v)})
+        if hi:
+            miss.append("線に使わない欄の有限でない数：" + "・".join(hi))
     E, K = series(L, M)
     res["koe"] = overs(L, name, M, E, K)
     if h is not None and (h.get("ten") not in (None, TEN) or h.get("hyou") not in (None, HYOU_SHA)):
@@ -462,7 +467,7 @@ def one_run(out, name, prefix, dk, prior):
             res["kiroku"].update({k: "当てない" for k in ("heri", "modori", "tsugime", "D")})
     res["kiroku"]["cells_owari"] = R[-1].get("cells") if R else None
     keep["E"] = E if full_E else None
-    keep["ok_hikaku"] = bool(not cells_ng and full_E and L["done"] is not None and [a.get("k") for a in R] == list(range(M + 1)) and all(num(a.get("dumax_L")) and num(a.get("dumax_H")) for a in R))
+    keep["ok_hikaku"] = bool(not cells_ng and not L["broken"] and full_E and L["done"] is not None and [a.get("k") for a in R] == list(range(M + 1)) and all(num(a.get("dumax_L")) and num(a.get("dumax_H")) for a in R))
     if miss:
         return fin("INVALID", 1, miss + (["読めた超えが在る（koe）"] if res["koe"] else []))
     if not res["sen"]["15"]["ok"]:
