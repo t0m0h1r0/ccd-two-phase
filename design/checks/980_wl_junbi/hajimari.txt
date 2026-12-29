@@ -1,4 +1,4 @@
-使えるメモリ 56 GB
+使えるメモリ 54 GB
 nise_x: NO (nise)
 nise_x: not started
 A_x 符号 5｜待ち：まだ効いていない。空の欄：hyou.W・hyou_han.W｜偽の台帳が呼ばれた回数 0
@@ -9,7 +9,7 @@ D_dan1 符号 5｜待ち：道具の走り W_l_24_1 がまだ｜偽の台帳が�
 E_kimenashi 符号 1｜段 2 は、段 1 の読みの後の P 統括の決め（--kime 投稿の番号）が要る｜偽の台帳が呼ばれた回数 0
 F_todoku 符号 5｜待ち：台帳が断った：W_l_24_1: NO (nise)｜偽の台帳が呼ばれた回数 1
 run W_l_24_1 0.9 2 -- bash <980_dai>/jogen980.sh 3 bash <980_dai>/dougu980.sh 64 <980_dai>/_out/junbi/u/F_todoku/dougu/W_l_24_1
-{"commit": "ffa63f9f2f7260c6eadfd6378cff9c0df5f731e1", "naru": "8170125442", "utc": "2026-12-29T07:39:53Z"}
+{"commit": "f14db4ffaba82f4ad487ba5900d69b877bec9f41", "naru": "8170125442", "utc": "2026-12-29T07:50:29Z"}
 道具 W_l_24_1：bash 台帳 run W_l_24_1 0.9 2 -- bash dougu980.sh 64 OUT/dougu/W_l_24_1。見積もり 0.42 コア時間
 段 1 W_l_24_1：bash 台帳 run W_l_24_1 0.58 2 -- bash go980.sh OUT/hon/W_l_24_1 run → gate → 機械の確かめ。見積もり 0.42 コア時間
 段 1 W_l_36_1：bash 台帳 run W_l_36_1 3.38 3 -- bash go980.sh OUT/hon/W_l_36_1 run → gate → 機械の確かめ。見積もり 2.48 コア時間
