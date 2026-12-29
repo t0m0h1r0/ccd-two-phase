@@ -8,7 +8,7 @@ python -I -B yomi_b_s48.py <dan3> <kotei980.json> <980_LINES.md> <out.json>
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
-import sys, json, math, hashlib, importlib.util
+import sys, re, json, math, hashlib, importlib.util
 
 _s = importlib.util.spec_from_file_location("yomi_b_dan2_980", os.path.join(os.path.dirname(os.path.abspath(__file__)), "yomi_b_dan2.py"))
 D = importlib.util.module_from_spec(_s)
@@ -19,6 +19,26 @@ import numpy as np
 KUMI = "980-S-dan3"
 NA = ["S0_l_48_1", "S0_h_48_1"]
 NAGASHITA = "8447b7bf1919a3bd4ec98f63eade618fbfc094cc"      # 走りの版（#980 の 8165815382）。出口の記録の commit
+# 走りの head の sha256 の 17 ファイル（run980.py の files）。版 NAGASHITA の木の中身の SHA-256（git show <版>:<道> | sha256sum）
+SHA17 = {
+    "run980.py": "62607adc174418176d7c6523fa6128b56f0e8851469680e52d1ce4e8861d136a",   # design/checks/980_dai/run980.py
+    "start145.py": "234ec29b68b6ae1369d1bca100f104c20a6d3d0288684c743300609956b10505",   # design/checks/980_dai/start145.py
+    "kotei980.py": "28ec013501235118cbc9b2ce59ba96e744a27ca6466efe943f0c7322e9df3d6e",   # design/checks/980_dai/kotei980.py
+    "mondai980.py": "a71927eb3b9f806f30aa5e16e9e59c917b6b9ab6519f17eec21a63e21094d18d",   # design/checks/980_dai/mondai980.py
+    "nami980.py": "00801b7736ab1ad0e71c63ea63cb3641f04c702742ac8ae374b0d521e8e303dd",   # design/checks/980_dai/nami980.py
+    "kn980.py": "3212fb5e552ae5a2ef1dc0edd7334deeaaacf54659706e6cb3187c8b397b301a",   # design/checks/980_dai/kn980.py
+    "kotei980.json": "debc3e2e6af2ad4e01071a0aeb998e0d78739b5936d74e06bc9323e50c2e014d",   # design/checks/980_dai/kotei980.json
+    "stop.py": "fd91f0a4b282cfb90862d7be8f080c0b71fc7e325dc0424dab6fb9ccfccb2709",   # crest/step/setups/stop_tau_h4/stop.py
+    "fastA.py": "8e289adfbe029fda83afcd91b718ea607c26331c325ba295b90f77bfea94e380",   # crest/step/fastA.py
+    "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6",   # crest/step/fastpy.py
+    "r3t.py": "d67a98b2d88d8d742bca500c45438c983752f58d7f063f407734728f839a24a0",   # crest/step/r3t.py
+    "r3o2.py": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",   # crest/step/r3o2.py
+    "r3r_d.py": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",   # crest/step/r3r_d.py
+    "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",   # crest/step/r2space.py
+    "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",   # crest/step/r2move.py
+    "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",   # crest/step/r3g.py
+    "theta.py": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a",   # crest/step/theta.py
+}
 SEN = ("5", "8")
 _katachi = D.hyou_no_katachi
 
@@ -45,11 +65,42 @@ def han_no_chigai(d):
     return None
 
 
+def atama_no_chigai(h, name):
+    """head の kind・drop・pos が走りの名（固定の表の組）のとおりで、sha256 の 17 ファイルが走りの版のとおりか。違えば字"""
+    p = name.split("_")
+    for k, v in (("kind", p[0]), ("drop", p[1]), ("pos", p[3])):
+        if h.get(k) != v:
+            return f"head の {k} が、固定の値と違う"
+    q = h.get("sha256")
+    if not isinstance(q, dict):
+        return "head の sha256 が無い"
+    w = sorted(k for k in set(SHA17) | set(q) if q.get(k) != SHA17.get(k) or k not in q)
+    return f"head の sha256 が、走りの版と違うか欠ける：{'・'.join(w)}" if w else None
+
+
+def joutai_no_warui(d):
+    """状態のファイル（s_*.npz・st_*.npz）の全部の配列（読みに使わない t なども）。有限でない値か、読めない・数でない配列が在れば字（決め 18）"""
+    for f in sorted(os.listdir(d)):
+        if not re.fullmatch(r"(s|st)_\d+\.npz", f):
+            continue
+        try:
+            with np.load(f"{d}/{f}", allow_pickle=False) as q:
+                for k in q.files:
+                    a = q[k]
+                    if a.dtype.kind not in "biufc":
+                        return f"{f} の {k} が数でない"
+                    if not np.isfinite(a).all():
+                        return f"有限でない数：{f} の {k}"
+        except Exception as e:
+            return f"{f} が読めない（{type(e).__name__}）"
+    return None
+
+
 class Hashiri3(D.Hashiri2):
     def yomu(s, hyou, kz, ks):
         try:
             super().yomu(hyou, kz, ks)
-            w = han_no_chigai(s.d)
+            w = atama_no_chigai(s.h, s.name) or joutai_no_warui(s.d) or han_no_chigai(s.d)
             if w:
                 raise Y.Kakeru(w)
         except Y.Kakeru:
@@ -60,6 +111,10 @@ class Hashiri3(D.Hashiri2):
     def __init__(s, dan, name, hyou, kz, ks):
         super().__init__(dan, name, hyou, kz, ks)
         s.tomatta = None if s.complete else D.tomatta_nan(s.d)[0]
+        if not s.complete and os.path.isdir(s.d):     # 先にほかの欠けで止まっても、状態の有限でない数は note に書く（決め 14）
+            w = joutai_no_warui(s.d)
+            if w and w not in s.wake:
+                s.chui.append(w)
 
 
 def nashi(q):

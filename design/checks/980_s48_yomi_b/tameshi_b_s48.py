@@ -1,7 +1,9 @@
 """yomi_b_s48.py の試し。作った入力と偽の門だけ。実の走りの物・本物の門・git・網は使わない。
 python -I -B tameshi_b_s48.py <moto> <kotei980.json> <980_LINES.md> <空の置き場>
 moto：版 8447b7bf から取り出した ba.py・a14.py・curve.py・t4.py（crest/step/）と bn980.py（980_dai/）を置いた所。
-作る走りは格子 48・節点 32・歩 4（数の紙は T だけを替えた写し）。場合ごとに 2 本を作り直す。"""
+作る走りは格子 48・節点 32・歩 20（門の行は 1・10・20。数の紙は T だけを替えた写し）。場合ごとに 2 本を作り直す。
+head の sha256（17 ファイル）と commit は走りの版の値。写しの数の紙の SHA だけは、試しの側で定数を差し替える。
+最後の 1 場合は、本の数の紙のまま歩 1280（門の行 129）で、定数を差し替えずに流す。"""
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
@@ -59,8 +61,9 @@ def main(moto, kotei, hyou, oki):
         sys.exit("本物の門に届き得る：流さない")
     TS.moto(os.path.abspath(moto))
     hs = hashlib.sha256(open(hyou, "rb").read()).hexdigest()
-    TS.N, TS.NC, TS.M = 48, 32, 4
-    T = 4 * 1.8 / 2304
+    M = 20
+    TS.N, TS.NC, TS.M = 48, 32, M
+    T = M * 1.8 / 2304
     kz_saki = oki + "/kotei980.json"
     ks, _ = TS.kotei_utsushi(kotei, kz_saki, T=T, tau_h2=1.8)
 
@@ -70,10 +73,25 @@ def main(moto, kotei, hyou, oki):
             json.dump(q, open(d + "/deguchi.json", "w"))
         return f
 
-    def tsukuru(d, name, kae=None):
+    SHA_HON = dict(S.SHA17)
+    S.SHA17["kotei980.json"] = ks
+
+    def kaki_no_katachi(M):
+        """門の行と出口の記録を、実の書き手（gate980.py・dan980.py）の形に"""
+        def f(d):
+            open(d + "/gate.jsonl", "w").writelines(json.dumps(dict(k=k, q=1e-15, qend=1e-15)) + "\n" for k in [1, *range(10, M + 1, 10)])
+            q = json.load(open(d + "/deguchi.json"))
+            q.update(gate_sha256=hashlib.sha256(open(d + "/gate.jsonl", "rb").read()).hexdigest(), hajime="2026-12-28T00:00:00Z", owari="2026-12-28T01:00:00Z", mon_h=0.)
+            json.dump(q, open(d + "/deguchi.json", "w"))
+        return f
+
+    def tsukuru(d, name, kae=None, ks=ks, T=T, sha=None):
         q = TS.Moto(name, hs, ks, T)
-        q.h["tau"] = T / 4
-        q.kowasu.append(commit(S.NAGASHITA))
+        M = TS.M
+        u = [1e-13 * min(1., .5 * k) for k in range(M + 1)]
+        q.u, q.um = u, [10 * v for v in u]
+        q.h.update(tau=T / M, sha256=dict(sha or S.SHA17))
+        q.kowasu += [kaki_no_katachi(M), commit(S.NAGASHITA)]
         if kae:
             kae(q)
         q.write(f"{d}/{name}")
@@ -136,7 +154,7 @@ def main(moto, kotei, hyou, oki):
     kitai("sen5_haya_shita", UM(1e-9 * (1 - 1e-9)))
     kitai("sen5_haya_ue", UM(1e-9 * (1 + 1e-9)), "5", **r3)
     # 行 3：線 5 の外で、F = Σ e_n が 1e-11 を超える
-    Fk = lambda v: set_(ds=[v / 8] * 4, de=[0.] * 4, th=[0.] * 4, mp_=[0.] * 4)
+    Fk = lambda v: set_(ds=[v / (2 * M)] * M, de=[0.] * M, th=[0.] * M, mp_=[0.] * M)
     kitai("F_shita", futatsu(U(2e-11), Fk(.999e-11)), "5", **r3)
     kitai("F_ue", futatsu(U(2e-11), Fk(1.001e-11)), "5", 3, "判定不能")
     kitai("F_ue_sen5_uchi", Fk(1e-9))
@@ -233,10 +251,28 @@ def main(moto, kotei, hyou, oki):
     kitai("sha_gate", sha_kae("gate_sha256"), **dame)
     kitai("commit_chigau", kw(commit("1" * 40)), ji=("走りの版",), **dame)
     kitai("commit_nashi", kw(commit(None)), ji=("走りの版",), **dame)
-    kitai("hajime_fukintou", set_(c=lambda q: [TS.marui(q.ctr, fukintou=True)] * 5), ji=("表の形",), **dame)
+    kitai("hajime_fukintou", set_(c=lambda q: [TS.marui(q.ctr, fukintou=True)] * (M + 1)), ji=("表の形",), **dame)
     kitai("work", kowase_rec(2, "work", v=1e-20), **dame)
     kitai("area_sa", kowase_rec(2, "area", v=math.pi * .26**2 * (1 + 3e-9)), **dame)
     kitai("cells_kata", npz_kae("s_002.npz", cells=np.zeros(2)), **dame)
+
+    # 突き合わせの直しの 3 つ
+    for na, k in (("kind", dict(kind="S1")), ("drop", dict(drop="h")), ("pos", dict(pos="2"))):
+        kitai("head_" + na, head(**k), ji=(f"head の {na}",), **dame)
+
+    def sha17(n, v):
+        def f(J):
+            q = J[0]["head"]["sha256"]
+            q.update({n: v}) if v else q.pop(n)
+        return ato(f)
+    for n in SHA_HON:
+        if n != "kotei980.json":
+            kitai("sha17_chigau_" + n, sha17(n, "0" * 64), ji=(n,), **dame)
+    kitai("sha17_kake", sha17("theta.py", None), ji=("theta.py",), **dame)
+    kitai("nan_t", npz_kae("st_003.npz", t=nan), ji=ari, **dame)
+    kitai("inf_t", npz_kae("st_020.npz", t=math.inf), ji=ari, **dame)
+    kitai("inf_hoka_no_hairetsu", npz_kae("s_000.npz", yobun=np.array([math.inf])), ji=ari, **dame)
+    kitai("gate_saigo_kake", kw(lambda d: open(d + "/gate.jsonl", "w").writelines(json.dumps(dict(k=k)) + "\n" for k in (1, 10))), **dame)
 
     # 紙の語：欠けと未達が同時なら未達
     o, sa = nagasu("kami", {L: ato(shi), H: U(2e-11)})
@@ -261,6 +297,20 @@ def main(moto, kotei, hyou, oki):
     i = next(i for i, p in enumerate(kiroku) if p.startswith((d + "/dan3", kz_saki, hyou)))
     j = next(i for i, p in enumerate(kiroku) if p.endswith("kiroku.txt"))
     miru("門は、走り・数の紙・表を開く前に聞く。聞くのは 1 組", j < i and open(ops + "/kiroku.txt").read() == f"{HAN} {G}\n")
+    shutil.rmtree(d + "/dan3")
+    # 実の形：本の数の紙のまま、歩 1280、門の行 129、定数は差し替えない
+    S.SHA17.update(SHA_HON)
+    d = oki + "/hon"
+    os.makedirs(d + "/dan3")
+    TS.M = 1280
+    hon_ks = hashlib.sha256(open(kotei, "rb").read()).hexdigest()
+    for n in (L, H):
+        tsukuru(d + "/dan3", n, ks=hon_ks, T=1.0)
+    yurusu((HAN, G))
+    S.main(d + "/dan3", kotei, hyou, d + "/out.json")
+    o, sa = json.load(open(d + "/out.json")), json.load(open(d + "/out.json.shousai.json"))
+    miru("歩 1280・門の行 129・本の数の紙と定数：2 本とも読めて全部内", all(o["runs"][n]["complete"] and sa[n]["row"] is None for n in (L, H)) and len(open(f"{d}/dan3/{L}/gate.jsonl").readlines()) == 129,
+         " / ".join(f"{sa[n]['row']} {sa[n]['wake']}" for n in (L, H)))
     shutil.rmtree(d + "/dan3")
     print(f"合う {len(OK)}・外れ {len(NG)}")
     sys.exit(1 if NG else 0)
