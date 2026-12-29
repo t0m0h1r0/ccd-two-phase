@@ -1,5 +1,4 @@
 {
- "ten": {"V": "tameshi"},
- "hyou_han": {"G7": "tameshi", "W": "tameshi", "Wh": "tameshi", "B": "tameshi"},
+ "hyou_han": {"Wh": "tameshi", "B": "tameshi"},
  "M": {"chikara": {"C": 3.0, "k": 1, "a": 0.2, "b": 0.7, "shuki": 0.4, "iso": 0.3}}
 }
