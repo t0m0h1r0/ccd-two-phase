@@ -2,7 +2,7 @@
  "hyou": {
   "SM": {"v": "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7", "moto": "固定の表 design/checks/980_LINES.md の SHA-256（版 f3e581bf41e6be8f880993bbf08a49eeed3b9954 の 1 節（S0〜S3）と 2 節（M4 の a〜c）。T 理論の「成る」8137631066）"},
   "Md": {"v": null, "moto": "M4 の d の表の SHA-256。空の間は、その組の格子 24 以上を流さない"},
-  "G7": {"v": null, "moto": "256 点の、新しい G7（P・Pε・Pμ の 14 本）の固定の表の SHA-256。空の間と、hyou_64 の物（前の表）が入っている間は、1 本も流さない"},
+  "G7": {"v": "8c738eb8383bac42355b060465c7cc7af584dbc279668c63300b2e60e5d52bc7", "moto": "256 点の、新しい G7（P・Pε・Pμ の 14 本）の固定の表の SHA-256。空の間と、hyou_64 の物（前の表）が入っている間は、1 本も流さない"},
   "W": {"v": null, "moto": "256 点の、新しい軽い滴の W の固定の表の SHA-256。空の間と、hyou_64 の物（前の表）が入っている間は、1 本も流さない"}
  },
  "hyou_64": {
@@ -10,7 +10,7 @@
   "W": {"v": "1006703c64488ebdf8b1c93542719689b80ee93a138830c292e1770425ac0745", "moto": "前の表（64 点）。流すのには使わない。固定の表 design/checks/980_LINES_W.md の SHA-256（版 7ecab9630ec7ca112d382f6013d31371e576154a。中が軽い滴の W1・W2 の 14 本。T 理論の「成る」8144508463）"}
  },
  "hyou_han": {
-  "G7": {"v": null, "moto": "256 点の、新しい G7 の固定の表の版と道：「40 桁の commit:design/checks/….md」。上の hyou.G7 と一緒に入れる"},
+  "G7": {"v": "ea294080186557580102c8af618acd27bfdeb43c:design/checks/980_LINES_G7_256.md", "moto": "256 点の、新しい G7 の固定の表の版と道：「40 桁の commit:design/checks/….md」。上の hyou.G7 と一緒に入れる"},
   "W": {"v": null, "moto": "同じ。軽い滴の W"},
   "Wh": {"v": null, "moto": "同じ。重い滴の W（hyou.Wh は kotei_wb980.json）"},
   "B": {"v": null, "moto": "同じ。B（hyou.B は kotei_wb980.json）"}
@@ -19,7 +19,7 @@
   "G7": {"v": 256, "moto": "1 区間の標本の点の数。P 統括 8160486720（8160299617 の字を直した版。訂正は 8160598174 の 1）。G7 の P・Pε。Pμ は元から 256（粘性比 100）で、この欄を読まない"},
   "W": {"v": 256, "moto": "同じ決め。W の軽い滴と重い滴"},
   "B": {"v": 256, "moto": "同じ決め。B"},
-  "V": {"v": null, "moto": "V 検証が、点の数の決め 8160486720 の字を見て「成る」とした紙の版（40 桁）。空の間は、hyou_han の欄が在る組を流さない"}
+  "V": {"v": "9625a70978eecb8a67a4c1ea424394ef13b4741a", "moto": "V 検証が、点の数の決め 8160486720 の字を見て「成る」とした紙の版（40 桁）。空の間は、hyou_han の欄が在る組を流さない"}
  },
  "K": {
   "shiki": {"v": ["kou", "tenkyoku", "u", "wa", "tasu"], "moto": "980_LINES.md（f3e581bf） 2.2 節。[項 kou|hiki|gyouretsu, 数 kou|ten|tenkyoku|jiyudo, 丸め u|eps, 残り wa|youso, 面積 nashi|tasu]（kumu980.py）"},
