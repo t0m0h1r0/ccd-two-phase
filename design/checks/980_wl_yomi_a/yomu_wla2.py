@@ -2,20 +2,20 @@
   python yomu_wla2.py ROOT [--s0 DIR]                          値を出さない：14 本の札・歩の数・外れの訳だけ
   python yomu_wla2.py ROOT --hiraku --ki KI --s0 DIR --out F   値を開く（main の now.md の許しの行が要る）
   --kime 番号：流していない・途中の走りが在るまま開く時の、P 統括の決めの投稿
-土台は、段 1 で一致した yomu_wla.py（0b900995。1 字も替えず、SHA-256 で照らす）。足すのは、始めの速度 y1 の照らし（P 統括 8189024269 の 1）と、床の 2 つの分の出しだけ。段 1 だけの読みは yomu_wla.py でする。"""
+土台は yomu_wla.py（735aee56。丑の直しの入った版。SHA-256 で照らす）。足すのは、始めの速度 y1 の照らし（P 統括 8189024269 の 1）、外れた位置の log が空の走りを INVALID にする事（8190287283 の子）、床の 2 つの分の出し。段 1 だけの読みは yomu_wla.py でする。"""
 import sys, os, re, json, itertools, hashlib, argparse
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import yomu_wla as A
-DODAI = "e162b9b0a7817d1ba5f9c4896e380abd4d3b7392463b2773eaec13345c6e3063"                # yomu_wla.py（0b900995aa0d7b0594e81d472e7574af5e76ef4a）
+DODAI = "dee632d022646fa3f641aab8962e3bc9b309294d4c034da75b4b82ce6cdd45b3"                # yomu_wla.py（735aee5645de86449418cdfc830e1fa20d48006d。0b900995 に丑の 1 か所を直した物）
 def sha(f): return hashlib.sha256(open(f, "rb").read()).hexdigest()
-if sha(A.__file__) != DODAI: raise SystemExit("止まる：土台の yomu_wla.py が、段 1 で一致した版（0b900995）と違う")
+if sha(A.__file__) != DODAI: raise SystemExit("止まる：土台の yomu_wla.py が、名指した版（735aee56）と違う")
 HABA = 1e-10                                                                              # max|Δy1| / max(max|y1|, 1) の幅（8189024269 の 1）
 _hashiri, _hajime, _hantei = A.hashiri, A.hajime, A.hantei
 
 def hashiri(root, name, hiraku=True):
     """土台の読みに、s_000 の y1（始めの速度の係数）を足す"""
-    r = _hashiri(root, name, hiraku); f = os.path.join(root, name, "s_000.npz"); r["y1"] = None
+    r = _hashiri(root, name, hiraku); f = os.path.join(root, name, "s_000.npz"); r["y1"] = None; r["kara"] = os.path.exists(os.path.join(root, name, "log")) and not r["kiroku"]      # log が在って空（始まってすぐ殺された）
     if not hiraku or not os.path.exists(f): return r
     try:
         with np.load(f, allow_pickle=False) as q: y = np.asarray(q["y1"]) if "y1" in q else None
@@ -52,6 +52,10 @@ def hantei(Q, s0=None, aa=None):
     mem = {}
     def hj(Q, na):
         Q, k = _hajime(Q, na); Q, mem["tsui"], mem["koe"] = hayasa(Q, na); mem["kyoku"] = dict(k)
+        for m in na:      # 子（8190287283）：曲線か y1 が外れる位置の、log が空の走りは INVALID（NOT RUN にしない）
+            p = "格子 {}・位置 {}".format(*A.toku(m)[:2])
+            if Q[m].get("kara") and (p in k or p in mem["koe"]):
+                q = Q[m]; q["ban"] = 5; q["fuda"] = "INVALID"; q["wake"] = q["wake"] + [f"log が空の走りが、始めの状態が外れる {p} に在る（INVALID。8190287283 の子）"]
         return Q, {**k, **{f"{p}（始めの速度 y1）": v for p, v in mem["koe"].items()}}
     A.hajime = hj
     try: o = _hantei(Q, 2, s0, aa)

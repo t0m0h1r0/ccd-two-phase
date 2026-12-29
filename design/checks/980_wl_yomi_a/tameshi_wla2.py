@@ -31,6 +31,13 @@ a2 = A0[120].copy(); a2[0] += 1e-9; g = kae({**yon([Y0]*4), **hy(P2[1], dy(Y0, 1
 g = kae(yon([Y0, dy(Y0, NAN), Y0, Y0])); row("y1 に NaN：「以下」にならないので超え", SN(g) and FU(g, P2) == ["INVALID"]*4); g = kae(yon([Y0, Y0[:-1], Y0, Y0])); row("y1 の長さが違う：同じと言えないので超え", SN(g) and any("長さが違う" in x for x in g["chui"]))
 g = kae(yon([Y0, None, Y0, Y0])); row("done の在る走りに y1 の欄が無い：欠け（その走りだけ INVALID、判定不能）。ほかの対は照らす", g["kumi"] == "判定不能" and FU(g, P2) == ["読める", "INVALID", "読める", "読める"] and g["hashiri"][P2[1]]["ban"] == 7 and len(IT(g)) == 3); g = kae({**yon([Y0]*4), **hy(P2[1], None, kowasu=niru(tochuu))}); row("  途中の走りなら NOT RUN のまま、並べる", FU(g, P2)[1] == "NOT RUN" and any("y1" in x for x in g["hashiri"][P2[1]]["chui"]))
 g = kae({**hy("W_l_24_1", Y0), **hy("W_l_36_1", None)}); row("段 1 の 2 本は対が無い：y1 の違い・欠けで札は替わらない", g["kumi"] == "線の内" and not any("W_l_24" in x["a"] + x["b"] or "W_l_36" in x["a"] + x["b"] for x in g["y1_tsui"])); g = kae(yon([Y0]*4)); row("位置どうしの y1 の違いは数えない", g["kumi"] == "線の内" and len({x for m, x in g["y1_sha"].items() if x}) == 2)
+# ---------- 子・丑（8190287283） ----------
+print("## 段 2：log が空の走りと、途中の行の外れ")
+kara = niru(lambda L: L.clear()); g = kae({**yon([Y0]*4), **hy(P2[1], dy(Y0, 1e-6), kowasu=kara)}); row("子：y1 が外れる位置の log が空の走り → INVALID（NOT RUN でない）。位置の 4 本とも INVALID", SN(g) and FU(g, P2) == ["INVALID"]*4 and any("log が空" in x for x in g["hashiri"][P2[1]]["wake"]), str(FU(g, P2)))
+a3 = A0[120].copy(); a3[0] += 1e-9; g = kae({**yon([Y0]*4), **hy(P2[1], Y0, a=a3, kowasu=kara)}); row("子：始めの曲線が外れる位置の log が空の走り → INVALID", FU(g, P2) == ["INVALID"]*4 and g["kumi"].startswith("付けない"), str(FU(g, P2)))
+g = kae({**yon([Y0]*4), **hy(P2[1], Y0, kowasu=kara)}); row("外れの無い位置の log が空の走りは、NOT RUN のまま", FU(g, P2) == ["読める", "NOT RUN", "読める", "読める"] and g["kumi"] == "判定不能", str(FU(g, P2)))
+g = kae({**yon([Y0]*4), **hy(P2[1], dy(Y0, 1e-6), kowasu=kara), P2[3]: Y.hashiri(basho(), P2[3])}); row("log の無い走り（始まっていない）は、外れる位置でも NOT RUN のまま", FU(g, P2)[1] == "INVALID" and FU(g, P2)[3] == "NOT RUN", str(FU(g, P2)))
+g = kae(ippon(P2[1], kowasu=niru(lambda L: tochuu(wo(("bad_w",), 1e-9, 30)(L) or L)))); row("丑：途中の行の bad_w の後で切れた走りは INVALID（土台の直し）", g["hashiri"][P2[1]]["fuda"] == "INVALID" and g["hashiri"][P2[1]]["ban"] == 2, str(g["hashiri"][P2[1]]["wake"])[:150])
 # ---------- 床の割る数、入口 ----------
 print("## 段 2：床の割る数と入口")
 w = Y.EPS*math.sqrt(8*math.pi*Y.GAM*Y.R); g = kae(); row("床の割る数は式 eps sqrt(8 pi gamma R)（5 桁に丸めた .80836 eps ではない）", Y.WARU == w and w != .80836*Y.EPS and abs(w/(.80836*Y.EPS) - 1) < 1e-5 and all(abs(x["F_a"]*w/(x["e_wa"] + 10*S0[1]) - 1) < 1e-14 for m, x in g["hashiri"].items() if "F_a" in x), f"{w:.10f}")
