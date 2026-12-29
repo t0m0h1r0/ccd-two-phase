@@ -14,6 +14,7 @@
     符号 0：止まった・始めないが無い。4：在る（渡す行も出す）か、読めない行が在る。2：記録が無い・予定の行が無い。
 
 起こす側（担当の会話が、後ろの命令として流す。本ごとに 1 回起きて終わる。常駐しない）：
+    符号 5 ＝ まだ走っている。画面に「失敗」と出ても、走りの失敗ではない。出た命令で待ち直す。
     python3 -I tools/ops/run_names.py okosu OUT/namae.jsonl --mikomi 秒 -- 台本の命令 ...
     python3 -I tools/ops/run_names.py matsu OUT/namae.jsonl --yonda N --mikomi 秒
     okosu は台本を切り離して起こし（出力は --log、無ければ 記録.log）、予定の行を待ってから matsu と同じに待つ。
