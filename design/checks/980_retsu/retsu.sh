@@ -47,13 +47,13 @@ hinosen() { # 名 : 出力が日の線の断りだけで、止まった走りの
   local l=$O/$1.log
   [ -f "$l" ] && [ -r "$l" ] || return 1
   grep -aqE -- "$KOTOWARI" "$l" || return 1
-  ! grep -aE '台帳が断った|待ち：|始めない・続きが在る' "$l" | grep -aqvE -- "$KOTOWARI" || return 1
+  ! grep -aE '台帳が断った|待ち：|始めない' "$l" | grep -aqvE -- "$KOTOWARI" || return 1
   # 1 行に断りが 2 つ以上・日の線のほかの断りの字が 1 つでも在れば、聞き直さない
   ! grep -aqE '台帳が断った.*台帳が断った|NO \(.*NO \(|meter is not running|paused today|name already reserved|memory would reach' "$l" || return 1
   # 日の線の形を全部消した後に、ほかの断り（NO (）が残れば、聞き直さない
   ! sed -E "s/${KOTOWARI%\$}//g" "$l" | grep -aq 'NO (' || return 1
   ! grep -a '止まった本 ' "$l" | sed 's/止まった本 無し//g' | grep -aq '止まった本 ' || return 1
-  ! grep -aqE '外れ [1-9]| 外れ |止めた|切れた|止まらない|died' "$l"
+  ! grep -aqE '外れ [1-9]| 外れ |止めた|切れた|止まらない|died|途中で止まった|INVALID' "$l"
 }
 fuda() { # OUT 名 : 名の記録（namae*.jsonl、名と札だけ）に済みが在り、止まったが無い
   local f ok=0

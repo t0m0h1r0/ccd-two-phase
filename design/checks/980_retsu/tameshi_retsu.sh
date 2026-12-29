@@ -340,6 +340,25 @@ TERASHI="echo v 続き" gyo a 1 1 1 "" "" "sleep 1"
 hashiru
 t "⑩始めの起動は続きの字では起きない" nai "$D/a.pid"
 
+ba m4kata 60
+kyouwa 2030-01-01
+nise o 9 "段 3 本A 始めない メモリの待ち
+$K"
+nise s 9 "$K
+本A 途中で止まった"
+nise i 9 "$K
+INVALID"
+nise a 1 "段 3 本A 始めない $K
+$K"
+ura
+matsu "聞き直し待ち 名=a "
+kyouwa 2030-01-02
+wait "$P"
+t "⑪続きが在るの付かない日の線の断りは起きる" kai a 2
+t "⑪続きが在るの付かないほかの断りは起きない" kai o 1
+t "⑪途中で止まったは起きない" kai s 1
+t "⑪INVALID は起きない" kai i 1
+
 unset RETSU_KYOU_FILE
 
 echo "結果：通る $ok 外れ $ng"
