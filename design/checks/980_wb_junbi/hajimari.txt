@@ -1,0 +1,46 @@
+nise_x: NO (nise)
+nise_x: not started
+A_x_Wh Wh --dan 0 符号 5｜待ち：まだ効いていない。空の欄：hyou.Wh・hyou_han.Wh｜偽の台帳が呼ばれた回数 0
+B_nai_Wh Wh --dan 0 符号 5｜待ち：流す前の条件：tameshi.txt に、答えの分かる例 25 行が合った字が無い・tameshi.txt に、答えの分かる例 4 行が合った字が無い｜偽の台帳が呼ばれた回数 0
+C_hazure_Wh Wh --dan 0 符号 5｜待ち：流す前の条件：tameshi.txt に外れが在る｜偽の台帳が呼ばれた回数 0
+D_dan1_Wh Wh --dan 1 --kime 1 符号 5｜待ち：道具の走り W_h_24_1 がまだ｜偽の台帳が呼ばれた回数 0
+E_kime_Wh Wh --dan 2 符号 1｜段 2 は、段 1 の読みの後の P 統括の決め（--kime 投稿の番号）が要る｜偽の台帳が呼ばれた回数 0
+F_todoku_Wh Wh --dan 0 符号 5｜待ち：台帳が断った：W_h_24_1: NO (nise)｜偽の台帳が呼ばれた回数 1
+{"commit": "dc1ac14d45bfddfadbee065df0b060e88fd3ec45", "naru": "8170295794", "utc": "2026-12-29T07:53:10Z"}
+A_x_B B --dan 0 符号 5｜待ち：まだ効いていない。空の欄：hyou.B・hyou_han.B｜偽の台帳が呼ばれた回数 0
+B_nai_B B --dan 0 符号 5｜待ち：B_l_48_1：tameshi.txt に、答えの分かる例 25 行が合った字が無い・tameshi.txt に、答えの分かる例 4 行が合った字が無い・tameshi.txt に、答えの分かる例 15 行が合った字が無い・B_h_48_1：tameshi.txt に、答えの分かる例 25 行が合った字が無い・tameshi.｜偽の台帳が呼ばれた回数 0
+C_hazure_B B --dan 0 符号 4｜P 統括へ返す B_h_48_1：tameshi.txt に外れが在る｜偽の台帳が呼ばれた回数 0
+D_dan1_B B --dan 1 --kime 1 符号 5｜待ち：B_l_48_1：道具の走り B_l_24_1 がまだ・B_h_48_1：道具の走り B_h_24_1 がまだ｜偽の台帳が呼ばれた回数 0
+E_kime_B B --dan 1 符号 1｜B は、P 統括の 1 行（--kime 投稿の番号）が要る（5.1 節の 8）｜偽の台帳が呼ばれた回数 0
+F_todoku_B B --dan 0 符号 5｜待ち：台帳が断った：B_l_24_1: NO (nise)｜偽の台帳が呼ばれた回数 1
+{"commit": "dc1ac14d45bfddfadbee065df0b060e88fd3ec45", "naru": "8170295794", "utc": "2026-12-29T07:53:12Z"}
+G_25dake_Wh Wh --dan 0 符号 5｜待ち：流す前の条件：tameshi.txt に、答えの分かる例 4 行が合った字が無い｜偽の台帳が呼ばれた回数 0
+G_25to4_Wh Wh --dan 0 符号 5｜待ち：台帳が断った：W_h_24_1: NO (nise)｜偽の台帳が呼ばれた回数 1
+G_25to4_B B --dan 0 符号 5｜待ち：台帳が断った：B_h_24_1: NO (nise)｜偽の台帳が呼ばれた回数 1
+H_dan2_B B --dan 2 --kime 1 符号 1｜B に段 2 は無い｜偽の台帳が呼ばれた回数 0
+偽の台帳が受けた字：
+run W_h_24_1 2.1 2 -- bash <980_dai>/jogen980.sh 3 bash <980_dai>/dougu980.sh 120 <980_dai>/_out/wb2/F_todoku_Wh/dougu/W_h_24_1
+run B_l_24_1 1.2 2 -- bash <980_dai>/jogen980.sh 3 bash <980_dai>/dougu980.sh 64 <980_dai>/_out/wb2/F_todoku_B/dougu/B_l_24_1
+run W_h_24_1 2.1 2 -- bash <980_dai>/jogen980.sh 3 bash <980_dai>/dougu980.sh 120 <980_dai>/_out/wb2/G_25to4_Wh/dougu/W_h_24_1
+run B_h_24_1 1.2 2 -- bash <980_dai>/jogen980.sh 3 bash <980_dai>/dougu980.sh 64 <980_dai>/_out/wb2/G_25to4_B/dougu/B_h_24_1
+道具 W_h_24_1：bash 台帳 run W_h_24_1 2.1 2 -- bash dougu980.sh 120 OUT/dougu/W_h_24_1。見積もり 1.30 コア時間
+段 1 W_h_48_1_60：bash 台帳 run W_h_48_1_60 2.97 5 -- bash gowb980.sh OUT/hon/W_h_48_1_60 run → gate → 機械の確かめ。見積もり 2.20 コア時間
+段 1 W_h_48_1_120：bash 台帳 run W_h_48_1_120 5.94 5 -- bash gowb980.sh OUT/hon/W_h_48_1_120 run → gate → 機械の確かめ。見積もり 4.40 コア時間
+段 1 W_h_48_1_240：bash 台帳 run W_h_48_1_240 11.88 5 -- bash gowb980.sh OUT/hon/W_h_48_1_240 run → gate → 機械の確かめ。見積もり 8.80 コア時間
+段 1 W_h_48_1：bash 台帳 run W_h_48_1 23.76 5 -- bash gowb980.sh OUT/hon/W_h_48_1 run → gate → 機械の確かめ。見積もり 17.60 コア時間
+段 2 W_h_48_2_60：bash 台帳 run W_h_48_2_60 2.97 5 -- bash gowb980.sh OUT/hon/W_h_48_2_60 run → gate → 機械の確かめ。見積もり 2.20 コア時間
+段 2 W_h_48_3_60：bash 台帳 run W_h_48_3_60 2.97 5 -- bash gowb980.sh OUT/hon/W_h_48_3_60 run → gate → 機械の確かめ。見積もり 2.20 コア時間
+段 2 W_h_48_2_120：bash 台帳 run W_h_48_2_120 5.94 5 -- bash gowb980.sh OUT/hon/W_h_48_2_120 run → gate → 機械の確かめ。見積もり 4.40 コア時間
+段 2 W_h_48_3_120：bash 台帳 run W_h_48_3_120 5.94 5 -- bash gowb980.sh OUT/hon/W_h_48_3_120 run → gate → 機械の確かめ。見積もり 4.40 コア時間
+段 2 W_h_48_2_240：bash 台帳 run W_h_48_2_240 11.88 5 -- bash gowb980.sh OUT/hon/W_h_48_2_240 run → gate → 機械の確かめ。見積もり 8.80 コア時間
+段 2 W_h_48_3_240：bash 台帳 run W_h_48_3_240 11.88 5 -- bash gowb980.sh OUT/hon/W_h_48_3_240 run → gate → 機械の確かめ。見積もり 8.80 コア時間
+段 2 W_h_48_2：bash 台帳 run W_h_48_2 23.76 5 -- bash gowb980.sh OUT/hon/W_h_48_2 run → gate → 機械の確かめ。見積もり 17.60 コア時間
+段 2 W_h_48_3：bash 台帳 run W_h_48_3 23.76 5 -- bash gowb980.sh OUT/hon/W_h_48_3 run → gate → 機械の確かめ。見積もり 17.60 コア時間
+道具 B_l_24_1：bash 台帳 run B_l_24_1 1.2 2 -- bash dougu980.sh 64 OUT/dougu/B_l_24_1。見積もり 0.69 コア時間
+道具 B_h_24_1：bash 台帳 run B_h_24_1 1.2 2 -- bash dougu980.sh 64 OUT/dougu/B_h_24_1。見積もり 0.69 コア時間
+段 1 B_l_48_1：bash 台帳 run B_l_48_1 23.76 5 -- bash gowb980.sh OUT/hon/B_l_48_1 run → gate → 機械の確かめ。見積もり 17.60 コア時間
+段 1 B_h_48_1：bash 台帳 run B_h_48_1 23.76 5 -- bash gowb980.sh OUT/hon/B_h_48_1 run → gate → 機械の確かめ。見積もり 17.60 コア時間
+Wh 本 12 {'W_h_48_1_60': 60, 'W_h_48_1_120': 120, 'W_h_48_1_240': 240, 'W_h_48_1': 480, 'W_h_48_2_60': 60, 'W_h_48_3_60': 60, 'W_h_48_2_120': 120, 'W_h_48_3_120': 120, 'W_h_48_2_240': 240, 'W_h_48_3_240': 240, 'W_h_48_2': 480, 'W_h_48_3': 480} 道具 ['W_h_24_1'] 120 NTH [('24', 4096), ('48', 8192)] 点 {256} T {0.375} 空 [] hyou {'990679831d645f5b8c41eba543db4c34b245b45e0dd876845a51cf4426c2c36c'}
+B 本 2 {'B_l_48_1': 480, 'B_h_48_1': 480} 道具 ['B_l_24_1', 'B_h_24_1'] 64 NTH [('24', 4096), ('48', 8192)] 点 {256} T {0.375} 空 [] hyou {'37aa935c1e42005f82bfc018f96a0b6ea1965eba562cef18e4ddb389a9f34115'}
+chi の条件の外れ：Wh [] [] B [] [] 窓 144.7
+--karui を渡さず、--omoi だけ：B_l (['W_l_48_1 が済んだ記録がまだ（--karui）'], []) B_h ([], [])

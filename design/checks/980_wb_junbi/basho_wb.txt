@@ -1,0 +1,74 @@
+-- Wh：始め
+木 dc1ac14d45bfddfadbee065df0b060e88fd3ec45（替えた所 0）｜hyou.Wh 990679831d645f5b8c41eba543db4c34b245b45e0dd876845a51cf4426c2c36c｜ten.W 256
+tameshi.txt：25 rows, 0 bad,4 rows, 0 bad
+出力の場所：tameshi.txt のほかは空 → 始める時
+符号 0
+-- Wh：続き
+木 dc1ac14d45bfddfadbee065df0b060e88fd3ec45（替えた所 0）｜hyou.Wh 990679831d645f5b8c41eba543db4c34b245b45e0dd876845a51cf4426c2c36c｜ten.W 256
+tameshi.txt：25 rows, 0 bad,4 rows, 0 bad
+始めの commit：同じ
+走りの頭（hyou・ten）：2 個、全部同じ → 続ける時
+符号 0
+-- Wh：点が違う
+木 dc1ac14d45bfddfadbee065df0b060e88fd3ec45（替えた所 0）｜hyou.Wh 990679831d645f5b8c41eba543db4c34b245b45e0dd876845a51cf4426c2c36c｜ten.W 256
+tameshi.txt：25 rows, 0 bad,4 rows, 0 bad
+始めの commit：同じ
+頭が違う：hon/nise_3/log
+走りの頭（hyou・ten）：3 個、違いが在る → 流さない
+符号 1
+-- Wh：表が違う（軽い滴の表）
+木 dc1ac14d45bfddfadbee065df0b060e88fd3ec45（替えた所 0）｜hyou.Wh 990679831d645f5b8c41eba543db4c34b245b45e0dd876845a51cf4426c2c36c｜ten.W 256
+tameshi.txt：25 rows, 0 bad,4 rows, 0 bad
+始めの commit：同じ
+頭が違う：hon/nise_3/log
+走りの頭（hyou・ten）：3 個、違いが在る → 流さない
+符号 1
+-- Wh：版が違う
+木 dc1ac14d45bfddfadbee065df0b060e88fd3ec45（替えた所 0）｜hyou.Wh 990679831d645f5b8c41eba543db4c34b245b45e0dd876845a51cf4426c2c36c｜ten.W 256
+tameshi.txt：25 rows, 0 bad,4 rows, 0 bad
+始めの commit：違うか、記録が無い
+走りの頭（hyou・ten）：2 個、違いが在る → 流さない
+符号 1
+-- Wh：空でない（答えの例の記録が中に在る）
+木 dc1ac14d45bfddfadbee065df0b060e88fd3ec45（替えた所 0）｜hyou.Wh 990679831d645f5b8c41eba543db4c34b245b45e0dd876845a51cf4426c2c36c｜ten.W 256
+tameshi.txt：25 rows, 0 bad,4 rows, 0 bad
+始めの commit：違うか、記録が無い
+走りの頭（hyou・ten）：0 個、違いが在る → 流さない
+符号 1
+-- B：始め
+木 dc1ac14d45bfddfadbee065df0b060e88fd3ec45（替えた所 0）｜hyou.B 37aa935c1e42005f82bfc018f96a0b6ea1965eba562cef18e4ddb389a9f34115｜ten.B 256
+tameshi.txt：25 rows, 0 bad,4 rows, 0 bad
+出力の場所：tameshi.txt のほかは空 → 始める時
+符号 0
+-- B：続き
+木 dc1ac14d45bfddfadbee065df0b060e88fd3ec45（替えた所 0）｜hyou.B 37aa935c1e42005f82bfc018f96a0b6ea1965eba562cef18e4ddb389a9f34115｜ten.B 256
+tameshi.txt：25 rows, 0 bad,4 rows, 0 bad
+始めの commit：同じ
+走りの頭（hyou・ten）：2 個、全部同じ → 続ける時
+符号 0
+-- B：点が違う
+木 dc1ac14d45bfddfadbee065df0b060e88fd3ec45（替えた所 0）｜hyou.B 37aa935c1e42005f82bfc018f96a0b6ea1965eba562cef18e4ddb389a9f34115｜ten.B 256
+tameshi.txt：25 rows, 0 bad,4 rows, 0 bad
+始めの commit：同じ
+頭が違う：hon/nise_3/log
+走りの頭（hyou・ten）：3 個、違いが在る → 流さない
+符号 1
+-- B：表が違う（軽い滴の表）
+木 dc1ac14d45bfddfadbee065df0b060e88fd3ec45（替えた所 0）｜hyou.B 37aa935c1e42005f82bfc018f96a0b6ea1965eba562cef18e4ddb389a9f34115｜ten.B 256
+tameshi.txt：25 rows, 0 bad,4 rows, 0 bad
+始めの commit：同じ
+頭が違う：hon/nise_3/log
+走りの頭（hyou・ten）：3 個、違いが在る → 流さない
+符号 1
+-- B：版が違う
+木 dc1ac14d45bfddfadbee065df0b060e88fd3ec45（替えた所 0）｜hyou.B 37aa935c1e42005f82bfc018f96a0b6ea1965eba562cef18e4ddb389a9f34115｜ten.B 256
+tameshi.txt：25 rows, 0 bad,4 rows, 0 bad
+始めの commit：違うか、記録が無い
+走りの頭（hyou・ten）：2 個、違いが在る → 流さない
+符号 1
+-- B：空でない（答えの例の記録が中に在る）
+木 dc1ac14d45bfddfadbee065df0b060e88fd3ec45（替えた所 0）｜hyou.B 37aa935c1e42005f82bfc018f96a0b6ea1965eba562cef18e4ddb389a9f34115｜ten.B 256
+tameshi.txt：25 rows, 0 bad,4 rows, 0 bad
+始めの commit：違うか、記録が無い
+走りの頭（hyou・ten）：0 個、違いが在る → 流さない
+符号 1
