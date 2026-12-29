@@ -120,10 +120,12 @@ def shin(W, tm, tp, machi, seisuu=False, kakusu=False):
         tome(machi is None or sa == tuple(machi), f"整数が見込みと違う：(Δn_L, Δn_H) = {sa}")
         if seisuu: return r
         tome(min(hm, hp) >= S_KAI, "(H1) 跳びの行の階数の比が線より小さい" + ("" if kakusu else f"：S_- {hm:.3e}, S_+ {hp:.3e}")); tome(Zm.shape[1] == Zp.shape[1], f"次元の差が 0 でない：{Zp.shape[1] - Zm.shape[1]:+d}")
-        h0 = kaisuu(C, s_zero(tm, tp, M))[1]; hL = kaisuu(C, kitei(tm["E"][:, [j for j in nokosu(tm) if tm["ph"][j] == "L"]], M))[1]
+        try: h0, wake = kaisuu(C, s_zero(tm, tp, M))[1], "階数の比が線より小さい"
+        except (Tomeru, np.linalg.LinAlgError) as e: h0, wake = 0., str(e)                          # S_0 が作れない時も、L の側は出す
+        hL =kaisuu(C, kitei(tm["E"][:, [j for j in nokosu(tm) if tm["ph"][j] == "L"]], M))[1]
         if not kakusu: r["kaisuu_no_hi"] = dict(S_m=hm, S_p=hp, S_0=h0, S_L_m=hL)
         v = atai(W, Zm, Zp); e = atai(W, Zm, kaisuu(C, kitei(tm["E"][:, nokosu(tm)[::-1]], M))[2]); r["L"] = dict(L=v["L"], gradg_L=v["gL"], LU_hi=v["LU"], L_onaji=e["L"], eta_0=max(v["LU"], e["L"]))
-        if h0 < S_KAI: r["sigma"] = "出さない：(H3) 階数の比が線より小さい"; return r
+        if h0 < S_KAI: r["sigma"] = "出さない：(H3) " + wake; return r
         q = float(np.linalg.svd(Sp.T @ M @ Sm, compute_uv=False)[-1]) if Sp.shape == Sm.shape else None; m = float(np.abs(1 - e["cos"]).max()); r["sigma"] = dict(sigma_min=float(v["cos"][-1]), max_1_minus_sigma=float(np.abs(1 - v["cos"]).max()), sigma_S=q, onaji_1_sigma=m, eta_1=None if q is None else max(q, m))
     except Tomeru as e: r["tomatta"] = str(e)
     return r

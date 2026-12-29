@@ -145,8 +145,8 @@
   },
   "numpy": "2.5.5"
  },
- "byou_CPU": 64.676991966,
- "saidai_GB": 0.7433700561523438,
+ "byou_CPU": 40.245253819,
+ "saidai_GB": 0.6698989868164062,
  "rei2": {
   "kekka": {
    "N": 24,
@@ -473,6 +473,27 @@
   "head": "94ce3d034e1427d731b4252c31c9d10db44fefa3",
   "sha256": {
    "1067_kazoe.py": "b31ca57189342949db3b02d6a1c9434821dba205fea22562a40532b697b108d8",
+   "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
+   "t4.py": "5ae79548d996e65fc464cd1eb53e823b21ac71d3b9abb9f9f44bcd4264c37ce1",
+   "cut.py": "a1b7766731a468ce65b6a7f8e25bf037c5c279aeb4d0d343a9dc3cc032ceb437",
+   "curve.py": "c6066d93de71ee2da66fbefdd221f9ddec38ce097b0a59f3d52ba712beb54b72",
+   "ba.py": "043eaac0565883e18a56978b389f2ad7e51eab60f3bd65769c11d298849bfc8d",
+   "a14.py": "f5d9de857ba2ef584f60188940f8dde49dab5e06f2dfeb0f1b42e03403367ea1",
+   "r3o2.py": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b"
+  },
+  "numpy": "2.5.5"
+ },
+ "rei6": {
+  "kekka": {
+   "futatsu_no_kazoe_ga_au": true,
+   "hyou_ga_chigau": true,
+   "hazure_S_m": 1.2175547258311918e-13,
+   "hazure_S_p": 1.5926807744387408e-13
+  },
+  "CPU": 37.752838415,
+  "head": "8d3404959de70768edb6ccb86a29ea605c7d9324",
+  "sha256": {
+   "1067_kazoe.py": "e7f182fe7ea60ff4a3220e37b438ba8284f271232cf8e72dab42dc3bd977d0ec",
    "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
    "t4.py": "5ae79548d996e65fc464cd1eb53e823b21ac71d3b9abb9f9f44bcd4264c37ce1",
    "cut.py": "a1b7766731a468ce65b6a7f8e25bf037c5c279aeb4d0d343a9dc3cc032ceb437",
