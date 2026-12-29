@@ -1,5 +1,6 @@
 """#1046 案 A（okosu・matsu）の試験。python3 -I test_matsu.py
-偽の走り（下の FAKE）と偽の台帳（下の DAICHO）だけ。本物の台帳・gh・走りは呼ばない（子の PATH は空の道）。
+偽の走り（下の FAKE）と偽の台帳（下の DAICHO）だけ。本物の台帳・gh・走りは呼ばない（子の PATH は偽の gh などの置き場だけ）。
+呼んだ側の環境と HOME は引き継がない。偽物である事を先に確かめ、違えば止まる（kakuri）。
 置き場は一時の場所に作って消す。止めるのは、この試験が起こしたプロセスだけ（PID と始まりの刻みで）。
 ①〜⑥は票の「残る場所」の 6 つ。偽の走りは、置き場の番号つきの指示（sumi 名 ／ hajime 名 ／ die 名 ／ end）を順に行う。"""
 import json, os, shlex, shutil, signal, subprocess, sys, tempfile, time
@@ -44,8 +45,36 @@ open(__file__ + ".used", "a").write(" ".join(sys.argv[1:3]) + "\\n")
 sys.exit(subprocess.run(sys.argv[i + 1:]).returncode)
 """
 T = tempfile.mkdtemp(prefix="t1046-")
-ENV = {"PATH": "/nonexistent", "PYTHONDONTWRITEBYTECODE": "1"}
+ENV = None   # main の始めに kakuri で組む
 BAD, NO, MINE, PROCS = [], [0], {}, []
+NISE = ("gh", "git", "ssh", "scp", "curl", "wget")   # 名で呼ばれたら失敗する偽物を置く命令
+
+
+def kakuri(base):
+    """子に渡す環境を一から組み、この試験の環境も同じ物に替える（呼んだ側の環境と HOME は引き継がない）。
+    名で呼ぶ命令が偽物である事を確かめ、違えば止まる"""
+    home, nise, tmp = base + "/home", base + "/bin", base + "/tmp"
+    for d in (home, nise, tmp):
+        os.makedirs(d, exist_ok=True)
+    for c in NISE:
+        with open(f"{nise}/{c}", "w") as f:
+            f.write(f"#!/bin/sh\necho nise-{c} >&2\nexit 97\n")
+        os.chmod(f"{nise}/{c}", 0o700)
+    env = {"PATH": nise, "HOME": home, "TMPDIR": tmp, "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
+           "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1"}
+    os.environ.clear()
+    os.environ.update(env)
+    code = f"import json, os, shutil; print(json.dumps([dict(os.environ), {{c: shutil.which(c) for c in {NISE!r}}}]))"
+    r = subprocess.run([sys.executable, "-I", "-c", code], env=env, capture_output=True, text=True, timeout=20)
+    got, which = json.loads(r.stdout) if r.returncode == 0 else ({}, {})
+    if any(got.get(k) != v for k, v in env.items()) or set(got) - set(env) - {"LC_CTYPE"} or which != {c: f"{nise}/{c}" for c in NISE} or os.listdir(home):
+        sys.exit("隔離が確かめられない（子の環境・HOME・命令の場所）。残りは流さない")
+    for c in NISE:   # 場所が偽物と分かった後で、名で呼ぶ
+        p = subprocess.run([c, "--version"], env=env, capture_output=True, text=True, timeout=20)
+        if (p.returncode, p.stderr) != (97, f"nise-{c}\n"):
+            sys.exit(f"隔離が確かめられない（{c} が偽物でない）。残りは流さない")
+    print("隔離の確かめ：子の環境と HOME は空の置き場の物。偽物：" + "・".join(NISE), flush=True)
+    return env
 
 
 def row(what, ok, more=""):
@@ -272,12 +301,19 @@ def yotei_mae():
 
 
 def main():
-    open(T + "/fake.py", "w").write(FAKE)
-    open(T + "/daicho.py", "w").write(DAICHO)
+    global ENV
+    ENV = kakuri(T + "/kakuri")
+    for name, body in (("fake.py", FAKE), ("daicho.py", DAICHO)):
+        with open(f"{T}/{name}", "w") as f:
+            f.write(body)
+        if text(f"{T}/{name}") != body:
+            sys.exit(f"偽物の {name} が書けていない。残りは流さない")
 
     a = Hashiri("a")
-    row("偽物の確かめ：偽の台帳を通り、偽の走りがこの木の道具を読み、子の PATH に本物の命令は無い",
-        text(T + "/daicho.py.used").startswith("run nise") and text(a.d + "/tool") == TOOL and shutil.which("gh", path=ENV["PATH"]) is None)
+    row("偽物の確かめ：偽の台帳を通り、偽の走りがこの木の道具を読み、子の PATH の gh は偽物",
+        text(T + "/daicho.py.used").startswith("run nise") and text(a.d + "/tool") == TOOL and shutil.which("gh", path=ENV["PATH"]) == T + "/kakuri/bin/gh")
+    if BAD:
+        sys.exit("偽物の確かめが外れた。残りは流さない")
 
     time.sleep(1.5)
     row("③ 何も変わらない間は終わらない（okosu の待ち）", a.w.p.poll() is None, text(a.w.out))

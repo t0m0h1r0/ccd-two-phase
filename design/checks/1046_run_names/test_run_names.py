@@ -1,7 +1,8 @@
 """#1046 の試験。python test_run_names.py 空の置き場 [dan980.py の在る木]
 1〜：道具だけ（本物のプロセスは、この試験が起こした物だけ）。
 木を渡すと、掘りの紙の 6 節の形：n/980-dai の b6c9030a の木の写しで、偽の台帳・偽の走り（tameshi_dan980.py の物）を使い、段 2 の MA_h_36_2 だけを途中で止める。
-直しの無い台本（落ちるべき形）と、下の 5 所を足した写し、対照（全部済む）を比べる。本物の台帳・gh・走りは呼ばない。木の dan980.py は書き替えて、終わりに戻す。"""
+直しの無い台本（落ちるべき形）と、下の 5 所を足した写し、対照（全部済む）を比べる。本物の台帳・gh・走りは呼ばない。木の dan980.py は書き替えて、終わりに戻す。
+呼んだ側の環境と HOME は引き継がない。偽の gh などが先に当たる事を確かめ、違えば止まる（kakuri）。"""
 import json, os, subprocess, sys, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +14,40 @@ T = os.path.abspath(sys.argv[1])
 assert not os.path.exists(T) or not os.listdir(T), "空の置き場が要る"
 os.makedirs(T, exist_ok=True)
 BAD, NO = [], [0]
+NISE = ("gh", "git", "ssh", "scp", "curl", "wget")   # 名で呼ばれたら失敗する偽物を置く命令
+
+
+def kakuri(base, ato=()):
+    """子に渡す環境を一から組み、この試験の環境も同じ物に替える（呼んだ側の環境と HOME は引き継がない）。
+    名で呼ぶ命令が偽物である事を確かめ、違えば止まる。ato は PATH の偽物の後ろに足す所"""
+    home, nise, tmp = base + "/home", base + "/bin", base + "/tmp"
+    for d in (home, nise, tmp):
+        os.makedirs(d, exist_ok=True)
+    for c in NISE:
+        with open(f"{nise}/{c}", "w") as f:
+            # 木の台本は git で差し替えた版を照らすので、木を渡した時だけ、読む 4 つを本物へ通す
+            toosu = 'if [ "$1" = -C ]; then case "$3" in status|rev-parse|show|diff) exec /usr/bin/git "$@";; esac; fi\n' if c == "git" and ato else ""
+            f.write(f"#!/bin/sh\n{toosu}echo nise-{c} >&2\nexit 97\n")
+        os.chmod(f"{nise}/{c}", 0o700)
+    env = {"PATH": os.pathsep.join([nise, *ato]), "HOME": home, "TMPDIR": tmp, "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
+           "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1",
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0", "GIT_ALLOW_PROTOCOL": "", "GIT_OPTIONAL_LOCKS": "0"}
+    os.environ.clear()
+    os.environ.update(env)
+    code = f"import json, os, shutil; print(json.dumps([dict(os.environ), {{c: shutil.which(c) for c in {NISE!r}}}]))"
+    r = subprocess.run([sys.executable, "-I", "-c", code], env=env, capture_output=True, text=True)
+    got, which = json.loads(r.stdout) if r.returncode == 0 else ({}, {})
+    if any(got.get(k) != v for k, v in env.items()) or set(got) - set(env) - {"LC_CTYPE"} or which != {c: f"{nise}/{c}" for c in NISE} or os.listdir(home):
+        sys.exit("隔離が確かめられない（子の環境・HOME・命令の場所）。残りは流さない")
+    for c in NISE:   # 場所が偽物と分かった後で、名で呼ぶ
+        p = subprocess.run([c, "--version"], env=env, capture_output=True, text=True)
+        if (p.returncode, p.stderr) != (97, f"nise-{c}\n"):
+            sys.exit(f"隔離が確かめられない（{c} が偽物でない）。残りは流さない")
+    print("隔離の確かめ：子の環境と HOME は空の置き場の物。偽物：" + "・".join(NISE), flush=True)
+    return env
+
+
+ENV = kakuri(T + "/kakuri")
 
 
 def row(what, ok, more=""):
@@ -22,7 +57,7 @@ def row(what, ok, more=""):
 
 
 def show(p):
-    r = subprocess.run([sys.executable, "-I", TOOL, "show", p], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", TOOL, "show", p], capture_output=True, text=True, env=ENV)
     return r.returncode, r.stdout
 
 
@@ -48,7 +83,7 @@ r, o = show(q)
 row("対照：全部済めば、何も鳴らない（符号 0、台本が終わった後でも）", r == 0 and "へ 1 行" not in o and "済み（5）" in o, o)
 q = T + "/dead.jsonl"
 code = f"import sys; sys.path.insert(0, {os.path.dirname(TOOL)!r}); import run_names as R; n = R.Namae({q!r}, {{'M4': ['a', 'b']}}, 'P 統括'); n.hajime('a')"
-subprocess.run([sys.executable, "-I", "-c", code], check=True)
+subprocess.run([sys.executable, "-I", "-c", code], check=True, env=ENV)
 r, o = show(q)
 row("台本のプロセスが居なくなれば、走行中だった本は止まった、残りは名を出して鳴る", r == 4 and "止まった（1）：a" in o and "始まっていない本が在る（b）" in o, o)
 with open(q, "a") as f:
@@ -66,7 +101,7 @@ row("字の途中で切れた行・辞書でない行が在っても読め、次
 # 落ちた後の流し直し（D）と二重の起動（E）：前の台本の「走行中」を隠さない
 def dead_then(path):
     code = f"import sys; sys.path.insert(0, {os.path.dirname(TOOL)!r}); import run_names as R; n = R.Namae({path!r}, {{'M4': ['m1', 'm2', 'm3']}}, 'P 統括'); n.hajime('m1')"
-    subprocess.run([sys.executable, "-I", "-c", code], check=True)
+    subprocess.run([sys.executable, "-I", "-c", code], check=True, env=ENV)
     return RN.Namae(path, {"M4": ["m1", "m2", "m3"]}, "P 統括")
 q = T + "/d.jsonl"; m = dead_then(q); r, o = show(q)
 row("流し直し・二重の起動：前の台本の走行中は、生きた台本が在っても止まったに数えて鳴る", r == 4 and "止まった（1）：m1" in o and "走行中（0）" in o, o)
@@ -123,6 +158,8 @@ if len(sys.argv) > 2:
         src = src.replace(a, a + b if how == "after" else b)
     tam = open(DAI + "/tameshi_dan980.py", encoding="utf-8").read()
     head = tam[: tam.index('assert not os.path.exists(T) or not os.listdir(T)')]
+    # 木の台本は道具を名で呼び得るので、偽物の後ろに仮想環境と OS の道を足して、確かめ直す
+    ENV = kakuri(T + "/kakuri", (os.path.dirname(sys.executable), "/usr/bin", "/bin"))
     NS = {"__file__": DAI + "/tameshi_dan980.py"}
     argv, sys.argv = sys.argv, ["tameshi", T + "/dai"]
     os.makedirs(T + "/dai")
