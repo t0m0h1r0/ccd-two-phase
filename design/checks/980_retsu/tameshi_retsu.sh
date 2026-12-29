@@ -320,6 +320,26 @@ t "⑨札が済みなら起きる" kai a 2
 t "⑨札が済みでなければ起きない" kai b 1
 t "⑨止まった札が在れば起きない" kai c 1
 
+ba futatsu 60
+kyouwa 2030-01-01
+echo "v 始め" > "$D/a.src"
+cp "$D/a.src" "$D/a.basho.mae.txt"
+echo "v 続き" > "$D/a.basho.mae2.txt"
+TERASHI="cat a.src" nise a 1 "$K"
+ura
+matsu "聞き直し待ち 名=a "
+echo "v 続き" > "$D/a.src"
+kyouwa 2030-01-02
+wait "$P"
+t "⑩聞き直しは続きの字でも起きる" kai a 2
+
+ba hajime2 40
+echo "v 始め" > "$D/a.basho.mae.txt"
+echo "v 続き" > "$D/a.basho.mae2.txt"
+TERASHI="echo v 続き" gyo a 1 1 1 "" "" "sleep 1"
+hashiru
+t "⑩始めの起動は続きの字では起きない" nai "$D/a.pid"
+
 unset RETSU_KYOU_FILE
 
 echo "結果：通る $ok 外れ $ng"

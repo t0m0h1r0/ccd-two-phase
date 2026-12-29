@@ -6,6 +6,7 @@
 # soto.tsv：PID j 1本のGB
 # 試し用の替え：RETSU_SHU（秒）・RETSU_SHIMEKIRI（date -d の字）・RETSU_MEMINFO・RETSU_KYOU_FILE（今日の字 1 行）
 # 聞き直し：符号 5 で台帳の 1 日の線の断りだけの組は、UTC の日が替わった後に 1 日 1 回起こし直す（依る行と後の行は待つ）。
+# 聞き直しの時だけ、<置き場>/<名>.basho.mae2.txt（続きの字。在れば）と字まで同じでも通す。
 # <置き場>/<名>.deba（1 行に 1 つ、走りのディレクトリの親の絶対の道）が要る。前の回の物は .kaime<回> へ移す。
 set -u
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -163,7 +164,7 @@ terasu() { # 名 照らし 木 聞き直しか -> 外れは riyu に理由
   if [ $rc != 0 ]; then riyu="命令の符号 $rc"
   elif [ ! -e "$mae" ]; then riyu="mae が無い"
   elif [ ! -f "$mae" ] || [ ! -r "$mae" ] || [ ! -r "$ima" ]; then riyu="読めない"
-  elif ! onaji "$mae" "$ima" "${4-}"; then riyu="mae と字が違う"
+  elif ! onaji "$mae" "$ima" "${4-}" && ! { [ -n "${4-}" ] && [ -f "$O/$1.basho.mae2.txt" ] && cmp -s "$O/$1.basho.mae2.txt" "$ima"; }; then riyu="mae と字が違う"
   fi
   [ -z "$riyu" ]
 }
