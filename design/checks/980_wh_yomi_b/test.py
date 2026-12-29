@@ -1,6 +1,6 @@
 """作った入力の試し（Wh と B）。本物の走りも、値も読まない。流し方：python3 -I test.py
 _shiken/（終わりに消す）に、偽の流す版の git（980_dai は 1ac5b366 の字）、偽の main（ファイルだけの git）、作った記録を置く。"""
-import os, sys, io, json, math, shutil, atexit, hashlib, subprocess, contextlib, importlib.util
+import os, sys, io, json, math, types, shutil, atexit, hashlib, subprocess, contextlib, importlib.util
 import numpy as np
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -58,6 +58,11 @@ def curve_of(nc, ctr, t, drop, extra=0.):
 def amp_of(M): return 1e-4*(120./M)**2
 def homes(name, k): return [0, 0] if not name.startswith("B_") else (lambda h: [6*h, 3*h])(sum(k >= s for s in (128, 256, 384)))
 Y1 = np.linspace(-1., 1., 50)
+STOP_SRC = "\n".join(l for l in open(CREST + "/setups/stop_tau_h4/stop.py").read().split("\n") if l.startswith(("def u():", "def line(")))
+def real_lines(N, M):
+    """停止の線を、stop.py の式の 2 行の字から出す（読みの台本の写しを使わない）"""
+    ns = dict(math=math, CQ=.01, D=types.SimpleNamespace(N=N, TAU=.375/M), T3=types.SimpleNamespace(a=.26)); exec(STOP_SRC, ns); return {q: ns["line"](q) for q in ("curve", "solve", "theta", "map")}
+STOP_OK = dict(curve=1e-14, solve=1e-12, theta=1e-13, map=1e-16)      # どれも線の内
 def write(n, head_up=None):
     d = f"{ROOT}/{n}"; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     N, p, M = Y.msteps(n); nc = 2*N//3; kind, drop = n.split("_")[:2]; B = kind == "B"; ctr = [.5 + x/N for x in Y.SHIFT[p]]
@@ -67,11 +72,11 @@ def write(n, head_up=None):
              ten=256, hyou=Y.PAPER["B" if B else "Wh"][1], sha256=dict(EXP), notes=dict(wb980=dict(EXPWB)),
              start_sha256=hashlib.sha256(np.asarray(curve_of(nc, ctr, 0., drop), complex).tobytes()).hexdigest())
     h.update(head_up or {})
-    L = [dict(head=h), dict(lines=dict(curve=1e-9, solve=1e-9, theta=1e-9, map=1e-15), CQ=.01)]
+    L = [dict(head=h), dict(lines=real_lines(N, M), CQ=.01)]
     for k in range(M + 1):
         r = dict(k=k, area=.2, u_rho=1e-3, E=1e-6, mass_L=.2, kin_U=1e-3, dG=1e-9)
         if not B: r.update(e_L=float("inf"))
-        if k: r.update(cells=homes(n, k), bad_w=0, kn=dict(dual_s=1e-13, dual_e=1e-13), E_step=dict(visc=1e-12), stop=dict(curve=1e-12, solve=1e-12, theta=1e-13, map=1e-16))
+        if k: r.update(cells=homes(n, k), bad_w=0, kn=dict(dual_s=1e-13, dual_e=1e-13), E_step=dict(visc=1e-12), stop=dict(STOP_OK))
         L.append(dict(rec=r))
     L.append(dict(done=True))
     open(d + "/log", "w").write("".join(json.dumps(q) + "\n" for q in L))
@@ -91,6 +96,18 @@ def upd(k, **kw):
     def fn(L):
         q = json.loads(L[2 + k]); q["rec"].update(kw); L[2 + k] = json.dumps(q); return L
     return fn
+def linesx(drop=(), **mul):
+    """lines の行（2 行め）の数に掛ける・欄を落とす"""
+    def fn(L):
+        q = json.loads(L[1]); q["lines"].update({k: q["lines"][k]*v for k, v in mul.items()}); [q["lines"].pop(k) for k in drop]; return [L[0], json.dumps(q), *L[2:]]
+    return fn
+def with_state(n, k, key, v, fn=one):
+    """状態 1 つの 1 点だけを v に替えて fn(n) を読み、元へ戻す"""
+    f = f"{ROOT}/{n}/s_{k:03d}.npz"; raw = open(f, "rb").read()
+    with np.load(f) as z: q = {x: z[x] for x in z.files}
+    a = np.array(q.get(key, Y1)); a[3] = v; np.savez(f, **{**q, key: a})
+    try: return fn(n)
+    finally: open(f, "wb").write(raw)
 def vel(n, y1):
     f = f"{ROOT}/{n}/s_000.npz"
     with np.load(f) as z: keep = {x: z[x] for x in z.files if x != "y1"}
@@ -122,7 +139,7 @@ def seta(r, n, a): r[n].update(a=list(a), a0=float(a[0]))
 def JW(r, s0=1e-11): return Y.judge_wh(r, BASE["h"], s0)
 def JF(r): return Y.judge_wh(r, ANS["h"], 1e-11)          # ファイルから読んだ走りは、a_答 と照らす
 g = JW(mkw()); G = g["group"]
-ok(G["i"] == Y.AWASE and G["G4"] == Y.AWASE and G["kono_kumi"] == "全部 線の内" and "sentence" in G and not G["fails"], "Wh 全部内：合わせの語は付けない")
+ok(G["i"] == Y.AWASE and G["G4"] == "判定不能" and G["kono_kumi"] == "全部 線の内" and "sentence" in G and not G["fails"], "Wh 全部内：合わせの語は付けない")
 ok("発散" in g["not_checked"], "発散は見ていないと書く")
 for which, v, want in (("freq", .00069, "内"), ("freq", .00071, "外"), ("decay", .0069, "内"), ("decay", .0071, "外")):
     r = mkw(); seta(r, "W_h_48_2", wave(moved("h", which, v))); g = JW(r); q = g["runs"]["W_h_48_2"]
@@ -149,7 +166,11 @@ r = mkw(); r["W_h_48_1_60"].update(state="INVALID", a=None, a0=None, esum=None, 
 ok(u["10t_pos1_d1d2"]["label"] == "INVALID" and u["10t_pos1_d2d3"]["label"] == "線の内" and u["10t_pos1_d2d3"]["F_runs"] == 3, "60 歩だけ止まった：単位")
 ok(g["group"]["i"] == Y.AWASE and g["group"]["kono_kumi"] == "判定不能" and "W_h_48_1_60" in g["group"]["to_P"], "60 歩だけ止まった：組")
 seta(r, "W_h_48_3", wave(moved("h", "freq", .001))); ok(JW(r)["group"]["i"] == "未達", "INVALID が在っても FAIL なら未達")
-# 決め 4：読めない走りの床
+# 決め 0：G4 の語
+ok(g["group"]["G4"] == "判定不能", "G4：INVALID だけなら判定不能"); ok(JW(r)["group"]["G4"] == "未達", "G4：INVALID が在っても FAIL なら未達")
+r = mkw(); r["W_h_48_2"].update(setting=["頭の設定が違う"]); G = JW(r)["group"]; ok(G["i"] == Y.NOWORD and G["G4"] == "判定不能", "G4：(イ) の語を付けない時も判定不能")
+seta(r, "W_h_48_3", wave(moved("h", "freq", .001))); G = JW(r)["group"]; ok(G["i"] == "未達" and G["G4"] == "未達", "G4：設定が違っても FAIL なら未達")
+# 8191451683 の 4：読めない走りの床
 for part, want in ((1e-10, "線の内"), (1e-3, Y.NOWORD)):
     r = mkw(); r["W_h_48_1_60"].update(state="INVALID", a=None, a0=None, esum=None, epart=part); g = JW(r); u = g["units"]["10t_pos1_d2d3"]
     ok(u["label"] == want and ("F_with_unread" in u) == (want == Y.NOWORD), f"読めない走りの床 {part}")
@@ -237,13 +258,14 @@ mid = lambda line: (lambda L: L[:30] + [line] + L[30:])
 held_case("Wh", n, mid('{"rec": {"k'), "書きかけか壊れた行", False, "Wh 終わった走りの壊れた行")
 held_case("Wh", n, lambda L: L[:30] + [json.dumps(dict(died=28)), '{"rec'], "書きかけか壊れた行", True, "Wh died と壊れた行")
 held_case("Wh", n, lambda L: [L[0]] + L, "頭の重なり", False, "Wh 頭の重なり")
+held_case("Wh", n, lambda L: L[:2] + L, "頭の重なり", False, "Wh 中身の同じ頭 2 本（決め 4 は B だけ）")
 write(n); open(f"{ROOT}/{n}/log", "w").close(); code, out = opened("--notrun", n); ok(code == 3 and "空の記録" in out, "空の記録は --notrun でも開かない")
 write(n)
 # NOT RUN
 shutil.rmtree(f"{ROOT}/W_h_48_2"); ok(opened()[0] == 3, "NOT RUN が在り --notrun が無い")
 code, out = opened("--notrun", "W_h_48_2"); G = js(out).get("group", {}); ok(code == 0 and G.get("i") == Y.AWASE and G.get("kono_kumi") == "判定不能", "--notrun で開く")
 write("W_h_48_2")
-# 決め 1：始めの速度の幅
+# 8191451683 の 1：始めの速度の幅
 four = [x for x in Y.WH if x.startswith("W_h_48_2")]
 bump = lambda x: np.where(np.arange(50) == 25, Y1 + x, Y1)
 for x, same, what in ((.9e-10, True, "幅の内"), (1.1e-10, False, "幅の外")):
@@ -256,6 +278,24 @@ vel("W_h_48_2_120", Y1)
 # 台本の SHA の違い
 write(n, head_up=dict(sha256={**EXP, "run980.py": "0"*64})); r = all_(Y.WH); G = JF(r)["group"]
 ok(r[n]["state"] == "INVALID" and G["i"] == Y.NOWORD and list(G["sha_differs"]) == [n], "台本の SHA の違い")
+write(n)
+# 決め 1（Wh）：lines と、停止の線の式
+for nm, M in (("W_h_48_1", 480), (n, 60)): ok(all(abs(Y.stop_lines(nm)[q]/v - 1) < 1e-12 for q, v in real_lines(48, M).items()), "停止の線の式が stop.py の字と同じ " + nm)
+ok(all(abs(Y.stop_lines("W_h_48_1")[q]/v - 1) < 1e-5 for q, v in dict(curve=2.6e-14, solve=1.47172e-12, theta=5.75729e-13, map=8.9e-16).items()), "停止の線の式が手の数と同じ")
+for q in Y.STOPS: write(n); log_edit(n, linesx(**{q: 1 + 1e-9})); o = one(n); ok(o["state"] == "INVALID" and o["why"] == ["lines が停止の線の式と違う：" + q], "Wh lines の違い " + q)
+write(n); log_edit(n, linesx(theta=1 + 4e-16)); ok(one(n)["state"] == "OK", "lines の丸めだけの差は通す")
+write(n); log_edit(n, linesx(drop=("map",))); o = one(n); ok(o["state"] == "INVALID" and "lines が停止の線の式と違う：map" in o["why"], "Wh lines の欄が無い")
+write(n); log_edit(n, lambda L: linesx(theta=2)(L)[:30]); ok(one(n)["state"] == "INVALID", "Wh 終わっていない走りの lines の違い")
+write(n); log_edit(n, linesx(theta=2)); g = JF(all_(Y.WH))
+ok(g["runs"][n]["label"] == "INVALID" and g["units"]["10t_pos1_d1d2"]["label"] == "INVALID" and g["group"]["G4"] == "判定不能" and n in g["group"]["to_P"], "Wh lines の違い：単位と組")
+write(n)
+# 決め 7（Wh）：状態の曲線。60 歩の走りで読みに使うのは 4 の倍数の歩
+for k, what in ((5, "使わない歩"), (4, "使う歩")):
+    for v in (np.nan, np.inf): o = with_state(n, k, "c1", v); ok(o["state"] == "INVALID" and o["cand"] and any("状態の曲線" in w for w in o["why"]), f"Wh 状態の曲線の {v}：{what}")
+r = with_state(n, 5, "c1", np.nan, lambda _: all_(Y.WH)); g = JF(r)
+ok(r[n]["a"] is not None and g["runs"][n]["label"] == "INVALID" and g["group"]["G4"] == "判定不能" and not g["group"]["fails"], "Wh 使わない歩の NaN：a は並べ、札は INVALID")
+ok(with_state(n, 5, "y1", np.nan)["state"] == "OK", "Wh の y1 は、この決めでは見ない")
+log_edit(n, lambda L: L[:30]); ok(with_state(n, 5, "c1", np.nan)["state"] == "INVALID", "Wh 終わっていない走りの状態の NaN")
 write(n)
 
 # ---- ファイルから：B ----
@@ -301,5 +341,40 @@ write(nh); np.savez(f"{ROOT}/{nh}/s_128.npz", c1=np.full(32, np.nan + 0j), cells
 held_case("B", nh, mid('{"rec": {"k'), "書きかけか壊れた行", False, "B 終わった走りの壊れた行")
 held_case("B", nh, lambda L: died(L) + ['{"rec'], "書きかけか壊れた行", True, "B died と壊れた行")
 ok(main("B", "--dan", "1")[0] == 3, "B に段は無い")
+LOG0 = open(f"{ROOT}/{nh}/log").read()
+def blog(fn):
+    open(f"{ROOT}/{nh}/log", "w").write(LOG0); log_edit(nh, fn); return one(nh)
+def GB(r): return Y.judge_b(r, ANS, {}, {})          # ファイルから読んだ走りは、a_答 と照らす
+has = lambda o, t: any(t in w for w in o["why"])
+# 決め 1（B）
+for q in Y.STOPS: o = blog(linesx(**{q: 1 + 1e-9})); ok(o["state"] == "INVALID" and o["why"] == ["lines が停止の線の式と違う：" + q], "B lines の違い " + q)
+o = blog(lambda L: died(linesx(theta=2)(L))); ok(o["state"] == "FAIL" and "止まった" in o["why"][0] and has(o, "lines が"), "B died は lines の違いより先")
+ok(GB(all_(Y.BN))["group"]["G7"] == "未達", "B died と lines の違い：G7")
+o = blog(lambda L: upd(5, mass_L=float("nan"))(linesx(theta=2)(L))); ok(o["state"] == "FAIL" and has(o, "lines が"), "B 有限でない数は lines の違いより先")
+over = upd(5, stop={**STOP_OK, "theta": 1e-9})
+ok(blog(over)["state"] == "FAIL", "B 停止の線の超えだけは FAIL"); ok(blog(lambda L: over(linesx(theta=2)(L)))["state"] == "INVALID", "B 停止の線の超えと lines の違いは INVALID")
+blog(linesx(theta=2)); g = GB(all_(Y.BN)); ok(g["runs"][nh]["label"] == "INVALID" and g["group"]["G7"] == Y.AWASE and g["group"]["kono_kumi"] == "判定不能" and nh in g["group"]["to_P"], "B lines の違い：組")
+# 決め 4（B）：頭 2 本
+A1 = blog(lambda L: L)["a"]
+for fn, what in ((lambda L: [L[0]] + L, "lines の前に切れた"), (lambda L: L[:2] + L, "歩 0 の前に切れた")):
+    o = blog(fn); ok(o["state"] == "OK" and not o["rare"] and o["a"] == A1 and any("頭が 2 本" in x for x in o["note"]), "B 同じ頭 2 本は 1 本と同じ：" + what)
+code, out = opened_b(); ok(code == 0 and js(out).get("group", {}).get("kono_kumi") == "2 本とも線の内", "B 同じ頭 2 本で開く " + out[:200])
+def head_x(L): q = json.loads(L[0]); q["head"]["betsu"] = 1; return [json.dumps(q), *L[1:]]
+for fn, what in ((lambda L: head_x(L)[:2] + L, "頭の中身が違う"), (lambda L: linesx(theta=2)(L)[:2] + L, "lines の中身が違う"), (lambda L: L[:3] + L[:2] + L[3:], "間に歩の記録"), (lambda L: L[:2]*2 + L, "頭が 3 本")):
+    o = blog(fn); ok(o["state"] == "INVALID" and "頭の重なり" in o["rare"] and has(o, "頭が "), "B 寄せない頭：" + what)
+    code, out = opened_b(); ok(code == 3 and nh in js(out).get("held", {}) and '"a"' not in out, "B 寄せない頭は開かない：" + what)
+o = blog(lambda L: died(L[:2] + L)); ok(o["state"] == "FAIL" and not o["rare"], "B 同じ頭 2 本と died")
+o = blog(lambda L: died(head_x(L)[:2] + L)); ok(o["state"] == "FAIL" and o["rare"] == ["頭の重なり"], "B 違う頭 2 本と died も FAIL")
+# 決め 7（B）：状態の曲線と y1。480 歩の走りで読みに使うのは 32 の倍数の歩
+blog(lambda L: L)
+for key, k in (("c1", 129), ("c1", 128), ("y1", 129), ("y1", 128), ("y1", 0)):
+    for v in (np.nan, np.inf): o = with_state(nh, k, key, v); ok(o["state"] == "FAIL" and o["cand"] and has(o, "状態の" + ("曲線" if key == "c1" else "y1")), f"B 状態の {key} の {v}：歩 {k}")
+ok(with_state(nh, 129, "y1", 0.)["state"] == "OK", "B 有限の y1 は通る")
+g = GB(with_state(nh, 129, "y1", np.nan, lambda _: all_(Y.BN))); ok(g["runs"][nh]["label"] == "FAIL（行 2）" and g["group"]["G7"] == "未達", "B 使わない歩の NaN：G7")
+code, out = with_state(nh, 129, "c1", np.nan, lambda _: main("B")); ok(code == 0 and "「未達」の候補" in out, "B 状態の NaN は候補に書く")
+blog(linesx(theta=2)); ok(with_state(nh, 129, "c1", np.nan)["state"] == "FAIL", "B 状態の NaN は lines の違いより先")
+blog(lambda L: L[:200]); ok(with_state(nh, 129, "c1", np.nan)["state"] == "FAIL", "B 終わっていない走りの状態の NaN")
+write(nh, head_up=dict(ten=64)); o = with_state(nh, 129, "c1", np.nan); ok(o["state"] == "INVALID" and "ten" in o["why"][0], "B 頭の ten の違いは状態の NaN より先")
+write(nh)
 
 print(f"試し {N_OK[0]}、NG {N_OK[1]}"); sys.exit(bool(N_OK[1]))

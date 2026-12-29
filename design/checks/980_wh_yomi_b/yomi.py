@@ -95,6 +95,15 @@ def e_n(q, h):
 USED = ("area", "kn.dual_s", "kn.dual_e", "stop.theta", "stop.map", "stop.curve", "stop.solve", "E_step.visc",     # 中が重い滴の W：ここの有限でない数は INVALID
         "E", "kin_U", "umax_L", "umax_H", "u_rho", "drop", "kn.drop")                                               # 8190287283。B は全部の欄
 STOPS = ("curve", "solve", "theta", "map")
+def stop_lines(name):
+    """停止の線の式（crest/step/setups/stop_tau_h4/stop.py の line。CQ = .01、a = R、u = tau/N^4）"""
+    n, _, M = msteps(name); q = .01*(T/M)/n**4
+    return dict(curve=min(1e-13*R, q), solve=q, theta=q/(2*math.sqrt(2*math.pi*R)), map=min(8.9e-16, q))
+def lines_diff(v, name):
+    """式と違う欄の名（足りない欄、余りの欄、数でない欄も）。幅は割合 1e-12（丸めの分だけ）"""
+    w = stop_lines(name)
+    if not isinstance(v, dict): return ["lines"]
+    return [k for k in sorted({*w, *v}) if k not in w or isinstance(v.get(k), bool) or not isinstance(v.get(k), (int, float)) or not abs(v[k] - w[k]) <= 1e-12*w[k]]
 def nonfinite(v, path=""):
     if isinstance(v, dict):
         for k, x in v.items(): yield from nonfinite(x, f"{path}.{k}" if path else k)
@@ -167,17 +176,18 @@ def load(d, name, evalz, values):
     (fail if B else inv).extend(f"有限でない数：{k}（歩 {v[0]} ほか {len(v)} 所）" for k, v in bad.items())
     o["cand"] = bool(died or bad or any('"died"' in l for l in broken))      # 8191212943：died か有限でない数は「未達」の候補
     if broken: o["rare"].append("書きかけか壊れた行")
-    if len(heads) > 1: o["rare"].append("頭の重なり")
+    # 決め 4：B の、頭が 2 本で、頭も lines も中身が全部同じで、最後の頭より前に歩の記録が無い時だけ、頭 1 本と同じに読む
+    first_rec = next((i for i, q in enumerate(L) if "rec" in q), len(L)); lines_all = [q["lines"] for q in L if "lines" in q]
+    twin = B and len(heads) == 2 and heads[0][1] == heads[1][1] and all(x == lines_all[0] for x in lines_all) and heads[1][0] < first_rec
+    if twin: o["note"].append("頭が 2 本（中身も lines も同じ、間に歩の記録は無い）：頭 1 本と同じに読む")
+    elif len(heads) > 1: o["rare"].append("頭の重なり")
     if not L and not broken: o["rare"].append("空の記録")
     if (L or broken) and not heads: o["rare"].append("頭が読めない")
     if broken and not L: inv.append("書きかけの行だけで、読める行が無い")      # 8191212943 の P2
     o["note"] += [f"線に使わない欄の有限でない数：{k}（{len(v)} 所）" for k, v in listed.items() if k != "?"]
     if ndone > 1: inv.append("done が 2 つ以上")
     if after: inv.append(f"done の後の行 {after}")
-    if B and len(heads) > 1:          # 8190009453 の 1・5：歩 0 の前に切れて続けた、中身の同じ頭だけは通す
-        first_rec = next((i for i, q in enumerate(L) if "rec" in q), len(L))
-        lines_all = [q["lines"] for q in L if "lines" in q]
-        if any(x != h for _, x in heads) or any(x != lines_all[0] for x in lines_all) or heads[-1][0] > first_rec: inv.append("頭が 2 本以上で、中身が違うか、間に歩の記録が在る")
+    if B and len(heads) > 1 and not twin: inv.append(f"頭が {len(heads)} 本：3 本以上か、頭か lines の中身が違うか、間に歩の記録が在る")
     used = [M*j//15 for j in range(16)]
     over, cur, cells_of, lost = [], {}, {}, []
     if h is None:
@@ -187,6 +197,8 @@ def load(d, name, evalz, values):
         diff, miss = head_diff(h, name)
         if diff: o["setting"].append("頭の設定が違う：" + "・".join(diff))
     lines = next((q["lines"] for q in L if isinstance(q.get("lines"), dict)), None)
+    off = list(dict.fromkeys(k for v in lines_all for k in lines_diff(v, name)))
+    if off: inv.append("lines が停止の線の式と違う：" + "・".join(off))      # 決め 1
     part = []
     for r in recs:
         k = r.get("k")
@@ -222,7 +234,7 @@ def load(d, name, evalz, values):
                 assert all(isinstance(x, (int, float)) for x in need)
             except (KeyError, TypeError, AssertionError): lack.append(r.get("k"))
         if lack: inv.append(f"欄が欠けた：歩 {lack[0]} ほか {len(lack)} 所")
-    missing = 0; differ = []; at = {r.get("k"): r.get("cells") for r in recs}
+    missing = 0; differ = []; nan_c, nan_y = [], []; at = {r.get("k"): r.get("cells") for r in recs}
     for k in range(M + 1):
         f = f"{d}/s_{k:03d}.npz"
         if not os.path.exists(f):
@@ -230,7 +242,12 @@ def load(d, name, evalz, values):
             if k in used: lost.append(f"s_{k:03d}")
             continue
         try:
-            with np.load(f) as z: c, cells = np.array(z["c1"], complex), np.array(z["cells"]); y1 = np.array(z["y1"], float) if k == 0 and "y1" in z.files else None
+            with np.load(f) as z:
+                c = np.array(z["c1"], complex)
+                if not np.isfinite(c).all(): nan_c.append(k)                          # 決め 7：読みに使わない歩も見る
+                y = np.array(z["y1"], float) if (B or k == 0) and "y1" in z.files else None
+                if B and y is not None and not np.isfinite(y).all(): nan_y.append(k)
+                cells = np.array(z["cells"]); y1 = y if k == 0 else None
             assert cells.shape == (2,)
         except Exception as e:
             (lost if k in used else o["note"]).append(f"s_{k:03d}（{type(e).__name__}）"); continue
@@ -239,10 +256,11 @@ def load(d, name, evalz, values):
         if y1 is not None: o["vel0"] = hashlib.sha256(y1.tobytes()).hexdigest(); o["y1"] = y1
         elif k == 0 and done and not B: inv.append("状態 s_000 に始めの速度 y1 が無い")
         cells_of[k] = [int(x) for x in cells]
-        if k not in used: continue
-        if not np.isfinite(c).all(): (fail if B else inv).append(f"状態 s_{k:03d} の曲線が有限でない"); o["cand"] = True; continue
+        if k not in used or k in nan_c: continue
         if c.shape != (2*n//3,): inv.append(f"状態 s_{k:03d} の点の数が違う"); continue
         cur[k] = c
+    for what, v in (("曲線", nan_c), ("y1", nan_y)):
+        if v: (fail if B else inv).append(f"状態の{what}に有限でない数：歩 {v[0]} ほか {len(v)} 所"); o["cand"] = True
     if differ: inv.append(f"状態の cells が{'' if B else ' 0 でないか'}記録と違う：歩 {differ[0]} ほか {len(differ)} 所")
     if done and lost: inv.append("状態が欠けた：" + "・".join(lost[:3]) + f"（{len(lost)}）")
     if done and missing > len(lost): o["note"].append(f"読みに使わない状態の欠け {missing - len(lost)}")
@@ -411,9 +429,8 @@ def judge_wh(runs, a_ans, s0max):
              to_P=sorted(set(setting) | set(UNDIFF(runs, "tenhyou")) | {k for k, q in out.items() if q["state"] != "OK"}),
              row2_units={k: u["row2_runs"] for k, u in units.items() if "row2_runs" in u}, unworded_units=[k for k, u in units.items() if u["label"] == NOWORD],
              unread_floor_runs={k: u["unread_floor_runs"] for k, u in units.items() if "unread_floor_runs" in u})
-    if fails: g.update(i="未達", G4="未達")          # 固定の表の「読みの順」の「FAIL が 1 つでも在れば未達」が先
-    elif shad or setting: g.update(i=NOWORD, G4=NOWORD)
-    else: g.update(i=AWASE, G4=AWASE)
+    g["i"] = "未達" if fails else NOWORD if shad or setting else AWASE          # 固定の表の「読みの順」の「FAIL が 1 つでも在れば未達」が先
+    g["G4"] = "未達" if fails else "判定不能"                                    # 決め 0：元の表 7ecab963 の 4.3 節
     g["kono_kumi"] = "全部 線の内" if inside else "FAIL が在る" if fails else "判定不能"
     if inside: g["sentence"] = "中が重い滴の 12 本は線の内。格子 48 で時間 2 次と合い、答えに届いた。空間の次数は、この格子の幅では読めない"; g["i_note"] = "(イ) は軽い滴の 14 本と合わせた 26 本で 1 つ"
     g["koumoku16"] = "この台本では動かさない"
