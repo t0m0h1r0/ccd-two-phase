@@ -1,0 +1,37 @@
+-- 始め
+木 ffa63f9f2f7260c6eadfd6378cff9c0df5f731e1（替えた所 0）｜hyou.W 83315623e1bacb302e98a7389a23c9032ab8a17041d5d7c87a89b3b8f728d5ae｜ten.W 256
+nami.txt：15 rows, 0 bad
+出力の場所：nami.txt のほかは空 → 始める時
+符号 0
+-- 続き
+木 ffa63f9f2f7260c6eadfd6378cff9c0df5f731e1（替えた所 0）｜hyou.W 83315623e1bacb302e98a7389a23c9032ab8a17041d5d7c87a89b3b8f728d5ae｜ten.W 256
+nami.txt：15 rows, 0 bad
+始めの commit：同じ
+走りの頭（hyou・ten）：2 個、全部同じ → 続ける時
+符号 0
+-- 点が違う
+木 ffa63f9f2f7260c6eadfd6378cff9c0df5f731e1（替えた所 0）｜hyou.W 83315623e1bacb302e98a7389a23c9032ab8a17041d5d7c87a89b3b8f728d5ae｜ten.W 256
+nami.txt：15 rows, 0 bad
+始めの commit：同じ
+頭が違う：hon/nise_3/log
+走りの頭（hyou・ten）：3 個、違いが在る → 流さない
+符号 1
+-- 表が違う
+木 ffa63f9f2f7260c6eadfd6378cff9c0df5f731e1（替えた所 0）｜hyou.W 83315623e1bacb302e98a7389a23c9032ab8a17041d5d7c87a89b3b8f728d5ae｜ten.W 256
+nami.txt：15 rows, 0 bad
+始めの commit：同じ
+頭が違う：hon/nise_3/log
+走りの頭（hyou・ten）：3 個、違いが在る → 流さない
+符号 1
+-- 版が違う
+木 ffa63f9f2f7260c6eadfd6378cff9c0df5f731e1（替えた所 0）｜hyou.W 83315623e1bacb302e98a7389a23c9032ab8a17041d5d7c87a89b3b8f728d5ae｜ten.W 256
+nami.txt：15 rows, 0 bad
+始めの commit：違うか、記録が無い
+走りの頭（hyou・ten）：2 個、違いが在る → 流さない
+符号 1
+-- 空でない
+木 ffa63f9f2f7260c6eadfd6378cff9c0df5f731e1（替えた所 0）｜hyou.W 83315623e1bacb302e98a7389a23c9032ab8a17041d5d7c87a89b3b8f728d5ae｜ten.W 256
+nami.txt：15 rows, 0 bad
+始めの commit：違うか、記録が無い
+走りの頭（hyou・ten）：0 個、違いが在る → 流さない
+符号 1

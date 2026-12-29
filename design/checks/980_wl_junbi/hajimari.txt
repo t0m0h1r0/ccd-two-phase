@@ -1,0 +1,30 @@
+使えるメモリ 56 GB
+nise_x: NO (nise)
+nise_x: not started
+A_x 符号 5｜待ち：まだ効いていない。空の欄：hyou.W・hyou_han.W｜偽の台帳が呼ばれた回数 0
+B_nami_nai 符号 5｜待ち：OUT/nami.txt に、答えの分かる例 15 行が合った字が無い｜偽の台帳が呼ばれた回数 0
+C_hazure 符号 5｜待ち：OUT/nami.txt に、答えの分かる例 15 行が合った字が無い｜偽の台帳が呼ばれた回数 0
+D_dan1 符号 5｜待ち：道具の走り W_l_24_1 がまだ｜偽の台帳が呼ばれた回数 0
+D_dan1 符号 5｜待ち：道具の走り W_l_24_1 がまだ｜偽の台帳が呼ばれた回数 0
+E_kimenashi 符号 1｜段 2 は、段 1 の読みの後の P 統括の決め（--kime 投稿の番号）が要る｜偽の台帳が呼ばれた回数 0
+F_todoku 符号 5｜待ち：台帳が断った：W_l_24_1: NO (nise)｜偽の台帳が呼ばれた回数 1
+run W_l_24_1 0.9 2 -- bash <980_dai>/jogen980.sh 3 bash <980_dai>/dougu980.sh 64 <980_dai>/_out/junbi/u/F_todoku/dougu/W_l_24_1
+{"commit": "ffa63f9f2f7260c6eadfd6378cff9c0df5f731e1", "naru": "8170125442", "utc": "2026-12-29T07:39:53Z"}
+道具 W_l_24_1：bash 台帳 run W_l_24_1 0.9 2 -- bash dougu980.sh 64 OUT/dougu/W_l_24_1。見積もり 0.42 コア時間
+段 1 W_l_24_1：bash 台帳 run W_l_24_1 0.58 2 -- bash go980.sh OUT/hon/W_l_24_1 run → gate → 機械の確かめ。見積もり 0.42 コア時間
+段 1 W_l_36_1：bash 台帳 run W_l_36_1 3.38 3 -- bash go980.sh OUT/hon/W_l_36_1 run → gate → 機械の確かめ。見積もり 2.48 コア時間
+段 2 W_l_48_1_60：bash 台帳 run W_l_48_1_60 1.95 5 -- bash go980.sh OUT/hon/W_l_48_1_60 run → gate → 機械の確かめ。見積もり 1.43 コア時間
+段 2 W_l_48_2_60：bash 台帳 run W_l_48_2_60 1.95 5 -- bash go980.sh OUT/hon/W_l_48_2_60 run → gate → 機械の確かめ。見積もり 1.43 コア時間
+段 2 W_l_48_3_60：bash 台帳 run W_l_48_3_60 1.95 5 -- bash go980.sh OUT/hon/W_l_48_3_60 run → gate → 機械の確かめ。見積もり 1.43 コア時間
+段 2 W_l_48_1_120：bash 台帳 run W_l_48_1_120 3.90 5 -- bash go980.sh OUT/hon/W_l_48_1_120 run → gate → 機械の確かめ。見積もり 2.85 コア時間
+段 2 W_l_48_2_120：bash 台帳 run W_l_48_2_120 3.90 5 -- bash go980.sh OUT/hon/W_l_48_2_120 run → gate → 機械の確かめ。見積もり 2.85 コア時間
+段 2 W_l_48_3_120：bash 台帳 run W_l_48_3_120 3.90 5 -- bash go980.sh OUT/hon/W_l_48_3_120 run → gate → 機械の確かめ。見積もり 2.85 コア時間
+段 2 W_l_48_1_240：bash 台帳 run W_l_48_1_240 7.80 5 -- bash go980.sh OUT/hon/W_l_48_1_240 run → gate → 機械の確かめ。見積もり 5.70 コア時間
+段 2 W_l_48_2_240：bash 台帳 run W_l_48_2_240 7.80 5 -- bash go980.sh OUT/hon/W_l_48_2_240 run → gate → 機械の確かめ。見積もり 5.70 コア時間
+段 2 W_l_48_3_240：bash 台帳 run W_l_48_3_240 7.80 5 -- bash go980.sh OUT/hon/W_l_48_3_240 run → gate → 機械の確かめ。見積もり 5.70 コア時間
+段 2 W_l_48_1：bash 台帳 run W_l_48_1 15.60 5 -- bash go980.sh OUT/hon/W_l_48_1 run → gate → 機械の確かめ。見積もり 11.40 コア時間
+段 2 W_l_48_2：bash 台帳 run W_l_48_2 15.60 5 -- bash go980.sh OUT/hon/W_l_48_2 run → gate → 機械の確かめ。見積もり 11.40 コア時間
+段 2 W_l_48_3：bash 台帳 run W_l_48_3 15.60 5 -- bash go980.sh OUT/hon/W_l_48_3 run → gate → 機械の確かめ。見積もり 11.40 コア時間
+14 本： 14 NTH [('24', 4096), ('36', 6144), ('48', 8192)] 点 {256} T {0.375}
+歩の数 {'W_l_24_1': 120, 'W_l_36_1': 270, 'W_l_48_1_60': 60, 'W_l_48_2_60': 60, 'W_l_48_3_60': 60, 'W_l_48_1_120': 120, 'W_l_48_2_120': 120, 'W_l_48_3_120': 120, 'W_l_48_1_240': 240, 'W_l_48_2_240': 240, 'W_l_48_3_240': 240, 'W_l_48_1': 480, 'W_l_48_2': 480, 'W_l_48_3': 480}
+eps 0.02 窓 72.1 chi の前の条件の外れ [] 空 [] 空の欄 ''
