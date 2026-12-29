@@ -1,0 +1,579 @@
+場合	形	切り	a 行	a 語	a 線5	a 線8	b 行	b 語	b 線5	b 線8
+もと	A	同じ	-	-	True	True	-	-	True	True
+もと	B	同じ	-	-	True	True	-	-	True	True
+もと h	A	同じ	-	-	True	True	-	-	True	True
+もと h	B	同じ	-	-	True	True	-	-	True	True
+線5 u 歩0 ちょうど	A	同じ	-	-	True	True	-	-	True	True
+線5 u 歩0 ちょうど	B	同じ	-	-	True	True	-	-	True	True
+線5 u 歩0 すぐ上	A	同じ	4	未達	False	True	4	未達	False	True
+線5 u 歩0 すぐ上	B	同じ	4	未達	False	True	4	未達	False	True
+線5 u 歩0 すぐ下	A	同じ	-	-	True	True	-	-	True	True
+線5 u 歩0 すぐ下	B	同じ	-	-	True	True	-	-	True	True
+線5 u 歩640 ちょうど	A	同じ	-	-	True	True	-	-	True	True
+線5 u 歩640 ちょうど	B	同じ	-	-	True	True	-	-	True	True
+線5 u 歩640 すぐ上	A	同じ	4	未達	False	True	4	未達	False	True
+線5 u 歩640 すぐ上	B	同じ	4	未達	False	True	4	未達	False	True
+線5 u 歩640 すぐ下	A	同じ	-	-	True	True	-	-	True	True
+線5 u 歩640 すぐ下	B	同じ	-	-	True	True	-	-	True	True
+線5 u 歩1280 ちょうど	A	同じ	-	-	True	True	-	-	True	True
+線5 u 歩1280 ちょうど	B	同じ	-	-	True	True	-	-	True	True
+線5 u 歩1280 すぐ上	A	同じ	4	未達	False	True	4	未達	False	True
+線5 u 歩1280 すぐ上	B	同じ	4	未達	False	True	4	未達	False	True
+線5 u 歩1280 すぐ下	A	同じ	-	-	True	True	-	-	True	True
+線5 u 歩1280 すぐ下	B	同じ	-	-	True	True	-	-	True	True
+線5 umax_L ちょうど l	A	同じ	-	-	True	True	-	-	True	True
+線5 umax_L ちょうど l	B	同じ	-	-	True	True	-	-	True	True
+線5 umax_L すぐ上 l	A	同じ	4	未達	False	True	4	未達	False	True
+線5 umax_L すぐ上 l	B	同じ	4	未達	False	True	4	未達	False	True
+線5 umax_L ちょうど h	A	同じ	-	-	True	True	-	-	True	True
+線5 umax_L ちょうど h	B	同じ	-	-	True	True	-	-	True	True
+線5 umax_L すぐ上 h	A	同じ	4	未達	False	True	4	未達	False	True
+線5 umax_L すぐ上 h	B	同じ	4	未達	False	True	4	未達	False	True
+線5 umax_H ちょうど l	A	同じ	-	-	True	True	-	-	True	True
+線5 umax_H ちょうど l	B	同じ	-	-	True	True	-	-	True	True
+線5 umax_H すぐ上 l	A	同じ	4	未達	False	True	4	未達	False	True
+線5 umax_H すぐ上 l	B	同じ	4	未達	False	True	4	未達	False	True
+線5 umax_H ちょうど h	A	同じ	-	-	True	True	-	-	True	True
+線5 umax_H ちょうど h	B	同じ	-	-	True	True	-	-	True	True
+線5 umax_H すぐ上 h	A	同じ	4	未達	False	True	4	未達	False	True
+線5 umax_H すぐ上 h	B	同じ	4	未達	False	True	4	未達	False	True
+線5 u と速さ	A	同じ	4	未達	False	True	4	未達	False	True
+線5 u と速さ	B	同じ	4	未達	False	True	4	未達	False	True
+行3 F ちょうど・線5外	A	同じ	4	未達	False	True	4	未達	False	True
+行3 F ちょうど・線5外	B	同じ	4	未達	False	True	4	未達	False	True
+行3 F すぐ上・線5外	A	同じ	3	判定不能	False	True	3	判定不能	False	True
+行3 F すぐ上・線5外	B	同じ	3	判定不能	False	True	3	判定不能	False	True
+行3 F すぐ下・線5外	A	同じ	4	未達	False	True	4	未達	False	True
+行3 F すぐ下・線5外	B	同じ	4	未達	False	True	4	未達	False	True
+行3 速さだけ外・F 大	A	同じ	3	判定不能	False	True	3	判定不能	False	True
+行3 速さだけ外・F 大	B	同じ	3	判定不能	False	True	3	判定不能	False	True
+F 大・線5 内	A	同じ	-	-	True	True	-	-	True	True
+F 大・線5 内	B	同じ	-	-	True	True	-	-	True	True
+F 大・線5 内・線8 外	A	同じ	4	未達	True	False	4	未達	True	False
+F 大・線5 内・線8 外	B	同じ	4	未達	True	False	4	未達	True	False
+F 大・線5・8 外（主の決め）	A	同じ	3	判定不能	False	False	3	判定不能	False	False
+F 大・線5・8 外（主の決め）	B	同じ	3	判定不能	False	False	3	判定不能	False	False
+F 小・線5・8 外	A	同じ	4	未達	False	False	4	未達	False	False
+F 小・線5・8 外	B	同じ	4	未達	False	False	4	未達	False	False
+F stop.theta だけで大	A	同じ	3	判定不能	False	True	3	判定不能	False	True
+F stop.theta だけで大	B	同じ	3	判定不能	False	True	3	判定不能	False	True
+F 粘性の仕事が負	A	同じ	4	未達	False	True	4	未達	False	True
+F 粘性の仕事が負	B	同じ	4	未達	False	True	4	未達	False	True
+F あふれ・線5 内	A	線・札が違う	10	判定不能	True	True	10	判定不能	-	-
+F あふれ・線5 内	B	線・札が違う	10	判定不能	True	True	10	判定不能	-	-
+F あふれ・線5 外	A	線・札が違う	10	判定不能	False	True	10	判定不能	-	-
+F あふれ・線5 外	B	線・札が違う	10	判定不能	False	True	10	判定不能	-	-
+F あふれ・線8 外	A	線・札が違う	10	判定不能	True	False	10	判定不能	-	-
+F あふれ・線8 外	B	線・札が違う	10	判定不能	True	False	10	判定不能	-	-
+F あふれ・線5・8 外	A	線・札が違う	10	判定不能	False	False	10	判定不能	-	-
+F あふれ・線5・8 外	B	線・札が違う	10	判定不能	False	False	10	判定不能	-	-
+恒等式の差があふれる・線は内	A	線・札が違う	10	判定不能	True	True	10	判定不能	-	-
+恒等式の差があふれる・線は内	B	線・札が違う	10	判定不能	True	True	10	判定不能	-	-
+恒等式の差があふれる・線5 外	A	線・札が違う	10	判定不能	False	True	10	判定不能	-	-
+恒等式の差があふれる・線5 外	B	線・札が違う	10	判定不能	False	True	10	判定不能	-	-
+線8 面積 9.9e-13	A	同じ	-	-	True	True	-	-	True	True
+線8 面積 9.9e-13	B	同じ	-	-	True	True	-	-	True	True
+線8 面積 1.01e-12	A	同じ	4	未達	True	False	4	未達	True	False
+線8 面積 1.01e-12	B	同じ	4	未達	True	False	4	未達	True	False
+線8 面積 -9.9e-13	A	同じ	-	-	True	True	-	-	True	True
+線8 面積 -9.9e-13	B	同じ	-	-	True	True	-	-	True	True
+線8 面積 -1.01e-12	A	同じ	4	未達	True	False	4	未達	True	False
+線8 面積 -1.01e-12	B	同じ	4	未達	True	False	4	未達	True	False
+線8 面積 終わりの歩だけ	A	同じ	4	未達	True	False	4	未達	True	False
+線8 面積 終わりの歩だけ	B	同じ	4	未達	True	False	4	未達	True	False
+線8 面積 歩1だけ	A	同じ	4	未達	True	False	4	未達	True	False
+線8 面積 歩1だけ	B	同じ	4	未達	True	False	4	未達	True	False
+線8 形 9.9e-06	A	同じ	-	-	True	True	-	-	True	True
+線8 形 9.9e-06	B	同じ	-	-	True	True	-	-	True	True
+線8 形 9.9e-06 h	A	同じ	-	-	True	True	-	-	True	True
+線8 形 9.9e-06 h	B	同じ	-	-	True	True	-	-	True	True
+線8 形 1.01e-05	A	同じ	4	未達	True	False	4	未達	True	False
+線8 形 1.01e-05	B	同じ	4	未達	True	False	4	未達	True	False
+線8 形 1.01e-05 h	A	同じ	4	未達	True	False	4	未達	True	False
+線8 形 1.01e-05 h	B	同じ	4	未達	True	False	4	未達	True	False
+線8 圧力 9.9e-07	A	同じ	-	-	True	True	-	-	True	True
+線8 圧力 9.9e-07	B	同じ	-	-	True	True	-	-	True	True
+線8 圧力 9.9e-07 h	A	同じ	-	-	True	True	-	-	True	True
+線8 圧力 9.9e-07 h	B	同じ	-	-	True	True	-	-	True	True
+線8 圧力 1.01e-06	A	同じ	4	未達	True	False	4	未達	True	False
+線8 圧力 1.01e-06	B	同じ	4	未達	True	False	4	未達	True	False
+線8 圧力 1.01e-06 h	A	同じ	4	未達	True	False	4	未達	True	False
+線8 圧力 1.01e-06 h	B	同じ	4	未達	True	False	4	未達	True	False
+線8 圧力 1.01e-6 と F 大・線5 外	A	同じ	3	判定不能	False	False	3	判定不能	False	False
+線8 圧力 1.01e-6 と F 大・線5 外	B	同じ	3	判定不能	False	False	3	判定不能	False	False
+線8 中心だけ動く	A	同じ	-	-	True	True	-	-	True	True
+線8 中心だけ動く	B	同じ	-	-	True	True	-	-	True	True
+cells がそろって替わる	A	同じ	-	-	True	True	-	-	True	True
+cells がそろって替わる	B	同じ	-	-	True	True	-	-	True	True
+cells が log だけ替わる	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+cells が log だけ替わる	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+cells が状態だけ替わる	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+cells が状態だけ替わる	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+後の半分で速い（記録だけ）	A	同じ	-	-	True	True	-	-	True	True
+後の半分で速い（記録だけ）	B	同じ	-	-	True	True	-	-	True	True
+NaN u_rho	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN u_rho	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け u_rho	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け u_rho	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN umax_L	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN umax_L	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け umax_L	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け umax_L	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN umax_H	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN umax_H	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け umax_H	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け umax_H	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN area	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN area	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け area	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け area	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN E	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN E	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け E	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け E	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN dsurf	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN dsurf	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け dsurf	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け dsurf	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN work	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN work	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け work	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け work	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN E_step.before	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN E_step.before	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け E_step.before	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け E_step.before	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN E_step.after	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN E_step.after	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け E_step.after	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け E_step.after	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN E_step.visc	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN E_step.visc	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け E_step.visc	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け E_step.visc	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN stop.theta	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN stop.theta	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け stop.theta	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け stop.theta	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN stop.map	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN stop.map	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け stop.map	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け stop.map	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.work_s	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.work_s	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.work_s	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.work_s	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.work_e	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.work_e	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.work_e	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.work_e	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.dual_s	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.dual_s	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.dual_s	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.dual_s	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.dual_e	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.dual_e	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.dual_e	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.dual_e	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.drop	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.drop	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.drop	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.drop	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.dA	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.dA	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.dA	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.dA	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.mu	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.mu	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.mu	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.mu	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.L0	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.L0	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.L0	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.L0	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.L1	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.L1	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.L1	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.L1	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.sg	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.sg	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.sg	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.sg	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.n_pts	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.n_pts	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.n_pts	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.n_pts	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.n_curve	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN kn.n_curve	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.n_curve	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け kn.n_curve	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN 線5 外の歩も在る	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN 線5 外の歩も在る	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN cells	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN cells	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+使わない欄 NaN e_L	A	同じ	-	-	True	True	-	-	True	True
+使わない欄 NaN e_L	B	同じ	-	-	True	True	-	-	True	True
+使わない欄 NaN stop.solve	A	同じ	-	-	True	True	-	-	True	True
+使わない欄 NaN stop.solve	B	同じ	-	-	True	True	-	-	True	True
+使わない欄 NaN stop.curve	A	同じ	-	-	True	True	-	-	True	True
+使わない欄 NaN stop.curve	B	同じ	-	-	True	True	-	-	True	True
+NaN E_next	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+NaN E_next	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け E_next	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+欠け E_next	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+空 E_next	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+空 E_next	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+log の area が状態と違う	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+log の area が状態と違う	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+log の area が 0	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+log の area が 0	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+work が 0 でない	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+work が 0 でない	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+kn.sg が違う	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+kn.sg が違う	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+cells 3 つ	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+cells 3 つ	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+cells 1 つ	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+cells 1 つ	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+cells 無し	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+cells 無し	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+桁の多い整数	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+桁の多い整数	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+u_rho が整数の 0	A	同じ	-	-	True	True	-	-	True	True
+u_rho が整数の 0	B	同じ	-	-	True	True	-	-	True	True
+u_rho が真偽	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+u_rho が真偽	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+u_rho が負	A	同じ	-	-	True	True	-	-	True	True
+u_rho が負	B	同じ	-	-	True	True	-	-	True	True
+died	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+died	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+died 書きかけ	A	線・札が違う	1	判定不能	-	-	1	判定不能	-	-
+died 書きかけ	B	線・札が違う	1	判定不能	-	-	1	判定不能	-	-
+died と線5 外	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+died と線5 外	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+died の後に done	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+died の後に done	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+died と NaN	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+died と NaN	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+途中（終わりの行なし）	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+途中（終わりの行なし）	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+途中 線5 外	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+途中 線5 外	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+done の行だけ無い	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+done の行だけ無い	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+paused で終わる	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+paused で終わる	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+paused・resumed の後に済む	A	同じ	-	-	True	True	-	-	True	True
+paused・resumed の後に済む	B	同じ	-	-	True	True	-	-	True	True
+resumed だけ	A	同じ	-	-	True	True	-	-	True	True
+resumed だけ	B	同じ	-	-	True	True	-	-	True	True
+done 2 本	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+done 2 本	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+done の後に行	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+done の後に行	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+done の後に読めない行	A	線・札が違う	1	判定不能	-	-	1	判定不能	-	-
+done の後に読めない行	B	線・札が違う	1	判定不能	-	-	1	判定不能	-	-
+done が false	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+done が false	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+途中に読めない行	A	線・札が違う	1	判定不能	-	-	1	判定不能	-	-
+途中に読めない行	B	線・札が違う	1	判定不能	-	-	1	判定不能	-	-
+空の行	A	線・札が違う	1	判定不能	-	-	1	判定不能	-	-
+空の行	B	線・札が違う	1	判定不能	-	-	1	判定不能	-	-
+lines 無し	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+lines 無し	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+head 無し	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+head 無し	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+head 2 本	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+head 2 本	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+head が 2 行め	A	線・札が違う	1	判定不能	-	-	1	判定不能	-	-
+head が 2 行め	B	線・札が違う	1	判定不能	-	-	1	判定不能	-	-
+head と lines が 2 本ずつ	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+head と lines が 2 本ずつ	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+head の 2 本めが途中	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+head の 2 本めが途中	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+head の 2 本めが null	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+head の 2 本めが null	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+head 2 本と線5 外	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+head 2 本と線5 外	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+恒等式の差が NaN 歩1	A	線・札が違う	10	判定不能	True	True	10	判定不能	-	-
+恒等式の差が NaN 歩1	B	線・札が違う	10	判定不能	True	True	10	判定不能	-	-
+恒等式の差が NaN 歩700	A	語が違う・期待と違う（b）	10	判定不能	True	True	-	-	True	True
+恒等式の差が NaN 歩700	B	語が違う・期待と違う（b）	10	判定不能	True	True	-	-	True	True
+恒等式の差が NaN 歩1280	A	線・札が違う	10	判定不能	True	True	10	判定不能	-	-
+恒等式の差が NaN 歩1280	B	線・札が違う	10	判定不能	True	True	10	判定不能	-	-
+恒等式の差が NaN 歩700・線5 外	A	語が違う・期待と違う（b）	10	判定不能	False	True	4	未達	False	True
+恒等式の差が NaN 歩700・線5 外	B	語が違う・期待と違う（b）	10	判定不能	False	True	4	未達	False	True
+恒等式の差があふれる 終わりの歩	A	線・札が違う	10	判定不能	True	True	10	判定不能	-	-
+恒等式の差があふれる 終わりの歩	B	線・札が違う	10	判定不能	True	True	10	判定不能	-	-
+恒等式の差があふれる 記録の側（E の前後）	A	線・札が違う	10	判定不能	True	True	10	判定不能	-	-
+恒等式の差があふれる 記録の側（E の前後）	B	線・札が違う	10	判定不能	True	True	10	判定不能	-	-
+続き 歩0 の後	A	同じ	-	-	True	True	-	-	True	True
+続き 歩0 の後	B	同じ	-	-	True	True	-	-	True	True
+続き 終わりの歩の後（done の前）	A	同じ	-	-	True	True	-	-	True	True
+続き 終わりの歩の後（done の前）	B	同じ	-	-	True	True	-	-	True	True
+続き 5 回	A	同じ	-	-	True	True	-	-	True	True
+続き 5 回	B	同じ	-	-	True	True	-	-	True	True
+続き 5 回と線5 外	A	同じ	4	未達	False	True	4	未達	False	True
+続き 5 回と線5 外	B	同じ	4	未達	False	True	4	未達	False	True
+続き head だけの後に切れた	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+続き head だけの後に切れた	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+続き head・lines の後に切れた	A	同じ	1	判定不能	-	-	1	判定不能	-	-
+続き head・lines の後に切れた	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 u_rho	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 umax_L	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 umax_H	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 area	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 E	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 dsurf	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 work	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 E_step.before	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 E_step.after	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 E_step.visc	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 stop.theta	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 stop.map	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 kn.work_s	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 kn.work_e	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 kn.dual_s	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 kn.dual_e	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 kn.drop	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 kn.dA	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 kn.mu	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 kn.L0	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 kn.L1	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 kn.sg	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 kn.n_pts	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+字 kn.n_curve	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩0 欠け u_rho	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩0 NaN u_rho	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩0 欠け umax_L	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩0 NaN umax_L	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩0 欠け umax_H	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩0 NaN umax_H	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩0 欠け area	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩0 NaN area	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩0 欠け E	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩0 NaN E	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 NaN s_700.npz c1	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 NaN st_700.npz cm	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 NaN s_000.npz c1	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 inf s_1280.npz y1	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 inf st_001.npz ym	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 欄の欠け s_700.npz c1	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 欄の欠け s_700.npz y1	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 欄の欠け s_700.npz cells	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 欄の欠け st_700.npz cm	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 欄の欠け st_700.npz ym	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 c1 の長さ	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 cm の長さ	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 c1 が実数	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 cells が小数の型	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 cells 3 つ	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 y1 が字	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 余りの欄	B	同じ	-	-	True	True	-	-	True	True
+状態 余りの欄が NaN	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+始めの cells が 0 でない	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+ファイル無し log	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+ファイル無し gate.jsonl	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+ファイル無し deguchi.json	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+ファイル無し s_000.npz	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+ファイル無し s_1280.npz	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+ファイル無し st_001.npz	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+ファイル無し bn.json	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態が途中で切れた	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json の name が違う	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json の B_N が違う	B	同じ	-	-	True	True	-	-	True	True
+bn.json が読めない	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json の B_N が NaN	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+始めが不等間隔の円	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+始めが半径 1+1e-8 の円	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+始めが 1 節回った円	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い name	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け name	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い kind	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け kind	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い drop	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け drop	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い pos	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け pos	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い kazu	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け kazu	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い hyou	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け hyou	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い ten	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け ten	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い kn	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け kn	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い U	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け U	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い N	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け N	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い Nc	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け Nc	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い M	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け M	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い rL	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け rL	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い rH	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け rH	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い muL	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け muL	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い muH	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け muH	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い NTH	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け NTH	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い SGM	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け SGM	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い R	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け R	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い center	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け center	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い T	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け T	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い tau	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け tau	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い force	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け force	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い load	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け load	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い CQ	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け CQ	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い DEEP	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け DEEP	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い start_sha256	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け start_sha256	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い sha256	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の欠け sha256	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 NaN rL	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 null rL	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 NaN rH	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 null rH	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 NaN muL	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 null muL	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 NaN muH	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 null muH	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 NaN SGM	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 null SGM	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 NaN R	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 null R	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 NaN T	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 null T	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 NaN tau	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 null tau	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 NaN CQ	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 null CQ	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 NaN N	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 null N	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 NaN M	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 null M	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 center の NaN	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 start_sha256 が大文字	B	同じ	-	-	True	True	-	-	True	True
+頭 使わない欄 r	B	同じ	-	-	True	True	-	-	True	True
+頭 使わない欄 theta	B	同じ	-	-	True	True	-	-	True	True
+頭 使わない欄 WT	B	同じ	-	-	True	True	-	-	True	True
+頭 使わない欄 WL	B	同じ	-	-	True	True	-	-	True	True
+頭 使わない欄 notes	B	同じ	-	-	True	True	-	-	True	True
+頭 sha256 違い kotei980.json	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い run980.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い start145.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い kotei980.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い mondai980.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い nami980.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い kn980.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い stop.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い fastA.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い fastpy.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い r3t.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い r3o2.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い r3r_d.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い r2space.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い r2move.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い r3g.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 違い theta.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 欠け theta.py	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 余り	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩が欠ける	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩が重なる	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩が入れ替わる	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩 1281 が余る	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+歩 0 が無い	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+出口の違い name	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+出口の欠け name	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+出口の違い steps	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+出口の欠け steps	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+出口の違い log_sha256	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+出口の欠け log_sha256	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+出口の違い gate_sha256	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+出口の欠け gate_sha256	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+出口の違い commit	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+出口の欠け commit	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+出口の commit が短い	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+出口が並び	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+門 終わりが無い	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+門 途中が無い	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+門 余り	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+門 重なり	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+門 順	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+門 読めない行	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+門 空	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json が空	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json が並び	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json の name が無い	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json の B_N が無い	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json の B_N が無限	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json の B_N が数の NaN	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json の B_N が null	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json の B_N が数でない字	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json の B_N が 0	B	同じ	-	-	True	True	-	-	True	True
+bn.json が 2 行	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json の B_N が 1e400	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json の B_N が真偽	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json 無しと線5 外	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 余りの欄が inf（s_）	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 t が NaN と線5 外	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 余りの欄が字	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 余りの欄が真偽	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 余りのファイル s_1281	B	語が違う・期待と違う（b）	1	判定不能	-	-	-	-	True	True
+状態 余りのファイル s_1281 が NaN	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 書きかけの s_700.npz.tmp.npz	B	語が違う・期待と違う（b）	1	判定不能	-	-	-	-	True	True
+頭 sha256 余りと線5 外	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 の値が大文字	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭 sha256 の値が null	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い kind と線5 外	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+頭の違い drop と died	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+状態 外の名 s_005.npz.tmp.npz	B	語が違う・期待と違う（b）	1	判定不能	-	-	-	-	True	True
+状態 外の名 st_000.npz	B	語が違う・期待と違う（b）	1	判定不能	-	-	-	-	True	True
+状態 外の名 st_1281.npz	B	語が違う・期待と違う（b）	1	判定不能	-	-	-	-	True	True
+状態 外の名 s_5.npz	B	語が違う・期待と違う（b）	1	判定不能	-	-	-	-	True	True
+状態 外の名 s_abc.npz	B	語が違う・期待と違う（b）	1	判定不能	-	-	-	-	True	True
+状態 外の名 st_005.npz.tmp.npz	B	語が違う・期待と違う（b）	1	判定不能	-	-	-	-	True	True
+状態 外の名と線5 外	B	語が違う・期待と違う（b）	1	判定不能	-	-	4	未達	False	True
+状態 名が npz で終わらない s_005.npz.bak	B	同じ	-	-	True	True	-	-	True	True
+状態 状態でない名 x_005.npz	B	同じ	-	-	True	True	-	-	True	True
+bn.json 末尾の改行なし	B	同じ	-	-	True	True	-	-	True	True
+bn.json 末尾の改行 1 つ	B	同じ	-	-	True	True	-	-	True	True
+bn.json 末尾が CRLF	B	同じ	-	-	True	True	-	-	True	True
+bn.json 末尾に空の行	B	語が違う	-	-	True	True	1	判定不能	-	-
+bn.json 頭に空の行	B	語が違う	-	-	True	True	1	判定不能	-	-
+bn.json 末尾に空白	B	同じ	-	-	True	True	-	-	True	True
+bn.json 字下げの数行	B	語が違う	-	-	True	True	1	判定不能	-	-
+bn.json 末尾に空の行と線5 外	B	語が違う	4	未達	False	True	1	判定不能	-	-
+bn.json B_N の形 '1.5e-10' str	B	同じ	-	-	True	True	-	-	True	True
+bn.json B_N の形 '1.5e-10' float	B	同じ	-	-	True	True	-	-	True	True
+bn.json B_N の形 '0' int	B	同じ	-	-	True	True	-	-	True	True
+bn.json B_N の形 ' 1.5e-10 ' str	B	同じ	-	-	True	True	-	-	True	True
+bn.json B_N の形 '1_0e-10' str	B	同じ	-	-	True	True	-	-	True	True
+bn.json B_N の形 '１.5' str	B	同じ	-	-	True	True	-	-	True	True
+bn.json B_N の形 '+1.5e-10' str	B	同じ	-	-	True	True	-	-	True	True
+bn.json B_N の形 '-1.5e-10' str	B	同じ	-	-	True	True	-	-	True	True
+bn.json B_N の形 '1e-400' str	B	同じ	-	-	True	True	-	-	True	True
+bn.json B_N の形 '1/3' str	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json B_N の形 '0x1p-3' str	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json B_N の形 '' str	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json B_N の形 'Infinity' str	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json B_N の形 '100000000000' int	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+bn.json B_N の形 '[1.5]' list	B	同じ	1	判定不能	-	-	1	判定不能	-	-
+門の欄が NaN	B	同じ	-	-	True	True	-	-	True	True
+圧力の数の差し替え：R_A だけ外	A	差し替え	4	未達	True	False	4	未達	True	False
+圧力の数の差し替え：名目だけ外	A	差し替え	4	未達	True	False	4	未達	True	False
+圧力の数の差し替え：NaN	A	差し替え	1	判定不能	-	-	10	判定不能	-	-
+圧力の数の差し替え：inf	A	差し替え	1	判定不能	-	-	10	判定不能	-	-
