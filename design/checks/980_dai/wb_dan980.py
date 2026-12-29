@@ -3,7 +3,7 @@
   python wb_dan980.py Wh OUT --ledger 台帳の入口 --naru 8145007755 --dan 0|1|2 [--karui W（軽い滴）の OUT] [--kime P 統括の投稿（段 2）] [--s0 S0_h の読み] [-j 本数] [--yotei]
   python wb_dan980.py B OUT --ledger 台帳の入口 --naru 8145007755 --dan 0|1 [--karui W（軽い滴）の OUT] [--omoi Wh の OUT] [--kime P 統括の投稿（段 1）] [-j 本数] [--yotei]
   python wb_dan980.py --ireru chi3 の出た字のファイル …：W_h_*・B_* の行を、出たまま w_chi980.json へ入れ、流す前の条件の今を出す
-まだ始まらない形は g7980 と同じ（ten.V・hyou_han.Wh・hyou_han.B。点の数は ten.W・ten.B）。
+まだ始まらない形は g7980 と同じ（ten.V と、Wh・B それぞれの hyou・hyou_han。前の 64 点の表は hyou_64。点の数は ten.W・ten.B）。
 流す前（1 本ごと。g7980 の物に足す分）。OUT/tameshi.txt は、答えの分かる例の出た字（tameshi_omoi980 の 25 行と tameshi_wb980 の 4 行。B の軽い滴は tameshi980 --nami の 15 行も）：
   Wh 道具の走り：tameshi.txt、W_h_24_1 の chi が T 理論の 3 つの数と 1e-5 以下で同じ（5.1 節の 2〜4）。段 1 から：W_h_24_1・36_1・48_1・48_2・48_3 の chi が全部 .1 以下、仮 7・8・17、軽い滴の W の段 1 の 2 本が済み（--karui）、窓 12.3 以上（5・6・8・10）。外れたら 12 本の全部
   B 滴ごと：tameshi.txt（道具の走りから）。段 1 から：同じ滴の W の chi、B の置き場の chi が全部 .1 以下、同じ滴の W_*_48_1 が済み（2・5・7）。片方の足りない物で、もう片方を止めない。--kime（8）
@@ -44,7 +44,7 @@ class Wh(Kyotsu, WL.W):
         f = (s.o.karui or "") + "/deguchi_1.json"; q = json.load(open(f)) if s.o.karui and os.path.exists(f) else {}; return [] if q.get("hyou") == KO.Kazu().d["hyou", "W"] and {"W_l_24_1", "W_l_36_1"} <= set(q["sumi"]) and not q["hazure"] and not q["tometa"] else ["軽い滴の W の段 1 が、止まらずに済んだ記録が無い（--karui）"]
 class B(Kyotsu, G.G7):
     FAIL_DIED, TOMERU_KOROSU = ("B",), True      # died は FAIL（4.2 節の行 2）→ もう片方も止める（5.4 節の 2）。止められるのは、この台本が起こした B の 2 本だけ。P の 14 本（同じ G7 の 1 枚）は g7980.py の側
-    HY, TEN_, SAKI = "B", "B", None
+    HY, TEN_, SAKI, HIYOU_SEN, OKIBA = "B", "B", None, None, False
     def __init__(s, o): super().__init__(o); s.hajime()
     def jouken(s, name):
         """滴ごとの流す前の条件。(まだの訳, 外の訳)"""

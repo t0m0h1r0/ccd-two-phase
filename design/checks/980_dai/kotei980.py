@@ -1,5 +1,5 @@
 """#980 の問題の数。kotei980.json（固定の表の写しになる物）だけから読む。空（null）の数が要る組は、名指して止まる。
-試しの数（tameshi_kazu.json）は、格子 16 以下でだけ重ねられる。格子 24 以上は、その組の固定の表の SHA-256（hyou.SM・Md・G7・W）が入るまで止まる。
+試しの数（tameshi_kazu.json）は、格子 16 以下でだけ重ねられる。格子 24 以上は、その組の固定の表の SHA-256（hyou.SM・Md・G7・W）が入るまで止まる。点の数を替えた紙（G7・W・Wh・B）は、前の 64 点の表の SHA-256（hyou_64）が入っていても止まる。
 kotei980.py --env 名 [--kazu FILE]：環境変数の行。--karappo：段 1・2 の組ごとに、空の数の一覧。--dan 1|2：段の組の名（安い順でなく、紙の順）。"""
 import json, os, re, sys; HEX = re.compile("[0-9a-f]{64}"); HERE = os.path.dirname(os.path.abspath(__file__)); FILE = HERE + "/kotei980.json"
 KINDS = dict(S0=("S", "S0", 1), S1=("S", "S1", 1), S2=("S", "S2", 1), S3=("S", "S2", 100), MA=("M", "MA", 1), MC=("M", "MA", 100), MD=("M", "MD", 1), W=("W", "W", 1), P0=("P", "P0", 1), PS=("P", "PS", 1), PL=("P", "PL", 1), PSe=("P", "PSe", 1), PLe=("P", "PLe", 1), P0m=("P", "P0", 100), PSm=("P", "PS", 100), PLm=("P", "PL", 100))     # 名 -> (組, 作り, 粘性比)
@@ -13,6 +13,9 @@ def hyou(name):
     k = parse(name)[0]; return "Md" if k == "MD" else dict(S="SM", M="SM", P="G7", W="W")[KINDS[k][0]]
 def parse(name):
     a = name.split("_"); assert len(a) in (4, 5) and a[0] in KINDS and a[1] in "lh", f"unknown run {name}"; return a[0], a[1], int(a[2]), a[3], int(a[4]) if len(a) == 5 else None
+def mae_no_hyou(d, h):
+    """hyou.h に、前の（64 点の）表の SHA-256 が入っている"""
+    return d.get(("hyou", h)) in {v for p, v in d.items() if p[0] == "hyou_64"}
 class Kazu:
     def __init__(s, extra=None):
         j = json.load(open(FILE)); s.d = {}
@@ -38,6 +41,7 @@ class Kazu:
         n = parse(name)[2]; e = s.karappo(name)
         if n >= 24 and s.extra and aruku: raise SystemExit("試しの数は、格子 16 以下でだけ使える")
         if n >= 24 and not HEX.fullmatch(s.d["hyou", hyou(name)] or "") and aruku: raise SystemExit(f"固定の表（hyou.{hyou(name)}）の SHA-256 が入っていない：格子 24 以上は流さない")
+        if n >= 24 and aruku and mae_no_hyou(s.d, hyou(name)): raise SystemExit(f"hyou.{hyou(name)} に、前の 64 点の表の SHA-256 が入っている：流さない")
         if e: raise SystemExit("固定の表に要る数が空：" + "、".join(e))
     def bussei(s, name):
         """滴 L・外 H の密度と粘性、表面張力、時刻と歩の数、Theta の点の数"""

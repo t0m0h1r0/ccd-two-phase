@@ -1,7 +1,11 @@
 {
  "hyou": {
-  "Wh": {"v": "e149fca1733fb840b16251ef8367e2bd525f66aa92dc1595a7849c238b06dbb2", "moto": "固定の表 design/checks/980_LINES_WH.md の SHA-256（版 8ac8341019bfb706747d916b5d6772e36c19daa9。中が重い滴の W3・W4 の 12 本。T 理論の「成る」8145007755）"},
-  "B": {"v": "585e8b0b4501b3778c06c47d46542c39ab85bd66db6e09be0c9b295c94c685d4", "moto": "固定の表 design/checks/980_LINES_B.md の SHA-256（版 2032a2a4d65e9ddea9ab43a7c0ca9e031ec6ff39。B の 2 本。T 理論の「成る」8145007755）"}
+  "Wh": {"v": null, "moto": "256 点の、新しい重い滴の W の固定の表の SHA-256。空の間と、hyou_64 の物（前の表）が入っている間は、1 本も流さない"},
+  "B": {"v": null, "moto": "256 点の、新しい B の固定の表の SHA-256。空の間と、hyou_64 の物（前の表）が入っている間は、1 本も流さない"}
+ },
+ "hyou_64": {
+  "Wh": {"v": "e149fca1733fb840b16251ef8367e2bd525f66aa92dc1595a7849c238b06dbb2", "moto": "前の表（64 点）。流すのには使わない。固定の表 design/checks/980_LINES_WH.md の SHA-256（版 8ac8341019bfb706747d916b5d6772e36c19daa9。中が重い滴の W3・W4 の 12 本。T 理論の「成る」8145007755）"},
+  "B": {"v": "585e8b0b4501b3778c06c47d46542c39ab85bd66db6e09be0c9b295c94c685d4", "moto": "前の表（64 点）。流すのには使わない。固定の表 design/checks/980_LINES_B.md の SHA-256（版 2032a2a4d65e9ddea9ab43a7c0ca9e031ec6ff39。B の 2 本。T 理論の「成る」8145007755）"}
  },
  "W": {
   "epsh": {"v": 0.025, "moto": "980_LINES_WH.md（8ac83410） 2.1・2.3 節（規則は P 統括 8144501385）"},

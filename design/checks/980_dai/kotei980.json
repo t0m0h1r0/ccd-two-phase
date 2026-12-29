@@ -2,14 +2,18 @@
  "hyou": {
   "SM": {"v": "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7", "moto": "固定の表 design/checks/980_LINES.md の SHA-256（版 f3e581bf41e6be8f880993bbf08a49eeed3b9954 の 1 節（S0〜S3）と 2 節（M4 の a〜c）。T 理論の「成る」8137631066）"},
   "Md": {"v": null, "moto": "M4 の d の表の SHA-256。空の間は、その組の格子 24 以上を流さない"},
-  "G7": {"v": "751e6b916381969b827a81363010d22032bec4177f373a34e8df2e188a32e390", "moto": "固定の表 design/checks/980_LINES_G7.md の SHA-256（版 1d153bfaca16070163fccf5bc6de7ee43ab3f1e1。P・Pε・Pμ の 14 本。T 理論の「成る」8143947640）"},
-  "W": {"v": "1006703c64488ebdf8b1c93542719689b80ee93a138830c292e1770425ac0745", "moto": "固定の表 design/checks/980_LINES_W.md の SHA-256（版 7ecab9630ec7ca112d382f6013d31371e576154a。中が軽い滴の W1・W2 の 14 本。T 理論の「成る」8144508463）"}
+  "G7": {"v": null, "moto": "256 点の、新しい G7（P・Pε・Pμ の 14 本）の固定の表の SHA-256。空の間と、hyou_64 の物（前の表）が入っている間は、1 本も流さない"},
+  "W": {"v": null, "moto": "256 点の、新しい軽い滴の W の固定の表の SHA-256。空の間と、hyou_64 の物（前の表）が入っている間は、1 本も流さない"}
+ },
+ "hyou_64": {
+  "G7": {"v": "751e6b916381969b827a81363010d22032bec4177f373a34e8df2e188a32e390", "moto": "前の表（64 点）。流すのには使わない。固定の表 design/checks/980_LINES_G7.md の SHA-256（版 1d153bfaca16070163fccf5bc6de7ee43ab3f1e1。P・Pε・Pμ の 14 本。T 理論の「成る」8143947640）"},
+  "W": {"v": "1006703c64488ebdf8b1c93542719689b80ee93a138830c292e1770425ac0745", "moto": "前の表（64 点）。流すのには使わない。固定の表 design/checks/980_LINES_W.md の SHA-256（版 7ecab9630ec7ca112d382f6013d31371e576154a。中が軽い滴の W1・W2 の 14 本。T 理論の「成る」8144508463）"}
  },
  "hyou_han": {
-  "G7": {"v": null, "moto": "256 点の、新しい G7 の固定の表の版と道：「40 桁の commit:design/checks/….md」。入れる時に、上の hyou も新しい表の SHA-256 に替える（今の hyou は 64 点の表 1d153bfa の物）"},
-  "W": {"v": null, "moto": "同じ。軽い滴の W（今の hyou は 64 点の表 7ecab963 の物）"},
-  "Wh": {"v": null, "moto": "同じ。重い滴の W（hyou は kotei_wb980.json。今は 64 点の表 8ac83410 の物）"},
-  "B": {"v": null, "moto": "同じ。B（hyou は kotei_wb980.json。今は 2032a2a4 の物）"}
+  "G7": {"v": null, "moto": "256 点の、新しい G7 の固定の表の版と道：「40 桁の commit:design/checks/….md」。上の hyou.G7 と一緒に入れる"},
+  "W": {"v": null, "moto": "同じ。軽い滴の W"},
+  "Wh": {"v": null, "moto": "同じ。重い滴の W（hyou.Wh は kotei_wb980.json）"},
+  "B": {"v": null, "moto": "同じ。B（hyou.B は kotei_wb980.json）"}
  },
  "ten": {
   "G7": {"v": 256, "moto": "1 区間の標本の点の数。P 統括 8160486720（8160299617 の字を直した版。訂正は 8160598174 の 1）。G7 の P・Pε。Pμ は元から 256（粘性比 100）で、この欄を読まない"},

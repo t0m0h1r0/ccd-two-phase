@@ -1,7 +1,7 @@
 """波 W（中が軽い滴、W1・W2 の 14 本）の道具の走り・段 1・段 2 を、台帳を通して順に流す。固定の表：980_LINES_W.md（7ecab963）の 5 節。形は g7980.py と同じで、違う所だけをここに書く。
   python w980.py OUT --ledger 台帳の入口 --naru 8144508463 --dan 0|1|2 [--kime P 統括の投稿（段 2）] [-j 本数] [--yotei]
   python w980.py --ireru chi3 の出た字のファイル …：chi3（と chi3 --kari）の行を w_chi980.json へ入れる（同じ名と eps の行に重ねる）。--terasu chi の字 chi3 の字：A の差が 1e-6 以下か
-まだ始まらない形は g7980 と同じ（ten.V・hyou_han.W。点の数は ten.W）。
+まだ始まらない形は g7980 と同じ（ten.V・hyou.W・hyou_han.W。前の 64 点の表は hyou_64.W。点の数は ten.W）。
 流す前（1 本ごと。g7980 の物に足す分）：w_chi980.json に、決まった eps・16 時刻で、W_l_24_1（段 0）、W_l_24_1・36_1・48_1・48_2・48_3（段 1 から）の chi の 3 つが全部 .1 以下、仮 7・8・17 が内（5.1 節の 4・5）。OUT/nami.txt に答えの分かる例 15 行が全部合った字（5.1 節の 3）。窓が 12.3 以上（2.4 節の 4）。
 道具の走り：W_l_24_1 を足しの無し 64 歩 ＋ 有り 64 歩。ビットで同じ、stop が lines 以下、dual_s・dual_e が全部の歩に在る。外れたら 14 本の全部を流さず P 統括へ。費用は 31.7 x 比 を書くだけで、210 と比べない（5.1 節の 7）。
 段：1 は W_l_24_1 が済んでから W_l_36_1（-j に依らず 1 本ずつ）。2 は 60 → 120 → 240 → 480 歩（それぞれ位置 1〜3）。
@@ -32,7 +32,7 @@ def hanji(o, name):
 G.hanji = hanji; G.DG = type("DG", (), dict(g7=staticmethod(g7)))
 class W(G.G7):
     FAIL_DIED, TOMERU_KOROSU = (), False      # 止まった走りは INVALID で FAIL ではない（4.2 節）。流れている物は終わらせる（5.4 節の 4）。Wh も同じ（980_LINES_WH.md の 5.4 節の 2）
-    HY = TEN_ = "W"
+    HY = TEN_ = "W"; HIYOU_SEN, OKIBA = None, False      # 費用は書くだけ（5.1 節の 7）。OUT には nami.txt を先に置く
     def __init__(s, o): super().__init__(o); o.dan == 1 and setattr(o, "j", 1)
     def mae(s, first=False):
         super().mae(); e = KO.Kazu().d["W", "eps"]; o = chi_mae(CHI[:1] if s.o.dan == 0 else CHI, e, s.o.chikiroku); f = s.out + "/nami.txt"
