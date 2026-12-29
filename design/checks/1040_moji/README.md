@@ -4,14 +4,16 @@
 
 # 字の照らし tools/ops/moji.sh（#1040、PR #1051）
 
-読んだ版：74b30a96。
+読んだ版：74b30a96。後の直し（台帳の入口を `MOJI_LEDGER` で渡す、名が `leak` で始まる `.toml` を断る）は K 整備の主。
 
 結論：`moji.sh` は、字を読んだ限りでは仕様どおりで、替えていない。試験に行を足した。試験は K 整備の主が台帳を通して流した（15 行、不一致 0）。道具を本物の台帳で流す 1 本は、main に入った後。
 
 ## 使い方
 
-    bash tools/ops/moji.sh same  A B    # A と B が一字ずつ同じか
-    bash tools/ops/moji.sh count A B    # A の字が B に何回在るか
+    MOJI_LEDGER=<HOST.md の台帳の入口> bash tools/ops/moji.sh same  A B    # A と B が一字ずつ同じか
+    MOJI_LEDGER=<HOST.md の台帳の入口> bash tools/ops/moji.sh count A B    # A の字が B に何回在るか
+
+自分のクローンの main と同じ版を流す。`MOJI_LEDGER` が空か、無いか、ファイルでなければ、何もせず止まる（符号 2）。
 
 | 符号 | 意味 |
 |---|---|
@@ -20,9 +22,9 @@
 | 2 | 使い方の誤り（`usage:`）、読まない（`moji: 読まない：理由`） |
 | ほか | 台帳の字と符号 |
 
-- 中で、隣の `ledger.sh` の `run`（名 `moji-<PID>`、0.001 コア時間、1 GB）を通す。台帳が断れば流れない。
+- 中で、`MOJI_LEDGER` の `run`（名 `moji-<PID>`、0.001 コア時間、1 GB）を通す。台帳が断れば流れない。
 - ファイルの中身は出さない。
-- 断る物：`.md .txt .py .sh .toml .lean` でない形／道の途中の置き場の名が `_out` `runs` `dan1` `dan2` `dougu`、または `_deta` `_dan1` `_dan2` で終わる／ファイルの置き場から 2 つ上までに `.npz` `.npy` `deguchi.*` `namae.jsonl` が在る（リンクは先も見る）／普通のファイルでないか 4 MB を超える／開けない／`count` で探す字が空。
+- 断る物：`.md .txt .py .sh .toml .lean` でない形／道の途中の置き場の名が `_out` `runs` `dan1` `dan2` `dougu`、または `_deta` `_dan1` `_dan2` で終わる／ファイルの置き場から 2 つ上までに `.npz` `.npy` `deguchi.*` `namae.jsonl` が在る（リンクは先も見る）／普通のファイルでないか 4 MB を超える／開けない／名が `leak` で始まる `.toml`／`count` で探す字が空。
 
 ## 試験の流し方
 
@@ -30,9 +32,9 @@
 
     <台帳の入口> run moji-test 0.01 1 -- python3 -I -B design/checks/1040_moji/test_moji.py <空の置き場>
 
-期待する出力：`ok` の行が番号 1 から 15 まで、最後に `15 rows, 0 bad`、符号 0。
+期待する出力：`ok` の行が番号 1 から 18 まで、最後に `18 rows, 0 bad`、符号 0。
 
-- 試験は道具の写しを置き場に置き、隣に偽の `ledger.sh` を置く。本物の台帳は呼ばない。
+- 試験は道具の写しを置き場に置き、`MOJI_LEDGER` で偽の `ledger.sh` を渡す。呼んだ側の環境と HOME は引き継がない。本物の台帳は呼ばない。
 - 1 行めは写しの字を見て、2 行めは印だけを返す偽の台帳で、偽物が使われる事を確かめる。外れたら残りを流さない。
 - 置き場の道に、上の「断る物」の名が在ると、読める筈の行が外れる。
 
