@@ -69,6 +69,14 @@
 - Lean の差は、注の中の字だけ（差の全部の行を目で見た。注の閉じも合う）。
 - PR の本文が書くとおり、Lean の注と README に「192 の行は 2 相の粘性が同じ時の物」が残る。狭い側で、誤りではない。
 - 試験（計算の台帳を通した。1 スレッド、`python -I -B`）：`check_deps.py` は項 154・誤り 0、`--public --check` は終了 0、`tests/test_theory_deps.py` は 52 passed。
+- **Lean の全体の検査（V 検証の副が流した。測った物）**：`python3 -I -B formal/check.py --max-gb 2 --min-avail-gb 16 --timeout 5400` は終了 0。通った：定理 1494・宣言 3231・leanprover/lean4:v4.36.0・mathlib-fc4f59e577fe-lean4.36.0
+  - 出力の終わりの 2 行（字のまま）：
+    ```
+    == 通った：定理 1494・宣言 3231・leanprover/lean4:v4.36.0・mathlib-fc4f59e577fe-lean4.36.0
+       秒：作り 675.1・公理 13.8・核 687.4。CPU 秒 1625.3。メモリの最大 1.27 GB
+    ```
+  - 流した木：この枝の `75a1d6df9e43fccd58ce54479894be5fa4e65f1e`。`formal/` の木は PR の head `31b6a66938f4b404fc36b89802be19e971e02f9a` と同じ（木の hash `b88e5a2050591f64584fd99f123ba4e81b55d279`。未 commit の物は無し）。
+  - 公理：1475 定理が propext・Classical.choice・Quot.sound、2 定理が propext・Quot.sound、17 定理が無し。警告は、古い名・使わない引数や戦術などの物だけ。定理・宣言の数は PR の本文と同じ。
 
 ## 5. Minor（元 → 新）
 1. **187 の 277 行の括弧**：(2.4) が言うのは `ν_θ` と ν の差で、幾何の距離と ν の差（`½κ̂ξ_t²` の型）そのものではない。残りをどこで受けるかの字も無い。
@@ -88,10 +96,11 @@
 
 ## 7. 命令
 - `git diff -U0 <a> <b>`、`git diff --word-diff=plain --word-diff-regex='[A-Za-z0-9_`]+|[^[:space:]]' -U0 18b23654 31b6a669`、`git merge-tree --write-tree origin/main 31b6a669`（終了 0）
-- 台帳の名：`V-1087-deps`・`V-1087-public`・`V-1087-test`
+- Lean：`tools/ops/ledger.sh run V-1087-lean 1 2 -- python3 -I -B formal/check.py --max-gb 2 --min-avail-gb 16 --timeout 5400`（始める前の使えるメモリ 52 GB、台帳は「yes」）
+- 台帳の名：`V-1087-deps`・`V-1087-public`・`V-1087-test`・`V-1087-lean`
 
 ## 8. 言えない事
-- **Lean は組んでいない。** 全体の検査が通った事は PR の字で、確かめていない。
+- Lean の全体の検査が言うのは、書いた文が書いた仮定から出る事と、公理が 3 つの内の事まで。Lean の文が紙の文と同じ事や、紙の証明の全部は言わない（注と名を見た範囲は 4 節）。
 - 187 の証明の全部が ν の読みで成る事（2 節の 5 の範囲の外）。187・186・192 の証明そのものは引き直していない。
 - 直した句で足りるか（票と表の名指しの外の古い字は、「確かめ中」と「粘性が同じ時の」を探しただけ）。
 - `1028_ji.md` の「字」の列（判定／書き手）の分けの全部の行。#1012 の中身（前の判定による）。
