@@ -52,5 +52,11 @@ tm "置き場の道が相対" "out"
 tm "置き場の親が無い" "$T/nai/out"
 ln -s "$T/nai" "$T/kire"; tm "置き場が切れたリンク" "$T/kire"
 
+sj() { echo "{\"utc\": \"x\", \"e\": \"$1\", \"names\": [\"S2_h_48_1\"]}" >> "$T/out/namae.jsonl"; }
+atarashii; hon S2_l_48_1 済み; sj 走行中; sj 始めない; t "走行中から始めないへ戻した名は通る" 0 "$Z"
+atarashii; hon S2_l_48_1 済み; sj 始めない; sj 走行中; t "最後が走行中の名" 1 "$N"
+atarashii; hon S2_l_48_1 済み; sj 走行中; sj 止まった; sj 始めない; t "止まったが 1 度在る" 1 "$N"
+atarashii; hon S2_l_48_1 済み; sj 走行中; sj 始めない; mkdir -p "$T/out/hon/S2_h_48_1"; t "始めないでも途中の置き場が在る" 1 "$N"
+
 echo "結果：通る $ok 外れ $ng"
 [ "$ng" = 0 ]

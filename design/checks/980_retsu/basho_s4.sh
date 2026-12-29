@@ -10,12 +10,16 @@ tsuzuki() {
   local f=$O/hajime.json r=$O/namae.jsonl e n
   [ -d "$O" ] && [ -r "$O" ] && [ -x "$O" ] && [ -f "$f" ] && [ -r "$f" ] || return 1
   [ "$(grep -c '' "$f")" = 1 ] || return 1
-  # 名の記録に「止まった」が 1 つでも在る・「走行中」で「済み」の無い名が在れば、続きにしない（走りのディレクトリが無くても）
+  # 名の記録に「止まった」が 1 つでも在る・名の最後の札が「走行中」なら、続きにしない（走りのディレクトリが無くても）。
+  # 台帳が断った名は「走行中」の後に「始めない」へ戻る事が在るので、名ごとに最後の札を見る
   if [ -e "$r" ]; then
     [ -f "$r" ] && [ -r "$r" ] || return 1
     grep -aq '"e": "止まった"' "$r" && return 1
     while IFS= read -r n; do
-      grep -a '"e": "済み"' "$r" | grep -aqF "$n" || return 1
+      case $(grep -aF "$n" "$r" | grep -aE '"e": "(走行中|済み|始めない)"' | tail -n 1) in
+        *'"e": "済み"'* | *'"e": "始めない"'*) ;;
+        *) return 1 ;;
+      esac
     done < <(grep -a '"e": "走行中"' "$r" | grep -ao '"S[23]_[a-z0-9_]*"')
   fi
   [ "$(wc -l < "$f")" -le 1 ] && grep -qxE "\{\"commit\": \"$c\", \"mita\": \"$M\", \"dan\": 4, \"utc\": \"[^\"]+\"\}" "$f" || return 1
