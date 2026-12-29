@@ -8,6 +8,7 @@ the machine. decide(head_sha, comments) -> (ok, reasons). Per reviewer C (【C �
             "判定：" on the first line) -> UNREAD, which counts as NOT OK (fail-closed).
             A comment is a verdict comment if its body has the word 判定 or a 7+ hex hash anywhere; others (hand-offs)
             are skipped. So a 判定：要修正 on the second line makes an UNREAD verdict, never lets an older OK stand.
+            A comment headed 【V is a verdict comment even without 判定 or a hex hash (#917): unreadable -> UNREAD.
   latest    the latest verdict comment of each reviewer must be OK and must name the head on its first line (the short
             hash, 7+ hex characters, a prefix of the head sha).
 The format (docs/operations.md §8): first line `【C 監修】#N … head `abc1234` …：**判定：OK**` (or 判定：要修正), the
@@ -138,7 +139,7 @@ V_NEED = {"定理": ("独立", "通し", "最終"), "測り": ("独立", "一人
 
 def verdict(body):
     """'OK' | 'NG' | 'UNREAD' | None (not a verdict comment)."""
-    if "判定" not in body and not HEX.search(body):
+    if "判定" not in body and not HEX.search(body) and not body.lstrip().startswith(ROLES["V"]["heading"]):
         return None
     first = body.lstrip().split("\n", 1)[0]
     if first.startswith(ROLES["V"]["heading"]):
