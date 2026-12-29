@@ -4,7 +4,7 @@
 import json, os, shlex, shutil, signal, subprocess, sys, tempfile, time
 
 sys.dont_write_bytecode = True
-HEAD_ = "7c169116d3c82d39958ed78a45104d2551dbfd30"
+HEAD_ = "ed4414054318f445943540c446a15c47c822e513"
 HERE = os.path.dirname(os.path.abspath(__file__))
 T = tempfile.mkdtemp(prefix="v1104-")
 os.makedirs(T + "/tool"); os.makedirs(T + "/bin")

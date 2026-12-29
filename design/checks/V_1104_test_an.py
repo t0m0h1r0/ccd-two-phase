@@ -28,7 +28,7 @@ exec(compile(open(HERE_ + "/V_1104_test.py", encoding="utf-8").read(), HERE_ + "
 
 # 作った者の試験を、元の道具・案・壊した道具で
 import subprocess, sys, tempfile, shutil
-HEAD_ = "7c169116d3c82d39958ed78a45104d2551dbfd30"
+HEAD_ = "ed4414054318f445943540c446a15c47c822e513"
 KOWASU = {
     "元の道具": [], "案": KAE,
     "壊し：台本が居ない事を見ない": [("            return r, False\n", "            return r, True\n")],
