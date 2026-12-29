@@ -66,7 +66,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRIT
 | --- | --- | --- |
 | `tameshi_g7d2a.py` | 370（外れ 0） | 段 1 の台本 a の試しに、版の違い（1 本・半々・多い方・全部・17 の名ごと・欠け・余り・頭なし・FAIL と重なる・設定の違いと重なる）と `--mae` の受け方、`--dan` が無い事を足した |
 | `tameshi_d_g7a.py` | 17（外れ 0） | `D(t)` の手の答え、`cells` のずらし、状態の欠け |
-| `kiku_g7d2a.py` | 流している途中（結果は次の commit） | 台本を 1 か所ずつ違えて、試しが外れを出す事の確かめ |
+| `kiku_g7d2a.py` | 違えない台本は外れ 0、19 通りの全部で外れが出る | 台本を 1 か所ずつ違えて、試しが外れを出す事の確かめ |
 
 `tameshi_g7d2a.py` は、段 1 の台本 a を git から `design/checks/tmp_moto_*` に出して使い、終わりに消す。出る `usage:` の 2 行は、`--dan` が断られる試しの物。
 
