@@ -1,7 +1,7 @@
 """#1060 の小さい独立の模型 2 つ。CREST の台本は読まない・呼ばない。CREST の走りではない（数は模型の中だけの物）。
 G：相は半径 1 の円板 1 つ、中心 (c, 0)、c' = K.a（曲線の写し）。速度は多項式の流れ関数。Θ は 190 の 8 節の式を、この模型のために書き直した物
 C：#1033 の模型 C と同じ作り（周期の箱、三角の流れ関数、動く拘束 1 本、Θ は陽の場）。拘束が動く分の照らし
-使い方：python 1060_mokei.py G0 | G | C | T   出力は標準出力に JSON 1 行ずつ"""
+使い方：python 1060_mokei.py G0 | G | C | T0 | T <置き方>   出力は標準出力に JSON 1 行ずつ"""
 import sys, json, signal, numpy as np
 signal.alarm(34); np.set_printoptions(precision=6, linewidth=200)
 W, NS = .5, 64; P = np.arange(NS)*2*np.pi/NS; KF = np.fft.fftfreq(NS, 1/NS); KF[NS//2] = 0
@@ -85,7 +85,7 @@ class G:
         am = np.linalg.solve(Mh + sg*s.A + sg*s.kap*tau/2*np.outer(s.K, s.K), r - sg*s.kap*s.K*(c0 - tau/2*sg*(s.K @ zc))); c1 = c0 + tau*(s.K @ (am - sg*zc))
         f = mid(xs, lambda q: tau*(s.B(q) @ am)); X1 = (theta_new if mode == "I2" else theta_now)(f[n:], c1, nrep, f[:n]) if mode != "N" else f[:n]
         B1 = s.B(X1); R = 2*(Bh @ am) - V0; a1 = np.linalg.solve(s.gram(B1), s.dot(R, B1))
-        if info: e = lambda V, c: .5*float(s.w @ np.abs(V)**2) + s.kap*c*c/2; return np.r_[a1, c1], e(B1 @ a1, c1) - e(V0, c0) + tau*(am @ s.A @ am) - tau*(s.F @ am), .5*float(s.w @ np.abs(R - B1 @ a1)**2), zc, (s.dot(np.abs(V0)*0 + 1., Bh) if 0 else None)
+        if info: e = lambda V, c: .5*float(s.w @ np.abs(V)**2) + s.kap*c*c/2; return np.r_[a1, c1], e(B1 @ a1, c1) - e(V0, c0) + tau*(am @ s.A @ am) - tau*(s.F @ am), .5*float(s.w @ np.abs(R - B1 @ a1)**2), zc
         return np.r_[a1, c1]
     def formula(s, x):                                          # 紙の 4 節の式。曲線の形の微分は中心差分
         a, c = x[:-1], x[-1]; X = c + s.X0; B = s.B(X); M = s.gram(B); y = B @ a; z0 = c + np.exp(1j*P); n0 = np.exp(1j*P); ga, gt = s.gam(a, c); T = Th(z0, ga); th = T(X); de = 1e-3; F = s.rhs(x)
@@ -142,9 +142,16 @@ if __name__ == "__main__":
         out(hand="今 w の成分 -(1/4)∫(χ'^2+4χ²/r²)r dr", value=float(-.25*(w @ ((cp**2 + 4*ch**2/r**2)*r)))); F = (.25 - r/8)*cp + (1 - 1/r)*ch; out(hand="ア v の成分 -10∫F r^5 dr", value=float(-10*(w @ (F*r**5)))); out(hand="イ1 v の成分 -10∫(χ'/16+(1-1/r)χ/4) r^5 dr", value=float(-10*(w @ ((cp/16 + (1 - 1/r)*ch/4)*r**5)))); oneG(s, x, MODES)
     if k == "G": oneG(gen(), xg, MODES)
     if k == "C": modelC()
+    if k == "T0":                                                # G0 の例（半離散の解は動かない）で (ア)：外れ ÷ τ が 0 でない値に寄るか
+        s = G([{(1, 1): 1.}, IZ6], [0, 0], [0, 0], [0, 0], 0.); x0 = np.array([1., 0, 0]); T = .5; e = []
+        for n in (5, 10, 20):
+            x = x0.copy()
+            for _ in range(n): x = s.step(x, T/n, "A")
+            e.append(x - x0)
+        e = np.array(e); out(model="G0", mode="A", T=T, err=e, err_over_tau=np.linalg.norm(e, axis=1)/(T/np.array([5, 10, 20])), slope=np.log2(np.linalg.norm(e[:-1], axis=1)/np.linalg.norm(e[1:], axis=1)))
     if k == "T":                                                 # 一定の時間まで：傾きだけ
-        s = gen(); T = .8; ex = s.exact(xg, T, 40)
-        for md in ("now", "A", "U", "I1", "I2"):
+        s = gen(); T = .8; ex = s.exact(xg, T, 16)
+        for md in sys.argv[2:]:                                  # 1 回に 1 つか 2 つ
             e = []
             for n in (5, 10, 20, 40):
                 x = xg.copy()
