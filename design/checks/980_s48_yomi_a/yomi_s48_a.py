@@ -10,15 +10,15 @@ yomi_s48_a.py <hon> <kotei980.json> <表 980_LINES.md> <out.json>      <hon>：�
   線 8：面積の外れ ≤ 1e-12（k = 1..1280）、形の外れ ≤ 1e-5（k = 0..1280）、圧力の跳びの外れ ≤ 1e-6（k = 1..1280。R_A の式と名目の R の式の両方が内の時だけ内）
   床 F = Σ e_n（全部の歩。丸めは入れない）、e_n = 2 dual_s + dual_e + sqrt(rho_重 Phi_n/(tau mu)) (stop.theta + stop.map)
 語（走り 1 本。上から）
-  行 1 判定不能：NOT RUN（記録か終わりの行が無い）、INVALID（died・NaN や無限・欠け・頭や版や SHA-256 の違い・head の行が 1 本でない・bn.json の欠けや名の違い・記録の形の異常）
-  行 10 判定不能：床 F が有限でない（行 3・4 より先に見る）
+  行 1 判定不能：NOT RUN（記録か終わりの行が無い）、INVALID（died・NaN や無限・欠け・頭や版や SHA-256 の違い・head の行が 1 本でない・頭の sha256 の余りの名・歩の外の状態のファイル・bn.json の欠けや名の違い・記録の形の異常）
+  行 10 判定不能：床 F か恒等式の差が有限でない（行 3・4 より先に見る）
   行 3 判定不能：線 5 の外で、F > 1e-11（反復の残りと分けられない）
   行 4 未達　　：線 5 か 8 の外
   どれにも当たらない：語はまだ出ない（row・word は null）。線が全部内でも、合格の語は出さない
 組の語：未達が 1 本でも在れば未達、無くて判定不能が在れば判定不能、どちらも無ければ null。"""
 import os, sys
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"): os.environ[_v] = "1"
-import hashlib, importlib.util, json, math
+import hashlib, importlib.util, json, math, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HYOU = "f3e581bf41e6be8f880993bbf08a49eeed3b9954"
@@ -103,6 +103,8 @@ def _read_run(d, C, o):
     if not all(math.isclose(s["sg"], C["gamma"], rel_tol=1e-12) for s in steps): waru.append("sg が表と違う")
     h = head["sha256"] if isinstance(head["sha256"], dict) else {}; chigau = [n for n in FILES if h.get(n) != FILES[n]]
     if chigau: waru.append("頭の sha256 が、流している版 8447b7bf と違うか無い：" + "・".join(chigau))
+    amari = sorted(set(h) - set(FILES))
+    if amari: waru.append("頭の sha256 に、流している版の 17 に無い名：" + f.ji(amari))
     # 出口の記録と門の歩
     def deguchi():
         dg = A2.check_deguchi(d, C); need(dg.get("gate_sha256") == sha_file(d + "/gate.jsonl"), "deguchi.json の SHA-256 が gate と違う")
@@ -117,8 +119,10 @@ def _read_run(d, C, o):
         except (OSError, ValueError, ArithmeticError) as e: raise Bad(f"{n} が無いか読めない：{type(e).__name__}")
     miru(deguchi); miru(lambda: A2.check_gate(d, C)); miru(lambda: yomu(bn, "bn.json"))
     # 状態
-    gone = [n for n in [f"s_{i:03d}.npz" for i in range(C["M"] + 1)] + [f"st_{i:03d}.npz" for i in range(1, C["M"] + 1)] if not os.path.isfile(f"{d}/{n}")]
+    files = [f"s_{i:03d}.npz" for i in range(C["M"] + 1)] + [f"st_{i:03d}.npz" for i in range(1, C["M"] + 1)]; gone = [n for n in files if not os.path.isfile(f"{d}/{n}")]
     if gone: waru.append("状態のファイルの欠け：" + f.ji(gone))
+    soto = sorted(n for n in os.listdir(d) if re.fullmatch(r"st?_.*\.npz", n) and n not in set(files))
+    if soto: waru.append("歩 0〜1280 の外の状態のファイル：" + f.ji(soto))
     g = A2.Fields(); st = None if gone else miru(lambda: A2.read_states(d, C, g))
     if g.nan: waru.append("状態に NaN か無限の数")
     if st:
@@ -144,10 +148,16 @@ def yuka(data, C):
     return math.inf if math.isnan(F) else F
 
 
-def s0_word(l5, l8, F):
-    """元の紙 2 節の語の表の行 3・4・10。S0 に当たる行だけ。F が有限でなければ、線の内外に依らず行 10"""
+def koutou(data):
+    """恒等式の差（ident_dn_max）。どれかの歩で有限でなければ無限（max は後の歩の NaN を落とすので、歩ごとに見る）"""
+    v = [A1.identity(dict(steps=[s])) for s in data["steps"]]; return max(v) if all(map(math.isfinite, v)) else math.inf
+
+
+def s0_word(l5, l8, F, ident):
+    """元の紙 2 節の語の表の行 3・4・10。S0 に当たる行だけ。F か恒等式の差が有限でなければ、線の内外に依らず行 10"""
     out = [k for k, v in (("5", l5), ("8", l8)) if v["pass"] is False]
-    if not math.isfinite(F): return 10, "判定不能", "それ以外：床 F が有限でない（和が倍精度であふれた。値は null）" + ("。線 " + "・".join(out) + " は外" if out else "")
+    mugen = [n for n, v in (("床 F", F), ("恒等式の差", ident)) if not math.isfinite(v)]
+    if mugen: return 10, "判定不能", "それ以外：" + "・".join(mugen) + " が有限でない（倍精度であふれた。値は null）" + ("。線 " + "・".join(out) + " は外" if out else "")
     if not l5["pass"] and F > YUKA_SEN:
         return 3, "判定不能", "読めない：線 5 の外だが、床 F が 1e-11 を超える（反復の残りと分けられない）" + ("。**線 8 も外**（行 3 が先に当たる）" if "8" in out else "")
     if out: return 4, "未達", "線 " + "・".join(out) + " の外"
@@ -159,15 +169,15 @@ def judge_run(r):
     o = dict(status=r["status"], hyou_ok=r["hyou_ok"], complete=r["status"] == "OK", row=None, word=None, note=r["why"], lines={k: {"pass": None, "worst": None} for k in LINES},
              F=None, ident_dn_max=None, p_RA_max=None, p_nominalR_max=None)
     if r["status"] != "OK": o["row"], o["word"] = 1, "判定不能"; return o
-    st, cq, half = data["state"], data["curve"], C["M"] // 2; u, spd, F = [q["u"] for q in st], [q["spd"] for q in st], yuka(data, C)
+    st, cq, half = data["state"], data["curve"], C["M"] // 2; u, spd, F, ident = [q["u"] for q in st], [q["spd"] for q in st], yuka(data, C), koutou(data)
     o["lines"]["5"] = A1.line(max(max(u) - U_SEN, max(spd) - HAYASA_SEN)); o["lines"]["8"] = A1.line(max(cq[k] - v for k, v in SEN8.items()))
-    o["row"], o["word"], o["note"] = s0_word(o["lines"]["5"], o["lines"]["8"], F)
+    o["row"], o["word"], o["note"] = s0_word(o["lines"]["5"], o["lines"]["8"], F, ident)
     early = max(spd[:half + 1]); hi = max(spd[half:]) / early if early > 0 else None
     if hi is not None and hi > 1.1: o["note"] += "。後の半分で大きい（速さの最大。記録だけ）"
     if (cq["p_RA"] <= SEN8["p_RA"]) != (cq["p_R"] <= SEN8["p_R"]): o["note"] += "。圧力の 2 つの式が割れた"
     if cq["moved"]: o["note"] += f"。cells が替わった歩：{cq['moved']}"
     o.update(F=fin(F), u_rho_max=max(u), u_rho_max_k=u.index(max(u)), hayasa_max=max(spd), hayasa_max_k=spd.index(max(spd)), menseki_max=cq["area"], katachi_max=cq["shape"], p_RA_max=cq["p_RA"], p_nominalR_max=cq["p_R"],
-             ident_dn_max=fin(A1.identity(data)), kouhan_wari_zenhan=fin(hi), nensei_jikan_no_bai={"重い相": C["T"] * C["mu"] / C["heavy"] / (2 * C["R"]) ** 2, "軽い相": C["T"] * C["mu"] / min(C["rL"], C["rH"]) / (2 * C["R"]) ** 2})
+             ident_dn_max=fin(ident), kouhan_wari_zenhan=fin(hi), nensei_jikan_no_bai={"重い相": C["T"] * C["mu"] / C["heavy"] / (2 * C["R"]) ** 2, "軽い相": C["T"] * C["mu"] / min(C["rL"], C["rH"]) / (2 * C["R"]) ** 2})
     return o
 
 

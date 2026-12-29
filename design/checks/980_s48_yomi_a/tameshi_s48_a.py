@@ -183,6 +183,13 @@ def main(tmp, kotei, table):
     case("線 5 の内なら、F が大きくても語は出ない", F(1e-9), uchi)
     af = lambda s: dict(dual=[1e308] * M); jyuu = lambda out: lambda x: is_(10, "判定不能", out=out, note="有限でない")(x) and x["F"] is None
     case("F の和があふれる：線は内 → 行 10", af, jyuu([])); case("F の和があふれる：線 5 の外 → 行 10（行 3 より先）", both(uo, af), jyuu(["5"])); case("F の和があふれる：線 8 の外 → 行 10（行 4 より先）", both(af, lambda s: dict(curves={M: mk.kei(3, 2e-5)})), jyuu(["8"]), L)
+    def afureru(k, **kn):
+        def g(rows):
+            x = rows[2 + k]["rec"]; x["E_step"].update(before=1e308, after=-1e308); x["kn"].update(kn)
+        return lambda s: dict(rows=g)
+    ji = lambda out: lambda x: is_(10, "判定不能", out=out, note="恒等式の差 が有限でない")(x) and x["ident_dn_max"] is None and x["F"] is not None
+    case("恒等式の差があふれる（無限）→ 行 10", afureru(5), ji([])); case("恒等式の差が NaN（後の歩だけ）→ 行 10", afureru(900, work_s=1e308), ji([]), L)
+    case("恒等式の差があふれる：線 5 の外 → 行 10（行 4 より先）", both(uo, afureru(5)), ji(["5"]))
     # 線 8（別の数えの側の値と、内外）
     k0 = 640; sh = lambda a: {k: mk.kei(3, a) for k in range(k0, M + 1)}; ar = lambda e: {k: mk.kei(3, 0.0, 1 + e) for k in range(k0, M + 1)}; near = lambda v, w, t: math.isclose(v, w, rel_tol=t)
     case("線 8：面積が 1 + .99e-12 倍 → 内", lambda s: dict(curves=ar(.99e-12)), lambda x: uchi(x) and near(x["menseki_max"], .99e-12, 2e-3)); case("線 8：面積が 1 + 1.01e-12 倍 → 外", lambda s: dict(curves=ar(1.01e-12)), lambda x: soto8(x) and near(x["menseki_max"], 1.01e-12, 2e-3))
@@ -238,6 +245,7 @@ def main(tmp, kotei, table):
     case("頭の tau が NaN → 行 1", lambda s: dict(head=dict(tau=nan)), bad("head.tau")); case("頭の欄の欠け（muH が null）→ 行 1", lambda s: dict(head=dict(muH=None)), bad("欄の欠け"))
     for f in ("run980.py", "kotei980.json", "stop.py", "r3r_d.py"): case(f"頭の sha256 の {f} が違う → 行 1", lambda s, f=f: dict(head=dict(sha256={**Y.FILES, f: "0" * 64})), bad(f))
     case("頭の sha256 の theta.py が無い → 行 1", lambda s: dict(head=dict(sha256={a: b for a, b in Y.FILES.items() if a != "theta.py"})), bad("theta.py"))
+    case("頭の sha256 に余りの名が 1 つ → 行 1", lambda s: dict(head=dict(sha256={**Y.FILES, "curve.py": "0" * 64})), bad("curve.py"))
     # 出口の記録・門の歩・状態のファイル
     dg = lambda **k: lambda s: dict(ato=lambda d: mk.deguchi(d, H, **k)); rm = lambda f: lambda s: dict(ato=lambda d: os.remove(f"{d}/{f}"))
     for w, e, n in (("log の SHA-256 が違う", dg(log_sha256="0" * 64), "log と違う"), ("gate の SHA-256 が違う", dg(gate_sha256="0" * 64), "gate と違う"), ("commit が違う", dg(commit="0" * 40), "commit"), ("commit が無い", dg(commit=None), "commit"), ("歩の数が違う", dg(steps=720), "歩の数"), ("deguchi.json が無い（機械の確かめに外れた走り）", rm("deguchi.json"), "FileNotFound"), ("gate.jsonl が無い", rm("gate.jsonl"), "FileNotFound"), ("状態 s_ が 1 つ無い", rm("s_1280.npz"), "s_1280"), ("状態 st_ が 1 つ無い", rm("st_001.npz"), "st_001")): case(f"{w} → 行 1", e, bad(n))
@@ -246,6 +254,9 @@ def main(tmp, kotei, table):
     for w, e in (("無い", rm("bn.json")), ("空", kaku("")), ("途中で切れている", kaku('{"name": "S0_h')), ("並び", kaku("[]")), ("名が違う", bn(name=L)), ("名が無い", bn(name=None)), ("B_N が無い", bn(B_N=None)), ("B_N が nan", bn(B_N="nan")), ("B_N が無限", bn(B_N="+inf")), ("B_N が数の NaN", bn(B_N=float("nan"))), ("B_N が数でない字", bn(B_N="x"))): case(f"bn.json：{w} → 行 1", e, bad("bn.json"))
     case("bn.json：B_N が 0 は読める（値は比べない）", bn(B_N="0.0"), uchi)
     case("head の行が 2 本（head の後で切れて続きから）→ 行 1", rw(lambda q: q[:1] + q), bad("head の行")); case("head と lines が 2 本ずつ → 行 1", rw(lambda q: q[:2] + q), bad("head の行")); case("2 本目の head が歩の途中に在る → 行 1", rw(lambda q: q[:500] + q[:1] + q[500:]), bad("head の行"))
+
+    fuyasu = lambda a, b: lambda s: dict(ato=lambda d: os.link(f"{d}/{a}", f"{d}/{b}"))
+    for a, b in (("s_1280.npz", "s_1281.npz"), ("st_1280.npz", "st_1281.npz"), ("st_001.npz", "st_000.npz")): case(f"歩の外の状態のファイル {b} が在る → 行 1", fuyasu(a, b), bad(b))
 
     def gate10(d):
         with open(d + "/gate.jsonl") as f: q = f.readlines()
