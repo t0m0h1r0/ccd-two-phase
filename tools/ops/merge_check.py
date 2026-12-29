@@ -8,6 +8,7 @@ the machine. decide(head_sha, comments) -> (ok, reasons). Per reviewer C (【C �
             "判定：" on the first line) -> UNREAD, which counts as NOT OK (fail-closed).
             A comment is a verdict comment if its body has the word 判定 or a 7+ hex hash anywhere; others (hand-offs)
             are skipped. So a 判定：要修正 on the second line makes an UNREAD verdict, never lets an older OK stand.
+            A comment headed 【V is a verdict comment even without 判定 or a hex hash (#917): unreadable -> UNREAD.
   latest    the latest verdict comment of each reviewer must be OK and must name the head on its first line (the short
             hash, 7+ hex characters, a prefix of the head sha).
 The format (docs/operations.md §8): first line `【C 監修】#N … head `abc1234` …：**判定：OK**` (or 判定：要修正), the
@@ -136,9 +137,15 @@ V_BRANCH = re.compile(r"^[\w.-]+(?:/[\w.-]+)+$")
 V_NEED = {"定理": ("独立", "通し", "最終"), "測り": ("独立", "一人目"), "中": ("独立",), "軽": ()}
 
 
+def bare(body):
+    """No 判定 and no hex hash anywhere. Under the 【V heading it is still an (UNREAD) verdict (#917); it blocks as the
+    latest one, but never takes the place of an older verdict in one()'s sticky NG or in main's identity check."""
+    return "判定" not in body and not HEX.search(body)
+
+
 def verdict(body):
     """'OK' | 'NG' | 'UNREAD' | None (not a verdict comment)."""
-    if "判定" not in body and not HEX.search(body):
+    if bare(body) and not body.lstrip().startswith(ROLES["V"]["heading"]):
         return None
     first = body.lstrip().split("\n", 1)[0]
     if first.startswith(ROLES["V"]["heading"]):
@@ -377,7 +384,7 @@ def one(head_sha, comments, who, gate_only=None, v_check=None):
     if v != "OK":
         return False, "%s：最新の判定（%s）が OK でない（%s）" % (who, last["created_at"], "読めない" if v == "UNREAD" else "NG")
     for role in fillers(who):               # 枠を読む役が 2 つの時：今の head を名指す否は、ほかの役の後の OK で消えない
-        own = [c for c in mine if c["body"].lstrip().startswith(ROLES[role]["heading"])]
+        own = [c for c in mine if c["body"].lstrip().startswith(ROLES[role]["heading"]) and not bare(c["body"])]
         o = max(own, key=lambda c: c["created_at"]) if own else last
         if verdict(o["body"]) != "OK" and names_head(o["body"], head_sha):
             return False, "%s：役 %s の今の head への判定（%s）が OK でない" % (who, role, o["created_at"])
@@ -948,7 +955,7 @@ def main(argv):
         return v_reasons(body, head, files, branch, _full_sha, _fetch_at, _on_branch,
                          lambda a, b: (_compare_to(b)(a) or {}).get("status"))
     ok, reasons = decide(head, comments, files, extra, gate_only, branch, words, v_check)
-    c_ok, e_ok = (latest_ok(comments, s) for s in SLOTS)
+    c_ok, e_ok = (latest_ok([c for c in comments if not bare(c.get("body", ""))], s) for s in SLOTS)
     if c_ok is not None:                      # C's OK exists: its identity line is checked against the head
         first = c_ok["body"].lstrip().split("\n", 1)[0].lower()
         old = next((accepted[h] for h in HEX.findall(first) if h in accepted), None)
