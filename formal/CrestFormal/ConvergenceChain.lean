@@ -16,7 +16,7 @@ import CrestFormal.L2.Bootstrap
 5. 結論 `max_n 𝓔_n ≤ K·X`、`τΣa(e_m,e_m) + ¼Σ‖ζ′‖² ≤ K_D·X²`、`X = h^p + τ² + R + N_替^{1/2}h⁵`（`p` は変数、
    `N_替` ＝結びの表が替わる〔場所・歩〕の総数）。
 6. 名前つきの仮定 `N_替 ≤ C h^{−2}`（**(E2) の帰結**：187 の 5.2 節。`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る。
-   (E2) そのものから出る所は紙）。`N_替` で書いた紙の行（`SwRow`：端の層・補題 G の和・対の項の和）から、
+   (E2) そのものから出る所は、名前つきの仮定 (i)(ii) の下で `SwitchCount.inWin_of_E2`）。`N_替` で書いた紙の行（`SwRow`：端の層・補題 G の和・対の項の和）から、
    5.2 節の 3 の等式（`Run.pair_identity`・`Run.J_sum_identity`）で (J) の行を導く。**1 本の定理 `convergence_count`**
    （数え `N_替 ≤ C h^{−κ}` ⇒ `h^{5−κ/2}`）の 2 つの系が、(E2)（κ = 2）の 4 次と、(E2) なし（κ = 3）の 3.5 次。
    どちらの数えも、紙では帰納の窓の下の文（(E2) なしの側は 187 の【出 5】）。窓の中だけで仮定する形は 6c 節で、窓の字の無い数えを置く文は、
@@ -285,7 +285,7 @@ structure Run (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] where
   R : ℝ
   /-- 結びの表が替わる（場所・歩）の総数 `N_替`（187 の 5.2 節）。`N_替 ≤ C h^{−2}` は **(E2) の帰結**（187 の 5.2 節。
   `R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る：6c 節）で、
-  (E2) そのもの（悪い〔角・歩〕の総数 `≤ C_* h^{−2}`：厳密な界面と格子だけの条件）から出る所は紙。 -/
+  (E2) そのもの（悪い〔角・歩〕の総数 `≤ C_* h^{−2}`：厳密な界面と格子だけの条件）から出る所は、名前つきの仮定 (i)(ii) の下で `SwitchCount.inWin_of_E2`。 -/
   Nsw : ℝ
   /-- 歩 `n` の段の空間 `Z_m` -/
   Zm : ℕ → Submodule ℝ V
@@ -637,7 +637,7 @@ structure SwConsts.Valid (s : SwConsts) : Prop where
 /-- **結びの表が替わる数 `N_替` で書いた、(J) の行の部品**（5.2 節の 3 の紙の行。窓(M) の下）。
 系の側の名前つきの仮定 `N_替 ≤ C h^{−2}` は **(E2) の帰結**（187 の 5.2 節。`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る）。
 (E2) そのもの（悪い〔角・歩〕の総数
-`≤ C_* h^{−2}`）から出る所は紙。ここの行は `N_替` のどの値にも同じ形。 -/
+`≤ C_* h^{−2}`）から出る所は、名前つきの仮定 (i)(ii) の下で `SwitchCount.inWin_of_E2`。ここの行は `N_替` のどの値にも同じ形。 -/
 structure SwRow (c : Consts) (s : SwConsts) (R : Run V) : Prop where
   /-- **端の層**（補題 A、5.2 節の 2）：`‖G_M‖² ≤ K_A h⁹` -/
   layer_end : ∀ M ≤ R.N, R.Win c.ε c.q M → ‖R.Γ M M‖ ^ 2 ≤ s.KA * R.h ^ 9
@@ -1174,7 +1174,7 @@ theorem convergence_count (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwCons
 
 /-- **系 1：`N_替 ≤ C_c h^{−2}` ⇒ 4 次**。`max_n 𝓔_n ≤ K(h⁴ + τ² + R)`。
 仮定 `N_替 ≤ C_c h^{−2}` は (E2) の帰結（187 の 5.2 節。`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る）。
-限りを窓の中だけで仮定する形は `convergence_win_E2`。(E2) そのものから出る所は紙。 -/
+限りを窓の中だけで仮定する形は `convergence_win_E2`。(E2) そのものから出る所は、名前つきの仮定 (i)(ii) の下で `SwitchCount.inWin_of_E2`。 -/
 theorem convergence_count_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (Cc : ℝ) (hCc : 0 ≤ Cc) :
     ∃ K KD h0 : ℝ, 0 < h0 ∧ ∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] (R : Run V),
@@ -2015,7 +2015,7 @@ theorem crest_budget (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (
 
 /-- **系②・主（丸めの和の仮定つき：`LocalAll`・`LocalMax` の欄 (Z3)）：`N_替 ≤ C_c h^{−2}`（(E2) の帰結）⇒ 入力 4 次**。`q = 3`（今の仮定）で全部の箱 `F ≤ C h³`、最大の箱 `|Q_e| ≤ C h^{2.5}`。
 `q = 3.5`（**証明の無い仮定 (β₂) と、欄 (Z3)〔丸めの項の大きさ〕の下**。192 の 9・14 節、Issue #892）で全部の箱 `F ≤ C h^{3.5}`、最大の箱 `|Q_e| ≤ C h³`。
-最大の箱は**仮定つきの読み**（`LocalMax` の (Z2) の最大の列）。`N_替 ≤ C_c h^{−2}` が (E2) そのものから出る所は紙
+最大の箱は**仮定つきの読み**（`LocalMax` の (Z2) の最大の列）。`N_替 ≤ C_c h^{−2}` が (E2) そのものから出る所は、名前つきの仮定 (i)(ii) の下で `SwitchCount.inWin_of_E2`
 （帰結と言えるのは、`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る）。 -/
 theorem crest_budget_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts) (hl : l.Valid)

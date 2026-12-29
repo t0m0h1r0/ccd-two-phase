@@ -16,19 +16,25 @@ import CrestFormal.ConvergenceChain
 | **悪い**（角・歩） | `Bad`、総数は `(badSet S d (2N) w h).card` | 定め |
 | **(E2)**：C_w に依らない `C_*`、どの C_w にも `h ≤ h₀(C_w)` なら総数 `≤ C_* h^{−2}` | `E2 Cst hE S d N h`（`hE w` ＝紙の `h₀(C_w)`）。紙の量化の字と同じ事は `e2_family_iff` | **仮定** |
 | 数値の曲線は厳密な界面から `C_w h⁴` 以内（`C_w := C(K + 1)`） | `SwHyp.close`：窓 `𝓔_k ≤ w h⁴`（k ＜ M）の下で `|φ − d| ≤ C_d(w + 1)h⁴` | **仮定 (i)** |
-| 結びの表が替わる（場所・歩） | `Geo.tab q k ≠ Geo.tab q (k+1)`、総数は `swCount g M` | 定め |
+| 結びの表が替わる（場所・半歩） | `Geo.tab q k ≠ Geo.tab q (k+1)`、総数は `swCount g M`（紙の `N_替` は、この 3 倍まで：下の「読みの決め」） | 定め |
 | 角を通らずに替わるのは、軸に平行な接点が格子の線を越える時だけ | `SwHyp.cause`（`Geo.con k` ＝その半歩に、接点で替わり得る場所） | **仮定 (ii)** |
 | 1 歩に有界個 | `SwHyp.contact`（1 半歩に `c_接` 個以下） | **仮定 (ii)** |
-| （字に無い）1 つの角を読む表の場所は有界個 | `SwHyp.loc`（`c_表` 個以下） | **仮定** |
-| **`N_替 ≤ C(C_* + 1)h^{−2}`** | `inWin_of_E2`。`C_*′ = cntC = 2c_表C_* + 2c_接T/c₁`、`cntC_le` で `≤ (2c_表 + 2c_接T/c₁)(C_* + 1)` | 定理 |
+| （帰結の段落には無い。場所の数の倍は、3 節の (R) の箱の「定数倍は C に入れる」）1 つの角を読む表の場所は有界個 | `SwHyp.loc`（`c_表` 個以下） | **仮定** |
+| **`N_替 ≤ C(C_* + 1)h^{−2}`** | `inWin_of_E2`：`swCount ≤ cntC·h^{−2}`、`cntC = 2c_表C_* + 2c_接T/c₁`（`T/c₁` の分は、6 節の F8 の行の `C_*′ = C_* + T/σ` の 2 つめの項）、`cntC_le` で `≤ (2c_表 + 2c_接T/c₁)(C_* + 1)`。紙の `N_替` の限りは `3·cntC·h^{−2}`（3 倍は Lean の外） | 定理 |
 | `C_*` → K → `C_w(K)` → `h₀(C_w)` | `convergence_of_E2` の量化の並び | 定理 |
 
 **読みの決め**
 - 符号は 3 つの値（正・0・負：`SignType.sign`）で比べる。φ ＝ 0 の角を表がどちらの側に数えても、表の替わりは符号の替わりに入る。
-  `d = 0` は窓の内（w ≥ 0）なので、d の側では 0 の扱いは数に効かない。
+  `d = 0` は窓の内（w ≥ 0）なので、0 を片方の側に数える 2 値の読みに比べて増える悪い（角・半歩）は、次の半歩が窓の内の物だけで、
+  総数は 2 倍まで（`C_*` に入る）。
 - 符号の替わりは、紙のとおり t_k と t_{k+1} の値だけで見る（間で 2 度替わって戻る物は数えない。(E2) は弱い側）。
-  終わりの配置 t_{2N} には次の半歩が無いので、窓だけを見る。
-- `swCount` は（場所・**半歩**）の数で、（場所・歩）の数以上。（場所・歩）の数で成る行は、`CoreRows.mono`・`SwRow.mono` でこの数でも成る。
+  終わりの配置 t_{2N} には次の半歩が無いので、窓だけを見る（k ＜ 2N だけの読みより、仮定は**強い**側。足される数は 1 つの時刻の角
+  `≤ C/h` で、`C_*` に入る）。
+- `swCount` は、続く 2 つの配置の間で替わった（場所・半歩）の数。187 の `N_替`【量 11】は、1 歩ごとに続く 6 つの配置で数えるので、
+  同じ替わりを 3 歩まで重ねて数える：**`N_替 ≤ 3·swCount`**。だから紙の `N_替` の限りは `3·cntC·h^{−2}`。`swCount` で書いた行は、
+  紙の行の定数を 3 倍まで（根の中は √3 倍まで）大きく取った物。
+- `d`・`S`・k の時刻（`kτ/2`）は読み。**`d` は、走り（`φ`・`R`）を見ずに、厳密な界面だけから先に決めた物を当てる**
+  （`d := φ` と置くと、`E2` は数値の替わりの数の限りそのものになる）。`S` は格子の角の全部と読む。
 - 仮定 (i)(ii) は `w ≥ 0` だけで置く（負の w では、M ＝ 0 の窓が空で成り、(i) は空でない S で必ず破れる）。
 
 **Lean の外**：(E2) が今の界面で成る事（数えの定理 1・2）。(i)(ii) を今の CREST が満たす事。(i) を終わりの配置 M まで置ける事
@@ -88,7 +94,8 @@ open Classical in
 noncomputable def swSet {P Q A : Type*} (g : Geo P Q A) (L : ℕ) : Finset (Q × ℕ) :=
   (g.Qs ×ˢ Finset.range L).filter (fun x => g.tab x.1 x.2 ≠ g.tab x.1 (x.2 + 1))
 
-/-- **`N_替`**：歩 `0, …, M−1`（半歩 2M 個。終わりの配置 M も読む）に表が替わった（場所・半歩）の実の数。 -/
+/-- **表が替わった（場所・半歩）の実の数**：歩 `0, …, M−1`（半歩 2M 個。終わりの配置 M も読む）。
+187 の `N_替`【量 11】（続く 6 つの配置で、歩ごとに数える）は、この 3 倍まで（頭の「読みの決め」）。 -/
 noncomputable def swCount {P Q A : Type*} (g : Geo P Q A) (M : ℕ) : ℝ :=
   ((swSet g (2 * M)).card : ℝ)
 
@@ -314,7 +321,8 @@ theorem line_le_hE (Cd : ℝ) (hd hE : ℝ → ℝ) (w : ℝ) :
   unfold line
   exact (min_le_right _ _).trans (min_le_right _ _)
 
-/-- **(E2) と (i)(ii) ⇒ 窓の中の限り `N_替 ≤ C_*′h^{−2}`**。`convergence_win_E2` が仮定に置いていた字そのもの（`cnt = swCount g`）。 -/
+/-- **(E2) と (i)(ii)・歩の数 `steps`（(S) から `steps_le` が出す）⇒ 窓の中の限り `swCount ≤ cntC·h^{−2}`**。
+`convergence_win_E2` が仮定に置いていた字そのもの（`cnt = swCount g`）。 -/
 theorem inWin_of_E2 {P Q A V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {c : Consts}
     {R : Run V} {g : Geo P Q A} {ct cc : ℕ} {Cst Cd : ℝ} {hd hE : ℝ → ℝ} (hCd : 0 < Cd)
     (hh : 0 < R.h) (steps : ∀ M ≤ R.N, (M : ℝ) ≤ c.T / c.c1 * R.h ^ (-(2:ℝ)))
@@ -360,7 +368,8 @@ theorem inWin_of_E2 {P Q A V : Type*} [NormedAddCommGroup V] [InnerProductSpace 
 定数の束・`C_*`・`c_表`・`c_接`・`c_R` → `K`・`K_D` → `C_w = K(1 + c₂² + c_R)` → `C_d`・窓の線 `hd`・(E2) の線 `hE`（窓の定数に依ってよい）
 → `h₀`（`≤ hE(C_d(|C_w| + 1))`）→ 走り。
 
-走りごとの仮定：行（`N_替` の欄は実の数 `swCount g M`）、(i)(ii)（`SwHyp`）、**(E2)**（`E2`。走りの全部の半歩での悪い数）、
+走りごとの仮定：行（`N_替` の欄は実の数 `swCount g M`。紙の `N_替` はこの 3 倍までなので、行の定数はその分大きく取る）、(i)(ii)（`SwHyp`）、
+**(E2)**（`E2`。走りの全部の半歩での悪い数）、
 `Σb_n ≤ B`（窓の中だけ）、残差の線。**表の替わる数の限りは、仮定でなく結論**。 -/
 theorem convergence_of_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwConsts) (hs : s.Valid)
     (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (Cst : ℝ) (hCst : 0 ≤ Cst)
@@ -402,7 +411,7 @@ theorem convergence_of_E2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (s : SwCons
 
 走りは `ConvergenceChain.exRunW`（`𝓔_n > 0`・`Σb_n > 0`）。角 1 つ・場所 1 つ。**厳密な界面は角の上に止まっていて（`d = 0`）、どの半歩も悪い**。
 数値の側は `φ = (−1)^k h⁴`（差はちょうど `h⁴`）で、符号も表も半歩ごとに替わる。`C_* = 3`・`c_表 = 1`・`c_接 = 0`・`C_d = 1`。
-接点の場所は空（`c_接` の項は使わない）。φ と走りの誤差の間につながりは無く、CREST の走りではない。 -/
+接点の場所は空（`c_接` の項は使わない）。悪いは全部、窓の側（`d` の符号は替わらない）。角 1 つなので (E2) は歩の数から成る。φ と走りの誤差の間につながりは無く、CREST の走りではない。 -/
 
 section Example
 
