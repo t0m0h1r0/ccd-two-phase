@@ -596,7 +596,9 @@ for (w, s, y, k), v in sorted(G.items(), key=lambda q: (q[0][0], q[0][2], q[0][1
 print(f"割 0（Wh の G4。a 判定不能／b 合わせ待ち）：{KAZU['割 0']} 場合（FAIL も付けない訳も無い {KAZU['Wh で FAIL も付けない訳も無い（割 0 の母数）']} 場合のうち）")
 mz = [r for r in ROWS if not r["tan"]]; print(f"混ぜた場合 {len(mz)}：語の割れ {sum(bool(r['d']) for r in mz)}（一覧の番号の在る形 {sum(bool(r['d'] and r['goi']) for r in mz)}）、入口の割れ {sum(bool(r['e']) for r in mz)}（同じく {sum(bool(r['e'] and r['iri']) for r in mz)}）")
 print("## 8.2 一覧の外の割れ"); soto = [(w, r, d) for r in ROWS for w, d, y in (("語", r["d"], r["goi"]), ("入口", r["e"], r["iri"])) if d and not y]
-for w, r, d in soto[:60]: print(f"外・{w}・{r['s']}：{r['what']}（書き得るか {r['kaku']}）：" + "、".join(f"{k} a {v[0]}／b {v[1]}" for k, v in d.items()) + r["wake"])
+GG = collections.OrderedDict()
+for w, r, d in soto: GG.setdefault((w, r["s"], kata_(d), r["kaku"]), []).append(r)
+for (w, s, k, kk), v in sorted(GG.items(), key=lambda q: -len(q[1])): print(f"外・{w}・{s}・{kk}：{k}：{len(v)}（混ぜた物 {sum(not r['tan'] for r in v)}）：" + "／".join(r["what"] for r in ([r for r in v if r["tan"]] or v)[:6]))
 print(f"一覧の外の割れ {len(soto)}")
 print("## 8.3 割れると読んだが、割れなかった形"); nai = [(w, r, y) for r in ROWS if r["tan"] and not r.get("ochi") for w, d, y in (("語", r["d"], r["goi"]), ("入口", r["e"], r["iri"])) if y and not d]
 for w, r, y in nai: print(f"割れず 割 {ban(y)}・{w}・{r['s']}：{r['what']}")
