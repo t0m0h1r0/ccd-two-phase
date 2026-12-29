@@ -271,19 +271,31 @@ class Hashiri:
         s.aru = True
         L, bad = yomu_gyou(f)
         s.L, s.bad = L, bad
+        if not L and not any(l.strip() for _, l in bad):
+            return s.kimeru("NOT RUN", None, None, "log が空")
         hd = [q["head"] for q in L if "head" in q]
         hs = [h for h in hd if isinstance(h, dict)]
         s.hyou_ok = bool(hs) and all(h.get("hyou") == hyou == kz["hyou"]["Md"]["v"] == HYOU_SHA for h in hs)
         ten_ok = all(suu(h.get("ten")) and h["ten"] == TEN_SU for h in hs)
-        if not hs or not (s.hyou_ok and ten_ok):  # ten・hyou が違うか無い（頭の行が無い・読めないも）。died より先
+        yomeru = bool(hs)
+        if not hs:                               # 頭の行が途中で切れた時は、読める ten・hyou の字で照らす
+            for _, l in bad:
+                if '"head"' in l:
+                    h_ = re.findall(r'"hyou"\s*:\s*"([^"]*)"', l)
+                    t_ = re.findall(r'"ten"\s*:\s*([0-9]+(?:\.[0-9]+)?)\s*[,}]', l)      # 数の後ろが切れた物は読めたと見ない
+                    if h_ and t_:
+                        s.hyou_ok = all(x == hyou == kz["hyou"]["Md"]["v"] == HYOU_SHA for x in h_)
+                        ten_ok = all(float(x) == TEN_SU for x in t_)
+                        yomeru = True
+        if not yomeru or not (s.hyou_ok and ten_ok):  # ten・hyou が違うか無い。died より先
             try:
                 s.koe(hs or [{}], kz)
             except Hassan:
                 s.chui.append("超えは数えられない（式があふれる）")
-            if not hs:
-                return s.kimeru("INVALID", 1, "判定不能", "INVALID（この組の走りではない。P 統括へ）：頭（head）の行が無いか、読めない")
+            if not yomeru:
+                return s.kimeru("INVALID", 1, "判定不能", "INVALID（この組の走りではない。P 統括へ）：頭（head）の行が無いか、ten・hyou の字が読めない")
             return s.kimeru("INVALID", 1, "判定不能", "INVALID（この組の走りではない。P 統括へ）：" + "、".join(([] if s.hyou_ok else ["hyou が無いか、固定の表の SHA-256 と違う"]) + ([] if ten_ok else [f"頭の ten が無いか、{TEN_SU} でない"])))
-        chigai, nashi = s.settei(hs[0], kz, ks)
+        chigai, nashi = s.settei(hs[0], kz, ks) if hs else ([], [])     # 切れた頭のほかの欄は照らさない
         s.chigai = chigai
         kaku = (["頭の設定も違う：" + "・".join(chigai)] if chigai else []) + (["頭の欄が無い：" + "・".join(nashi)] if nashi else [])
         fail = [f"歩 {q['died']} で止まった（{q.get('why', '')}）" for q in L if "died" in q]
@@ -299,7 +311,7 @@ class Hashiri:
             return s.kimeru("FAIL", 2, "未達", "FAIL（行 2）：" + "、".join(fail), *kaku)
         if chigai:
             return s.kimeru("設定違い", None, None, "頭の設定が違う：" + "・".join(chigai), *kaku[1:])
-        amari = s.amari(kz) + (["始めの状態が、head の start_sha256 と違う"] if s.hajime_chigau(hs[0]) else [])
+        amari = s.amari(kz) + (["始めの状態が、head の start_sha256 と違う"] if hs and s.hajime_chigau(hs[0]) else [])
         if nashi or amari:
             return s.kimeru("INVALID", 1, "判定不能", *(["頭の欄が欠けた：" + "・".join(nashi)] if nashi else []), *(["余りの行ほか：" + "・".join(amari)] if amari else []))
         if not any("done" in q for q in L):

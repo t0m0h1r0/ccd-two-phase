@@ -233,7 +233,7 @@ GN = (None, H)
 baai("kire", {A: jk(lambda J: J[:-1])}, NR(), GN)
 baai("paused", {A: jk(lambda J: J[:5] + [dict(paused=2, secs=1.)])}, NR(), GN)
 baai("kakikake", {A: gyou_kowasu(lambda t: t[:4] + [t[4][:30]])}, NR(), GN)
-baai("kara", {A: gyou_kowasu(lambda t: [])}, IV(), GH(1))      # 頭の行が無い
+baai("kara", {A: gyou_kowasu(lambda t: [])}, NR(), GN)      # 空の log
 baai("kire_koe", {A: ryou(oku(s=lambda q: [-1.5e-3 * V(q), 1.5e-3 * V(q), 0., 0.]), jk(lambda J: J[:-1]))}, NR(), GN)
 nakusu = kw(lambda d: os.rename(d, d + ".doko"))
 baai("katahou_nai", {A: nakusu}, NR(), GN)
@@ -290,6 +290,24 @@ baai("gate_onaji", {A: gate_deguchi([1])})
 baai("deguchi_gate_nai", {A: deguchi(lambda q: q.pop("gate_sha256"))}, IV(), GH(1))
 baai("done_ato_resumed", {A: jk(lambda J: J + [dict(resumed=4), dict(paused=4, secs=1.)])})
 baai("done_ato_hoka", {A: jk(lambda J: J + [dict(x=1)])}, IV(), GH(1))
+
+
+# 頭の行が途中で切れても、ten・hyou が読めて表と同じなら先へ
+def atama(*ato, ten=None):
+    def f(t):
+        h = t[0][:t[0].index('"kn"')]
+        if ten is not None:
+            h = h.replace('"ten": 256', '"ten": ' + ten)
+        return [h + "\n"] + t[1:]
+    return gyou_kowasu(f)
+
+
+baai("atama_kire_ten_died", {A: ryou(shinu, atama())}, FD(), GD)
+baai("atama_kire_ten_nan", {A: ryou(jk(lambda J: rec(J, 2).update(work=math.nan)), atama())}, FD(), GD)
+baai("atama_kire_ten_done", {A: atama()}, IV(), GH(1))
+baai("atama_kire_ten_kire", {A: ryou(jk(lambda J: J[:-1]), atama())}, NR(), GN)
+baai("atama_kire_ten64_died", {A: ryou(shinu, atama(ten="64"))}, IV(), GH(1))
+baai("atama_kire_ten_tochuu_died", {A: ryou(shinu, gyou_kowasu(lambda t: [t[0][:t[0].index('"ten": 256') + 9] + "\n"] + t[1:]))}, IV(), GH(1))
 
 
 def tsukuru(na, kotei, saki):
