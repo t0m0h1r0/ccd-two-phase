@@ -10,6 +10,7 @@ from tools.ops import open_gate
 HAN, HYOU = "ea294080186557580102c8af618acd27bfdeb43c", "8c738eb8383bac42355b060465c7cc7af584dbc279668c63300b2e60e5d52bc7"
 KAMI = {"この紙": HAN + ":design/checks/980_LINES_G7_256.md", "元の表": "1d153bfaca16070163fccf5bc6de7ee43ab3f1e1:design/checks/980_LINES_G7.md", "読みの補い": "b8b83508b60aec1d2f7e7b80d2c72a1eef043180:design/checks/980_hosoku_G7.md"}
 KUMI = {1: "980-G7-256-dan1", 2: "980-G7-256-dan2"}      # 組の名（P 統括 8170934305 の「足す字」5 で確定）
+HOUSHIKI = dict(theta=.08, WT="mass", CQ=.01, DEEP=0)      # 表に数の無い、方式の設定（流す版 1ac5b366 の字）。違えば注意に書くだけ
 STEP_KI, KOTEI = "ac216ce456f7f2872295358e4b956b1b650b760e", "75b50249b7e13a89f4f613fb66127b79b756295645f6b77525c81019739d2007"      # 流す版 1ac5b366 の crest/step の木と、kotei980.json の SHA-256
 DAN = {1: ["P0_l_24_1", "PS_l_24_1", "PL_l_24_1", "PSe_l_24_1"], 2: [f"{k}_{d}_36_1" for d in "hl" for k in ("P0", "PS", "PL")] + [f"{k}_{d}_36_1" for d in "lh" for k in ("P0m", "PSm")]}
 TEN, U, UA, GA, RR, AMARI, SEN13, HI3, HI4 = 256, (1.2, .6), math.hypot(1.2, .6), .1, .26, 1.001, 1e-9, 1000., 10000.
@@ -30,14 +31,18 @@ def toru(q, *p):
         else: return None
     return q
 class Kiroku:
-    """走り 1 本の log。r = 歩 0 から続く記録、yometa = 読めた行の全部（途中が抜けた後の行も）。nan = 読めた行の、線に使う欄の有限でない数。nan_hoka = 壊れた行の中と、記録だけの欄の物（FAIL には数えず、並べる）"""
+    """走り 1 本の log。r = 歩 0 から続く記録、yometa = 読めた行の全部（途中が抜けた後の行も）。nan = 線に使う欄の有限でない数（壊れた行でも、欄の名が字で読めれば入れる：P 統括 8171322057）。nan_hoka = ほかの欄の物（FAIL には数えず、並べる）。kirehashi = 有限でない数の欄の名が決まらない、壊れた行の字"""
     def __init__(s, f):
-        s.head, s.lines, s.r, s.end, s.died, s.koware, s.nan, s.nan_hoka, s.yometa = None, None, [], None, None, [], [], [], []; s.b = open(f, "rb").read(); s.sha = hashlib.sha256(s.b).hexdigest(); L = s.b.decode("utf-8", "replace").split("\n"); L = L[:-1] if L[-1] == "" else L
+        s.head, s.lines, s.r, s.end, s.died, s.koware, s.nan, s.nan_hoka, s.yometa, s.kirehashi = None, None, [], None, None, [], [], [], [], []; s.b = open(f, "rb").read(); s.sha = hashlib.sha256(s.b).hexdigest(); L = s.b.decode("utf-8", "replace").split("\n"); L = L[:-1] if L[-1] == "" else L
         for i, l in enumerate(L):
             try: q = json.loads(l); assert isinstance(q, dict)
             except Exception:
                 s.koware.append(i + 1); s.died = s.died or ({"died": None, "why": "行が壊れている"} if '"died"' in l else None)
-                s.nan_hoka += [f"壊れた行 {i + 1}:{k}" for k in (*KN, "surf_U", "dumax_L", "dumax_H", "dsurf", "visc", "bad_w", *TOMARU) if re.search(rf'"{k}":\s*(NaN|-?Infinity)', l)] + ([f"壊れた行 {i + 1}:E_next"] if re.search(r'"E_next":\s*\[[^\],]*,\s*(NaN|-?Infinity)', l) else []); continue
+                for m in re.finditer(r"(?<![\w\"])(NaN|-?Infinity)(?![\w\"])", l):
+                    z = re.search(r'"([^"]+)":\s*(\[[^"{}]*)?$', l[:m.start()])      # すぐ前の欄の名（並びの中なら [ から先も）
+                    if not z: s.kirehashi.append(dict(gyou=i + 1, ichi=m.start(), ji=l)); continue
+                    k, b = z[1], z[2]; sen = b.count(",") == 1 and b.count("[") == 1 if k == "E_next" and b else b is None and k in (*KN, "surf_U", "dumax_L", "dumax_H", "dsurf", "visc", "bad_w", *TOMARU); (s.nan if sen else s.nan_hoka).append(f"壊れた行 {i + 1}:{k}")
+                continue
             if "died" in q: s.died = q
             elif "head" in q and s.head is None and not s.r: s.head = q["head"] if isinstance(q["head"], dict) else {}
             elif "lines" in q and s.lines is None: s.lines = q["lines"] if isinstance(q["lines"], dict) else {}
@@ -57,7 +62,7 @@ def atama(h, n, nise=""):
     if h is None: return [], [], ["頭が無い"]
     k, d, g, M, m, _ = kata(n); mi, mo = MU[d, m]; x = {}; kake = [p for p in ("ten", "hyou") if h.get(p) is None]
     chigai = [f"{p} = {h[p]!r}" for p, v in (("ten", TEN), ("hyou", HYOU)) if h.get(p) is not None and (h[p] != v or isinstance(h[p], bool))]; nc = 2*g//3
-    motome = dict(name=nise + n, kind=k, drop=d, pos="1", N=g, Nc=nc, M=M, NTH=(h["ten"] if su(h.get("ten")) else TEN)*nc, U=list(U), rL=1e-3 if d == "l" else 1000., rH=1., muL=mi, muH=mo, SGM=GA, R=RR, T=1., tau=1/M, center=[.5, .5], kn=True, kazu=None, force=False, load=False)
+    motome = dict(name=nise + n, kind=k, drop=d, pos="1", N=g, Nc=nc, M=M, NTH=(h["ten"] if su(h.get("ten")) else TEN)*nc, U=list(U), r=1000. if d == "l" else 1e-3, WL=(1e-3 if d == "l" else 1000.)/((1e-3 if d == "l" else 1000.) + 1.), rL=1e-3 if d == "l" else 1000., rH=1., muL=mi, muH=mo, SGM=GA, R=RR, T=1., tau=1/M, center=[.5, .5], kn=True, kazu=None, force=False, load=False)
     def onaji(a, b): return len(a) == len(b) and all(onaji(p, q) for p, q in zip(a, b)) if isinstance(b, list) and isinstance(a, list) else abs(a - b) <= 1e-12*abs(b) if su(a) and su(b) else type(a) is type(b) and a == b
     return chigai, [f"頭の {p} = {h[p]!r}（表は {v!r}）" for p, v in motome.items() if p in h and not onaji(h[p], v)], [f"頭の {p} が無い" for p in kake + [p for p in motome if p not in h]]
 class Hashiri:
@@ -72,7 +77,9 @@ class Hashiri:
         s.owari = q.end is not None and len(q.r) == s.M + 1 and not q.koware
         h = toru(q.head, "sha256", "kotei980.json")
         if h != KOTEI: s.chuui.append("頭に在る kotei980.json の SHA-256 が、流す版 1ac5b366 の物と違う（か、無い）：eps を確かめていない")
-        if q.nan_hoka: s.chuui.append(f"壊れた行の中か、記録だけの欄に、有限でない数（{len(q.nan_hoka)} 個）：{q.nan_hoka[:8]}")
+        a = [f"{p} = {toru(q.head, p)!r}（流す版は {v!r}）" for p, v in HOUSHIKI.items() if toru(q.head, p) != v]
+        if a: s.chuui.append("頭の、表に数の無い方式の設定が、流す版と違う（か、無い）：" + "・".join(a))
+        if q.nan_hoka: s.chuui.append(f"線に使わない欄に、有限でない数（{len(q.nan_hoka)} 個）：{q.nan_hoka[:8]}")
         s.E = s.SK = s.hi = s.K = None
         if s.chigai: return                               # この紙の走りでない：値を使わない
         s.ryou()
@@ -119,7 +126,7 @@ class Hashiri:
         if aru(dl, dh): s.hayai = np.maximum(dl, dh); s.hi = s.hayai/UA
         # ---- 線 15（止まらない）
         w = {p: float(np.max(st[p]/ln[p])) if ln[p] > 0 else math.inf for p in TOMARU if st[p] is not None and su(ln[p])}; s.koeta = [x for x in s.koe if x["sen"] == "15"]
-        s.sen["15"] = dict(ateru=True, **{"pass": s.owari and not s.koeta and not q.died and not q.nan and len(w) == 4 and bw is not None}, worst=max(w.values()) if w else None, worst_nani="stop ÷ lines の最大", stop_hi=w, bad_w_max=None if bw is None else float(bw.max()), done=q.end is not None, rec=len(q.r), rec_hazu=M + 1, soto_kazu=len(s.koeta))
+        s.sen["15"] = dict(ateru=True, **{"pass": q.end is not None and len(q.r) == M + 1 and not q.died and not s.koeta and all(st[p] is not None and su(ln[p]) and bool((st[p] <= ln[p]).all()) for p in TOMARU) and bw is not None and bool((bw == 0).all())}, worst=max(w.values()) if w else None, worst_nani="stop ÷ lines の最大", stop_hi=w, bad_w_max=None if bw is None else float(bw.max()), done=q.end is not None, rec=len(q.r), rec_hazu=M + 1, soto_kazu=len(s.koeta))
         # ---- 滴の動き（終わりの状態）と cells
         s.c = [toru(a, "cells") for a in q.r[1:]]; ok = all(isinstance(c, list) and len(c) == 2 and all(type(v) is int for v in c) for c in s.c)
         if not ok: s.kake.append("欄 cells")
@@ -157,7 +164,7 @@ class Hashiri:
         soto = [f"線 {i} の外（{s.n}、時刻 {s.sen[i]['soto_t'][0]:.4g} から {s.sen[i]['soto_kazu']} 歩）" for i in ("12", "13") if toru(s.sen.get(i), "pass") is False]
         # ---- 語の表（4.1 節。上から順）と、読みの順（ea294080 の 2 節）
         kowareta = "この組で壊れた"
-        se = ["頭の設定が表と違う（P 統括の 1 行まで、組の語を付けない）：" + "・".join(s.settei)] if s.settei else []; koe = s.narabe()
+        se = ["頭の設定が表と違う（P 統括の 1 行まで、組の語を付けない）：" + "・".join(s.settei)] if s.settei else []; koe = s.narabe() + [f"欄の名が決まらない、有限でない数の在る行 {x['gyou']}：…{x['ji'][max(0, x['ichi'] - 60):x['ichi'] + 60]}…" for x in q.kirehashi[:5]]
         if s.chigai: return s.oku("INVALID", 1, ["頭が、この紙と違う：" + "・".join(s.chigai)] + (["died も在る"] if q.died else []) + se + koe, P=True)
         if q.died: return s.oku("FAIL", 2, [kowareta, f"止まった歩 {q.died.get('died')}：{q.died.get('why')}"] + ([f"有限でない数 {q.nan[:5]}"] if q.nan else []) + se + koe, P=True)
         if q.nan: return s.oku("FAIL", 2, [kowareta, f"線に使う欄に、有限でない数（{len(q.nan)} 個）：{q.nan[:8]}"] + se + koe, P=True)
@@ -194,7 +201,7 @@ class Hashiri:
         if ok(s.SK):
             G = E - s.SK; a = np.minimum.accumulate(G)[:-1]; d = G[1:] - a; q = int(np.argmax(d)) + 1; p = int(np.argmin(G[:q])); x = float(E[q] - E[p] - (s.SK[q] - s.SK[p])); o[na[4]] = dict(sa=x, j=p, k=q, t_j=s.t[p], t_k=s.t[q], warE0=waru(x, E0), warEj=waru(x, float(E[p])))
     def dasu(s):
-        f, g, w = s.fuda; o = dict(fuda=f, gyou=g, kekka={"FAIL": "未達", "条件付き": "条件付き", "達成済み": "達成済み"}.get(f, "判定不能"), wake=w, P_toukatsu_he=getattr(s, "P", False), sen=s.sen, kiroku=s.kiroku, chuui=s.chuui, koe=s.koe, settei_chigai=s.settei, log_sha256=s.q.sha if s.q else None)
+        f, g, w = s.fuda; o = dict(fuda=f, gyou=g, kekka={"FAIL": "未達", "条件付き": "条件付き", "達成済み": "達成済み"}.get(f, "判定不能"), wake=w, P_toukatsu_he=getattr(s, "P", False), sen=s.sen, kiroku=s.kiroku, chuui=s.chuui, koe=s.koe, kirehashi=s.q.kirehashi if s.q else [], settei_chigai=s.settei, log_sha256=s.q.sha if s.q else None)
         if s.q and not s.chigai: o["kurabe"] = dict(E=None if s.E is None else s.E.tolist(), SK=None if s.SK is None else s.SK.tolist(), hi=None if s.hi is None else s.hi.tolist(), D_hi=[v/s.D[0] for v in s.D] if isinstance(s.D, list) and s.D and s.D[0] > 0 else None, haba=getattr(s, "haba", None))
         if s.q and s.q.died: o["tomatta"] = dict(k=s.q.died.get("died"), why=s.q.died.get("why"), rec=len(s.q.r))
         return o
