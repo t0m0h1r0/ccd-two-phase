@@ -300,7 +300,7 @@ items:
       - {note: "186", start: "**(S1) 安定**", sha: "529cf8eb11b06627"}
       - {note: "186", start: "**(S2) 空間の替わり**", sha: "bb31d2473c092a94"}
       - {note: "186", start: "**(S3) 比べる相手の直し", sha: "0a306f88767ab6f2"}
-      - {note: "186", start: "**(S5) 整合の 3 つ**", sha: "ef66e930e769283a"}
+      - {note: "186", start: "**(S5) 整合の 3 つ**", sha: "52b85b9f9d601dd7"}
       - {note: "186", start: "**(S6) Θ の分**", sha: "8f14002fec41d555"}
   - id: C.W1
     name: (W1) 重みつきの超近似（結びと M_C・M_T を保つ局所の準補間）
@@ -424,7 +424,7 @@ items:
     checked: ["T:885_naoshi3（design/checks/885_naoshi3.md）", "T:885_nameraka（design/checks/885_nameraka.md。別に導いた）"]
     at:
       - {note: "187", start: "| 【出 2】 |", sha: "a820d44687db8504"}
-      - {note: "187", start: "*(出2)*", sha: "fecb83b509f5ec54"}
+      - {note: "187", start: "*(出2)*", sha: "c29e40a465abee84"}
   - id: C.LemmaN
     name: 補題 N（比べる相手の節点の速度 K*_X̂v の ∂_s の有界と時間の替わり。h → 0 の文）
     kind: theorem
@@ -985,7 +985,7 @@ items:
       - {id: C.Sparts, meets: *mS}
     at:
       - {note: "186", start: "| T1 物理的整合性 |", sha: "980f085b9e070970"}
-      - {note: "186", start: "**T1 の帰着の全部の行**", sha: "07c2ee3ee6899b8b"}
+      - {note: "186", start: "**T1 の帰着の全部の行**", sha: "ccd312bc65f83caa"}
   - id: T.T2
     name: T2 CCD の近似
     kind: theorem
