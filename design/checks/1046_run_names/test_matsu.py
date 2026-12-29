@@ -247,8 +247,9 @@ def nijuu():
     mark = T + "/nihonme"
     open(T + "/shirushi.py", "w").write("import sys\nopen(sys.argv[1], 'w').close()\n")
     code, o = Run(["okosu", h.rec, "--mikomi", "60", "--", sys.executable, "-I", T + "/shirushi.py", mark]).end()
-    row("m3：生きた台本の在る記録では 2 本目を起こさない（符号 2）", code == 2 and "生きている" in o and not os.path.exists(mark) and alive(h.pid)
-        and o.split("\n")[1].split()[o.split("\n")[1].split().index("--yonda") + 1] == "0", o)
+    row("m3：生きた台本の在る記録では 2 本目を起こさない（符号 2）", code == 2 and "生きている" in o and not os.path.exists(mark) and alive(h.pid), o)
+    deta = o.split("\n")[1].split()
+    row("n1：断った時に出る待ちの命令は 0 から（まだ読んでいない停止を飛ばさない）", "matsu" in deta and deta[deta.index("--yonda") + 1] == "0", o)
     owaraseru(h)
 
 
