@@ -582,7 +582,8 @@ structure Core (c : Consts) (R : Run V) : Prop where
   紙は 187 の 6 節の 6′ 行の「(T) 相手の取り直し」：`‖c^{(N)}_n − c^{(n)}_n‖ ≤ 2C_a(h⁵ + τ² + h^{3/2}𝓔_n + h^{−1/2}S_n²)
   ≤ C_T(h⁴ + τ² + 𝓔_n)`（D1 #842 8082516731、確かめ C 8082534520。Lean の中の導きは `HorizonPartner`）。 -/
   T : ∀ M ≤ R.N, R.Win c.ε c.q M → ∀ n < M, ‖R.c M n - R.c n n‖ ≤ c.CT * (R.X c.p + R.Ed n)
-  /-- **(Rem) 残りの項の和**（まとめた行）：窓(M) の下で、視野 M の和の中の `𝓔_k`（k ≤ M）の上界 `m` のどれにも
+  /-- **(Rem) 残りの項の和**（まとめた行）。**結論と同じ強さに当たる**（(E2) つきの `p = 4` では、(J) の行を足した物で：
+  台帳 `docs/theory/deps.yaml` の頭の「lean の限り」）。窓(M) の下で、視野 M の和の中の `𝓔_k`（k ≤ M）の上界 `m` のどれにも
   `Σ_{n<M}(S_n + Φ_{n+1} − Φ_n) ≤ ½τΣa(e_m,e_m) + ¼Σ‖ζ′_n‖² + C_F X² + C_M X m + C_e h^θ m² + C_L Σ(τ + b_n)·max_{k≤n}𝓔_k²`
   （最後の和の `max_{k≤n}𝓔_k²` は 187 の 3.5 節・5.2 節の 4 の字。前の版は `𝓔_n²` で、2026-12-26 の Θ の行の直しの後は、紙から出ない強い仮定だった）。
   まとめた紙の行（187）：
@@ -1431,9 +1432,12 @@ noncomputable def Consts.Cwin3 (c : Consts) (Cc : ℝ) : ℝ := c.K * (1 + c.c2 
 窓 `h^{q+μ}`（`q + μ ≤ 7/2`）は、187 の 6 節の窓（(E2) なしの `𝓔 ≤ Kh^{3.5}`。残差つきは `R ≤ c₀h^{5/2+δ}`）を含む。残差の線 `R ≤ c₀h^{q+μ}` は `CoreRows` の欄。
 
 **使い道**：結論の初めの 3 つは、`convergence_count_noE2`・`crest_budget*_noE2`・`crest_budget_direct*_noE2`・`crest_total*_noE2`・
-`EnergyChain.prop_E_noE2`・`HorizonPartner` の `*_noE2_*` が走りに置く仮定「`Core`・`SwRow`・`N_替 ≤ C_ch^{−3}`」そのもの
+`EnergyChain.prop_E_noE2` が走りに置く仮定「`Core`・`SwRow`・`N_替 ≤ C_ch^{−3}`」そのもの
 （定数は `{ c with cN := √C_c }`、走りは `N_替` の欄に実の総数 `cnt N` を置いた `R.upto R.N (cnt R.N)`）。だから下流の、窓の字の無い数えは、
-この橋を通して実の総数で当てる（全部の歩の誤差の大きさを先に使わない）。 -/
+この橋を通して実の総数で当てる（全部の歩の誤差の大きさを先に使わない）。
+`HorizonPartner` の `*_noE2_*` の仮定は `Core` でなく `CoreRest` と `Partner`（か `PartnerFine`）なので、`M` ごとに `Core.of_partner` で `Core` を
+組んで橋に入れ、`CoreRest.of_core` で戻す手順が要る。
+下流のほかの仮定（`Link`・`LocalAllΩ`・`TotalLinkΩ`・`ERow`・`R ≤ c_Rh^{7/2}`）は、その走りについて別に要る。 -/
 theorem core_of_win_noE2 (c : Consts) (hc : c.Valid) (hp : c.p = 4) (hqμ : c.q + c.μ ≤ 7 / 2)
     (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM)
     (Cc : ℝ) (hCc : 0 ≤ Cc) (h₁ : ℝ → ℝ) (R : Run V) (cnt : ℕ → ℝ)

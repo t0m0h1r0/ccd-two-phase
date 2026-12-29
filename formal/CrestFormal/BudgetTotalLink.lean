@@ -69,7 +69,7 @@ structure TotalLinkΩ {ι : Type*} [Fintype ι] (c : Consts) (l : LinkConsts) (c
   β_sum : ∑ n ∈ range Rb.N, G.β n ≤ g.Kβ * Rb.h ^ Rb.p
   /-- 曲線の誤差の、1 歩ごとには抑えられない分の和（192 の 1 節の `G_n` の行。`p ≤ 4` で `Ch^{p−1/2}`、この内） -/
   G_sum : ∑ n ∈ range Rb.N, Rb.τ * G.Gn n ≤ g.KG * Rb.h ^ (Rb.p - 1)
-  /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴` -/
+  /-- 停止の線：標本の上の残りの歩の和は `K_ρh⁴`。`ρ` は**測った**隙間で、測りの反復の残りは線の外（受け先は `ω`） -/
   stop : ∑ n ∈ range Rb.N, G.ρ n ≤ g.Kρ * Rb.h ^ (4:ℝ)
   /-- 曲線の誤差：`‖ξ_{θ,n}‖_{H¹} ≤ C_Ξ(max_{k≤n}𝓔_k + X)`（187 の 5 節の (2.5)：
   `C_ξ(γ^{−1/2}𝓔_n + max_{k<n}𝓔_k + τ² + S_σ + h⁵ + max θ_k²)`。`S_σ ≤ CR` は X の内） -/
