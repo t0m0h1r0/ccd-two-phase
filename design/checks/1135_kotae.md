@@ -4,7 +4,7 @@
 
 # #1135 の答え：表が替わる数の限りを、(E2) そのものから出す
 
-**Lean は通った**（主の足し）：`90a2c5631740f9a0c8f55bc6ca3dbdf1b4976ccb` の木で、入口 `formal/check.py` の全体の検査が通った（定理 1526・宣言 3318、`leanprover/lean4:v4.36.0`、mathlib `fc4f59e577fe`。台帳の名 `T-1135-full2`、CPU 秒 1599。注を直す前の `95bcb519d967728d478c40ff49155d9722b84f9a` でも通っている：`T-1135-full`）。流したのは主で、V 検証の判定（版 `fb671519`）の「注と字の直し」を当てた後。版 3 の差の確かめ（8202874023）は、注と紙の字の Minor 3 だけの「要修正」で、版 4 で当てた。副の書いた字は、始めの流し（`T-1135-build1`）で例の数えの 2 か所（`DecidablePred` の合成）だけが通らず、主が `classical` を 2 か所足した（`T-1135-build2` で 1 ファイルが通った）。定理の文と仮定は、副の字のまま。通ったのは「仮定の欄の下で、推論の鎖が通る」事で、欄が今の CREST で成る事ではない。
+**Lean は通った**（主の足し）：版 4 の `576d3391bc25702bf4e5d472c40ac02c253ec70b` の木で、入口 `formal/check.py` の全体の検査が通った（定理 1526・宣言 3318、`leanprover/lean4:v4.36.0`、mathlib `fc4f59e577fe`。台帳の名 `T-1135-full3`、CPU 秒 1579.7、公理は propext・Classical.choice・Quot.sound だけ。その後の commit は、この紙の字だけ）。版 3 の `90a2c5631740f9a0c8f55bc6ca3dbdf1b4976ccb` でも通っている（`T-1135-full2`、CPU 秒 1599。注を直す前の `95bcb519d967728d478c40ff49155d9722b84f9a` でも通っている：`T-1135-full`）。流したのは主で、V 検証の判定（版 `fb671519`）の「注と字の直し」を当てた後。版 3 の差の確かめ（8202874023）は、注と紙の字の Minor 3 だけの「要修正」で、版 4 で当てた（版 4 の差の確かめの前）。副の書いた字は、始めの流し（`T-1135-build1`）で例の数えの 2 か所（`DecidablePred` の合成）だけが通らず、主が `classical` を 2 か所足した（`T-1135-build2` で 1 ファイルが通った）。定理の文と仮定は、副の字のまま。通ったのは「仮定の欄の下で、推論の鎖が通る」事で、欄が今の CREST で成る事ではない。
 
 ## 読んだ版
 main `1318eab3968c568bd006173262cfba75306c2af8` の上の `c0dae9d5`（問いの紙）。読んだ所：187 の 137 行・5.2 節（1240〜1300 行のうち、(E2)・帰結・数えの定理・循環の所）、`ConvergenceChain.lean`（頭の注・定数・`Run`・`Win`・`Core`・`SwRow`・6c 節・8 節の例）、`HorizonPartner.lean` の頭〜3 節、`EnergyChain.prop_E_win` の文、`formal/README.md`、`formal/check.py` の落とす書き方の行。Mathlib は、使う補題の名と形だけを共有の実体で見た（読むだけ）。
@@ -82,4 +82,4 @@ V 検証の版 3 の差の確かめ（`V_1135_sa2.md`。要修正：注と紙の
 - Minor 1（`N_替 ≤ 3·swCount` は、歩を M で切ると端の 3 つの半歩の分が別に付く）：`SwitchCount.lean` の頭の表と「読みの決め」、`swCount` と `convergence_of_E2` の注、`formal/README.md` の (99)、この紙の結論の 2・「数える単位」の行・「元の紙の字で気付いた所」・「直し」。
 - Minor 2（`inWin_of_E2` には `c_表` も要り、出るのは `swCount` の限り）：`ConvergenceChain.lean` の注の 5 か所、`formal/README.md` の (79)。
 - Minor 3（`d := φ` の `E2` は、限りを含む）：`SwitchCount.lean` の「読みの決め」、この紙の「`d`・`S`・k の時刻」の行。
-- Lean の検査は、版 4 では主が流す（まだ）。上の `T-1135-full2` の記録は版 3 の物。
+- Lean の検査は、版 4 の木 `576d3391bc25702bf4e5d472c40ac02c253ec70b` で主が流し、通った（`T-1135-full3`。頭の段）。
