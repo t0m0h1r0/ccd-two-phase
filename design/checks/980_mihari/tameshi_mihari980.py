@@ -225,6 +225,8 @@ def main(T):
         for title, v in (("NaN", NAN), ("Infinity", INF), ("-Infinity", -INF), ("有限", .5)):
             case(f"きれい：W の比の欄 {key} が {title}", W60, every(key, .1, v), set())
     case("比の欄の null は許さない", W60, every("e_L", .1, None), {3})
+    for title, v in (("NaN", NAN), ("Infinity", INF), ("-Infinity", -INF)):
+        case(f"W の st_K の {title} は許さない", W60, every("st_K", .1, v), {3})
     case("P の比の欄の +Infinity", P24, every("e_L", .1, INF), {3})
     case("P の st_K の NaN", P24, every("st_K", .1, NAN), {3})
     case("P の sat の NaN", P24, every("sat", .1, NAN), {3})
@@ -237,7 +239,7 @@ def main(T):
                      ("dual_s", lambda a: a["kn"].update(dual_s=NAN)), ("dual_e", lambda a: a["kn"].update(dual_e=INF)), ("stop.theta", lambda a: a["stop"].update(theta=NAN)), ("stop.map", lambda a: a["stop"].update(map=INF)), ("E_step.visc", lambda a: a["E_step"].update(visc=NAN))):
         case(f"S0 の {title} は有限が要る", S0, lambda r, f=f: r.edit(30, f), {3})
     # 種類ごとの許し（記録 1 行だけを見る）
-    for s, key, want in ((BL, "sat", False), (BL, "e_L", False), (BL, "st_K", False), (WL24, "e_L", True), (WL24, "st_K", True), (WL24, "sat", False), (S48, "sat", True), (S48, "st11_L", False)):
+    for s, key, want in ((BL, "sat", False), (BL, "e_L", False), (BL, "st_K", False), (WL24, "e_L", True), (WL24, "st_K", False), (WL24, "sat", False), (S48, "sat", True), (S48, "st11_L", False)):
         row(f"{s['name']} の {key} の NaN は" + ("許す" if want else "許さない"), M.rec_ok(rec_of(s, 30), M.spec(s["name"])) and M.rec_ok(dict(rec_of(s, 30), **{key: NAN}), M.spec(s["name"])) is want)
 
     def drop_at_30(add, pop):

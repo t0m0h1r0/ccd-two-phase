@@ -1,6 +1,6 @@
 副：V-980-mihari（台本 1 本と試し、副 1 人）
 枝：v/980-mihari
-先に見た物：固定の表 `f02234a8`（Wh_256・B_256）・`ea294080`（G7_256）・`ec57618c`（W_light_256）、元の表と補い（`7ecab963`・`8ac83410`・`696c4238`・`2032a2a4`・`1d153bfa`・`b8b83508`）、走りの台本の字（`1ac5b366`・`origin/n/980-dai` の `980_dai/`、`dc1ac14d` の `tameshi_dougu980.py`、`crest/step` の `stop.py`・`ts.py`・`ts_gate.py`、`8447b7bf` の `s48980.py`）、確かめの紙 `4de63459` の `KAKUNIN.md`、#980 の 8194801811・8173613033・8195009317・8195448187。目に入った値：表と投稿と台本の字が引く流す前の数と公開済みの数。走りの記録・状態・値、読みの台本、突き合わせの記録、8173596789 は開いていない
+先に見た物：固定の表 `f02234a8`（Wh_256・B_256）・`ea294080`（G7_256）・`ec57618c`（W_light_256）、元の表と補い（`7ecab963`・`8ac83410`・`696c4238`・`2032a2a4`・`1d153bfa`・`b8b83508`）、走りの台本の字（`1ac5b366`・`origin/n/980-dai` の `980_dai/`、`dc1ac14d` の `tameshi_dougu980.py`、`crest/step` の `stop.py`・`ts.py`・`ts_gate.py`、`8447b7bf` の `s48980.py`）、確かめの紙 `4de63459` の `KAKUNIN.md`、#980 の 8194801811・8173613033・8195009317・8195448187（8195477518 の中身は主から受けた）。目に入った値：表と投稿と台本の字が引く流す前の数と公開済みの数。走りの記録・状態・値、読みの台本、突き合わせの記録、8173596789 は開いていない
 
 # #980 の形の見張り
 
@@ -49,7 +49,7 @@ python design/checks/980_mihari/tameshi_mihari980.py 空の置き場
 | 1 | `sha256` の名はちょうど 17 個（`run980.py kotei980.json start145.py kotei980.py mondai980.py nami980.py kn980.py stop.py fastA.py fastpy.py r3t.py r3o2.py r3r_d.py r2space.py r2move.py r3g.py theta.py`）で、全部が流した版のファイルと同じ。`notes` は `W_h`・`B` が `wb980` の 3 つ、ほかは空 | `run980.py`、`wb980.py` |
 | 1 | `start_sha256` ＝ `s_000.npz` の `c1`。`Wh` は同じ位置の 4 本で同じ | `run980.py` |
 | 2 | 全部の行が読め、同じ鍵の重なりが無く、終わりに改行。`"died"` が無い。`rec.k` が 0〜M を順に 1 つずつ。`done` が 1 つで最後。型は `head lines rec resumed paused done` だけ。`resumed`・`paused` の歩は直前の歩 | `run980.py` の `main`・`old` |
-| 3 | 全部の行の数が有限で、`rec` に `null` が無い（例外は下の 1・2 だけ） | 8194801811、8195448187 |
+| 3 | 全部の行の数が有限で、`rec` に `null` が無い（例外は下の 1・2 だけ） | 8194801811、8195448187、8195477518 |
 | 3 | 歩 0：`E area mass_L mass_H u_rho umax_L umax_H dumax_L dumax_H kin_U surf_U n_own`、波は `dG dw_L dw_H` | `run980.py` の `more`、`dan980.py` の `YO` |
 | 3 | 歩 1〜：上に加えて `cells stop kn E_step work dsurf q_mid q_end resid bad_w step_secs step_cpu smin_all W_kappa rss_GB secs` | `run980.py`、`kumu980.py`、`dan980.py` |
 | 3 | `stop`：ちょうど `curve solve theta map curve_it theta_it`。`E_step`：`before after visc` | `stop.py`、`kumu980.py` |
@@ -67,7 +67,7 @@ python design/checks/980_mihari/tameshi_mihari980.py 空の置き場
 
 | # | 所 | 倒した側 |
 | --- | --- | --- |
-| 1 | 波 W の比の欄（P 統括 8195448187 の 2 で決まった） | **7 つを名で**：`e_L e_H st_L st_H st11_L st11_H st_K`。`W` の走り（`W_h`・`W_l`）の `rec` の直下で、有限でも有限でなくてもよい（NaN・±Infinity）。`null` は項 3。在る事は求めない（欄の組が歩で同じ事は見る）。引数では足せない |
+| 1 | 波 W の比の欄（P 統括 8195477518。8195448187 の 2 の 7 つから替わった） | **6 つを名で**：`e_L e_H st_L st_H st11_L st11_H`。`W` の走り（`W_h`・`W_l`）の `rec` の直下で、有限でも有限でなくてもよい（NaN・±Infinity）。`st_K` は有限を求め、有限でなければ項 3。`null` は項 3。在る事は求めない（欄の組が歩で同じ事は見る）。引数では足せない |
 | 2 | 床の S0（始めの速度 0。同 1 で決まった） | S0 の走りだけ、`sat`・`e_L`・`e_H` は有限でなくてよい。`dual_s`・`dual_e`・`stop.*`・`E_step.visc`・`area`・`mass_*`・`E` は有限を求める。P・B・W の `sat` には移さない |
 | 3 | `crest/step` が作る `rec` の欄の一覧は、読まない 4 つの側に在る | 知らない欄は、有限で、歩 1 からの組が同じなら認める。作りが歩で欄を替えるなら、正しい走りも項 3 |
 | 4 | `smin_all` などに、走りの作りから NaN が入るかは、読まない 4 つの中は言えない | 項 3 にする |
@@ -79,8 +79,6 @@ python design/checks/980_mihari/tameshi_mihari980.py 空の置き場
 | 10 | B の床 | `P0` の 2 本だけ。B の表の「W との差」の `W_*_48_1` は床でないので見ない |
 | 11 | `home` でずらせない時（`shift` が `None`） | `max\|j\| < N//8 + 2` なら、ずらさない形も認める |
 | 12 | 流していない走り | `1,2,3,4`（壊れた走りと同じ。`G7`・`Wh` は、段 2 の前に通すと段 2 の分がこうなる） |
-
-`st_K` は線・語・床に使われていない（主が確かめた：固定の表 `f02234a8`・`ec57618c` と、読みの台本 a・b（重い滴・軽い滴の今の版）を名で引いて、`st_K` を名指す行は 0。この副は台本 a・b を開いていない）。
 
 ## 見ていない事
 - 本物の走りの形に合うかは、1 本も照らしていない。欄の型は台本の字からの読み。
