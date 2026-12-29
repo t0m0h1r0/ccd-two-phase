@@ -8,7 +8,7 @@ OUT は、d だけの新しい空の置き場（a〜c の置き場を渡すと�
 d のどちらかが FAIL → この台本が起こした d の残りだけを PID で止める。a〜c の走り・置き場には触れない。止め方のファイルの名は、d の OUT の中の TOMERU_M4。
 人が見る物（台本は見ない）：a〜c の段 1 の読みと、P 統括が「d も流す」と名指した 1 行。a〜c の道具の走りが通っている事。a〜c が止まっている間に d の本を始めない事。重い走りは a〜c と合わせて同時 3 本まで。"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import m4980 as M, kumu980 as KU
-HIYOU, HIYOU_SEN, Q_SEN = 9.2, 20., 1.6      # HIYOU：q = 1 の時の 2 本のコア時間（門を含む。M4D_KOTAE.md の 1 節）。線 2 つは P 統括（表の 7 節の 3）
+HIYOU, HIYOU_SEN, Q_SEN = 9.2, 30., 3.2      # HIYOU：q = 1 の時の 2 本のコア時間（門を含む。M4D_KOTAE.md の 1 節）。線 2 つは P 統括（表の 7 節の 3）
 class M4d(M.M4):
     HY, NANI_ = "Md", "M4 の d"; DOUGU, DANS = "MD_l_24_1", {0: [], 1: ["MD_l_36_1", "MD_h_36_1"]}; ZENBU = DANS[1]; HIYOU_KEY, TSUGI = "hiyou_2", "V 検証の読みの後"
     def V(s, q, h): return KU.Vk(q, h)[-1]
