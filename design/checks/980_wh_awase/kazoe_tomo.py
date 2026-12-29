@@ -79,9 +79,17 @@ def ban_of(MH, ver):
     return MH.Ban(ver, {f: sha(git("show", f"{ver}:crest/step/{f}")) for f in KAKUSU})
 
 
+def hyou_aru(ban, k):
+    """版の数の紙の欄が、固定の表と合うか。欄が無ければ偽"""
+    try:
+        return bool(ban.ok and ban.hyou(k))
+    except (KeyError, TypeError, subprocess.CalledProcessError):
+        return False
+
+
 def ban_no_kizu(MH, ban, want):
     """きれいなはずの走りが項 1 で外れた時の手がかり：版の側で取れない・合わない名"""
-    return dict(sha=[k for k, v in sorted(want.items()) if ban.sha(k) != v], hyou=[k for k in MH.HYOU if ban.hyou(k) is None])
+    return dict(sha=[k for k, v in sorted(want.items()) if ban.sha(k) != v], hyou=[k for k in MH.HYOU if not hyou_aru(ban, k)])
 
 
 # ---------- 実物の形に足す物

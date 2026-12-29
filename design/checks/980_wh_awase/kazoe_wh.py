@@ -140,7 +140,7 @@ def yuka_ban(kind):
     if kind not in YB:
         for v in (YV, YOBI):
             b = BAN if v == YV else T.ban_of(MH, v)
-            if b.ok and b.hyou("SM" if kind == "S0" else "G7"):
+            if T.hyou_aru(b, "SM" if kind == "S0" else "G7"):
                 YB[kind] = (b, {k: b.sha(k) for k in MH.SHA_NAMES}, v)
                 break
         else:
@@ -155,7 +155,7 @@ def yuka_oku(root, name, ue=1e-11, f=None, h=None):
     M = round(n*n/1.8)
     K = round(.375*M)
     c = np.full(nc, .5 + .5j, complex)
-    kw = dict(T=1., tau=1/M, force=False, load=False, center=[.5, .5], notes={}, start_sha256=T.sha(c.tobytes()), sha256=dict(yuka_ban(kind)[1]))
+    kw = dict(T=1., tau=1/M if p0 else 1.8/n**2, force=False, load=False, center=[.5, .5], notes={}, start_sha256=T.sha(c.tobytes()), sha256=dict(yuka_ban(kind)[1]))
     if p0:
         rL, rH = (1e-3, 1.) if drop == "l" else (1000., 1.)
         kw.update(U=[1.2, .6], rL=rL, rH=rH, r=rH/rL, WL=rL/(rL + rH))
