@@ -72,8 +72,13 @@ class Make:
         if sp["rows"]: rows = sp["rows"](rows) or rows
         with open(d + "/log", "w") as f: f.writelines((q if isinstance(q, str) else json.dumps(q)) + "\n" for q in rows)
         with open(d + "/gate.jsonl", "w") as f: f.writelines('{"k": %d}\n' % k for k in [1, *range(10, M + 1, 10)])
-        s.deguchi(d, name)
+        s.deguchi(d, name); s.bn(d, name)
         if sp["ato"]: sp["ato"](d)
+
+    def bn(s, d, na, **k):
+        """bn980.py の終わりの 1 行の形（数は字）。k の値が None の欄は書かない"""
+        q = dict(name=na, B_N="1.2345678901234567e-10", L_minus="7.6207896051e-20", L_h="1.633628179866692", A="0.2123716634", keta=50); q.update(k)
+        with open(d + "/bn.json", "w") as f: f.write(json.dumps({a: b for a, b in q.items() if b is not None}) + "\n")
 
     def deguchi(s, d, name, **k):
         q = dict(name=name, steps=M, log_sha256=sha(d + "/log"), gate_sha256=sha(d + "/gate.jsonl"), commit=s.Y.HAN); q.update(k)
@@ -115,7 +120,6 @@ def main(tmp, kotei, table):
     # --- もとの 2 本 ---
     Y = load_mod(tool + "/yomi_s48_a.py", "yomi_s48_copy"); mk = Make(Y, tmp)
     for n in (L, H): mk.write(f"{hon}/{n}", n, mk.base())
-    with open(f"{hon}/{L}/bn.json", "w") as f: f.write("{}")
     opened, watch = [], [False]
 
     def hook(ev, a):
@@ -130,8 +134,8 @@ def main(tmp, kotei, table):
     if not all(results): owari(); raise SystemExit("もとの入力で外れ：ここで止める")
     te = M * (3e-16 + math.sqrt(1e-33 / (TAU * .01)) * 2e-18); check("床 F の手の数（密度は重い方）", all(math.isclose(x["F"], te, rel_tol=1e-9) for x in r.values()), (r[L]["F"], te))
     watch[0] = True; reads = {n: Y.read_run(f"{hon}/{n}", n) for n in (L, H)}; watch[0] = False
-    want = {f"{n}/{f}" for n in (L, H) for f in ["log", "deguchi.json", "gate.jsonl"] + [f"s_{k:03d}.npz" for k in range(M + 1)] + [f"st_{k:03d}.npz" for k in range(1, M + 1)]}
-    check("開くのは log・deguchi.json・gate.jsonl・状態だけ（bn.json は開かない）", {f for f in opened if not f.startswith("os.")} == want, sorted({f for f in opened if not f.startswith("os.")} ^ want)[:5])
+    want = {f"{n}/{f}" for n in (L, H) for f in ["log", "deguchi.json", "gate.jsonl", "bn.json"] + [f"s_{k:03d}.npz" for k in range(M + 1)] + [f"st_{k:03d}.npz" for k in range(1, M + 1)]}
+    check("開くのは log・deguchi.json・gate.jsonl・bn.json・状態だけ", {f for f in opened if not f.startswith("os.")} == want, sorted({f for f in opened if not f.startswith("os.")} ^ want)[:5])
 
     # --- 控え（試しの側だけ） ---
     npload, curve, kept, kc = np.load, Y.A1.Curve, {}, {}
@@ -177,7 +181,8 @@ def main(tmp, kotei, table):
     case("行 3：線 5 の外、F が 1e-11 のすぐ上 → 判定不能", both(uo, F(1e-11 * (1 + 1e-6))), lambda x: yomenai(x) and x["F"] > 1e-11)
     case("行 3：速さだけの外でも、F が大きければ判定不能", both(one("spd", 9, 2e-9), F(2e-11)), yomenai)
     case("線 5 の内なら、F が大きくても語は出ない", F(1e-9), uchi)
-    case("F の和があふれる：線 5 の外 → 行 3、F は null", both(uo, lambda s: dict(dual=[1e308] * M)), lambda x: yomenai(x) and x["F"] is None)
+    af = lambda s: dict(dual=[1e308] * M); jyuu = lambda out: lambda x: is_(10, "判定不能", out=out, note="有限でない")(x) and x["F"] is None
+    case("F の和があふれる：線は内 → 行 10", af, jyuu([])); case("F の和があふれる：線 5 の外 → 行 10（行 3 より先）", both(uo, af), jyuu(["5"])); case("F の和があふれる：線 8 の外 → 行 10（行 4 より先）", both(af, lambda s: dict(curves={M: mk.kei(3, 2e-5)})), jyuu(["8"]), L)
     # 線 8（別の数えの側の値と、内外）
     k0 = 640; sh = lambda a: {k: mk.kei(3, a) for k in range(k0, M + 1)}; ar = lambda e: {k: mk.kei(3, 0.0, 1 + e) for k in range(k0, M + 1)}; near = lambda v, w, t: math.isclose(v, w, rel_tol=t)
     case("線 8：面積が 1 + .99e-12 倍 → 内", lambda s: dict(curves=ar(.99e-12)), lambda x: uchi(x) and near(x["menseki_max"], .99e-12, 2e-3)); case("線 8：面積が 1 + 1.01e-12 倍 → 外", lambda s: dict(curves=ar(1.01e-12)), lambda x: soto8(x) and near(x["menseki_max"], 1.01e-12, 2e-3))
@@ -236,6 +241,11 @@ def main(tmp, kotei, table):
     # 出口の記録・門の歩・状態のファイル
     dg = lambda **k: lambda s: dict(ato=lambda d: mk.deguchi(d, H, **k)); rm = lambda f: lambda s: dict(ato=lambda d: os.remove(f"{d}/{f}"))
     for w, e, n in (("log の SHA-256 が違う", dg(log_sha256="0" * 64), "log と違う"), ("gate の SHA-256 が違う", dg(gate_sha256="0" * 64), "gate と違う"), ("commit が違う", dg(commit="0" * 40), "commit"), ("commit が無い", dg(commit=None), "commit"), ("歩の数が違う", dg(steps=720), "歩の数"), ("deguchi.json が無い（機械の確かめに外れた走り）", rm("deguchi.json"), "FileNotFound"), ("gate.jsonl が無い", rm("gate.jsonl"), "FileNotFound"), ("状態 s_ が 1 つ無い", rm("s_1280.npz"), "s_1280"), ("状態 st_ が 1 つ無い", rm("st_001.npz"), "st_001")): case(f"{w} → 行 1", e, bad(n))
+
+    bn = lambda **k: lambda s: dict(ato=lambda d: mk.bn(d, H, **k)); kaku = lambda t: lambda s: dict(ato=lambda d: open(d + "/bn.json", "w").write(t))
+    for w, e in (("無い", rm("bn.json")), ("空", kaku("")), ("途中で切れている", kaku('{"name": "S0_h')), ("並び", kaku("[]")), ("名が違う", bn(name=L)), ("名が無い", bn(name=None)), ("B_N が無い", bn(B_N=None)), ("B_N が nan", bn(B_N="nan")), ("B_N が無限", bn(B_N="+inf")), ("B_N が数の NaN", bn(B_N=float("nan"))), ("B_N が数でない字", bn(B_N="x"))): case(f"bn.json：{w} → 行 1", e, bad("bn.json"))
+    case("bn.json：B_N が 0 は読める（値は比べない）", bn(B_N="0.0"), uchi)
+    case("head の行が 2 本（head の後で切れて続きから）→ 行 1", rw(lambda q: q[:1] + q), bad("head の行")); case("head と lines が 2 本ずつ → 行 1", rw(lambda q: q[:2] + q), bad("head の行")); case("2 本目の head が歩の途中に在る → 行 1", rw(lambda q: q[:500] + q[:1] + q[500:]), bad("head の行"))
 
     def gate10(d):
         with open(d + "/gate.jsonl") as f: q = f.readlines()

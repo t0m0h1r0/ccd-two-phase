@@ -10,7 +10,8 @@ yomi_s48_a.py <hon> <kotei980.json> <表 980_LINES.md> <out.json>      <hon>：�
   線 8：面積の外れ ≤ 1e-12（k = 1..1280）、形の外れ ≤ 1e-5（k = 0..1280）、圧力の跳びの外れ ≤ 1e-6（k = 1..1280。R_A の式と名目の R の式の両方が内の時だけ内）
   床 F = Σ e_n（全部の歩。丸めは入れない）、e_n = 2 dual_s + dual_e + sqrt(rho_重 Phi_n/(tau mu)) (stop.theta + stop.map)
 語（走り 1 本。上から）
-  行 1 判定不能：NOT RUN（記録か終わりの行が無い）、INVALID（died・NaN や無限・欠け・頭や版や SHA-256 の違い・記録の形の異常）
+  行 1 判定不能：NOT RUN（記録か終わりの行が無い）、INVALID（died・NaN や無限・欠け・頭や版や SHA-256 の違い・head の行が 1 本でない・bn.json の欠けや名の違い・記録の形の異常）
+  行 10 判定不能：床 F が有限でない（行 3・4 より先に見る）
   行 3 判定不能：線 5 の外で、F > 1e-11（反復の残りと分けられない）
   行 4 未達　　：線 5 か 8 の外
   どれにも当たらない：語はまだ出ない（row・word は null）。線が全部内でも、合格の語は出さない
@@ -97,6 +98,7 @@ def _read_run(d, C, o):
     if hchigai: waru.append(A2.head_chigai(hchigai))
     if any(not isinstance(v, list) or len(v) > 2 for v in (r.get("cells") for r in recs if r.get("k") != 0) if v is not None): waru.append("歩の cells の形")
     waru += ijou; miru(lambda: A2.check_lines(rows))
+    if sum("head" in r for r in rows) != 1: waru.append("head の行が 1 本でない")          # head の後・歩 0 の前に切れて、続きから流すと起き得る
     if not all(s["work"] == 0 for s in steps): waru.append("外力の仕事が 0 でない（表は外力なし）")
     if not all(math.isclose(s["sg"], C["gamma"], rel_tol=1e-12) for s in steps): waru.append("sg が表と違う")
     h = head["sha256"] if isinstance(head["sha256"], dict) else {}; chigau = [n for n in FILES if h.get(n) != FILES[n]]
@@ -105,7 +107,15 @@ def _read_run(d, C, o):
     def deguchi():
         dg = A2.check_deguchi(d, C); need(dg.get("gate_sha256") == sha_file(d + "/gate.jsonl"), "deguchi.json の SHA-256 が gate と違う")
         need(dg.get("commit") == HAN, "deguchi.json の commit が、流している版 8447b7bf と違うか無い")
-    miru(deguchi); miru(lambda: A2.check_gate(d, C))
+    def bn():          # 線 7 は S0 に当てないので、値は比べない。在る・読める・名・有限だけ
+        with open(d + "/bn.json", encoding="utf-8") as h: b = json.load(h)
+        need(isinstance(b, dict) and b.get("name") == C["name"], "bn.json の名が走りと違うか無い"); v = b.get("B_N")          # 書き手は字で書く（bn980.py の nstr）
+        need(isinstance(v, (str, int, float)) and not isinstance(v, bool) and math.isfinite(float(v)), "bn.json の B_N が無いか有限の数でない")
+
+    def yomu(g, n):
+        try: g()
+        except (OSError, ValueError, ArithmeticError) as e: raise Bad(f"{n} が無いか読めない：{type(e).__name__}")
+    miru(deguchi); miru(lambda: A2.check_gate(d, C)); miru(lambda: yomu(bn, "bn.json"))
     # 状態
     gone = [n for n in [f"s_{i:03d}.npz" for i in range(C["M"] + 1)] + [f"st_{i:03d}.npz" for i in range(1, C["M"] + 1)] if not os.path.isfile(f"{d}/{n}")]
     if gone: waru.append("状態のファイルの欠け：" + f.ji(gone))
@@ -128,15 +138,16 @@ def _read_run(d, C, o):
 
 # ---------------- 線と語 ----------------
 def yuka(data, C):
-    """床 F。数があふれたら無限（1e-11 より大きい、と読む）"""
+    """床 F。和が倍精度であふれたら無限（行 10）"""
     try: F = A1.residual_sum(data, C, C["M"])
     except (OverflowError, ValueError): return math.inf
     return math.inf if math.isnan(F) else F
 
 
 def s0_word(l5, l8, F):
-    """元の紙 2 節の語の表の行 3・4。S0 に当たる行だけ"""
+    """元の紙 2 節の語の表の行 3・4・10。S0 に当たる行だけ。F が有限でなければ、線の内外に依らず行 10"""
     out = [k for k, v in (("5", l5), ("8", l8)) if v["pass"] is False]
+    if not math.isfinite(F): return 10, "判定不能", "それ以外：床 F が有限でない（和が倍精度であふれた。値は null）" + ("。線 " + "・".join(out) + " は外" if out else "")
     if not l5["pass"] and F > YUKA_SEN:
         return 3, "判定不能", "読めない：線 5 の外だが、床 F が 1e-11 を超える（反復の残りと分けられない）" + ("。**線 8 も外**（行 3 が先に当たる）" if "8" in out else "")
     if out: return 4, "未達", "線 " + "・".join(out) + " の外"
@@ -155,7 +166,6 @@ def judge_run(r):
     if hi is not None and hi > 1.1: o["note"] += "。後の半分で大きい（速さの最大。記録だけ）"
     if (cq["p_RA"] <= SEN8["p_RA"]) != (cq["p_R"] <= SEN8["p_R"]): o["note"] += "。圧力の 2 つの式が割れた"
     if cq["moved"]: o["note"] += f"。cells が替わった歩：{cq['moved']}"
-    if not math.isfinite(F): o["note"] += "。F の和が倍精度であふれた（値は null）"
     o.update(F=fin(F), u_rho_max=max(u), u_rho_max_k=u.index(max(u)), hayasa_max=max(spd), hayasa_max_k=spd.index(max(spd)), menseki_max=cq["area"], katachi_max=cq["shape"], p_RA_max=cq["p_RA"], p_nominalR_max=cq["p_R"],
              ident_dn_max=fin(A1.identity(data)), kouhan_wari_zenhan=fin(hi), nensei_jikan_no_bai={"重い相": C["T"] * C["mu"] / C["heavy"] / (2 * C["R"]) ** 2, "軽い相": C["T"] * C["mu"] / min(C["rL"], C["rH"]) / (2 * C["R"]) ** 2})
     return o
