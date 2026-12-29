@@ -42,5 +42,15 @@ atarashii; hon S2_l_60_1 済み; t "知らない名の本" 1 "$N"
 atarashii; : > "$T/out/hon"; t "hon がファイル" 1 "$N"
 atarashii; echo x > "$D/kaeta"; t "木に替えが在る" 1 "$Z"; rm "$D/kaeta"
 
+atarashii; hon S2_l_48_1 済み; echo '{"utc": "x", "e": "止まった", "names": ["S2_h_48_1"]}' >> "$T/out/namae.jsonl"; t "ディレクトリの無い止まった札" 1 "$N"
+atarashii; hon S2_l_48_1 済み; echo '{"utc": "x", "e": "走行中", "names": ["S2_h_48_1"]}' >> "$T/out/namae.jsonl"; t "ディレクトリの無い走行中の名" 1 "$N"
+atarashii; hon S2_l_48_1 走行中; hon S2_l_48_1 済み; t "走行中の後に済みは通る" 0 "$Z"
+atarashii; printf '\nx' >> "$T/out/hajime.json"; t "hajime.json の後ろのごみ" 1 "$N"
+tm() { local out rc; out=$(cd "$D" && O=$2 bash "$B"); rc=$?; if [ "$rc" = 1 ] && [ "$(sed -n 2p <<< "$out")" = "$N" ]; then echo "通る：$1"; ok=$((ok + 1)); else echo "外れ：$1（符号 $rc）"; ng=$((ng + 1)); fi; }
+tm "置き場の道が空" ""
+tm "置き場の道が相対" "out"
+tm "置き場の親が無い" "$T/nai/out"
+ln -s "$T/nai" "$T/kire"; tm "置き場が切れたリンク" "$T/kire"
+
 echo "結果：通る $ok 外れ $ng"
 [ "$ng" = 0 ]
