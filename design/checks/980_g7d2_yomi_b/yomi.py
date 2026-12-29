@@ -68,7 +68,13 @@ def get(a, *path):
 def read_log(f):
     head, lines, recs, done, died, broken, nonfin, kire = None, None, [], None, None, 0, set(), []
     ho = {}          # 有限でない数の在る欄 -> 歩
+    ev, hajime_ok, saigo_lines = [], None, None      # 頭・lines・歩の並び。1 行目が頭として読めたか（空の記録は None）
     for l in open(f, errors="replace").read().splitlines():
+        if hajime_ok is None and l.strip():          # 空の行だけの記録は「空の記録」（NOT RUN）
+            try:
+                hajime_ok = isinstance(json.loads(l)["head"], dict)
+            except Exception:
+                hajime_ok = False
         if '{"died"' in l:
             died = died or "（訳の行が壊れている）"
         try:
@@ -91,9 +97,13 @@ def read_log(f):
             continue
         if "head" in q:
             head = q["head"] if isinstance(q["head"], dict) else None
+            ev.append(("head", json.dumps(q, sort_keys=True), head))
         if "lines" in q:
             lines = q["lines"]
+            ev.append(("lines", json.dumps(q, sort_keys=True), None))
         if "rec" in q:
+            saigo_lines = lines
+            ev.append(("rec", None, None))
             recs.append(q["rec"] if isinstance(q["rec"], dict) else {})
         if "done" in q:
             done = q
@@ -112,7 +122,40 @@ def read_log(f):
         if any(num(v) and not math.isfinite(v) for v in done["E_next"][1:2]):
             nonfin.add("E_next")
             ho.setdefault("E_next", set()).add("終わり")
-    return dict(head=head, lines=lines, rec=recs, done=done, died=died, broken=broken, nonfin=sorted(nonfin), kire=kire, nonfin_ho={q: sorted(v, key=str) for q, v in ho.items()})
+    head, tsukutta, atama2 = atama_no_narabi(ev, head)
+    if saigo_lines is not None:
+        lines = saigo_lines          # 歩の記録を作った側の lines
+    return dict(tsukutta=tsukutta, atama2=atama2, atama_yomenai=hajime_ok is False, head=head, lines=lines, rec=recs, done=done, died=died, broken=broken, nonfin=sorted(nonfin), kire=kire, nonfin_ho={q: sorted(v, key=str) for q, v in ho.items()})
+
+
+def atama_no_narabi(ev, head):
+    """(照らす頭, 歩の記録を作った頭の一覧, 2 本の頭が認める形でないか)。P 統括 8190009453 の 1・5"""
+    heads, made, cur = [], [], None
+    for kind, _, h in ev:
+        if kind == "head":
+            cur = len(heads)
+            heads.append(h)
+        elif kind == "rec" and cur is not None and cur not in made:
+            made.append(cur)
+    tsukutta = [heads[j] for j in made] or heads[-1:]
+    if tsukutta:
+        head = tsukutta[-1]
+    H, Ls = [t for k, t, _ in ev if k == "head"], [t for k, t, _ in ev if k == "lines"]
+    ng = False
+    if len(H) > 1 or len(Ls) > 1:
+        # 認める形：歩の記録より前に、中身の同じ（頭, lines）の組だけが並び、後に頭も lines も無い
+        kinds = [k for k, _, _ in ev]
+        n = kinds.index("rec") if "rec" in kinds else len(kinds)
+        ng = not (kinds[:n] == ["head", "lines"] * (n // 2) and set(kinds[n:]) <= {"rec"} and len(set(H)) == 1 and len(set(Ls)) == 1)
+    return head, [h for h in tsukutta if h is not None], ng
+
+
+def jun_wa(v):
+    """歩の順の足し算（P 統括 8190009453 の 2）。sum・fsum は丸めを補うので使わない"""
+    s = 0.0
+    for x in v:
+        s += x
+    return s
 
 
 def by_k(L):
@@ -387,7 +430,7 @@ def one_run(out, name, prefix, dk, prior):
     """走り 1 本。prior：無しの走りの結果（乱れつきの走りに渡す）"""
     n = int(name.split("_")[2])
     M, d = STEPS[n], f"{out}/hon/{prefix}{name}"
-    res = dict(fuda=None, gyou=None, wake=[], sen={}, kiroku={}, atai={}, koe=[], settei=[], kowareta_no_ji=[], hajimenai=False)
+    res = dict(fuda=None, gyou=None, wake=[], sen={}, kiroku={}, atai={}, koe=[], settei=[], kowareta_no_ji=[], hajimenai=False, atama_yomenai=False, atama2=False)
     keep = dict(E=None, ok_hikaku=False, L=None, d=d)
 
     def fin(word, row, why):
@@ -405,12 +448,18 @@ def one_run(out, name, prefix, dk, prior):
         return fin("INVALID", 1, ["記録が読めない：" + type(e).__name__])
     keep["L"] = L
     h = L["head"]
-    res["settei"] = head_check(h, name, prefix, M)[0]
+    res["atama_yomenai"], res["atama2"] = L["atama_yomenai"], L["atama2"]
+    res["settei"] = list(dict.fromkeys(x for q in L["tsukutta"] for x in head_check(q, name, prefix, M)[0]))
+    yomenai_ji = ["頭の 1 行目が読めない"] if res["atama_yomenai"] else []
+    atama2_ji = ["頭・lines が 2 本以上で、同じ中身が歩の記録の前に並ぶ形でない"] if res["atama2"] else []
     miss = missing_fields(L, name, prefix, M, d)
     E, K = series(L, M)
     res["koe"] = overs(L, name, M, E, K)
+    for q in L["tsukutta"]:
+        if q.get("ten") not in (None, TEN) or q.get("hyou") not in (None, HYOU_SHA):
+            h = q
     if h is not None and (h.get("ten") not in (None, TEN) or h.get("hyou") not in (None, HYOU_SHA)):
-        extra = (["記録に died が在る"] if L["died"] is not None else []) + (["線の欄に有限でない数"] if L["nonfin"] else [])
+        extra = (["記録に died が在る"] if L["died"] is not None else []) + (["線の欄に有限でない数"] if L["nonfin"] else []) + yomenai_ji + atama2_ji
         return fin("INVALID", "頭", [f"頭の ten・hyou がこの紙と違う（ten={h.get('ten')!r}）。P 統括へ"] + extra)
     res["sen"]["15"] = line15(L, M)
     full_E, full_K = all(v is not None and math.isfinite(v) for v in E), all(v is not None and math.isfinite(v) for v in K)
@@ -419,22 +468,23 @@ def one_run(out, name, prefix, dk, prior):
         res["atai"]["E"] = E
         res["atai"]["E0"] = E[0]
     if full_K:
-        res["atai"]["sumK"] = math.fsum(K)
+        res["atai"]["sumK"] = jun_wa(K)
     R = L["rec"]
     du = [max(a["dumax_L"], a["dumax_H"]) / U_ABS for a in R if num(a.get("dumax_L")) and num(a.get("dumax_H"))]
     if is_nashi(name):
         if du:
             w, k = top(du)
-            res["sen"]["13"] = dict(ok=bool(len(du) == M + 1 and all(x <= 1e-9 for x in du)), worst=w, k=k, sen=1e-9)
+            sorou = len(du) == M + 1 and all(map(math.isfinite, du))
+            res["sen"]["13"] = dict(ok=bool(all(x <= 1e-9 for x in du)) if sorou else None, worst=w, k=k, sen=1e-9)
     else:
         acc, w, where, ok = 0.0, None, None, True
         for k in range(M + 1):
             if E[k] is None or E[0] is None or acc is None:
-                ok = False
+                ok = None          # そろわない：内とも外とも言わない（超えは koe に出る）
                 break
             rhs = 1.001 * E[0] + acc
             if not (math.isfinite(rhs) and math.isfinite(E[k])):
-                ok = None if ok else False          # 有限でない数の先は、線 12 の内とも外とも言わない
+                ok = None          # 有限でない数の先は、線 12 の内とも外とも言わない
                 break
             if not E[k] <= rhs:
                 ok = False
@@ -445,16 +495,21 @@ def one_run(out, name, prefix, dk, prior):
                 acc = acc + K[k] if K[k] is not None else None
         if w is not None:
             res["sen"]["12"] = dict(ok=ok, worst_koe=w, worst_koe_wari_E0=over_zero(w, E[0]), k=where)
+    # P 統括 8190009453 の 3：頭の 1 行目が読めず died が無ければ INVALID（G7 の語は group_word で付けない）
+    if res["atama_yomenai"] and L["died"] is None:
+        return fin("INVALID", 1, yomenai_ji + (["線の欄に有限でない数（" + "、".join(L["nonfin"]) + "）"] if L["nonfin"] else []) + atama2_ji + settei_ji(res) + miss)
     if L["died"] is not None or L["nonfin"]:
         why = (["died：" + L["died"]] if L["died"] is not None else []) + (["有限でない数が出た（走り " + name + "）：" + "、".join(f"欄 {q}・歩 {L['nonfin_ho'].get(q, [])[:5]}" for q in L["nonfin"])] if L["nonfin"] else [])
         # 無しの走りは、FAIL でも、終わっていて 𝓔′ がそろえば比べに使う（行 3 と D。元の表の 1 節は「流れていない・終わっていない時」）
-        if (is_nashi(name) and L["died"] is None and L["done"] is not None and not L["broken"] and not res["settei"] and full_E
+        if (is_nashi(name) and L["died"] is None and L["done"] is not None and not L["broken"] and not res["settei"] and not res["atama2"] and not res["atama_yomenai"] and full_E
                 and [a.get("k") for a in R] == list(range(M + 1))
                 and not state_check(dk, d, L, M)[1]):
             keep.update(E=E, ok_hikaku=True)
-        return fin("FAIL", 2, why + ["この組で壊れた"] + settei_ji(res))
+        return fin("FAIL", 2, why + ["この組で壊れた"] + yomenai_ji + atama2_ji + settei_ji(res))
     if res["settei"]:
-        return fin("INVALID", "設定", settei_ji(res) + miss)
+        return fin("INVALID", "設定", settei_ji(res) + atama2_ji + miss)
+    if res["atama2"]:
+        return fin("INVALID", 1, atama2_ji + miss + (["読めた超えが在る（koe）"] if res["koe"] else []))
     if L["done"] is None:
         return fin("NOT RUN", "NOT RUN", ["done も died も無い（切れた：メモリ・時間・人。訳は記録から分からない）"] + (["読めた行に超えが在る（koe。P 統括へ）"] if res["koe"] else []))
     # 状態・記録
@@ -512,7 +567,7 @@ def one_run(out, name, prefix, dk, prior):
     res["sen"]["行3"] = g3
     g4 = None
     if not is_nashi(name):
-        s = math.fsum(K)
+        s = jun_wa(K)
         g4 = not s > E[0] / 10000
         res["sen"]["行4"] = dict(ok=g4, sumK=s, sen=E[0] / 10000, hi=over_zero(s, E[0] / 10000) if E[0] > 0 else "割れない")
     last = range(3 * M // 4, M)
@@ -546,7 +601,15 @@ def group_word(runs, dans, han_chigai):
     o.update(settei_no_chigai=settei, koe_no_aru_NOT_RUN_INVALID=koe, han_no_chigai=han_chigai)
     ji = [n for n, r in runs.items() if r["kowareta_no_ji"]]
     o.update(atarashiku_hajimenai=any(r["hajimenai"] for r in runs.values()), kowareta_gyou_no_ji_no_aru_hashiri=ji)
-    for n in [*han_chigai, *settei, *koe, *ji]:
+    yomenai = [n for n, r in runs.items() if r["atama_yomenai"]]
+    tomeru_go = [n for n in yomenai if runs[n]["fuda"] != "FAIL"]
+    atama2 = [n for n, r in runs.items() if r["atama2"]]
+    o.update(atama_yomenai=yomenai, atama2=atama2)
+    if yomenai:
+        o["bun"].append("頭の 1 行目が読めない走りが在る（P 統括へ）：" + "・".join(yomenai))
+    if atama2:
+        o["bun"].append("頭が 2 本以上で認める形でない走りが在る（札は INVALID か FAIL。P 統括へ）：" + "・".join(atama2))
+    for n in [*han_chigai, *yomenai, *atama2, *settei, *koe, *ji]:
         if n not in o["P_toukatsu_e"]:
             o["P_toukatsu_e"].append(n)
     if ji:
@@ -556,10 +619,13 @@ def group_word(runs, dans, han_chigai):
     if settei:
         o["G7"] = "付けない（P 統括の 1 行まで）"
         o["bun"].append("頭の設定が表と違う走りが在る。G7 の組の語を付けない：" + "・".join(settei))
+    if tomeru_go:
+        o["G7"] = ATAMA_GO
+        o["bun"].append("頭が読めず died の無い走りが在る。G7 の組の語を付けず P 統括へ：" + "・".join(tomeru_go))
     if han_chigai:
         o["G7"] = HAN_GO
         o["bun"].append("走りの版（頭の sha256）が Y と違う走りが在る。多数決はしない。G7 の組の語を付けず P 統括へ（走りごとの SHA と線の内外を並べる）：" + "・".join(han_chigai))
-    if settei or han_chigai:
+    if settei or han_chigai or tomeru_go:
         pass
     elif fail:
         o["bun"].append("FAIL が在るので、B を待たずに G7 は「未達」。残りを（流れている物も）止める")
@@ -576,6 +642,7 @@ def group_word(runs, dans, han_chigai):
 
 
 HAN_GO = "付けない（走りの版。P 統括へ）"
+ATAMA_GO = "付けない（頭が読めない。P 統括へ）"
 
 
 def yomu(out, dan, gate, prefix="", dk=None, repo=REPO):
@@ -589,24 +656,25 @@ def yomu(out, dan, gate, prefix="", dk=None, repo=REPO):
         dk = dkyoku.Dkyoku(repo)
     names = [n for k in dans for n in DAN[k]]
     want = han_sha256(repo)
-    runs, prior, heads = {}, {}, {}
+    runs, prior, heads, tsukutta = {}, {}, {}, {}
     for name in sorted(names, key=lambda x: not is_nashi(x)):
         r, keep = one_run(out, name, prefix, dk, prior)
         runs[name] = r
         heads[name] = (keep["L"] or {}).get("head")
+        tsukutta[name] = (keep["L"] or {}).get("tsukutta", [])
         if is_nashi(name):
             h = (keep["L"] or {}).get("head")
             keep["ok_hikaku"] = keep["ok_hikaku"] and r["gyou"] not in ("頭", "設定", "NOT RUN") and h is not None
             prior[name] = keep
     runs = {n: runs[n] for n in names}
-    # 頭の読める走りは Y と照らす。頭が読めない走りは照らせない：語は表の字のまま（壊れた行でも行 2）で、名だけ並べる
-    chigai = {n: d for n in names if heads[n] is not None and (d := han_check(heads[n], want))}
-    fumei = [n for n in names if heads[n] is None and runs[n]["fuda"] != "NOT RUN"]
+    # 版は、歩の記録を作った側の頭を Y と照らす。読める頭が無い走りは照らせない（atama_yomenai に名が出る）
+    chigai = {}
+    for n in names:
+        for q in tsukutta[n]:
+            d = han_check(q, want)
+            if d:
+                chigai.setdefault(n, {}).update(d)
     word = group_word(runs, dans, chigai)
-    word["han_fumei"] = fumei
-    if fumei:
-        word["P_toukatsu_e"] += [n for n in fumei if n not in word["P_toukatsu_e"]]
-        word["bun"].append("頭が読めず、走りの版を照らせない走りが在る。組の語は表の字のまま。P 統括へ：" + "・".join(fumei))
     sha = {n: (h or {}).get("sha256") for n, h in heads.items()}
     cells = [n for n, r in runs.items() if r["kiroku"].get("cells_owari") not in (None, [0, 0])]
     return dict(han=dict(VERSIONS, Y=HAN_Y, Y_sha256=want), dan=dan, yurushi=permits, hashiri=runs, hashiri_sha256=sha, kami_no_go=word, cells_ga_0_de_nai=cells,

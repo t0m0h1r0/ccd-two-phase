@@ -126,6 +126,13 @@ class Maker:
         L += spec.get("raw", [])
         if spec.get("atama_kowareta"):
             L[0] = L[0][:-7]
+        if "atama2" in spec:      # もう 1 組の（頭, lines）。h・l で中身を替える。ato なら歩 0 の記録の後に置く
+            q = spec["atama2"]
+            pair = [json.dumps(dict(head=q.get("h", dict)(head))), json.dumps(dict(lines=q.get("l", dict)(lim), CQ=0.01))]
+            if q.get("atama_dake"):
+                pair = pair[:1]
+            i = 3 if q.get("ato") else 0
+            L[i:i] = pair
         if spec.get("empty"):
             L = []
         for f in ("log",):
@@ -276,7 +283,31 @@ def cases():
     add("han_to_fail_betsu", 2, {ph: dict(sha=other), ps: dict(died=50)}, {ps: FAIL}, hg)
     add("han_to_settei", 2, {ph: dict(sha=other, head=dict(muL=0.02))}, {ph: INV}, hg)
     add("atama_kowareta_died", 2, {ph: dict(atama_kowareta=True, died=50)}, {ph: FAIL}, fu)
-    add("atama_kowareta", 2, {ph: dict(atama_kowareta=True)}, {ph: INV}, no)
+    ag = yomi.ATAMA_GO
+    add("atama_kowareta", 2, {ph: dict(atama_kowareta=True)}, {ph: INV}, ag)
+    add("atama_kowareta_kire", 2, {ph: dict(atama_kowareta=True, cut=40)}, {ph: INV}, ag)
+    add("atama_kowareta_yuugen", 2, {ph: dict(atama_kowareta=True, set=[(5, ["kn", "before_U"], nan)])}, {ph: INV}, ag)
+    add("atama_kowareta_hoka_died", 2, {ph: dict(atama_kowareta=True), ps: dict(died=50)}, {ph: INV, ps: FAIL}, ag)
+    add("atama_kowareta_nashi", 1, {p0: dict(atama_kowareta=True)}, {p0: INV, **{n: INV for n in L24}}, ag)
+    # 頭 2 本（8190009453 の 1・5）
+    full = lambda **kw: (lambda d: dict(d, **kw))
+    two = lambda n, ch, want, g, dan=1: add("atama2_" + n, dan, ch, want, g)
+    two("onaji", {ps: dict(atama2={})}, {}, no)
+    two("onaji_kire", {ps: dict(atama2={}, cut=0)}, {ps: NR}, no)
+    two("muL_mae", {ps: dict(atama2=dict(h=full(muL=0.02)))}, {ps: INV}, no)
+    two("muL_ushiro", {ps: dict(head=dict(muL=0.02), atama2=dict(h=full(muL=0.01)))}, {ps: INV}, tk)
+    bad = lambda d: dict(d, sha256=other(d["sha256"]))
+    good = lambda d: dict(d, sha256=dict(yomi.han_sha256(yomi.REPO)))
+    two("han_mae", {ps: dict(atama2=dict(h=bad))}, {ps: INV}, no)
+    two("han_ushiro", {ps: dict(sha=other, atama2=dict(h=good))}, {ps: INV}, hg)
+    two("ten_mae", {ps: dict(atama2=dict(h=full(ten=64)))}, {ps: INV}, no)
+    two("ten_ushiro", {ps: dict(head=dict(ten=64), atama2=dict(h=full(ten=256)))}, {ps: INV}, no)
+    two("lines", {ps: dict(atama2=dict(l=full(solve=2e-11)))}, {ps: INV}, no)
+    two("atama_dake", {ps: dict(atama2=dict(atama_dake=True))}, {ps: INV}, no)
+    two("ayumi_no_ato", {ps: dict(atama2=dict(ato=True))}, {ps: INV}, no)
+    two("died", {ps: dict(atama2=dict(h=full(muL=0.02)), died=50)}, {ps: FAIL}, fu)
+    two("nashi", {p0: dict(atama2=dict(h=full(muL=0.02)))}, {p0: INV, **{n: INV for n in L24}}, no)
+    add("jun_wa", 1, {ps: dict(set=[(1, ["kn", "work_e_U"], 0.5)])}, {ps: YOMENU}, no)
     add("dan2_PSm_soto", 2, {"PSm_h_36_1": dict(E={300: 1.002 * E0})}, {"PSm_h_36_1": FAIL}, fu)
     return c
 

@@ -209,7 +209,18 @@ def main(out):
     w = R["han_to_fail_betsu"]["kami_no_go"]
     row("版：FAIL が在っても組の語は付けず、FAIL の名は並べる", w["FAIL"] == ["PS_l_24_1"] and w["G7"] == yomi.HAN_GO, w)
     w = R["atama_kowareta_died"]["kami_no_go"]
-    row("版：頭が読めない走りは名を並べて P へ。語は表の字のまま", w["han_fumei"] == ["PS_h_36_1"] and "PS_h_36_1" in w["P_toukatsu_e"] and not w["han_no_chigai"] and w["G7"] == "未達", w)
+    row("頭が読めず died：FAIL → 未達、読めない事を書く", w["atama_yomenai"] == ["PS_h_36_1"] and "PS_h_36_1" in w["P_toukatsu_e"] and w["G7"] == "未達" and any("読めない" in b for b in w["bun"])
+        and "頭の 1 行目が読めない" in R["atama_kowareta_died"]["hashiri"]["PS_h_36_1"]["wake"], w)
+    w = R["atama_kowareta"]
+    row("頭が読めず died 無し：語を付けず、読めない事を書く", w["kami_no_go"]["atama_yomenai"] == ["PS_h_36_1"] and "頭の 1 行目が読めない" in w["hashiri"]["PS_h_36_1"]["wake"], w["kami_no_go"])
+    s = k("jun_wa")
+    one = s["atai"]["sumK"]
+    first = (s["atai"]["E"][0] + s["atai"]["E"][1]) * (79000 + 1000) * 2.0 ** -53 + 0.5
+    row("ΣK_n は歩の順の足し算（丸めを補わない）", one == first and s["sen"]["行4"]["sumK"] == first and yomi.jun_wa([1.0, 2.0 ** -53, 2.0 ** -53]) == 1.0, (one, first))
+    row("そろわない走りの線 12・13 は ok=None、超えは koe に残る", k("kire_sen12")["sen"]["12"]["ok"] is None and k("kire_sen13", "P0_l_24_1")["sen"]["13"]["ok"] is None
+        and k("died")["sen"]["12"]["ok"] is None and k("kire_sen12")["koe"] and k("sen12_soto")["sen"]["12"]["ok"] is False and k("sen13_soto", "P0_l_24_1")["sen"]["13"]["ok"] is False)
+    w = R["atama2_han_mae"]["kami_no_go"]
+    row("頭 2 本：版は記録を作った側で照らす", not w["han_no_chigai"] and w["atama2"] == ["PS_l_24_1"] and R["atama2_han_ushiro"]["kami_no_go"]["han_no_chigai"], w)
     row("版：そろった記録では違いが空", not R["yoi_dan2"]["kami_no_go"]["han_no_chigai"] and not R["yoi_dan1"]["kami_no_go"]["han_no_chigai"])
     row("版：Y から作る鍵は 17 で、名の重なりが無い", len(yomi.han_sha256(yomi.REPO)) == len(yomi.HAN_FILES) == 17)
     row("本物の門は 1 度も呼ばれていない", not REAL)
