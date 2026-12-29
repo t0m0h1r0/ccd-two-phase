@@ -4,15 +4,15 @@
 import json, os, shlex, shutil, signal, subprocess, sys, tempfile, time
 
 sys.dont_write_bytecode = True
-HEAD_ = "7d94531ba756388c6d4d193a4c1266dd8758cca5"
+HEAD_ = "7c169116d3c82d39958ed78a45104d2551dbfd30"
 HERE = os.path.dirname(os.path.abspath(__file__))
 T = tempfile.mkdtemp(prefix="v1104-")
 os.makedirs(T + "/tool"); os.makedirs(T + "/bin")
 TOOL = T + "/tool/run_names.py"
 with open(TOOL, "wb") as f:
     f.write(subprocess.run(["git", "-C", HERE, "show", HEAD_ + ":tools/ops/run_names.py"], check=True, stdout=subprocess.PIPE).stdout)
-if os.path.exists(HERE + "/V_1104_new.py"):   # 直しの案を当てた形でも流す時だけ置く
-    exec(open(HERE + "/V_1104_new.py", encoding="utf-8").read())
+if globals().get("AN"):   # V_1104_test_an.py から：直しの案を当てた形
+    AN(TOOL)
 os.symlink(sys.executable, T + "/bin/python3")
 ENV = {"PATH": T + "/bin", "PYTHONDONTWRITEBYTECODE": "1", "LC_ALL": "C.UTF-8"}
 sys.path.insert(0, T + "/tool")
@@ -250,8 +250,53 @@ def main():
     row(f"A4・A5 知らせを読んだ直後に台本が落ちる（_miru {cnt[0]} 回）：残りの名を出すか、次の命令を出す", nxt(o) is not None or (code == 4 and "m1" in o), (code, o))
 
 
+class Tokei:
+    """偽の時計（この中だけ）。sleep は進めるだけ"""
+    def __init__(self, at=()):
+        self.t, self.at, self.naga = 1e9, list(at), 0.0
+    def monotonic(self): return self.t - 5e8
+    def time(self): return self.t
+    def sleep(self, s):
+        self.t += s
+        while self.at and self.t >= self.at[0][0]:
+            self.at.pop(0)[1]()
+
+
+def jikan():
+    """見込み 4 時間（2 倍は 8 時間）を、既定の 6600 秒の打ち切りのまま、偽の時計で"""
+    import contextlib, io
+    def nagasu(q, yonda, at=(), mikomi=14400.0):
+        c = Tokei(at); RN.time = c; t0 = c.t; got = []; a = dict(yonda=yonda, hajimari=None)
+        try:
+            while len(got) < 20:
+                b, s = io.StringIO(), c.t
+                with contextlib.redirect_stdout(b):
+                    code = RN.matsu(q.rec, a["yonda"], mikomi, hajimari=a["hajimari"])
+                o = b.getvalue(); got.append((code, c.t - s, c.t - t0, o))
+                if code != 5:
+                    break
+                w = shlex.split(nxt(o)); a = dict(yonda=int(w[w.index("--yonda") + 1]), hajimari=float(w[w.index("--hajimari") + 1])); c.t += 60
+        finally:
+            RN.time = time
+        return got
+    q = H("j"); os.killpg(q.w.p.pid, signal.SIGKILL); q.w.end(); q.say(["hajime", "s1"]); y = len(RN._bytes(q.rec))
+    g = nagasu(q, y)
+    row("A10 見込み 4 時間・何も起きない：1 回の待ちは 6600 秒まで、打ち切りは 4 回、2 倍（28800 秒）で符号 3 と「止まりの疑い」。次の命令は出ない",
+        [x[0] for x in g] == [5, 5, 5, 5, 3] and all(x[1] <= 6620 for x in g) and 28800 <= g[-1][2] <= 28830 and nxt(g[-1][3]) is None and "止まりの疑い" in g[-1][3], [x[:3] for x in g])
+    g = nagasu(q, y, [(1e9 + 20000, lambda: q.say(["tome", ["S"], ["s1"]]))])
+    row("A10・A5 打ち切りを 3 回またいだ後の停止も、30 秒のうちに名が出る（符号 4）。次の命令は数え直し", g[-1][0] == 4 and 20000 <= g[-1][2] <= 20030 and "止まった本 s1｜始まらない本 s2" in g[-1][3] and "--hajimari" not in nxt(g[-1][3]), g)
+    y = len(RN._bytes(q.rec)); g = nagasu(q, y, [(1e9 + 6000, q.kill)])
+    row("A10・A4 待ちの間に台本が居なくなる：名が出て符号 4", g[-1][0] == 4 and 6000 <= g[-1][2] <= 6030 and "m1" in g[-1][3], g)
+    q = H("j2"); os.killpg(q.w.p.pid, signal.SIGKILL); q.w.end(); y = len(RN._bytes(q.rec)); g = nagasu(q, y)
+    row("A10 本の前の道具の走りが 6600 秒より長い（台本は居る、全部が予定）：2 倍の前なら、続きを待つ命令が出る", len(g) > 1, g); q.kill()
+    u = H("u", how=lambda *x: tool(*x[:4], "--uchikiri", "1", *x[4:])); u.say(["hajime", "s1"]); code, o = u.w.end(); u.say(["sumi", "s1"], ["hajime", "s2"]); u.kill()
+    c2, o2 = sh(nxt(o)).end() if nxt(o) else (None, "")
+    row("A10・A5 打ち切りと掛け直しの間の済みと台本の死：どちらも出る", code == 5 and c2 == 4 and "済み（1）：s1" in o2 and "止まった（1）：s2" in o2, (code, o, c2, o2))
+
+
 try:
     main()
+    jikan()
 finally:
     for p in PROCS:
         if p.poll() is None:
