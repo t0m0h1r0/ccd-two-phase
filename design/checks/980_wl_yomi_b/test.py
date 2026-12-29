@@ -208,7 +208,7 @@ q = Y.judge(all_(), ANS, 1e-11)["runs"]["W_l_48_2"]; ok(q["label"] == "INVALID" 
 write(ROOT, "W_l_48_2")
 # 始めの状態と台本の SHA
 ok(all(r["state"] == "OK" for r in all_().values()), "無傷の 14 本は SHA の違いが無い")
-write(ROOT, "W_l_24_1", head_up=dict(start_sha256="0"*64)); o = one(); ok(o["state"] == "INVALID" and bool(o["setting"]), "始めの状態の SHA")
+write(ROOT, "W_l_24_1", head_up=dict(start_sha256="0"*64)); o = all_()["W_l_24_1"]; ok(o["state"] == "INVALID" and bool(o.get("sha_differs")), "始めの状態の SHA（頭と s_000）")
 write(ROOT, "W_l_24_1", head_up=dict(sha256={"run980.py": "y"})); r = all_(); g = Y.judge(r, ANS, 1e-11)["group"]
 ok(r["W_l_24_1"]["state"] == "INVALID" and r["W_l_36_1"]["state"] == "OK" and g["setting_differs"] == ["W_l_24_1"] and g["i"].startswith("語を付けない"), "台本の SHA の違い")
 write(ROOT, "W_l_24_1", head_up=dict(hyou="0"*64)); g = Y.judge(all_(), ANS, 1e-11)["group"]; ok(g["i"] == "判定不能" and g["tenhyou_differs"] == ["W_l_24_1"], "hyou だけの違いは判定不能")
@@ -246,11 +246,32 @@ r, g = sha_case(["W_l_48_1"], head=dict(sha256={k: v for k, v in Y.Y_SHA.items()
 def start_case(off):
     for n in Y.NAMES: write(ROOT, n)
     r = {n: Y.load(f"{ROOT}/{n}", n, evalz) for n in Y.NAMES}
-    for n in off: r[n]["start"] = "0"*64
+    for n in off: r[n]["start"] = r[n]["start0"] = "0"*64
     Y.cross(r); return r, Y.judge(r, ANS, 1e-11)["group"]
 four = [n for n in Y.NAMES if n.startswith("W_l_48_2")]
 for off, what in ((four[:1], "1 本だけ"), (four[:2], "半々"), (four[:3], "3 本")):
     r, G = start_case(off); ok(sorted(G["sha_differs"]) == sorted(four) and G["i"] == NOWORD and all((r[n]["state"] == "INVALID") == (n in four) for n in Y.NAMES), "始めの状態 " + what)
+# ---- 途中で切れた走り（8174091878）と、始めの状態の SHA（8184284558）----
+def cut_off(n, paused, up=None):
+    write(ROOT, n, head_up=up); f = f"{ROOT}/{n}/log"; L = open(f).read().split("\n")[:50]
+    if paused: L.append(json.dumps(dict(paused=47)))
+    open(f, "w").write("\n".join(L) + "\n")
+for n in Y.NAMES: write(ROOT, n)
+for paused, what in ((False, "切れ"), (True, "paused")):
+    cut_off("W_l_48_2", paused); ok(all_()["W_l_48_2"]["state"] == "NOTRUN", f"Y の版の{what}は NOT RUN")
+    cut_off("W_l_48_2", paused, dict(sha256=other)); r = all_(); G = Y.judge(r, ANS, 1e-11)["group"]
+    ok(r["W_l_48_2"]["state"] == "INVALID" and "台本の SHA" in r["W_l_48_2"]["why"][0] and G["i"] == NOWORD and list(G["sha_differs"]) == ["W_l_48_2"], f"違う版の{what}は INVALID")
+    cut_off("W_l_48_2", paused, dict(start_sha256="1"*64)); r = all_(); G = Y.judge(r, ANS, 1e-11)["group"]
+    ok(all(r[n]["state"] == "INVALID" for n in four) and sorted(G["sha_differs"]) == sorted(four) and G["i"] == NOWORD, f"始めの状態の違う{what}：位置の全部が INVALID")
+    write(ROOT, "W_l_48_2")
+r = all_(); ok(all(x["state"] == "OK" for x in r.values()), "戻すと全部 OK")
+write(ROOT, "W_l_48_2_60", head_up=dict(start_sha256="1"*64)); r = all_(); why = r["W_l_48_2"]["why"][0]
+ok("1"*64 in why and "W_l_48_2_60 の頭" in why and r["W_l_48_2"]["start"] in why and r["W_l_48_1"]["state"] == "OK" and r["W_l_24_1"]["state"] == "OK", "SHA の値と走りを添え、ほかの位置は読む")
+write(ROOT, "W_l_48_2_60")
+np.savez(ROOT + "/W_l_48_2/s_000.npz", c1=np.ones(32, complex), cells=np.zeros(2, int)); r = all_(); ok(all(r[n]["state"] == "INVALID" for n in four), "s_000 の中身だけが違う")
+write(ROOT, "W_l_48_2"); shutil.rmtree(ROOT + "/W_l_48_2"); write(ROOT, "W_l_48_2_60", head_up=dict(start_sha256="1"*64)); r = all_()
+ok(r["W_l_48_2"]["state"] == "NOTRUN" and r["W_l_48_2_120"]["state"] == "INVALID", "記録の無い走りは NOT RUN のまま")
+write(ROOT, "W_l_48_2"); write(ROOT, "W_l_48_2_60")
 # 段 1 は S0 無しで、48 の記録が無くても読む
 permit("980-Wl-256-dan1")
 for n in Y.NAMES[2:]: shutil.rmtree(f"{ROOT}/{n}")

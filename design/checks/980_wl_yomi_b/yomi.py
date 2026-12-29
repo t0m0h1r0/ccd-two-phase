@@ -122,9 +122,10 @@ def head_diff(h, name):
     return [k for k, v in want.items() if k in h and not same(h[k], v)], [k for k in [*want, "sha256", "start_sha256"] if k not in h]
 def load(d, name, evalz):
     """1 本を読む。state: OK / INVALID / NOTRUN。why は訳の並び（1 つめが札の訳）"""
-    o = dict(state="NOTRUN", why=[], note=[], tenhyou=[], setting=[], a=None, a0=None, esum=None, epart=None, area=None, sha=None, start=None)
+    o = dict(state="NOTRUN", why=[], note=[], tenhyou=[], setting=[], a=None, a0=None, esum=None, epart=None, area=None, sha=None, start=None, start0=None, log=False)
     L, broken, after = read_log(d)
     if L is None: o["why"] = ["記録が無い"]; return o
+    o["log"] = True
     n, p, M = msteps(name); inv = []
     h = next((q["head"] for q in L if isinstance(q.get("head"), dict)), None)
     recs = [q["rec"] for q in L if isinstance(q.get("rec"), dict)]
@@ -199,7 +200,7 @@ def load(d, name, evalz):
         except Exception as e:
             (lost if k in used else o["note"]).append(f"s_{k:03d}（{type(e).__name__}）"); continue
         if cells.any() or (k and at.get(k) is not None and list(cells) != at[k]): differ.append(k)
-        if k == 0 and o["start"] is not None and hashlib.sha256(np.asarray(c).tobytes()).hexdigest() != o["start"]: o["setting"].append("始めの状態の SHA が頭と違う")
+        if k == 0: o["start0"] = hashlib.sha256(np.asarray(c).tobytes()).hexdigest()
         if k not in used: continue
         if not np.isfinite(c).all(): inv.append(f"状態 s_{k:03d} の曲線が有限でない"); continue
         if c.shape != (2*n//3,): inv.append(f"状態 s_{k:03d} の点の数が違う"); continue
@@ -231,23 +232,28 @@ def load(d, name, evalz):
         except (KeyError, TypeError, ZeroDivisionError): pass
     return o
 def cross(runs):
-    """台本の SHA は Y の定数と照らす。始めの状態の SHA は同じ格子・位置で全部同じ。違えばどれも選ばない（sha_differs：組の語を付けない）"""
+    """台本の SHA は Y の定数と照らす。始めの状態の SHA（頭の値と s_000 の中身）は同じ格子・位置で全部同じ（8184284558）。
+    違えばどれも選ばない：当たる走りは、途中で切れた物（paused も）も INVALID、sha_differs が在れば組の語を付けない。記録の無い走りは NOT RUN のまま"""
     def mark(nm, t):
         r = runs[nm]; r["setting"].append(t); r.setdefault("sha_differs", []).append(t)
-        if r["state"] == "OK": r["why"] = []
-        r["why"].append(t)
-        if r["state"] != "NOTRUN": r["state"] = "INVALID"
-    starts = collections.defaultdict(list)
+        if r["state"] != "INVALID": r["why"] = []
+        r["why"].append(t); r["state"] = "INVALID"
+    groups = collections.defaultdict(list)
     for nm, r in runs.items():
         n, p, _ = msteps(nm)
         if r["sha"] is not None:
             got = json.loads(r["sha"]); got = got if isinstance(got, dict) else {}
             off = sorted(k for k in set(got) | set(Y_SHA) if got.get(k) != Y_SHA.get(k))
             if off: mark(nm, f"台本の SHA が Y と違う：{'・'.join(off[:4])}（{len(off)}）")
-        if r["start"] is not None: starts[n, p].append(nm)
-    for v in starts.values():
-        if len({runs[nm]["start"] for nm in v}) > 1:
-            for nm in v: mark(nm, "始めの状態の SHA が同じ格子・位置の走りの間で違う")
+        if r["log"]: groups[n, p].append(nm)
+    for (n, p), v in groups.items():
+        seen = collections.defaultdict(list)                       # SHA の値 -> 走りと出どころ
+        for nm in v:
+            for where, key in (("頭", "start"), ("s_000", "start0")):
+                if runs[nm][key] is not None: seen[runs[nm][key]].append(f"{nm} の{where}")
+        if len(seen) > 1:
+            t = f"始めの状態の SHA が格子 {n}・位置 {p} で違う：" + "／".join(f"{x} = {'、'.join(who)}" for x, who in sorted(seen.items(), key=lambda q: str(q[0])))
+            for nm in v: mark(nm, t)
     return runs
 def load_s0(d):
     """床の S0：頭の ten・hyou は見ない。時刻 .375 までの u_rho の最大。読めなければ例外"""
