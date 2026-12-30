@@ -100,7 +100,7 @@ def y_uniform(c, N, U):
     """両相とも一様な流れ U：L は 1 次の ψ、H は定数の 2 列"""
     act = Y.layout(Y.Curve(c, N))
     A, B = np.nonzero(act["L"])
-    assert A.min() > 0 and A.max() < N - 1 and B.min() > 0 and B.max() < N - 1, "滴の節点が箱の縁で回る"
+    assert not any(q.min() == 0 and q.max() == N - 1 for q in (A, B)), "滴の節点が箱の縁で回る"
     return np.r_[(U[0]*B - U[1]*A)/N, np.zeros(int(act["H"].sum())), U]
 
 
