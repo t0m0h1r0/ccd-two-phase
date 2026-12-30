@@ -28,7 +28,7 @@ case "$WORK_DIR" in /tmp|/tmp/*) die "WORK_DIR は /tmp の外にする" ;; /*) 
 T=$(/usr/bin/mktemp -d "$WORK_DIR/t905.XXXXXX") || die "一時の場所が作れない"
 [ -n "$T" ] && [ -d "$T" ] || die "一時の場所が作れない"
 T=$(cd "$T" && pwd -P) || die "一時の場所が読めない"   # 偽の検査の道の比べを揃える
-/bin/mkdir "$T/bin""$T/home" "$T/ghcfg" "$T/tmp" "$T/out" || die "一時の場所が作れない"
+/bin/mkdir "$T/bin" "$T/home" "$T/ghcfg" "$T/tmp" "$T/out" || die "一時の場所が作れない"
 
 export HOME="$T/home" GH_CONFIG_DIR="$T/ghcfg" TMPDIR="$T/tmp" LANG=C.UTF-8
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0
