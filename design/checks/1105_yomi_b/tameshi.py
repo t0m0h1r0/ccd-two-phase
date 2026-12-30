@@ -212,9 +212,20 @@ def t345(kz, only):
             row(5, n > 0 and worst <= 1, "限り ≥ 標本の最大 " + name, "有限の限り %d、比の最大 %.3f" % (n, worst))
 
 
+def thin(N):
+    """細い楕円（試し 6・9）：両端の縦の接線のセルで、上下の弧がセルの中に長く残る"""
+    h = 1.0/N
+    return ellipse(N, 0.25, 0.35*h, 0.5 + 0.31*h + 1j*(12.5*h + 0.01*h))
+
+
 def t6():
+    # 円は、向きを逆にすると弧がすぐセルを出て、極値に触れる I が短い。δ_T の行は参考に出すだけで、判じるのは細い楕円
+    t6_shape("円", circle(24), judge_delta=False)
+    t6_shape("細い楕円", thin(24), judge_delta=True)
+
+
+def t6_shape(name, c, judge_delta):
     N = 24
-    c = circle(N)
     res = read(c, y_random(c, N), N)
     cv = res["st"].cv
     # 縦の接線（x の極値）：区間の中の物と、節点の上の物
@@ -222,11 +233,11 @@ def t6():
     sig += [float(j) for j in range(cv.Nc) if cv.ev(j - 0.01, 0, 1)*cv.ev(j + 0.01, 0, 1) < 0]
     cells = sorted({(int(math.floor(cv.ev(s, 0)*N)), int(math.floor(cv.ev(s, 1)*N))) for s in sig})
     found = [(q, Y.cell_read(res["st"], q["cell"], RHO, gyaku=(q["cell"],), check_simple=False)) for q in res["cells"] if q["cell"] in cells]
-    row(6, len(found) > 0, "縦の接線を含むセル", str(len(found)))
+    row(6, len(found) > 0, "縦の接線を含むセル " + name, str(len(found)))
     for q, r in found:
         h = 1.0/N
         hz, oc, o0, o1, i0, i1, ivs = cv.intervals(r["cell"], (r["cell"],))
-        hit = 0
+        hit, longest = 0, 0.0
         ok = True
         for a, b in ivs:
             for m in cv.covering(oc, 0.5*(a + b)):
@@ -239,12 +250,18 @@ def t6():
                 if d < 1e-5:             # 極値に触れる I
                     hit += 1
                     l = b - a
+                    longest = max(longest, l/h)
                     bs = [v for v, _ in Y.rows(Y.mk_bounds(pc, rc, xa, xb), l, h)]
                     td = Y.daen(pc, rc, float(cv.at(m, oc, 0.5*(a + b))[0][0]), 0.5*(a + b), l)
                     bs.append(l/h*float(td.min()))
                     ok = ok and min(bs) >= l/h
-        row(6, hit > 0 and ok, "極値に触れる I は β = ℓ/h セル %s" % (r["cell"],), "I %d" % hit)
-        row(6, abs(r["delta"]) > 1e-10*r["J"]*r["Sa"], "向きを逆にした δ_T は 0 でない", "%.2e（正の向き %.2e）" % (r["delta"], q["delta"]))
+        row(6, hit > 0 and ok, "極値に触れる I は β = ℓ/h %s セル %s" % (name, r["cell"]), "I %d" % hit)
+        floor = 1e-10*r["J"]*r["Sa"]
+        info = "%.2e（正の向き %.2e、丸めの余裕 %.2e、極値に触れる I の最長 %.4f h）" % (r["delta"], q["delta"], floor, longest)
+        if judge_delta:
+            row(6, abs(r["delta"]) > floor, "向きを逆にした δ_T は 0 でない " + name, info)
+        else:
+            print("参考 6 向きを逆にした δ_T %s %s" % (name, info), flush=True)
 
 
 def fake_run(d, c, y, N, M=2, ten=256, drop_state=None, short_y=None):
@@ -302,7 +319,7 @@ def t8():
 def t9():
     N = 24
     h = 1.0/N
-    c = ellipse(N, 0.25, 0.35*h, 0.5 + 0.31*h + 1j*(12.5*h + 0.01*h))
+    c = thin(N)
     res = read(c, y_random(c, N), N)
     J = max(q["J"] for q in res["cells"])
     row(9, J >= 2, "弧が 2 回通るセル", "J の最大 %d" % J)
@@ -315,7 +332,7 @@ def t9():
         HG = Y.green(res["st"], RHO)
         base = sum(q["delta"] for q in res["cells"])
         tol = res["eps_sute"] + res["eps_maru"] + 1e-10*V
-        out, n = 0, 0
+        out, n, moved = 0, 0, 0.0
         for q in res["cells"]:
             cell = q["cell"]
             hz, oc, o0, o1, i0, i1, ivs = cv.intervals(cell)
@@ -326,6 +343,8 @@ def t9():
                     r = Y.cell_read(res["st"], cell, RHO, otosu=(cell, o), bounds=False)
                     n += 1
                     out += abs((res["E"] - HG) - (base - q["delta"] + r["delta"])) > tol
+                    moved = max(moved, abs(r["delta"] - q["delta"]))
+        print("参考 9 %s 落とした時の Σδ の動きの最大 %.2e、照らしの許し %.2e、Σ|δ| %.2e、|Σδ| %.2e" % (name, moved, tol, sum(abs(q["delta"]) for q in res["cells"]), abs(base)), flush=True)
         row(9, out > 0, "切れ目を 1 つ落とすと外れる " + name, "外れた %d / 試した %d" % (out, n))
 
 
