@@ -96,9 +96,14 @@ while IFS= read -r line || [ -n "$line" ]; do
   ln=$((ln + 1))
   [ "$ln" -ne 1 ] || line=${line#"$bom"}
   line=${line%$'\r'}
+  # 票のひな型（task.md）の欄の名も読む：「入力とその版」＝読む物、「読ませない物」＝読まない物
   case $line in
-    "読む物："*) n_yomu=$((n_yomu + 1)); cur=yomu; after=0; add "${line#"読む物："}"; continue ;;
-    "読まない物："*) n_yomanai=$((n_yomanai + 1)); cur=yomanai; after=0; add "${line#"読まない物："}"; continue ;;
+    "読む物："*|"**読む物**："*|"**入力とその版**："*)
+      n_yomu=$((n_yomu + 1)); cur=yomu; after=0; add "${line#*"："}"; continue ;;
+    "読まない物："*|"読ませない物："*|"**読まない物**："*|"**読ませない物**："*)
+      n_yomanai=$((n_yomanai + 1)); cur=yomanai; after=0; add "${line#*"："}"; continue ;;
+    "**問い"*"**："*|"**効く物**："*|"**依存**："*|"**守る決まり**："*|"**合否の線**："*|"**重さ**："*|"**モデルと理由**："*|"**終わりの条件**："*|"**上限**："*)
+      cur=''; after=0; continue ;;
   esac
   trim "$line"; t=$REPLY
   if [ -z "$t" ]; then
@@ -125,7 +130,7 @@ field() {   # $1=欄の名、$2=在った回数、$3=中身
   if [ "$2" -eq 0 ]; then ng "「$1：」の欄が無い"; return; fi
   [ "$2" -eq 1 ] || ng "「$1：」の欄が $2 回在る（1 回だけ）"
   local s=${3//　/}
-  [[ $s == *[![:space:]]* ]] || ng "「$1：」の欄が空"
+  [[ $s == *[![:space:]]* ]] || ng "「$1：」の欄が空（書き漏れ。禁止事項が無ければ「無し」と書く）"
 }
 field 読む物 "$n_yomu" "$yomu"
 field 読まない物 "$n_yomanai" "$yomanai"
@@ -143,6 +148,15 @@ while IFS= read -r item; do
   [ -z "$REPLY" ] || listed+=("$REPLY")
 done <<< "$items"
 
+# 3 つを分ける：禁止事項あり／「無し」と明示／書き漏れ（欄が無い・空・ひな型の括弧書きのまま）
+nashi=0
+if [ "${#listed[@]}" -eq 1 ]; then
+  s=${listed[0]%"。"}; s=${s#"（"}; s=${s%"）"}; s=${s#"「"}; s=${s%"」"}
+  case $s in "無し"|"なし"|"無し（"*|"なし（"*) nashi=1 ;; esac
+fi
+trim "$yomanai"
+[[ $nashi -eq 1 || $REPLY != "（"*"）" ]] || ng "「読まない物：」の欄が括弧書きだけ（ひな型のままは書き漏れ）"
+
 for name in ${names[@]+"${names[@]}"}; do
   found=0
   for item in ${listed[@]+"${listed[@]}"}; do
@@ -155,4 +169,5 @@ for name in ${names[@]+"${names[@]}"}; do
 done
 
 [ "$bad" -eq 0 ] || exit 1
-echo "yomanai: 通る（役 $yaku に効く名 ${#names[@]} 件。2 欄の字だけを見た）"
+if [ "$nashi" -eq 1 ]; then jotai='禁止事項は「無し」と明示'; else jotai='禁止事項あり'; fi
+echo "yomanai: 通る（役 $yaku に効く名 ${#names[@]} 件。$jotai。2 欄の字だけを見た）"
