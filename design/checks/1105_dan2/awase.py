@@ -22,7 +22,10 @@ for key in ("square_u", "circle_u", "katachi_u", "square_noise", "circle_noise",
     same = set(qa["cells"]) == set(bc)
     worst = max((abs(qa["cells"][k]["delta"] - bc[k]["delta"]) / (1e-10 * bc[k]["J"] * bc[k]["Sa"]) for k in qa["cells"] if k in bc), default=math.inf)
     ng += bad or not same
-    print("%s N=%d D/V A %.6e B %.6e 差 %.2e %s / セルの集まり %s（A %d・B %d） / δ_T の差の最大 ÷ 丸めの余裕 %.2e" % (
-        key, N, da, db, diff, "食い違い" if bad else "内", "同じ" if same else "違う", len(qa["cells"]), len(bc), worst), flush=True)
+    # 量の大きさ：δ_T そのものが丸めの余裕より大きいセルが在るか（8205706691 の後の P 統括の頼み）
+    oa = max(abs(q["delta"]) / (1e-10 * q["J"] * q["S_a"]) for q in qa["cells"].values() if q["J"])
+    ob = max(abs(q["delta"]) / (1e-10 * q["J"] * q["Sa"]) for q in qb["cells"] if q["J"])
+    print("%s N=%d D/V A %.6e B %.6e 差 %.2e %s / セルの集まり %s（A %d・B %d） / δ_T の差の最大 ÷ 丸めの余裕 %.2e / max|δ_T| ÷ 丸めの余裕 A %.3e B %.3e" % (
+        key, N, da, db, diff, "食い違い" if bad else "内", "同じ" if same else "違う", len(qa["cells"]), len(bc), worst, oa, ob), flush=True)
 print("食い違いの数 %d" % ng)
 sys.exit(1 if ng else 0)
