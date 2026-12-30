@@ -155,27 +155,27 @@ W・B の行（8144501385〜8154117778）は、256 点の W・B の表を固定�
 
 順の台本と段 4 の照らしの運び（8201118818・8202881656・8203220820・8203475698・8203865566）は、表の読み替えではないので上に入れていない。
 
-## 3. main に無い物（名と版だけ）
+## 3. 表が引く元の紙と、main に無い物
 
-### 3.1 表が引く元の紙
+### 3.1 表が引く元の紙（`moto/` に入れた）
 
-`origin/main`（`e301b6e51e8963a66f787744c63bbac4838d8057`）に、この道では無い事を `git rev-parse` で見た。
+`origin/main`（`e301b6e51e8963a66f787744c63bbac4838d8057`）にこの道では無かった 11 枚を、字を替えずに `moto/` に写した（P 統括の決め、#1190）。blob の番号は、元（`git rev-parse <版>:design/checks/<名>`）と写し（`git hash-object`）が 11 枚とも一致した。中は読んでいない。これらの紙がさらに引く紙と台本は、追っていない。
 
-| 名（`design/checks/` の下） | 版 |
-| --- | --- |
-| `V_980_sen.md` | `90b9e0781e380ea78f240d92e8c44ec0045eb457` |
-| `980_tashikame.md` | `15dfe9cfe34882050a8757523efc47895d7e3cde` |
-| `980_kn.md` | `411873b37a05f1fbb895c020eba6ee431ebb40cb` |
-| `980_hiyou.md` | `3d5d1ef3843c0bfd6d9c6a3a51bcff3573084e12` |
-| `980_hosoku_M4.md` | `81c87d073ee7c83ef76d64cc74f6dca28abdadfd` |
-| `980_LINES_G7.md` | `1d153bfaca16070163fccf5bc6de7ee43ab3f1e1` |
-| `980_hosoku_G7.md` | `b8b83508b60aec1d2f7e7b80d2c72a1eef043180` |
-| `980_LINES_W.md` | `7ecab9630ec7ca112d382f6013d31371e576154a` |
-| `980_hosoku_W.md` | `696c4238e110c44523dff289d501048652919d0b` |
-| `980_LINES_WH.md` | `8ac8341019bfb706747d916b5d6772e36c19daa9` |
-| `980_LINES_B.md` | `2032a2a4d65e9ddea9ab43a7c0ca9e031ec6ff39` |
+| 名（`moto/` の下） | 版 | blob |
+| --- | --- | --- |
+| `V_980_sen.md` | `90b9e0781e380ea78f240d92e8c44ec0045eb457` | `8b56cd9a0b1fb6c96178a3091763ed654b3559f0` |
+| `980_tashikame.md` | `15dfe9cfe34882050a8757523efc47895d7e3cde` | `6c0688b73c135d421d245fad2987b0cf0a414372` |
+| `980_kn.md` | `411873b37a05f1fbb895c020eba6ee431ebb40cb` | `acaa6d9dedeac151e54e555418e670604fc51c25` |
+| `980_hiyou.md` | `3d5d1ef3843c0bfd6d9c6a3a51bcff3573084e12` | `31d18bc4c048c474518b7d2c3fc4702d5dce423e` |
+| `980_hosoku_M4.md` | `81c87d073ee7c83ef76d64cc74f6dca28abdadfd` | `34b5244a6d94ae8bd65c3ba47ba1b78450d0e276` |
+| `980_LINES_G7.md` | `1d153bfaca16070163fccf5bc6de7ee43ab3f1e1` | `46d27f856351ad2c16b2e58dfecfdd4b5a074b61` |
+| `980_hosoku_G7.md` | `b8b83508b60aec1d2f7e7b80d2c72a1eef043180` | `b2454ac764d2aaad63e300a7d944f50573a88dec` |
+| `980_LINES_W.md` | `7ecab9630ec7ca112d382f6013d31371e576154a` | `922c48d04bec8a61d77f5f28a03b768c22a2bd84` |
+| `980_hosoku_W.md` | `696c4238e110c44523dff289d501048652919d0b` | `21cf5659fef7c33aa5081d3932e82ff981ac77a5` |
+| `980_LINES_WH.md` | `8ac8341019bfb706747d916b5d6772e36c19daa9` | `98f437f166cbcbdb77b7e23130cc177928a4bf08` |
+| `980_LINES_B.md` | `2032a2a4d65e9ddea9ab43a7c0ca9e031ec6ff39` | `81c4d469a289a3493ec2b39bae5ae5d903cf1519` |
 
-`980_LINES.md`（元の道）も無い（この目次の下の写しだけ）。
+`980_LINES.md`（元の道）は main に無い（この目次の下の写しだけ）。
 
 ### 3.2 走りの版・読みの台本の版
 
