@@ -138,8 +138,8 @@ def main(tmp, kotei, table):
         with open(src, "rb") as h, open(f"{tmp}/{name}_chigai", "wb") as g: g.write(h.read() + b"\n")
     p, q = run(tab=tmp + "/hyou_chigai"); check("表が 1 字違うと止まる", p.returncode == 1 and q is None and "固定の表" in p.stderr, p.stderr)
     p, q = run(ko=tmp + "/kotei_chigai"); check("数の紙が 1 字違うと止まる", p.returncode == 1 and q is None and "kotei980.json" in p.stderr, p.stderr)
-    for label, edit, back, word in (("段の番号が 5", lambda: hj(dan=5), hj, "段の番号"), ("段 4 の版が違う", lambda: hj(commit="0" * 40), hj, "版"),
-                                    ("段 2 の版が違う", lambda: dg(2, commit="0" * 40), lambda: dg(2), "OUT2"), ("段 3 の表が違う", lambda: dg(3, hyou="0" * 64), lambda: dg(3), "OUT3")):
+    for label, edit, back, word in (("段 3 の版が違う", lambda: dg(3, commit="0" * 40), lambda: dg(3), "OUT3"), ("段 3 の表が違う", lambda: dg(3, hyou="0" * 64), lambda: dg(3), "OUT3"),
+                                    ("段 2 の表が違う", lambda: dg(2, hyou="0" * 64), lambda: dg(2), "OUT2")):
         edit(); p, q = run(); back(); check(f"置き場の記録：{label} → 走りを読まずに止まる", p.returncode == 1 and q is None and word in p.stderr, p.stderr)
     p, q = run()
     check("別の過程：作った bn.json は本物の B_N と違うので、段 1 の語が前の読みと違う → 段 4 の語を出さずに止まる", p.returncode == 1 and q is None and "前の読みと違う" in p.stderr and "S2_l_24_1" in p.stderr, p.stderr or q)
@@ -198,6 +198,38 @@ def main(tmp, kotei, table):
     check("もと：48→60 の 6 組は行 1、組の語は出ない、線 6 は true にしない", J["sheets"]["S"]["word"] is None and J["sheets"]["S"]["units"] == [] and len(J["sheets"]["S"]["hantei_funou"]) == 6 and all(n.endswith("48-60") for n in J["sheets"]["S"]["hantei_funou"]) and "語はまだ出ない。48→60 の組が無い" in J["sheets"]["S"]["note"] and J["p_toukatsu_e"] == [] and J["line6"]["pass"] is None, J["sheets"])
     check("床 F の手の数（48 は S0 の 48、36 は S0 の 24）", math.isclose(J["jisuu"][P48]["F"], 320 * 3e-16 + 1e-12, rel_tol=1e-6) and math.isclose(J["jisuu"][P36]["F"], 180 * 3e-16 + 1e-12, rel_tol=1e-6) and J["jisuu"][P48]["S0"] == S0L48 and J["jisuu"][P36]["S0"] == S0L24, (J["jisuu"][P36], J["jisuu"][P48]))
     if not all(results): owari(); raise SystemExit("もとの入力で外れ：ここで止める")
+
+    # --- 8232694164：台本の全部を流す場合（走りの置き場を替えて、戻す） ---
+    theta = lambda s: dict(head=dict(sha256=dict(Y.FILES, **{"theta.py": "0" * 64})))
+    rows48 = lambda q, n: q["runs"][n]["row"]
+
+    def kaeru(st, n, edit):
+        d = sub(st, n); shutil.rmtree(d); sp = mk.base(n); sp.update(edit(sp) or {}); mk.write(d, n, st, sp, full=True)
+
+    toma, q = hon(tmp + "/m.json")
+    check("もと（全部）：P 統括へ出す行、結果の投稿への行、段 1・2 の違い、t の名は、どれも空", q is not None and q["p_toukatsu_hoka"] == [] and q["kekka_ni_utsusu"] == [] and q["dan12_han"] == {} and q["jotai_t_nashi"] == [], (toma, q and q["p_toukatsu_hoka"]))
+    kaeru(2, S36, lambda s: {"u": [5e-11] * len(s["u"])}); toma, q = hon(tmp + "/a.json"); kaeru(2, S36, lambda s: None)
+    check("1：読み直した格子 36 が行 5 → 止めない。組は行 5、名と 8162338497 の字を出力の行に出す", q is not None and q["mae_no_go"][S36] == [5, "判定不能"] and q["jisuu"]["S2_l_1_24-36"]["row"] == 5 and len(q["kekka_ni_utsusu"]) == 1 and all(w in q["kekka_ni_utsusu"][0] for w in (S36, "行 5", "8162338497")), (toma, q and q["kekka_ni_utsusu"]))
+    for label, st, n in (("S1", 1, "S1_l_24_1"), ("S3", 2, "S3_h_36_1")):
+        kaeru(st, n, theta); toma, q = hon(tmp + f"/b{st}.json"); kaeru(st, n, lambda s: None)
+        check(f"5：単位が使わない {label} の頭が違う → 止めず、名を出す", q is not None and list(q["dan12_han"]) == [n] and n in "".join(q["p_toukatsu_hoka"]) and rows48(q, L1) is None, (toma, q and q["p_toukatsu_hoka"]))
+    dg(1, commit="0" * 40); toma, q = hon(tmp + "/c.json"); dg(1)
+    check("5：段 1 の置き場の版が違う → 止めず、段 1 を使う 6 本と 12 組が行 1、名を出す", q is not None and all(rows48(q, n) == 1 for n in Y.NAMES) and all(v["row"] == 1 for v in q["jisuu"].values()) and len(q["dan12_han"]) == 10, (toma, q and q["dan12_han"]))
+    dg(2, commit="0" * 40); toma, q = hon(tmp + "/d.json"); dg(2)
+    check("5：段 2 の置き場の版が違う → 36 を使う 12 組だけが行 1", q is not None and all(rows48(q, n) is None for n in Y.NAMES) and all(v["row"] == 1 for k, v in q["jisuu"].items() if not k.endswith("48-60")) and len(q["dan12_han"]) == 8, (toma, q and q["dan12_han"]))
+    for label, edit in (("版が違う", lambda: hj(commit="0" * 40)), ("段の番号が 5", lambda: hj(dan=5)), ("読めない", lambda: os.remove(outs[4] + "/hajime.json"))):
+        edit(); opened.clear(); watch[0] = True; toma, q = hon(tmp + "/e.json"); watch[0] = False; hj()
+        hiraita = [p for p in opened if p.startswith(f"{outs[4]}/{Y.SUB[4]}/")]
+        check(f"6：段 4 の hajime.json が{label} → 6 本を開かず行 1、出力は出す、P 統括への字", q is not None and not hiraita and all(rows48(q, n) == 1 for n in Y.NAMES) and all((v["row"] == 1) == (not k.endswith("24-36")) for k, v in q["jisuu"].items()) and "読み直しの前に P 統括へ出す" in "".join(q["p_toukatsu_hoka"]) and "読み直しの前に P 統括へ出す" in q["sheets"]["S"]["note"], (toma, q and q["p_toukatsu_hoka"], hiraita[:3]))
+    f36 = sub(2, S36) + "/st_001.npz"
+    with np.load(f36) as z: q36 = {i: np.array(z[i]) for i in z.files}
+    q36["t"] = np.array(np.nan); os.remove(f36); np.savez(f36, **q36); toma, q = hon(tmp + "/f.json"); kaeru(2, S36, lambda s: None)
+    check("3：格子 36 の状態の t だけが NaN → 語は前の読みと同じで、名を出す", q is not None and q["jotai_t_nashi"] == [S36 + "/st_001.npz"] and q["jisuu"]["S2_l_1_24-36"]["row"] is None, (toma, q and q["jotai_t_nashi"]))
+    for label, ed, tomaru in (("格子 36 の行 5 は通す", {S36: (5, "判定不能")}, False), ("格子 24 の行 5 は止める", {S24: (5, "判定不能")}, True)):
+        toma = ""
+        try: Y.terasu(dict(Y.MAE_GO, **ed))
+        except SystemExit as e: toma = str(e)
+        check(f"1：照らし：{label}", bool(toma) == tomaru, toma)
     ban = [0]
 
     def case(label, name, edit, expect):
@@ -314,6 +346,61 @@ def main(tmp, kotei, table):
     case("始めの曲線の NaN：B_N が出ないので |u|_rho の線は当てない → 行 1", L1, both(one("u", 1000, 1.0), kowasu("s_000.npz", "c1")), gyou1)
     case("始めの曲線の NaN：速さが外 → 行 4", L1, both(spd_soto, kowasu("s_000.npz", "c1")), soto(["7"]))
     two("記録の NaN・線の外・格子 24 の INVALID → 行 4 で、P 統括への字も残る", u_soto, mae_ato(1e-11, 4e-8), lambda x: rw(x) == (4, "未達") and "P 統括" in memo(x) and "u_rho（歩 5）" in memo(x) and x["p_toukatsu_e"] == [S24])
+
+    # --- 8232694164：走りを 1・2 本替える場合 ---
+    theta_ = theta(None)
+    worst = lambda x, k="7": x["runs"][L1]["lines"][k]["worst"]
+
+    def afure_at(k):
+        def f(rows): rows[2 + k]["rec"]["kn"]["dual_s"] = 1e308
+        return lambda s: dict(rows=f)
+
+    case("0：歩 320（時刻 .25）の Σe_n があふれる → 行 10", L1, afure_at(320), lambda x: rw(x) == (10, "判定不能") and pw(x, P48) == (10, "判定不能"))
+    case("0：歩 321 からの値は和に入れない → 行 10 でない", L1, afure_at(321), lambda x: uchi(x) and "有限でない" not in memo(x) and pw(x, P48) == (None, None))
+
+    def nan_cells(rows): rows[7]["rec"]["cells"] = [math.nan, 0]
+
+    for label, ed in (("頭の数の欄", lambda s: dict(head=dict(CQ=math.nan))), ("log の cells", gyou(nan_cells))):
+        case(f"2：{label}が NaN で線の外が見える → 行 1、P 統括へ出す字と値", L1, both(spd_soto, ed), lambda x: gyou1(x) and "P 統括へ出す" in memo(x) and worst(x) > 0 and any(L1 in l for l in x["p_toukatsu_hoka"]))
+        case(f"2：{label}が NaN で線は内 → 行 1、P 統括へは出さない", L1, ed, lambda x: gyou1(x) and "P 統括" not in memo(x) and worst(x) < 0 and x["p_toukatsu_hoka"] == [])
+
+    def t_ni(v, mae=None):
+        def f(d):
+            if mae: mae(d)
+            for file in ("s_000.npz", "st_700.npz"):
+                p = f"{d}/{file}"
+                with np.load(p) as z: q = {i: np.array(z[i]) for i in z.files}
+                q["t"] = np.array(v); os.remove(p); np.savez(p, **q)
+        return lambda s: dict(ato=f)
+
+    case("3：状態の t だけが NaN → 止めずに読み、note に書く", L1, t_ni(math.nan), lambda x: uchi(x) and "状態の t" in memo(x) and "st_700.npz" in memo(x))
+    case("3：t が有限なら note に書かない", L1, t_ni(1.0), lambda x: uchi(x) and "状態の t" not in memo(x))
+    case("3：t が NaN で線の外 → 行 4", L1, both(spd_soto, t_ni(math.nan)), lambda x: soto(["7"])(x) and "状態の t" in memo(x))
+    case("3：t と cm が NaN → t だけではないので行 1", L1, t_ni(math.nan, kowasu("st_700.npz", "cm")(None)["ato"]), lambda x: gyou1(x) and "状態 st の cm（歩 700）" in memo(x))
+
+    def bn2(d):
+        with open(d + "/bn.json", "a") as f: f.write("\n")
+
+    case("4：bn.json が 2 行 → 行 1", L1, lambda s: dict(ato=bn2), r1)
+    case("4：bn.json が 2 行で、NaN と線の外 → 行 1", L1, both(u_soto, lambda s: dict(ato=bn2)), gyou1)
+
+    nai_han = lambda x: nai(x) and S36 in x["dan12_han"]
+    case("5：段 2 の 36 の頭が違う → 2 つの組が行 1、名を出す", S36, theta, nai_han)
+    case("5：段 2 の 36 の走りの版が違う → 2 つの組が行 1、名を出す", S36, lambda s: dict(dg=dict(commit="0" * 40)), nai_han)
+
+    def nuku(d):
+        with open(d + "/deguchi.json") as f: q = json.load(f)
+        del q["commit"]
+        with open(d + "/deguchi.json", "w") as f: json.dump(q, f)
+
+    case("5：走りの deguchi.json に版の欄が無いだけなら、違いに数えない", S36, lambda s: dict(ato=nuku), lambda x: pw(x, P36) == (None, None) and x["dan12_han"] == {})
+    for label, ed in (("頭", theta), ("版", lambda s: dict(dg=dict(commit="0" * 40)))):
+        two(f"5：格子 24 の{label}が違う → 走りと 2 つの組が行 1", lambda s: None, ed, lambda x: rw(x) == (1, "判定不能") and x["runs"][L1]["status"] == "INVALID" and "P 統括" in memo(x) and pw(x, P36) == (1, "判定不能") and pw(x, P48) == (1, "判定不能") and S24 in x["dan12_han"])
+    two("5：格子 24 の頭が違っても、走りの線の外は行 4", spd_soto, theta, lambda x: rw(x) == (4, "未達") and "P 統括" in memo(x))
+    two("5：格子 24 の頭が違っても、NaN の走りの線の外は行 4", u_soto, theta, lambda x: rw(x) == (4, "未達") and "P 統括" in memo(x))
+
+    case("7：頭が違う行 1 でも、線の値は出す（内外は書かない）", L1, lambda s: theta_, lambda x: r1(x) and worst(x) < 0 and worst(x, "8") < 0 and x["runs"][L1]["lines"]["7"]["pass"] is None)
+    case("7：died の行 1 は、値が無いので null", L1, lambda s: dict(rows=died), lambda x: r1(x) and worst(x) is None and worst(x, "8") is None)
 
     # --- 語の関数の境 ---
     F = 1e-12; b = 100 * F; st = lambda *a: Y.pair_word(*a)["state"]; a18 = 4e-9 * (4 / 3) ** 1.8
