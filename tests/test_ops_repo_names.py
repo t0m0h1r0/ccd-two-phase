@@ -1,7 +1,8 @@
 """The research repository's two names (#145 7692740596 item 3; the renaming's stage 0 (c); B's condition 2 of その 132:
 with either name the required reviews cannot be avoided). merge_check.py, edit_issue_lines.py and post_checked.sh take
-the old name t0m0h1r0/basilisk-cupy and the new name t0m0h1r0/ccd-two-phase (the same repository), refuse any third
-name before touching gh, and decide a PR the same way under both names."""
+the old name t0m0h1r0/basilisk-cupy and the new name t0m0h1r0/ccd-two-phase (the same repository). merge_check.py
+refuses any third name before touching gh and decides a PR the same way under both names. edit_issue_lines.py takes the
+destination from its argument only (#905) and allows the same three repositories as post_checked.sh."""
 
 import importlib.util
 import json
@@ -34,11 +35,11 @@ def test_the_same_two_names_in_every_tool():
     sh = open(os.path.join(OPS, "post_checked.sh")).read()
     allow = [l for l in sh.splitlines() if ") repo=" in l][0]
     assert OLD in allow and NEW in allow and "ai-research-harness" in allow and allow.count("|") == 2
+    assert allow.strip().split(")")[0].split("|") == list(ei.ALLOWED_REPOS)
 
 
-@pytest.mark.parametrize("tool", ["merge_check", "edit_issue_lines"])
-def test_default_old_new_accepted_third_refused(tool):
-    m = _load(tool)
+def test_default_old_new_accepted_third_refused():
+    m = _load("merge_check")
     assert m.research_repo({}) == "repos/" + NEW                       # from stage 2 on the new name is the default
     assert m.research_repo({"RESEARCH_REPO": NEW}) == "repos/" + NEW
     assert m.research_repo({"RESEARCH_REPO": OLD}) == "repos/" + OLD
@@ -112,13 +113,21 @@ def test_third_name_stops_before_gh(tmp_path, bad):
     b.mkdir(exist_ok=True)
     (b / "gh").write_text(FAKE_GH)
     (b / "gh").chmod(0o755)
-    env = dict(os.environ, PATH="%s:%s" % (b, os.environ["PATH"]), RESEARCH_REPO=bad)
+    env = dict(os.environ, PATH="%s:%s" % (b, os.environ["PATH"]), HOME=str(b), GH_CONFIG_DIR=str(b / "no-config"),
+               GH_HOST="invalid.invalid", GH_TOKEN="invalid", GITHUB_TOKEN="invalid")
     old, new = b / "old.txt", b / "new.txt"
     old.write_text("x\n")
     new.write_text("y\n")
-    r = subprocess.run([sys.executable, os.path.join(OPS, "edit_issue_lines.py"), "7", "--old", str(old), "--new",
-                        str(new), "--dry-run"], env=env, capture_output=True, text=True)
-    assert r.returncode == 64 and not (b / "gh.log").exists()
+
+    def edit(dest):
+        return subprocess.run([sys.executable, os.path.join(OPS, "edit_issue_lines.py"), dest, "--old", str(old),
+                               "--new", str(new), "--dry-run"], env=env, capture_output=True, text=True)
+
+    for dest in ("%s#7" % bad, "7"):
+        r = edit(dest)
+        assert r.returncode == 1 and "EDIT STOP" in r.stdout and not (b / "gh.log").exists(), dest
+    r = edit(NEW + "#7")                                  # positive control: an allowed name reaches the fake gh
+    assert r.returncode == 1 and "repos/%s/issues/7" % NEW in (b / "gh.log").read_text()
 
 
 C_OK = "【C 監修】#7（head `2a0d7a1`）：**判定：OK**\n方式の同一性：該当なし（道具の試験）"
