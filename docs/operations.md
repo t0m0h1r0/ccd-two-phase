@@ -272,7 +272,7 @@ B は、研究の全体の成功に責任を持つ。**F からの上申やユ�
    ```
 2. `status:doing` があれば、それを続ける。無ければ、`status:review` → `status:ready` の順に、優先度の高いものから、本文の依存を確かめて 1 つ取り、`status:doing` に変えてから着手する。
    ```
-   gh issue edit <番号> --remove-label status:ready --add-label status:doing
+   gh issue edit <番号> -R <owner>/<repo> --remove-label status:ready --add-label status:doing
    ```
 3. 終わったら、成果物と引き継ぎをコメントに書き、5 節の表のとおりにラベルを付け替える。
 4. 同時に持つ `status:doing` は 1 件（計算やレビューの待ち時間用に、もう 1 件まで）。ほかの担当が `status:doing` のタスクは実行しない。
