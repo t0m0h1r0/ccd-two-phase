@@ -1,6 +1,6 @@
 #!/bin/bash
 # V_1178_sa の入力を作り、前の版と新しい版を同じ入力で流す。消す命令・外へ出る命令は無い。
-#   V_1178_sa_run.sh 置き場     置き場に old/yomanai.sh new/yomanai.sh now.md を置き、in/ を作っておく
+#   V_1178_sa_run.sh 置き場     置き場に old/yomanai.sh new/yomanai.sh now.md task.md（共有の写しの票のひな型）を置き、in/ を作っておく
 set -u
 d=$1
 [ -d "$d/in" ] || exit 2
@@ -41,7 +41,7 @@ case_ S1 N "$(tpl "$Y" '')"
 tc S2 N ''
 tc S3 N '  　 '
 tc S4 N "$HINT"
-case_ S5 N "$(cat /opt/arh-tool/profiles/basilisk-cupy/task.md)"
+case_ S5 N "$(cat "$d/task.md")"
 tc S6 N "$HINT。"
 tc S7 N '(結論のファイル、未開封の値)'
 i=0; for v in '-' '—' '未定' 'TBD' '？' '…'; do i=$((i+1)); tc "S8_$i" N "$v"; done
