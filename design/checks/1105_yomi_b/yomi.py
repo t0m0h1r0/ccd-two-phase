@@ -270,7 +270,8 @@ def f_eval(uv, cell, N, x, y):
 
 
 def G_eval(uv, cell, N, hz, i0, o, v, ng=6):
-    """∫_{i0}^{v} f（内側の向き）。o, v は同じ長さの配列"""
+    """∫_{i0}^{v} f（内側の向き）。o, v は同じ長さの配列。v はセルの [i₀, i₁] で切る（則の側も積分の側もここを通る）"""
+    v = np.clip(v, i0, i0 + 1.0/N)
     g, w = gauss(ng)
     t = i0 + (v - i0)[:, None]*g[None, :]
     oo = np.broadcast_to(o[:, None], t.shape)
