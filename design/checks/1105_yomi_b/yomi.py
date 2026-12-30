@@ -1,16 +1,16 @@
 """#1105 段 2 の読み（台本 B）。固定の表：design/checks/1105_hyou.md（f6d0a679）。標準の部品と numpy だけ。
-使い方：python3 -I yomi.py 走りの置き場 [置き場 ...] --hyou SHA256 --daihon FILE.json [--out FILE] [--mem-gb 4] [--daen-nashi]
+使い方：python3 -I yomi.py 走りの置き場 [置き場 ...] --hyou SHA256 --daihon FILE.json [--out FILE] [--mem-gb 4]
   --hyou   走りの頭の hyou に在るはずの値（M4 の固定の表の SHA-256）
   --daihon {台本のファイル名: SHA-256}（走りの頭の sha256 の欄と比べる）
 出る数は倍精度で計った物に丸めの見積もりの余裕を足した数で、証明した上界ではない。
-未実装：限りの読みの「楕円」の行（986 の補題 4 の η・m0・s・ξ0 が、固定の表の字に無い）。
-  --daen-nashi を付けない限り、走りは読まない。付けると 3 行だけで読み、出力にそう書く。"""
+楕円の行の η・m0・s・ξ0 と粗い形の θ は、986_kotae.md（14ee4bb2）の補題 4・定理 1。"""
 import sys, os, json, math, argparse
 from fractions import Fraction
 import numpy as np
 
 P = np.polynomial.polynomial
-DAEN = None                    # 楕円の行：f(piece..) -> β。未実装
+TS = np.arange(1, 41)*0.05                                     # 楕円の行の t
+RHOS = np.array([1.5, 2, 2.5, 3, 4, 5, 6, 8, 12], float)       # と ϱ
 NG, NGC = 12, 24               # 歩の点：切れていないセル、切れたセル
 LINE = 1e-4                    # 線 V/10000
 
@@ -327,21 +327,29 @@ def point_sum(st, rho):
 def _sub(co, u, w):
     """co(u + w t) の t の係数。co：(n,)、u：(16,)"""
     n = len(co)
-    T = np.zeros((n, n))
-    out = np.zeros((len(u), n))
-    for r, (uu, ww) in enumerate(zip(u, w)):
-        T[:] = 0
-        for m in range(n):
-            for k in range(m, n):
-                T[m, k] = math.comb(k, m)*uu**(k - m)*ww**m
-        out[r] = T @ co
-    return out
+    k = np.arange(n)
+    T = _comb(n)*u[:, None, None]**np.maximum(k[None, None, :] - k[None, :, None], 0)*w[:, None, None]**k[None, :, None]
+    return T @ co
+
+
+_CB, _BM = {}, {}
+
+
+def _comb(n):
+    if n not in _CB:
+        _CB[n] = np.array([[float(math.comb(k, m)) for k in range(n)] for m in range(n)])
+    return _CB[n]
+
+
+def _bmat(n):
+    """次数 n の単項式 → Bernstein の係数"""
+    if n not in _BM:
+        _BM[n] = np.array([[math.comb(i, k)/math.comb(n, k) if k <= i else 0.0 for k in range(n + 1)] for i in range(n + 1)])
+    return _BM[n]
 
 
 def _bern(a):
-    n = a.shape[1] - 1
-    M = np.array([[math.comb(i, k)/math.comb(n, k) if k <= i else 0.0 for k in range(n + 1)] for i in range(n + 1)])
-    return a @ M.T
+    return a @ _bmat(a.shape[1] - 1).T
 
 
 def mk_bounds(p, r, x0, x1):
@@ -372,8 +380,33 @@ def mk_bounds(p, r, x0, x1):
     return out
 
 
+def daen(p, r, x0, mid, l):
+    """楕円の行（986 の補題 4）。ϱ ごとの θ（t の最小。満たす t が無ければ ∞）"""
+    d = [p]
+    e = [r]
+    for _ in range(5):
+        d.append(P.polyder(d[-1]))
+        e.append(P.polyder(e[-1]))
+    dp = np.array([P.polyval(x0, q) for q in d])       # p^(k)(ξ0)
+    dr = np.array([P.polyval(x0, q) for q in e])
+    m0 = abs(dp[1])
+    if m0 == 0:
+        return np.full(len(RHOS), math.inf)
+    eta = sum(abs(dp[k])*TS**(k - 1)/(math.factorial(k - 1)*m0) for k in range(2, 6))
+    num = sum(abs(dr[k])*TS**(k - 1)/math.factorial(k - 1) for k in range(1, 6))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        s = np.maximum(num/((1 - eta)*m0), 1.0)
+    need = (RHOS + 1/RHOS)*l/4 + abs(dp[0] - mid)
+    ok = (eta < 1)[:, None] & (((1 - eta)*m0*TS)[:, None] >= need[None, :])      # (t, ϱ)
+    s = np.where(eta < 1, s, 1.0)
+    a = 2 + s[:, None]*(RHOS - 1/RHOS)[None, :]
+    r2 = 0.5*(a + np.sqrt(a*a - 4))
+    th = 8*RHOS**-40.0*r2**11/(1 - 1/RHOS)
+    return np.where(ok, th, math.inf).min(0)
+
+
 def rows(M, l, h):
-    """3 行の (β, E)。楕円は未実装"""
+    """m = 1, 2, 3 の行の (β, E)"""
     M2, M3, M4 = M
     out = [(l**3*M2/(4*h*h), 0.0), (l**4*M3/(96*h*h), l**3*M3/192), (l**5*M4/(1536*h*h), l**4*M4/3072)]
     return [(b, E) if (E <= h/10 and math.isfinite(b)) else (math.inf, 0.0) for b, E in out]
@@ -384,7 +417,7 @@ def bern55(u, v):
     for a in (u, v):
         z = np.zeros((6, 6))
         z[:a.shape[0], :a.shape[1]] = a
-        M = np.array([[math.comb(i, k)/math.comb(5, k) if k <= i else 0.0 for k in range(6)] for i in range(6)])
+        M = _bmat(5)
         out.append(M @ z @ M.T)
     return float(np.hypot(*out).max())
 
@@ -404,7 +437,7 @@ def cell_read(st, cell, rho, n_int=50, gyaku=(), otosu=None, bounds=True, check_
     gi, wi = gauss(n_int)
     delta, J, sum_beta, E_used, wide = 0.0, 0, 0.0, 0.0, False
     used = {"m1": 0, "m2": 0, "m3": 0, "daen": 0, "clip": 0}
-    branches, theta_rows = [], [0.0, 0.0, 0.0]
+    branches, maxM, th_daen = [], [0.0, 0.0, 0.0], np.zeros(len(RHOS))
     for a, b in ivs:
         mid, l = 0.5*(a + b), b - a
         pcs = cv.covering(oc, mid)
@@ -436,15 +469,18 @@ def cell_read(st, cell, rho, n_int=50, gyaku=(), otosu=None, bounds=True, check_
                 delta += 0.5*rho[p]*sign*(S - I)
             branches.append((a, b, j, xa, xb, pc, rc))
             if bounds:
-                rw = rows(mk_bounds(pc, rc, xa, xb), l, h)
-                bs = [x[0] for x in rw]
+                Ms = mk_bounds(pc, rc, xa, xb)
+                rw = rows(Ms, l, h)
+                x0 = float(cv.at(m, oc, mid)[0][0])
+                td = daen(pc, rc, x0, mid, l)
+                th_daen = np.maximum(th_daen, td)
+                maxM = [max(u_, v_) for u_, v_ in zip(maxM, Ms)]
+                bs = [x[0] for x in rw] + [l/h*float(td.min())]
                 best = int(np.argmin(bs))
                 beta_I += bs[best]
-                for q in range(3):
-                    theta_rows[q] = max(theta_rows[q], bs[q]*h/l)
                 if math.isfinite(bs[best]):
-                    used["m%d" % (best + 1)] += 1
-                    if best:
+                    used["daen" if best == 3 else "m%d" % (best + 1)] += 1
+                    if best in (1, 2):
                         wide = True
                         E_used = max(E_used, rw[best][1])
         if bounds and inner:
@@ -458,12 +494,18 @@ def cell_read(st, cell, rho, n_int=50, gyaku=(), otosu=None, bounds=True, check_
         Ba = math.sqrt(2)*N*(37/32)*mx + float(np.hypot(*st.U[p]))
         Sa += 0.5*rho[p]*h*h*Ba**2
         Sb += 0.5*rho[p]*h*h*min(Ba, bern55(u, v))**2
+    # 粗い形（986 の定理 1）：θ は |I| = h の行の最小
+    thr = [(h*maxM[0]/4, 0.0), (h**2*maxM[1]/96, h**3*maxM[1]/192), (h**3*maxM[2]/1536, h**4*maxM[2]/3072)]
+    thr = [(v, E) if (E <= h/10 and math.isfinite(v)) else (math.inf, 0.0) for v, E in thr] + [(float(th_daen.min()), 0.0)]
+    ib = int(np.argmin([v for v, _ in thr]))
+    theta = thr[ib][0]
+    Sc = Sb*(T5(1 + 2*thr[ib][1]/h)**2 if ib in (1, 2) and math.isfinite(theta) else 1.0)
     if wide:
         Sb *= T5(1 + 2*E_used/h)**2
     n_T = 2
     ob = np.r_[cv.zraw[oc], cv.ext[oc]]
     n_T += int(((ob >= o0 - 1e-12) & (ob <= o1 + 1e-12)).sum())
-    return dict(cell=cell, delta=delta, J=J, n=n_T, S=Sb, Sa=Sa, beta=sum_beta, theta=min(theta_rows), used=used, branches=branches)
+    return dict(cell=cell, delta=delta, J=J, n=n_T, S=Sb, Sc=Sc, Sa=Sa, beta=sum_beta, theta=theta, used=used, branches=branches)
 
 
 def read_state(c, y, N, rho, **kw):
@@ -484,7 +526,7 @@ def read_state(c, y, N, rho, **kw):
                 bad.append("4 節の照らしに反する（セル %s）" % (q["cell"],))
     E, areaL = point_sum(st, rho)
     kagiri = sum(q["S"]*q["beta"] for q in cells) + eps_sute
-    arai = sum(min(1.0, q["J"]*q["theta"])*q["S"] for q in cells) + eps_sute
+    arai = sum((min(1.0, q["J"]*q["theta"]) if q["J"] else 0.0)*q["Sc"] for q in cells) + eps_sute
     if not np.isfinite([D_raw, E, kagiri, arai] + [q["delta"] for q in cells]).all():
         bad.append("有限でない数")
     return dict(st=st, cells=cells, eps_sute=eps_sute, eps_maru=eps_maru, D_raw=D_raw, D=1.01*D_raw, E=E, areaL=areaL, kagiri=kagiri, arai=arai, bad=bad)
@@ -521,19 +563,22 @@ def green(st, rho):
     g6, w6 = gauss(6)
     g50, w50 = gauss(50)
     tot = 0.0
+    mids = []                          # 行 k の中心を通る水平の線と曲線の交点の x
+    for k in range(N):
+        xs = []
+        for j in range(Nc):
+            q = cv.polys[j, 1].copy()
+            q[0] -= (k + 0.5)*h
+            r = np.roots(q[::-1])
+            xs += [P.polyval(v.real, cv.polys[j, 0]) for v in r if abs(v.imag) < 1e-7 and 0 <= v.real < 1]
+        mids.append(np.array(xs))
     for i in range(N):
         for k in range(N):
             cell = (i, k)
             x0, y0, y1 = i*h, k*h, (k + 1)*h
             if cell not in pieces:
-                # 中心を通る水平の線と曲線の交点の偶奇
-                xs = []
-                for j in range(Nc):
-                    q = cv.polys[j, 1].copy()
-                    q[0] -= (k + 0.5)*h
-                    r = np.roots(q[::-1])
-                    xs += [P.polyval(v.real, cv.polys[j, 0]) for v in r if abs(v.imag) < 1e-7 and 0 <= v.real < 1]
-                p = "L" if sum(1 for x in xs if x < (i + 0.5)*h) % 2 else "H"
+                xs = mids[k]
+                p ="L" if sum(1 for x in xs if x < (i + 0.5)*h) % 2 else "H"
                 u, v, _ = st.vel(p, cell, True)
                 x, y = np.meshgrid(x0 + h*g6, y0 + h*g6, indexing="ij")
                 tot += rho[p]*h*h*float(w6 @ f_eval((u, v), cell, N, x, y) @ w6)
@@ -590,8 +635,6 @@ def read_run(d, hyou, daihon, tasu=None):
     """tasu（試しだけ）：{k: (セルの番号, 足す量)}。照らしの後、判りの D にだけ効く"""
     name = os.path.basename(os.path.normpath(d))
     out = dict(name=name, note=["診断。M4 と項目 11 の合格の支えに数えない", "倍精度で計った差に、丸めの見積もりの余裕を足した数で、証明した上界ではない", "元の #986 の通しと最終は未"])
-    if DAEN is None:
-        out["note"].append("限りの読みは楕円の行なし（未実装）")
     if name.split("_")[2:3] == ["24"]:
         out["note"].append("事後")
     if not os.path.isfile(os.path.join(d, "log")):
@@ -689,11 +732,7 @@ def main(argv=None):
     ap.add_argument("--daihon", required=True)
     ap.add_argument("--out")
     ap.add_argument("--mem-gb", type=float, default=4.0)
-    ap.add_argument("--daen-nashi", action="store_true")
     a = ap.parse_args(argv)
-    if DAEN is None and not a.daen_nashi:
-        print("楕円の行が未実装。固定の表のとおりには読めないので、走りは読まない")
-        return 2
     set_mem(a.mem_gb)
     with open(a.daihon) as f:
         daihon = json.load(f)
