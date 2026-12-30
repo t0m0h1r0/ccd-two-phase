@@ -5,7 +5,7 @@
 # 何も消さない。書くのは WORK_DIR の下に作る 1 つの置き場だけ。
 set -u
 LC_ALL=C
-sha=4356e3a459cbdde31283534ad93e6e4712e2c943
+sha=e3fe4dee0f7f50b0aa79cebbb7c2a6ca65380f9a
 
 [ -n "${REPO_DIR:-}" ] && [ -n "${WORK_DIR:-}" ] || { echo "REPO_DIR と WORK_DIR が要る" >&2; exit 2; }
 [ -d "$REPO_DIR" ] && [ -d "$WORK_DIR" ] || { echo "置き場が無い" >&2; exit 2; }
@@ -75,7 +75,7 @@ t 紙の穴 大文字小文字の違い 1 K '読む物：Nise.sh' "$x"
 list '- 読まない物｜**nise.sh**｜決め 1｜全役' "$b"
 t 紙の穴 一覧の名が太字 1 K '読む物：nise.sh' '読まない物：**nise.sh**、fake-b.txt'
 list '- 読まない物｜nise.sh、hoka.sh｜決め 1｜全役' "$b"
-t 一覧 一行に名が2つ 1 K '読む物：hoka.sh' '読まない物：nise.sh、hoka.sh、fake-b.txt'
+t 一覧 一行に名が2つ 2 K '読む物：hoka.sh' '読まない物：nise.sh、hoka.sh、fake-b.txt'
 list '- 読まない物｜記録｜決め 1｜全役'
 t 一覧 日本語の名は長い名で足りる 1 K "$y" '読まない物：別の記録'
 
@@ -120,6 +120,64 @@ list '- 読まない物｜[x].sh｜決め 4｜全役'
 t 守り 名の角括弧は固定の字 1 K "$y" '読まない物：x.sh'
 list '- 読まない物｜`nise.sh`｜決め 5｜全役'
 t 守り 一覧の名の逆引用符 0 K "$y" '読まない物：nise.sh'
+
+echo "== 直し（ff7a644e）の守り =="
+for names in 'nise.sh，hoka.sh' 'nise.sh,hoka.sh' 'nise.sh　hoka.sh'; do
+  list "$a" "- 読まない物｜$names｜決め 6｜全役"
+  t 直し "一覧の名の区切り_$names" 2 K "$y" "$x"
+done
+for row in '- **読まない物**｜hoka.sh｜決め 7｜全役' '+ 読まない物｜hoka.sh｜決め 7｜全役' '・読まない物｜hoka.sh｜決め 7｜全役'; do
+  list "$a" "$b" "$row"
+  t 直し "一覧の行の揺れ_$row" 2 K "$y" "$x"
+done
+list "$a" "$b"
+t 直し 空行の後の井桁つき見出し 1 K "$y" "$x" '' '## 読む物：nise.sh'
+t 直し 字下げした見出し 1 K "$y" "$x" '' '  読まない物：hoka.sh'
+t 直し 空行の後の字下げ 1 K "$y" '' '  - nise.sh' "$x"
+t 直し 空行2つの後の箇条 1 K "$y" '' '' '- nise.sh' "$x"
+t 直し 全角の空白だけの行は空行 1 K "$y" '　' '- nise.sh' "$x"
+t 直し 項の飾りが二重 0 K "$y" '読まない物：**`nise.sh`**、fake-b.txt'
+t 直し 全角と半角のコンマで分ける 0 K "$y" '読まない物：nise.sh，hoka.sh, fake-b.txt'
+t 直し 欄の後が井桁の見出し 0 K "$y" "$x" '' '## 問い' '- 1 つめ'
+printf '%s\r\n' "$y" "$x" '' '問い：2 つ' > "$d/w.txt"
+tool check "$d/w.txt" "$d/list.txt" K
+report 直し CRLFの空行と地の文 0 "$?"
+list '- 読まない物｜NISE.sh｜決め 1｜全役' "$b"
+t 直し 一覧が大文字で読む物が小文字 1 K '読む物：nise.sh' '読まない物：NISE.sh、fake-b.txt'
+
+echo "== 直しの後に残る抜け道 =="
+list "$a" "$b"
+for row in '● nise.sh' '１．nise.sh' '－ nise.sh' '（1）nise.sh'; do
+  t 残り "空行の後の別の印_$row" 1 K "$y" '' "$row" "$x"
+done
+list '- 読まない物｜nise.sh・hoka.sh｜決め 1｜全役' "$b"
+t 残り 一行に名が2つ_中黒 2 K '読む物：hoka.sh' '読まない物：nise.sh・hoka.sh、fake-b.txt'
+for row in '- `読まない物`｜hoka.sh｜決め 7｜全役' '－ 読まない物｜hoka.sh｜決め 7｜全役' '1. 読まない物｜hoka.sh｜決め 7｜全役'; do
+  list "$a" "$b" "$row"
+  t 残り "一覧の行を黙って飛ばす_$row" 2 K '読む物：hoka.sh' "$x"
+done
+
+echo "== 直しで拒むようになった形（通ってよい渡し） =="
+list "$a" "$b"
+t 拒みすぎ 空行の後の太字の行 0 K "$y" "$x" '' '**問い**：1 つ'
+t 拒みすぎ 空行の後の数字で始まる地の文 0 K "$y" "$x" '' '2 つの問いに答える。'
+t 拒みすぎ 空行の後の区切り線 0 K "$y" "$x" '' '---' '問い：1 つ'
+t 拒みすぎ 空行なしの次の項目 0 K "$y" "$x" '問い：1 つ'
+t 拒みすぎ 空行なしの流す条件の行 0 K "$y" "$x" '流してよい：まだ'
+t 拒みすぎ 見出しと箇条の間の空行 0 K "$y" '読まない物：' '' '- nise.sh' '- fake-b.txt'
+t 拒みすぎ 項の終わりの句点 0 K "$y" '読まない物：nise.sh、fake-b.txt。'
+
+echo "== 版だけの行の拒み（e3fe4dee） =="
+list "$a" "$b"
+t 版の守り 版2つを逆引用符で並べる 1 K '読む物：M4 `242c7efd`・S 段 1 `7b53d457` の走りの台本の写し' "$x"
+t 版の守り 版が箇条の行 1 K '読む物：' '- 版 aaaa111 の走りの台本の写し' "$x"
+t 版の守り 版とファイルの道 0 K '読む物：版 abc1234 の design/a.md' "$x"
+t 版の抜け 投稿の番号が版より先 1 K '読む物：投稿 8205773814 と版 aaaa111 の走りの台本の写し' "$x"
+t 版の抜け 数字だけの版が先 1 K '読む物：版 1234567 と aaaa111 の走りの台本の写し' "$x"
+t 版の抜け 枝の名を添える 1 K '読む物：origin/main の版 aaaa111 の走りの台本の写し' "$x"
+t 紙の穴 版に置き場の道を添える 1 K '読む物：版 aaaa111 の tools/ops の下の全部' "$x"
+t 版の拒みすぎ 版と道が別の行 0 K '読む物：版 abc1234 の次の 1 つ' '- tools/ops/tool.sh' "$x"
+t 版の拒みすぎ 拡張子の無いファイル名 0 K '読む物：Makefile（版 abc1234）' "$x"
 
 echo "結果：$n 件、ok $((n - bad)) 件、NG $bad 件"
 echo "置き場（消していない）：$d"
