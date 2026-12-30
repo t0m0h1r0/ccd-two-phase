@@ -1,11 +1,13 @@
 """#980 段 4 の走りまでを読む台本（a）：止まった形 S の、S2 の格子 48 の 6 本（1 区間 64 点、1280 歩、時刻 1）と、線 6 の 24→36・36→48。
 yomi_s45_a.py <OUT1> <OUT2> <OUT3> <OUT4> <kotei980.json> <表 980_LINES.md> <out.json>
   OUT1・OUT2・OUT3・OUT4：段 1〜4 の走りの置き場（走りは OUT1/dan1、OUT2/dan2、OUT3/hon、OUT4/hon の下）。
-根拠：固定の表 980_LINES.md（f3e581bf）の 0・1.3・1.4・3.3・4 節、元の紙 V_980_sen.md（90b9e078）の 0 節と 2 節の語の表。記録の形：走りの台本の版 518dbfa2 の字。
-読む所と式は、段 1・段 2 の台本 a の写し（../980_s48_yomi_a/moto。SHA-256 を固定）の関数をそのまま呼ぶ。
+根拠：固定の表 980_LINES.md（f3e581bf）の 0・1.3・1.4・3.3・4 節、元の紙 V_980_sen.md（90b9e078）の 0 節と 2 節の語の表、P 統括の決め（値の前。#980 の投稿 8216735454）の 1〜6。記録の形：走りの台本の版 518dbfa2 の字。
+読む所と式は、段 1・段 2 の台本 a の写し（../980_s48_yomi_a/moto）と段 3 の台本 a（../980_s48_yomi_a/yomi_s48_a.py）の関数をそのまま呼ぶ（どれも SHA-256 を固定）。
 段 5（格子 60）は読まない。36→48 の次の組 48→60 の 6 つは「流していない」と置く。
 初めに open_gate の require_open を段 1〜4 の組の全部で呼ぶ。1 つでも許しが無ければ、走りの場所を見ずに止まる。飛ばす口は無い。
 次に置き場の記録（OUT4/hajime.json の段の番号と版、OUT1〜3/deguchi.json の版と表）を照らす。違えば走りを読まずに止まる。
+その次に、段 1〜3 の S の走り 20 本の語を、前の段の読みの式で走りの記録と状態から出し直し、前の読み（8142822134・8162338497・8216643985。20 本とも語なし）と照らす。
+1 本でも違えば、段 4 の走りを読まず、何も書かずに止まる（決め 6）。
 
 数え方の単位（元の紙 0 節）
   走り（6）：大きさの線。全部の歩（k = 0..1280）
@@ -14,15 +16,16 @@ yomi_s45_a.py <OUT1> <OUT2> <OUT3> <OUT4> <kotei980.json> <表 980_LINES.md> <ou
   次数（滴 2 × 位置 3 × 隣の格子 3 組）：線 6。値は時刻 .25 まで（k ≤ M/4）の |u|_rho の最大
     傾き ln(粗/細)/ln(N細/N粗) ≥ 1.8。細 ≤ 1e-11 は「丸めに届いた」で通す。1e-11 < 細 < 100F は読めない。
     F = Σ e_n（細の走りの k = 1..M/4）＋ 10 ×〔同じ滴の S0 の、細の格子以下で一番細かい走り（36 には格子 24、48 には格子 48）の |u|_rho の最大（時刻 .25 まで）〕
-語（元の紙 2 節の表を、単位ごとに上から）
-  行 1 判定不能：使う走りが NOT RUN か INVALID
-  行 2 判定不能：同じ滴・位置の S2 の格子 24 の |u|_rho ≤ 1e-11
-  行 4 未達　　：走りの線 7 か 8 の外
+語（元の紙 2 節の表を、単位ごとに上から。順の 2 所は決め 1・2）
+  行 1 判定不能：使う走りが NOT RUN か INVALID（記録の NaN・無限も INVALID）。同じ滴・位置の格子 24 の |u|_rho の最大が、時刻 .25 まででは 1e-11 以下、全部の歩では超える時も INVALID（P 統括へ出す。決め 3）
+  行 2 判定不能：同じ滴・位置の S2 の格子 24 の |u|_rho の全部の歩の最大 ≤ 1e-11（決め 3）
+  行 4 未達　　：走りの線 7 か 8 の外。行 2 より先、格子 24 の INVALID より先、有限でない Σe_n・恒等式の差より先（決め 1・2）
   行 5 判定不能：次数が読めない
   行 6 未達　　：傾きが 1.8 より小さい
   行 10 判定不能：F か恒等式の差が有限でない
   当たらなければ語は出ない（row・word は null）。合格の語は出さない。
-組の語（この読みの分）：未達が 1 つでも在れば未達。無くて、表の字で決まらない単位（word = 未決）が在れば null。どちらも無ければ判定不能（48→60 を流していない）。"""
+  有限でない数は、走りの語がどれでも note に書く（決め 2）。F の S0（格子 48）が読めない組は、格子 24 へ落とさず行 1（決め 4）。
+組の語：未達が 1 つでも在れば未達。無ければ語は出ない（null。「語はまだ出ない。48→60 の組が無い」。決め 5）。"""
 import os, sys
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"): os.environ[_v] = "1"
 import hashlib, importlib.util, json, math, re
@@ -65,6 +68,13 @@ for _f, _s in MOTO.items():
 A2 = _load(os.path.join(MOTO_DIR, "yomi_a2.py"), "yomi_a2_moto"); A1 = A2.A1
 Bad, need = A1.Bad, A1.need
 if A2.HYOU != HYOU: raise SystemExit("moto の表の版が違う：何も読まない")
+S48_PATH = os.path.join(HERE, "..", "980_s48_yomi_a", "yomi_s48_a.py")          # 段 3 の読みの台本 a（be7b61bb）
+if sha_file(S48_PATH) != "6161fbcfd87191ee4201952f3f37362541f8e4695e6b2f0ea9a9bf150b5f5ac5": raise SystemExit("yomi_s48_a.py が固定した版と違う：何も読まない")
+S48 = _load(S48_PATH, "yomi_s48_a_mae")
+# 前の読みの語（走りごとの (行, 語)）。3 つの投稿は、どれも「当てた線は全部内、語はまだ出ない、外れ・欠けなし」
+MAE_GO = {n: (None, None) for n in [*A1.NAMES["S"],          # 段 1：8142822134（S の 10 本。M4 の 2 本は許しの外で、読まない）
+                                    *A2.NAMES["S"],          # 段 2：8162338497（S の 8 本）
+                                    *S48.NAMES]}             # 段 3：8216643985（2 本）
 
 
 # ---------------- 門 ----------------
@@ -89,6 +99,37 @@ def okiba(outs):
         q = yomu(os.path.join(outs[i], "deguchi.json"))
         if q.get("commit") != NAGASHITA[i]: raise SystemExit(f"OUT{i}/deguchi.json の版が、段 {i} を流した版と違う：走りは読まない")
         if q.get("hyou") != A2.HYOU_SHA: raise SystemExit(f"OUT{i}/deguchi.json の表の SHA-256 が違う：走りは読まない")
+
+
+# ---------------- 段 1〜3 の語を出し直して、前の読みと照らす（決め 6） ----------------
+def dan1_go(d, kotei):
+    """段 1 の S の 10 本。段 1 の台本の読み（read_run）と語（evaluate）。A1.N は段 2 の読みが替えるので、ここで 24 に戻す"""
+    A1.N = 24; loaded = {}
+    for n in A1.NAMES["S"]:
+        C = A1.consts(n, kotei)
+        _, data, _ = A1.read_run(os.path.join(d, n), n, C, A2.HYOU_SHA, A1._get(kotei, ("hyou", "SM")), KOTEI_SHA)
+        loaded[n] = (data, C)
+    o = {}
+    for n, (data, C) in loaded.items():
+        if data is None: o[n] = (1, "判定不能"); continue
+        res = A1.evaluate(n, data, C, loaded[f"S0_{C['drop']}_24_1"][0])[3]
+        o[n] = (None, None) if res is None else res
+    return o
+
+
+def mae_go(outs, kotei):
+    """段 1〜3 の S の走りの語を、走りから出し直す：名 -> (行, 語)"""
+    o = dan1_go(os.path.join(outs[1], SUB[1]), kotei)
+    r2 = A2.judge("S", A2.load("S", os.path.join(outs[1], SUB[1]), os.path.join(outs[2], SUB[2]), KOTEI_SHA))[0]
+    r3 = S48.judge(os.path.join(outs[3], SUB[3]))[0]
+    o.update({n: (r["row"], r["word"]) for runs in (r2, r3) for n, r in runs.items()})
+    return o
+
+
+def terasu(go):
+    """前の読みの語と 1 本でも違えば止まる。名と行と語だけを出し、値は出さない"""
+    chigau = [f"{n}（行 {go.get(n, (None, '読んでいない'))[0]}、{go.get(n, (None, '読んでいない'))[1]}）" for n, v in MAE_GO.items() if go.get(n) != v]
+    if chigau: raise SystemExit("読み直した段 1〜3 の語が前の読みと違う：段 4 の語は出さない。P 統括へ：" + "・".join(chigau))
 
 
 # ---------------- 走り 1 本を読む ----------------
@@ -167,23 +208,35 @@ def load(outs):
 
 
 # ---------------- 語 ----------------
-def run_word(l7, l8, zero24, mugen):
-    """走り 1 本。zero24：格子 24 の相手の最大が 1e-11 以下（相手が読めなければ None）。(row, word, note)"""
-    out = [k for k, v in (("7", l7), ("8", l8)) if v["pass"] is False]; soto = "線 " + "・".join(out) + " の外"
-    if zero24 and out: return None, "未決", "行 2（格子 24 が 1e-11 以下）と行 4（" + soto + "）の両方に当たる。表の上からの順は行 2、歩の線の字は行 4。主の決めが要る"
-    if zero24: return 2, "判定不能", "試しにならない（同じ滴・位置の格子 24 の |u|_rho が 1e-11 以下）"
-    if out: return 4, "未達", soto
+def invalid_24(name):
+    return (f"INVALID：P 統括へ出す。格子 24 の {name} の |u|_rho が、時刻 .25 まででは 1e-11 以下、全部の歩では超える"
+            "（行 2 の時刻の幅は、値の後に決めない。8216735454 の 3）")
+
+
+def mado_dake(r):
+    """格子 24 の走り r（読めた物）：時刻 .25 まででだけ 1e-11 以下になるか"""
+    return r["status"] == "OK" and top(r) <= MARUME < top(r, True)
+
+
+def run_word(l7, l8, zero24, mugen, mado=None):
+    """走り 1 本。zero24：格子 24 の相手の全部の歩の最大が 1e-11 以下（相手が読めなければ None）。mado：時刻 .25 まででだけ 1e-11 以下の相手の名。(row, word, note)"""
+    out = [k for k, v in (("7", l7), ("8", l8)) if v["pass"] is False]
+    ato = ("。有限でない数：" + "・".join(mugen)) if mugen else ""
+    if out: return 4, "未達", "線 " + "・".join(out) + " の外" + ("。" + invalid_24(mado) if mado else "") + ato
+    if mado: return 1, "判定不能", invalid_24(mado) + ato
+    if zero24: return 2, "判定不能", "試しにならない（同じ滴・位置の格子 24 の |u|_rho が 1e-11 以下）" + ato
     if mugen: return 10, "判定不能", "それ以外：" + "・".join(mugen) + " が有限でない"
     return None, None, "語はまだ出ない。線 7・8 は内（合格の語ではない）" + ("。格子 24 の相手が読めず、行 2 は見ていない" if zero24 is None else "")
 
 
-def pair_word(a, b, nc, nf, z_mado, z_zen, F):
-    """次数の 1 組。a・b：粗・細の時刻 .25 までの最大。z_mado・z_zen：格子 24 の相手の、時刻 .25 までと全部の歩の最大。F：細の床"""
+def pair_word(a, b, nc, nf, z_mado, z_zen, F, aite=""):
+    """次数の 1 組。a・b：粗・細の時刻 .25 までの最大。z_mado・z_zen：格子 24 の相手 aite の、時刻 .25 までと全部の歩の最大。F：細の床"""
     slope = math.log(a / b) / math.log(nf / nc) if a > 0 and b > 0 else None
     o = dict(row=None, word=None, state=None, so=a, komaka=b, katamuki=slope, komaka_wari_F=b / F if math.isfinite(F) and F > 0 else None)
-    if z_zen <= MARUME: return dict(o, row=2, word="判定不能", state="試しにならない")
-    if z_mado <= MARUME: return dict(o, word="未決", state="格子 24 の最大が、時刻 .25 まででは 1e-11 以下、全部の歩では超える。行 2 の時刻の幅は表の字に無い")
-    if b <= MARUME: return dict(o, state="丸めに届いた")
+    ato = "" if math.isfinite(F) else "。有限でない数：床 F"
+    if z_zen <= MARUME: return dict(o, row=2, word="判定不能", state="試しにならない" + ato)
+    if z_mado <= MARUME: return dict(o, row=1, word="判定不能", state=invalid_24(aite) + ato)
+    if b <= MARUME: return dict(o, state="丸めに届いた" + ato)
     if not math.isfinite(F): return dict(o, row=10, word="判定不能", state="床 F が有限でない")
     if b < 100 * F: return dict(o, row=5, word="判定不能", state="読めない")
     if a > 0 and math.log(a / b) / math.log(nf / nc) >= MIGIWA: return dict(o, state="1.8 以上")
@@ -209,7 +262,7 @@ def fin(v):
 
 
 def judge_run(name, reads):
-    r = reads[name]; C = r["C"]; _, d, _, p = name.split("_"); s24 = reads[f"S2_{d}_24_{p}"]
+    r = reads[name]; C = r["C"]; _, d, _, p = name.split("_"); aite = f"S2_{d}_24_{p}"; s24 = reads[aite]
     o = dict(status=r["status"], hyou_ok=r["hyou_ok"], row=None, word=None, note=r["why"], lines={k: {"pass": None, "worst": None} for k in ("7", "8")})
     if r["status"] != "OK": o["row"], o["word"] = 1, "判定不能"; return o
     data = r["data"]; st, cq, half = data["state"], data["curve"], C["M"] // 2; u, spd = [q["u"] for q in st], [q["spd"] for q in st]
@@ -217,7 +270,8 @@ def judge_run(name, reads):
     o["lines"]["8"] = A1.line(max(cq[k] - v for k, v in SEN8.items()))
     F, ident = yuka(data, C, C["M"]), koutou(data); mugen = [n for n, v in (("Σe_n", F), ("恒等式の差", ident)) if not math.isfinite(v)]
     zero = top(s24, True) <= MARUME if s24["status"] == "OK" else None
-    o["row"], o["word"], o["note"] = run_word(o["lines"]["7"], o["lines"]["8"], zero, mugen)
+    o["row"], o["word"], o["note"] = run_word(o["lines"]["7"], o["lines"]["8"], zero, mugen, aite if mado_dake(s24) else None)
+    if o["row"] == 1: o["status"] = "INVALID"
     early = max(spd[:half + 1]); hi = max(spd[half:]) / early if early > 0 else None
     if hi is not None and hi > 1.1: o["note"] += "。後の半分で大きい（速さの最大。記録だけ）"
     if (cq["p_RA"] <= SEN8["p_RA"]) != (cq["p_R"] <= SEN8["p_R"]): o["note"] += "。圧力の 2 つの式が割れた"
@@ -235,18 +289,16 @@ def judge_pair(d, p, nc, nf, reads):
     nai = [f"{n}（{reads[n]['status']}）" for n in dict.fromkeys(need_) if reads[n]["status"] != "OK"]
     if nai: return dict(row=1, word="判定不能", state="入力が無い：" + "・".join(nai))
     c, f, z, e = (reads[n] for n in need_); zan = yuka(f["data"], f["C"], f["C"]["M"] // 4); ten = 10 * top(e); F = zan + ten
-    o = pair_word(top(c), top(f), nc, nf, top(z), top(z, True), F)
+    o = pair_word(top(c), top(f), nc, nf, top(z), top(z, True), F, f"S2_{d}_24_{p}")
     return dict(o, F=fin(F), sum_e_n=fin(zan), S0_10bai=ten, S0=s0)
 
 
 def sheet_word(runs, pairs):
-    every = {**runs, **pairs}; miketsu = [n for n, r in every.items() if r["word"] == "未決"]
-    hit = [n for n, r in every.items() if r["word"] == "未達"]
-    nokori = "前の段の走りの語（S0・S1・S2 の格子 24・36・S3）はここで数え直さない。波が流れない間、(イ) と G4 は判定不能"
-    if hit: return dict(word="未達", units=hit, rows=sorted({every[n]["row"] for n in hit}), miketsu=miketsu, note=nokori)
-    if miketsu: return dict(word=None, units=[], rows=[], miketsu=miketsu, note="表の字で決まらない単位が在る。主の決めが要る。" + nokori)
-    fu = [n for n, r in every.items() if r["word"] == "判定不能"]
-    return dict(word="判定不能" if fu else None, units=fu, rows=sorted({every[n]["row"] for n in fu}), miketsu=[], note="未達の単位は無い。48→60 は流していない。" + nokori)
+    every = {**runs, **pairs}
+    hit = [n for n, r in every.items() if r["word"] == "未達"]; fu = [n for n, r in every.items() if r["word"] == "判定不能"]
+    nokori = "波が流れない間、(イ)・G4・項目 16 は判定不能"
+    if hit: return dict(word="未達", units=hit, rows=sorted({every[n]["row"] for n in hit}), hantei_funou=fu, note="48→60 の組は無い。" + nokori)
+    return dict(word=None, units=[], rows=[], hantei_funou=fu, note="語はまだ出ない。48→60 の組が無い。" + nokori)
 
 
 def judge(reads):
@@ -255,19 +307,26 @@ def judge(reads):
     soto = [n for n, q in pairs.items() if q["row"] == 6]
     line6 = {"pass": False if soto else None, "soto": soto}          # 3 組の全部が読めるまで true にしない
     mae = {n: dict(status=reads[n]["status"], why=reads[n]["why"]) for n in keys() if n not in NAMES}
-    return dict(runs=runs, jisuu=pairs, line6=line6, mae_no_dan=mae, sheets={"S": sheet_word(runs, pairs)})
+    he = [f"S2_{d}_24_{p}" for d, p in DP if mado_dake(reads[f"S2_{d}_24_{p}"])]          # INVALID として P 統括へ出す走り
+    sheet = sheet_word(runs, pairs)
+    if he: sheet["note"] += "。INVALID：P 統括へ出す（格子 24 が時刻 .25 まででだけ 1e-11 以下）：" + "・".join(he)
+    return dict(runs=runs, jisuu=pairs, line6=line6, mae_no_dan=mae, p_toukatsu_e=he, sheets={"S": sheet})
 
 
 def main(out1, out2, out3, out4, kotei_path, table_path, out):
     ok = gate()          # 走りの場所を見る前
     if sha_file(table_path) != A2.HYOU_SHA: raise SystemExit("渡された表が、固定の表（f3e581bf）と違う：何も読まない")
     if sha_file(kotei_path) != KOTEI_SHA: raise SystemExit("渡された kotei980.json が、走りの版の物と違う：何も読まない")
-    with open(kotei_path, encoding="utf-8") as h: A2.check_kotei(json.load(h))
+    with open(kotei_path, encoding="utf-8") as h: kotei = json.load(h)
+    A2.check_kotei(kotei)
     outs = {1: out1, 2: out2, 3: out3, 4: out4}; okiba(outs)
-    q = dict(inputs=dict(hyou=HYOU, hyou_sha256=A2.HYOU_SHA, nagashita={"1": NAGASHITA[1], "2": NAGASHITA[2], "3": NAGASHITA[3], "4": HAN}, kotei_sha256=KOTEI_SHA, yurushi=ok), **judge(load(outs)))
+    go = mae_go(outs, kotei); terasu(go)          # 段 4 の走りを読む前
+    q = dict(inputs=dict(hyou=HYOU, hyou_sha256=A2.HYOU_SHA, nagashita={"1": NAGASHITA[1], "2": NAGASHITA[2], "3": NAGASHITA[3], "4": HAN}, kotei_sha256=KOTEI_SHA, yurushi=ok,
+                         kime="8216735454", mae_no_yomi=["8142822134", "8162338497", "8216643985"]), mae_no_go={n: list(v) for n, v in go.items()}, **judge(load(outs)))
     s = json.dumps(q, ensure_ascii=False, indent=1, allow_nan=False)
     with open(out, "w", encoding="utf-8") as h: h.write(s + "\n")
     print("written")
+    if q["p_toukatsu_e"]: print("P 統括へ出す（INVALID）：" + "・".join(q["p_toukatsu_e"]))
 
 
 if __name__ == "__main__":
