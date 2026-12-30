@@ -96,6 +96,8 @@ case_ B5 N "$y" '読まない物：特になし'
 case_ B6 N "$y" "読まない物：$HINT"
 case_ B7 N "$y" '読まない物：（無し。訳）'
 
+[ -z "${2:-}" ] || . "$2"
+
 while read -r id role; do
   for v in old new; do
     out=$(cd "$d" && bash "$v/yomanai.sh" check "in/$id" now.md "$role" 2>&1); rc=$?
