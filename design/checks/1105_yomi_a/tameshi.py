@@ -70,6 +70,13 @@ def thin(N):
     return interp(complex(0.5 + 0.31/N, 12.5/N) + 0.24*np.cos(t) + 0.012j*np.sin(t))
 
 
+def tip(N):
+    """右の端が尖った楕円（試し 6）。中心の高さは行の真ん中。極値に触れる I が行の縁で短く切れない"""
+    n = 2*N//3
+    t = 2*np.pi*np.arange(n)/n
+    return interp(complex(0.5 + 0.31/N, 12.5/N) + 0.26*np.cos(t) + 0.10j*np.sin(t))
+
+
 def layout_of(c, N):
     cv = Y.Curve(c, N)
     assert cv.area() > 0, "曲線が反時計回りでない"
@@ -104,8 +111,10 @@ def state(key):
     """作った状態（名、N、係数、y）"""
     if key not in STATES:
         N = 36 if key.startswith("square") else 24
-        c = dict(square=square, circle=circle, katachi=katachi, thin=thin)[key.split("_")[0]](N)
-        y = uniform(c, N, (0.6, 0.35)) if key.endswith("_u") else noise(c, N, 1105)
+        c = dict(square=square, circle=circle, katachi=katachi, thin=thin, tip=tip)[key.split("_")[0]](N)
+        # _big：速さが問題の大きさ（|u| が 0.1 の桁）の乱数の場。_noise はその 1/30
+        y = (uniform(c, N, (0.6, 0.35)) if key.endswith("_u")
+             else noise(c, N, 1105, 3e-2 if key.endswith("_big") else 1e-3))
         STATES[key] = (N, c, y)
     return STATES[key]
 
@@ -208,7 +217,7 @@ def t5():
 
 
 def t6():
-    N, c, y = state("circle_noise")
+    N, c, y = state("tip_noise")
     cv = Y.Curve(c, N)
     sig = np.linspace(0, cv.Nc, 200000, endpoint=False)
     z = cv.z(sig)
@@ -221,6 +230,7 @@ def t6():
     r = q["cells"][cell]
     touch = [d for d in r["detail"] if abs(d["b"] - xmax) < 1e-9]
     assert touch, "極値に触れる I が無い"
+    assert max(d["ell"] for d in touch)*N >= 0.05, ("前提：極値に触れる I が短い", [d["ell"]*N for d in touch])
     for d in touch:
         # 根の丸め（平らな所で 1e-8 ほど）で限りが有限の大きい数になる事が在るので、「使えない」= β_I の上の ℓ/h 以上
         assert all(v[0] >= d["ell"]*N for v in d["rows"].values()), ("行が使えている", d["rows"])
@@ -289,19 +299,22 @@ def t8(work):
 def t9():
     out = []
     # 外からの照らしは、作った状態の全部で見る
-    for key in ("square_u", "circle_u", "katachi_u", "square_noise", "circle_noise", "katachi_noise", "thin_noise"):
+    for key in ("square_u", "circle_u", "katachi_u", "square_noise", "circle_noise", "katachi_noise", "thin_noise",
+                "tip_noise", "katachi_big", "thin_big", "circle_big"):
         q = read(key)
         V, _, _ = vee(q)
         g = Y.green_check(q, RHO, V)
         assert g["ok"], (key, "Green", g["res"], g["tol"])
         out.append("%s res=%.1e tol=%.1e" % (key, g["res"], g["tol"]))
     assert max(r["J"] for r in read("thin_noise")["cells"].values()) >= 2, "弧が 2 回通るセルが無い"
-    for key in ("katachi_noise", "thin_noise", "circle_noise"):
+    # 切れ目を落とす負の対照は、_big で見る（許し 1e-10 V は場の大きさに比例せず、表面の分が下に残る）
+    for key in ("katachi_big", "thin_big", "circle_big"):
         q = read(key)
         V, _, _ = vee(q)
         g = Y.green_check(q, RHO, V)
         cv, h = q["cv"], 1.0/q["cv"].N
         tried = bad = 0
+        big = 0.0
         for cell, horiz in sorted(q["cuts"]["cut"].items()):
             d, o0, o1, i0, i1 = Y.cell_box(cell, horiz, h)
             for edge in (i0, i1):
@@ -311,9 +324,11 @@ def t9():
                     r = Y.cell_read(cv, q["fld"], q["cuts"], RHO, cell, horiz, drop=float(v), kagiri=False)
                     new = q["sum_delta"] - q["cells"][cell]["delta"] + r["delta"]
                     tried += 1
-                    bad += abs((g["E"] - g["H"]) - new) > g["tol"]
-        assert tried > 0 and bad > 0, (key, "切れ目を落としても外れない", tried, bad)
-        out.append("%s drop=%d/%d" % (key, bad, tried))
+                    res = abs((g["E"] - g["H"]) - new)
+                    bad += res > g["tol"]
+                    big = max(big, res/g["tol"])
+        assert tried > 0 and bad > 0, (key, "切れ目を落としても外れない", tried, bad, "max res/tol", big)
+        out.append("%s drop=%d/%d max_res/tol=%.1e" % (key, bad, tried, big))
     return "; ".join(out)
 
 
