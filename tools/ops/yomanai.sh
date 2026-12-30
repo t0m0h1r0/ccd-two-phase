@@ -9,10 +9,11 @@ set -u -f
 LC_ALL=C
 shopt -u nocasematch
 
+hitobun='副は、読む物に挙げた道だけを名指して開き・探す。木や版の全体への検索はしない'
 usage() { echo "usage: yomanai.sh form | check 渡しのファイル 一覧のファイル 役ID(P T N V K)" >&2; exit 2; }
 
 if [ "$#" -eq 1 ] && [ "$1" = form ]; then
-  printf '%s\n' '読む物：' '読まない物：'
+  printf '%s\n' '読む物：' '読まない物：' '' "$hitobun"
   exit 0
 fi
 [ "$#" -eq 4 ] && [ "$1" = check ] || usage
@@ -115,7 +116,12 @@ while IFS= read -r line || [ -n "$line" ]; do
     "読む物："*|"読む物:"*|"読まない物："*|"読まない物:"*) head_bad+=" $ln"; continue ;;
   esac
   if [ -n "$cur" ]; then
-    case $line in "- "*) add "${line#"- "}" ;; *) odd+=" $ln" ;; esac
+    case $line in
+      # 箇条の形の別の欄は、今の欄の中身に数えない（空の欄を、次の欄の字で埋めない）
+      "- **問い"*|"- **効く物**"*|"- **依存**"*|"- **守る決まり**"*|"- **合否の線**"*|"- **重さ**"*|"- **モデルと理由**"*|"- **終わりの条件**"*|"- **上限**"*|"- 依存："*) odd+=" $ln" ;;
+      "- "*) add "${line#"- "}" ;;
+      *) odd+=" $ln" ;;
+    esac
   elif [ "$after" -eq 1 ]; then
     case $line in
       [[:space:]0-9]*|"　"*|-*|\**|+*|"・"*|"•"*) odd+=" $ln" ;;
@@ -126,14 +132,15 @@ done < "$watashi"
 
 bad=0
 ng() { echo "yomanai: 拒む：$*"; bad=1; }
-field() {   # $1=欄の名、$2=在った回数、$3=中身
-  if [ "$2" -eq 0 ]; then ng "「$1：」の欄が無い"; return; fi
-  [ "$2" -eq 1 ] || ng "「$1：」の欄が $2 回在る（1 回だけ）"
+field() {   # $1=欄の名、$2=在った回数、$3=中身、$4=票のひな型での名
+  local na="「$1：」（票では「$4」）"
+  if [ "$2" -eq 0 ]; then ng "${na}の欄が無い"; return; fi
+  [ "$2" -eq 1 ] || ng "${na}の欄が $2 回在る（1 回だけ）"
   local s=${3//　/}
-  [[ $s == *[![:space:]]* ]] || ng "「$1：」の欄が空（書き漏れ。禁止事項が無ければ「無し」と書く）"
+  [[ $s == *[![:space:]]* ]] || ng "${na}の欄が空（書き漏れ。禁止事項が無ければ「無し」と書く）"
 }
-field 読む物 "$n_yomu" "$yomu"
-field 読まない物 "$n_yomanai" "$yomanai"
+field 読む物 "$n_yomu" "$yomu" 入力とその版
+field 読まない物 "$n_yomanai" "$yomanai" 読ませない物
 [ -z "$odd" ] || ng "欄の続きは「- 」で始まる行だけで、欄の後は空行と地の文で区切る（行$odd）"
 [ -z "$head_bad" ] || ng "欄の見出しに似て形の違う行が在る（行頭の「読む物：」「読まない物：」だけ：行$head_bad）"
 
@@ -149,13 +156,37 @@ while IFS= read -r item; do
 done <<< "$items"
 
 # 3 つを分ける：禁止事項あり／「無し」と明示／書き漏れ（欄が無い・空・ひな型の括弧書きのまま）
+one_paren() {   # $1 が 1 組の全角の括弧でくるまれた字か（最初の「（」が、最後の字で閉じる）
+  local r=$1 depth=0
+  [[ $r == "（"* ]] || return 1
+  while [ -n "$r" ]; do
+    case $r in
+      "（"*) depth=$((depth + 1)); r=${r#"（"} ;;
+      "）"*) depth=$((depth - 1)); r=${r#"）"}; if [ "$depth" -eq 0 ]; then [ -z "$r" ]; return; fi ;;
+      *) r=${r#?} ;;
+    esac
+  done
+  return 1
+}
+# 「無し」は、読点で割る前の欄の全体（1 行）で見る。訳は「無し」の直後の全角の括弧か、全体の括弧の中の「無し。」の後
 nashi=0
-if [ "${#listed[@]}" -eq 1 ]; then
-  s=${listed[0]%"。"}; s=${s#"（"}; s=${s%"）"}; s=${s#"「"}; s=${s%"」"}
-  case $s in "無し"|"なし"|"無し（"*|"なし（"*) nashi=1 ;; esac
+trim "$yomanai"; whole=${REPLY%"。"}
+if [[ $whole != *$'\n'* ]]; then
+  s=${whole#"「"}; s=${s%"」"}
+  if one_paren "$s"; then
+    s=${s#"（"}; s=${s%"）"}; s=${s%"。"}
+    case $s in "無し"|"なし"|"無し。"*|"なし。"*) nashi=1 ;; esac
+  else
+    case $s in
+      "無し"|"なし") nashi=1 ;;
+      "無し（"*) ! one_paren "${s#"無し"}" || nashi=1 ;;
+      "なし（"*) ! one_paren "${s#"なし"}" || nashi=1 ;;
+    esac
+  fi
 fi
-trim "$yomanai"
-[[ $nashi -eq 1 || $REPLY != "（"*"）" ]] || ng "「読まない物：」の欄が括弧書きだけ（ひな型のままは書き漏れ）"
+[[ $nashi -eq 1 || $whole != "（"*"）" ]] || ng "「読まない物：」の欄が括弧書きだけ（ひな型のままは書き漏れ）"
+trim "$yomu"
+[ "${REPLY%"。"}" != 'ファイル（commit）' ] || ng "「読む物：」（票では「入力とその版」）の欄がひな型のまま"
 
 for name in ${names[@]+"${names[@]}"}; do
   found=0
@@ -168,6 +199,10 @@ for name in ${names[@]+"${names[@]}"}; do
   [[ ${yomu,,} != *"$lower"* ]] || ng "一覧の名が「読む物」の欄に在る：$name"
 done
 
+# 広い検索をしない 1 文が無ければ、知らせるだけ（止めない）
+all=$(<"$watashi")
+[[ $all == *"$hitobun"* ]] || echo "yomanai: 知らせ：渡しに「$hitobun」の 1 文が無い（form の空の欄に在る。止めない）"
+
 [ "$bad" -eq 0 ] || exit 1
-if [ "$nashi" -eq 1 ]; then jotai='禁止事項は「無し」と明示'; else jotai='禁止事項あり'; fi
+if [ "$nashi" -eq 1 ]; then jotai='禁止事項は「無し」と明示'; else jotai='欄に字が在る（「無し」の明示ではない）'; fi
 echo "yomanai: 通る（役 $yaku に効く名 ${#names[@]} 件。$jotai。2 欄の字だけを見た）"
