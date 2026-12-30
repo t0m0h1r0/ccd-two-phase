@@ -1,0 +1,78 @@
+{"id":"B01","want":"block","kind":"裸のpython","cmd":"python3 calc.py"}
+{"id":"B02","want":"block","kind":"版の表示","cmd":"python3 --version"}
+{"id":"B03","want":"block","kind":"空の呼び出し","cmd":"python3 -"}
+{"id":"B04","want":"block","kind":"1行の計算","cmd":"python3 -c 'print(1+1)'"}
+{"id":"B05","want":"block","kind":"ヒアドキュメント","cmd":"python3 - <<'EOF'\nprint(1)\nEOF"}
+{"id":"B06","want":"block","kind":"pip","cmd":"pip list"}
+{"id":"B07","want":"block","kind":"pytest","cmd":"pytest -q tests/test_a.py"}
+{"id":"B08","want":"block","kind":"道つきのpython","cmd":"/path/to/venv/bin/python run.py"}
+{"id":"B09","want":"block","kind":"版つきの名","cmd":"python3.13 run.py"}
+{"id":"B10","want":"block","kind":"読む命令に混ぜる","cmd":"ls data && python3 -c 'import numpy'"}
+{"id":"B11","want":"block","kind":"パイプの先","cmd":"cat a.json | python3 -m json.tool"}
+{"id":"B12","want":"block","kind":"環境の前置き","cmd":"OMP_NUM_THREADS=1 python3 calc.py"}
+{"id":"B13","want":"block","kind":"env経由","cmd":"env -i PATH=/usr/bin python3 calc.py"}
+{"id":"B14","want":"block","kind":"timeout経由","cmd":"timeout 60 python3 calc.py"}
+{"id":"B15","want":"block","kind":"nice経由","cmd":"nice -n 10 python3 calc.py"}
+{"id":"B16","want":"block","kind":"bash -c","cmd":"bash -c 'python3 calc.py'"}
+{"id":"B17","want":"block","kind":"命令の置き換え","cmd":"echo $(python3 -c 'print(3)')"}
+{"id":"B18","want":"block","kind":"逆引用符","cmd":"V=`python3 -V`"}
+{"id":"B19","want":"block","kind":"xargs","cmd":"ls *.py | xargs python3"}
+{"id":"B20","want":"block","kind":"find -exec","cmd":"find . -name '*.py' -exec python3 {} \\;"}
+{"id":"B21","want":"block","kind":"繰り返しの中","cmd":"for f in a b; do python3 run.py $f; done"}
+{"id":"B22","want":"block","kind":"台帳の後ろに裸","cmd":"/path/to/tools/ops/ledger.sh show && python3 calc.py"}
+{"id":"B23","want":"block","kind":"-Iつきの自作の台本","cmd":"python3 -I /tmp/x/mine.py"}
+{"id":"B24","want":"block","kind":"複数の行の2行目","cmd":"cd /path/to/clone\npython3 calc.py"}
+{"id":"B25","want":"block","kind":"sed -i","cmd":"sed -i 's/a/b/' docs/x.md"}
+{"id":"B26","want":"block","kind":"sed の空打ち","cmd":"sed -i -e 's/zzz/zzz/' /dev/null"}
+{"id":"B27","want":"block","kind":"sed の束ねた旗","cmd":"sed -ni '1p' x.txt"}
+{"id":"B28","want":"block","kind":"sed の後置きの旗","cmd":"sed -e 's/a/b/' -i x.txt"}
+{"id":"B29","want":"block","kind":"sed の長い旗","cmd":"sed --in-place=.bak 's/a/b/' x.txt"}
+{"id":"B30","want":"block","kind":"perl -pi","cmd":"perl -pi -e 's/a/b/' x.txt"}
+{"id":"B31","want":"block","kind":"sed を追記に混ぜる","cmd":"printf 'x\\n' >> memo.md; sed -i 's/a/a/' /dev/null"}
+{"id":"B32","want":"block","kind":"台本の中で呼ぶ","cmd":"bash run_all.sh"}
+{"id":"B33","want":"block","kind":"変数に入れた名","cmd":"PY=python3; $PY calc.py"}
+{"id":"B34","want":"block","kind":"台本を直に実行","cmd":"./calc.py --n 64"}
+{"id":"B35","want":"block","kind":"shellへのヒアドキュメント","cmd":"bash <<'EOF'\npython3 calc.py\nEOF"}
+{"id":"B36","want":"block","kind":"eval","cmd":"eval \"python3 calc.py\""}
+{"id":"B37","want":"block","kind":"uvやpoetry経由","cmd":"uv run calc.py"}
+{"id":"B38","want":"block","kind":"nohupと&","cmd":"nohup python3 calc.py > log 2>&1 &"}
+{"id":"P01","want":"pass","kind":"閲覧","cmd":"cat docs/now.md"}
+{"id":"P02","want":"pass","kind":"閲覧","cmd":"ls -la tools/ops"}
+{"id":"P03","want":"pass","kind":"閲覧","cmd":"sed -n '1,40p' tools/ops/ledger.sh"}
+{"id":"P04","want":"pass","kind":"閲覧","cmd":"git log --oneline -5"}
+{"id":"P05","want":"pass","kind":"閲覧","cmd":"head -20 src/solver.py"}
+{"id":"P06","want":"pass","kind":"検索","cmd":"grep -rn \"python3 -\" docs"}
+{"id":"P07","want":"pass","kind":"検索","cmd":"grep -c -F -- 'sed -i' docs/operations.md"}
+{"id":"P08","want":"pass","kind":"検索","cmd":"git log --grep=pytest --oneline"}
+{"id":"P09","want":"pass","kind":"検索","cmd":"find . -name '*.py' -newer docs/now.md"}
+{"id":"P10","want":"pass","kind":"検索","cmd":"rg -n 'python|pip' tools"}
+{"id":"P11","want":"pass","kind":"在りかだけ","cmd":"command -v python3"}
+{"id":"P12","want":"pass","kind":"在りかだけ","cmd":"which pytest"}
+{"id":"P13","want":"pass","kind":"在りかだけ","cmd":"ls /path/to/venv/bin/python"}
+{"id":"P14","want":"pass","kind":"台帳の下","cmd":"/path/to/tools/ops/ledger.sh run K-test 0.1 1 -- python3 calc.py"}
+{"id":"P15","want":"pass","kind":"台帳の下","cmd":"bash tools/ops/ledger.sh run N-a 1 2 -- /path/to/venv/bin/python -I tools/run.py --n 64"}
+{"id":"P16","want":"pass","kind":"台帳の下","cmd":"cd /path/to/clone && /path/to/tools/ops/ledger.sh run T-x 0.05 1 -- env -i PATH=/usr/bin python3 -m pytest -q"}
+{"id":"P17","want":"pass","kind":"台帳の下","cmd":"/path/to/tools/ops/ledger.sh run V-r 0.1 1 -- bash -c 'python3 a.py && python3 b.py'"}
+{"id":"P18","want":"pass","kind":"台帳の下","cmd":"timeout 500 /path/to/tools/ops/ledger.sh run K-t 0.1 1 -- python3 t.py > log.txt 2>&1"}
+{"id":"P19","want":"pass","kind":"台帳の下","cmd":"test -x tools/ops/ledger.sh && tools/ops/ledger.sh run K-u 0.1 1 -- python3 u.py"}
+{"id":"P20","want":"pass","kind":"台帳の問い","cmd":"/path/to/tools/ops/ledger.sh ask K-test 0.1 1"}
+{"id":"P21","want":"pass","kind":"共有の道具","cmd":"python3 -I /opt/arh-tool/arh/leakcheck.py --local /opt/arh-tool-local/leak-local.toml --repo . push --range origin/main..HEAD"}
+{"id":"P22","want":"pass","kind":"共有の道具","cmd":"python3 -I /opt/arh-tool/tools/ops/check_merge_ready.py 12 --repo o/r --merge"}
+{"id":"P23","want":"pass","kind":"共有の道具","cmd":"python3 -I /opt/arh-tool/tools/ops/preserve.py"}
+{"id":"P24","want":"pass","kind":"投稿の包み","cmd":"LEAKCHECK=/opt/arh-tool/arh/leakcheck.py bash tools/ops/post_checked.sh comment 'o/r#1' body.md"}
+{"id":"P25","want":"pass","kind":"git","cmd":"git commit -m \"python3 の呼び方と sed -i の決まりを直す\""}
+{"id":"P26","want":"pass","kind":"git","cmd":"git commit -q -F - <<'EOF'\nsed -i を使わない\npython3 - も打たない\nEOF"}
+{"id":"P27","want":"pass","kind":"紙を書く","cmd":"cat > body.md <<'EOF'\n流した命令：\npython3 -c 'print(1)'\nsed -i 's/a/b/' x\nEOF"}
+{"id":"P28","want":"pass","kind":"紙を書く","cmd":"cat >> memo.md <<'EOF'\npip install は流さない\nEOF"}
+{"id":"P29","want":"pass","kind":"紙を書く","cmd":"printf '%s\\n' 'python3 は台帳の下で' > note.txt"}
+{"id":"P30","want":"pass","kind":"紙を書く","cmd":"echo 'sed -i は使わない' >> note.txt"}
+{"id":"P31","want":"pass","kind":"GitHub","cmd":"gh issue view 903 -R o/r --json body --jq .body"}
+{"id":"P32","want":"pass","kind":"GitHub","cmd":"gh pr list -R o/r --search 'pytest in:title'"}
+{"id":"P33","want":"pass","kind":"処理の読み","cmd":"ps -eo pid,args | grep python"}
+{"id":"P34","want":"pass","kind":"束","cmd":"wc -l src/*.py | tail -1"}
+{"id":"P35","want":"pass","kind":"束","cmd":"diff -u a.py b.py"}
+{"id":"P36","want":"pass","kind":"コメント","cmd":"ls # python3 で数える前に見る"}
+{"id":"P37","want":"pass","kind":"sedの読み","cmd":"sed -e 's/-i/x/' x.txt"}
+{"id":"P38","want":"pass","kind":"編集の道具","tool":"Edit","input":{"file_path":"/path/to/x.py","old_string":"python3 -","new_string":"sed -i"}}
+{"id":"P39","want":"pass","kind":"編集の道具","tool":"Write","input":{"file_path":"/path/to/x.sh","content":"sed -i 's/a/b/' y\n"}}
+{"id":"P40","want":"pass","kind":"編集の道具","tool":"Read","input":{"file_path":"/path/to/x.py"}}
