@@ -1,0 +1,145 @@
+{
+ "inputs": {
+  "hyou": "f3e581bf41e6be8f880993bbf08a49eeed3b9954",
+  "hyou_sha256": "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7",
+  "hosoku": "5adf7ccf537ca751911363401934abc2381c1697",
+  "kime": "880f4b487162e30beede7858d399b06a4a47b95b",
+  "nagashita": "8447b7bf1919a3bd4ec98f63eade618fbfc094cc",
+  "kotei_sha256": "debc3e2e6af2ad4e01071a0aeb998e0d78739b5936d74e06bc9323e50c2e014d",
+  "yurushi": {
+   "980-S-dan3": "da951588d1b1fb738f8be90b55d32d024f3bf2b6"
+  }
+ },
+ "runs": {
+  "S0_l_48_1": {
+   "status": "OK",
+   "hyou_ok": true,
+   "complete": true,
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない。線 5・8 は内（合格の語ではない）",
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": true,
+     "worst": -9.998926182251956e-12
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": null,
+     "worst": null
+    },
+    "8": {
+     "pass": true,
+     "worst": -1e-12
+    }
+   },
+   "F": 3.0860188318072067e-18,
+   "ident_dn_max": 1.775956846652767e-32,
+   "p_RA_max": 4.440892098500626e-16,
+   "p_nominalR_max": 5.952296433520132e-10,
+   "u_rho_max": 1.0738177480433808e-15,
+   "u_rho_max_k": 1280,
+   "hayasa_max": 7.970385193471242e-15,
+   "hayasa_max_k": 1280,
+   "menseki_max": 0.0,
+   "katachi_max": 7.019716005055662e-10,
+   "kouhan_wari_zenhan": 1.0441251064392705,
+   "nensei_jikan_no_bai": {
+    "重い相": 0.036982248520710054,
+    "軽い相": 36.98224852071006
+   }
+  },
+  "S0_h_48_1": {
+   "status": "OK",
+   "hyou_ok": true,
+   "complete": true,
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない。線 5・8 は内（合格の語ではない）",
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": true,
+     "worst": -9.999066399238703e-12
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": null,
+     "worst": null
+    },
+    "8": {
+     "pass": true,
+     "worst": -1e-12
+    }
+   },
+   "F": 3.081502722179306e-18,
+   "ident_dn_max": 1.7805228769282353e-32,
+   "p_RA_max": 4.440892098500626e-16,
+   "p_nominalR_max": 5.952296433520132e-10,
+   "u_rho_max": 9.336007612966922e-16,
+   "u_rho_max_k": 1280,
+   "hayasa_max": 8.084556311544334e-15,
+   "hayasa_max_k": 1280,
+   "menseki_max": 0.0,
+   "katachi_max": 7.019716005055662e-10,
+   "kouhan_wari_zenhan": 1.0412063140186338,
+   "nensei_jikan_no_bai": {
+    "重い相": 0.036982248520710054,
+    "軽い相": 36.98224852071006
+   }
+  }
+ },
+ "sheets": {
+  "S": {
+   "word": null,
+   "runs": [],
+   "rows": [],
+   "note": "組の語はまだ出ない（段 3 の S0 の 2 本だけ。合格の語は出さない。線 6 は読んでいない。波の (イ) が決まるまで G4 は判定不能のまま）。S0_l_48_1=まだ、S0_h_48_1=まだ"
+  }
+ }
+}

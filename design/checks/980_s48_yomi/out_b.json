@@ -1,0 +1,107 @@
+{
+ "inputs": {
+  "hyou_sha256": "2d697b279ba850b55f1500a20d49d2da3d5614306db6a88e767c0bfa75cbfaa7",
+  "kotei_sha256": "debc3e2e6af2ad4e01071a0aeb998e0d78739b5936d74e06bc9323e50c2e014d"
+ },
+ "runs": {
+  "S0_l_48_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": true,
+     "worst": -9.998926182251956e-12
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": null,
+     "worst": null
+    },
+    "8": {
+     "pass": true,
+     "worst": -1e-12
+    }
+   },
+   "F": 3.0860188318072067e-18,
+   "ident_dn_max": 1.775956846652767e-32,
+   "p_RA_max": 2.220446049250313e-16,
+   "p_nominalR_max": 5.952296433520132e-10
+  },
+  "S0_h_48_1": {
+   "hyou_ok": true,
+   "complete": true,
+   "lines": {
+    "1": {
+     "pass": null,
+     "worst": null
+    },
+    "1a": {
+     "pass": null,
+     "worst": null
+    },
+    "2": {
+     "pass": null,
+     "worst": null
+    },
+    "3": {
+     "pass": null,
+     "worst": null
+    },
+    "4": {
+     "pass": null,
+     "worst": null
+    },
+    "5": {
+     "pass": true,
+     "worst": -9.999066399238703e-12
+    },
+    "6": {
+     "pass": null,
+     "worst": null
+    },
+    "7": {
+     "pass": null,
+     "worst": null
+    },
+    "8": {
+     "pass": true,
+     "worst": -1e-12
+    }
+   },
+   "F": 3.081502722179306e-18,
+   "ident_dn_max": 1.7805228769282353e-32,
+   "p_RA_max": 2.220446049250313e-16,
+   "p_nominalR_max": 5.952296433520132e-10
+  }
+ },
+ "sheets": {
+  "S": {
+   "row": null,
+   "word": null,
+   "note": "語はまだ出ない（紙の合格の語は出さない）。段 3 の S0 の格子 48 の 2 本だけの読み。当てた線は 5・8。S の紙の段 1・2 の語は、この台本は読まない。S0_l_48_1 語はまだ出ない、S0_h_48_1 語はまだ出ない"
+  }
+ }
+}
