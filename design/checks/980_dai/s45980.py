@@ -10,7 +10,7 @@ TEN, STEPS = 64, 64      # HON・N・M は、下の --dan で DANS から入る
 NAGASHITA = {"段 1": "7b53d4572e6d6eeab5b2afc6b66b8a6938dfadb9", "段 2": "d9b645a3293e7c3847b9e080009188883f1d69bc"}      # S の格子 24・36 を流した版（出口の記録の commit）
 KOTEI, KOTEI_SHA = "design/checks/980_dai/kotei980.py", "c1ab1ddbd1457ee54177a1cabbec627b2abc9e707e6b9809b78077152f211720"      # 段 5 だけ替えた数の読み手と、その中身の SHA-256（8200062800 の 2）
 BYOUS = {4: (51., 3.8), 5: (88.5, 3.8)}      # 段 -> 1 歩の CPU 秒の見積もり（走り、門を 1 歩に均した分）。走りの根拠は 8191297674、門は README。BYOU は下の --dan で入る
-GB, KAGIRI = 5, 12      # 台帳に取る GB と、1 本ごとのメモリの上限（RLIMIT_AS、GB。2 本で 24）
+GB, KAGIRI = 7, 12      #台帳に取る GB と、1 本ごとのメモリの上限（RLIMIT_AS、GB。2 本で 24）
 class S48(DN.Dan):
     SUB = "hon"
     def __init__(s, o): s.atarashii = not os.path.exists(o.out) or set(os.listdir(o.out)) <= {"TOMERU_S"}; super().__init__(o); s.DAN, s.NANI = HON, f"段 {o.dan} の S2"; s.d1, s.d2 = os.path.abspath(o.dan1), os.path.abspath(o.dan2)
