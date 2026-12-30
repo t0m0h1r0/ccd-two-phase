@@ -571,6 +571,10 @@ def green_H(cv, fld, rho):
     def roots01(q, val):
         c = np.array(q, float)
         c[0] -= val
+        big = np.flatnonzero(np.abs(c) > 1e-14*np.abs(c).max())    # 直線の区間の、丸めだけの高い次数を落とす
+        if not len(big):
+            return []
+        c = c[:big[-1] + 1]
         out = []
         dc = P_.polyder(c)
         for r in np.roots(c[::-1]):
