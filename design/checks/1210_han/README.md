@@ -5,7 +5,7 @@
 # #1210 判定用の走り（#980）で読み込むファイルは、版が決まるか
 
 ## 結論
-1. 走りの計算の本体（run980 が読む物と数の紙）は、走りの記録の頭の `sha256`（重い滴の波と B は `notes.wb980` も）で決まる。表の版は `hyou`。**頭に commit の欄は無い**。
+1. 走りの計算の本体のうち、run980.py 59 行の式に名の出る物と数の紙は、走りの記録の頭の `sha256`（重い滴の波と B は `notes.wb980` も）で版が決まる。`curve`・`t4` は式に名で出ず、未確認（式の中の別の名が同じ実体を指すかは見ていない）。表の版は `hyou`。**頭に commit の欄は無い**。
 2. 通し台本・門（gate980）・B_N（bn980）・判じ（kumu980・dougu980）・go980.sh は頭に指紋が無く、出口の記録の `commit`（HEAD）でだけ決まる（条件つき）。
 3. どちらでも決まらない物は、環境の部品（Python・numpy・scipy。S は mpmath・sympy も）、台帳の入口、`tools/ops/run_names.py`、W・Wh・B の OUT の試しの字。組ごとに 5〜7。ほかに未確認が 3〜4。
 
@@ -19,13 +19,13 @@
 | S0 格子 48（8447b7bf） | 1 | 5 | 台帳 1 | 7 | 4 |
 | M4 a〜c（242c7efd） | 1 | 3 | 台帳 1 | 5 | 3 |
 | M4 d（827f4141） | 1 | 3 | 台帳 1 | 5 | 3 |
-| W 軽（f14db4ff） | 1 | 3 | 台帳・nami.txt 2 | 6 | 3 |
+| W 軽（f14db4ff） | 1 | 3 | 台帳・nami.txt 2 | 6 | 4 |
 | G7（1ac5b366） | 1 | 3 | 台帳 1 | 5 | 3 |
-| 重い W・B（dfb52b5f） | 1 | 3 | 台帳・tameshi.txt 2 | 6 | 3 |
+| 重い W・B（dfb52b5f） | 1 | 3 | 台帳・tameshi.txt 2 | 6 | 4 |
 | S 段 4（518dbfa2） | 1 | 5 | 台帳 1 | 7 | 4 |
 | S 段 5（50353523・f0b745f0） | 1 | 5 | 台帳 1 | 7 | 4 |
 
-環境の部品 3 = Python・numpy・scipy。5 = それと mpmath・sympy（bn980 は S だけ）。未確認 3 = ts_gate.py・curve・t4。4 = それと ba。
+環境の部品 3 = Python・numpy・scipy。5 = それと mpmath・sympy（bn980 は S だけ）。未確認 3 = ts_gate.py・curve・t4。4 = それと ba（S）か w_chi980.json（W 軽・重い W・B）。
 
 ## 表
 読み込む行は「版の頭 4 字:ファイル:行」（拡張子は省く所が在る）。run980 と、その下の物は、11 の版で同じ blob（kotei980 は版で違う。kotei980.json の中身は開いていない）。
@@ -37,7 +37,7 @@
 |---|---|---|---|
 | run980.py | 7b53:gate980:6、7b53:bn980:29（走りは go980.sh から＝未確認） | sha256 | 決まる |
 | kotei980.py | 7b53:run980:7 ほか | sha256 | 決まる |
-| kotei980.json | 7b53:kotei980:4 | sha256 | 決まる |
+| kotei980.json | 7b53:kotei980:17（4 行は道の定義） | sha256 | 決まる |
 | mondai980.py | 7b53:run980:7 | sha256 | 決まる |
 | nami980.py | 7b53:mondai980:45（W だけ）。指紋は全部の組（run980:59） | sha256 | 決まる |
 | start145.py | 7b53:run980:7、mondai980:4、nami980:6 | sha256 | 決まる |
@@ -58,12 +58,12 @@
 | kumu980.py | 7b53:dan980:12、7b53:dougu980:3 | 同上 |
 | dougu980.py | 7b53:dan980:48、242c:m4980:68、1ac5:g7980:16、7b53:dougu980.sh:6 | 同上（S0・S4・S5 は読まない） |
 | dougu980.sh | 7b53:dan980:108、242c:m4980:120、1ac5:g7980:164 | 同上 |
-| gate980.py | go980.sh から（未確認） | 同上。gate.jsonl に頭は無い |
+| gate980.py | go980.sh から（未確認）、dfb5:wb980:45（Wh・B、`runpy`） | 同上。gate.jsonl に頭は無い |
+| 980_mado36.md（S 段 2、`git show`） | d9b6:dan980:148 | 台本の定数（版と SHA-256、d9b6:dan980:113）。出口の記録の commit で条件つき |
 | bn980.py（S） | go980.sh から（未確認） | 同上。bn.json に指紋の欄は無い |
 | go980.sh | 7b53:dan980:108、8447:s48980:75、518d:s45980:69、7b53:dougu980.sh:4〜5 | 同上。中身とその先は「読まない物・未確認」 |
 | gowb980.sh（Wh・B） | dfb5:wb_dan980:17・32・33 | 同上。中身は「読まない物・未確認」 |
 | jogen980.sh（G7・W・Wh・B） | f14d:dan980:127 | 同上。読む物の一覧に無いので開いていない |
-| w_chi980.json（W・Wh・B の流す前の条件） | f14d:w980:12 | 同上。開いていない |
 
 `run_w_light_dougu.sh` を呼ぶ行は、読んだ台本では見付からなかった。
 
@@ -73,6 +73,7 @@
 - 照らすのは本の始めの前だけ。台本の読み込み（起こした時）と、走りの後の門の間は、続けては見ていない。
 - S 段 1・2 は hajime.json を書かず、道具の走りの kekka.json にも commit が無い。
 - 外れた本は本ごとの deguchi.json が無い。commit はまとめの deguchi*.json だけ。
+- S 段 1・2（dan980）と W・Wh・B は、途中で続けた時に HEAD が替わっていても断らない（`KEISAN` の道は、W・Wh・B と S 段 2 では照らす）。出口の記録の `commit` は、書いた回の HEAD で、前の回に使った版とは限らない。これらの組の B の行は「1 つの commit で通した場合に限り決まる」。実際に続けた走りが在るかは、記録を開いていないので言えない。
 
 ### C. 決まらない
 | 物 | 読み込む行 | 理由 |
@@ -90,18 +91,20 @@
 | ts_gate.py | 7b53:gate980:6（字を読んで exec） | 頭に指紋が無い。stop の隣に在り、照らしの道の中かは未確認 |
 | curve・t4 | 7b53:run980:5〜6、kn980:10、start145:5〜6 | `files` の式に名では出ない。RM・G などの実体と同じかは未確認 |
 | ba（S） | 7b53:bn980:20 | 頭に指紋が無い。置き場は未確認 |
+| w_chi980.json（W・Wh・B の流す前の条件） | f14d:w980:12 | `--chikiroku` で替えられる。使った道の記録が無い。既定のままなら commit で決まる |
 
 中が照らしの道の中なら commit で決まり、外なら決まらない。
 
 数えていない物：前の段の出口の記録（deguchi.json・kekka.json、--karui・--omoi の先）と状態 s_*.npz。走りが作る記録で、台本は入力に読む（指紋の照らしは無い）。/proc の読みも数えない。
 
 ## 足せる記録の 1 行の案（台本は替えない）
-始めていない組（S 段 4・5、M4 段 3、重い W・B、G7 段 2）を起こす直前に、流す者が 1 行を **OUT の外**（例：OUT の隣の `<OUT の名>.kankyou.jsonl`）に足す。
+起こす直前に、流す者が 1 行を OUT の外の、公開しない所（ファイルの名に組を入れる）に足す（始めていない組：S 段 4・5、M4 段 3、重い W・B、G7 段 2）。
 
-`{"utc":…,"kumi":…,"HEAD":…,"status_ignored":<git status --porcelain --ignored -- design/checks/980_dai crest/step tools/ops>,"sha256":{"tools/ops/run_names.py":…,"台帳の入口":…,"ts_gate.py":…,"curve":…,"t4":…,"ba":…},"ver":{"python":…,"numpy":…,"scipy":…,"mpmath":…,"sympy":…},"OUT_txt_sha256":{…}}`
+`{"HEAD":…,"status":<git --no-optional-locks status --porcelain --ignored -- design/checks/980_dai crest/step tools/ops の出力（リポジトリの中の相対の名だけ）>,"sha256":{"run_names.py":…,"台帳の入口":…},"ver":{"python":…,"numpy":…,"scipy":…,"mpmath":…,"sympy":…},"OUT_txt_sha256":{…},"ts_gate.py":"未確認","curve":"未確認","t4":"未確認","ba":"未確認"}`
 
+- ホスト名・絶対パス・環境変数・設定の中身は書かない。python を使う所は台帳を通す。走っている木では書かない・替えない。取れない項は「取れない」と書き、走りは止めない（合否の条件ではない）。
+- `mpmath`・`sympy` は S だけ。
 - OUT の中に置かない：S0・S4・S5・M4・G7 の台本は、始めの記録の無い空でない OUT を断る（518d:s45980 の `s.atarashii`、1ac5:g7980 の `kara_datta`）。
-- ts_gate・curve・t4・ba の道は、走りと同じ環境で読み込み先を見て決める（未確認の 4 つもここで決まる）。
 
 ## 読んだ版と、確かめた範囲
 - 入口：組の表の 11 の版の dan980・s48980・m4980・m4d980・w980・g7980・wb_dan980・s45980。
@@ -115,3 +118,5 @@
 - `*.env.json` を書く行は、読んだ台本に無かった（wb980.py の頭の字では「環境の門」が書く）。欄の名は未確認。環境の部品の版がそこに在れば、C の環境の部品の判じは変わる。
 - utsusu980・mitsumori980・terashi_s5・terasu_sha980・terasu_ten980・chi980・chi3980 は開いていない。run・gate の道で読み込む行は、読んだ台本には無かった（chi 系は wb980 の chi の下の命令だけが読む）。
 - 判定の読み（値を読む側の台本）は、問いの外で見ていない。
+- 頭の `sha256` の鍵はファイル名（basename）だけ。道は残らず、同じ名が 2 つ在れば 1 つになる（run980:59）。
+- この版の直しは V 検証の判定 8210362633 の字の案による（主が直した）。行番号は直した所を除き前の版のまま。
