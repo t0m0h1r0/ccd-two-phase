@@ -149,9 +149,20 @@ def main(tmp, kotei, table):
     r = Y.read_48(f"{tmp}/real/{L1}", L1); check("差し替えない読み：走りが読める（線の内外は見ない）", r["status"] == "OK", r["why"])
     if r["status"] == "OK": print("   記録だけ：", {k: r["data"]["curve"][k] for k in ("area", "shape", "p_RA", "p_R")}, "B_N", r["data"]["B_N"])
 
+    # --- NaN の時に使う歩ごとの線 8 の量（差し替える前に、本物を見る） ---
+    d = f"{tmp}/real/{L1}"; c1s, scells, _ = Y.A2.read_states(d, C, Y.A2.Fields()); cms = [Y.A2.load_state(f"{d}/st_{k:03d}.npz")["cm"] for k in range(1, C["M"] + 1)]
+    Y.A1.N = C["N"]; mo = Y.A1.curve_quantities(d, C, [mk.tp(C)[2]] * (C["M"] + 1)); ay = Y.curve_ayumi(c1s, cms, scells, C)
+    aym = {k: max(q[k] for q in ay if k in q) for k in Y.SEN8}
+    check("curve_ayumi：全部有限なら、歩の最大が moto の curve_quantities と同じ", all(math.isclose(aym[k], mo[k], rel_tol=1e-12, abs_tol=1e-15) for k in Y.SEN8), (aym, mo))
+    c = mk.tp(C)[1]; kake = c.copy(); kake[0] = np.nan; zero = [[0, 0]] * 4
+    a3 = Y.curve_ayumi([c, c, kake, c], [c, c, c], zero, dict(C, M=3)); a1 = Y.curve_ayumi([c, c], [kake], zero[:2], dict(C, M=1))
+    katachi, zenbu = {"shape", "area"}, set(Y.SEN8)
+    check("curve_ayumi：有限でない状態を使う量だけを入れない", [set(q) for q in a3] == [katachi, zenbu, set(), katachi] and [set(q) for q in a1] == [katachi, katachi], (a3, a1))
+
     # --- 語の場合（B_N と曲線の量を差し替える） ---
     cq = {}
     Y.A1.bn_value = lambda c, g: BN
+    Y.curve_ayumi = lambda c1s, cms, scells, C: [dict(dict(area=0.0, shape=0.0, p_RA=0.0, p_R=0.0), **cq) for _ in c1s]
     Y.A1.curve_quantities = lambda d, C, areas: dict(dict(area=0.0, shape=0.0, p_RA=0.0, p_R=0.0, moved=[]), **cq)
     Y.S48.A1.curve_quantities = Y.A1.curve_quantities          # 段 3 の台本は、moto を別に読んでいる
     with open(kotei, encoding="utf-8") as h: ko = json.load(h)
@@ -240,7 +251,6 @@ def main(tmp, kotei, table):
 
     case("決め 2：Σe_n が有限でなく、線は内 → 行 10、note に書く", L1, lambda s: dict(rows=afure), lambda x: rw(x) == (10, "判定不能") and "Σe_n" in x["runs"][L1]["note"] and pw(x, P48) == (10, "判定不能") and W(x) is None)
     case("決め 2：Σe_n が有限でなく、線 7 も外 → 行 4、note に書く", L1, both(one("u", 1000, up(1.02 * BN)), lambda s: dict(rows=afure)), lambda x: soto(["7"])(x) and "Σe_n" in x["runs"][L1]["note"])
-    case("記録の NaN は、線の外が在っても INVALID（行 1、決め 16 のまま）。note に書く", L1, lambda s: dict(u=[math.nan if k == 5 else (1.0 if k == 1000 else v) for k, v in enumerate(s["u"])]), lambda x: rw(x) == (1, "判定不能") and "NaN" in x["runs"][L1]["note"] and W(x) is None)
     # 読めない入力（行 1）
     died = lambda q: q[:500] + [dict(died=498, why="x")]; nodone = lambda q: q[:-1]; two_head = lambda q: q[:1] + q
     r1 = lambda x: rw(x) == (1, "判定不能") and pw(x, P48) == (1, "判定不能") and pw(x, P36) == (None, None) and W(x) is None
@@ -255,6 +265,55 @@ def main(tmp, kotei, table):
     case("段 2 の 36 の dual_s が欠け → 2 つの組が行 1", S36, lambda s: dict(rows=nokesu), nai)
     case("決め 4：段 3 の S0（48）が終わっていない → 36→48 だけ行 1。格子 24 の S0 へ落とさない", S0L48, lambda s: dict(rows=nodone), lambda x: pw(x, P48) == (1, "判定不能") and S0L48 in x["jisuu"][P48]["state"] and "F" not in x["jisuu"][P48] and pw(x, P36) == (None, None))
     case("格子 24 の相手が終わっていない → 組は行 1、走りは行 2 を見ていないと書く", S24, lambda s: dict(rows=nodone), lambda x: pw(x, P36) == (1, "判定不能") and pw(x, P48) == (1, "判定不能") and "行 2 は見ていない" in x["runs"][L1]["note"])
+
+
+    # 8219544969 の 1：段 4 の走りの記録・状態の NaN
+    def many(key, d): return lambda s: {key: [d.get(i, a) for i, a in enumerate(s[key])]}
+
+    def gyou(*fs):
+        def f(rows):
+            for g in fs: g(rows)
+        return lambda s: dict(rows=f)
+
+    def kowasu(file, key):
+        def f(d):
+            p = f"{d}/{file}"
+            with np.load(p) as z: q = {i: np.array(z[i]) for i in z.files}
+            q[key][0] = np.nan; os.remove(p); np.savez(p, **q)          # 型の写しへの堅い結びを外してから書く
+        return lambda s: dict(ato=f)
+
+    memo = lambda x: x["runs"][L1]["note"]
+    u_nan = many("u", {5: math.nan}); u_soto = many("u", {5: math.nan, 1000: 1.0}); spd_soto = one("spd", 5, 1.0)
+    gyou1 = lambda x: r1(x) and x["runs"][L1]["status"] == "INVALID"
+    case("記録の NaN：有限の歩が線 7 の外 → 行 4、NaN の欄と歩を note に書く。組は行 1", L1, u_soto, lambda x: soto(["7"])(x) and "u_rho（歩 5）" in memo(x) and pw(x, P48) == (1, "判定不能"))
+    case("記録の NaN：有限の歩が全部内 → 行 1 のまま", L1, u_nan, lambda x: gyou1(x) and "u_rho（歩 5）" in memo(x))
+
+    def nan_umax(rows): rows[7]["rec"]["umax_L"] = math.nan          # rows[2 + k] が歩 k
+
+    case("記録の NaN：同じ歩の umax_L が NaN、umax_H が外 → 行 4", L1, both(spd_soto, gyou(nan_umax)), lambda x: soto(["7"])(x) and "umax_L（歩 5）" in memo(x))
+    cq["p_R"] = up(Y.SEN8["p_R"]); case("記録の NaN：有限の歩が線 8 の外 → 行 4", L1, u_nan, soto(["8"])); del cq["p_R"]
+    case("状態の NaN：線 7 の外 → 行 4、note に書く", L1, both(spd_soto, kowasu("st_700.npz", "cm")), lambda x: soto(["7"])(x) and "状態 st の cm（歩 700）" in memo(x))
+    case("状態の NaN：全部内 → 行 1", L1, kowasu("st_700.npz", "cm"), lambda x: gyou1(x) and "状態 st の cm（歩 700）" in memo(x))
+
+    def nan_kake(rows): del rows[10]["rec"]["kn"]["dual_s"]
+    def done2(rows): rows.append(dict(done=True, E_next=[1e-30, 0.0]))
+
+    for label, ed in (("欄の欠け", gyou(nan_kake)), ("done が 2 本（形の異常）", gyou(done2)), ("頭の sha256 が違う", lambda s: dict(head=dict(sha256=dict(Y.FILES, **{"theta.py": "0" * 64})))),
+                      ("頭の値が違う", lambda s: dict(head=dict(N=36))), ("出口の版が違う", lambda s: dict(dg=dict(commit="0" * 40))), ("B_N が合わない", lambda s: dict(bn="2e-6")),
+                      ("状態が 1 つ欠け", lambda s: dict(ato=lambda d: os.remove(d + "/st_700.npz")))):
+        case(f"NaN と線の外が在っても、{label} → 行 1", L1, both(u_soto, ed), gyou1)
+
+    def nan_dual(rows): rows[10]["rec"]["kn"]["dual_s"] = math.nan
+
+    case("記録の NaN（Σe_n に入る欄）：線は内 → 行 10 でなく行 1", L1, gyou(nan_dual), lambda x: gyou1(x) and "kn.dual_s（歩 8）" in memo(x))
+    case("記録の NaN（Σe_n に入る欄）：線の外 → 行 4", L1, both(one("u", 1000, up(1.02 * BN)), gyou(nan_dual)), lambda x: soto(["7"])(x) and "kn.dual_s（歩 8）" in memo(x))
+
+    def nan_tsukawanai(rows): rows[7]["rec"]["e_H"] = math.nan
+
+    case("使わない欄の NaN は見ない", L1, gyou(nan_tsukawanai), lambda x: uchi(x) and "NaN" not in memo(x))
+    case("始めの曲線の NaN：B_N が出ないので |u|_rho の線は当てない → 行 1", L1, both(one("u", 1000, 1.0), kowasu("s_000.npz", "c1")), gyou1)
+    case("始めの曲線の NaN：速さが外 → 行 4", L1, both(spd_soto, kowasu("s_000.npz", "c1")), soto(["7"]))
+    two("記録の NaN・線の外・格子 24 の INVALID → 行 4 で、P 統括への字も残る", u_soto, mae_ato(1e-11, 4e-8), lambda x: rw(x) == (4, "未達") and "P 統括" in memo(x) and "u_rho（歩 5）" in memo(x) and x["p_toukatsu_e"] == [S24])
 
     # --- 語の関数の境 ---
     F = 1e-12; b = 100 * F; st = lambda *a: Y.pair_word(*a)["state"]; a18 = 4e-9 * (4 / 3) ** 1.8

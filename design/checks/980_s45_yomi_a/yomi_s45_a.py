@@ -1,7 +1,7 @@
 """#980 段 4 の走りまでを読む台本（a）：止まった形 S の、S2 の格子 48 の 6 本（1 区間 64 点、1280 歩、時刻 1）と、線 6 の 24→36・36→48。
 yomi_s45_a.py <OUT1> <OUT2> <OUT3> <OUT4> <kotei980.json> <表 980_LINES.md> <out.json>
   OUT1・OUT2・OUT3・OUT4：段 1〜4 の走りの置き場（走りは OUT1/dan1、OUT2/dan2、OUT3/hon、OUT4/hon の下）。
-根拠：固定の表 980_LINES.md（f3e581bf）の 0・1.3・1.4・3.3・4 節、元の紙 V_980_sen.md（90b9e078）の 0 節と 2 節の語の表、P 統括の決め（値の前。#980 の投稿 8216735454）の 1〜6。記録の形：走りの台本の版 518dbfa2 の字。
+根拠：固定の表 980_LINES.md（f3e581bf）の 0・1.3・1.4・3.3・4 節、元の紙 V_980_sen.md（90b9e078）の 0 節と 2 節の語の表、P 統括の決め（値の前。#980 の投稿 8216735454 の 1〜6 と 8219544969 の 1・2）。記録の形：走りの台本の版 518dbfa2 の字。
 読む所と式は、段 1・段 2 の台本 a の写し（../980_s48_yomi_a/moto）と段 3 の台本 a（../980_s48_yomi_a/yomi_s48_a.py）の関数をそのまま呼ぶ（どれも SHA-256 を固定）。
 段 5（格子 60）は読まない。36→48 の次の組 48→60 の 6 つは「流していない」と置く。
 初めに open_gate の require_open を段 1〜4 の組の全部で呼ぶ。1 つでも許しが無ければ、走りの場所を見ずに止まる。飛ばす口は無い。
@@ -17,9 +17,11 @@ yomi_s45_a.py <OUT1> <OUT2> <OUT3> <OUT4> <kotei980.json> <表 980_LINES.md> <ou
     傾き ln(粗/細)/ln(N細/N粗) ≥ 1.8。細 ≤ 1e-11 は「丸めに届いた」で通す。1e-11 < 細 < 100F は読めない。
     F = Σ e_n（細の走りの k = 1..M/4）＋ 10 ×〔同じ滴の S0 の、細の格子以下で一番細かい走り（36 には格子 24、48 には格子 48）の |u|_rho の最大（時刻 .25 まで）〕
 語（元の紙 2 節の表を、単位ごとに上から。順の 2 所は決め 1・2）
-  行 1 判定不能：使う走りが NOT RUN か INVALID（記録の NaN・無限も INVALID）。同じ滴・位置の格子 24 の |u|_rho の最大が、時刻 .25 まででは 1e-11 以下、全部の歩では超える時も INVALID（P 統括へ出す。決め 3）
+  行 1 判定不能：使う走りが NOT RUN か INVALID（記録の NaN・無限も INVALID。ただし段 4 の走りは行 4 の下の形を除く）。同じ滴・位置の格子 24 の |u|_rho の最大が、時刻 .25 まででは 1e-11 以下、全部の歩では超える時も INVALID（P 統括へ出す。決め 3）
   行 2 判定不能：同じ滴・位置の S2 の格子 24 の |u|_rho の全部の歩の最大 ≤ 1e-11（決め 3）
   行 4 未達　　：走りの線 7 か 8 の外。行 2 より先、格子 24 の INVALID より先、有限でない Σe_n・恒等式の差より先（決め 1・2）
+               段 4 の走りの記録（log・状態）の線と語に使う欄に NaN・無限が在っても、欠け・形の異常・頭や照らしの違いが無く、有限の数で線の外の歩が在れば行 4（NaN の欄と歩は note。
+               有限の歩が全部内なら行 1 のまま。8219544969 の 1）。その走りを使う次数の組は行 1
   行 5 判定不能：次数が読めない
   行 6 未達　　：傾きが 1.8 より小さい
   行 10 判定不能：F か恒等式の差が有限でない
@@ -34,7 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MOTO_DIR = os.path.join(HERE, "..", "980_s48_yomi_a", "moto")
 MOTO = {"yomi_a.py": "9411d1097d6af5b41b598182241957439c943ad18b64bfbbbf71c9c2be5cd054", "yomi_a2.py": "3a288f80fc545ad7c4581ffe7cdc1be712db38af9668a7a7dc0e93b12c0fdd08"}
 HYOU = "f3e581bf41e6be8f880993bbf08a49eeed3b9954"
-GROUPS = ("980-S-dan1", "980-S-dan2", "980-S-dan3", "980-S-dan4")          # 段 4 の組の名は、前の段の名の並びからの当て（README の決まらない所）
+GROUPS = ("980-S-dan1", "980-S-dan2", "980-S-dan3", "980-S-dan4")          # 組の名は 8216735454 の 6
 HAN = "518dbfa25892275e9ebfa3f620d37662d68449bc"          # 段 4 の走りの版
 NAGASHITA = {1: "7b53d4572e6d6eeab5b2afc6b66b8a6938dfadb9", 2: "d9b645a3293e7c3847b9e080009188883f1d69bc", 3: "8447b7bf1919a3bd4ec98f63eade618fbfc094cc"}
 SUB = {1: "dan1", 2: "dan2", 3: "hon", 4: "hon"}
@@ -158,8 +160,134 @@ def otosu(r, waru):
     return dict(r, status="INVALID", data=None, why=(r["why"] + "。" if r["why"] else "") + "／".join(dict.fromkeys(waru))) if waru else r
 
 
+def curve_ayumi(c1s, cms, scells, C):
+    """歩ごとの線 8 の量（k = 0..M）。式と歩の範囲は moto の curve_quantities と同じ。要る状態が有限でない歩の量は入れない。
+    c1s：s_k の曲線（0..M）。cms：st_k の曲線（1..M）。scells：s_k の cells（0..M）"""
+    import numpy as np
+    yuu = lambda c: bool(np.isfinite(c).all())
+    A0 = A1.Curve(c1s[0]).A if yuu(c1s[0]) else None
+    out, prev = [], None
+    for k in range(C["M"] + 1):
+        q = {}; new = A1.Curve(c1s[k]) if yuu(c1s[k]) else None
+        if new is not None:
+            q["shape"] = A1.shape(new, C["R"])
+            if A0 is not None: q["area"] = abs(new.A / A0 - 1)
+            if k and prev is not None and yuu(cms[k - 1]):
+                old = prev; shift = np.array(scells[k]) - np.array(scells[k - 1])
+                if shift.any(): old = A1.Curve(prev.c - complex(int(shift[0]), int(shift[1])) / C["N"])
+                p = A1.pressure_q(old, A1.Curve(cms[k - 1]), new, A1.Curve((old.c + c1s[k]) / 2))
+                q["p_RA"] = abs(p * math.sqrt(prev.A / math.pi) - 1); q["p_R"] = abs(p * C["R"] - 1)
+        out.append(q); prev = new
+    return out
+
+
+def nan_basho(d, C):
+    """log の頭と使う欄、状態の配列の、NaN・無限の在る欄と歩の全部を 1 つの字にする。無ければ空の字"""
+    import numpy as np
+    at = {}          # 欄の名 -> 歩の並び（歩の無い欄は空）
+
+    def oku(n, k=None):
+        v = at.setdefault(n, [])
+        if k is not None: v.append(k)
+
+    for r in log_rows(d):
+        if isinstance(r.get("head"), dict):
+            for n in A2.head_miru(r["head"], C, None)[1]: oku(n)
+        q = r.get("rec")
+        if isinstance(q, dict):
+            f = A2.Fields(); A2.jotai_ran(f, q)
+            if q.get("k") != 0: A2.ayumi_ran(f, q)
+            k = q.get("k")
+            for n in f.nan: oku(n, k if isinstance(k, int) else None)
+        if "done" in r:
+            f = A2.Fields(); f(r, "E_next", 0)
+            for n in f.nan: oku("終わりの行の " + n)
+    for k in range(C["M"] + 1):
+        for head in ("s", "st") if k else ("s",):
+            path = f"{d}/{head}_{k:03d}.npz"
+            if not os.path.isfile(path): continue
+            try: q = A2.load_state(path)
+            except Bad: continue          # 読めないことは、札の側が言う
+            for n, v in q.items():
+                if v.dtype.kind in "fc" and not np.isfinite(v).all(): oku(f"状態 {head} の {n}", k)
+
+    def haba(ks):
+        o = []
+        for k in sorted(set(ks)):
+            if o and k == o[-1][1] + 1: o[-1][1] = k
+            else: o.append([k, k])
+        return "、".join(str(a) if a == b else f"{a}〜{b}" for a, b in o)
+
+    return "・".join(n + (f"（歩 {haba(ks)}）" if ks else "") for n, ks in at.items())
+
+
+def nan_soto(d, C):
+    """NaN・無限の在る段 4 の 1 本の、有限の数で線 7・8 の外：{"7": 超えの最大, "8": 超えの最大}（外の線だけ）。
+    欄の欠け・形の異常・頭の違い・ファイルと照らしの違いが 1 つでも在れば空（行 1 のまま）。moto は NaN が在るとこの照らしの一部を飛ばすので、ここで全部を当てる。
+    照らしは、有限でない値を違いに数えない"""
+    f = A2.Fields(); M = C["M"]; yuu = math.isfinite
+    q = A2.read_log(d, C, KOTEI_SHA, dict(status="INVALID", why="", hyou_ok=False, data=None, C=C))
+    if isinstance(q, dict): return {}          # NOT RUN・died
+    rows, head, _, chigai, ijou = q
+    recs, nai, ok = A2.check_steps(rows, C)
+    if chigai or ijou or nai or not ok or head_tashi(rows): return {}
+    A2.check_lines(rows)
+    f([r for r in rows if "done" in r][0], "E_next", 0)
+    state = [A2.jotai_ran(f, r) for r in recs]; steps, cells = [], []
+    for r in recs[1:]:          # ok なので、recs[0] が歩 0
+        s, ce = A2.ayumi_ran(f, r); steps.append(s); cells.append(ce)
+    if f.lack or any(len(r["cells"]) > 2 for r in recs[1:]): return {}
+    files = [f"s_{i:03d}.npz" for i in range(M + 1)] + [f"st_{i:03d}.npz" for i in range(1, M + 1)]
+    if any(not os.path.isfile(f"{d}/{n}") for n in files): return {}
+    if any(re.fullmatch(r"st?_.*\.npz", n) and n not in files for n in os.listdir(d)): return {}
+    curves, scells, bad = A2.read_states(d, C, A2.Fields())
+    if bad: return {}
+    dg = A2.check_deguchi(d, C)
+    if dg.get("gate_sha256") != A1.sha_file(d + "/gate.jsonl") or dg.get("commit") != HAN: return {}
+    A2.check_gate(d, C)
+    if any(yuu(s["work"]) and s["work"] != 0 for s in steps): return {}
+    if any(yuu(s["sg"]) and not math.isclose(s["sg"], C["gamma"], rel_tol=1e-12) for s in steps): return {}
+    if len(scells) != M + 1 or any(yuu(y) and x != y for a, b in zip(scells, [[0, 0]] + cells) for x, y in zip(a, b)): return {}
+    import numpy as np
+    for c, s in zip(curves, state):
+        if np.isfinite(c).all() and yuu(s["area"]) and not abs(A1.Curve(c).A - s["area"]) <= 1e-9 * abs(s["area"]): return {}
+    c0 = curves[0]; B_N = None
+    with open(d + "/bn.json", encoding="utf-8") as h: b = json.load(h)
+    if b.get("name") != C["name"]: return {}
+    kaita = float(b["B_N"])
+    if np.isfinite(c0).all():          # 始めの曲線が有限でなければ、B_N は出せず、|u|_rho の線は当てない
+        if hashlib.sha256(c0.tobytes()).hexdigest() != str(head["start_sha256"]).lower(): return {}
+        A2.check_start(c0, C); B_N = A1.bn_value(c0, C["gamma"])
+        if not math.isclose(kaita, B_N, rel_tol=1e-12): return {}
+    lim = math.sqrt(C["gamma"] / (C["heavy"] * C["R"])) / 1000; v7 = []
+    for r in recs:
+        if B_N is not None and yuu(r["u_rho"]): v7.append(r["u_rho"] - 1.02 * B_N)
+        v7 += [r[n] - lim for n in ("umax_L", "umax_H") if yuu(r[n])]          # 2 つの速さは別に見る（max は NaN の順で替わる）
+    cms = [A2.load_state(f"{d}/st_{k:03d}.npz")["cm"] for k in range(1, M + 1)]
+    v8 = [s[key] - v for s in curve_ayumi(curves, cms, scells, C) for key, v in SEN8.items() if key in s and yuu(s[key])]
+    return {k: max(v) for k, v in (("7", v7), ("8", v8)) if v and max(v) > 0}
+
+
+def nan_miru(d, C):
+    """8219544969 の 1。(NaN の欄と歩の字, 有限の数の線の外)。NaN・無限が無ければ None"""
+    try: basho = nan_basho(d, C)
+    except Exception: return None
+    if not basho: return None
+    try: soto = nan_soto(d, C)
+    except Exception: soto = {}          # 照らせない物は、欠けか形の異常（行 1）
+    return basho, soto
+
+
 def read_48(d, name):
-    """段 4 の 1 本。状態まで読む（moto の段 2 の読み）"""
+    """段 4 の 1 本。状態まで読む（moto の段 2 の読み）。使えない走りは、NaN・無限と線の外も見る"""
+    r = _read_48(d, name)
+    if r["status"] == "INVALID":
+        x = nan_miru(d, r["C"])
+        if x: r = dict(r, nan=x)
+    return r
+
+
+def _read_48(d, name):
     C = A2.consts(name)
     try:
         r = dict(A2.read_run(d, name, KOTEI_SHA), C=C)
@@ -264,7 +392,15 @@ def fin(v):
 def judge_run(name, reads):
     r = reads[name]; C = r["C"]; _, d, _, p = name.split("_"); aite = f"S2_{d}_24_{p}"; s24 = reads[aite]
     o = dict(status=r["status"], hyou_ok=r["hyou_ok"], row=None, word=None, note=r["why"], lines={k: {"pass": None, "worst": None} for k in ("7", "8")})
-    if r["status"] != "OK": o["row"], o["word"] = 1, "判定不能"; return o
+    if r["status"] != "OK":
+        o["row"], o["word"] = 1, "判定不能"
+        if "nan" in r:          # 8219544969 の 1：有限の数で線の外が在れば行 4。無ければ行 1 のまま
+            basho, soto = r["nan"]; o["note"] += "。NaN か無限の欄と歩：" + basho
+            if soto:
+                for k, w in soto.items(): o["lines"][k] = A1.line(w)
+                o["row"], o["word"], why = run_word(o["lines"]["7"], o["lines"]["8"], None, [], aite if mado_dake(s24) else None)
+                o["note"] = why + "。" + o["note"]
+        return o
     data = r["data"]; st, cq, half = data["state"], data["curve"], C["M"] // 2; u, spd = [q["u"] for q in st], [q["spd"] for q in st]
     o["lines"]["7"] = A1.line(max(max(u) - 1.02 * data["B_N"], max(spd) - math.sqrt(C["gamma"] / (C["heavy"] * C["R"])) / 1000))
     o["lines"]["8"] = A1.line(max(cq[k] - v for k, v in SEN8.items()))
@@ -322,7 +458,7 @@ def main(out1, out2, out3, out4, kotei_path, table_path, out):
     outs = {1: out1, 2: out2, 3: out3, 4: out4}; okiba(outs)
     go = mae_go(outs, kotei); terasu(go)          # 段 4 の走りを読む前
     q = dict(inputs=dict(hyou=HYOU, hyou_sha256=A2.HYOU_SHA, nagashita={"1": NAGASHITA[1], "2": NAGASHITA[2], "3": NAGASHITA[3], "4": HAN}, kotei_sha256=KOTEI_SHA, yurushi=ok,
-                         kime="8216735454", mae_no_yomi=["8142822134", "8162338497", "8216643985"]), mae_no_go={n: list(v) for n, v in go.items()}, **judge(load(outs)))
+                         kime="8216735454・8219544969", mae_no_yomi=["8142822134", "8162338497", "8216643985"]), mae_no_go={n: list(v) for n, v in go.items()}, **judge(load(outs)))
     s = json.dumps(q, ensure_ascii=False, indent=1, allow_nan=False)
     with open(out, "w", encoding="utf-8") as h: h.write(s + "\n")
     print("written")
