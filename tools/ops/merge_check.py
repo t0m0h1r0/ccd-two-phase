@@ -11,6 +11,8 @@ the machine. decide(head_sha, comments) -> (ok, reasons). Per reviewer C (【C �
             A comment headed 【V is a verdict comment even without 判定 or a hex hash (#917): unreadable -> UNREAD.
   latest    the latest verdict comment of each reviewer must be OK and must name the head on its first line (the short
             hash, 7+ hex characters, a prefix of the head sha).
+  standing  (#917) a role's refusal of the head, or one whose first line names no commit, stands until that role's own
+            later OK (open_ng), whatever other comments follow.
 The format (docs/operations.md §8): first line `【C 監修】#N … head `abc1234` …：**判定：OK**` (or 判定：要修正), the
 head's 7 characters on the same line. Lines not in this format are not counted as OK (the safe side).
 deleted   (#422 F 7348101871, the counter-measure of #501's overwrite) every file that EXISTED on the base and loses lines in
@@ -373,6 +375,40 @@ def v_reasons(body, head, files, branch, full_sha, fetch_at, on_branch, compare)
     return r
 
 
+NG_SAID = re.compile(r"要修正|不成立|差し戻し|保留|取り下げ|(?<![A-Za-z])NG(?![A-Za-z])|\|\s*\**言えない")
+
+
+def names_none(body):
+    """The first line names no commit (#917). A decimal number of 9 digits or more (a comment's id) is not one."""
+    first = body.lstrip().split("\n", 1)[0].lower()
+    return all(h.isdigit() and len(h) >= 9 for h in HEX.findall(first))
+
+
+def says_ng(body):
+    """A refusal in words: an NG word on the first line, or 判定：<NG word> on any line."""
+    first = body.lstrip().split("\n", 1)[0]
+    return bool(NG_SAID.search(first)) or any(NG_RE.match(m.group(1)) for m in JUDGE.finditer(body))
+
+
+def open_ng(own, head_sha):
+    """(named, headless): one role's refusals still standing (#917). named: not OK, the head on its first line; only the
+    role's later OK naming the head lifts it. headless: a refusal in words whose first line names no commit; the role's
+    later OK naming a commit lifts it. No other comment lifts either. Equal times: the refusal counts as the later."""
+    named = headless = None
+    for c in sorted(own, key=lambda c: (c["created_at"], verdict(c["body"]) != "OK")):
+        body = c["body"]
+        if verdict(body) == "OK":
+            if not names_none(body):
+                headless = None
+            if names_head(body, head_sha):
+                named = None
+        elif names_head(body, head_sha):
+            named = c
+        elif names_none(body) and says_ng(body):
+            headless = c
+    return named, headless
+
+
 def one(head_sha, comments, who, gate_only=None, v_check=None):
     """(good, reason): the slot who's latest verdict comment is an OK naming the head (or, with gate_only, an older head
     when the only change since is the gate's outputs written again: gate_only_reasons, from main)."""
@@ -383,11 +419,14 @@ def one(head_sha, comments, who, gate_only=None, v_check=None):
     v = verdict(last["body"])
     if v != "OK":
         return False, "%s：最新の判定（%s）が OK でない（%s）" % (who, last["created_at"], "読めない" if v == "UNREAD" else "NG")
-    for role in fillers(who):               # 枠を読む役が 2 つの時：今の head を名指す否は、ほかの役の後の OK で消えない
+    for role in fillers(who):               # 否は、ほかの役の後の OK でも、同じ役の OK でない後のコメントでも消えない
         own = [c for c in mine if c["body"].lstrip().startswith(ROLES[role]["heading"]) and not bare(c["body"])]
-        o = max(own, key=lambda c: c["created_at"]) if own else last
-        if verdict(o["body"]) != "OK" and names_head(o["body"], head_sha):
-            return False, "%s：役 %s の今の head への判定（%s）が OK でない" % (who, role, o["created_at"])
+        named, headless = open_ng(own, head_sha)
+        if named:
+            return False, "%s：役 %s の今の head への判定（%s）が OK でない" % (who, role, named["created_at"])
+        if headless:
+            return False, ("%s：役 %s の、1 行目が head を名指さない否（%s）の後に、その役の OK が無い"
+                           % (who, role, headless["created_at"]))
     if who in SLOTS and last["body"].lstrip().startswith(ROLES["V"]["heading"]):
         why = v_check(last["body"]) if v_check else ["V の行を確かめる手段が無い"]
         return (False, "%s：%s" % (who, "／".join(why))) if why else (True, "")
