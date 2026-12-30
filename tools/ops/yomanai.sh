@@ -44,7 +44,16 @@ while IFS= read -r line || [ -n "$line" ]; do
   ln=$((ln + 1))
   [ "$ln" -ne 1 ] || line=${line#"$bom"}
   line=${line%$'\r'}
-  case $line in "$prefix"*) ;; *) continue ;; esac
+  case $line in
+    "$prefix"*) ;;
+    *)
+      # 一覧の行らしいのに形が違う物（字下げ、半角の |）は、黙って読み飛ばさない
+      trim "$line"
+      case $REPLY in
+        "$prefix"*|"- 読まない物|"*) echo "yomanai: 照らせない：一覧の $ln 行目の行頭の形が違う" >&2; broken=1 ;;
+      esac
+      continue ;;
+  esac
   rest=${line#"$prefix"}
   # 残りは「名｜番号｜誰」で、区切りはちょうど 2 つ
   if [[ $rest != *"｜"*"｜"* || $rest == *"｜"*"｜"*"｜"* ]]; then
@@ -70,7 +79,7 @@ done < "$ichiran"
 [ "$rows" -gt 0 ] || { echo "yomanai: 照らせない：一覧に「$prefix」の行が無い" >&2; exit 2; }
 
 # 渡し：欄は行頭の見出し。同じ行の後ろと、続く「- 」の行が中身。空でない別の行で終わる
-n_yomu=0 n_yomanai=0 yomu='' yomanai='' cur='' ln=0
+n_yomu=0 n_yomanai=0 yomu='' yomanai='' cur='' ln=0 odd=''
 add() {   # $1=今の欄に足す字
   case $cur in
     yomu) yomu+=$1$'\n' ;;
@@ -85,6 +94,10 @@ while IFS= read -r line || [ -n "$line" ]; do
     "読む物："*) n_yomu=$((n_yomu + 1)); cur=yomu; add "${line#"読む物："}" ;;
     "読まない物："*) n_yomanai=$((n_yomanai + 1)); cur=yomanai; add "${line#"読まない物："}" ;;
     "- "*) add "${line#"- "}" ;;
+    [[:space:]]*|"　"*|"* "*|"+ "*)
+      # 欄の続きに見える別の書き方は、中身を見ずに通さないで拒む
+      trim "$line"
+      if [ -n "$REPLY" ] && [ -n "$cur" ]; then odd+=" $ln"; fi ;;
     *) trim "$line"; [ -z "$REPLY" ] || cur='' ;;
   esac
 done < "$watashi"
@@ -99,6 +112,7 @@ field() {   # $1=欄の名、$2=在った回数、$3=中身
 }
 field 読む物 "$n_yomu" "$yomu"
 field 読まない物 "$n_yomanai" "$yomanai"
+[ -z "$odd" ] || ng "欄の続きは「- 」で始まる行だけ（字下げ・「* 」の行が在る：行$odd）"
 
 # $1 の中に $2 が、前後を英数字・_・-・. に続けずに在るか
 has_name() {

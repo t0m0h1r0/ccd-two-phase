@@ -58,6 +58,9 @@ done
 t 拒む_読む物に名 1 K '読む物：nise.sh' "$x"
 t 拒む_読む物の箇条に名 1 K '読む物：' '- tool.sh' '- dir/fake-b.txt の版' "$x"
 t 拒む_読む物は部分の一致 1 K '読む物：anise.sh' "$x"
+for head in '  - ' '* ' '+ ' '　- '; do
+  t "拒む_欄の続きの別の書き方_$head" 1 K '読む物：tool.sh' "${head}nise.sh" "$x"
+done
 t 理由を全部_下ごしらえ 1 K '読む物：nise.sh fake-b.txt'
 report 理由を全部 5 "$(grep -c '拒む：' "$tmp/out")"
 
@@ -86,8 +89,12 @@ for row in 'nise.sh｜決め 1' 'nise.sh｜決め 1｜全役｜余り' '｜決�
   list "$a" "- 読まない物｜$row"
   t "照らせない_行の形_$row" 2 K "$y" "$x"
 done
+for row in '  - 読まない物｜nise.sh｜決め 1｜全役' '- 読まない物|nise.sh|決め 1|全役'; do
+  list "$a" "$row"
+  t "照らせない_行頭の形_$row" 2 K "$y" "$x"
+done
 list "$a"
-bash "$tool" check "$tmp/nai" "$tmp/list.txt" K > "$tmp/out" 2>&1
+bash "$tool" check "$tmp/nai""$tmp/list.txt" K > "$tmp/out" 2>&1
 report 照らせない_渡しが無い 2 "$?"
 bash "$tool" check "$tmp/w.txt" "$tmp/nai" K > "$tmp/out" 2>&1
 report 照らせない_一覧が無い 2 "$?"
