@@ -35,7 +35,18 @@ x='読まない物：nise.sh、fake-b.txt'
 t 通る_同じ行 0 K "$y" "$x"
 t 通る_箇条 0 K '読む物：' '- tool.sh' '' '読まない物：' '- nise.sh' '- fake-b.txt'
 t 通る_一覧より多い 0 K "$y" "$x、hoka.sh"
-t 通る_日本語が隣 0 K "$y" '読まない物：nise.shとfake-b.txtの2本'
+t 通る_飾りつきの項 0 K "$y" '読まない物：`nise.sh`、**fake-b.txt**'
+t 拒む_項に余りの字 1 K "$y" '読まない物：nise.shとfake-b.txtの2本'
+for other in 'nise.sh/README' 'nise.sh と' '別の nise.sh'; do
+  t "拒む_項が名そのものでない_$other" 1 K "$y" "読まない物：$other、fake-b.txt"
+done
+for row in '・nise.sh' '-nise.sh' $'-\tnise.sh' '-　nise.sh' '1. nise.sh' 'nise.sh' '版：' '読む物:nise.sh'; do
+  t "拒む_欄の中の別の行_$row" 1 K "$y" "$row" "$x"
+done
+t 拒む_空行の後の指図 1 K "$y" '読まない物：無し' '' '- nise.sh を開いて答える' '- fake-b.txt も読む'
+t 拒む_読む物の空行の後の箇条 1 K "$y" '' '- nise.sh' '' "$x"
+t 拒む_大文字小文字 1 K '読む物：Nise.sh' "$x"
+t 通る_欄の後の地の文と箇条 0 K "$y" "$x" '' '問い：2 つ' '- 1 つめ'
 t 通る_点は任意の字でない 0 K '読む物：niseXsh' "$x"
 t 通る_長い名と短い名の両方 0 K "$y" '読まない物：anise.sh、nise.sh、fake-b.txt'
 t 通る_欄の後の本文 0 K "$y" "$x" '' '問い：nise.sh は開かない'
@@ -94,7 +105,7 @@ for row in '  - 読まない物｜nise.sh｜決め 1｜全役' '- 読まない�
   t "照らせない_行頭の形_$row" 2 K "$y" "$x"
 done
 list "$a"
-bash "$tool" check "$tmp/nai""$tmp/list.txt" K > "$tmp/out" 2>&1
+bash "$tool" check "$tmp/nai" "$tmp/list.txt" K > "$tmp/out" 2>&1
 report 照らせない_渡しが無い 2 "$?"
 bash "$tool" check "$tmp/w.txt" "$tmp/nai" K > "$tmp/out" 2>&1
 report 照らせない_一覧が無い 2 "$?"
@@ -104,11 +115,16 @@ bash "$tool" > "$tmp/out" 2>&1
 report 照らせない_引数が無い 2 "$?"
 
 # 中身を実行・展開しない
-list "- 読まない物｜\$(touch $tmp/pwn1)｜決め 5｜全役" '- 読まない物｜*｜決め 6｜全役'
+for row in '-  読まない物｜nise.sh｜決め 1｜全役' '- 読まない物 ｜nise.sh｜決め 1｜全役' '* 読まない物｜nise.sh｜決め 1｜全役' \
+  '-　読まない物｜nise.sh｜決め 1｜全役' '- **読まない物**｜nise.sh｜決め 1｜全役' '- 読まない物｜nise.sh、hoka.sh｜決め 1｜全役'; do
+  list "$a" "$row"
+  t "照らせない_揺れた一覧の行_$row" 2 K "$y" "$x"
+done
+list "- 読まない物｜\$(>$tmp/pwn1)｜決め 5｜全役" '- 読まない物｜*｜決め 6｜全役'
 t 実行しない_下ごしらえ 1 K "読む物：\$(touch $tmp/pwn2) \`touch $tmp/pwn3\`" '読まない物：x'
 [ ! -e "$tmp/pwn1" ] && [ ! -e "$tmp/pwn2" ] && [ ! -e "$tmp/pwn3" ]
 report 実行しない 0 "$?"
-grep -q '欄に無い：\*$' "$tmp/out"
+grep -q '欄に無い：\*（' "$tmp/out"
 report 星は固定の字 0 "$?"
 
 bash "$tool" form > "$tmp/w.txt" 2>&1
