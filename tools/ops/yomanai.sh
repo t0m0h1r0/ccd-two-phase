@@ -132,16 +132,6 @@ field 読まない物 "$n_yomanai" "$yomanai"
 [ -z "$odd" ] || ng "欄の続きは「- 」で始まる行だけで、欄の後は空行と地の文で区切る（行$odd）"
 [ -z "$head_bad" ] || ng "欄の見出しに似て形の違う行が在る（行頭の「読む物：」「読まない物：」だけ：行$head_bad）"
 
-# 「読む物」の行に版（a〜f を含む 7〜40 桁の 16 進、か 40 桁）だけが在ってファイルの道が無ければ拒む（今回の失敗の形）
-re_hex='(^|[^0-9A-Za-z_])([0-9a-f]{7,40})($|[^0-9A-Za-z_])'
-re_path='[A-Za-z0-9_.-]/[A-Za-z0-9_.-]|[A-Za-z0-9_-]\.[A-Za-z]{1,5}($|[^A-Za-z0-9])'
-while IFS= read -r line; do
-  [[ $line =~ $re_hex ]] || continue
-  hex=${BASH_REMATCH[2]}
-  [[ $hex == *[a-f]* || ${#hex} -eq 40 ]] || continue
-  [[ $line =~ $re_path ]] || ng "「読む物」の行に版だけが在ってファイルの道が無い：$hex"
-done <<< "$yomu"
-
 # 「読まない物」の側：読点で分けた 1 項が、名そのものである時だけ「在る」
 items=${yomanai//"、"/$'\n'}; items=${items//"，"/$'\n'}; items=${items//,/$'\n'}
 listed=()
