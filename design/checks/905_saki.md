@@ -55,3 +55,7 @@ env -i HOME="$(mktemp -d)" PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 <共有�
 - 共有の仮想環境に `pytest` が在るか、`pyproject.toml` の試験の設定（読んでいない）が出力の形を変えないか。
 - 基盤のリポジトリと版の外の写しに、同じ型が残るか。
 - 12-27 の後に行き先の誤りが無かったか（「追う」。投稿は調べていない）。
+
+## 主が流した結果と足した直し（2026-12-30）
+- 台帳を通し、空の HOME と偽の `gh` の下で 1 回：`tests/test_post_checked.py` は 59 件が通った。
+- 上の残る穴の 1（`-R` の無い `gh issue edit` が 2 か所）を直した：`docs/operations.md` と `docs/notes/193_measurement_and_tool_practice.md` に `-R <owner>/<repo>` を足した。ほかの穴は直していない。
