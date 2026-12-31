@@ -22,8 +22,43 @@ NA4 = [f"S2_{d}_48_{p}" for d in "lh" for p in "123"]
 NAGASHITA4 = "518dbfa25892275e9ebfa3f620d37662d68449bc"      # 段 4 の走りの版（出口の記録と hajime.json の commit）。違う commit で流れたら、直す前に P 統括へ（決め 7）
 INVALID = "INVALID（同じ滴・位置の格子 24 の S2 の u_rho の最大が、時刻 .25 まででだけ 1e-11 以下）"
 # 段 1・2 の時に固定した版（8232694164 の 5）。commit は出口の記録の版、sha17 は {17 ファイルの名: その版の中身の SHA-256}。
-# この台本の書き手が読んだ物には版の字が無いので、空欄。流す前に、主が値の前に入れる
-BAN12 = {1: dict(commit=None, sha17=None), 2: dict(commit=None, sha17=None)}
+# 値は V の主が値の前に入れた（下の 2 つの版の 17 ファイルを git show して SHA-256。中身は出していない）
+BAN12 = {1: dict(commit="7b53d4572e6d6eeab5b2afc6b66b8a6938dfadb9",
+             sha17={"run980.py": "62607adc174418176d7c6523fa6128b56f0e8851469680e52d1ce4e8861d136a",
+                    "start145.py": "234ec29b68b6ae1369d1bca100f104c20a6d3d0288684c743300609956b10505",
+                    "kotei980.py": "28ec013501235118cbc9b2ce59ba96e744a27ca6466efe943f0c7322e9df3d6e",
+                    "mondai980.py": "a71927eb3b9f806f30aa5e16e9e59c917b6b9ab6519f17eec21a63e21094d18d",
+                    "nami980.py": "00801b7736ab1ad0e71c63ea63cb3641f04c702742ac8ae374b0d521e8e303dd",
+                    "kn980.py": "3212fb5e552ae5a2ef1dc0edd7334deeaaacf54659706e6cb3187c8b397b301a",
+                    "kotei980.json": "debc3e2e6af2ad4e01071a0aeb998e0d78739b5936d74e06bc9323e50c2e014d",
+                    "stop.py": "fd91f0a4b282cfb90862d7be8f080c0b71fc7e325dc0424dab6fb9ccfccb2709",
+                    "fastA.py": "8e289adfbe029fda83afcd91b718ea607c26331c325ba295b90f77bfea94e380",
+                    "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6",
+                    "r3t.py": "d67a98b2d88d8d742bca500c45438c983752f58d7f063f407734728f839a24a0",
+                    "r3o2.py": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",
+                    "r3r_d.py": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",
+                    "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
+                    "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+                    "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+                    "theta.py": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a"}),
+         2: dict(commit="d9b645a3293e7c3847b9e080009188883f1d69bc",
+             sha17={"run980.py": "62607adc174418176d7c6523fa6128b56f0e8851469680e52d1ce4e8861d136a",
+                    "start145.py": "234ec29b68b6ae1369d1bca100f104c20a6d3d0288684c743300609956b10505",
+                    "kotei980.py": "28ec013501235118cbc9b2ce59ba96e744a27ca6466efe943f0c7322e9df3d6e",
+                    "mondai980.py": "a71927eb3b9f806f30aa5e16e9e59c917b6b9ab6519f17eec21a63e21094d18d",
+                    "nami980.py": "00801b7736ab1ad0e71c63ea63cb3641f04c702742ac8ae374b0d521e8e303dd",
+                    "kn980.py": "3212fb5e552ae5a2ef1dc0edd7334deeaaacf54659706e6cb3187c8b397b301a",
+                    "kotei980.json": "debc3e2e6af2ad4e01071a0aeb998e0d78739b5936d74e06bc9323e50c2e014d",
+                    "stop.py": "fd91f0a4b282cfb90862d7be8f080c0b71fc7e325dc0424dab6fb9ccfccb2709",
+                    "fastA.py": "8e289adfbe029fda83afcd91b718ea607c26331c325ba295b90f77bfea94e380",
+                    "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6",
+                    "r3t.py": "d67a98b2d88d8d742bca500c45438c983752f58d7f063f407734728f839a24a0",
+                    "r3o2.py": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",
+                    "r3r_d.py": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",
+                    "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
+                    "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+                    "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+                    "theta.py": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a"})}
 
 
 def han4(d):
