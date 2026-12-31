@@ -339,7 +339,7 @@ def main(kotei, table, oki, erabu):
     B.yomu3 = b_hikae("b3", b3, {3})
     # 台本 b は、段 1・2 の頭を読み直す時に走りの場所を使う。控えた走りの場所は前の場合の物（片付け済み）なので、今の場合の同じ場所へ付け替える
     ima, b_han12 = [None], B.han12
-    B.han12 = lambda d, dan: b_han12(ima[0] + d[len(f"{oki}/ba/000"):] if d.startswith(f"{oki}/ba/") else d, dan)
+    B.han12 = lambda d, *a: b_han12(ima[0] + d[len(f"{oki}/ba/000"):] if d.startswith(f"{oki}/ba/") else d, *a)
 
     def yobu(fn, out):
         for f in (out, out + ".shousai.json"):
@@ -626,6 +626,11 @@ def main(kotei, table, oki, erabu):
     B_("oki_commit4", hon=dan4, okite=lambda r: kaku(r + "/o4/hajime.json", dict(dan=4, commit="0" * 40)))
     B_("oki_hajime_nai", hon=dan4, okite=lambda r: os.remove(r + "/o4/hajime.json"))
     B_("oki_commit2", hon=None, okite=lambda r: kaku(r + "/o2/deguchi.json", dict(commit="0" * 40, hyou=HYOU_SHA)))
+    B_("oki_commit1", hon=None, okite=lambda r: kaku(r + "/o1/deguchi.json", dict(commit="0" * 40, hyou=HYOU_SHA)))
+    B_("oki_commit3", hon=ST, toshi="yamenai", okite=lambda r: kaku(r + "/o3/deguchi.json", dict(commit="0" * 40, hyou=HYOU_SHA)))
+    for i in (1, 2, 3):
+        B_(f"oki_hyou{i}", hon=ST, toshi="yamenai", okite=lambda r, i=i: kaku(f"{r}/o{i}/deguchi.json", dict(commit=HAN[i], hyou="0" * 64)))
+        B_(f"oki_nai{i}", hon=ST, toshi="yamenai", okite=lambda r, i=i: os.remove(f"{r}/o{i}/deguchi.json"))
     # 許し
     for i, g in enumerate(KUMI):
         B_(f"mon_{i + 1}", hon=ST, toshi="yamenai", kumi=[x for x in KUMI if x != g])
@@ -682,6 +687,7 @@ def main(kotei, table, oki, erabu):
         okiba(root)
         if okite:
             okite(root)
+            kawatta.update({1, 2, 3})          # 置き場の記録を替える場合は、控えた読みを使わない
         yurusu(kumi)
         a, wa, na = ateru_a(root, False)
         b, wb, nb = ateru_b(root, False)

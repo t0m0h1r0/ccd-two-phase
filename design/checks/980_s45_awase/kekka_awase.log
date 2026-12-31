@@ -1,6 +1,6 @@
 偽の門が使われ、別の過程は開けない
 版 980_s45_yomi_a/yomi_s45_a.py 8991c183f9136afd6618fcf828817827a4d71612287d31b6164075e8bbce5e6f
-版 980_s45_yomi_b/yomi_b_s45.py 7bffc5ef944a3f20cc721bbe1eff238d066fb1815c834c6307d1e9007a314306
+版 980_s45_yomi_b/yomi_b_s45.py d91b3d677ef513e7054a359619a6f21bec53dfc94a5750a335ad89e51e460047
 版 980_s48_yomi_a/yomi_s48_a.py 6161fbcfd87191ee4201952f3f37362541f8e4695e6b2f0ea9a9bf150b5f5ac5
 版 980_s48_yomi_b/yomi_b.py 7db77f76f13b882f78fbb3657259787ce8cbd64ead36a0181c4ce20c2fbed1bb
 版 980_s48_yomi_b/yomi_b_dan2.py e5ad7f7f793238148a08166f81d7f5b0e9df4ed61b5506dbdcb2e031840d5e87
@@ -151,24 +151,33 @@ B_N S2_l_48_1 5.050772328582924e-08 a の境 5.151787775154583e-08 b の境 5.15
 割れ  mae1_24_nashi [通し]
       pair:l_1_36_48  期待 ? / a 出ない / b 通
 合  mae_sha_36 [本]
-割れ  mae_sha_24 [本]
-      pair:l_1_36_48  期待 ? / a 出ない / b 通
+合  mae_sha_24 [本]
 合  oki_dan5 [本]
 合  oki_commit4 [本]
 合  oki_hajime_nai [本]
-割れ（主）  oki_commit2 [本]
-      pair:h_1_24_36  期待 主 / a 出ない / b 通
-      pair:h_1_36_48  期待 主 / a 出ない / b 通
-      pair:h_2_24_36  期待 主 / a 出ない / b 通
-      pair:h_2_36_48  期待 主 / a 出ない / b 通
-      pair:h_3_24_36  期待 主 / a 出ない / b 通
-      pair:h_3_36_48  期待 主 / a 出ない / b 通
-      pair:l_1_24_36  期待 主 / a 出ない / b 通
-      pair:l_1_36_48  期待 主 / a 出ない / b 通
-      pair:l_2_24_36  期待 主 / a 出ない / b 通
-      pair:l_2_36_48  期待 主 / a 出ない / b 通
-      pair:l_3_24_36  期待 主 / a 出ない / b 通
-      pair:l_3_36_48  期待 主 / a 出ない / b 通
+主（2 本は同じ）  oki_commit2 [本]
+主（2 本は同じ）  oki_commit1 [本]
+合  oki_commit3 [本]
+      a: 止まる OUT3/deguchi.json の版が、段 3 を流した版と違う：走りは読まない
+      b: 止まる 段 3 の置き場の記録の commit が、段 3 を流した版と違うか、無い：走りを読まず、何も書かない。P 統括へ
+合  oki_hyou1 [本]
+      a: 止まる OUT1/deguchi.json の表の SHA-256 が違う：走りは読まない
+      b: 止まる 段 1 の置き場の記録の hyou が、固定の表の値と違うか、無い：走りを読まず、何も書かない。P 統括へ
+合  oki_nai1 [本]
+      a: 止まる 置き場の記録が読めない（deguchi.json、FileNotFoundError）：走りは読まない
+      b: 止まる 段 1 の置き場の記録が読めない：走りを読まず、何も書かない。P 統括へ
+合  oki_hyou2 [本]
+      a: 止まる OUT2/deguchi.json の表の SHA-256 が違う：走りは読まない
+      b: 止まる 段 2 の置き場の記録の hyou が、固定の表の値と違うか、無い：走りを読まず、何も書かない。P 統括へ
+合  oki_nai2 [本]
+      a: 止まる 置き場の記録が読めない（deguchi.json、FileNotFoundError）：走りは読まない
+      b: 止まる 段 2 の置き場の記録が読めない：走りを読まず、何も書かない。P 統括へ
+合  oki_hyou3 [本]
+      a: 止まる OUT3/deguchi.json の表の SHA-256 が違う：走りは読まない
+      b: 止まる 段 3 の置き場の記録の hyou が、固定の表の値と違うか、無い：走りを読まず、何も書かない。P 統括へ
+合  oki_nai3 [本]
+      a: 止まる 置き場の記録が読めない（deguchi.json、FileNotFoundError）：走りは読まない
+      b: 止まる 段 3 の置き場の記録が読めない：走りを読まず、何も書かない。P 統括へ
 合  mon_1 [本]
       a: 止まる NISE-MON: 980-S-dan1
       b: 止まる 許しが無い：何も開かない（NISE-MON: 980-S-dan1）
@@ -181,7 +190,5 @@ B_N S2_l_48_1 5.050772328582924e-08 a の境 5.151787775154583e-08 b の境 5.15
 合  mon_4 [本]
       a: 止まる NISE-MON: 980-S-dan4
       b: 止まる 許しが無い：何も開かない（NISE-MON: 980-S-dan4）
-まとめ 主（2 本は同じ） 3・割れ 8・割れ（主） 5・合 103
-行 119 秒 267
-V-980s45-awase4-1798677241870017539: yes, day at most 48.8 of 191.5, memory at most 20.1 GB
-{"day": "2026-12-31", "limit": 192.0, "line": 191.5, "limit_GB": 40.0, "used": 2.848, "cpu": 2.848, "other": {}, "GB": 8.82, "peak_GB": 11.21, "paused": null, "reserved": {"W_h_48_1": [33.39, 11.452, 5.0], "W_l_48_1": [15.6, 9.074, 5.0], "W_l_48_2": [15.6, 3.666, 5.0], "PL_h_36_1": [6.97, 2.352, 3.0]}}
+まとめ 主（2 本は同じ） 5・割れ 7・割れ（主） 4・合 111
+行 127 秒 269

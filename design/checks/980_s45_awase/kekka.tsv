@@ -109,11 +109,19 @@ mae2_36_nashi	通し	合
 mae1_24_nashi	本	合		
 mae1_24_nashi	通し	割れ	pair:l_1_36_48	
 mae_sha_36	本	合		
-mae_sha_24	本	割れ	pair:l_1_36_48	
+mae_sha_24	本	合		
 oki_dan5	本	合		
 oki_commit4	本	合		
 oki_hajime_nai	本	合		
-oki_commit2	本	割れ（主）	pair:h_1_24_36 pair:h_1_36_48 pair:h_2_24_36 pair:h_2_36_48 pair:h_3_24_36 pair:h_3_36_48 pair:l_1_24_36 pair:l_1_36_48 pair:l_2_24_36 pair:l_2_36_48 pair:l_3_24_36 pair:l_3_36_48 run:S2_h_48_1 run:S2_h_48_2 run:S2_h_48_3 run:S2_l_48_1 run:S2_l_48_2 run:S2_l_48_3	
+oki_commit2	本	主（2 本は同じ）		
+oki_commit1	本	主（2 本は同じ）		
+oki_commit3	本	合		
+oki_hyou1	本	合		
+oki_nai1	本	合		
+oki_hyou2	本	合		
+oki_nai2	本	合		
+oki_hyou3	本	合		
+oki_nai3	本	合		
 mon_1	本	合		
 mon_2	本	合		
 mon_3	本	合		
