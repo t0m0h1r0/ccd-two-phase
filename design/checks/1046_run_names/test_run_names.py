@@ -12,6 +12,13 @@ import run_names as RN
 
 T = os.path.abspath(sys.argv[1])
 assert not os.path.exists(T) or not os.listdir(T), "空の置き場が要る"
+d = T   # 5 役の場所の印の下では流さない（偽の「止まった」本の道が、本物の一覧に足されるので）
+while True:
+    if os.path.exists(os.path.join(d, ".arh-team")):
+        sys.exit("置き場が 5 役の場所の下に在る。流さない")
+    if os.path.dirname(d) == d:
+        break
+    d = os.path.dirname(d)
 os.makedirs(T, exist_ok=True)
 BAD, NO = [], [0]
 NISE = ("gh", "git", "ssh", "scp", "curl", "wget")   # 名で呼ばれたら失敗する偽物を置く命令

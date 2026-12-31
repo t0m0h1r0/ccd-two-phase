@@ -45,6 +45,14 @@ open(__file__ + ".used", "a").write(" ".join(sys.argv[1:3]) + "\\n")
 sys.exit(subprocess.run(sys.argv[i + 1:]).returncode)
 """
 T = tempfile.mkdtemp(prefix="t1046-")
+_d = T   # 5 役の場所の印の下では流さない（偽の「止まった」本の道が、本物の一覧に足されるので）
+while True:
+    if os.path.exists(os.path.join(_d, ".arh-team")):
+        os.rmdir(T)
+        sys.exit("置き場が 5 役の場所の下に在る。流さない")
+    if os.path.dirname(_d) == _d:
+        break
+    _d = os.path.dirname(_d)
 ENV = None   # main の始めに kakuri で組む
 BAD, NO, MINE, PROCS = [], [0], {}, []
 NISE = ("gh", "git", "ssh", "scp", "curl", "wget")   # 名で呼ばれたら失敗する偽物を置く命令
@@ -300,6 +308,20 @@ def yotei_mae():
     os.kill(pid, signal.SIGKILL)
 
 
+def shirushi_nashi():
+    """起動の印の無い行（前の版の行）の台本が居ない：matsu も本の名と渡す行を出す"""
+    gone = subprocess.Popen([sys.executable, "-I", "-c", "pass"], env=ENV)
+    gone.wait(20)
+    rec = T + "/furui.jsonl"
+    me = {"pid": gone.pid, "start": "1"}
+    with open(rec, "w", encoding="utf-8") as f:
+        for e in (dict(e="yotei", kumi={"M4": ["m1"]}, watashisaki="P 統括", **me), dict(e="走行中", names=["m1"], **me)):
+            f.write(json.dumps(e, ensure_ascii=False) + "\n")
+    code, o = Run(["matsu", rec, "--yonda", "0", "--mikomi", "60"]).end()
+    row("起動の印の無い行の台本が居ない：「分からない」本の名と P への 1 行が出る（符号 4）",
+        code == 4 and "走行中の本の台本が居るか確かめられない（m1）" in o and "P 統括 へ 1 行" in o and "止まったか分からない本が在る（m1）" in o, o)
+
+
 def main():
     global ENV
     ENV = kakuri(T + "/kakuri")
@@ -397,7 +419,7 @@ def main():
     d.say("end")
     until(lambda: not alive(d.pid) and not alive(d.wrapper))
     row("show の使い方は前のまま", Run(["show", c.rec]).end()[0] == 0 and Run(["show"]).end()[0] == 2)
-    for f in (uchikiri, nagashinaoshi_tometa, nagashinaoshi_zenbu, yonda_ato, nijuu, yotei_mae):
+    for f in (uchikiri, nagashinaoshi_tometa, nagashinaoshi_zenbu, yonda_ato, nijuu, yotei_mae, shirushi_nashi):
         try:
             f()
         except Exception as ex:   # 1 つの形が落ちても、ほかの形を流す

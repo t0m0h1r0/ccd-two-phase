@@ -166,7 +166,10 @@ class Namae:
         self.me = _watashi()
         self._write(e="yotei", kumi=kumi, watashisaki=watashisaki, **self.me)
         if not touroku(path):
-            print("hook は見ない（5 役の場所の .arh-hashiri に足せない記録）", flush=True)
+            try:   # 知らせの字が出せなくても、走りは止めない
+                print("hook は見ない（5 役の場所の .arh-hashiri に足せない記録）", flush=True)
+            except (OSError, ValueError):
+                pass
 
     def _write(self, **e):
         line = json.dumps(dict(utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **e), ensure_ascii=False)
@@ -311,7 +314,7 @@ def _totta(path):
 
 def _shirase(path, yonda):
     """yonda より後の知らせ。無ければ None。在れば (出す行, 符号, 次に読む所, 台本が居るか, 全部済んだか)"""
-    b, (kumi, st, to, _, shinda, *_), iru = _totta(path)
+    b, (kumi, st, to, _, shinda, _, fumei), iru = _totta(path)
     fureta = _fureta(b)
     if yonda < 0 or yonda > len(b) or (yonda and b[yonda - 1:yonda] != b"\n"):
         raise ValueError("--yonda が記録の行の切れ目でない（記録が替わった疑い）")
@@ -337,6 +340,10 @@ def _shirase(path, yonda):
             bad = True
     touched = {k for k, v in kumi.items() if set(v) & set(got["止まった"] + got["始めない"] + ([] if iru else nokori))}
     out += okuru(kumi, st, to, touched)
+    if not iru and fumei:   # 起動の印が無い行などで、止まったと言い切れない走行中の本。名を落とさない
+        bad = True
+        out.append(f"分からない：走行中の本の台本が居るか確かめられない（{'・'.join(fumei)}）。人が見る")
+        out.append(f"{to} へ 1 行（{KIGEN}）：台本のプロセスが居ないのに、止まったか分からない本が在る（{'・'.join(fumei)}）。人が見る")
     if not iru and mada:
         out.append(f"{to} へ 1 行（{KIGEN}）：台本のプロセスが居ないのに、始まっていない本が在る（{'・'.join(mada)}）。止まった疑い")
     if broken:
