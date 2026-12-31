@@ -125,6 +125,9 @@ def main(moto, kotei, hyou, oki):
     def hiraku(root, K):
         yurusu(*[(HAN, g) for g in KUMI])
         S.SHA17["kotei980.json"] = K["ks"]
+        # 段 1・2 の版の定数は、作った走りの値に差し替える（本物は主が入れる）
+        sha12 = {**{x: "0" * 64 for x in TS.DAIHON}, "kotei980.json": K["ks"]}
+        V.BAN12 = {d: dict(commit="0" * 40, sha17=sha12) for d in (1, 2)}
         V.main(*[f"{root}/{MICHI[i]}" for i in (1, 2, 3, 4)], K["path"], hyou, root + "/out.json")
         return json.load(open(root + "/out.json")), json.load(open(root + "/out.json.shousai.json"))
 
@@ -160,6 +163,7 @@ def main(moto, kotei, hyou, oki):
     HF = "判定不能"
 
     o, sa = nagasu("zenbu")
+    miru("全部内：格子 36 の行 5 の行と、恒等式の字は出ない", "格子 36 の行 5" not in o["sheets"]["S"]["note"] and "恒等式の差が有限でない" not in o["sheets"]["S"]["note"])
     miru("全部内：語はまだ出ない", kami_go(o) == MI and all(gyou(sa, n) == MI and o["runs"][n]["complete"] for _, n in NAMES),
          str([(n, sa[n]["row"], sa[n]["wake"]) for _, n in NAMES if sa[n]["row"] or sa[n]["wake"]]))
     miru("組の並び：24→36 が 6、36→48 が 6、48→60 が 6（流していない）", len(o["pairs"]) == 18 and sum(v["kumi"] == "流していない" for v in o["pairs"].values()) == 6
@@ -199,9 +203,9 @@ def main(moto, kotei, hyou, oki):
         return f
     for na, k in (("dan", dict(dan=5)), ("dan_ji", dict(dan="4")), ("commit", dict(commit="1" * 40))):
         o, sa = nagasu("hajime_" + na, ato=hajime(**k))
-        miru("hajime.json の " + na + " の違い：段 4 の 6 本が行 1", dame(o, sa, V.NA4) and kami_go(o) == MI, str(sa[t48]["wake"]))
+        miru("hajime.json の " + na + " の違い：段 4 の 6 本が行 1、出力は出て、P 統括へと分かる", dame(o, sa, V.NA4) and kami_go(o) == MI and all("読み直しの前に P 統括へ" in "、".join(sa[n]["wake"]) for n in V.NA4), str(sa[t48]["wake"]))
     o, sa = nagasu("hajime_nashi", ato=lambda r: os.remove(r + "/o4/hajime.json"))
-    miru("hajime.json が無い：行 1", dame(o, sa, V.NA4), str(sa[t48]["wake"]))
+    miru("hajime.json が無い：行 1", dame(o, sa, V.NA4) and "読み直しの前に P 統括へ" in "、".join(sa[t48]["wake"]), str(sa[t48]["wake"]))
 
     def commit(q):
         q.kowasu.append(kaki(16, "1" * 40))
@@ -221,7 +225,8 @@ def main(moto, kotei, hyou, oki):
 
     # 段 1〜3 の照らし：投稿で決まらない行 5 は通す
     o, sa = nagasu("terashi_gyou5", {(2, t36): lambda q: setattr(q, "de", [1e-12] * len(q.de))})
-    miru("格子 36 の行 5 は照らしで止めない", gyou(sa, t36) == (5, HF) and kami_go(o) == MI, str(sa[t36]))
+    miru("格子 36 の行 5 は照らしで止めない。名と、前の投稿に無い事を note に出す", gyou(sa, t36) == (5, HF) and kami_go(o) == MI and "格子 36 の行 5「次数は読めない」" in o["sheets"]["S"]["note"] and "8162338497" in o["sheets"]["S"]["note"]
+         and o["pairs"]["l_1_24_36"]["kumi"].startswith("行 5「次数は読めない」") and t36 in o["sheets"]["S"]["note"], str(sa[t36]))
 
     # 有限でない数（8216735454 の 2、8219544969 の 1）
     def awase(*g):
@@ -269,13 +274,15 @@ def main(moto, kotei, hyou, oki):
     nan_baai("nan_atama", "NaN と頭の違いと線 7 の外：行 1", (1, HF), "歩 3 の u_rho", awase(nan_u, sha_chigau, haya_soto))
     for na, g in (("nan_tsukawanai", nan_hoka), ("nan_t", npz_nan("st_002.npz", "t"))):
         o, sa = nagasu(na, {(4, t48): g})
-        miru("使わない欄・配列の NaN（" + na + "）：読める", gyou(sa, t48) == MI and o["runs"][t48]["complete"] and not kaku(sa, "有限でない数"), str(sa[t48]))
+        yoi = gyou(sa, t48) == MI and o["runs"][t48]["complete"] and not kaku(sa, "有限でない数（NaN・inf）の欄と歩")
+        miru("使わない欄・配列の NaN（" + na + "）：読める。t は note に書く", yoi and kaku(sa, "状態の t に有限でない数") == (na == "nan_t"), str(sa[t48]))
 
     # Σe_n だけが有限でない（記録は有限）
     def ookii(q):
         q.th = q.mp_ = [1.7e308] * len(q.th)
     o, sa = nagasu("sigma_uchi", {(4, t48): ookii})
-    miru("Σe_n が有限でない、内：行 10", gyou(sa, t48) == (10, HF) and kami_go(o) == MI and o["runs"][t48]["F"] is None and kaku(sa, "有限でない"), str(sa[t48]))
+    miru("Σe_n が有限でない、内：行 10。線 7・8 の欄は値", gyou(sa, t48) == (10, HF) and kami_go(o) == MI and o["runs"][t48]["F"] is None and kaku(sa, "有限でない")
+         and all(o["runs"][t48]["lines"][k]["worst"] is not None and o["runs"][t48]["lines"][k]["pass"] is None for k in ("7", "8")), str(sa[t48]))
     o, sa = nagasu("sigma_soto", {(4, t48): awase(ookii, haya_soto)})
     miru("Σe_n が有限でない、線 7 の外：行 4", gyou(sa, t48) == (4, "未達") and kami_go(o) == (4, "未達") and o["runs"][t48]["lines"]["7"]["pass"] is False, str(sa[t48]))
 
@@ -304,6 +311,103 @@ def main(moto, kotei, hyou, oki):
         haya_soto(q)
     o, sa = nagasu("invalid_soto", {**teru, (4, t48): soto_a1}, K=A1)
     miru("INVALID でも線 7 の外は行 4", gyou(sa, t48) == (4, "未達") and not o["runs"][t48]["complete"] and iv(o, "36_48"), str(sa[t48]))
+
+    # ---- 8232694164 の 0〜7 の直しの当たる場合と当たらない場合
+    atsui = lambda o, sa, n: o["runs"][n]["lines"]["7"]["worst"] is not None and o["runs"][n]["lines"]["8"]["worst"] is not None
+    note = lambda o: o["sheets"]["S"]["note"]
+    wake = lambda sa, n: "、".join(sa[n]["wake"])
+
+    # 0：時刻 .25 より後の歩だけであふれる残りは、和に入れない（格子 48 は歩 10 まで）
+    def ato_ookii(q):
+        q.ds = [v if n < 10 else 1.7e308 for n, v in enumerate(q.ds)]
+    o, sa = nagasu("wa25", {(4, t48): ato_ookii}, K=A1)
+    miru("時刻 .25 より後だけで和があふれる残り：F は有限、行は無し", gyou(sa, t48) == MI and o["runs"][t48]["F"] is not None and math.isfinite(o["runs"][t48]["F"]), str(sa[t48]))
+
+    # 2：頭の数の欄・log の cells の NaN は、線の外が在っても行 1。見えた事は note に書く
+    nan_mu = log_kae(lambda J: J[0]["head"].update(muL=math.nan))
+    nan_cells = log_kae(lambda J: TS.rec(J, 3).update(cells=[math.nan, 0]))
+    mieta = "有限の数で線 7・8 の外が見えた。行 1 のまま。P 統括へ"
+    for na, g in (("atama_nan", nan_mu), ("cells_nan", nan_cells)):
+        o, sa = nagasu(na + "_soto", {(4, t48): awase(g, haya_soto)})
+        miru(na + "、線 7 の外：行 1 で note に書く", gyou(sa, t48) == (1, HF) and kami_go(o) == MI and mieta in note(o) and o["runs"][t48]["lines"]["7"]["pass"] is False, str(sa[t48]))
+        o, sa = nagasu(na + "_uchi", {(4, t48): g})
+        miru(na + "、線の内：行 1、外が見えた字は無い", gyou(sa, t48) == (1, HF) and mieta not in note(o), str(sa[t48]))
+
+    # 4：歩の並びの外の状態のファイル、bn.json の 2 行
+    def yobun(f):
+        return lambda q: q.kowasu.append(lambda d: shutil.copy(d + "/s_000.npz", d + "/" + f))
+
+    def bn_2gyou(q):
+        q.kowasu.append(lambda d: open(d + "/bn.json", "a").write("\n{}"))
+    for na, g in (("yobun_s", yobun("s_017.npz")), ("yobun_st", yobun("st_000.npz"))):
+        o, sa = nagasu(na, {(4, t48): g})
+        miru("歩の並びの外の状態のファイル（" + na + "）：行 1", gyou(sa, t48) == (1, HF) and "歩の並びの外" in wake(sa, t48) and gyou(sa, "S2_l_48_2") == MI, str(sa[t48]))
+    o, sa = nagasu("yobun_nan", {(4, t48): awase(yobun("s_017.npz"), nan_u, haya_soto)})
+    miru("並びの外のファイルと NaN と線 7 の外：行 1", gyou(sa, t48) == (1, HF), str(sa[t48]))
+    o, sa = nagasu("bn_2gyou", {(4, t48): bn_2gyou})
+    miru("bn.json が 2 行：行 1", gyou(sa, t48) == (1, HF) and "bn.json" in wake(sa, t48), str(sa[t48]))
+
+    # 5：段 1・2 の頭の 17 ファイルと版。全部は止めず、使う単位だけ行 1
+    def han1(q):
+        q.kowasu.append(kaki(4, "1" * 40))
+    ichi = lambda sa, *n: all(gyou(sa, x) == (1, HF) for x in n)
+    o, sa = nagasu("han_36", {(2, t36): lambda q: q.h["sha256"].update({"theta.py": "1" * 64})})
+    miru("格子 36 の 17 ファイルの違い：36 と 48 の 1 本ずつが行 1", ichi(sa, t36, t48) and gyou(sa, t24) == MI and gyou(sa, "S2_l_48_2") == MI and t36 in note(o)
+         and o["pairs"]["l_1_24_36"]["kumi"].startswith("当てていない") and "l_1_36_48" not in o["pairs"] and not o["runs"][t48]["complete"], str((sa[t36], sa[t48])))
+    o, sa = nagasu("han_24", {(1, t24): han1})
+    miru("格子 24 の版の違い：24・36・48 の 1 本ずつが行 1", ichi(sa, t24, t36, t48) and gyou(sa, "S2_l_48_2") == MI and kaku(sa, t24), str((sa[t24], sa[t48])))
+    o, sa = nagasu("han_s0", {(1, "S0_l_24_1"): han1})
+    miru("格子 24 の S0 の版の違い：それを床に使う 36 の 3 本が行 1、48 は行なし", ichi(sa, "S0_l_24_1", "S2_l_36_1", "S2_l_36_2", "S2_l_36_3") and gyou(sa, t48) == MI and gyou(sa, "S2_h_36_1") == MI, str(sa[t36]))
+    o, sa = nagasu("han_soto", {(1, t24): han1, (4, t48): haya_soto})
+    miru("版の違う相手でも、48 の線 7 の外は行 4", gyou(sa, t48) == (4, "未達"), str(sa[t48]))
+
+    # 7 の①：線 7・8 の欄。NaN の在る線は null、もう 1 つは値
+    o, sa = nagasu("ran_nan", {(4, t48): nan_u})
+    miru("u_rho の NaN（内）：線 7 の欄は null、線 8 は値", o["runs"][t48]["lines"]["7"] == {"pass": None, "worst": None} and o["runs"][t48]["lines"]["8"]["worst"] is not None, str(o["runs"][t48]["lines"]))
+    o, sa = nagasu("ran_gyou1", {(4, t48): sha_chigau})
+    miru("行 1 でも、有限な線 7・8 の欄は値（pass は null）", gyou(sa, t48) == (1, HF) and atsui(o, sa, t48) and o["runs"][t48]["lines"]["7"]["pass"] is None, str(o["runs"][t48]["lines"]))
+
+    # 7 の②：量 − 線 <= 0。ちょうどは内、1 つ上の数は外
+    def sakai(ue):
+        def f(q):
+            v = 1.02 * float(V.Y.BN(q.c[0].astype(complex), q.h["SGM"])[0])
+            q.u[5] = float(np.nextafter(v, math.inf)) if ue else v
+        return f
+    o, sa = nagasu("sakai_uchi", {(4, t48): sakai(False)})
+    miru("u_rho がちょうど 1.02 B_N：線 7 は内", o["runs"][t48]["lines"]["7"] == {"pass": True, "worst": 0.0}, str(o["runs"][t48]["lines"]["7"]))
+    o, sa = nagasu("sakai_soto", {(4, t48): sakai(True)})
+    miru("u_rho が 1 つ上の数：線 7 は外、行 4", o["runs"][t48]["lines"]["7"]["pass"] is False and gyou(sa, t48) == (4, "未達"), str(o["runs"][t48]["lines"]["7"]))
+
+    # 7 の③：途中の歩の恒等式の差だけが NaN（max は落とす）。記録からは作れないので、数えた値を差し替える
+    moto_hozon = V.H4.hozon
+
+    def nise_hozon(s):
+        moto_hozon(s)
+        s.sa[3] = math.nan
+    V.H4.hozon = nise_hozon
+    try:
+        o, sa = nagasu("koutou_nan")
+        miru("途中の歩の恒等式の NaN：行 10", gyou(sa, t48) == (10, HF) and kaku(sa, "恒等式の差が有限でない") and atsui(o, sa, t48), str(sa[t48]))
+        o, sa = nagasu("koutou_nan_soto", {(4, t48): haya_soto})
+        miru("途中の歩の恒等式の NaN と線 7 の外：行 4", gyou(sa, t48) == (4, "未達"), str(sa[t48]))
+    finally:
+        del V.H4.hozon
+
+    # 版の定数が空欄：走りを読まない
+    root = oki + "/karan"
+    shutil.copytree(moto_a, root)
+    yurusu(*[(HAN, x) for x in KUMI]); yomareta_k = []
+    moto_ban, V.BAN12 = V.BAN12, {1: dict(commit=None, sha17=None), 2: dict(commit=None, sha17=None)}
+    moto_yomu1 = V.yomu1
+    V.yomu1 = lambda *a: yomareta_k.append(1)
+    try:
+        V.main(*[f"{root}/{MICHI[j]}" for j in (1, 2, 3, 4)], A0["path"], hyou, root + "/out.json"); e = None
+    except SystemExit as x:
+        e = str(x)
+    finally:
+        V.BAN12, V.yomu1 = moto_ban, moto_yomu1
+    miru("BAN12 が空欄：走りを読まず、何も書かない", e is not None and "BAN12" in e and not yomareta_k and not os.path.exists(root + "/out.json"), str(e))
+    shutil.rmtree(root)
 
     # 門（許し）
     root = oki + "/mon"

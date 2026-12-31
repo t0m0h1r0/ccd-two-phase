@@ -1,7 +1,8 @@
 """#980 の G4 の止まった形（S）の、段 4（S2 の格子 48 の 6 本）の走りまでの読みの台本（2 本のうちの b）。
 python -I -B yomi_b_s45.py <dan1> <dan2> <dan3> <dan4> <kotei980.json> <980_LINES.md> <out.json>
 <dan1>・<dan2> は段 1・2 の置き場（下に走りの名）。<dan3> は s48980.py の OUT/hon、<dan4> は s45980.py（--dan 4）の OUT/hon（上の OUT に hajime.json が在る）。
-元の字：固定の表 980_LINES.md（f3e581bf）の 1・4 節、元の紙 V_980_sen.md（90b9e078）の G4 の節、走りの版 518dbfa2 の s45980.py、#980 の決め 8216735454 の 1〜7 と 8219544969 の 1・2。
+元の字：固定の表 980_LINES.md（f3e581bf）の 1・4 節、元の紙 V_980_sen.md（90b9e078）の G4 の節、走りの版 518dbfa2 の s45980.py、#980 の決め 8216735454 の 1〜7、8219544969 の 1・2、8232694164 の 0〜7。
+段 1・2 の走りは、頭の 17 ファイルと版を BAN12 と照らす（8232694164 の 5）。BAN12 に空欄が在る間は、走りを読まない。
 段 1〜3 の走りの読みと線の当て方は、隣の場所 980_s48_yomi_b の 3 本の台本（替えない）をそのまま使う。段 4 で足すのは、線 6 の格子 36→48 の組と、床 F の S0 を格子 48 にする事、走りの版と段の番号の照らし。
 段 4 を開く前に、読み直した段 1〜3 の語を前の読み（8142822134・8162338497・8216643985）と照らし、違えば止める（何も書かない）。
 段 5（格子 60）は読まない。格子 48→60 の組は「流していない」で、合格の語は出さない。紙の語は、未達が在る時だけ出す。
@@ -20,6 +21,9 @@ KUMI = ("980-S-dan1", "980-S-dan2", "980-S-dan3", "980-S-dan4")
 NA4 = [f"S2_{d}_48_{p}" for d in "lh" for p in "123"]
 NAGASHITA4 = "518dbfa25892275e9ebfa3f620d37662d68449bc"      # 段 4 の走りの版（出口の記録と hajime.json の commit）。違う commit で流れたら、直す前に P 統括へ（決め 7）
 INVALID = "INVALID（同じ滴・位置の格子 24 の S2 の u_rho の最大が、時刻 .25 まででだけ 1e-11 以下）"
+# 段 1・2 の時に固定した版（8232694164 の 5）。commit は出口の記録の版、sha17 は {17 ファイルの名: その版の中身の SHA-256}。
+# この台本の書き手が読んだ物には版の字が無いので、空欄。流す前に、主が値の前に入れる
+BAN12 = {1: dict(commit=None, sha17=None), 2: dict(commit=None, sha17=None)}
 
 
 def han4(d):
@@ -30,15 +34,58 @@ def han4(d):
         return "deguchi.json が無いか読めない"
     if not isinstance(q, dict) or q.get("commit") != NAGASHITA4:
         return "deguchi.json の commit が、段 4 の走りの版と違うか、無い（直す前に P 統括へ）"
+    mae = "（読み直しの前に P 統括へ）"
     try:
         h = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(d))), "hajime.json"), encoding="utf-8"))
     except (OSError, ValueError):
-        return "段の始めの記録 hajime.json が無いか読めない"
+        return "段の始めの記録 hajime.json が無いか読めない" + mae
     if not isinstance(h, dict) or type(h.get("dan")) is not int or h["dan"] != 4:
-        return "hajime.json の段の番号が 4 でない"
+        return "hajime.json の段の番号が 4 でない" + mae
     if h.get("commit") != NAGASHITA4:
-        return "hajime.json の commit が、段 4 の走りの版と違う（直す前に P 統括へ）"
+        return "hajime.json の commit が、段 4 の走りの版と違う" + mae
     return None
+
+
+def han12(d, dan):
+    """段 1・2 の走りの頭の 17 ファイルと版が、BAN12 と違えば字"""
+    try:
+        h = D.gyou_atama(d + "/log")
+        q = json.load(open(d + "/deguchi.json", encoding="utf-8"))
+    except (Y.Kakeru, OSError, ValueError):
+        return "頭か deguchi.json が読めない"
+    b, got, o = BAN12[dan], h.get("sha256"), []
+    if not isinstance(got, dict):
+        o.append("head の sha256 が無い")
+    else:
+        w = sorted(k for k in set(b["sha17"]) | set(got) if k not in got or got.get(k) != b["sha17"].get(k))
+        if w:
+            o.append("head の sha256 が違うか欠ける：" + "・".join(w))
+    if not isinstance(q, dict) or q.get("commit") != b["commit"]:
+        o.append("deguchi.json の commit が違うか、無い")
+    return "、".join(o) or None
+
+
+def narabi_no_soto(d, name, kz):
+    """歩の並び（s_000〜s_M、st_001〜st_M）の外の状態のファイルが在れば字（8232694164 の 4）"""
+    M = D.kazu_no_hyou(kz, name)["M"]
+    ok = {f"s_{k:03d}.npz" for k in range(M + 1)} | {f"st_{k:03d}.npz" for k in range(1, M + 1)}
+    w = sorted(f for f in os.listdir(d) if f.startswith(("s_", "st_")) and f.endswith(".npz") and f not in ok)
+    return "歩の並びの外の状態のファイルが在る：" + "・".join(w) if w else None
+
+
+def t_no_warui(d):
+    """使わない配列 t に有限でない数の在る状態のファイルの名（8232694164 の 3。止めない）"""
+    o = []
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not re.fullmatch(r"(s|st)_\d+\.npz", f):
+            continue
+        try:
+            with np.load(f"{d}/{f}", allow_pickle=False) as q:
+                if "t" in q.files and not np.isfinite(q["t"]).all():
+                    o.append(f)
+        except Exception:                        # 読めないファイル・配列は、ここでは名指さない
+            pass
+    return o
 
 
 class H1(Y.Hashiri):
@@ -57,13 +104,22 @@ class H4(S.Hashiri3):
     def yomu(s, hyou, kz, ks):
         try:
             D.Hashiri2.yomu(s, hyou, kz, ks)
-            w = S.atama_no_chigai(s.h, s.name) or S.bn_no_chigai(s.d) or han4(s.d)
+            w = S.atama_no_chigai(s.h, s.name) or S.bn_no_chigai(s.d) or narabi_no_soto(s.d, s.name, kz) or han4(s.d)
             if w:
                 raise Y.Kakeru(w)
         except Y.Kakeru:
             raise
         except Exception as e:
             raise Y.Kakeru(f"読めない中身（{type(e).__name__}）")
+
+    def ateru(s, s0):
+        """線 7 は、量 − 線 <= 0 の形（8232694164 の 7 の②）。B_N は始めの曲線から出し直した値"""
+        super().ateru(s0)
+        if s.kata == "S2":
+            B, um = 1.02 * float(s.B), s.sai["hayasa_max"]
+            w = max(s.umax - B, um - s.sai["U_sigma"] / 1000)
+            s.lines["7"] = {"pass": w <= 0, "worst": w}
+            s.sai["sen"]["7"] = {"u_rho": dict(hidari=s.umax, migi=B), "速さ": dict(hidari=um, migi=s.sai["U_sigma"] / 1000)}
 
 
 def hiyuugen(d):
@@ -110,7 +166,7 @@ def hoka4(d, name, hyou, kz, ks):
         return w
     try:
         h = D.gyou_atama(d + "/log")
-        w = S.atama_no_chigai(h, name) or S.bn_no_chigai(d) or han4(d)
+        w = S.atama_no_chigai(h, name) or S.bn_no_chigai(d) or narabi_no_soto(d, name, kz) or han4(d)
         if w:
             return w
         if Y.gyou(d + "/bn.json")[0].get("name") != name:
@@ -129,12 +185,17 @@ def hoka4(d, name, hyou, kz, ks):
 
 
 def soto78(d, name, kz):
-    """有限の数だけで、線 7・8 の外の歩が在る線。{線: (左辺 − 右辺 の最大, 分の名, 歩)}。有限でない数の歩と分は飛ばす"""
+    """有限の数だけで線 7・8 を見る。(外の歩が在る線 {線: (左辺 − 右辺 の最大, 分の名, 歩)}, 欄の値 {線: 最大 か None})。
+    有限でない数の歩と分は飛ばす。外が無く、飛ばした歩か分が在る線の欄の値は None（8232694164 の 7 の①）"""
     h = D.kazu_no_hyou(kz, name)
-    o = {}
+    o, top, ana = {}, {}, set()
 
     def miru(sen, na, k, v, m):
-        if isinstance(v, (int, float)) and math.isfinite(v) and v > m and (sen not in o or v - m > o[sen][0]):
+        if not (isinstance(v, (int, float)) and math.isfinite(v)):
+            ana.add(sen)
+            return
+        top[sen] = max(top.get(sen, v - m), v - m)
+        if v > m and (sen not in o or v - m > o[sen][0]):
             o[sen] = (v - m, na, k)
 
     def hairetsu(f, key):
@@ -150,7 +211,7 @@ def soto78(d, name, kz):
     B7 = None
     if 0 in c:
         try:
-            B7 = float(Y.mp.mpf("1.02") * Y.BN(c[0], ga)[0])
+            B7 = 1.02 * float(Y.BN(c[0], ga)[0])
         except Exception:
             pass
     U = math.sqrt(ga / (max(h["rL"], h["rH"]) * R))
@@ -158,14 +219,18 @@ def soto78(d, name, kz):
         L = D.yurui(d + "/log")
     except OSError:
         L = []
+    aru = []
     for q in L:
         r = q.get("rec") if q is not None else None
         if not isinstance(r, dict):
             continue
+        aru.append(r.get("k"))
         if B7 is not None:
             miru("7", "u_rho", r.get("k"), r.get("u_rho"), B7)
         for a in ("umax_L", "umax_H"):
             miru("7", a, r.get("k"), r.get(a), U / 1000)
+    if B7 is None or any(k not in aru for k in range(M + 1)):
+        ana.add("7")
     A = {}
     for k, v in c.items():
         try:
@@ -174,36 +239,40 @@ def soto78(d, name, kz):
             pass
     for n in range(M + 1):
         if n not in c:
+            ana.add("8")
             continue
         try:
             miru("8", "形", n, Y.katachi(c[n], R), 1e-5)
         except Exception:
-            pass
+            ana.add("8")
         if not n:
             continue
         try:
             miru("8", "面積", n, abs(A[n] / A[0] - 1), 1e-12)
         except Exception:
-            pass
+            ana.add("8")
         cm, ce, mae = hairetsu(f"st_{n:03d}.npz", "cm"), hairetsu(f"s_{n:03d}.npz", "cells"), hairetsu(f"s_{n - 1:03d}.npz", "cells")
         if n - 1 not in c or cm is None or ce is None or mae is None:
+            ana.add("8")
             continue
         try:
             p = Y.atsuryoku(c[n - 1] - complex(*(ce.astype(float) - mae.astype(float))) / h["N"], cm.astype(complex), c[n])
         except Exception:
+            ana.add("8")
             continue
         miru("8", "圧力 名目の R", n, abs(p * R - 1), 1e-6)
         try:
             miru("8", "圧力 R_A", n, abs(p * math.sqrt(A[n - 1] / math.pi) - 1), 1e-6)
         except Exception:
-            pass
-    return o
+            ana.add("8")
+    atai = {s: top[s] if s in top and (s in o or s not in ana) and math.isfinite(top[s]) else None for s in ("7", "8")}
+    return o, atai
 
 
 def ateru_soto(q, kz):
     """当て切れない走りに、有限の数で見える線 7・8 の外を入れる。外が 1 つでも在れば True"""
     try:
-        o = soto78(q.d, q.name, kz)
+        o = soto78(q.d, q.name, kz)[0]
     except Exception as e:
         q.chui.append(f"有限の数の歩の線 7・8 を見られない（{type(e).__name__}）")
         return False
@@ -211,6 +280,19 @@ def ateru_soto(q, kz):
         q.lines[sen] = {"pass": False, "worst": w}
         q.chui.append(f"有限の数で線 {sen} の外（{na}、歩 {k}）")
     return bool(o)
+
+
+def ran78(q, kz):
+    """線 7・8 の欄は、どの行でも、有限なら値、有限でなければ null（8232694164 の 7 の①）。内外の判定は替えない"""
+    if all(q.lines[k]["worst"] is not None for k in ("7", "8")):
+        return
+    try:
+        atai = soto78(q.d, q.name, kz)[1]
+    except Exception:
+        return
+    for k in ("7", "8"):
+        if q.lines[k]["worst"] is None:
+            q.lines[k] = {"pass": q.lines[k]["pass"], "worst": atai[k]}
 
 
 def yomu1(dan1, hs, kz, ks):
@@ -297,7 +379,7 @@ def ateru4(q, s0):
         v = [q.lines[k]["worst"] for k in ("7", "8")] + [q.pA, q.pR]
         if any(q.lines[k]["pass"] is None for k in ("7", "8")) or not all(x is not None and math.isfinite(x) for x in v):
             raise ValueError("当てるはずの線が出ないか、測りの数が有限でない")
-        if not all(x is not None and math.isfinite(x) for x in [q.ident] + ([] if q.F is None else [q.F])):
+        if not all(x is not None and math.isfinite(x) for x in [q.ident] + q.sa + ([] if q.F is None else [q.F])):      # 恒等式の差は歩ごと（max は NaN を落とし得る）
             q.chui.append("Σe_n か恒等式の差が有限でない")
             raise ValueError("測りの数が有限でない")
         q.ate = True
@@ -338,29 +420,49 @@ def sen6_48(q, c36):
     q.chui.append("線 6 の 36→48 の組（48→60 の組は流していない）：" + zen)
 
 
-def go4(q, a24, c36, s0):
-    """語の表。線 7・8 の外（行 4）は、行 2 と、当て切れない行 10 より先（8216735454 の 1・2）。合格の語は出さない"""
+def go4(q, a24, c36, s0, warui=()):
+    """語の表。線 7・8 の外（行 4）は、行 2 と、当て切れない行 10 より先（8216735454 の 1・2）。合格の語は出さない。
+    warui：版の違う段 1・2 の走りの名。その走りは、行 2 と線 6 に使わない（8232694164 の 5）"""
+    a24_ok, c36_ok = a24.complete and a24.name not in warui, c36.yometa and c36.name not in warui
     if not q.complete:
         q.row, q.word = 1, "判定不能"
     elif any(q.lines[k]["pass"] is False for k in ("7", "8")):
         q.row, q.word = 4, "未達"
     elif not q.ate:
         q.row, q.word = 10, "判定不能"
-    elif a24.complete and max(x["u_rho"] for x in a24.r) <= 1e-11:
+    elif a24_ok and max(x["u_rho"] for x in a24.r) <= 1e-11:
         q.row, q.word = 2, "判定不能"
     elif q.yomenai:
         q.row, q.word = 5, "判定不能"
     elif q.lines["6"]["pass"] is False:
         q.row, q.word = 6, "未達"
-    q.aite_dame = not (a24.complete and c36.yometa and s0.complete)
+    q.aite_dame = not (a24_ok and c36_ok and s0.complete)
     if q.complete and q.aite_dame:
-        q.chui.append("相手（格子 24・36 の S2 か、格子 48 の S0）が欠けて、行 2・線 6・床のどれかが出ない")
+        q.chui.append("相手（格子 24・36 の S2 か、格子 48 の S0）が欠けるか版が違い、行 2・線 6・床のどれかが出ない")
         if q.word != "未達":
             q.complete, q.row, q.word = False, 1, "判定不能"
-            q.wake.append("線 6 か床の入力が欠けた")
+            q.wake.append("線 6 か床の入力が欠けたか、版が違う")
 
 
-def yomu4(dan4, aite, H2, H3, hs, kz, ks):
+def han_no_tani(A, B, warui):
+    """段 1・2 の版の違う走りと、その走りを使う段 2 の走りを行 1 にする（8232694164 の 5。全部は止めない）。段 1〜3 の照らしの後に呼ぶ"""
+    for q in A + B:
+        tsukau = [q.name]
+        if q in B and q.kata == "S2":
+            tsukau += [f"S0_{q.name.split('_')[1]}_24_1", q.name.replace("_36_", "_24_")]
+        w = [f"{n}（{warui[n]}）" for n in tsukau if n in warui]
+        if not w:
+            continue
+        q.wake.append("版の違う走りを使う（P 統括へ）：" + "、".join(w))
+        q.aite_dame, q.yomenai = True, False
+        q.lines["6"] = {"pass": None, "worst": None}
+        if "sen6" in q.sai:
+            q.sai["sen6"] = dict(q.sai["sen6"], kumi="当てていない（版の違う走りを使う）")
+        if q.word != "未達":
+            q.complete, q.row, q.word = False, 1, "判定不能"
+
+
+def yomu4(dan4, aite, H2, H3, hs, kz, ks, warui=()):
     c36 = {q.name: q for q in H2}
     s0 = {q.name: q for q in H3}
     H = []
@@ -375,6 +477,11 @@ def yomu4(dan4, aite, H2, H3, hs, kz, ks):
         nf = hiyuugen(q.d)
         if nf:                                    # 語がどれでも、欠けで止まっても、必ず書く
             q.chui.append("有限でない数（NaN・inf）の欄と歩：" + "、".join(nf))
+        tn = t_no_warui(q.d)
+        if tn:
+            q.chui.append("状態の t に有限でない数（使わない配列。止めない）：" + "・".join(tn))
+        if [a for a in (a24.name, b.name) if a in warui]:
+            q.chui.append("版の違う走りを使う（P 統括へ）：" + "、".join(f"{a}（{warui[a]}）" for a in (a24.name, b.name) if a in warui))
         if q.complete:
             ateru4(q, a0)
             if q.complete and not q.ate:
@@ -382,13 +489,17 @@ def yomu4(dan4, aite, H2, H3, hs, kz, ks):
         else:
             S.nashi(q)
         if q.complete and q.ate and not q.invalid:
-            if b.yometa:                          # 36 の走り自身が読めていれば、dan1 の欠けに依らず傾きは出る
+            if b.yometa and b.name not in warui:  # 36 の走り自身が読めていれば、dan1 の欠けに依らず傾きは出る
                 sen6_48(q, b)
             else:
-                q.chui.append("線 6 の 36→48 の組は当てていない：格子 36 の相手が読めない")
-        go4(q, a24, b, a0)
+                q.chui.append("線 6 の 36→48 の組は当てていない：格子 36 の相手が読めないか、版が違う")
+        go4(q, a24, b, a0, warui)
+        # 8232694164 の 2：頭の数の欄か log の cells が有限でない走りは、どの走りかが確かめられないので行 1 のまま。線の外が見えた事は書く
+        if not q.complete and any(x.startswith("head の ") or (x.startswith("歩 ") and x.endswith(" の cells")) for x in nf):
+            if ateru_soto(q, kz):
+                q.chui.append("頭の数の欄か log の cells が有限でない走りで、有限の数で線 7・8 の外が見えた。行 1 のまま。P 統括へ")
         # 8219544969 の 1：有限でない数で読めない走りは、欠け・形の異常・頭の違いが無く、有限の数で線 7・8 の外が在れば行 4。無ければ行 1 のまま
-        if not q.complete and nf and not (q.died or q.tomatta):
+        elif not q.complete and nf and not (q.died or q.tomatta):
             w = hoka4(q.d, n, hs, kz, ks)
             if w:
                 q.wake.append(f"ほかの欠けか違いも在る：{w}")
@@ -400,6 +511,7 @@ def yomu4(dan4, aite, H2, H3, hs, kz, ks):
             if q.word != "未達":                  # 線 7・8 は格子 24 を使わないので、外なら行 4 のまま
                 q.complete, q.row, q.word = False, 1, "判定不能"
                 q.wake.append(INVALID)
+        ran78(q, kz)
     return H
 
 
@@ -408,6 +520,9 @@ def kami_no_go(H, H4_):
     soto = lambda q: [k for k, v in q.lines.items() if v["pass"] is False]
     narabi = [f"{q.name} 行 {q.row} {q.word}" + (f"（{'・'.join(q.wake)}）" if q.wake else "") + (f"（線 {'・'.join(soto(q))} の外）" if soto(q) else "") for q in H if q.word]
     o = [f"段 1〜4 の S の {len(H)} 本の読み。格子 48→60 の組と格子 60 の走りは、流していない。S3 は 256 点の設定で"]
+    g5 = [q.name for q in H if q.name.startswith("S2_") and "_36_" in q.name and q.row == 5]
+    if g5:                                       # 8232694164 の 1：結果の投稿に写せる行
+        o.insert(1, "格子 36 の行 5「次数は読めない」（24→36 の組）：" + "、".join(g5) + "。前の読みの投稿 8162338497 には、行 5 の有無が書かれていない")
     u = [(q.sai["u_rho_max"], q.name) for q in H if q.kata == "S2" and q.complete and "u_rho_max" in q.sai]
     if u:
         o.append("不等間隔の円には偽の流れが在る。読めた S2 の ‖u‖_ρ の最大は %.3e（%s）" % max(u))
@@ -433,6 +548,8 @@ def main(dan1, dan2, dan3, dan4, kotei, hyou, out):
             dame.append(str(e))
     if dame:
         raise SystemExit("許しが無い：何も開かない（" + "／".join(dame) + "）")
+    if any(v is None for b in BAN12.values() for v in b.values()):
+        raise SystemExit("段 1・2 の版の定数 BAN12 が空欄：走りを読まない（主が、値の前に入れる）")
     sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
     hs, ks, kz = sha(hyou), sha(kotei), json.load(open(kotei, encoding="utf-8"))
     A = yomu1(dan1, hs, kz, ks)
@@ -441,7 +558,17 @@ def main(dan1, dan2, dan3, dan4, kotei, hyou, out):
     chigai = terashi(A, B, C)                    # 段 4 を開く前に照らす（8216735454 の 6）
     if chigai:
         raise SystemExit("段 1〜3 の語が、前の読みと違う：段 4 は開かず、何も書かない。P 統括へ：" + "、".join(chigai))
-    E = yomu4(dan4, aite, B, C, hs, kz, ks)
+    warui = {}                                   # 段 1・2 の頭の 17 ファイルと版（8232694164 の 5）。違う走りを使う単位だけ行 1
+    for dan, H in ((1, A), (2, B)):
+        for q in H:
+            w = han12(q.d, dan) if q.complete else None      # 読めない走りは、もう行 1
+            if w:
+                warui[q.name] = w
+    han_no_tani(A, B, warui)
+    for q in B:
+        if q.name.startswith("S2_") and q.row == 5:      # 8232694164 の 1
+            q.sai["sen6"] = dict(q.sai["sen6"], kumi="行 5「次数は読めない」（細かい方が 100F より小さい）")
+    E = yomu4(dan4, aite, B, C, hs, kz, ks, warui)
     runs, sai, pairs = {}, {}, {}
     for dan, H in ((1, A), (2, B), (3, C), (4, E)):
         for q in H:
