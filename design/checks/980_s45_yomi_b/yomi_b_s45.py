@@ -1,8 +1,11 @@
 """#980 の G4 の止まった形（S）の、段 4（S2 の格子 48 の 6 本）の走りまでの読みの台本（2 本のうちの b）。
 python -I -B yomi_b_s45.py <dan1> <dan2> <dan3> <dan4> <kotei980.json> <980_LINES.md> <out.json>
 <dan1>・<dan2> は段 1・2 の置き場（下に走りの名）。<dan3> は s48980.py の OUT/hon、<dan4> は s45980.py（--dan 4）の OUT/hon（上の OUT に hajime.json が在る）。
-元の字：固定の表 980_LINES.md（f3e581bf）の 1・4 節、元の紙 V_980_sen.md（90b9e078）の G4 の節、走りの版 518dbfa2 の s45980.py、#980 の決め 8216735454 の 1〜7、8219544969 の 1・2、8232694164 の 0〜7。
+元の字：固定の表 980_LINES.md（f3e581bf）の 1・4 節、元の紙 V_980_sen.md（90b9e078）の G4 の節、走りの版 518dbfa2 の s45980.py、#980 の決め 8216735454 の 1〜7、8219544969 の 1・2、8232694164 の 0〜7、8241391478（版の照らしを厳しい側にそろえる）。
 段 1・2 の走りは、頭の 17 ファイルと版を BAN12 と照らす（8232694164 の 5）。BAN12 に空欄が在る間は、走りを読まない。
+段 1〜3 の置き場の記録（<dan1>〜<dan3> の 1 つ上の deguchi.json の commit と hyou）を、走りより先に見る。読めない・hyou が固定の表の値と違う・段 3 の版が違う時は、走りを読まず、何も書かずに止まる。
+段 1・2 の置き場の版が固定した版と違うか無い時は、その段の走りの全部を版の違う走りにする。
+格子 24 か 36 の S2 が版の違う走りの位置は、24→36 と 36→48 のどちらの組の語も出さない。
 段 1〜3 の走りの読みと線の当て方は、隣の場所 980_s48_yomi_b の 3 本の台本（替えない）をそのまま使う。段 4 で足すのは、線 6 の格子 36→48 の組と、床 F の S0 を格子 48 にする事、走りの版と段の番号の照らし。
 段 4 を開く前に、読み直した段 1〜3 の語を前の読み（8142822134・8162338497・8216643985）と照らし、違えば止める（何も書かない）。
 段 5（格子 60）は読まない。格子 48→60 の組は「流していない」で、合格の語は出さない。紙の語は、未達が在る時だけ出す。
@@ -81,23 +84,56 @@ def han4(d):
     return None
 
 
-def han12(d, dan):
-    """段 1・2 の走りの頭の 17 ファイルと版が、BAN12 と違えば字"""
+def han12(d, dan, yometa):
+    """段 1・2 の走りの頭の 17 ファイルと版が、BAN12 と違えば字。
+    yometa が偽の（読めなかった）走りは、読めた方の違いだけを言う（読めないことは、版の違いにしない）"""
+    b, o = BAN12[dan], []
     try:
         h = D.gyou_atama(d + "/log")
+    except Y.Kakeru:
+        h = None
+        if yometa:
+            o.append("頭が読めない")
+    if h is not None:
+        got = h.get("sha256")
+        if not isinstance(got, dict):
+            o.append("head の sha256 が無い")
+        else:
+            w = sorted(k for k in set(b["sha17"]) | set(got) if k not in got or got.get(k) != b["sha17"].get(k))
+            if w:
+                o.append("head の sha256 が違うか欠ける：" + "・".join(w))
+    try:
         q = json.load(open(d + "/deguchi.json", encoding="utf-8"))
-    except (Y.Kakeru, OSError, ValueError):
-        return "頭か deguchi.json が読めない"
-    b, got, o = BAN12[dan], h.get("sha256"), []
-    if not isinstance(got, dict):
-        o.append("head の sha256 が無い")
+    except (OSError, ValueError):
+        if yometa:
+            o.append("deguchi.json が読めない")
     else:
-        w = sorted(k for k in set(b["sha17"]) | set(got) if k not in got or got.get(k) != b["sha17"].get(k))
-        if w:
-            o.append("head の sha256 が違うか欠ける：" + "・".join(w))
-    if not isinstance(q, dict) or q.get("commit") != b["commit"]:
-        o.append("deguchi.json の commit が違うか、無い")
+        if not isinstance(q, dict) or q.get("commit") != b["commit"]:
+            o.append("deguchi.json の commit が違うか、無い")
     return "、".join(o) or None
+
+
+def dan_kiroku(oki, hs, kz):
+    """段 1〜3 の置き場の記録（走りの並ぶ場所の 1 つ上の deguchi.json の commit と hyou）。oki は段の順の 3 つ。
+    読めない・hyou が固定の表の値と違う・段 3 の版が段 3 を流した版と違う時は、止まる（走りを読む前に呼ぶ）。
+    返すのは {段: 訳}：段 1・2 のうち、版が固定した版と違うか無い段"""
+    o = {}
+    for dan, d in enumerate(oki, 1):
+        tomaru = "：走りを読まず、何も書かない。P 統括へ"
+        try:
+            q = json.load(open(os.path.join(os.path.dirname(os.path.abspath(d)), "deguchi.json"), encoding="utf-8"))
+        except (OSError, ValueError):
+            q = None
+        if not isinstance(q, dict):
+            raise SystemExit(f"段 {dan} の置き場の記録が読めない" + tomaru)
+        if not q.get("hyou") == hs == kz["hyou"]["SM"]["v"]:
+            raise SystemExit(f"段 {dan} の置き場の記録の hyou が、固定の表の値と違うか、無い" + tomaru)
+        if dan == 3:
+            if q.get("commit") != S.NAGASHITA:
+                raise SystemExit("段 3 の置き場の記録の commit が、段 3 を流した版と違うか、無い" + tomaru)
+        elif q.get("commit") != BAN12[dan]["commit"]:
+            o[dan] = f"段 {dan} の置き場の記録の commit が、固定した版と違うか、無い"
+    return o
 
 
 def narabi_no_soto(d, name, kz):
@@ -493,7 +529,9 @@ def han_no_tani(A, B, warui):
         q.lines["6"] = {"pass": None, "worst": None}
         if "sen6" in q.sai:
             q.sai["sen6"] = dict(q.sai["sen6"], kumi="当てていない（版の違う走りを使う）")
-        if q.word != "未達":
+        if any(c.startswith("線 6 の 24→36 の組") for c in q.chui):      # note の字にも「通す・読めない・外」を残さない
+            q.chui = [c for c in q.chui if not c.startswith("線 6 の 24→36 の組")] + ["線 6 の 24→36 の組は当てていない（版の違う走りを使う）"]
+        if q.word != "未達" or q.row == 6:       # 行 6 は線 6 だけから出る未達。組を出さないので残さない
             q.complete, q.row, q.word = False, 1, "判定不能"
 
 
@@ -524,10 +562,11 @@ def yomu4(dan4, aite, H2, H3, hs, kz, ks, warui=()):
         else:
             S.nashi(q)
         if q.complete and q.ate and not q.invalid:
-            if b.yometa and b.name not in warui:  # 36 の走り自身が読めていれば、dan1 の欠けに依らず傾きは出る
+            # 36 の走り自身が読めていれば、dan1 の欠けに依らず傾きは出る。格子 24 か 36 の S2 が版の違う走りなら出さない（8241391478）
+            if b.yometa and b.name not in warui and a24.name not in warui:
                 sen6_48(q, b)
             else:
-                q.chui.append("線 6 の 36→48 の組は当てていない：格子 36 の相手が読めないか、版が違う")
+                q.chui.append("線 6 の 36→48 の組は当てていない：格子 36 の相手が読めないか、格子 24・36 の S2 が版の違う走り")
         go4(q, a24, b, a0, warui)
         # 8232694164 の 2：頭の数の欄か log の cells が有限でない走りは、どの走りかが確かめられないので行 1 のまま。線の外が見えた事は書く
         if not q.complete and any(x.startswith("head の ") or (x.startswith("歩 ") and x.endswith(" の cells")) for x in nf):
@@ -550,7 +589,7 @@ def yomu4(dan4, aite, H2, H3, hs, kz, ks, warui=()):
     return H
 
 
-def kami_no_go(H, H4_):
+def kami_no_go(H, H4_, ban=()):
     """S の紙の、段 4 の走りまでの語。未達が 1 本でも在れば未達。無ければ語は出さない（8216735454 の 5。48→60 の組が無い）"""
     soto = lambda q: [k for k, v in q.lines.items() if v["pass"] is False]
     narabi = [f"{q.name} 行 {q.row} {q.word}" + (f"（{'・'.join(q.wake)}）" if q.wake else "") + (f"（線 {'・'.join(soto(q))} の外）" if soto(q) else "") for q in H if q.word]
@@ -558,6 +597,7 @@ def kami_no_go(H, H4_):
     g5 = [q.name for q in H if q.name.startswith("S2_") and "_36_" in q.name and q.row == 5]
     if g5:                                       # 8232694164 の 1：結果の投稿に写せる行
         o.insert(1, "格子 36 の行 5「次数は読めない」（24→36 の組）：" + "、".join(g5) + "。前の読みの投稿 8162338497 には、行 5 の有無が書かれていない")
+    o[1:1] = [f"{w}。その段の走りの全部を版の違う走りにした（P 統括へ）" for w in ban]
     u = [(q.sai["u_rho_max"], q.name) for q in H if q.kata == "S2" and q.complete and "u_rho_max" in q.sai]
     if u:
         o.append("不等間隔の円には偽の流れが在る。読めた S2 の ‖u‖_ρ の最大は %.3e（%s）" % max(u))
@@ -587,6 +627,7 @@ def main(dan1, dan2, dan3, dan4, kotei, hyou, out):
         raise SystemExit("段 1・2 の版の定数 BAN12 が空欄：走りを読まない（主が、値の前に入れる）")
     sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
     hs, ks, kz = sha(hyou), sha(kotei), json.load(open(kotei, encoding="utf-8"))
+    ban = dan_kiroku((dan1, dan2, dan3), hs, kz)  # 走りより先に、置き場の記録を見る
     A = yomu1(dan1, hs, kz, ks)
     B, aite = yomu2(dan1, dan2, hs, kz, ks)
     C = yomu3(dan3, hs, kz, ks)
@@ -596,7 +637,8 @@ def main(dan1, dan2, dan3, dan4, kotei, hyou, out):
     warui = {}                                   # 段 1・2 の頭の 17 ファイルと版（8232694164 の 5）。違う走りを使う単位だけ行 1
     for dan, H in ((1, A), (2, B)):
         for q in H:
-            w = han12(q.d, dan) if q.complete else None      # 読めない走りは、もう行 1
+            # 段の置き場の版が違えば全部。読めない走り（もう行 1）も、版の違いが読めれば入れる（組の語を出さないため）
+            w = ban[dan] if dan in ban else han12(q.d, dan, q.complete)
             if w:
                 warui[q.name] = w
     han_no_tani(A, B, warui)
@@ -619,7 +661,7 @@ def main(dan1, dan2, dan3, dan4, kotei, hyou, out):
     for d in "lh":
         for p in "123":
             pairs[f"{d}_{p}_48_60"] = dict(kumi="流していない")
-    o = dict(inputs=dict(hyou_sha256=hs, kotei_sha256=ks), runs=runs, pairs=pairs, sheets=dict(S=kami_no_go(A + B + C + E, E)))
+    o = dict(inputs=dict(hyou_sha256=hs, kotei_sha256=ks), runs=runs, pairs=pairs, sheets=dict(S=kami_no_go(A + B + C + E, E, list(ban.values()))))
     for f, v in ((out, o), (out + ".shousai.json", sai)):
         with open(f + ".tmp", "w", encoding="utf-8") as w:
             json.dump(v, w, ensure_ascii=False, indent=1, allow_nan=f == out + ".shousai.json")

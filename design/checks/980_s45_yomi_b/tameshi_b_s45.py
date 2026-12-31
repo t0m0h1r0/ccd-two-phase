@@ -3,7 +3,8 @@ python -I -B tameshi_b_s45.py <moto> <kotei980.json> <980_LINES.md> <空の置�
 moto：版 518dbfa2 から取り出した ba.py・a14.py・curve.py・t4.py（crest/step/）と bn980.py（980_dai/）を置いた所。
 格子 24・36・48 の歩は 4・9・16（数の紙は T と tau_h2 だけを替えた写し）。全部の走りを 1 度作り、場合ごとに写して、替える走りだけ作り直す。
 head の sha256 と commit は走りの版の値（写しの数の紙の SHA だけは、試しの側で定数を差し替える）。本の歩の数（320・720・1280）の形は、この試しでは流さない。
-段 1〜3 の照らし（terashi）で止まる形の場合のうち、段 4 の側を見る物だけは、照らしを空に差し替えて流す（tooshi=True）。"""
+段 1〜3 の照らし（terashi）で止まる形の場合のうち、段 4 の側を見る物だけは、照らしを空に差し替えて流す（tooshi=True）。
+段 1〜3 の置き場の記録（o1・o2・o3 の deguchi.json の commit と hyou）も作る。"""
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
@@ -118,6 +119,8 @@ def main(moto, kotei, hyou, oki):
         for dan, n in NAMES:
             tsukuru(root, dan, n, K)
         json.dump(dict(commit=V.NAGASHITA4, dan=4, mita="0" * 10), open(root + "/o4/hajime.json", "w"))
+        for dan, c in ((1, "0" * 40), (2, "0" * 40), (3, S.NAGASHITA)):      # 段の置き場の記録。段 1・2 の版は、hiraku の BAN12 の値
+            json.dump(dict(commit=c, hyou=hs), open(f"{root}/o{dan}/deguchi.json", "w"))
         return root
 
     moto_a, moto_b = moto_tsukuru("moto_a", A0), moto_tsukuru("moto_b", A1)
@@ -166,6 +169,7 @@ def main(moto, kotei, hyou, oki):
     miru("全部内：格子 36 の行 5 の行と、恒等式の字は出ない", "格子 36 の行 5" not in o["sheets"]["S"]["note"] and "恒等式の差が有限でない" not in o["sheets"]["S"]["note"])
     miru("全部内：語はまだ出ない", kami_go(o) == MI and all(gyou(sa, n) == MI and o["runs"][n]["complete"] for _, n in NAMES),
          str([(n, sa[n]["row"], sa[n]["wake"]) for _, n in NAMES if sa[n]["row"] or sa[n]["wake"]]))
+    miru("段の置き場の記録が合う：版の違う走りの字は無い", "置き場の記録" not in o["sheets"]["S"]["note"] and "版の違う走り" not in o["sheets"]["S"]["note"])
     miru("組の並び：24→36 が 6、36→48 が 6、48→60 が 6（流していない）", len(o["pairs"]) == 18 and sum(v["kumi"] == "流していない" for v in o["pairs"].values()) == 6
          and all(abs(o["pairs"][f"{d}_{p}_{g}"]["katamuki"] - 3) < 1e-6 for d in "lh" for p in "123" for g in ("24_36", "36_48")), str(o["pairs"]))
 
@@ -354,12 +358,58 @@ def main(moto, kotei, hyou, oki):
     o, sa = nagasu("han_36", {(2, t36): lambda q: q.h["sha256"].update({"theta.py": "1" * 64})})
     miru("格子 36 の 17 ファイルの違い：36 と 48 の 1 本ずつが行 1", ichi(sa, t36, t48) and gyou(sa, t24) == MI and gyou(sa, "S2_l_48_2") == MI and t36 in note(o)
          and o["pairs"]["l_1_24_36"]["kumi"].startswith("当てていない") and "l_1_36_48" not in o["pairs"] and not o["runs"][t48]["complete"], str((sa[t36], sa[t48])))
+    miru("格子 36 の版の違い：36 の note に 24→36 の語は残らない", "1.8 以上" not in "、".join(sa[t36]["chui"]) and "24→36 の組は当てていない" in "、".join(sa[t36]["chui"]), str(sa[t36]["chui"]))
     o, sa = nagasu("han_24", {(1, t24): han1})
     miru("格子 24 の版の違い：24・36・48 の 1 本ずつが行 1", ichi(sa, t24, t36, t48) and gyou(sa, "S2_l_48_2") == MI and kaku(sa, t24), str((sa[t24], sa[t48])))
+    kumi_nai = lambda o, sa: (o["pairs"]["l_1_24_36"]["kumi"].startswith("当てていない") and "l_1_36_48" not in o["pairs"]
+                              and "1.8 " not in "、".join(sa[t36]["chui"] + sa[t48]["chui"]) and o["runs"][t48]["lines"]["6"]["pass"] is None)
+    miru("格子 24 の版の違い：24→36 も 36→48 も組の語を出さない。ほかの位置の組は出る", kumi_nai(o, sa) and "1.8 以上" in o["pairs"]["l_2_36_48"]["kumi"], str(o["pairs"]))
     o, sa = nagasu("han_s0", {(1, "S0_l_24_1"): han1})
     miru("格子 24 の S0 の版の違い：それを床に使う 36 の 3 本が行 1、48 は行なし", ichi(sa, "S0_l_24_1", "S2_l_36_1", "S2_l_36_2", "S2_l_36_3") and gyou(sa, t48) == MI and gyou(sa, "S2_h_36_1") == MI, str(sa[t36]))
     o, sa = nagasu("han_soto", {(1, t24): han1, (4, t48): haya_soto})
     miru("版の違う相手でも、48 の線 7 の外は行 4", gyou(sa, t48) == (4, "未達"), str(sa[t48]))
+
+    # 8241391478：版の違う S2 を使う次数の組は、外れも読めないも出さない
+    o, sa = nagasu("han_24_soto6", {(1, t24): han1, (4, t48): U(fine(1.79))})
+    miru("格子 24 の版の違いと 36→48 の傾き 1.79：48 は行 1（行 6 にしない）", gyou(sa, t48) == (1, HF) and kami_go(o) == MI and kumi_nai(o, sa), str(sa[t48]))
+    o, sa = nagasu("han_24_yomenai", {(1, t24): han1, (4, t48): lambda q: setattr(q, "de", [1e-12] * len(q.de))})
+    miru("格子 24 の版の違いと 36→48 の読めない形：48 は行 1（行 5 にしない）", gyou(sa, t48) == (1, HF) and kami_go(o) == MI and kumi_nai(o, sa), str(sa[t48]))
+    soto36 = U(amp(t24) * (24 / 36)**1.79)
+    o, sa = nagasu("soto36", {(2, t36): soto36}, tooshi=True)
+    miru("版が合う時の 24→36 の傾き 1.79：36 は行 6 未達", gyou(sa, t36) == (6, "未達") and "1.8 より小さい" in o["pairs"]["l_1_24_36"]["kumi"], str(sa[t36]))
+    o, sa = nagasu("soto36_han_24", {(1, t24): han1, (2, t36): soto36}, tooshi=True)
+    miru("格子 24 の版の違いと 24→36 の傾き 1.79：36 は行 1、語を出さない", gyou(sa, t36) == (1, HF) and kami_go(o) == MI and o["runs"][t36]["lines"]["6"]["pass"] is None
+         and o["pairs"]["l_1_24_36"]["kumi"].startswith("当てていない") and "1.8 " not in "、".join(sa[t36]["chui"]), str(sa[t36]))
+
+    # 読めない格子 24 の走り：版の違いが読めれば組を出さない。版が合えば今のまま（36→48 は出る）
+    sha1 = lambda q: q.h["sha256"].update({"theta.py": "1" * 64})
+
+    def s_kesu(q):
+        q.kowasu.append(lambda d: os.remove(d + "/s_002.npz"))
+    o, sa = nagasu("yomezu_24_han", {(1, t24): awase(sha1, s_kesu)}, tooshi=True)
+    miru("読めない格子 24 の走りの 17 ファイルが違う：組を出さない", ichi(sa, t24, t36, t48) and kumi_nai(o, sa), str((sa[t24], o["pairs"])))
+    o, sa = nagasu("yomezu_24", {(1, t24): s_kesu}, tooshi=True)
+    miru("読めない格子 24 の走りで版は合う：36→48 の組は出る", gyou(sa, t24) == (1, HF) and gyou(sa, t48) == MI and "l_1_36_48" in o["pairs"], str((sa[t24], sa[t48])))
+
+    # 段の置き場の記録の版（段 1・2）：その段の走りの全部が版の違う走り。止めない
+    def oki_kae(dan, nuku=(), **k):
+        def f(root):
+            p = f"{root}/o{dan}/deguchi.json"
+            q = json.load(open(p)); q.update(k)
+            for x in nuku:
+                del q[x]
+            json.dump(q, open(p, "w"))
+        return f
+    s2_36 = [f"S2_{d}_36_{p}" for d in "lh" for p in "123"]
+    kumi_zenbu_nai = lambda o: (not any(k.endswith("_36_48") for k in o["pairs"]) and all(o["pairs"][f"{d}_{p}_24_36"]["kumi"].startswith("当てていない") for d in "lh" for p in "123"))
+    o, sa = nagasu("oki_dan1", ato=oki_kae(1, commit="1" * 40))
+    miru("段 1 の置き場の版の違い：段 1 の全部と 36・48 の S2 が行 1、組は出ない、段と訳が出る", ichi(sa, *Y.KAMI["S"][1], *s2_36, *V.NA4) and kumi_zenbu_nai(o) and kami_go(o) == MI
+         and all(gyou(sa, n) == MI for n in ("S3_l_36_1", "S3_h_36_1", *S.NA)) and "段 1 の置き場の記録の commit" in note(o), str(o["sheets"]["S"]))
+    o, sa = nagasu("oki_dan2", ato=oki_kae(2, nuku=("commit",)))
+    miru("段 2 の置き場の版が無い：段 2 の全部と 48 が行 1、段 1 は今のまま", ichi(sa, *D.S_NA, *V.NA4) and kumi_zenbu_nai(o) and kami_go(o) == MI
+         and all(gyou(sa, n) == MI for n in (*Y.KAMI["S"][1], *S.NA)) and "段 2 の置き場の記録の commit" in note(o) and "段 1 の置き場の記録" not in note(o), str(o["sheets"]["S"]))
+    o, sa = nagasu("oki_dan1_soto", {(4, t48): haya_soto}, ato=oki_kae(1, commit="1" * 40))
+    miru("段 1 の置き場の版が違っても、48 の線 7 の外は行 4", gyou(sa, t48) == (4, "未達") and kami_go(o) == (4, "未達"), str(sa[t48]))
 
     # 7 の①：線 7・8 の欄。NaN の在る線は null、もう 1 つは値
     o, sa = nagasu("ran_nan", {(4, t48): nan_u})
@@ -436,6 +486,34 @@ def main(moto, kotei, hyou, oki):
             kiku[0] = False
         miru(f"段 {dan} の語が違う：止まり、段 4 を開かない", e is not None and "前の読みと違う" in e and n in e and any(p.startswith(r + "/o1/") for p in yomareta)
              and not any(p.startswith(r + "/o4") for p in yomareta) and not os.path.exists(r + "/out.json"), str(e))
+        shutil.rmtree(r)
+
+    # 段 1〜3 の置き場の記録が読めない・hyou が違う・段 3 の版が違う：走りを読まず、何も書かずに止まる
+    def kae_kiroku(nuku=(), **k):
+        def f(p):
+            q = json.load(open(p)); q.update(k)
+            for x in nuku:
+                del q[x]
+            json.dump(q, open(p, "w"))
+        return f
+    warui_kata = [("無い", os.remove), ("読めない", lambda p: open(p, "w").write("{")), ("hyou が違う", kae_kiroku(hyou="0" * 64)), ("hyou の欄が無い", kae_kiroku(nuku=("hyou",)))]
+    tomaru = [(dan, na, g) for dan in (1, 2, 3) for na, g in warui_kata]
+    tomaru += [(3, "版が違う", kae_kiroku(commit="1" * 40)), (3, "版の欄が無い", kae_kiroku(nuku=("commit",)))]
+    for i, (dan, na, g) in enumerate(tomaru):
+        r = f"{oki}/oki_tomaru_{i}"
+        shutil.copytree(moto_a, r)
+        S.SHA17["kotei980.json"] = A0["ks"]
+        g(f"{r}/o{dan}/deguchi.json")
+        yurusu(*[(HAN, x) for x in KUMI]); yomareta.clear(); kiku[0] = True
+        try:
+            V.main(*[f"{r}/{MICHI[j]}" for j in (1, 2, 3, 4)], A0["path"], hyou, r + "/out.json"); e = None
+        except SystemExit as x:
+            e = str(x)
+        finally:
+            kiku[0] = False
+        hashiri = tuple(f"{r}/{MICHI[j]}/" for j in (1, 2, 3, 4))
+        miru(f"段 {dan} の置き場の記録（{na}）：止まり、走りを読まず、何も書かない", e is not None and f"段 {dan} の置き場の記録" in e
+             and not any(p.startswith(hashiri) for p in yomareta) and not os.path.exists(r + "/out.json"), str(e))
         shutil.rmtree(r)
 
     for i, g in enumerate(KUMI):
