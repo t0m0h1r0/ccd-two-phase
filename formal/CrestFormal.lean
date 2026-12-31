@@ -27,6 +27,7 @@ import CrestFormal.StepTheorem
 import CrestFormal.CcdTensor
 import CrestFormal.StepResidual
 import CrestFormal.RightInverse
+import CrestFormal.RightInverseShift
 import CrestFormal.SchurCorrection
 import CrestFormal.WindowGlue
 import CrestFormal.BlockNeumann
