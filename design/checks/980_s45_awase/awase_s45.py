@@ -337,6 +337,9 @@ def main(kotei, table, oki, erabu):
     B.yomu1 = b_hikae("b1", b1, {1})
     B.yomu2 = b_hikae("b2", b2, {1, 2})
     B.yomu3 = b_hikae("b3", b3, {3})
+    # 台本 b は、段 1・2 の頭を読み直す時に走りの場所を使う。控えた走りの場所は前の場合の物（片付け済み）なので、今の場合の同じ場所へ付け替える
+    ima, b_han12 = [None], B.han12
+    B.han12 = lambda d, dan: b_han12(ima[0] + d[len(f"{oki}/ba/000"):] if d.startswith(f"{oki}/ba/") else d, dan)
 
     def yobu(fn, out):
         for f in (out, out + ".shousai.json"):
@@ -396,7 +399,7 @@ def main(kotei, table, oki, erabu):
         for d, p in DP:
             for g in ("24_36", "36_48"):
                 k = q["pairs"].get(f"{d}_{p}_{g}", {}).get("kumi", "")
-                o[f"pair:{d}_{p}_{g}"] = ("丸" if k.startswith("丸め") else "通" if k.startswith("1.8 以上") else "読" if k.startswith("読めない")
+                o[f"pair:{d}_{p}_{g}"] = ("丸" if k.startswith("丸め") else "通" if k.startswith("1.8 以上") else "読" if k.startswith(("読めない", "行 5"))
                                           else "外" if k.startswith("1.8 より小さい") else "出ない")
         return o, why, " ".join(sai[L]["chui"] + sai[L]["wake"])
 
@@ -514,13 +517,14 @@ def main(kotei, table, oki, erabu):
     # 線 7
     K("sen7_u_uchi", [one(1000, u=aT * (1 - 1e-9))], ki_())
     K("sen7_u_soto", [one(1000, u=aT * (1 + 1e-9))], ki_({L: R47}))
-    K("sen7_u_ho0", [one(0, u=aT * (1 + 1e-9))], ki_({L: R47}))
+    K("sen7_u_ho0", [one(0, u=aT * (1 + 1e-9))], ki_({L: R47}, {P48: "外"}))   # 歩 0 は次数の最大にも入る
     K("sen7_haya_chou", [one(5, spd=lim)], ki_())
     K("sen7_haya_soto", [one(5, spd=up(lim))], ki_({L: R47}))
     K("sen7_haya_owari", [one(1280, spd=up(lim))], ki_({L: R47}))
-    K("sen7_ulp_hikui", [one(1000, u=min(aT, bT))], None)
-    K("sen7_ulp_takai", [one(1000, u=max(aT, bT))], None)
-    K("sen7_ulp_ue", [one(1000, u=up(max(aT, bT)))], None)
+    ue = lambda u: ki_() if u <= aT else ki_({L: R47})          # 8232694164 の 7②：a の境にそろえる
+    K("sen7_ulp_hikui", [one(1000, u=min(aT, bT))], ue(min(aT, bT)))
+    K("sen7_ulp_takai", [one(1000, u=max(aT, bT))], ue(max(aT, bT)))
+    K("sen7_ulp_ue", [one(1000, u=up(max(aT, bT)))], ue(up(max(aT, bT))))
     # 線 8
     K("sen8_menseki_uchi", [futoi(3, 1e-13)], ki_())
     K("sen8_menseki_soto", [futoi(3, 1e-10)], ki_({L: R48}))
@@ -542,9 +546,9 @@ def main(kotei, table, oki, erabu):
     B_("gyou5_S0_48_ho320", {S048: [one(320, u=1e-11)]},
        ki_({n: (5, HF, True, True) for n in mina_l}, {f"l_{p}_36_48": "読" for p in "123"}))
     B_("gyou5_S0_48_ho321", {S048: [one(321, u=1e-11)]})
-    B_("gyou5_S0_24_ho80", {S024: [one(80, u=1e-11)]}, None, ki_(None, {f"l_{p}_24_36": "読" for p in "123"}))
+    B_("gyou5_S0_24_ho80", {S024: [one(80, u=1e-11)]}, ki_(None, {f"l_{p}_24_36": "読" for p in "123"}), ki_(None, {f"l_{p}_24_36": "読" for p in "123"}))
     B_("gyou5_S0_24_ho81", {S024: [one(81, u=1e-11)]})
-    B_("gyou5_36", {S36: [de_zen(1e-12)]}, None, ki_(None, {P36: "読"}))
+    B_("gyou5_36", {S36: [de_zen(1e-12)]}, ki_(None, {P36: "読"}), ki_(None, {P36: "読"}))   # 同 1
     # 決め 3（時刻 .25）
     hikui = [zen(9e-12)]
     iv_p = {P36: "出ない", P48: "出ない"}
@@ -573,10 +577,10 @@ def main(kotei, table, oki, erabu):
     K("nan_c0_haya", [npz_nan("s_000.npz", "c1"), soto], ki_({L: R4n}, {P48: "出ない"}))
     K("nan_E_next_soto", [gyou(lambda J: set_(J[-1], "E_next", [math.nan, 1e-30])), soto], ki_({L: R4n}, {P48: "出ない"}), ji=("E_next",))
     K("nan_head_uchi", [atama(muL=math.nan)], bad1, ji=("muL",))
-    K("nan_head_soto", [atama(muL=math.nan), soto], None, ji=("muL",))
-    K("nan_cells_soto", [rec(3, lambda q: set_(q, "cells", [math.nan, 0])), soto], None, ji=("cells",))
-    K("nan_t_uchi", [npz_nan("st_002.npz", "t")], None)
-    K("nan_t_soto", [npz_nan("st_002.npz", "t"), soto], None)
+    K("nan_head_soto", [atama(muL=math.nan), soto], bad1, ji=("muL",))
+    K("nan_cells_soto", [rec(3, lambda q: set_(q, "cells", [math.nan, 0])), soto], bad1, ji=("cells",))
+    K("nan_t_uchi", [npz_nan("st_002.npz", "t")], ki_())                    # 同 3
+    K("nan_t_soto", [npz_nan("st_002.npz", "t"), soto], ki_({L: R47}))
     K("nan_tsukawanai", [rec(5, lambda q: set_(q, "e_H", math.nan))], ki_())
     K("nan_head_tsukawanai", [atama(theta=math.nan)], ki_())
     K("nan_kake_soto", [nan_u, rec(9, lambda q: q["kn"].pop("dual_e")), soto], bad1)
@@ -602,8 +606,8 @@ def main(kotei, table, oki, erabu):
     K("kake_died_soto", [gyou(lambda J: J[:1200] + [dict(died=1198, why="x")]), soto], bad1)
     K("kake_done_soto", [gyou(lambda J: J[:-1]), soto], bad1)
     K("sha_oomoji", [gyou(lambda J: set_(J[0]["head"], "start_sha256", J[0]["head"]["start_sha256"].upper()))], ki_())
-    K("amari_state", [ato(lambda d: os.symlink(os.readlink(d + "/s_1280.npz"), d + "/s_1281.npz"))], None)
-    K("bn_suugyou", [lambda sp: sp.update(bn=lambda name, B: json.dumps(dict(name=name, B_N=Y.mp.nstr(B, 17)), indent=1) + "\n")], None)
+    K("amari_state", [ato(lambda d: os.symlink(os.readlink(d + "/s_1280.npz"), d + "/s_1281.npz"))], bad1)            # 同 4
+    K("bn_suugyou", [lambda sp: sp.update(bn=lambda name, B: json.dumps(dict(name=name, B_N=Y.mp.nstr(B, 17)), indent=1) + "\n")], bad1)
     # 段 1〜3 の走り
     B_("mae1_u", {S024: [zen(2e-9)]}, ST)
     B_("mae2_haya", {S36: [one(5, spd=1e-3)]}, ST)
@@ -614,12 +618,13 @@ def main(kotei, table, oki, erabu):
        ki_({n: R1y for n in mina_l}, {f"l_{p}_36_48": "出ない" for p in "123"}))
     B_("mae2_36_nashi", {S36: [kesu("log")]}, ST, ki_({L: R1y}, iv_p))
     B_("mae1_24_nashi", {S24: [kesu("log")]}, ST, ki_({L: R1y}, {P36: "出ない", P48: "?"}))
-    B_("mae_sha_36", {S36: [theta]}, None)
-    B_("mae_sha_24", {S24: [theta]}, None)
+    B_("mae_sha_36", {S36: [theta]}, ki_({L: R1y}, {P36: "出ない", P48: "出ない"}))   # 同 5
+    B_("mae_sha_24", {S24: [theta]}, ki_({L: R1y}, {P36: "出ない", P48: "?"}))
     # 置き場の記録
-    B_("oki_dan5", hon=None, okite=lambda r: kaku(r + "/o4/hajime.json", dict(dan=5, commit=HAN[4])))
-    B_("oki_commit4", hon=None, okite=lambda r: kaku(r + "/o4/hajime.json", dict(dan=4, commit="0" * 40)))
-    B_("oki_hajime_nai", hon=None, okite=lambda r: os.remove(r + "/o4/hajime.json"))
+    dan4 = ki_({n: R1 for n in NA[4]}, {f"{d}_{p}_36_48": "出ない" for d, p in DP})   # 同 6
+    B_("oki_dan5", hon=dan4, okite=lambda r: kaku(r + "/o4/hajime.json", dict(dan=5, commit=HAN[4])))
+    B_("oki_commit4", hon=dan4, okite=lambda r: kaku(r + "/o4/hajime.json", dict(dan=4, commit="0" * 40)))
+    B_("oki_hajime_nai", hon=dan4, okite=lambda r: os.remove(r + "/o4/hajime.json"))
     B_("oki_commit2", hon=None, okite=lambda r: kaku(r + "/o2/deguchi.json", dict(commit="0" * 40, hyou=HYOU_SHA)))
     # 許し
     for i, g in enumerate(KUMI):
@@ -660,6 +665,7 @@ def main(kotei, table, oki, erabu):
         if erabu and not any(name.startswith(x) for x in erabu) and name != "zenbu":
             continue
         root = f"{oki}/ba/{ban:03d}"
+        ima[0] = root
         kawatta.clear()
         kawatta.update(DAN[n] for n in edits)
         for s in (1, 2, 3, 4):

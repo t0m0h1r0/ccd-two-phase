@@ -1,6 +1,6 @@
 偽の門が使われ、別の過程は開けない
-版 980_s45_yomi_a/yomi_s45_a.py cfeeaf76d360feddd107003766c2507ff490241453b3a0aae16b11842ff5b49e
-版 980_s45_yomi_b/yomi_b_s45.py 75d923dcb808f1672ee78dfb6b361327db379b0f7f9087b255f92c9dd91d5440
+版 980_s45_yomi_a/yomi_s45_a.py 8991c183f9136afd6618fcf828817827a4d71612287d31b6164075e8bbce5e6f
+版 980_s45_yomi_b/yomi_b_s45.py 7bffc5ef944a3f20cc721bbe1eff238d066fb1815c834c6307d1e9007a314306
 版 980_s48_yomi_a/yomi_s48_a.py 6161fbcfd87191ee4201952f3f37362541f8e4695e6b2f0ea9a9bf150b5f5ac5
 版 980_s48_yomi_b/yomi_b.py 7db77f76f13b882f78fbb3657259787ce8cbd64ead36a0181c4ce20c2fbed1bb
 版 980_s48_yomi_b/yomi_b_dan2.py e5ad7f7f793238148a08166f81d7f5b0e9df4ed61b5506dbdcb2e031840d5e87
@@ -10,14 +10,13 @@ B_N S2_l_48_1 5.050772328582924e-08 a の境 5.151787775154583e-08 b の境 5.15
 合  zenbu [本]
 合  sen7_u_uchi [本]
 合  sen7_u_soto [本]
-期待と違う  sen7_u_ho0 [本]
-      pair:l_1_36_48  期待 通 / a 外 / b 外
+合  sen7_u_ho0 [本]
 合  sen7_haya_chou [本]
 合  sen7_haya_soto [本]
 合  sen7_haya_owari [本]
-主（2 本は同じ）  sen7_ulp_hikui [本]
-主（2 本は同じ）  sen7_ulp_takai [本]
-主（2 本は同じ）  sen7_ulp_ue [本]
+合  sen7_ulp_hikui [本]
+合  sen7_ulp_takai [本]
+合  sen7_ulp_ue [本]
 合  sen8_menseki_uchi [本]
 合  sen8_menseki_soto [本]
 合  sen8_katachi_uchi [本]
@@ -38,39 +37,9 @@ B_N S2_l_48_1 5.050772328582924e-08 a の境 5.151787775154583e-08 b の境 5.15
 合  gyou5_F [本]
 合  gyou5_S0_48_ho320 [本]
 合  gyou5_S0_48_ho321 [本]
-割れ（主）  gyou5_S0_24_ho80 [本]
-      line:S2_h_48_1  期待 主 / a None / b (True, True)
-      line:S2_h_48_2  期待 主 / a None / b (True, True)
-      line:S2_h_48_3  期待 主 / a None / b (True, True)
-      line:S2_l_48_1  期待 主 / a None / b (True, True)
-      line:S2_l_48_2  期待 主 / a None / b (True, True)
-      line:S2_l_48_3  期待 主 / a None / b (True, True)
-      out  期待 主 / a 止まる / b 出た
-      pair:h_1_24_36  期待 主 / a None / b 通
-      pair:h_1_36_48  期待 主 / a None / b 通
-      pair:h_2_24_36  期待 主 / a None / b 通
-      pair:h_2_36_48  期待 主 / a None / b 通
-      pair:h_3_24_36  期待 主 / a None / b 通
-      a: 止まる 読み直した段 1〜3 の語が前の読みと違う：段 4 の語は出さない。P 統括へ：S2_l_36_1（行 5、判定不能）・S2_l_36_2（行 5、判定不能）・S2_l_36_3（行 5、判定不能）
-      b: 出た 
-合  gyou5_S0_24_ho80 [通し]
+合  gyou5_S0_24_ho80 [本]
 合  gyou5_S0_24_ho81 [本]
-割れ（主）  gyou5_36 [本]
-      line:S2_h_48_1  期待 主 / a None / b (True, True)
-      line:S2_h_48_2  期待 主 / a None / b (True, True)
-      line:S2_h_48_3  期待 主 / a None / b (True, True)
-      line:S2_l_48_1  期待 主 / a None / b (True, True)
-      line:S2_l_48_2  期待 主 / a None / b (True, True)
-      line:S2_l_48_3  期待 主 / a None / b (True, True)
-      out  期待 主 / a 止まる / b 出た
-      pair:h_1_24_36  期待 主 / a None / b 通
-      pair:h_1_36_48  期待 主 / a None / b 通
-      pair:h_2_24_36  期待 主 / a None / b 通
-      pair:h_2_36_48  期待 主 / a None / b 通
-      pair:h_3_24_36  期待 主 / a None / b 通
-      a: 止まる 読み直した段 1〜3 の語が前の読みと違う：段 4 の語は出さない。P 統括へ：S2_l_36_1（行 5、判定不能）
-      b: 出た 
-合  gyou5_36 [通し]
+合  gyou5_36 [本]
 合  t25_invalid [本]
 合  t25_2e-11 [本]
 合  t25_ho80 [本]
@@ -101,21 +70,12 @@ B_N S2_l_48_1 5.050772328582924e-08 a の境 5.151787775154583e-08 b の境 5.15
 合  nan_c0_haya [本]
 合  nan_E_next_soto [本]
 合  nan_head_uchi [本]
-割れ（主）  nan_head_soto [本]
-      line:S2_l_48_1  期待 主 / a (False, None) / b (None, None)
-      run:S2_l_48_1  期待 主 / a (4, '未達') / b (1, '判定不能')
-      sheet  期待 主 / a 未達 / b None
-割れ（主）  nan_cells_soto [本]
-      line:S2_l_48_1  期待 主 / a (False, None) / b (None, None)
-      run:S2_l_48_1  期待 主 / a (4, '未達') / b (1, '判定不能')
-      sheet  期待 主 / a 未達 / b None
-割れ（主）  nan_t_uchi [本]
-      line:S2_l_48_1  期待 主 / a (None, None) / b (True, True)
-      pair:l_1_36_48  期待 主 / a 出ない / b 通
-      run:S2_l_48_1  期待 主 / a (1, '判定不能') / b (None, None)
-割れ（主）  nan_t_soto [本]
-      line:S2_l_48_1  期待 主 / a (False, None) / b (False, True)
-      pair:l_1_36_48  期待 主 / a 出ない / b 通
+割れ  nan_head_soto [本]
+      line:S2_l_48_1  期待 (None, None) / a (None, None) / b (False, None)
+割れ  nan_cells_soto [本]
+      line:S2_l_48_1  期待 (None, None) / a (None, None) / b (False, None)
+合  nan_t_uchi [本]
+合  nan_t_soto [本]
 合  nan_tsukawanai [本]
 合  nan_head_tsukawanai [本]
 合  nan_kake_soto [本]
@@ -125,10 +85,10 @@ B_N S2_l_48_1 5.050772328582924e-08 a の境 5.151787775154583e-08 b の境 5.15
       line:S2_l_48_1  期待 (True, True) / a (True, True) / b (None, None)
 割れ  sigma_ho8_soto [本]
       line:S2_l_48_1  期待 (False, True) / a (False, True) / b (False, None)
-割れ  sigma_ho1000 [本]
-      run:S2_l_48_1  期待 (None, None) / a (10, '判定不能') / b (None, None)
+合  sigma_ho1000 [本]
 割れ（主）  ident_ho700 [本]
-      run:S2_l_48_1  期待 主 / a (10, '判定不能') / b (None, None)
+      line:S2_l_48_1  期待 主 / a (True, True) / b (None, None)
+      pair:l_1_36_48  期待 主 / a 通 / b 出ない
 合  kake_done_nai [本]
 合  kake_died [本]
 合  kake_head_2 [本]
@@ -152,16 +112,10 @@ B_N S2_l_48_1 5.050772328582924e-08 a の境 5.151787775154583e-08 b の境 5.15
 合  kake_died_soto [本]
 合  kake_done_soto [本]
 合  sha_oomoji [本]
-割れ（主）  amari_state [本]
-      line:S2_l_48_1  期待 主 / a (None, None) / b (True, True)
-      pair:l_1_36_48  期待 主 / a 出ない / b 通
-      run:S2_l_48_1  期待 主 / a (1, '判定不能') / b (None, None)
-割れ（主）  bn_suugyou [本]
-      line:S2_l_48_1  期待 主 / a (True, True) / b (None, None)
-      pair:l_1_36_48  期待 主 / a 通 / b 出ない
-      run:S2_l_48_1  期待 主 / a (None, None) / b (1, '判定不能')
+合  amari_state [本]
+合  bn_suugyou [本]
 合  mae1_u [本]
-      a: 止まる 読み直した段 1〜3 の語が前の読みと違う：段 4 の語は出さない。P 統括へ：S0_l_24_1（行 4、未達）・S2_l_36_1（行 5、判定不能）・S2_l_36_2（行 5、判定不能）・S2_l_36_3（行 5、判定不能）
+      a: 止まる 読み直した段 1〜3 の語が前の読みと違う：段 4 の語は出さない。P 統括へ：S0_l_24_1（行 4、未達）
       b: 止まる 段 1〜3 の語が、前の読みと違う：段 4 は開かず、何も書かない。P 統括へ：S0_l_24_1（行 4、語 未達）
 割れ（主）  mae1_u [通し]
       sheet  期待 主 / a None / b 未達
@@ -196,134 +150,25 @@ B_N S2_l_48_1 5.050772328582924e-08 a の境 5.151787775154583e-08 b の境 5.15
       b: 止まる 段 1〜3 の語が、前の読みと違う：段 4 は開かず、何も書かない。P 統括へ：S2_l_24_1（行 1、語 判定不能、読めない）、S2_l_36_1（行 1、語 判定不能、読めない）
 割れ  mae1_24_nashi [通し]
       pair:l_1_36_48  期待 ? / a 出ない / b 通
-割れ（主）  mae_sha_36 [本]
-      pair:l_1_24_36  期待 主 / a 出ない / b 通
-      pair:l_1_36_48  期待 主 / a 出ない / b 通
-      run:S2_l_48_1  期待 主 / a (1, '判定不能') / b (None, None)
-割れ（主）  mae_sha_24 [本]
-      pair:l_1_24_36  期待 主 / a 出ない / b 通
-      pair:l_1_36_48  期待 主 / a 出ない / b 通
-      run:S2_l_48_1  期待 主 / a (1, '判定不能') / b (None, None)
-割れ（主）  oki_dan5 [本]
-      line:S2_h_48_1  期待 主 / a None / b (None, None)
-      line:S2_h_48_2  期待 主 / a None / b (None, None)
-      line:S2_h_48_3  期待 主 / a None / b (None, None)
-      line:S2_l_48_1  期待 主 / a None / b (None, None)
-      line:S2_l_48_2  期待 主 / a None / b (None, None)
-      line:S2_l_48_3  期待 主 / a None / b (None, None)
-      out  期待 主 / a 止まる / b 出た
-      pair:h_1_24_36  期待 主 / a None / b 通
-      pair:h_1_36_48  期待 主 / a None / b 出ない
-      pair:h_2_24_36  期待 主 / a None / b 通
-      pair:h_2_36_48  期待 主 / a None / b 出ない
-      pair:h_3_24_36  期待 主 / a None / b 通
-      a: 止まる OUT4/hajime.json の段の番号が 4 でない：走りは読まない
-      b: 出た 
-割れ（主）  oki_dan5 [通し]
-      line:S2_h_48_1  期待 主 / a None / b (None, None)
-      line:S2_h_48_2  期待 主 / a None / b (None, None)
-      line:S2_h_48_3  期待 主 / a None / b (None, None)
-      line:S2_l_48_1  期待 主 / a None / b (None, None)
-      line:S2_l_48_2  期待 主 / a None / b (None, None)
-      line:S2_l_48_3  期待 主 / a None / b (None, None)
-      out  期待 主 / a 止まる / b 出た
-      pair:h_1_24_36  期待 主 / a None / b 通
-      pair:h_1_36_48  期待 主 / a None / b 出ない
-      pair:h_2_24_36  期待 主 / a None / b 通
-      pair:h_2_36_48  期待 主 / a None / b 出ない
-      pair:h_3_24_36  期待 主 / a None / b 通
-      a: 止まる OUT4/hajime.json の段の番号が 4 でない：走りは読まない
-      b: 出た 
-割れ（主）  oki_commit4 [本]
-      line:S2_h_48_1  期待 主 / a None / b (None, None)
-      line:S2_h_48_2  期待 主 / a None / b (None, None)
-      line:S2_h_48_3  期待 主 / a None / b (None, None)
-      line:S2_l_48_1  期待 主 / a None / b (None, None)
-      line:S2_l_48_2  期待 主 / a None / b (None, None)
-      line:S2_l_48_3  期待 主 / a None / b (None, None)
-      out  期待 主 / a 止まる / b 出た
-      pair:h_1_24_36  期待 主 / a None / b 通
-      pair:h_1_36_48  期待 主 / a None / b 出ない
-      pair:h_2_24_36  期待 主 / a None / b 通
-      pair:h_2_36_48  期待 主 / a None / b 出ない
-      pair:h_3_24_36  期待 主 / a None / b 通
-      a: 止まる OUT4/hajime.json の版が 518dbfa2 でない：走りは読まない
-      b: 出た 
-割れ（主）  oki_commit4 [通し]
-      line:S2_h_48_1  期待 主 / a None / b (None, None)
-      line:S2_h_48_2  期待 主 / a None / b (None, None)
-      line:S2_h_48_3  期待 主 / a None / b (None, None)
-      line:S2_l_48_1  期待 主 / a None / b (None, None)
-      line:S2_l_48_2  期待 主 / a None / b (None, None)
-      line:S2_l_48_3  期待 主 / a None / b (None, None)
-      out  期待 主 / a 止まる / b 出た
-      pair:h_1_24_36  期待 主 / a None / b 通
-      pair:h_1_36_48  期待 主 / a None / b 出ない
-      pair:h_2_24_36  期待 主 / a None / b 通
-      pair:h_2_36_48  期待 主 / a None / b 出ない
-      pair:h_3_24_36  期待 主 / a None / b 通
-      a: 止まる OUT4/hajime.json の版が 518dbfa2 でない：走りは読まない
-      b: 出た 
-割れ（主）  oki_hajime_nai [本]
-      line:S2_h_48_1  期待 主 / a None / b (None, None)
-      line:S2_h_48_2  期待 主 / a None / b (None, None)
-      line:S2_h_48_3  期待 主 / a None / b (None, None)
-      line:S2_l_48_1  期待 主 / a None / b (None, None)
-      line:S2_l_48_2  期待 主 / a None / b (None, None)
-      line:S2_l_48_3  期待 主 / a None / b (None, None)
-      out  期待 主 / a 止まる / b 出た
-      pair:h_1_24_36  期待 主 / a None / b 通
-      pair:h_1_36_48  期待 主 / a None / b 出ない
-      pair:h_2_24_36  期待 主 / a None / b 通
-      pair:h_2_36_48  期待 主 / a None / b 出ない
-      pair:h_3_24_36  期待 主 / a None / b 通
-      a: 止まる 置き場の記録が読めない（hajime.json、FileNotFoundError）：走りは読まない
-      b: 出た 
-割れ（主）  oki_hajime_nai [通し]
-      line:S2_h_48_1  期待 主 / a None / b (None, None)
-      line:S2_h_48_2  期待 主 / a None / b (None, None)
-      line:S2_h_48_3  期待 主 / a None / b (None, None)
-      line:S2_l_48_1  期待 主 / a None / b (None, None)
-      line:S2_l_48_2  期待 主 / a None / b (None, None)
-      line:S2_l_48_3  期待 主 / a None / b (None, None)
-      out  期待 主 / a 止まる / b 出た
-      pair:h_1_24_36  期待 主 / a None / b 通
-      pair:h_1_36_48  期待 主 / a None / b 出ない
-      pair:h_2_24_36  期待 主 / a None / b 通
-      pair:h_2_36_48  期待 主 / a None / b 出ない
-      pair:h_3_24_36  期待 主 / a None / b 通
-      a: 止まる 置き場の記録が読めない（hajime.json、FileNotFoundError）：走りは読まない
-      b: 出た 
+合  mae_sha_36 [本]
+割れ  mae_sha_24 [本]
+      pair:l_1_36_48  期待 ? / a 出ない / b 通
+合  oki_dan5 [本]
+合  oki_commit4 [本]
+合  oki_hajime_nai [本]
 割れ（主）  oki_commit2 [本]
-      line:S2_h_48_1  期待 主 / a None / b (True, True)
-      line:S2_h_48_2  期待 主 / a None / b (True, True)
-      line:S2_h_48_3  期待 主 / a None / b (True, True)
-      line:S2_l_48_1  期待 主 / a None / b (True, True)
-      line:S2_l_48_2  期待 主 / a None / b (True, True)
-      line:S2_l_48_3  期待 主 / a None / b (True, True)
-      out  期待 主 / a 止まる / b 出た
-      pair:h_1_24_36  期待 主 / a None / b 通
-      pair:h_1_36_48  期待 主 / a None / b 通
-      pair:h_2_24_36  期待 主 / a None / b 通
-      pair:h_2_36_48  期待 主 / a None / b 通
-      pair:h_3_24_36  期待 主 / a None / b 通
-      a: 止まる OUT2/deguchi.json の版が、段 2 を流した版と違う：走りは読まない
-      b: 出た 
-割れ（主）  oki_commit2 [通し]
-      line:S2_h_48_1  期待 主 / a None / b (True, True)
-      line:S2_h_48_2  期待 主 / a None / b (True, True)
-      line:S2_h_48_3  期待 主 / a None / b (True, True)
-      line:S2_l_48_1  期待 主 / a None / b (True, True)
-      line:S2_l_48_2  期待 主 / a None / b (True, True)
-      line:S2_l_48_3  期待 主 / a None / b (True, True)
-      out  期待 主 / a 止まる / b 出た
-      pair:h_1_24_36  期待 主 / a None / b 通
-      pair:h_1_36_48  期待 主 / a None / b 通
-      pair:h_2_24_36  期待 主 / a None / b 通
-      pair:h_2_36_48  期待 主 / a None / b 通
-      pair:h_3_24_36  期待 主 / a None / b 通
-      a: 止まる OUT2/deguchi.json の版が、段 2 を流した版と違う：走りは読まない
-      b: 出た 
+      pair:h_1_24_36  期待 主 / a 出ない / b 通
+      pair:h_1_36_48  期待 主 / a 出ない / b 通
+      pair:h_2_24_36  期待 主 / a 出ない / b 通
+      pair:h_2_36_48  期待 主 / a 出ない / b 通
+      pair:h_3_24_36  期待 主 / a 出ない / b 通
+      pair:h_3_36_48  期待 主 / a 出ない / b 通
+      pair:l_1_24_36  期待 主 / a 出ない / b 通
+      pair:l_1_36_48  期待 主 / a 出ない / b 通
+      pair:l_2_24_36  期待 主 / a 出ない / b 通
+      pair:l_2_36_48  期待 主 / a 出ない / b 通
+      pair:l_3_24_36  期待 主 / a 出ない / b 通
+      pair:l_3_36_48  期待 主 / a 出ない / b 通
 合  mon_1 [本]
       a: 止まる NISE-MON: 980-S-dan1
       b: 止まる 許しが無い：何も開かない（NISE-MON: 980-S-dan1）
@@ -336,7 +181,7 @@ B_N S2_l_48_1 5.050772328582924e-08 a の境 5.151787775154583e-08 b の境 5.15
 合  mon_4 [本]
       a: 止まる NISE-MON: 980-S-dan4
       b: 止まる 許しが無い：何も開かない（NISE-MON: 980-S-dan4）
-まとめ 主（2 本は同じ） 6・割れ 6・割れ（主） 22・合 90・期待と違う 1
-行 125 秒 233
-V-980s45-awase-1798659814459277705: yes, day at most 143 of 191.5, memory at most 20.1 GB
-{"day": "2026-12-30", "limit": 192.0, "line": 191.5, "limit_GB": 40.0, "used": 101.529, "cpu": 101.529, "other": {}, "GB": 9.42, "peak_GB": 14.49, "paused": null, "reserved": {"W_h_48_1": [33.39, 6.603, 5.0], "W_l_48_3_240": [7.8, 6.329, 5.0], "PS_h_36_1": [6.97, 6.276, 3.0], "W_l_48_1": [15.6, 4.225, 5.0]}}
+まとめ 主（2 本は同じ） 3・割れ 8・割れ（主） 5・合 103
+行 119 秒 267
+V-980s45-awase4-1798677241870017539: yes, day at most 48.8 of 191.5, memory at most 20.1 GB
+{"day": "2026-12-31", "limit": 192.0, "line": 191.5, "limit_GB": 40.0, "used": 2.848, "cpu": 2.848, "other": {}, "GB": 8.82, "peak_GB": 11.21, "paused": null, "reserved": {"W_h_48_1": [33.39, 11.452, 5.0], "W_l_48_1": [15.6, 9.074, 5.0], "W_l_48_2": [15.6, 3.666, 5.0], "PL_h_36_1": [6.97, 2.352, 3.0]}}

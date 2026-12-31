@@ -2,13 +2,13 @@
 zenbu	本	合		
 sen7_u_uchi	本	合		
 sen7_u_soto	本	合		
-sen7_u_ho0	本	期待と違う		pair:l_1_36_48
+sen7_u_ho0	本	合		
 sen7_haya_chou	本	合		
 sen7_haya_soto	本	合		
 sen7_haya_owari	本	合		
-sen7_ulp_hikui	本	主（2 本は同じ）		
-sen7_ulp_takai	本	主（2 本は同じ）		
-sen7_ulp_ue	本	主（2 本は同じ）		
+sen7_ulp_hikui	本	合		
+sen7_ulp_takai	本	合		
+sen7_ulp_ue	本	合		
 sen8_menseki_uchi	本	合		
 sen8_menseki_soto	本	合		
 sen8_katachi_uchi	本	合		
@@ -27,11 +27,9 @@ marume_chou	本	合
 gyou5_F	本	合		
 gyou5_S0_48_ho320	本	合		
 gyou5_S0_48_ho321	本	合		
-gyou5_S0_24_ho80	本	割れ（主）	line:S2_h_48_1 line:S2_h_48_2 line:S2_h_48_3 line:S2_l_48_1 line:S2_l_48_2 line:S2_l_48_3 out pair:h_1_24_36 pair:h_1_36_48 pair:h_2_24_36 pair:h_2_36_48 pair:h_3_24_36 pair:h_3_36_48 pair:l_1_24_36 pair:l_1_36_48 pair:l_2_24_36 pair:l_2_36_48 pair:l_3_24_36 pair:l_3_36_48 run:S2_h_48_1 run:S2_h_48_2 run:S2_h_48_3 run:S2_l_48_1 run:S2_l_48_2 run:S2_l_48_3	
-gyou5_S0_24_ho80	通し	合		
+gyou5_S0_24_ho80	本	合		
 gyou5_S0_24_ho81	本	合		
-gyou5_36	本	割れ（主）	line:S2_h_48_1 line:S2_h_48_2 line:S2_h_48_3 line:S2_l_48_1 line:S2_l_48_2 line:S2_l_48_3 out pair:h_1_24_36 pair:h_1_36_48 pair:h_2_24_36 pair:h_2_36_48 pair:h_3_24_36 pair:h_3_36_48 pair:l_1_24_36 pair:l_1_36_48 pair:l_2_24_36 pair:l_2_36_48 pair:l_3_24_36 pair:l_3_36_48 run:S2_h_48_1 run:S2_h_48_2 run:S2_h_48_3 run:S2_l_48_1 run:S2_l_48_2 run:S2_l_48_3	
-gyou5_36	通し	合		
+gyou5_36	本	合		
 t25_invalid	本	合		
 t25_2e-11	本	合		
 t25_ho80	本	合		
@@ -56,10 +54,10 @@ nan_c0_u	本	主（2 本は同じ）
 nan_c0_haya	本	合		
 nan_E_next_soto	本	合		
 nan_head_uchi	本	合		
-nan_head_soto	本	割れ（主）	line:S2_l_48_1 run:S2_l_48_1 sheet	
-nan_cells_soto	本	割れ（主）	line:S2_l_48_1 run:S2_l_48_1 sheet	
-nan_t_uchi	本	割れ（主）	line:S2_l_48_1 pair:l_1_36_48 run:S2_l_48_1	
-nan_t_soto	本	割れ（主）	line:S2_l_48_1 pair:l_1_36_48	
+nan_head_soto	本	割れ	line:S2_l_48_1	line:S2_l_48_1
+nan_cells_soto	本	割れ	line:S2_l_48_1	line:S2_l_48_1
+nan_t_uchi	本	合		
+nan_t_soto	本	合		
 nan_tsukawanai	本	合		
 nan_head_tsukawanai	本	合		
 nan_kake_soto	本	合		
@@ -67,8 +65,8 @@ nan_atama_soto	本	合
 nan_bn_soto	本	合		
 sigma_ho8	本	割れ	line:S2_l_48_1	line:S2_l_48_1
 sigma_ho8_soto	本	割れ	line:S2_l_48_1	line:S2_l_48_1
-sigma_ho1000	本	割れ	run:S2_l_48_1	run:S2_l_48_1
-ident_ho700	本	割れ（主）	run:S2_l_48_1	
+sigma_ho1000	本	合		
+ident_ho700	本	割れ（主）	line:S2_l_48_1 pair:l_1_36_48	
 kake_done_nai	本	合		
 kake_died	本	合		
 kake_head_2	本	合		
@@ -92,8 +90,8 @@ kake_start_sha	本	合
 kake_died_soto	本	合		
 kake_done_soto	本	合		
 sha_oomoji	本	合		
-amari_state	本	割れ（主）	line:S2_l_48_1 pair:l_1_36_48 run:S2_l_48_1	
-bn_suugyou	本	割れ（主）	line:S2_l_48_1 pair:l_1_36_48 run:S2_l_48_1	
+amari_state	本	合		
+bn_suugyou	本	合		
 mae1_u	本	合		
 mae1_u	通し	割れ（主）	sheet	
 mae2_haya	本	合		
@@ -110,16 +108,12 @@ mae2_36_nashi	本	合
 mae2_36_nashi	通し	合		
 mae1_24_nashi	本	合		
 mae1_24_nashi	通し	割れ	pair:l_1_36_48	
-mae_sha_36	本	割れ（主）	pair:l_1_24_36 pair:l_1_36_48 run:S2_l_48_1	
-mae_sha_24	本	割れ（主）	pair:l_1_24_36 pair:l_1_36_48 run:S2_l_48_1	
-oki_dan5	本	割れ（主）	line:S2_h_48_1 line:S2_h_48_2 line:S2_h_48_3 line:S2_l_48_1 line:S2_l_48_2 line:S2_l_48_3 out pair:h_1_24_36 pair:h_1_36_48 pair:h_2_24_36 pair:h_2_36_48 pair:h_3_24_36 pair:h_3_36_48 pair:l_1_24_36 pair:l_1_36_48 pair:l_2_24_36 pair:l_2_36_48 pair:l_3_24_36 pair:l_3_36_48 run:S2_h_48_1 run:S2_h_48_2 run:S2_h_48_3 run:S2_l_48_1 run:S2_l_48_2 run:S2_l_48_3	
-oki_dan5	通し	割れ（主）	line:S2_h_48_1 line:S2_h_48_2 line:S2_h_48_3 line:S2_l_48_1 line:S2_l_48_2 line:S2_l_48_3 out pair:h_1_24_36 pair:h_1_36_48 pair:h_2_24_36 pair:h_2_36_48 pair:h_3_24_36 pair:h_3_36_48 pair:l_1_24_36 pair:l_1_36_48 pair:l_2_24_36 pair:l_2_36_48 pair:l_3_24_36 pair:l_3_36_48 run:S2_h_48_1 run:S2_h_48_2 run:S2_h_48_3 run:S2_l_48_1 run:S2_l_48_2 run:S2_l_48_3	
-oki_commit4	本	割れ（主）	line:S2_h_48_1 line:S2_h_48_2 line:S2_h_48_3 line:S2_l_48_1 line:S2_l_48_2 line:S2_l_48_3 out pair:h_1_24_36 pair:h_1_36_48 pair:h_2_24_36 pair:h_2_36_48 pair:h_3_24_36 pair:h_3_36_48 pair:l_1_24_36 pair:l_1_36_48 pair:l_2_24_36 pair:l_2_36_48 pair:l_3_24_36 pair:l_3_36_48 run:S2_h_48_1 run:S2_h_48_2 run:S2_h_48_3 run:S2_l_48_1 run:S2_l_48_2 run:S2_l_48_3	
-oki_commit4	通し	割れ（主）	line:S2_h_48_1 line:S2_h_48_2 line:S2_h_48_3 line:S2_l_48_1 line:S2_l_48_2 line:S2_l_48_3 out pair:h_1_24_36 pair:h_1_36_48 pair:h_2_24_36 pair:h_2_36_48 pair:h_3_24_36 pair:h_3_36_48 pair:l_1_24_36 pair:l_1_36_48 pair:l_2_24_36 pair:l_2_36_48 pair:l_3_24_36 pair:l_3_36_48 run:S2_h_48_1 run:S2_h_48_2 run:S2_h_48_3 run:S2_l_48_1 run:S2_l_48_2 run:S2_l_48_3	
-oki_hajime_nai	本	割れ（主）	line:S2_h_48_1 line:S2_h_48_2 line:S2_h_48_3 line:S2_l_48_1 line:S2_l_48_2 line:S2_l_48_3 out pair:h_1_24_36 pair:h_1_36_48 pair:h_2_24_36 pair:h_2_36_48 pair:h_3_24_36 pair:h_3_36_48 pair:l_1_24_36 pair:l_1_36_48 pair:l_2_24_36 pair:l_2_36_48 pair:l_3_24_36 pair:l_3_36_48 run:S2_h_48_1 run:S2_h_48_2 run:S2_h_48_3 run:S2_l_48_1 run:S2_l_48_2 run:S2_l_48_3	
-oki_hajime_nai	通し	割れ（主）	line:S2_h_48_1 line:S2_h_48_2 line:S2_h_48_3 line:S2_l_48_1 line:S2_l_48_2 line:S2_l_48_3 out pair:h_1_24_36 pair:h_1_36_48 pair:h_2_24_36 pair:h_2_36_48 pair:h_3_24_36 pair:h_3_36_48 pair:l_1_24_36 pair:l_1_36_48 pair:l_2_24_36 pair:l_2_36_48 pair:l_3_24_36 pair:l_3_36_48 run:S2_h_48_1 run:S2_h_48_2 run:S2_h_48_3 run:S2_l_48_1 run:S2_l_48_2 run:S2_l_48_3	
-oki_commit2	本	割れ（主）	line:S2_h_48_1 line:S2_h_48_2 line:S2_h_48_3 line:S2_l_48_1 line:S2_l_48_2 line:S2_l_48_3 out pair:h_1_24_36 pair:h_1_36_48 pair:h_2_24_36 pair:h_2_36_48 pair:h_3_24_36 pair:h_3_36_48 pair:l_1_24_36 pair:l_1_36_48 pair:l_2_24_36 pair:l_2_36_48 pair:l_3_24_36 pair:l_3_36_48 run:S2_h_48_1 run:S2_h_48_2 run:S2_h_48_3 run:S2_l_48_1 run:S2_l_48_2 run:S2_l_48_3	
-oki_commit2	通し	割れ（主）	line:S2_h_48_1 line:S2_h_48_2 line:S2_h_48_3 line:S2_l_48_1 line:S2_l_48_2 line:S2_l_48_3 out pair:h_1_24_36 pair:h_1_36_48 pair:h_2_24_36 pair:h_2_36_48 pair:h_3_24_36 pair:h_3_36_48 pair:l_1_24_36 pair:l_1_36_48 pair:l_2_24_36 pair:l_2_36_48 pair:l_3_24_36 pair:l_3_36_48 run:S2_h_48_1 run:S2_h_48_2 run:S2_h_48_3 run:S2_l_48_1 run:S2_l_48_2 run:S2_l_48_3	
+mae_sha_36	本	合		
+mae_sha_24	本	割れ	pair:l_1_36_48	
+oki_dan5	本	合		
+oki_commit4	本	合		
+oki_hajime_nai	本	合		
+oki_commit2	本	割れ（主）	pair:h_1_24_36 pair:h_1_36_48 pair:h_2_24_36 pair:h_2_36_48 pair:h_3_24_36 pair:h_3_36_48 pair:l_1_24_36 pair:l_1_36_48 pair:l_2_24_36 pair:l_2_36_48 pair:l_3_24_36 pair:l_3_36_48 run:S2_h_48_1 run:S2_h_48_2 run:S2_h_48_3 run:S2_l_48_1 run:S2_l_48_2 run:S2_l_48_3	
 mon_1	本	合		
 mon_2	本	合		
 mon_3	本	合		
