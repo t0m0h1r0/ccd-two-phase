@@ -1,5 +1,5 @@
 """固定の表 980_LINES.md（f3e581bf）の 4 節の段 5（S2 の格子 60、6 本、時刻 .25、500 歩）を、台帳を通して流す。決め：P 統括 8200062800（終わりの時刻を表の字に合わせる kotei980.py の 1 式を、流す前に直した版。段 4 は版 518dbfa2 のまま流し、この版は受けない）。s48980.py の写し。
-  python s45980.py OUT --dan 5 --dan1 段 1 の OUT --dan2 段 2 の OUT --ledger 台帳の入口 --mita 段の許しの投稿の番号 [-j 1|2] [--yotei | --yosou]
+  python s45980.py OUT --dan 5 --dan1 段 1 の OUT --dan2 段 2 の OUT --ledger 台帳の入口 --mita 段の許しの投稿の番号 [-j 1〜6] [--yotei | --yosou]
   --yotei：順・量・見積もりだけ。--yosou：流れている物の歩の数・1 歩の秒・残りだけ。同じ命令をもう 1 度流すと、済んだ物を飛ばし、途中の走りは最後の歩の次から続く。OUT は段ごとに別。版の照らし：dan980.KEISAN のうち kotei980.py のほかは段 1・2 の版と 1 字も違わず、kotei980.py は中身の SHA-256 が KOTEI と同じ。始める前に 6 本の全部で T = .25・M = 500・T/M × 60² = 1.8。
 流す前に人が見る物（この台本は見ない）：8200062800 の 3（V 検証の「中」、数の照らし terashi_s5.py、道具の走り S2_l_24_1 のビットの照らし、段 3・段 4 の読みの後の P 統括の 1 行）、表の 4 節の 6（格子 60 の S2 の窓の見積もりの commit と、入る見込み）、段 3 の S0 の格子 48 の結果。
 秒の見積もり BYOU の走りの分は段ごと（段 5 は 1 歩 88.5 秒。根拠は #980 の投稿 8191297674 の引き直しの上の側。仮定で、実ではない）。門の分 3.8 秒と台帳の GB は s48980.py の S0 の格子 48 の数のまま（メモリは S2 の格子 60 で未確認）。
@@ -69,7 +69,7 @@ class S48(DN.Dan):
         w = threading.Event(); m = threading.Thread(target=s.mihari, args=(w, "S"), daemon=True); m.start(); s.nagasu(HON); w.set(); m.join()
         return s.matome(None, "次の段は流さない：V 検証の読みと、P 統括の決めの後", mita=s.o.mita)
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(); p.add_argument("out"); p.add_argument("--dan", type=int, required=True, choices=(5,)); p.add_argument("--dan1", required=True); p.add_argument("--dan2", required=True); p.add_argument("--ledger", required=True); p.add_argument("--mita", help="段の許しの投稿の番号（記録に書く）"); p.add_argument("-j", type=int, default=1, choices=(1, 2)); p.add_argument("--yotei", action="store_true"); p.add_argument("--yosou", action="store_true"); p.add_argument("--mihari", type=float, default=30.); p.add_argument("--go", default=HERE + "/go980.sh"); p.add_argument("--shiken", action="store_true", help="偽の走りの試しだけ"); o = p.parse_args(); o.dougu = None; HON, N, M = DANS[o.dan]; BYOU = BYOUS[o.dan]
+    p = argparse.ArgumentParser(); p.add_argument("out"); p.add_argument("--dan", type=int, required=True, choices=(5,)); p.add_argument("--dan1", required=True); p.add_argument("--dan2", required=True); p.add_argument("--ledger", required=True); p.add_argument("--mita", help="段の許しの投稿の番号（記録に書く）"); p.add_argument("-j", type=int, default=1, choices=(1, 2, 3, 4, 5, 6)); p.add_argument("--yotei", action="store_true"); p.add_argument("--yosou", action="store_true"); p.add_argument("--mihari", type=float, default=30.); p.add_argument("--go", default=HERE + "/go980.sh"); p.add_argument("--shiken", action="store_true", help="偽の走りの試しだけ"); o = p.parse_args(); o.dougu = None; HON, N, M = DANS[o.dan]; BYOU = BYOUS[o.dan]
     if o.go != HERE + "/go980.sh" and not o.shiken: sys.exit("--go は試し（--shiken）だけ")
     if not (o.yotei or o.yosou) and not re.fullmatch(r"\d{10}", o.mita or ""): sys.exit("--mita（段の許しの投稿の番号）が要る")
     os.environ.setdefault("PYTHON", sys.executable); sys.exit(S48(o).main())
