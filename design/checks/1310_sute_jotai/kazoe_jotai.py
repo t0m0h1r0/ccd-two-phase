@@ -1,7 +1,8 @@
 """#1310: count the dropped short intervals / curve pieces / length-side items of the #980 runs from the saved curves only (no step is re-run).
 The counters are those of #1293: design/checks/1293_sute/kazoe980.py is executed up to its "# ---- output" line (same code objects watched, same records). Paper: README.md.
 kazoe_jotai.py OUT taisho TREE                      : controls (synthetic curves only, no run directory is opened); OUT/taisho.json; exit 1 if one fails
-kazoe_jotai.py OUT kazoe TREE STATES [n] --hashiri  : STATES = directory of one run of #1293 (its last part is the run name); reads s_%03d.npz (c1, cells) and st_%03d.npz (cm) only; OUT/jotai.jsonl.
+kazoe_jotai.py OUT kazoe TREE STATES [n] --hashiri  : STATES = directory of one run (its last part is the run name); reads s_%03d.npz (c1, cells) and st_%03d.npz (cm) only; OUT/sute.json: per step, key, judged/reference only the number of drops and the longest drop (fixed rows, home summed into its step).
+    --nagashinaoshi : for the comparison only, on the outputs of the rerun of #1293 (never on an original run): OUT/jotai.jsonl with all fields of #1293
     n = only for the run that was cut (MA_l_24_1): the last step whose state was confirmed equal to the original run; counts steps 0..n, no energy call, head done = false. n is given by the run, not chosen (README.md 3.2)
 kazoe_jotai.py OUT awase J1 K1 J2 K2 n --hashiri     : J = jotai.jsonl, K = kazoe.jsonl of #1293, of S0_l_24_1 (all steps) and MA_l_24_1 (steps 0..n); OUT/awase.md with the word of README.md (standard library only). G7 is not compared
 taisho and kazoe are started through TREE/crest/step/envgate.py (README.md section 5). Without --hashiri no run directory and no record of a run is opened."""
@@ -16,6 +17,7 @@ G7_NOTE = "S と M4 の途中までで照らした数え方を、照らさずに
 INTS = ("calls", "evaluated", "dropped", "crossed", "snapped", "snap_nonzero", "snap_inside", "invariant_broken")   # the line: all equal
 MAXS = ("longest_dropped", "snap_max")                   # shown beside, not part of the line
 ORIGINS = ("mondai", "first", "home", "pm", "pts", "p1", "energy")
+KEYS = ("p", "cp", "cq", "cross", "pieces")               # keys of the counted lines (the fixed rows of sute.json)
 
 # ---------------- comparison (standard library only) ----------------
 def read_jsonl(path):
@@ -110,6 +112,13 @@ def awase(out, files):
     os.makedirs(out, exist_ok=True); open(out + "/awase.md", "w", encoding="utf-8").write("\n".join(top + lines) + "\n")
     print("語：", w, "／", scope, "／一致しない呼び出しの数", len(bad)); return 0
 
+def shibori(drops, last):
+    """what leaves a count of an original run (#1310, 8281397709 (2)): [step, key, judged, dropped, longest_dropped], the same rows whatever the states are; the caller (home included) is not named"""
+    t = {(s, k, j): [0, 0.0] for s in range(last + 1) for k in KEYS for j in (True, False)}
+    for d, o in zip(drops, origins(drops)):
+        r = t[d["step"], d["key"], judged(d["key"], d["via"], o)]; r[0] += int(d["dropped"]); r[1] = max(r[1], float(d["longest_dropped"]))
+    return [[s, k, j, *v] for (s, k, j), v in t.items()]
+
 # ---------------- rebuilding the calls (needs the run environment) ----------------
 NS = {}
 def load(out, tree):
@@ -155,11 +164,11 @@ def dump(path, head):
         for o in NS["DROP"].values(): f.write(json.dumps(dict(drop=o)) + "\n")
     os.replace(path + ".tmp", path)
 
-def kazoe(out, tree, states, n=None):
+def kazoe(out, tree, states, n=None, full=False):
     import numpy as np
-    states = os.path.realpath(states); name = os.path.basename(states); out = os.path.abspath(out)
+    states = os.path.realpath(states); name = os.path.basename(states); out = os.path.realpath(out); target = os.path.join(out, "jotai.jsonl" if full else "sute.json")
     assert name in RUNS, ("only the 3 runs of #1293", name)
-    assert not (out + "/").startswith(states + "/") and not os.path.exists(out + "/jotai.jsonl"), "OUT is inside STATES, or already counted"
+    assert not (out + "/").startswith(states + "/") and not os.path.lexists(target), "OUT is inside STATES, or already counted"
     load(out, tree); RM = NS["RM"]; N = RM.N; kind = name.split("_")[0]
     M = int(os.environ["M"]); assert N == int(name.split("_")[2]) and NS["D"].N == N
     def s(i):
@@ -182,7 +191,10 @@ def kazoe(out, tree, states, n=None):
         c, cells = c1, cells1
     if n is None: o_energy(c)                             # a cut run has no closing energy call
     head = dict(done=n is None, upto=n, run=name, last_step=last, N=N, kazoe_sha256=sha(KAZOE), jotai_sha256=sha(os.path.abspath(__file__)), numpy=np.__version__, python=sys.version.split()[0], threads=os.environ.get("OMP_NUM_THREADS"))
-    dump(out + "/jotai.jsonl", head); print("counted", name, "steps", M if n is None else f"1..{n} (the run is not complete)"); return 0
+    if full: dump(target, head)
+    else:
+        with open(target, "x") as f: json.dump(dict(head=head, columns=["step", "key", "judged", "dropped", "longest_dropped"], rows=shibori(list(NS["DROP"].values()), last)), f)
+    print("counted", name, "steps", M if n is None else f"1..{n} (the run is not complete)"); return 0
 
 def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest()
 
@@ -240,17 +252,26 @@ def taisho(out, tree):
     ok("cut: states up to n accepted", not stops())
     for f in ("s_002", "st_002"):
         os.rename(f"{fake}/{f}.npz", f"{fake}/{f}.nuki"); ok(f"cut: missing {f} at n stops", stops()); os.rename(f"{fake}/{f}.nuki", f"{fake}/{f}.npz")
+    # restricted output of an original run: fixed rows, nothing but the two counts
+    moto = shibori(J, 1); yoso = shibori([dict(o, evaluated=99, calls=7, snapped=3) for o in J] + [rec(0, "kazoe_jotai.py:o_home:1")], 1)
+    ok("restricted: evaluated counts and a call of home do not show", moto == yoso and len(moto) == 2*len(KEYS)*2 and all(len(r) == 5 for r in moto))
+    q = shibori(J + [rec(0, "kazoe_jotai.py:o_home:1", dropped=2, longest_dropped=3e-16)], 1)
+    ok("restricted: a drop of home is summed into its step", [r for r in q if r[3]] == [[0, "cq", True, 2, 3e-16]] and "home" not in json.dumps(q))
     for r in res: print(json.dumps(r, default=int))
-    good = len(res) == 21 and all(r["ok"] for r in res); print("controls:", sum(r["ok"] for r in res), "of", len(res), "passed")
+    good = len(res) == 23 and all(r["ok"] for r in res); print("controls:", sum(r["ok"] for r in res), "of", len(res), "passed")
     os.makedirs(out, exist_ok=True); json.dump(dict(kazoe_sha256=sha(KAZOE), jotai_sha256=sha(os.path.abspath(__file__)), controls=res), open(out + "/taisho.json", "w"), indent=1, default=int)
     return 0 if good else 1
 
 def main(a):
-    flag = "--hashiri" in a; a = [q for q in a if q != "--hashiri"]
+    flag = "--hashiri" in a; full = "--nagashinaoshi" in a; a = [q for q in a if q not in ("--hashiri", "--nagashinaoshi")]
     out, mode = a[0], a[1]
     if mode in ("kazoe", "awase") and not flag: print("NOT STARTED: run directories are opened only with --hashiri", file=sys.stderr); return 2
     if mode == "taisho": return taisho(os.path.abspath(out), os.path.abspath(a[2]))
-    if mode == "kazoe": return kazoe(out, os.path.abspath(a[2]), a[3], int(a[4]) if len(a) > 4 else None)
+    if mode == "kazoe":
+        try: return kazoe(out, os.path.abspath(a[2]), a[3], int(a[4]) if len(a) > 4 else None, full)
+        except BaseException as e:                 # the text of an exception may carry values of the states
+            if full: raise
+            print("stopped:", type(e).__name__, file=sys.stderr); return 3
     if mode == "awase": return awase(os.path.abspath(out), a[2:])
     raise SystemExit("MODE is taisho, kazoe or awase")
 
