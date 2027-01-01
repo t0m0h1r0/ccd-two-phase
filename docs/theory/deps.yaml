@@ -79,24 +79,24 @@ items:
     needs: [D.P1, D.P2, D.P3, D.P4, C.RegA]
     impl: "187 の【仮 2・4】は仮定でなく、【仮 1・3】から出る（187 の 2.0 節の補題 S。番号は残す。【仮 4】の 7 階の時の j = 2 は見ていない）。【仮 3】の界面の型は、時間に連続に C¹・曲率は弱い意味。承認：#145 の 8252089976"
     at:
-      - {note: "187", start: "| 【仮 1】 | (E1) 相の中の階 |", sha: "b4daf10129f52679"}
-      - {note: "187", start: "| 【仮 2】 | (E1) 各時刻の階 |", sha: "f28a92dd178a3729"}
-      - {note: "187", start: "| 【仮 3】 | (E1) 問題の型 |", sha: "7c639d39b61d8a3e"}
-      - {note: "187", start: "| 【仮 4】 | (E1) 始めの両立 |", sha: "f0a937e72d7c4443"}
+      - {note: "187", start: "| 【仮 1】 | (E1) 相の中の階 |", sha: "24d2ea563cdd50d8"}
+      - {note: "187", start: "| 【仮 2】 | (E1) 各時刻の階 |", sha: "48c2435610fb20a6"}
+      - {note: "187", start: "| 【仮 3】 | (E1) 問題の型 |", sha: "7f5eea31a855d80a"}
+      - {note: "187", start: "| 【仮 4】 | (E1) 始めの両立 |", sha: "7968b68698d2bbf1"}
   - id: H.V
     name: (V) 密度も粘性も同じ、または (E2)
     kind: hypothesis
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| 【仮 5】 | (V) |", sha: "75a84dfcb30782f0"}
+      - {note: "187", start: "| 【仮 5】 | (V) |", sha: "6828a923d0a8b5e4"}
   - id: H.E1p
     name: (E1′) 4 方向の接点で接触は 3 次まで
     kind: hypothesis
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| 【仮 7】 | (E1′) |", sha: "b0cad10243ae2dd8"}
+      - {note: "187", start: "| 【仮 7】 | (E1′) |", sha: "0dd2bfbbbb5cd393"}
   - id: H.E2
     name: (E2) 厳密な界面が格子の角を通る回数の条件
     kind: hypothesis
@@ -118,7 +118,7 @@ items:
     level: assumed
     state: active
     at:
-      - {note: "187", start: "| 【仮 8】 | (N) |", sha: "b98fb80819df246f"}
+      - {note: "187", start: "| 【仮 8】 | (N) |", sha: "8212a4ef08c42a1d"}
   - id: H.S
     name: (S) τ≍h²・始めの節点は等間隔・始めの誤差 h⁴
     kind: hypothesis
@@ -134,8 +134,8 @@ items:
     state: active
     impl: "Θ の止める線は今の台本の線（標本の上の隙間の最大、平均を引く前、.01τh⁴/(2√(2πR₀))、写し 6 回まで：ユーザーが採った。#145 8103170482）。弧長は半区間に 8 点以上。点の数：#685 7997721131 の表（訂正 7999890443。粘性は 8020312193、Θ の標本は 8020187993）。質量の則の点の数の下の限り（10 点・切れたセル 20 点）、捨てた面積の限り C_ah⁵、丸めと平均を引く体積力の受け手は、187 の 2.0 節の表と 2 節の「(Q) 求積が成る条件」（承認：#145 の 8252089976）。1 セルあたりの標本の数は、比べる格子の列を通して一定（適用範囲の定め。同）"
     at:
-      - {note: "187", start: "| 【仮 9】 | (Q) 求積 (i) |", sha: "1a104fbf7d904d38"}
-      - {note: "187", start: "| 【仮 10】 | (Q) 求積 (iii) |", sha: "644ad9c8f2ba3398"}
+      - {note: "187", start: "| 【仮 9】 | (Q) 求積 (i) |", sha: "e9ee0dbac98ef3d8"}
+      - {note: "187", start: "| 【仮 10】 | (Q) 求積 (iii) |", sha: "eabaa00a1262965e"}
       - {note: "187", start: "| 【仮 11】 | (Q) 求積：継ぎ目 |", sha: "0a5c901e3d469370"}
       - {note: "187", start: "| 【仮 12】 | (Q) 求積：弧長 |", sha: "03327602dbec2bc7"}
       - {note: "187", start: "| 【仮 13】 | (Q) 求積：粘性の行列 |", sha: "7116b5bd5ffe586f"}
