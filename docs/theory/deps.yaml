@@ -653,7 +653,7 @@ items:
       - {id: C.lemmaA, meets: &mLA {l1: "H.E1", l2: "H.E1p", l3: "H.N", l4: "construction", l5: "construction", l6: "induction"}}
     exceptions: {x1: "(E2) が無ければ 3.5 次", x2: "歩の端の値の勾配は 4 次にならない", x3: "R が Ch⁴ より大きければ 3.5 次の側", x4: "長い時間には使えない"}
     lean: [L1.OneStepG.identity, L2.SwitchJ.J_fold, L2.SwitchJ.J_sum, L2.Recurrence.energy_bound]  # 部品：1 歩の恒等式、5.2 節の J の畳み込み、足し合わせの代数。G の大きさ（補題 A・G）と 1 歩の各行は Lean の外
-    const: "a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（187 §5.2）"
+    const: "a・ε^s/τ²・K₁・(E2) の定数。密度比は入らない（残差の在る列の、段の κ_n の前だけは (1+ν_max τ/h²)^{1/2}：187 §6 の F10。187 §5.2）"
     checked: ["C:8017856092", "C:8018047515"]
     at:
       - {note: "187", start: "**結論（定理 A′。密度比", sha: "fbb3bf133d183298"}
