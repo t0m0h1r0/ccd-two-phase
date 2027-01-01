@@ -161,7 +161,7 @@ theorem sum_C {γ δ : ℝ} {Ep Em L A Φ P d : ℕ → ℝ} (bp : ℕ → ℝ) 
   exact gronwall_exp (fun n => H γ Ep L A n + γ * δ)
     (fun n => Em (n + 1) + γ * (L (n + 1) - 2 * √(π * A (n + 1)) + δ))
     (fun n => pn γ A Φ P d n) (fun n => bp (n + 1)) k (fun n _ => pn_nonneg γ A Φ P d n) hb
-    (fun n hn => add_nonneg (hEm n hn) (R0 n hn)) hG (fun n hn => carry (step n hn))
+    (fun n hn => add_nonneg (hEm n hn) (R0 n hn)) hG (fun n hn => carry (A := A) (δ := δ) (step n hn))
 
 /-- (C) の、`b⁺_n = max(s_n/E⁻_n, 0)` を定義どおりに置いた形（`E⁻_{n+1} > 0`）。指数は紙の `S_比`。 -/
 theorem sum_C_ratio {γ δ : ℝ} {Ep Em L A Φ P d : ℕ → ℝ} (k : ℕ) (hγ : 0 ≤ γ)
@@ -225,9 +225,8 @@ theorem cs {τ X Y : ℝ} (hτ : 0 ≤ τ) (N : ℕ) (x y : ℕ → ℝ)
 
 theorem cancel_cube {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x ^ 4 ≤ x * y) : x ^ 3 ≤ y := by
   rcases hx.eq_or_lt with h0 | h0
-  · have e : x ^ 3 = 0 := by
-      rw [← h0]
-      norm_num
+  · have hx0 : x = 0 := h0.symm
+    have e : x ^ 3 = 0 := by simp [hx0]
     rw [e]
     exact hy
   · have e : x * x ^ 3 ≤ x * y := by
@@ -795,7 +794,7 @@ theorem B_of_abs {γ S : ℝ} {Ep Em L A Φ P d K : ℕ → ℝ} {N : ℕ}
   intro k hk
   have s1 : ∑ n ∈ range k, max (seam Ep Em (n + 1)) 0 ≤ S := by
     calc ∑ n ∈ range k, max (seam Ep Em (n + 1)) 0 ≤ ∑ n ∈ range k, |seam Ep Em (n + 1)| :=
-          sum_le_sum fun n _ => max_le (le_abs_self _) (abs_nonneg _)
+          sum_le_sum fun n _ => _root_.max_le (le_abs_self _) (abs_nonneg _)
       _ ≤ ∑ n ∈ range N, |seam Ep Em (n + 1)| :=
           sum_mono (f := fun n => |seam Ep Em (n + 1)|) hk fun n _ => abs_nonneg _
       _ ≤ S := hS
@@ -881,9 +880,11 @@ theorem energyA_C_half {c : Consts} (hc : c.Valid) {R : Run} (B : Base c R) (S :
     simp only [Nat.add_sub_cancel]
   refine energyA_C hc B S hCg (fun m : ℕ => 2 * (R.e (m - 1) + Cg * R.g (m - 1))) he hv1 step hL
     hE0 hEm (fun n hn => ?_) (fun n hn => ?_) (fun n _ => (bq n).le)
-  · rw [bq n]
+  · show 0 ≤ 2 * (R.e (n + 1 - 1) + Cg * R.g (n + 1 - 1))
+    rw [Nat.add_sub_cancel]
     exact mul_nonneg (by norm_num) (x0 n hn)
-  · rw [bq n]
+  · show R.Ep (n + 1) ≤ (1 + 2 * (R.e (n + 1 - 1) + Cg * R.g (n + 1 - 1))) * R.Em (n + 1)
+    rw [Nat.add_sub_cancel]
     exact ratio_of_half (x0 n hn) (hhalf n hn) (hgap n hn) (hEm n hn)
 
 /-! ## 8. 空でない例 -/
@@ -940,7 +941,7 @@ theorem exBase : Base exC exR where
   η0 := fun _ _ => zero_le_one
   η_le := fun _ _ => by
     show (1:ℝ) ≤ 1 * 1 ^ (2 / 29 : ℝ)
-    rw [Real.one_rpow, one_mul]
+    simp
   vt0 := fun _ _ => zero_le_one
   g0 := fun _ _ => by
     show (0:ℝ) ≤ 1 / 8
@@ -1015,8 +1016,7 @@ theorem nonvacuous : ∃ (c : Consts) (R : Run), c.Valid ∧ Base c R ∧ StageA
     rw [pw_one]
     norm_num
   · show 2 * √(π * 0) - 0 ≤ (1:ℝ)
-    rw [mul_zero, Real.sqrt_zero]
-    norm_num
+    norm_num [Real.sqrt_zero]
   · show (0:ℝ) ≤ 3 / 2
     norm_num
   · show (1 / 4 : ℝ) + 1 * (1 / 8) ≤ 1 / 2
