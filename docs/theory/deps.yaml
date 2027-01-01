@@ -617,7 +617,7 @@ items:
       - {id: T.T3, meets: &mT3 {h1: "construction（半歩の運びは induction）", h2: "H.S", h3: "induction", h4: "induction", h5: "induction", h6: "H.Qquad と 187 の【仮 3】", h7: "induction", h8: "187 の【仮 22】（h≤h₀ の文）", h9: "construction（Gauss の点）と 187 の【仮 3】（γ>0）", x1: "construction", x2: "construction（台本の始めは球の中：186 の 5.2 節の甲4）", x3: "H.S", x4: "construction（台本の反復〔crest/step/r3r_d.py の flow〕は点から始めてその解へ寄る：186 の 5.2 節の 4 の (iv)）"}}
     exceptions: {x1: "歩の端の値の勾配は h³ まで", x2: "勾配は相ごとの延長との差", x3: "圧力・界面の応力・(M3) は言わない"}
     lean: [CommonTarget.identity, CommonTarget.dissipated, CommonTarget.stage_term, L1.OneStepG.identity, L2.Recurrence.energy_bound, L2.Bootstrap.induction_closes]  # 部品：1 歩の恒等式（g つきは L1）と、足し合わせ・帰納の代数。1 歩の各行の大きさは仮定
-    const: "C に密度比は入らない・1/ν_min（187 §6）"
+    const: "C に密度比は入らない（残差の在る列の、段の κ_n の前だけは (1+ν_max τ/h²)^{1/2}：187 §6 の F10）・1/ν_min（187 §6）"
     checked: ["C:8017712342", "D:8017731758"]
     at:
       - {note: "187", start: "**結論**：h ≤ h₀ なら段は解け", sha: "0d19fb26c1778380"}
@@ -762,7 +762,7 @@ items:
     checked: ["C:8013348976", "C:8015712940", "C:8015754128", "C:8024640768", "C:8025058591", "D4:8028680609", "D2:8028804840", "D6:8028829844"]
     at:
       - {note: "187", start: "**定理 P**：2 節の仮定", sha: "6e6060ce298fb7b7"}
-      - {note: "187", start: "*証明*【段ごとの引く番号。", sha: "31ad7dd3b312e9be"}
+      - {note: "187", start: "*証明*【段ごとの引く番号。", sha: "707d7491bee1f27d"}
   - id: P.E
     name: 命題 E（射影の数値散逸の時間の和は τ³ で消える）
     kind: theorem
@@ -793,7 +793,7 @@ items:
     exceptions: {x1: "密度か粘性が違い (E2) が無ければ h^{3.5}", x2: "密度か粘性が違い R が Ch⁴ より大きい時は P の 3.5 次の側"}
     uses:
       - {id: T.P, meets: {p1: "H.E1", p2: "H.V", p3: "H.E1p", p4: "H.N", p5: "H.S", p6: "H.Qquad", p7: "187 §2.1 の表（P と同じ仮定。この項の w7）", x1: "H.V", x2: "187 §2.1 の注「密度か粘性が違う時」（この項の x2 に同じ例外が残る）"}}
-    const: '運動量の行は P の C のままで、密度比は入らない（C の文で、粘性比を固定し、厳密解の相ごとの微分が密度比に依らず有界な時。h₀ には密度比が入る）。ほかに √γ\|Γ\|^{1/2}・1/√γ・(μ_max T)^{1/2}・厳密解の微分。重みなしで読む ‖∇·u_h‖_{H^{-1}} と相の輸送には √r が付く（186 §16.3、D6 8020994839 の 1 人）'
+    const: '運動量の行は P の C のままで、密度比は入らない（段の κ_n の前だけは P と同じ (1+ν_max τ/h²)^{1/2}。C の文で、粘性比を固定し、厳密解の相ごとの微分が密度比に依らず有界な時。h₀ には密度比が入る）。ほかに √γ\|Γ\|^{1/2}・1/√γ・(μ_max T)^{1/2}・厳密解の微分。重みなしで読む ‖∇·u_h‖_{H^{-1}} と相の輸送には √r が付く（186 §16.3、D6 8020994839 の 1 人）'
     checked: ["C:8013348390"]
     at:
       - {note: "186", start: "### 16.3 命題 W", sha: "0ba47d6649489948"}
