@@ -160,12 +160,12 @@ bash <台帳の入口> run S0_h_24_1 .6 2 -- env -i PATH=/usr/bin:/bin HOME=<新
 
 副：N-1292-v2
 枝：n/1292-nagashinaoshi
-先に見た物：この紙の 1〜6 節と `kurabe.py`／`b131b598` の `design/checks/V_1292.md`／元の版の記録 `S0_h_24_1.run980.env.json`／`7b53d457` の `env.sh`・`envgate.py`・`stop.py`・`run980.py`・`kotei980.py`・`kn980.py`・`mondai980.py`／`e32c33e5` の #1143 の紙／`tools/ops/ledger.sh`・`ledger.md`／#1292 の本文と投稿
+先に見た物：この紙の 1〜6 節と `kurabe.py`／`b131b598` の `design/checks/V_1292.md`／元の版の記録 `S0_h_24_1.run980.env.json`／`7b53d457` の `env.sh`・`envgate.py`・`stop.py`・`run980.py`・`kotei980.py`・`kn980.py`・`mondai980.py`／`e32c33e5` の #1143 の紙／`tools/ops/ledger.sh`・`ledger.md`／#1292 の本文と投稿／（取り込みの道を決める時に足した物）版の木の 2 つの場所のファイル名の一覧と、`crest/step/`・`980_dai/` の取り込まれる `.py`
 
 ### 7.0 結論
 - **線と語は版 2 で固定できる**（線の数 `1e-10` と語 4 つは替えない。V 検証の Major 2・Minor 6 を入れた）。
 - **`env.json` の欄は、字の上で全部そろえられる**。版 1 に足りないのは `SHIFT=0` の 1 欄。
-- **取り込みの道は、読む物の字からは導き切れない。命令の版 2 はまだ完成していない。流さない。** ここで止める（7.3）。
+- **取り込みの道は決まった：足すのは `<新>/tree/crest/step/setups/stop_tau_h4` の 1 つ**（7.3）。命令の版 2 は字の上でそろった。まだ流していない。流すのは、V 検証の「中」と `kurabe.py` の直しの後。
 
 ### 7.1 起こしと語の確定（版 1 の 3 節の「同じ命令で続けられる」は取り消す）
 1. **起こしは 1 回。置き場は 1 つ**（`<新>/out/S0_h_24_1`）。`<新>` の、自分の作業の場所から見た相対の名を、起こす前に commit する。
@@ -245,25 +245,38 @@ bash <台帳の入口> run S0_h_24_1 .6 2 -- env -i PATH=/usr/bin:/bin HOME=<新
 - 4 つの数の元の `kotei980.json` は、この副の読む物の外。`kotei980.py` が違う数を返せば照らし 2 で外れる。
 - **`SHIFT`（5 節に足す行）**：値 0 は公開の `envgate.py` の要る値（`SHIFT=0`。無くてもよく、既定は中心と同じ、という字）から分かる。しかし**元の走りが `"0"` と明に置いた事は、読んだ版の台本には無く、公開に無い元の走りの版の記録から取った**。公開の物だけでは、`env.json` の全部の欄は同じにならない。
 
-**取り込みの道（ここが導けない）**
-| 道・部品 | 読む物の字から言える事 |
+**取り込みの道**
+
+`run980.py`（5〜7 行）から直に・間接に取り込む、版の木の名の全部：
+
+| 在る場所 | 名 |
 | --- | --- |
-| `design/checks/980_dai` | `run980.py` の `HERE` と `envgate.py` の `sys.path[0]` が入れる |
-| `crest/step`・`crest/step/setups` | `env.sh` の `PYTHONPATH` が入れる |
-| `crest/step/setups/stop_tau_h4` | `run980.py` は `import stop` をし、`stop.line`・`LOG`・`CQ`・`DEEP`・`src` を使う。これを持つ `stop.py` はこの場所に在る。**`env.sh` はこの場所を入れない** |
-| `fastA`・`r3t`・`t4`・`curve`・`theta`・`start145`・`nami980` の場所、`fastA` などが自分で道を足すか | **読む物の外。言えない**（`nami980.py` は `980_dai` に在る：`run980.py` が `HERE` の下を開く） |
+| `crest/step/` | `fastA`・`fastpy`・`ba`・`curve`・`t4`・`theta`・`r3fast`・`cut`・`r2space`・`r3g`・`r2move`・`r2step`・`dsolve`・`r3r_d`・`ref_c`・`r3o2`・`r3t`（`ba.py` 6 行は、同じ場所の `a14.py` を道を名指して読む） |
+| `design/checks/980_dai/` | `run980`・`kotei980`・`mondai980`・`kn980`・`start145`・`nami980`（`nami980` は `mondai980.py` 45 行の、波の組の時だけ） |
+| `crest/step/setups/stop_tau_h4/` | **`stop`** |
 
-- 足りないと分かった道は、少なくとも「`stop` を取り込む道」。`stop_tau_h4` を足せば足りるか、`fastA` が先に足していて要らないか、ほかにも要るかは、読む物からは決められない。`env.json` は道を記録しないので、照らし 2 では分からない（違う `stop.py` が入れば、照らし 4 の `head` の SHA-256 で外れる。起こしは 1 回なので、その時は取り返せない）。
-- 次の一手の案（主が決める）：起こしの台本でない公開の部品（`7b53d457` の `crest/step` の `fastA.py` など、取り込みの行が在る物）を読む物に足して、別の回で道を決め、V 検証に見せる。
+- 版の木の 2 つの場所（`crest/step`・`design/checks/980_dai`、下の階も）のファイル名の一覧で、上の名の `.py` はどれも 1 か所だけ。
+- `r3g.py` 116 行の `gradproj` は、この 2 つの場所に無い。`g45()` の中だけで取り込み、`g45()` は `r3g.py` を直に `--g45` で流す時だけ呼ぶので、この走りには当たらない。`theta.py` 50 行の取り込みも道具の関数の中だけ。
 
-下書き（`MICHI` が空の間は、始まる前に止まる）。`<新>/ippon.sh`：
+台本が `sys.path` に足す物：
+
+| 元（版 `7b53d457`） | 足す道 |
+| --- | --- |
+| `env.sh` 3 行（`PYTHONPATH`。始めから在る値は後ろに付く） | `crest/step`・`crest/step/setups` |
+| `envgate.py` 43 行（`sys.path[0]` を置き替える） | `980_dai` |
+| `run980.py` 4 行 | `980_dai` |
+| `r3g.py` 9 行・`r3r_d.py` 8 行・`r3o2.py` 5 行 | `crest/step`（自分の場所） |
+
+- **`stop_tau_h4` を足す物は、取り込まれる台本の中に無い。** よって起こす側が足す：`MICHI = <新>/tree/crest/step/setups/stop_tau_h4`。元は、`run980.py` 7 行の `import stop`、`stop.py` の在る場所（版の木の一覧）、`env.sh` 3 行がその場所を入れない事。起こしの台本は元にしていない。
+- 元の走りがどう足したかは、読んだ物には無い。`env.json` は道を記録しない。取り込んだファイルが元と同じ中身かは、照らし 4（`head` の SHA-256。`stop.py` も入る）が見る。
+
+`<新>/ippon.sh`：
 
 ```bash
 #!/bin/bash
 set -eu
 T=<新>/tree; PY=<新>/venv/bin/python; OUT=$1
-MICHI=                                  # 未定：足す取り込みの道（上の表）
-: "${MICHI:?取り込みの道が未定なので流さない}"
+MICHI=$T/crest/step/setups/stop_tau_h4  # import stop の道（上の表。env.sh は入れない）
 export PYTHONPATH="$MICHI"              # env.sh は、在る PYTHONPATH を後ろに付ける
 cd "$T/design/checks/980_dai"
 L=$("$PY" -B kotei980.py --env S0_h_24_1)
@@ -273,7 +286,7 @@ export SHIFT=0                          # 元は元の走りの版の記録（�
 "$PY" -B "$T/crest/step/envgate.py" --case "$(echo $L | tr ' ' ',')" run980.py "$OUT"
 ```
 
-### 7.4 起こす順（道が決まった後）
+### 7.4 起こす順
 取り出しと仮想環境は、3 節の①②の字のまま。`<新>` は自分の作業の場所の下の新しい場所（`/tmp` でない。台帳が数える範囲の内かは、主が確かめる）。仮想環境は②を `<新>/venv.sh`（`$1` が環境の場所）に書き、`bash <台帳の入口> run venv .1 2 -- bash <新>/venv.sh <新>/venv`。
 
 ```bash
@@ -318,7 +331,8 @@ bash <台帳の入口> run S0_h_24_1 .1 2 -- <新>/venv/bin/python -I -B <紙>/k
 
 ### 7.7 確かめた所と、読んだだけの所
 - 確かめた（字の突き合わせだけ）：`env.json` の `values` 48 欄（13 ＋ 4 ＋ `SHIFT` ＋ 30）と `case`・`script` の出所、`env.sh` の `PYTHONPATH` に `stop_tau_h4` が無い事、`run980.py` の取り込みの行と `log` の行の種類、`kurabe.py` の字と 7.2 の差。
+- 取り込みの道（字だけ）：全体を読んだのは `fastA`・`fastpy`・`r3t`・`t4`・`curve`・`theta`・`start145`・`nami980`・`run980`・`kotei980`・`mondai980`・`kn980`・`envgate`・`env.sh`・`stop`。ほかの取り込まれる `.py` は、名指しで開いて `import`・`sys.path`・`exec`・`runpy`・`importlib` の行に絞って見た（行の全体は読んでいない）。python を起こして取り込みを試してはいない。
 - 読んだだけ：V の確かめ、費用と大きさ、40 桁の関係、#1143 の紙、台帳の使い方（`budget.py` と設定は開いていない）。
 - していない：python・走り・台帳・仮想環境・取り出し・SHA-256 の計算。値と状態の中身は開いていない。命令が通るかは分からない。
 - 読まない物の欄の 3 つは開いていない。版と木への検索はしていない。
-- 使った命令：`git status`・`git log`（自分の木）、`cat`（読む物）、`git show <版>:<道>`、`gh issue view`（読みだけ）、この節の追記と `git add`・`git commit`。
+- 使った命令：`git status`・`git log`（自分の木）、`cat`（読む物）、`git show <版>:<道>`（出力を `grep`・`sed`・`cut` で絞る物を含む）、`git ls-tree -r --name-only 7b53d457 -- crest/step design/checks/980_dai`、`gh issue view`（読みだけ）、この節の追記と `git add`・`git commit`。
