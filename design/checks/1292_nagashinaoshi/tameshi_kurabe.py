@@ -68,6 +68,8 @@ REI = [
     ("流し直しに resumed の行", dict(kw={"resumed": True}), "読めない"),
     ("流し直しだけが died", dict(kw={"died": True}), "線の外"),
     ("died でも env が違う", dict(kw={"died": True, "env": "b"}), "読めない"),
+    ("died でも resumed の行が在る", dict(kw={"died": True, "resumed": True}), "読めない"),
+    ("途中で切れた npz", dict(kw={}, ato=lambda t: os.truncate(t + "/shin/s_001.npz", 60)), "読めない"),
     ("流し直しの log が無い", dict(kw={}, ato=lambda t: os.remove(t + "/shin/log")), "読めない"),
     ("壊れた npz", dict(kw={}, ato=lambda t: open(t + "/shin/s_001.npz", "w").write("x")), "読めない"),
 ]

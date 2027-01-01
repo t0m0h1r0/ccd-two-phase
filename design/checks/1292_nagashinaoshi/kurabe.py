@@ -79,9 +79,9 @@ def kurabe(moto, shin, m, log_sha, ichiran):
         R0, R1 = yomu_log(moto), yomu_log(shin)
         nuki = lambda h: ji({k: v for k, v in h.items() if k != "start_sha256"})
         if R0["head"] is None or R1["head"] is None or nuki(R0["head"]) != nuki(R1["head"]): ng.append("4 head")
-    except (OSError, ValueError, KeyError) as e:
+    except Exception as e:
         ng.append(f"読めないファイル（{type(e).__name__}）"); return owari("読めない")
-    if not ng and R1["died"] is not None: out["why"] = R1["died"]; return owari("線の外")   # 照らし 1・2・4（と 6）が通り、流し直しに died の行
+    if not ng and not R1["tsuzuki"] and R1["died"] is not None: out["why"] = R1["died"]; return owari("線の外")   # 照らし 1・2・4（と 6）が通り、paused・resumed の行が無く、died の行
     r0, r1, e0, e1 = R0["rec"], R1["rec"], R0["end"], R1["end"]
     if e1 is None: ng.append("3 流し直しの done の行が無い")
     if R1["tsuzuki"]: ng.append("流し直しに paused・resumed の行が在る")
@@ -106,7 +106,7 @@ def kurabe(moto, shin, m, log_sha, ichiran):
                             v = sa(p, q); saidai = max(saidai, v); uchi &= v <= SEN
                     else:                                    # cells と、ほかの名の配列は、値が同じである事
                         uchi &= bool(np.array_equal(x, y))
-        except (OSError, ValueError) as e:
+        except Exception as e:
             ng.append(f"{f} が読めない（{type(e).__name__}）"); return owari("読めない")
 
     def chigau(na): out["chigau_rec"][na] = out["chigau_rec"].get(na, 0) + 1
