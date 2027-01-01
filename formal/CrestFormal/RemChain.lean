@@ -192,7 +192,7 @@ structure RowConsts (ι κ : Type) where
   τb : ℝ
   /-- Korn の定数（186 の定理 K：`‖∇v‖² ≤ C_K(a(v,v) + ‖v‖²)`） -/
   CK : ℝ
-  /-- 段の誤差の定数（187 の 6 節の 4′ 行：`‖e_m‖ ≤ C₄(𝓔_n + X)`） -/
+  /-- 段の誤差の定数（187 の 6 節の 4′ 行：`‖e_m‖ ≤ C₄(𝓔_n + h·max_{k<n}𝓔_k + X)`） -/
   C4 : ℝ
   /-- `r′` の行の、`max_{k≤n}𝓔_k` の係数（3.3 節） -/
   Cr : ℝ
@@ -250,14 +250,15 @@ variable {ι κ : Type} [Fintype ι] [Fintype κ] (k : RowConsts ι κ)
 /-- `θ = 1/(4η)`（Young の相方）。 -/
 noncomputable def θ : ℝ := 1 / (4 * k.η)
 
-/-- `a = 2C₄ + 1`（`‖x‖ ≤ a𝓔 + bX` の `a`）。 -/
-noncomputable def xa : ℝ := 2 * k.C4 + 1
+/-- `a = 4C₄ + 1`（`‖x‖ ≤ a·max_{k≤n}𝓔_k + bX` の `a`。段の誤差は `𝓔_n + h·max_{k<n}𝓔_k ≤ 2max_{k≤n}𝓔_k` で
+`‖e_m‖ ≤ 2C₄(max_{k≤n}𝓔_k + X)` と読む）。 -/
+noncomputable def xa : ℝ := 4 * k.C4 + 1
 
-/-- `b = 2C₄`。 -/
-noncomputable def xb : ℝ := 2 * k.C4
+/-- `b = 4C₄`。 -/
+noncomputable def xb : ℝ := 4 * k.C4
 
-/-- `k₄ = 2C_KC₄²`。 -/
-noncomputable def k4 : ℝ := 2 * k.CK * k.C4 ^ 2
+/-- `k₄ = 2C_K(2C₄)²`。 -/
+noncomputable def k4 : ℝ := 2 * k.CK * (2 * k.C4) ^ 2
 
 /-- `r′`・`Pg` の組の、散逸の取り分 `4η + 6τ̄C_g²`。 -/
 noncomputable def gR : ℝ := 4 * k.η + 6 * k.τb * k.Cg ^ 2
@@ -331,8 +332,9 @@ structure RowsAt {ι κ : Type} [Fintype ι] [Fintype κ] (c : Consts) (k : RowC
     (A : RowData ι κ) (M : ℕ) : Prop where
   /-- **Korn**（186 の定理 K、187 の 5.1 節の①）：`‖∇e_m‖² ≤ C_K(a(e_m,e_m) + ‖e_m‖²)` -/
   korn : ∀ n < M, A.gr M n ^ 2 ≤ k.CK * (R.Ar M n + ‖R.em M n‖ ^ 2)
-  /-- **段の誤差**（187 の 6 節の 4′ 行）：`‖e_m‖ ≤ C₄(𝓔_n + X)`（紙は `C(𝓔_n + h⁵ + r_n)`） -/
-  stage_err : ∀ n < M, ‖R.em M n‖ ≤ k.C4 * (R.En M n + R.X c.p)
+  /-- **段の誤差**（187 の 6 節の 4′ 行）：`‖e_m‖ ≤ C₄(𝓔_n + h·max_{k<n}𝓔_k + X)`
+  （紙は `C(𝓔_n + h·max_{k<n}𝓔_k + h^{4.5} + r_n + h·S_σ)`。`X` の側は弱い形。`max_{k<n}` は歩 `n` を含まない `prevMax`） -/
+  stage_err : ∀ n < M, ‖R.em M n‖ ≤ k.C4 * (R.En M n + R.h * prevMax (R.En M) n + R.X c.p)
   /-- **段の組と、ずらした取り替えの項の、行への分け**（紙の升目。等式でなく `≤` で置く）：
   `stage_n + dterm_n ≤ Σ_i t_i + Σ_j s_j` -/
   split : ∀ n < M, stage R M n + dterm R M n ≤ ∑ i, A.t i M n + ∑ j, A.s j M n
@@ -457,9 +459,16 @@ theorem rem_at {ι κ : Type} [Fintype ι] [Fintype κ] {c : Consts} (hc : c.Val
       unfold Run.Esq; linarith
     exact (le_abs_self _).trans (Real.abs_le_sqrt h1)
   have C40 := hk.C4
-  have emx : ∀ n < M, ‖R.em M n‖ ≤ k.C4 * (R.Emx M n + R.X c.p) := fun n hn =>
-    (rows.stage_err n hn).trans (mul_le_mul_of_nonneg_left
-      (add_le_add (R.En_le_Emx le_rfl) le_rfl) C40)
+  have emx : ∀ n < M, ‖R.em M n‖ ≤ 2 * k.C4 * (R.Emx M n + R.X c.p) := fun n hn => by
+    have a := rows.stage_err n hn
+    have e : R.En M n ≤ R.Emx M n := R.En_le_Emx le_rfl
+    -- 前の歩の最大は、歩 `n` までの最大 `max_{k≤n}𝓔_k` の内（先の歩は使わない）
+    have p : prevMax (R.En M) n ≤ R.Emx M n :=
+      prevMax_le (E0 n) n fun j hj => R.En_le_Emx hj.le
+    have hp := mul_le_mul h1 p (prevMax_nonneg (fun _ => Real.sqrt_nonneg _) n) zero_le_one
+    have := mul_le_mul_of_nonneg_left (by linarith :
+      R.En M n + R.h * prevMax (R.En M) n + R.X c.p ≤ 2 * (R.Emx M n + R.X c.p)) C40
+    linarith
   have xa0 : 0 ≤ k.xa := by unfold RowConsts.xa; linarith
   have xb0 : 0 ≤ k.xb := by unfold RowConsts.xb; linarith
   have k40 : 0 ≤ k.k4 := by have := hk.CK; unfold RowConsts.k4; positivity
@@ -772,7 +781,7 @@ theorem rem_187 {c : Consts} (hc : c.Valid) {k : RowConsts Row187 Sum187} (hk : 
 
 `ConvergenceChain` の例の走り（`V = ℝ`、空間は全部、相手は 0、段の式に整合の残り `τh^p`、`τ = h²`）で、
 行の仮定が成る。行は 1 つ（整合：`t = 4τh^p y_m = τ·(4h^p)·‖∇e_m‖`、`‖∇e_m‖ := y_m`）、和の形の行は無い。
-Young の割り当て `η = 1/12`（散逸の取り分 `2η + 4η = ½`）で、`C_F = 51`・`C_L = 10`。
+Young の割り当て `η = 1/12`（散逸の取り分 `2η + 4η = ½`）で、`C_F = 56`・`C_L = 29`。
 **誤差も散逸も 0 でない**。`r′`・`Pg`・`q′`・`d`・残差は 0 で、その欄は `0 ≤ 0`。CREST の走りではない。 -/
 
 /-- 例の行の定数。 -/
@@ -785,7 +794,7 @@ noncomputable def exK : RowConsts Unit Empty :=
 
 /-- 例の定数（`ConvergenceChain.exConsts` の `C_F`・`C_L` を、鎖から出る値に替えた物）。 -/
 noncomputable def exC (p : ℝ) : Consts :=
-  { exConsts p with CF := 51, CL := 10 }
+  { exConsts p with CF := 56, CL := 29 }
 
 /-- 例の行の列。 -/
 noncomputable def exA (h p : ℝ) : RowData Unit Empty :=
@@ -887,7 +896,8 @@ theorem ex_rows (hh : 0 < h) (h1 : h ≤ 1) (hN : (N:ℝ) * h ^ 2 ≤ 1) :
     have ym := ex_Ym_pos (p := p) hh h1 n
     have yn := ex_Y_pos (p := p) hh h1 n
     rw [ex_em, ex_En hh h1, Xe, Real.norm_of_nonneg ym.le]
-    show exYm h p n ≤ 1 * (exY h p n + (h ^ p + (h ^ 2) ^ 2))
+    show exYm h p n ≤ 1 * (exY h p n + h * prevMax ((exRun h p N).En M) n + (h ^ p + (h ^ 2) ^ 2))
+    have pre := mul_nonneg hh.le (prevMax_nonneg (f := (exRun h p N).En M) (fun _ => Real.sqrt_nonneg _) n)
     have num : 0 ≤ exY h p n + h ^ 2 * h ^ p := by positivity
     have le1 : exYm h p n ≤ exY h p n + h ^ 2 * h ^ p :=
       div_le_self num (by linarith)

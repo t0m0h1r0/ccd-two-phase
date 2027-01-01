@@ -319,7 +319,8 @@ theorem convergence_count_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p
     all V R (Core.of_partner H P) (swRow_setT _ S) hN hh⟩
 
 /-- **系 1：`N_替 ≤ C_c h^{−2}` ⇒ 4 次**（`convergence_count_E2` の、`Core.T` を仮定に置かない形）。
-`max_n 𝓔_n ≤ K(h⁴ + τ² + R)`。仮定 `N_替 ≤ C_c h^{−2}` は (E2) の帰結（187 の 5.2 節。紙）。 -/
+`max_n 𝓔_n ≤ K(h⁴ + τ² + R)`。仮定 `N_替 ≤ C_c h^{−2}` は (E2) の帰結（187 の 5.2 節。紙。
+`R ≤ Ch⁴` の時。それより大きい R では、窓が R だけ広がる。走りの全部でのこの限りは、窓の中だけの限りから `core_of_win_E2` で出る）。 -/
 theorem convergence_count_E2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
     (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (Cc : ℝ)
     (hCc : 0 ≤ Cc) (Ca : ℝ) (hCa : 0 ≤ Ca) :
@@ -331,7 +332,7 @@ theorem convergence_count_E2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : 
             ≤ KD * (R.h ^ (4:ℝ) + R.τ ^ 2 + R.R) ^ 2 :=
   convergence_count_partner c hc hp s hs hJF hJM Cc hCc 2 4 (le_refl _) (by norm_num) Ca hCa
 
-/-- **系 2：条件なし（`N_替 ≤ C h^{−3}`）⇒ 3.5 次**（`convergence_count_noE2` の、`Core.T` を仮定に置かない形）。 -/
+/-- **系 2：(E2) なし（`N_替 ≤ C h^{−3}`。窓の下の文で、橋 `core_of_win_noE2` を通して実の総数で当てる）⇒ 3.5 次**（`convergence_count_noE2` の、`Core.T` を仮定に置かない形）。 -/
 theorem convergence_count_noE2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
     (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (Cc : ℝ)
     (hCc : 0 ≤ Cc) (Ca : ℝ) (hCa : 0 ≤ Ca) :
@@ -375,7 +376,7 @@ theorem convergence_count_E2_fine (c : Consts) (hc : (setT c 0).Valid) (hp : c.p
             ≤ KD * (R.h ^ (4:ℝ) + R.τ ^ 2 + R.R) ^ 2 :=
   convergence_count_fine c hc hp hq s hs hJF hJM Cc hCc 2 4 (le_refl _) (by norm_num) Ca hCa
 
-/-- **(F) の道の系 2：条件なし（`N_替 ≤ C h^{−3}`）⇒ 3.5 次**。 -/
+/-- **(F) の道の系 2：(E2) なし（`N_替 ≤ C h^{−3}`。数えは橋 `core_of_win_noE2` を通して実の総数で当てる）⇒ 3.5 次**。 -/
 theorem convergence_count_noE2_fine (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
     (hq : 1 / 2 ≤ c.q) (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF)
     (hJM : s.PM ≤ c.JM) (Cc : ℝ) (hCc : 0 ≤ Cc) (Ca : ℝ) (hCa : 0 ≤ Ca) :
@@ -395,7 +396,8 @@ theorem link_setT {ι : Type*} {c : Consts} {l : LinkConsts} {pb : ℝ} {R : Run
     {Rb : BudgetChain.Run ι} (CT : ℝ) (L : Link c l pb R Rb) : Link (setT c CT) l pb R Rb :=
   ⟨L.h, L.τ, L.N, L.p, L.Korn, L.stageL2, L.endL2⟩
 
-/-- **段 1 と段 2 をつないだ 1 本の定理**（`crest_budget` の、`Core.T` を仮定に置かない形）：`Core.T` の代わりに (P) 近似。
+/-- **段 1 と段 2 をつないだ 1 本の定理・丸めの和の仮定つき（`LocalAll`・`LocalMax` の欄 (Z3)）**（`crest_budget` の、`Core.T` を仮定に置かない形。
+丸めの項を右辺に残した主な文は `ConvergenceChain.crest_budget_Ω`〔`Core.T` は仮定のまま〕）：`Core.T` の代わりに (P) 近似。
 全部の箱 `F ≤ C h^q`、最大の箱 `|Q_e| ≤ C h^{q−1/2}`、`p_b = 5 − κ/2`、`q` ＝曲線の誤差の入力 (N3) の次数（`crest_budget` の注）。
 帯の箱は入れない。最大の箱は (Z2) の最大の列を仮定した読み。 -/
 theorem crest_budget_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4) (s : SwConsts)
@@ -415,7 +417,7 @@ theorem crest_budget_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
   exact ⟨C, h0, h0p, fun V ι _ _ _ R Rb w H P S hN hR L hh =>
     all V ι R Rb (Core.of_partner H P) (swRow_setT _ S) hN hR (link_setT _ L) hh⟩
 
-/-- 系：`N_替 ≤ C_c h^{−2}` ⇒ 全部の箱 `F ≤ C h³`（`q = 3`：今の仮定）・`F ≤ C h^{3.5}`（`q = 3.5`：証明の無い仮定 (β₂) の下、Issue #892）。
+/-- 系・丸めの和の仮定つき（欄 (Z3)）：`N_替 ≤ C_c h^{−2}` ⇒ 全部の箱 `F ≤ C h³`（`q = 3`：今の仮定）・`F ≤ C h^{3.5}`（`q = 3.5`：証明の無い仮定 (β₂) の下、Issue #892）。
 最大の箱は (Z2) の最大の列を仮定した読み（`crest_budget_E2` の形）。 -/
 theorem crest_budget_E2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4) (s : SwConsts)
     (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM) (l : LinkConsts)
@@ -436,7 +438,7 @@ theorem crest_budget_E2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p =
   exact ⟨C, h0, h0p, fun V ι _ _ _ R Rb w H P S hN hR L hh =>
     all V ι R Rb (Core.of_partner H P) (swRow_setT _ S) hN hR (link_setT _ L) hh⟩
 
-/-- 系：条件なし（`N_替 ≤ C h^{−3}`）⇒ 全部の箱 `F ≤ C h^{2.5}`（`q = 2.5`：今の仮定）・`F ≤ C h³`（`q = 3`：(β₂) の下）。
+/-- 系・丸めの和の仮定つき（欄 (Z3)）：(E2) なしの数え（`N_替 ≤ C h^{−3}`。橋 `core_of_win_noE2` を通して実の総数で当てる）⇒ 全部の箱 `F ≤ C h^{2.5}`（`q = 2.5`：今の仮定）・`F ≤ C h³`（`q = 3`：(β₂) の下）。
 最大の箱は (Z2) の最大の列を仮定した読み（`crest_budget_noE2` の形）。 -/
 theorem crest_budget_noE2_partner (c : Consts) (hc : (setT c 0).Valid) (hp : c.p = 4)
     (s : SwConsts) (hs : s.Valid) (hJF : s.KA + s.CG + s.PF ≤ c.JF) (hJM : s.PM ≤ c.JM)

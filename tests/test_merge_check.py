@@ -1170,3 +1170,169 @@ def test_a_problem_ticket_refuses_the_whole_check(tmp_path):
         return _run_merge_pr(tmp_path / ("s%d" % len(stops)), text, stops)
     assert "--match-head-commit" in run([])
     assert run(["止まる"]) == ""
+
+
+# ---- #917: a 【V comment without 判定 or a hex hash is an (UNREAD) verdict, and only ever tightens the gate ------------
+def _mc917(old=None, new=None):
+    """A fresh copy of merge_check, with one place of its source changed (a mutant)."""
+    path = os.path.join(OPS, "merge_check.py")
+    with open(path, encoding="utf-8") as f:
+        src = f.read()
+    if old is not None:
+        assert src.count(old) == 1, "変異の当て先が 1 つでない：%r" % old
+        src = src.replace(old, new)
+    M = importlib.util.module_from_spec(spec)
+    exec(compile(src, path, "exec"), M.__dict__)
+    return M
+
+
+def _battery917(M, monkeypatch, empty):
+    """Failed expectations (empty = ok). gh is faked first: nothing to find on PATH, no token, no config."""
+    import contextlib
+    import io
+    import shutil
+    import types
+    monkeypatch.setenv("PATH", str(empty))
+    monkeypatch.setenv("GH_CONFIG_DIR", str(empty))
+    for k in ("GH_TOKEN", "GITHUB_TOKEN"):
+        monkeypatch.delenv(k, raising=False)
+    api = {"probe-917": "fake-917"}
+
+    def output(cmd, **k):
+        assert cmd[:2] == ["gh", "api"], cmd
+        return json.dumps(next(v for key, v in api.items() if key in cmd[2])).encode()
+    M.subprocess = types.SimpleNamespace(check_output=output, run=lambda *a, **k: pytest.fail("偽物に無い呼び出し"))
+    M.problem_reasons = lambda *a: []
+    assert shutil.which("gh") is None                                                  # the fake is what is used
+    assert M.subprocess.check_output(["gh", "api", "probe-917"]) == b'"fake-917"'
+
+    f = []
+    bare = "【V 検証】中 | 対象 abc | 要修正\n理由は下"
+    for b in (bare, "【V】要修正", "\n  【V 検証】受けた"):
+        if M.verdict(b) != "UNREAD":
+            f.append("V heading is not UNREAD: %r" % b)
+    for b in ("【C 監修】引き継ぎ：戻します", "【E 品質保証】受けた", "引き継ぎ\n【V 検証】の話", "V：要修正"):
+        if M.verdict(b) is not None:
+            f.append("not a V heading, yet a verdict: %r" % b)
+    oks = [com(C_OK, "2026-12-02T14:02:00Z"), com(E_OK, "2026-12-02T14:03:00Z")]
+    if not M.decide(H, oks)[0]:
+        f.append("control: two OKs pass")
+    if M.decide(H, oks + [com(bare, "2026-12-02T14:04:00Z")])[0]:
+        f.append("a later unreadable V keeps the old OKs")
+    ng = _v("中", (), "要修正", "2026-12-02T14:00:00Z")
+    if M.decide(H, [ng] + oks)[0]:
+        f.append("control: V's NG on this head stays")
+    if M.decide(H, [ng, com(bare, "2026-12-02T14:01:00Z")] + oks)[0]:
+        f.append("a bare V comment removes V's NG on this head")
+
+    api["/files?"] = [{"filename": "tools/ops/x.py", "status": "added", "deletions": 0}]   # an E-only place
+    api["/pulls/9"] = dict(sha=H, body="", labels=[], branch="k/x")
+
+    def main(c_extra):
+        c_ok = com("【C 監修】#9（head `2a0d7a1`）：**判定：OK**" + c_extra, "2026-12-02T14:00:00Z")
+        api["/comments?"] = [c_ok, com(bare, "2026-12-02T14:01:00Z"), com(E_OK, "2026-12-02T14:02:00Z")]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = M.main(["9"])
+        return code, json.loads(out.getvalue())["reasons"]
+    if main("\n方式の同一性：該当なし") != (0, []):
+        f.append("control: E's later OK passes an E-only PR")
+    code, why = main("")
+    if code != 1 or not any("方式の同一性" in x for x in why):
+        f.append("a bare V comment drops C's identity check")
+    return f
+
+
+def test_917_v_heading_is_a_verdict(monkeypatch, tmp_path):
+    assert _battery917(_mc917(), monkeypatch, tmp_path) == []
+
+
+@pytest.mark.parametrize("old,new", [
+    ('return "UNREAD" if not v else', 'return None if not v else'),                      # an unreadable V: not a verdict
+    (' and not body.lstrip().startswith(ROLES["V"]["heading"]):', ':'),                 # the early return as before
+    (' and not bare(c["body"])]', ']'),
+    ('[c for c in comments if not bare(c.get("body", ""))], s)', 'comments, s)'),
+], ids=["unreadable_v_dropped", "early_return", "sticky_guard", "identity_guard"])
+def test_917_mutants_fail(old, new, monkeypatch, tmp_path):
+    assert _battery917(_mc917(old, new), monkeypatch, tmp_path) != []
+
+
+# ---- #917: a refusal stands until the same role's own OK (decide only: fake records, no command at all) ---------------
+OLD = "b" * 40
+
+
+def _battery917n(M, monkeypatch, empty):
+    """Failed expectations (empty = ok). The real gh is made unreachable first; otherwise the test stops here."""
+    import shutil
+    import types
+    monkeypatch.setenv("PATH", str(empty))
+    monkeypatch.setenv("GH_CONFIG_DIR", str(empty))
+    for k in ("GH_TOKEN", "GITHUB_TOKEN"):
+        monkeypatch.delenv(k, raising=False)
+
+    def refuse(*a, **k):
+        raise RuntimeError("この試験は命令を呼ばない")
+    M.subprocess = types.SimpleNamespace(check_output=refuse, run=refuse)
+    assert shutil.which("gh") is None
+    with pytest.raises(RuntimeError):
+        M.subprocess.run(["gh"])
+    assert M.SATISFY == "V"
+
+    def t(n):
+        return "2026-12-02T14:%02d:00Z" % n
+
+    def said(body, n):
+        return com(body, t(n))
+
+    def v(n, word="成る", head=H):
+        return _v("中", V3[:1], word, t(n), head)
+
+    def passes(*comments):
+        return M.decide(H, list(comments), v_check=_vcheck())[0]
+
+    oks = (com(C_OK, t(8)), com(E_OK, t(9)))
+    headless = "【V 検証】要修正\n判定の理由は下"
+    blocked = {
+        # 1: the first line does not name a commit, a later OK
+        "V headless": (said(headless, 0),) + oks,
+        "V headless, the head below": (said("【V 検証】中 | 要修正\n対象 " + H, 0),) + oks,
+        "C headless, V's OK": (said("【C 監修】#498：判定：要修正", 0), v(1)),
+        "判定 on the second line": (said("【C 監修】#498 の確認\n判定：要修正（重要 1）", 0), v(1)),
+        "a comment id is no commit": (said("【C 監修】#498（8200582868 の件）：判定：要修正", 0), v(1)),
+        "headless, then a note of the role": (said(headless, 0), said("【V 検証】受けた\n" + H, 1)) + oks,
+        # 2: V's refusal of this head, then another V comment, then C's and E's OK
+        "then a V note": (v(0, "要修正"), said("【V 検証】受けた\n" + H, 1)) + oks,
+        "then V refuses an older head": (v(0, "要修正"), v(1, "要修正", OLD)) + oks,
+        "then V's OK of an older head": (v(0, "要修正"), v(1, "成る", OLD)) + oks,
+        "equal times, NG first": (v(0, "要修正"), v(0)) + oks,
+        "equal times, OK first": (v(0), v(0, "要修正")) + oks,
+    }
+    passing = {                                                  # the right flows still pass
+        "two OKs": oks,
+        "V: NG, a new head, OK": (v(0, "要修正", OLD), v(1)),
+        "C: NG, a new head, V's OK": (said("【C 監修】#498 head `%s`：判定：要修正" % OLD[:7], 0), v(1)),
+        "E: NG, a new head, E's OK": (said("【E 品質保証】#498 head `%s`：判定：要修正" % OLD[:7], 0),) + oks,
+        "V takes its NG back on this head": (v(0, "要修正"), v(1)),
+        "headless NG, the role's OK": (said(headless, 0), v(1)),
+        "headless NG, the role's OK, a new head": (said("【C 監修】#498：判定：要修正", 0),
+                                                   said("【C 監修】#498 head `%s`：判定：OK" % OLD[:7], 1), v(2)),
+        "a headless note without a refusal": (said("【V 検証】受けた\n" + H, 0),) + oks,
+    }
+    return (["passes: " + k for k, c in blocked.items() if passes(*c)]
+            + ["refused: " + k for k, c in passing.items() if not passes(*c)])
+
+
+def test_917_refusals_stand(monkeypatch, tmp_path):
+    assert _battery917n(_mc917(), monkeypatch, tmp_path) == []
+
+
+@pytest.mark.parametrize("old,new", [
+    ('elif names_none(body) and says_ng(body):', 'elif False:'),
+    ('        body = c["body"]\n', '        body = c["body"]\n        named = None\n'),       # any later comment lifts it
+    ('if names_head(body, head_sha):\n                named = None', 'if True:\n                named = None'),
+    (' or any(NG_RE.match(m.group(1)) for m in JUDGE.finditer(body))', ''),
+    ('h.isdigit() and len(h) >= 9', 'False'),
+    (', verdict(c["body"]) != "OK")', ', False)'),
+], ids=["headless_ignored", "later_comment_lifts", "old_ok_lifts", "first_line_only", "id_is_a_commit", "tie_order"])
+def test_917_standing_mutants_fail(old, new, monkeypatch, tmp_path):
+    assert _battery917n(_mc917(old, new), monkeypatch, tmp_path) != []
