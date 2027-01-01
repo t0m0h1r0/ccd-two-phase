@@ -58,3 +58,17 @@ head.sha256 の下の鍵はファイル名。うち kotei980.json の値を読�
 ## 再現
 
 版ごとに `git show <commit>:design/checks/<道> | sha256sum`、欄の行は同じ出力への `grep -n` と `sed -n`。道と commit は `git log --all --source --name-only -- 'design/checks/980_*yomi*'`。
+
+## 固定の版との照らし（主 N が足した。上の本文は副の紙のまま）
+
+固定の版は、P 統括が票の固定の投稿から控えた物（投稿の番号は N は開いていない）。
+
+| 組 | 固定の版 | 照らした結果 |
+|---|---|---|
+| M4 段 3 | a 23147f7bf95293c3c2435b96757d3ea9c73ebc51／b 07ae3a5c0bce154268931a7ce60359f658c88fc2 | **読んだ台本が違っていた**：固定の版の台本は 980_yomi_a/yomi_a_dan2.py（d9fb7a32ead057f3）と 980_yomi_b/yomi_b_dan2_256.py（a143497bb808835a）。主 N がこの 2 本の欄を引く行を grep で当てて見直した：`E_step.before`・`.after`（a の 6・279 行、b の 8・383・390 行）と `e_G`（b の 463〜464 行）は固定の版にも在る。当たった範囲では、2 つの紙に無い名は無い |
+| S 段 4 | a dee1a9bc61bafcb5af75a6250be354aa9c18947e／b 402e0e132cfdd159c1132b7fe757cf7c3a703d82 | 読んだ版と同じ |
+| S 段 5 | a f75be5c229c204faffc4e81d4d5da102981af7df／b 758bb388423ac7deac5ef631c5300d63a2ecc4d8 | b は同じ版。a は読んだ commit と違うが、台本の中身は同じ（SHA-256 の頭 e0d7d2e2c7b8c819） |
+| G7 段 2 | a b4f7e1e65b65ec5ca7ab9bf6a924d822538df306／b da29840ceb2846487a37934b4fe5b717e00ccadc | 読んだ版と同じ |
+| W 重・B | a 6fc0be5c29b43c87d8b07cb4d545c05b74eeebc3／b e052a9c383c7d3f7e67cbeb2b6f01db52b6a20da | 読んだ版と同じ |
+
+表の中の yomi_a_dan3.py・yomi_b_dan3_256.py は固定の版より後の台本で、そこだけを根拠にした名は無い。
