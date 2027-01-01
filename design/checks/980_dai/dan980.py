@@ -211,7 +211,7 @@ class Dan:
 DAN2 = [f"MA_{d}_36_{p}" for p in "1" for d in "lh"] + ["S2_l_36_1", "S2_h_36_1"] + [f"MA_{d}_36_{p}" for p in "23" for d in "lh"] + ["MC_l_36_1", "MC_h_36_1", "S3_l_36_1", "S3_h_36_1"] + [f"S2_{d}_36_{p}" for p in "23" for d in "lh"]
 MADO = ("2ce70ecf799ae91258b96ebecd49f52327789481", "design/checks/980_mado36.md", "4ea1eeadc8b2ce49cf9ae4ae1a75f0e0f8fdb273a292599ef6b8706a3c53ff04")      # S2 の格子 36 の窓（V 検証。上界 2.5e-12、線 約 1.5e-10）
 KEISAN = ["crest/step"] + ["design/checks/980_dai/" + f for f in ("run980.py", "kn980.py", "kumu980.py", "mondai980.py", "nami980.py", "start145.py", "kotei980.py", "kotei980.json", "gate980.py", "bn980.py", "go980.sh")]      # 段 1・道具の走りと同じでなければならない物
-KIGEN = "2027-01-05T15:00:00Z"      # 計算の枠の終わり（2027-01-06 00:00 JST）
+KIGEN = "2027-01-06T15:00:00Z"      # 計算の枠の終わり（2027-01-07 00:00 JST。ユーザーの承認の延長：8268742271）
 BYOU = dict(S2=(9.8, 2.), MA=(20.8, 2.), S3=(20., 3.), MC=(31., 3.))      # 格子 36 の 1 歩の秒の見積もり（走り、門を 1 歩に均した分）。根拠は README
 class Dan2(Dan):
     """段 2：固定の表 4 節の段 2 のうち、今流す 16 本（M4 a・b 6、c 2、S2 6、S3 2。格子 36、720 歩）。決め：P 統括 8142829513、S2 の窓：V 検証 8142848719。
