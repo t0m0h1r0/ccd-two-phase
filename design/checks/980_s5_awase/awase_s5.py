@@ -960,7 +960,7 @@ def main(kotei, table, oki, erabu):
         h.write("場合\t道\t判定\t割れた項\t期待と違う項\tnote に字が無い\t参考の値の違い\t段 4 の前の語\n")
         h.writelines(f"{r['name']}\t{r['mode']}\t{r['hantei']}\t{' '.join(r['ware'])}\t{' '.join(r['chigai'])}\t{''.join(r['note_nai'])}\t{len(r['sankou'])}\t{r['mae']}\n" for r in gyouretsu)
     print("まとめ " + "・".join(f"{k} {n}" for k, n in sorted(kazu.items())), flush=True)
-    mikomi_nai = [f"{r['name']}[{r['mode']}]" for r in gyouretsu if (r["ware"] and r["wake"] is None) or r["chigai"] and not r["ware"] or r["hantei"] == "落ちた"]
+    mikomi_nai = [f"{r['name']}[{r['mode']}]" for r in gyouretsu if (r["ware"] and r["wake"] is None) or set(r["chigai"]) - set(r["ware"]) or r["hantei"] == "落ちた"]
     print("見込みに無い物 " + (" ".join(mikomi_nai) or "無し"), flush=True)
     print(f"行 {len(gyouretsu)} 秒 {time.time() - t0:.0f} 最大 GB {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20:.2f}", flush=True)
     return 0 if moto_ok and "落ちた" not in kazu else 3
