@@ -1,7 +1,7 @@
-"""#1352: 走りの lambda が定義書の根に居たかを、保存した状態から判じる（紙 kami.md 版 5。まだ一度も流していない）。
+"""#1352: 走りの lambda が定義書の根に居たかを、保存した状態から判じる（紙 kami.md 版 6。版 6 のこの字は一度も流していない）。
 
-判じの式・線・歩の語は、まだ入れていない（T の版 2 と V の判定の後）。judge() は呼ぶと止まり、
-JUDGE_FIXED が False の間は、走りを 1 つも開かずに止まる。
+JUDGE_FIXED が False の間は、走りを 1 つも開かずに止まる（True にする手順は紙の「開く手順」）。
+judge() は JUDGE_FIXED を見ない（対照は直接呼ぶ）。
 
 hanji1352.py --ki TREE --oya64 DIR64 --oya256 DIR256 --kotei REV --out OUT [--akenai name,name]
   TREE   走りの版 7b53d457 の木（読み込む .py は全部、git の中身と照らす）
@@ -10,13 +10,14 @@ hanji1352.py --ki TREE --oya64 DIR64 --oya256 DIR256 --kotei REV --out OUT [--ak
   OUT    出力の置き場（在る出力は上書きしない）
   --akenai  主が「読み終えた」を確かめられなかった走り（開かず、「開いていない」と数える）
 出す物：hanji1352.json（走りごとの語・終わりの語・訳ごとの歩の数と番号）と、
-hanji1352_dm.json（歩ごとの a = A(d_m)、d_m を解いた残り、2 次の形の残り 2 つ、g.r/alpha0）。ほかの値と道は出さない。
+hanji1352_dm.json（歩ごとの順と、紙の 5 節の量。列は DM_COLS）。ほかの値と道は出さない。
 """
 import argparse
 import contextlib
 import hashlib
 import io
 import json
+import math
 import os
 import subprocess
 import sys
@@ -26,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))          # design/checks/1352_lambda_ran に置く前提
 MYPATH = "design/checks/1352_lambda_ran/hanji1352.py"
 KUMI = "1352-lambda-dan1"
-JUDGE_FIXED = False        # judge() を書いて固定する時にだけ True にする
+JUDGE_FIXED = False        # 版 6 では False。True にするのは紙の「開く手順」の 3 だけ
 
 # ---- 固定の字（紙の 1・3 節） ----
 V_S = "7b53d4572e6d6eeab5b2afc6b66b8a6938dfadb9"
@@ -35,6 +36,13 @@ M4_RUNS = ("MA_l_24_1", "MA_h_24_1")
 RUNS = ("S0_l_24_1", "S0_h_24_1", "MA_l_24_1", "MA_h_24_1", "S1_l_24_1", "S1_h_24_1",
         "S2_l_24_1", "S2_h_24_1", "S2_l_24_2", "S2_h_24_2", "S2_l_24_3", "S2_h_24_3")
 M_STEPS, N_GRID, NC_CURVE = 320, 24, 16
+
+# ---- 線の数（紙の 5 節） ----
+ETA = 1e-9                 # 面積の線
+LINE_A = 1e-10             # (a) の相対の線
+KAPPA_PROD = 1.0 / 128     # 順 6
+RHO_LINE, RHO_SIGN = 0.5, 0.25
+ITA, INAI, MIHAN = "仮定の下で居た", "仮定の下で居ない", "未判定"
 
 # 頭の sha256 に在り得る名と、版の木の中の道
 D980, STEP = "design/checks/980_dai/", "crest/step/"
@@ -45,10 +53,8 @@ SHA_PATH = {**{f: D980 + f for f in ("run980.py", "kotei980.py", "kotei980.json"
             "stop.py": STEP + "setups/stop_tau_h4/stop.py"}
 SHA_MUST = ("run980.py", "kotei980.py", "kotei980.json", "stop.py", "r2move.py", "r3o2.py")
 
-# 読む所で決まる訳（上から当てる順）。この後の訳は judge() が返す
-YAKU_READ = ("版", "走りが途中", "欠け", "有限でない")
 # hanji1352_dm.json の列（k のほか）
-DM_COLS = ("a", "res_solve", "res_quad_1", "res_quad_t", "gr_over_alpha0")
+DM_COLS = ("jun", "alpha0", "s", "a", "p", "A0", "rho", "kappa", "t", "lhs_a", "rhs_a", "lhs_b", "rhs_b")
 
 
 def git_bytes(tree, rev, path):
@@ -157,16 +163,10 @@ def loadz(path, key):
 
 
 # ---------------- d_m と歩ごとの数（紙の 4 節） ----------------
-def quantities(RM, curve, cm, c_prev, c1, A0):
-    """(歩の数, d_m)。面積 A と A(d_m) は curve.area_quad、c1 の grad A は gradA（同じ 2 次形式）。
-    d_m を見る行列と右辺は、保存した段の曲線 cm（予測の曲線 c~）の上で作る（c0 の上ではない）"""
+def mgamma(RM, cm):
+    """(M_Gamma(cm), grad A(cm), d_m)。cm の空間の点で、curve_ops_w の字のとおり"""
     import numpy as np
     P = RM.space(cm)
-    d = P["d"]
-    alpha0, s = float(RM.gradA(c_prev) @ d), float(RM.gradA(c1) @ d)
-    a = float(curve.area_quad(RM.cfrom(d)))
-    A1 = float(curve.area_quad(c1))
-    # M_Gamma(c~) と grad A(c~) は curve_ops_w の字（cm の空間の点）のとおり
     ops = RM.curve_ops(P["S"], P["op"])
     gA, Phi = ops[3], ops[5]
     sp = np.hypot(*P["S"].Xp.T)
@@ -174,19 +174,26 @@ def quantities(RM, curve, cm, c_prev, c1, A0):
     MG = np.zeros((2 * NC_CURVE,) * 2)
     for j in range(2):
         MG[j::2, j::2] = Mg
-    r = MG @ d - gA
-    g = np.linalg.solve(MG, RM.gradA(c1))
+    return MG, gA, P["d"]
 
-    def quad(t):
-        """|A(c1 + t d) - A(c1) - t grad A(c1).d - t^2 A(d)| / A0"""
-        return abs(float(curve.area_quad(RM.cfrom(RM.cvec(c1) + t * d))) - A1 - t * s - t * t * a) / A0
 
-    v = dict(alpha0=alpha0, s=s, a=a, p=A1 - A0, A0=A0,
-             res_solve=float(np.linalg.norm(r) / np.linalg.norm(gA)),
-             res_quad_1=quad(1.0),
-             res_quad_t=quad(A0 / alpha0) if alpha0 > 0 else None,         # t = A0/alpha0
-             gr_over_alpha0=float(g @ r) / alpha0 if alpha0 > 0 else None)
-    return v, d
+def quantities(RM, curve, cm, c_prev, c1, A0, d=None):
+    """judge() に渡す歩の数。面積は curve.area_quad、c1 と前の歩の grad A は gradA。
+    (a) の行列と右辺は、保存した段の曲線 cm（予測の曲線 c~）の上で作る。
+    d は対照だけが渡す（(a) は cm のまま当てる）"""
+    import numpy as np
+    MG, gA, dm = mgamma(RM, cm)
+    if d is None:
+        d = dm
+    alpha0, s = float(RM.gradA(c_prev) @ d), float(RM.gradA(c1) @ d)
+    a = float(curve.area_quad(RM.cfrom(d)))
+    A1 = float(curve.area_quad(c1))
+    At = None
+    if alpha0 > 0:                                  # t = A0/alpha0 は順 3 より後だけに要る
+        At = float(curve.area_quad(RM.cfrom(RM.cvec(c1) + (A0 / alpha0) * d)))
+    return dict(d_ok=bool(np.isfinite(d).all()),
+                lhs_a=float(np.linalg.norm(MG @ d - gA)), rhs_a=LINE_A * float(np.linalg.norm(gA)),
+                alpha0=alpha0, s=s, a=a, A0=A0, A1=A1, p=A1 - A0, At=At)
 
 
 def read_step(RM, curve, rundir, k, A0):
@@ -197,15 +204,12 @@ def read_step(RM, curve, rundir, k, A0):
         c_prev = loadz(f"{rundir}/s_{k - 1:03d}.npz", "c1")
         c1 = loadz(f"{rundir}/s_{k:03d}.npz", "c1")
     except Exception:                      # 無い・壊れた・欄が無い（例外の字は出さない）
-        return "欠け", None
+        return "欄", None
     if any(q.shape != (NC_CURVE,) for q in (cm, c_prev, c1)):
-        return "欠け", None
+        return "欄", None
     if not all(np.isfinite(q).all() for q in (cm, c_prev, c1)):
-        return "有限でない", None
-    v, _ = quantities(RM, curve, cm, c_prev, c1, A0)
-    if not all(np.isfinite(q) for q in v.values() if q is not None):
-        return "有限でない", None
-    return None, v
+        return "欄", None
+    return None, quantities(RM, curve, cm, c_prev, c1, A0)
 
 
 def read_run(RM, curve, rundir, name, table, M=M_STEPS):
@@ -217,49 +221,86 @@ def read_run(RM, curve, rundir, name, table, M=M_STEPS):
     try:
         A0 = float(curve.area_quad(loadz(f"{rundir}/s_000.npz", "c1")))
     except Exception:
-        A0 = None
+        A0 = None                           # 面積の欄には替えない
     steps = {}
     for k in range(1, M + 1):
         if k not in seen:
             steps[k] = ("走りが途中", None)
         elif k in twice or A0 is None:
-            steps[k] = ("欠け", None)
+            steps[k] = ("欄", None)
         else:
             steps[k] = read_step(RM, curve, rundir, k, A0)
     return dict(name=name, M=M, end=end, steps=steps)
 
 
-# ---------------- 判じ（未実装） ----------------
+# ---------------- 判じ（紙の 5 節。固定は V 検証） ----------------
+def derive(v):
+    """t・rho・kappa と (b) の左辺・右辺。alpha0 > 0 でない時は数えない（None）"""
+    if not v["alpha0"] > 0:
+        return dict(t=None, rho=None, kappa=None, lhs_b=None, rhs_b=None)
+    al, s, a, A0 = v["alpha0"], v["s"], v["a"], v["A0"]
+    t = A0 / al
+    At = v["At"] if v["At"] is not None else math.nan
+    return dict(t=t, rho=s / al, kappa=abs(a) * A0 / al / al,
+                lhs_b=abs(At - v["A1"] - t * s - t * t * a), rhs_b=ETA * A0)
+
+
 def judge(v):
-    """1 歩の語と訳。v = quantities() の歩の数。返す形は (語, 訳か None)。
-    式・線・歩の語は未固定（T の版 2 の表は V の判定の後に、紙の 5 節と同時にここだけに書く）。"""
-    raise NotImplementedError("judge is not fixed yet")
+    """1 歩の (順, 語, 訳 か None)。v = quantities() の歩の数。上から当たる物 1 つ"""
+    w = derive(v)
+    nums = [v[q] for q in ("lhs_a", "rhs_a", "alpha0", "s", "a", "A0", "p")]
+    nums += [x for x in w.values() if x is not None]
+    if not v["d_ok"] or not all(math.isfinite(x) for x in nums):
+        return 1, MIHAN, "欄"
+    if v["lhs_a"] > v["rhs_a"]:
+        return 2, MIHAN, "行列"
+    if v["alpha0"] <= 0:
+        return 3, MIHAN, "前提"
+    if w["lhs_b"] > w["rhs_b"]:
+        return 4, MIHAN, "積み方"
+    if w["kappa"] <= ETA:
+        return 5, MIHAN, "1 次式と分けられない"
+    if (w["kappa"] + ETA) * ETA >= KAPPA_PROD:
+        return 6, MIHAN, "2 つの実根が在ると言えない"
+    if abs(v["p"]) > ETA * v["A0"]:
+        sign = "正" if w["rho"] > RHO_SIGN else "負" if w["rho"] < -RHO_SIGN else "不明"
+        return 7, MIHAN, "面積が合わない・" + sign
+    if abs(w["rho"]) < RHO_LINE:
+        return 8, MIHAN, "傾きが小さい"
+    if w["rho"] >= RHO_LINE:
+        return 9, ITA, None
+    if w["rho"] <= -RHO_LINE:
+        return 10, INAI, None
+    raise AssertionError("no row of the table matched")
 
 
 def run_result(ita, inai, mihan, M, end):
     if inai:
-        return "居ない"
+        return INAI
     if len(ita) == M and not mihan and end == "done":
-        return "居た"
-    return "未判定"
+        return ITA
+    return MIHAN
 
 
 def judge_run(r):
-    ita, inai, mihan = [], [], {}
+    ita, inai, mihan, rows = [], [], {}, []
     for k, (why, v) in r["steps"].items():
         if why is None:
-            word, why = judge(v)
+            jun, word, why = judge(v)
+            u = {**v, **derive(v), "jun": jun}
+            rows.append([k] + [u[q] for q in DM_COLS])
         else:
-            word = "未判定"
-        if word == "居た":
+            word = MIHAN
+        if word == ITA:
             ita.append(k)
-        elif word == "居ない":
+        elif word == INAI:
             inai.append(k)
         else:
             mihan.setdefault(why, []).append(k)
-    return dict(name=r["name"], word=run_result(ita, inai, mihan, r["M"], r["end"]), end=r["end"], M=r["M"],
-                n_ita=len(ita), n_inai=len(inai), n_mihan={y: len(q) for y, q in mihan.items()},
-                k_inai=inai, k_mihan=mihan)
+    res = dict(name=r["name"], word=run_result(ita, inai, mihan, r["M"], r["end"]), end=r["end"], M=r["M"],
+               n_ita=len(ita), n_inai=len(inai), n_mihan={y: len(q) for y, q in mihan.items()},
+               k_inai=inai, k_mihan=mihan)
+    return res, rows
 
 
 def run(a):
@@ -290,8 +331,8 @@ def run(a):
         else:
             m4 = name in M4_RUNS
             r = read_run(RM, curve, os.path.join(oya[256 if m4 else 64], name), name, tables[V_M4 if m4 else V_S])
-            dm[name] = [[k] + [v[q] for q in DM_COLS] for k, (_, v) in r["steps"].items() if v]
-            res.append(judge_run(r))
+            q, dm[name] = judge_run(r)
+            res.append(q)
         q = res[-1]
         print(name, q["word"], q.get("end"), "居た %s 居ない %s" % (q.get("n_ita"), q.get("n_inai")),
               q.get("n_mihan", {}), flush=True)
