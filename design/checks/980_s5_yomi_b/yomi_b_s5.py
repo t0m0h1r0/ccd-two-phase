@@ -318,13 +318,13 @@ def main(dan1, dan2, dan3, dan4, dan5, han, mae4, kotei, hyou, out):
     for q in B + E:                              # 段 4 までの台本の note のうち、段 5 を読んだ後に合わなくなる字だけを落とす
         q.chui = [c.replace("（48→60 の組は流していない）", "").replace("（48・60 の組は当てていない）", "") for c in q.chui]
     G = yomu5(dan5, han, aite, C, E, hs, kz, ks, warui)
-    runs, sai, pairs = {}, {}, {}
+    runs, sai, pairs, kumi_na = {}, {}, {}, {2: "24_36", 4: "36_48", 5: "48_60"}
     for dan, H in ((1, A), (2, B), (3, C), (4, E), (5, G)):
         for q in H:
             runs[q.name] = dict(dan=dan, hyou_ok=q.hyou_ok, complete=q.complete and not getattr(q, "aite_dame", False), lines=q.lines, F=q.F, ident_dn_max=q.ident, p_RA_max=q.pA, p_nominalR_max=q.pR)
             sai[q.name] = dict(row=q.row, word=q.word, wake=q.wake, chui=q.chui, **q.sai)
             if "sen6" in q.sai:
-                pairs[f"{q.name.split('_')[1]}_{q.name.split('_')[3]}_{({2: '24_36', 4: '36_48', 5: '48_60'})[dan]}"] = q.sai["sen6"]
+                pairs[f"{q.name.split('_')[1]}_{q.name.split('_')[3]}_{kumi_na[dan]}"] = q.sai["sen6"]
     for H, gs in ((E, ("24_36", "36_48")), (G, ("48_60",))):
         for q in H:
             if q.invalid:
