@@ -757,7 +757,9 @@ def judge_group(runs, exact_agg, tool_gates, head_gates):
 def run_kumi(a):
     sha = check_sha(a.expect_sha, True)
     need_flag(a.hiraku)
-    dirs = {36: a.dir36, 48: a.dir48, 60: a.dir60}
+    if (a.group == "c0") != bool(a.ta_sha):
+        raise SystemExit("止まる：--ta-sha は、組 c0（n60_run の在る組）にだけ、必ず渡す")
+    dirs ={36: a.dir36, 48: a.dir48, 60: a.dir60}
     if a.dir24:
         dirs[24] = a.dir24
     out = check_out(a.out, list(dirs.values()))
