@@ -1,6 +1,6 @@
 #!/bin/bash
 # 計算の台帳の唯一の入口（本体は同じ場所の budget.py。使い方と置き方は ledger.md）：
-#   ledger.sh run NAME CORE_HOURS GB -- COMMAND ... | ask NAME CORE_HOURS GB | done NAME | other NAME HOURS | meter | loose | show
+#   ledger.sh run NAME CORE_HOURS GB -- COMMAND ... | ask NAME CORE_HOURS GB | done NAME | other NAME HOURS | meter | hold PID | loose | show
 # このホストの値は、git の外の 1 つの設定 /opt/arh-tool-local/ledger.conf だけから読む。呼ぶ側の環境変数では替えられない
 # （別の置き場・狭い範囲で呼ぶと、全部の役で 1 つの枠にならないため）。どれかが無い・形が違う時は始めない。
 set -u
