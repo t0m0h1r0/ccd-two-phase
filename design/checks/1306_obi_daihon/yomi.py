@@ -1,10 +1,9 @@
-"""#1306 帯の読みの台本（design/checks/945_obi_sekkei.md の版 5。試しの形は katachi.md）。
+"""#1306 帯の読みの台本（design/checks/945_obi_sekkei.md の版 6。試しの形は katachi.md）。
 
 流し方（cwd はどこでもよい。置き場は読むだけ。--out は新しいファイル）：
   ① genmitsu  厳密な界面の a_j と道具の行（道具 1・道具 2・対照 k）。走りの置き場を受け取らない。
   ② ichi      格子 60 の 1 状態の秒・メモリ・床の門だけ。帯の値は出さない。
   ③ kumi      組の読み（1 組）。
-  matome      4 組の ③ の出力をまとめる（3.4 節）。走りは開かない。
 走りの置き場を開くのは、②③で --hiraku が在る時だけ。②③は --expect-sha（固定した台本の SHA-256）が要る。
 
 定め：e = y_m - Pi_m u(t_m)、k = Pi_m u - u、e+k = y_m - u、e-k = y_m + u - 2 Pi_m u。Pi_m は、曲線 cm から組み直した段の空間
@@ -24,9 +23,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STEP_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "..", "crest", "step"))
 
 GRIDS = (36, 48, 60)
-STEPS = {24: 24, 36: 54, 48: 96, 60: 150}
+STEPS = {36: 54, 48: 96, 60: 150}
 TEND, RAD, CENTER = 0.075, 0.26, (0.5473, 0.5119)
-GROUPS = {"r1000": (1000.0, 0.0), "p03": (100.0, 0.3), "m03": (100.0, -0.3), "c0": (100.0, 0.0)}   # 組 -> (密度比, 置き方)
+GROUPS = {"r1000": (1000.0, 0.0)}                       # 組 -> (密度比, 置き方)
 MAIN_GROUP = "r1000"
 PHASES = ("L", "H")
 PH_NAME = {"L": "軽い相", "H": "重い相"}
@@ -105,7 +104,7 @@ def slope(a1, k1, a2, k2):
 
 def slopes3(per_grid):
     """per_grid = {格子: (a の 3 つ（j 1,2,3）, kappa の 3 つ)} -> (主 [P_j1, P_j2, P_j3], 確かめ j=2 の [P36_48, P48_60])。
-    語に使う格子は 36・48・60 だけ（ほかを渡すと受け付けない）。欠けた格子の傾きは None。"""
+    格子は 36・48・60 だけ（ほかを渡すと受け付けない）。欠けた格子の傾きは None。"""
     extra = set(per_grid) - set(GRIDS)
     if extra:
         raise ValueError(f"語に使わない格子を渡した：{sorted(extra)}")
@@ -118,7 +117,7 @@ def slopes3(per_grid):
 
 
 # ====================================================================================================
-# 2. 語・門・まとめ
+# 2. 語・門
 # ====================================================================================================
 def _fin(v):
     return v is not None and math.isfinite(v)
@@ -185,16 +184,9 @@ def gate_head(head, N, r, shift):
     return bad
 
 
-def gate_version(shas, ta_sha=None):
-    """shas = {36: 頭の sha256 の辞書, 48: ..., 60: ...}。既定は 3 つが同じ。
-    ta_sha を渡した組（n60_run の在る組）は、60 が ta.py の版：60 の ta.py の SHA がそれと同じで、
-    36・48 と共通の名の SHA が一致し、36 と 48 は全部一致。"""
-    if shas[36] != shas[48]:
-        return False
-    if ta_sha is None:
-        return shas[60] == shas[36]
-    common = set(shas[60]) & set(shas[36])
-    return shas[60].get("ta.py") == ta_sha and bool(common) and all(shas[60][f] == shas[36][f] for f in common)
+def gate_version(shas):
+    """shas = {36: 頭の sha256 の辞書, 48: ..., 60: ...}。3 つが同じ。"""
+    return shas[36] == shas[48] == shas[60]
 
 
 def gate_area_match(run_a, exact_a):
@@ -260,17 +252,6 @@ def group_sentence(final):
             parts.append(f"{PH_NAME[ph]}：{w}" + (f"（{'・'.join(why)}）" if why else ""))
         body = W_UNREAD + "。" + "、".join(parts)
     return PREFIX + "、" + body
-
-
-def four_groups(finals):
-    """finals = {組の名: {相: (語, 訳)}}（4 組ちょうど）-> まとめの文の並び。"""
-    if set(finals) != set(GROUPS):
-        raise ValueError(f"4 組がそろわない：{sorted(finals)}")
-    same = all(len({finals[g][ph][0] for g in GROUPS}) == 1 for ph in PHASES)
-    if same:
-        first = group_sentence(finals[MAIN_GROUP])
-        return ["今の格子の、この問題の 4 組で：" + first, f"主の組（{MAIN_GROUP}）：{first}"]
-    return ["組で替わる"] + [f"{g}{'（主の組）' if g == MAIN_GROUP else ''}：{group_sentence(finals[g])}" for g in GROUPS]
 
 
 # ====================================================================================================
@@ -557,7 +538,7 @@ def exact_grid(mod, N, M, Nc, shift, r, deadline, T=TEND, R=RAD, center=CENTER):
 
 
 def exact_tool_gates(agg):
-    """agg = {格子: {"area"・"one"・"exp"・"k": {相: 7}}} -> (門の合否, 傾きの記録)。格子 24 は見ない。"""
+    """agg = {格子: {"area"・"one"・"exp"・"k": {相: 7}}} -> (門の合否, 傾きの記録)。"""
     rec = {}
     t1_k, t1_p, t2, ck = [], [], True, True
     for ph in PHASES:
@@ -581,8 +562,6 @@ def run_genmitsu(a):
     mod = load_step()
     r, shift = GROUPS[a.group]
     nc = {36: a.nc36, 48: a.nc48, 60: a.nc60}
-    if a.nc24:
-        nc[24] = a.nc24
     dl = Deadline(a.max_sec)
     grids = {n: exact_grid(mod, n, STEPS[n], nc[n], shift, r, dl) for n in sorted(nc)}
     agg = {n: g["agg"] for n, g in grids.items()}
@@ -725,7 +704,7 @@ def grid_records(g, T=TEND):
 
 
 def judge_group(runs, exact_agg, tool_gates, head_gates):
-    """runs = {36・48・60: run_grid の返し}（24 は入れない）、exact_agg = {格子: ① の agg}、head_gates = {名: 合否}。"""
+    """runs = {36・48・60: run_grid の返し}、exact_agg = {格子: ① の agg}、head_gates = {名: 合否}。"""
     agg = {n: aggregate(g) for n, g in runs.items()}
     run_a, ex_a = {}, {}
     for n in GRIDS:
@@ -757,11 +736,7 @@ def judge_group(runs, exact_agg, tool_gates, head_gates):
 def run_kumi(a):
     sha = check_sha(a.expect_sha, True)
     need_flag(a.hiraku)
-    if (a.group == "c0") != bool(a.ta_sha):
-        raise SystemExit("止まる：--ta-sha は、組 c0（n60_run の在る組）にだけ、必ず渡す")
     dirs ={36: a.dir36, 48: a.dir48, 60: a.dir60}
-    if a.dir24:
-        dirs[24] = a.dir24
     out = check_out(a.out, list(dirs.values()))
     r, shift = GROUPS[a.group]
     with open(a.genmitsu, encoding="utf-8") as fh:
@@ -779,7 +754,7 @@ def run_kumi(a):
     times_ok = numbers_ok and all(gate_times([read_time(dirs[n], m, a.hiraku) for m in range(1, STEPS[n] + 1)], STEPS[n]) for n in GRIDS)
     head_gates = {"組のそろい：状態の数": numbers_ok, "組のそろい：段の時刻": times_ok,
                   "組のそろい：頭の設定": not any(bad_head[n] for n in GRIDS),
-                  "組のそろい：台本の版": gate_version({n: heads[n]["sha256"] for n in GRIDS}, a.ta_sha)}
+                  "組のそろい：台本の版": gate_version({n: heads[n]["sha256"] for n in GRIDS})}
     base = dict(head=dict(mode="kumi", script_sha256=sha, group=a.group, r=r, shift=shift, run_sha256={str(n): heads[n]["sha256"] for n in dirs},
                           bad_head_keys={str(n): v for n, v in bad_head.items()}))
     if not all(head_gates.values()):                     # 組がそろわなければ、値を開かない
@@ -790,34 +765,14 @@ def run_kumi(a):
     dl = Deadline(a.max_sec)
     runs = {n: run_grid(dirs[n], n, STEPS[n], heads[n]["Nc"], r, a.hiraku, dl) for n in GRIDS}
     res = judge_group(runs, exact_agg, ex["tool_gates"], head_gates)
-    extra = {}
-    if 24 in dirs:                                       # 格子 24 は記録だけ
-        if bad_head[24] or not gate_states(state_numbers(dirs[24], a.hiraku), STEPS[24]):
-            extra["grid24"] = dict(skipped="頭の設定か状態の数が合わない")
-        else:
-            runs[24] = run_grid(dirs[24], 24, STEPS[24], heads[24]["Nc"], r, a.hiraku, dl)
-            extra["grid24"] = dict(bad_w=runs[24]["bad_w"])
     agg = {n: aggregate(g) for n, g in runs.items()}
     write_new(out, dict(
-        base, **res, **extra, opened_values=True,
+        base, **res, opened_values=True,
         records=value_records(agg, ("e", "ep", "em", "k")),
         step_records={str(n): grid_records(g) for n, g in runs.items()},
         series={str(n): dict(series=g["series"], cuts=g["cuts"], bad_w=g["bad_w"]) for n, g in runs.items()},
         module_sha256=module_shas(load_step()), secs=time.time() - dl.t0, peak_GB=peak_gb()))
     print("書いた：", out)
-
-
-def run_matome(a):
-    finals, shas = {}, set()
-    for path in a.inputs:
-        with open(path, encoding="utf-8") as fh:
-            d = json.load(fh)
-        finals[d["head"]["group"]] = {ph: (d["final"][ph][0], list(d["final"][ph][1])) for ph in PHASES}
-        shas.add(d["head"]["script_sha256"])
-    if len(a.inputs) != 4 or len(shas) != 1:
-        raise SystemExit("止まる：4 組の出力が 1 つずつ要り、台本の版が同じでなければならない")
-    for line in four_groups(finals):
-        print(line)
 
 
 def parser():
@@ -834,7 +789,6 @@ def parser():
     common(s)
     for n in GRIDS:
         s.add_argument(f"--nc{n}", type=int, required=True, help=f"格子 {n} の走りの曲線の係数の数")
-    s.add_argument("--nc24", type=int, default=0, help="格子 24 の記録も作る時")
     s = sub.add_parser("ichi", allow_abbrev=False)
     common(s)
     s.add_argument("--dir60", required=True)
@@ -844,12 +798,8 @@ def parser():
     common(s)
     for n in GRIDS:
         s.add_argument(f"--dir{n}", required=True)
-    s.add_argument("--dir24", default=None)
     s.add_argument("--genmitsu", required=True, help="① の出力")
-    s.add_argument("--ta-sha", default=None, help="格子 60 が setups/ta.py の版の組（c0）だけ：公開の記録の ta.py の SHA-256")
     s.add_argument("--hiraku", action="store_true", help="読みの許しの旗")
-    s = sub.add_parser("matome", allow_abbrev=False)
-    s.add_argument("inputs", nargs=4)
     return p
 
 
@@ -858,7 +808,7 @@ def main(argv=None):
     if getattr(a, "mem_gb", 0):
         lim = int(a.mem_gb*2**30)
         resource.setrlimit(resource.RLIMIT_AS, (lim, resource.getrlimit(resource.RLIMIT_AS)[1]))
-    dict(genmitsu=run_genmitsu, ichi=run_ichi, kumi=run_kumi, matome=run_matome)[a.mode](a)
+    dict(genmitsu=run_genmitsu, ichi=run_ichi, kumi=run_kumi)[a.mode](a)
 
 
 if __name__ == "__main__":
