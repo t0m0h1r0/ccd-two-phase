@@ -1,14 +1,18 @@
 """#1310: count the dropped short intervals / curve pieces / length-side items of the #980 runs from the saved curves only (no step is re-run).
 The counters are those of #1293: design/checks/1293_sute/kazoe980.py is executed up to its "# ---- output" line (same code objects watched, same records). Paper: README.md.
 kazoe_jotai.py OUT taisho TREE                      : controls (synthetic curves only, no run directory is opened); OUT/taisho.json; exit 1 if one fails
-kazoe_jotai.py OUT kazoe TREE STATES --hashiri      : STATES = directory of one run of #1293 (its last part is the run name); reads s_%03d.npz (c1, cells) and st_%03d.npz (cm) only; OUT/jotai.jsonl
-kazoe_jotai.py OUT awase J1 K1 J2 K2 J3 K3 --hashiri : J = jotai.jsonl, K = kazoe.jsonl of #1293, the 3 runs; OUT/awase.md with the word of README.md (standard library only)
+kazoe_jotai.py OUT kazoe TREE STATES [n] --hashiri  : STATES = directory of one run of #1293 (its last part is the run name); reads s_%03d.npz (c1, cells) and st_%03d.npz (cm) only; OUT/jotai.jsonl.
+    n = only for the run that was cut (MA_l_24_1): the last step whose state was confirmed equal to the original run; counts steps 0..n, no energy call, head done = false. n is given by the run, not chosen (README.md 3.2)
+kazoe_jotai.py OUT awase J1 K1 J2 K2 n --hashiri     : J = jotai.jsonl, K = kazoe.jsonl of #1293, of S0_l_24_1 (all steps) and MA_l_24_1 (steps 0..n); OUT/awase.md with the word of README.md (standard library only). G7 is not compared
 taisho and kazoe are started through TREE/crest/step/envgate.py (README.md section 5). Without --hashiri no run directory and no record of a run is opened."""
-import sys, os, json, hashlib
+import sys, os, json, hashlib, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__)); KAZOE = os.path.join(HERE, "..", "1293_sute", "kazoe980.py"); KAZOE = os.path.normpath(KAZOE)
 MARK_END = "# ---- output"
 RUNS = ("S0_l_24_1", "MA_l_24_1", "P0_l_24_1")          # the 3 runs of #1293. Other runs (grids 36, 48) need a separate permission (#1310, "しない事")
+FULL, CUT = "S0_l_24_1", "MA_l_24_1"                    # compared: FULL on all counted steps, CUT on steps 0..n only (#1293 8281393312). P0 (G7) has no partner
+ITER = "`c1` の Newton、解の直し・停止の線の足し、中点写像、Theta の合わせ"   # places that occur only inside the iterations (README.md 1), always named with a count
+G7_NOTE = "S と M4 の途中までで照らした数え方を、照らさずに G7 へ当てた"
 INTS = ("calls", "evaluated", "dropped", "crossed", "snapped", "snap_nonzero", "snap_inside", "invariant_broken")   # the line: all equal
 MAXS = ("longest_dropped", "snap_max")                   # shown beside, not part of the line
 ORIGINS = ("mondai", "first", "home", "pm", "pts", "p1", "energy")
@@ -41,6 +45,15 @@ def origins(drops):
         out.append(o)
     return out
 
+def upto(drops, n):
+    """the records of a cut run that are compared: steps 0..n, without home booked to step n (it is built after step n, before step n+1; the rebuilt side does not count it)"""
+    return [d for d, o in zip(drops, origins(drops)) if d["step"] <= n and not (d["step"] == n and o == "home")]
+
+def need_states(states, n):
+    """s_000..s_n and st_001..st_n exist"""
+    miss = [f for f in [f"s_{i:03d}.npz" for i in range(n + 1)] + [f"st_{i:03d}.npz" for i in range(1, n + 1)] if not os.path.isfile(os.path.join(states, f))]
+    assert not miss, ("states are missing up to the last step to be counted", n, miss[:4], len(miss))
+
 def table(drops):
     t = {}
     for d, o in zip(drops, origins(drops)):
@@ -64,7 +77,7 @@ def compare(a, b):
     return g
 
 def word(per_run):
-    """README.md 3.3. per_run = 3 results of compare()"""
+    """README.md 3.3. per_run = results of compare(), one per run"""
     groups = sorted(set().union(*per_run))
     if any(o == "other" for *_, o in groups): return "語なし（道具の故障：呼び出しの所を分けられない）", [], []
     good = [q for q in groups if all(g.get(q, [0, 0])[1] == 0 for g in per_run)]
@@ -73,22 +86,29 @@ def word(per_run):
     return ("一部だけ" if any(judged(*q) for q in good) else "出せない"), good, bad
 
 def awase(out, files):
-    assert len(files) == 6, "J1 K1 J2 K2 J3 K3"
-    per, lines, names = [], [], []
-    for j, k in zip(files[::2], files[1::2]):
+    assert len(files) == 5, "J1 K1 J2 K2 n"
+    n = int(files[4]); assert n >= 1
+    per, lines, names, span = [], [], [], {}
+    for j, k in zip(files[:4:2], files[1:4:2]):
         hj, dj = read_jsonl(j); hk, dk = read_jsonl(k)
-        assert hj and hk and hj["done"] and hk["done"], ("a side is not complete: no word", j, k)
-        assert hj["last_step"] == hk["last_step"] and hj["N"] == hk["N"] and hj["kazoe_sha256"] == hk["kazoe_sha256"], ("not the same run or counter: no word", j, k)
+        assert hj and hk and hj["N"] == hk["N"] and hj["kazoe_sha256"] == hk["kazoe_sha256"], ("not the same run or counter: no word", j, k)
+        if hj["run"] == CUT:      # the cut run: never treated as complete
+            assert not hj["done"] and not hk["done"] and hj["upto"] == hj["last_step"] == n and hk["last_step"] >= n, ("not the cut run up to step n: no word", j, k)
+            dj, dk = upto(dj, n), upto(dk, n); span[CUT] = f"{CUT} は歩 1〜{n}（歩 0 の用意も照らす。切れた走りで、完走していない）"
+        else:
+            assert hj["done"] and hk["done"] and hj["last_step"] == hk["last_step"] and hj.get("upto") is None, ("a side is not complete: no word", j, k)
+            span[hj["run"]] = f"{hj['run']} は数えた歩の全部（歩 0〜{hj['last_step']}）"
         names.append(hj["run"]); per.append(compare(dj, dk))
-        lines += ["", f"## {hj['run']}（歩 0〜{hj['last_step']}）", "| 行の鍵 | 呼び元 | 出どころ | 判定か参考か | 照らした歩の数 | 違う歩の数 | 最初の違う歩 | #1293 で捨てが在る歩の数 | 最大の値が違う歩の数 |", "|" + " --- |"*9]
+        lines += ["", f"## {span[hj['run']]}","| 行の鍵 | 呼び元 | 出どころ | 判定か参考か | 照らした歩の数 | 違う歩の数 | 最初の違う歩 | #1293 で捨てが在る歩の数 | 最大の値が違う歩の数 |", "|" + " --- |"*9]
         for q, r in per[-1].items(): lines.append(f"| {q[0]} | {q[1] or '直'} | {q[2]} | {'判定' if judged(*q) else '参考'} | {r[0]} | {r[1]} | {'-' if r[2] is None else r[2]} | {r[3]} | {r[4]} |")
-    assert sorted(names) == sorted(RUNS), ("the 3 runs of #1293, each once", names)
+    assert sorted(names) == sorted((FULL, CUT)), ("FULL and CUT, each once", names)
     w, good, bad = word(per); zero = not any(r[3] for g in per for r in g.values())
-    top = [f"# 状態からの数えと #1293 の照らし（#1310）", "", f"語：{w}"]
+    scope = f"照らした範囲：{span[FULL]}、{span[CUT]}。G7 は照らしていない。"
+    top = [f"# 状態からの数えと #1293 の照らし（#1310）", "", f"語：{w}（{scope}）", f"反復の途中にだけ在る捨て（数えられない所）：{ITER}。", f"G7 を数える時に添える字：{G7_NOTE}。"]
     if bad: top.append("一致しない呼び出し（鍵・呼び元・出どころ）：" + "、".join(f"{a}・{b or '直'}・{c}" for a, b, c in bad))
-    if zero: top.append("#1293 の 3 本の捨ては全部の歩で 0。捨ての数の一致は 0 どうしだけで、中身の在る一致は調べた数ほかの欄である。")
+    if zero: top.append("照らした #1293 の 2 本の捨ては、照らした歩の全部で 0。捨ての数の一致は 0 どうしだけで、中身の在る一致は調べた数ほかの欄である。")
     os.makedirs(out, exist_ok=True); open(out + "/awase.md", "w", encoding="utf-8").write("\n".join(top + lines) + "\n")
-    print("語：", w, "／一致しない呼び出しの数", len(bad)); return 0
+    print("語：", w, "／", scope, "／一致しない呼び出しの数", len(bad)); return 0
 
 # ---------------- rebuilding the calls (needs the run environment) ----------------
 NS = {}
@@ -126,7 +146,7 @@ def homing(c_prev, cells_prev, cells_now, N):
     if np.abs(k).max() < N//8:
         assert not d.any(), "the cells moved although home does not act"; return None, c_prev
     moved = c_prev - complex(*k)/N
-    assert not d.any() or (d == k).all(), ("cells moved by something else than home's vector", d.tolist(), k.tolist())
+    assert not d.any() or (d == k).all(), "cells moved by something else than home's vector"      # no values: they would tell where the drop is
     return moved, (moved if d.any() else c_prev)          # shift() returned None: the space was built, the state stayed
 
 def dump(path, head):
@@ -135,7 +155,7 @@ def dump(path, head):
         for o in NS["DROP"].values(): f.write(json.dumps(dict(drop=o)) + "\n")
     os.replace(path + ".tmp", path)
 
-def kazoe(out, tree, states):
+def kazoe(out, tree, states, n=None):
     import numpy as np
     states = os.path.realpath(states); name = os.path.basename(states); out = os.path.abspath(out)
     assert name in RUNS, ("only the 3 runs of #1293", name)
@@ -146,21 +166,23 @@ def kazoe(out, tree, states):
         with np.load(f"{states}/s_{i:03d}.npz", allow_pickle=False) as q: return q["c1"].copy(), q["cells"].copy()
     def cm(i):
         with np.load(f"{states}/st_{i:03d}.npz", allow_pickle=False) as q: return q["cm"].copy()
-    assert os.path.exists(f"{states}/st_{M:03d}.npz") and os.path.exists(f"{states}/s_{M:03d}.npz"), "the run is not complete"
+    assert n is None or (name == CUT and 1 <= n < M), ("n is only for the cut run, 1 <= n < M", name, n)
+    last = M if n is None else n
+    need_states(states, last)                              # without n: the run is complete
     os.makedirs(out, exist_ok=True)
     c, cells = s(0); NS["STEP"] = 0
     if kind[0] == "M": o_mondai(c)
     o_first(c, kind[0] in "MPW")
-    for k in range(1, M + 1):
+    for k in range(1, last + 1):
         c1, cells1 = s(k); NS["STEP"] = k - 1             # home runs before the counter of step k is set
         if kind != "W": built, c0 = homing(c, cells, cells1, N)
         else: built, c0 = None, c
         if built is not None: o_home(built)
         NS["STEP"] = k; o_pm(cm(k)); o_pts(c0); o_p1(c1)
         c, cells = c1, cells1
-    o_energy(c)
-    head = dict(done=True, run=name, last_step=M, N=N, kazoe_sha256=sha(KAZOE), jotai_sha256=sha(os.path.abspath(__file__)), numpy=np.__version__, python=sys.version.split()[0], threads=os.environ.get("OMP_NUM_THREADS"))
-    dump(out + "/jotai.jsonl", head); print("counted", name, "steps", M); return 0
+    if n is None: o_energy(c)                             # a cut run has no closing energy call
+    head = dict(done=n is None, upto=n, run=name, last_step=last, N=N, kazoe_sha256=sha(KAZOE), jotai_sha256=sha(os.path.abspath(__file__)), numpy=np.__version__, python=sys.version.split()[0], threads=os.environ.get("OMP_NUM_THREADS"))
+    dump(out + "/jotai.jsonl", head); print("counted", name, "steps", M if n is None else f"1..{n} (the run is not complete)"); return 0
 
 def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest()
 
@@ -203,8 +225,23 @@ def taisho(out, tree):
     ok("compare: origins swapped", w([dict(J[0], evaluated=6), J[1], J[2]], [K[0], dict(K[1], evaluated=6), K[2]]) == "一部だけ")
     ok("compare: nothing equal", w([dict(o, evaluated=6) for o in J], K) == "出せない")
     ok("compare: unknown caller", w(J, K + [rec(1, "x.py:f:1")]).startswith("語なし"))
+    # cut run: only steps 0..n are compared, and a missing state up to n stops (made records and empty files in a new directory under OUT)
+    wn = lambda j, k: w(upto(j, 1), upto(k, 1))
+    after = K + [rec(2, "step_with_kn:step:3")]
+    ok("cut: records after n are not compared", wn(J, after) == "出せる（一致）" and w(J, after) != "出せる（一致）")
+    ok("cut: a difference at step n is seen", wn([dict(J[0], dropped=1)] + J[1:], K) == "一部だけ")
+    ok("cut: home booked to step n is not compared", wn(J, K + [rec(1, "run980.py:shift:1")]) == "出せる（一致）")
+    ok("cut: home before step n is compared", wn(J, K + [rec(0, "run980.py:shift:1")]) == "一部だけ")
+    os.makedirs(out, exist_ok=True); fake = tempfile.mkdtemp(prefix="nise_", dir=out)
+    for f in ("s_000", "s_001", "s_002", "st_001", "st_002"): open(f"{fake}/{f}.npz", "w").close()
+    def stops():
+        try: need_states(fake, 2); return False
+        except AssertionError: return True
+    ok("cut: states up to n accepted", not stops())
+    for f in ("s_002", "st_002"):
+        os.rename(f"{fake}/{f}.npz", f"{fake}/{f}.nuki"); ok(f"cut: missing {f} at n stops", stops()); os.rename(f"{fake}/{f}.nuki", f"{fake}/{f}.npz")
     for r in res: print(json.dumps(r, default=int))
-    good = len(res) == 14 and all(r["ok"] for r in res); print("controls:", sum(r["ok"] for r in res), "of", len(res), "passed")
+    good = len(res) == 21 and all(r["ok"] for r in res); print("controls:", sum(r["ok"] for r in res), "of", len(res), "passed")
     os.makedirs(out, exist_ok=True); json.dump(dict(kazoe_sha256=sha(KAZOE), jotai_sha256=sha(os.path.abspath(__file__)), controls=res), open(out + "/taisho.json", "w"), indent=1, default=int)
     return 0 if good else 1
 
@@ -213,7 +250,7 @@ def main(a):
     out, mode = a[0], a[1]
     if mode in ("kazoe", "awase") and not flag: print("NOT STARTED: run directories are opened only with --hashiri", file=sys.stderr); return 2
     if mode == "taisho": return taisho(os.path.abspath(out), os.path.abspath(a[2]))
-    if mode == "kazoe": return kazoe(out, os.path.abspath(a[2]), a[3])
+    if mode == "kazoe": return kazoe(out, os.path.abspath(a[2]), a[3], int(a[4]) if len(a) > 4 else None)
     if mode == "awase": return awase(os.path.abspath(out), a[2:])
     raise SystemExit("MODE is taisho, kazoe or awase")
 
