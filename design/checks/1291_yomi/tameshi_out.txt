@@ -1,0 +1,16 @@
+inside | 5 ‖u‖_ρ=内 5 速さの最大=内 8 面積=内 8 形=内 8 圧力の跳び=内 | 当てた線は全部内（行 7・8 は (ア) の全部の組が要る） | stopped=False |  | shape 7.0e-10 press 4.4e-16
+u_out_small_F | 5 ‖u‖_ρ=外 5 速さの最大=内 8 面積=内 8 形=内 8 圧力の跳び=内 | 行 4 FAIL（未達） | stopped=False |  | shape 7.0e-10 press 4.4e-16
+u_out_big_F | 5 ‖u‖_ρ=外 5 速さの最大=内 8 面積=内 8 形=内 8 圧力の跳び=内 | 行 3 読めない（判定不能）。行 4 にも当たる | stopped=False |  | shape 7.0e-10 press 4.4e-16
+vmax_out | 5 ‖u‖_ρ=内 5 速さの最大=外 8 面積=内 8 形=内 8 圧力の跳び=内 | 行 4 FAIL（未達） | stopped=False |  | shape 7.0e-10 press 4.4e-16
+area_out | 5 ‖u‖_ρ=内 5 速さの最大=内 8 面積=外 8 形=内 8 圧力の跳び=内 | 行 4 FAIL（未達） | stopped=False |  | shape 7.0e-10 press 4.4e-16
+shape_out | 5 ‖u‖_ρ=内 5 速さの最大=内 8 面積=内 8 形=外 8 圧力の跳び=内 | 行 4 FAIL（未達） | stopped=False |  | shape 1.0e-04 press 5.0e-09
+missing | 5 ‖u‖_ρ=内 5 速さの最大=内 8 面積=内 8 形=内 8 圧力の跳び=内 | 行 1 INVALID（判定不能） | stopped=False | 欄が欠ける：kn.dual_s(1); F が読めない | shape 7.0e-10 press 4.4e-16
+nan | 5 ‖u‖_ρ=読めない 5 速さの最大=内 8 面積=内 8 形=内 8 圧力の跳び=内 | 行 1 INVALID（判定不能） | stopped=False | 有限でない数が記録に在る; u_rho_max が読めない | shape 7.0e-10 press 4.4e-16
+neg_visc | 5 ‖u‖_ρ=内 5 速さの最大=内 8 面積=内 8 形=内 8 圧力の跳び=内 | 行 1 INVALID（判定不能） | stopped=False | F が読めない | shape 7.0e-10 press 4.4e-16
+lost_state | 5 ‖u‖_ρ=内 5 速さの最大=内 8 面積=内 8 形=読めない 8 圧力の跳び=読めない | 行 1 INVALID（判定不能） | stopped=False | 状態のファイルが読めない・無い（1）; shape_max が読めない; pressure_max が読めない | shape nan press nan
+died | 5 ‖u‖_ρ=内 5 速さの最大=内 8 面積=内 8 形=内 8 圧力の跳び=内 | 行 1 INVALID（判定不能） | stopped=True | 自分で止まった（歩 3）; done の行で終わっていない; 歩の記録が 3 本（要る 5）か、順でない; F が読めない | shape 7.0e-10 press 4.4e-16
+unfinished | 5 ‖u‖_ρ=内 5 速さの最大=内 8 面積=内 8 形=内 8 圧力の跳び=内 | 行 1 INVALID（判定不能） | stopped=True | done の行で終わっていない; 歩の記録が 3 本（要る 5）か、順でない; F が読めない | shape 7.0e-10 press 4.4e-16
+inside_h | 当てた線は全部内（行 7・8 は (ア) の全部の組が要る） []
+wrong_hyou | 行 1 INVALID（判定不能） ['head の設定が表と違う：hyou']
+absent | 行 1 INVALID（判定不能） ['log が無い']
+denied | 開かない（偽） | 門の呼び出し 1
