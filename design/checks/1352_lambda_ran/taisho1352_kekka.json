@@ -1,0 +1,218 @@
+{
+ "hanji_sha256": "07bc2b3048d0a82e439980eb03a6b8f93ce9016485bf1a7f7cc073fc1ca96336",
+ "taisho_sha256": "e5f86e7fdfd8379615881519aeb95f8bcdb4eff63335948afdea268a7ca8559e",
+ "controls": [
+  {
+   "control": "元の歩：a > 0、alpha0 > 0、s > 0",
+   "ok": true,
+   "info": {
+    "alpha0": 1.5707963267946452,
+    "s": 1.5707963267946452,
+    "a": 3.1415926535888463,
+    "p": 0.0
+   }
+  },
+  {
+   "control": "d_m を見る量が有限（値は info。線は未固定）",
+   "ok": true,
+   "info": {
+    "a": 3.1415926535888463,
+    "res_solve": 2.2885981119733414e-16,
+    "res_quad_1": 0.0,
+    "res_quad_t": 3.53394964607064e-17,
+    "gr_over_alpha0": 5.711296189237819e-17
+   }
+  },
+  {
+   "control": "d_m c0：別の組み方の行列の残り（相対）",
+   "ok": true,
+   "info": {
+    "rel": 8.409606529331239e-16
+   }
+  },
+  {
+   "control": "d_m c0：別の組み方で解いた d との差（相対）",
+   "ok": true,
+   "info": {
+    "rel": 3.360020469163265e-14
+   }
+  },
+  {
+   "control": "a = A(d_m) c0：別の組み方の d との差（相対）",
+   "ok": true,
+   "info": {
+    "a": 3.1415926535888463,
+    "rel": 4.2407395752859654e-16
+   }
+  },
+  {
+   "control": "d_m c1：別の組み方の行列の残り（相対）",
+   "ok": true,
+   "info": {
+    "rel": 9.644666272647152e-16
+   }
+  },
+  {
+   "control": "d_m c1：別の組み方で解いた d との差（相対）",
+   "ok": true,
+   "info": {
+    "rel": 3.97981129402941e-14
+   }
+  },
+  {
+   "control": "a = A(d_m) c1：別の組み方の d との差（相対）",
+   "ok": true,
+   "info": {
+    "a": 3.1415926535888463,
+    "rel": 2.8271597168573104e-16
+   }
+  },
+  {
+   "control": "grad A(c1).d = A(c1+d) - A(c1) - A(d)",
+   "ok": true,
+   "info": {
+    "rel": 0.0
+   }
+  },
+  {
+   "control": "c1'：A(c1') = A(c1)",
+   "ok": true,
+   "info": {
+    "rel": 2.827159716856512e-16
+   }
+  },
+  {
+   "control": "c1'：s' = -s",
+   "ok": true,
+   "info": {
+    "rel": 0.0
+   }
+  },
+  {
+   "control": "読む所：2 歩とも読め、終わりは done",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "読む所：歩 2 の alpha0 は前の歩の c1 から",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "読む所：M4 の頭（256 点・hyou.M4）が通る",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "読む所：c1' を読むと s だけ逆（前の歩との取り違えが無い）",
+   "ok": true,
+   "info": {
+    "alpha0": 1.5707963267946452,
+    "s": -1.5707963267946452,
+    "a": 3.1415926535888463,
+    "p": 5.551115123125783e-17,
+    "A0": 0.1963495408493584,
+    "res_solve": 2.2885981119733414e-16,
+    "res_quad_1": 0.0,
+    "res_quad_t": 3.53394964607064e-17,
+    "gr_over_alpha0": -5.711296189237827e-17
+   }
+  },
+  {
+   "control": "版：sha",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "版：nostop",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "版：ten",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "版：name",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "版：hyou",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "版：M",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "版：N",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "版：kn",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "版：kazu",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "版：頭が無い",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "版：M4 の名で 64 点の頭",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "版で落ちた走りは npz を開かない",
+   "ok": true,
+   "info": {
+    "opened": 0
+   }
+  },
+  {
+   "control": "開く欄は c1 と cm だけ",
+   "ok": true,
+   "info": [
+    "c1",
+    "cm"
+   ]
+  },
+  {
+   "control": "途中の走り：歩 2 は「走りが途中」",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "欄が無い：欠け",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "有限でない cm：有限でない",
+   "ok": true,
+   "info": null
+  },
+  {
+   "control": "judge は未実装で、呼ぶと止まる",
+   "ok": true,
+   "info": null
+  }
+ ],
+ "timing": {
+  "step_wall_s": 1.2995224643032999,
+  "step_cpu_s": 1.2992122578,
+  "all_steps": 3840,
+  "all_cpu_core_h": 1.3858264083200003
+ }
+}
