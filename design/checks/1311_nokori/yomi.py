@@ -1,12 +1,14 @@
 """#1311 の読み：格子 36・密度比 1000・粘性比 100 の 4 本の記録（DIR/log）から、終わりの射影 ③ と面積 ⑧ の歩の和を読み、表と語を出す。読むだけ。
 使い方：yomi.py --hiraku --hyo <表の版 40 字> DIR DIR DIR DIR（DIR の最後の名が走りの名）。--hiraku が無ければ何も開かない。
-開く前に tools/ops/open_gate.py の require_open(表の版, GUMI) を呼ぶ。出口：0 4 本とも読めた／3 読めない走りが在る／2 引数。
+開く前に tools/ops/open_gate.py の require_open(表の版, GUMI) を呼ぶ。記録は、主が読みの直前に固定した kiroku_sha256.txt と照らしてから読む。
+出口：0 4 本とも読めた／3 読めない走りが在る／2 引数か、SHA-256 の表が無いか形が違う。
 欄と定め：README.md。"""
 import hashlib, json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 GUMI = "1311-2kou"
+SHA_LIST = os.path.join(HERE, "kiroku_sha256.txt")   # 1 行に「走りの名 SHA-256」。取る時に記録が無い走りは「-」
 NAMES = ("MC_l_36_1", "MC_h_36_1", "S3_l_36_1", "S3_h_36_1")
 N, M, T, CQ = 36, 720, 1.0, .01
 H4 = 1.0/N**4
@@ -16,6 +18,7 @@ Q8_UE = 1e-12                       # ⑧ の見込みの上の端（手の見�
 W_LINE = "停止の線から出る数（確かめ直し。代理）"
 W_WA = "代理の和（語を付けない）"
 W_WAKARAN = "この抑えからは分からない"
+W_WA_KOE = "⑧ だけで目安 .1h⁴ を超える（和も超える）"
 MARUME = "③ の q′_n そのもの（厳密な結びの空間）と、③⑧ の丸めの分：読めない（この欄に無い）"
 
 
@@ -39,11 +42,12 @@ def near(a, b, rel):
     return math.isclose(a, b, rel_tol=rel, abs_tol=0.0)
 
 
-def read_log(path, name):
-    """1 本の記録を照らして、2 項の歩の和を返す。外れは Yomenai。"""
+def read_log(path, name, want):
+    """1 本の記録を照らして、2 項の歩の和を返す。want は固定した SHA-256。外れは Yomenai。"""
     try:
         with open(path, "rb") as f:
             raw = f.read()
+        need(hashlib.sha256(raw).hexdigest() == want, "記録の SHA-256 が固定した表と違う")
         rows = [json.loads(s) for s in raw.decode("utf-8").splitlines() if s.strip()]
     except (OSError, UnicodeDecodeError, ValueError) as e:
         raise Yomenai("記録が読めない（%s）" % type(e).__name__)
@@ -83,11 +87,13 @@ def read_log(path, name):
     return dict(values=v, log_sha256=hashlib.sha256(raw).hexdigest(), files=files, max_dual_e=max(q), max_area_diff=max(a))
 
 
-def word(key, v):
-    """key は Q3（代理）・Q8（値）・wa（代理を含む和）。代理が目安を超えても、量が超えたとは言わない。"""
+def word(key, v, q8=0.0):
+    """key は Q3（代理）・Q8（値）・wa（代理を含む和。q8 は ⑧ の和）。代理が目安を超えても、量が超えたとは言わない。"""
     if key == "Q3":
         return W_WAKARAN if v > MEYASU else W_LINE
     if key == "wa":
+        if q8 > MEYASU:
+            return W_WA_KOE
         return W_WAKARAN if v > MEYASU else W_WA
     if v == 0:
         w = "この評価で 0"
@@ -108,13 +114,25 @@ def sha_of(path):
         return None
 
 
+def load_sha_list(path):
+    """固定した SHA-256 の表。4 本の名がちょうど 1 行ずつでなければ None。"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            rows = [s.split() for s in f.read().splitlines() if s.strip()]
+    except (OSError, UnicodeDecodeError):
+        return None
+    if not all(len(r) == 2 and re.fullmatch("[0-9a-f]{64}|-", r[1]) for r in rows) or sorted(r[0] for r in rows) != sorted(NAMES):
+        return None
+    return dict(rows)
+
+
 def open_permit(hyo):
     sys.path.insert(0, REPO)
     from tools.ops.open_gate import require_open
     return require_open(hyo, GUMI)
 
 
-def main(argv, gate=open_permit, out=print):
+def main(argv, gate=open_permit, out=print, sha_list=SHA_LIST):
     if not (len(argv) == 7 and argv[0] == "--hiraku" and argv[1] == "--hyo" and re.fullmatch("[0-9a-f]{40}", argv[2])):
         out("開かない：使い方は yomi.py --hiraku --hyo <表の版 40 字> DIR DIR DIR DIR")
         return 2
@@ -123,21 +141,25 @@ def main(argv, gate=open_permit, out=print):
         out("開かない：走りの名は %s の 4 つ" % "・".join(NAMES))
         return 2
     permit = gate(argv[2])          # 許しが無ければここで止まる。これより前に記録を開かない
+    want = load_sha_list(sha_list)
+    if want is None:
+        out("開かない：記録の SHA-256 の表（kiroku_sha256.txt）が無いか形が違う")
+        return 2
     stop_here = sha_of(os.path.join(REPO, "crest", "step", "setups", "stop_tau_h4", "stop.py"))
     runs, bad = {}, 0
     for name in NAMES:
         try:
-            r = read_log(os.path.join(dirs[name], "log"), name)
+            r = read_log(os.path.join(dirs[name], "log"), name, want[name])
         except Yomenai as e:
             runs[name] = dict(yomenai=str(e))
             bad += 1
             continue
         v = r["values"]
         r["bai"] = {k: v[k]/MEYASU for k in v}
-        r["go"] = {k: word(k, v[k]) for k in v}
+        r["go"] = {k: word(k, v[k], v["Q8"]) for k in v}
         r["stop_py"] = "一致" if stop_here is not None and r["files"].get("stop.py") == stop_here else "違うか照らせない"
         runs[name] = r
-    out(json.dumps(dict(hyo=argv[2], permit_main=permit, yomi_sha256=sha_of(os.path.abspath(__file__)), meyasu=MEYASU, line=LINE, q8_ue=Q8_UE, yomenai_bun=MARUME, runs=runs), ensure_ascii=False, allow_nan=False, indent=1))
+    out(json.dumps(dict(hyo=argv[2], permit_main=permit, yomi_sha256=sha_of(os.path.abspath(__file__)), sha_list_sha256=sha_of(sha_list), meyasu=MEYASU, line=LINE, q8_ue=Q8_UE, yomenai_bun=MARUME, runs=runs), ensure_ascii=False, allow_nan=False, indent=1))
     out("| 走り | ③（代理）の和 | ③ ÷ .1h⁴ | ⑧ の和 | ⑧ ÷ .1h⁴ | 2 項の和 ÷ .1h⁴ | ③ の語 | ⑧ の語 | 2 項の和の語 |")
     out("|---|---|---|---|---|---|---|---|---|")
     for name in NAMES:

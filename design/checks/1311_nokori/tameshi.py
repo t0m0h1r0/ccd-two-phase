@@ -1,5 +1,5 @@
-"""yomi.py の試し：作った記録だけ。本物の走りの置き場・main の許しは読まない（許しは偽の関数）。外れが 1 つでも在れば終了 1。"""
-import json, math, os, sys, tempfile
+"""yomi.py の試し：作った記録だけ。本物の走りの置き場・main の許し・固定した SHA-256 の表は読まない（許しは偽の関数、表は作る）。外れが 1 つでも在れば終了 1。"""
+import hashlib, json, math, os, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -28,10 +28,11 @@ def make(name, dual=None, diff=0.0):
     return rows + [dict(done=True)]
 
 
-def run(edit=None, target="S3_l_36_1", **kw):
-    """4 本を作って読む。edit(rows) は target の 1 本だけを壊す。戻り：(出口, runs)"""
+def run(edit=None, target="S3_l_36_1", sha=None, **kw):
+    """4 本を作って読む。edit(rows) は target の 1 本だけを壊す。SHA-256 の表は作った記録から取る。
+    sha(lines) は表の行を壊す（None を返せば表を置かない）。戻り：(出口, runs)。開かなければ runs は None。"""
     with tempfile.TemporaryDirectory() as tmp:
-        dirs = []
+        dirs, lines = [], []
         for name in Y.NAMES:
             d = os.path.join(tmp, name)
             os.mkdir(d)
@@ -42,9 +43,20 @@ def run(edit=None, target="S3_l_36_1", **kw):
                 with open(os.path.join(d, "log"), "w") as f:
                     f.writelines((r if isinstance(r, str) else json.dumps(r)) + "\n" for r in rows)
             dirs.append(d)
+            digest = "-"
+            if rows is not None:
+                with open(os.path.join(d, "log"), "rb") as f:
+                    digest = hashlib.sha256(f.read()).hexdigest()
+            lines.append("%s %s" % (name, digest))
+        if sha:
+            lines = sha(lines)
+        table = os.path.join(tmp, "kiroku_sha256.txt")
+        if lines is not None:
+            with open(table, "w") as f:
+                f.writelines(s + "\n" for s in lines)
         got = []
-        code = Y.main(["--hiraku", "--hyo", HYO, *dirs], gate=lambda h: "nise", out=got.append)
-        return code, json.loads(got[0])["runs"]
+        code = Y.main(["--hiraku", "--hyo", HYO, *dirs], gate=lambda h: "nise", out=got.append, sha_list=table)
+        return code, None if code == 2 else json.loads(got[0])["runs"]
 
 
 def ochiru(edit, what, why):
@@ -87,15 +99,23 @@ def main():
     code, _ = run(restart)
     check(code == 0, "鳴らない：止めて続けた行が在る")
 
+    code, runs = run(diff=1e-15)
+    r = runs["S3_h_36_1"]
+    check(code == 0 and 0 < r["values"]["Q8"] < Y.Q8_UE and r["go"]["Q8"] == "見込みの大きさの内" and r["go"]["wa"] == Y.W_WA, "語：見込みの大きさの内")
+
     code, runs = run(diff=3e-15)
     r = runs["S3_h_36_1"]
     check(code == 0 and math.isclose(r["values"]["Q8"], 720*3e-15, rel_tol=.05) and r["go"]["Q8"].startswith("見込みより大きい") and "超えた" not in r["go"]["Q8"] and r["go"]["wa"] == Y.W_WA, "語：見込みより大きいが目安の内")
 
     code, runs = run(diff=-1e-10)
     r = runs["S3_h_36_1"]
-    check(code == 0 and math.isclose(r["bai"]["Q8"], 720e-10/(.1*h4), rel_tol=1e-3) and "超えた" in r["go"]["Q8"] and r["go"]["wa"] == Y.W_WAKARAN and r["go"]["Q3"] == Y.W_LINE, "語：⑧ は目安を超える、和は分からない（負の差は絶対値）")
+    check(code == 0 and math.isclose(r["bai"]["Q8"], 720e-10/(.1*h4), rel_tol=1e-3) and "超えた" in r["go"]["Q8"] and r["go"]["wa"] == Y.W_WA_KOE and r["go"]["Q3"] == Y.W_LINE, "語：⑧ だけで目安を超える、和も超える（負の差は絶対値）")
     check(Y.word("Q3", 2*Y.MEYASU) == Y.W_WAKARAN and Y.word("wa", 2*Y.MEYASU) == Y.W_WAKARAN, "語：超えた代理は分からない")
     check(math.isclose(r["values"]["wa"], r["values"]["Q3"] + r["values"]["Q8"], rel_tol=1e-15), "2 項の和")
+
+    code, runs = run(diff=.97*Y.MEYASU/720)
+    r = runs["S3_h_36_1"]
+    check(code == 0 and r["values"]["Q8"] < Y.MEYASU < r["values"]["wa"] and r["go"]["wa"] == Y.W_WAKARAN, "語：⑧ は目安の内で和だけ超える時は分からない")
 
     ochiru(lambda rows: None, "記録が無い", "読めない")
     ochiru(lambda rows: rows + ["{"], "壊れた行", "読めない")
@@ -123,6 +143,23 @@ def main():
     ochiru(head(CQ=.02), "CQ が違う", "停止の線の設定")
     ochiru(head(DEEP=1), "DEEP", "停止の線の設定")
     ochiru(at(1, lambda r: r["lines"].update(solve=2*Y.LINE)), "lines が違う", "射影の停止の線")
+    ochiru(rec(0, lambda r: r.update(area=0.0)), "歩 0 の area が 0", "正でない")
+    ochiru(rec(0, lambda r: r.update(area=-A0)), "歩 0 の area が負", "正でない")
+    ochiru(lambda rows: rows[1:], "head が無い", "head か lines")
+    ochiru(lambda rows: rows[:1] + rows, "head が 2 つ", "head か lines")
+    ochiru(lambda rows: rows[:1] + rows[2:], "lines が無い", "head か lines")
+    ochiru(lambda rows: rows[:2] + rows[1:], "lines が 2 つ", "head か lines")
+
+    code, runs = run(sha=lambda s: [x.split()[0] + " " + "0"*64 if x.startswith("S3_l") else x for x in s])
+    check(code == 3 and [n for n in Y.NAMES if "yomenai" in runs[n]] == ["S3_l_36_1"] and "SHA-256" in runs["S3_l_36_1"]["yomenai"], "落ちる：記録の SHA-256 が表と違う")
+    real = Y.read_log
+    opened = []
+    Y.read_log = lambda *a: opened.append(a)
+    try:
+        for what, fn in (("無い", lambda s: None), ("1 本足りない", lambda s: s[1:]), ("行が重なる", lambda s: s + s[:1]), ("値の形が違う", lambda s: [s[0][:-1]] + s[1:])):
+            check(run(sha=fn)[0] == 2 and not opened, "落ちる：SHA-256 の表が%s（記録を開かない）" % what)
+    finally:
+        Y.read_log = real
 
     def boom(h):
         raise SystemExit("許しが無い")
