@@ -12,8 +12,11 @@ N, M, T, CQ = 36, 720, 1.0, .01
 H4 = 1.0/N**4
 MEYASU = .1*H4                      # 目安の量（合否の線ではない）
 LINE = CQ*(T/M)*H4                  # 射影の停止の線（1 歩）
-UE = dict(Q3=CQ*T*H4, Q8=1e-12)     # 見込みの上の端。Q3 は線から、Q8 は手の見積もり
-UE["wa"] = UE["Q3"] + UE["Q8"]
+Q8_UE = 1e-12                       # ⑧ の見込みの上の端（手の見積もり）。③ と和には置かない
+W_LINE = "停止の線から出る数（確かめ直し。代理）"
+W_WA = "代理の和（語を付けない）"
+W_WAKARAN = "この抑えからは分からない"
+MARUME = "③ の q′_n そのもの（厳密な結びの空間）と、③⑧ の丸めの分：読めない（この欄に無い）"
 
 
 class Yomenai(Exception):
@@ -80,13 +83,18 @@ def read_log(path, name):
     return dict(values=v, log_sha256=hashlib.sha256(raw).hexdigest(), files=files, max_dual_e=max(q), max_area_diff=max(a))
 
 
-def word(v, ue):
+def word(key, v):
+    """key は Q3（代理）・Q8（値）・wa（代理を含む和）。代理が目安を超えても、量が超えたとは言わない。"""
+    if key == "Q3":
+        return W_WAKARAN if v > MEYASU else W_LINE
+    if key == "wa":
+        return W_WAKARAN if v > MEYASU else W_WA
     if v == 0:
         w = "この評価で 0"
-    elif v <= ue*(1 + 1e-9):
+    elif v <= Q8_UE*(1 + 1e-9):
         w = "見込みの大きさの内"
     else:
-        w = "見込みより大きい（上の端の %.3g 倍）" % (v/ue)
+        w = "見込みより大きい（上の端の %.3g 倍）" % (v/Q8_UE)
     if v > MEYASU:
         w += "。目安 .1h⁴ を超えた"
     return w
@@ -126,11 +134,11 @@ def main(argv, gate=open_permit, out=print):
             continue
         v = r["values"]
         r["bai"] = {k: v[k]/MEYASU for k in v}
-        r["go"] = {k: word(v[k], UE[k]) for k in v}
+        r["go"] = {k: word(k, v[k]) for k in v}
         r["stop_py"] = "一致" if stop_here is not None and r["files"].get("stop.py") == stop_here else "違うか照らせない"
         runs[name] = r
-    out(json.dumps(dict(hyo=argv[2], permit_main=permit, yomi_sha256=sha_of(os.path.abspath(__file__)), meyasu=MEYASU, line=LINE, ue=UE, runs=runs), ensure_ascii=False, allow_nan=False, indent=1))
-    out("| 走り | ③ の和 | ③ ÷ .1h⁴ | ⑧ の和 | ⑧ ÷ .1h⁴ | 2 項の和 ÷ .1h⁴ | ③ の語 | ⑧ の語 | 2 項の和の語 |")
+    out(json.dumps(dict(hyo=argv[2], permit_main=permit, yomi_sha256=sha_of(os.path.abspath(__file__)), meyasu=MEYASU, line=LINE, q8_ue=Q8_UE, yomenai_bun=MARUME, runs=runs), ensure_ascii=False, allow_nan=False, indent=1))
+    out("| 走り | ③（代理）の和 | ③ ÷ .1h⁴ | ⑧ の和 | ⑧ ÷ .1h⁴ | 2 項の和 ÷ .1h⁴ | ③ の語 | ⑧ の語 | 2 項の和の語 |")
     out("|---|---|---|---|---|---|---|---|---|")
     for name in NAMES:
         r = runs[name]
@@ -139,7 +147,8 @@ def main(argv, gate=open_permit, out=print):
             continue
         v, b, g = r["values"], r["bai"], r["go"]
         out("| %s | %.4g | %.4g | %.4g | %.4g | %.4g | %s | %s | %s |" % (name, v["Q3"], b["Q3"], v["Q8"], b["Q8"], b["wa"], g["Q3"], g["Q8"], g["wa"]))
-    out("添え：格子 36 の 1 点だけで、冪も次数も言わない。R の項は 13 の内の 2 つだけで、残りは測っていない（R が小さいとは言わない）。丸めの分は分けていない。.1h⁴ は目安で、合否の線ではない。")
+    out(MARUME + "。")
+    out("添え：格子 36 の 1 点だけで、冪も次数も言わない。R の項は 13 の内の 2 つだけで、残りは測っていない（R が小さいとは言わない）。走りは 4 本を全部書き、平均も選びもしない。.1h⁴ は目安で、合否の線ではない。")
     return 3 if bad else 0
 
 

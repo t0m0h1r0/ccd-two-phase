@@ -77,10 +77,10 @@ def main():
     r = runs["MC_l_36_1"]
     check(code == 0 and all("yomenai" not in x for x in runs.values()), "鳴らない：作ったとおりの記録")
     check(math.isclose(r["bai"]["Q3"], .05, rel_tol=1e-9) and r["values"]["Q8"] == 0, "③ は目安の .05 倍、⑧ は 0")
-    check(r["go"]["Q3"] == "見込みの大きさの内" and r["go"]["Q8"] == "この評価で 0", "語：内と 0")
+    check(r["go"]["Q3"] == Y.W_LINE and r["go"]["Q8"] == "この評価で 0" and r["go"]["wa"] == Y.W_WA, "語：③ は線の数、⑧ は 0、和は語を付けない")
 
     code, runs = run(dual=Y.LINE)
-    check(code == 0 and runs["MC_h_36_1"]["go"]["Q3"] == "見込みの大きさの内", "鳴らない：全歩が線ちょうど")
+    check(code == 0 and runs["MC_h_36_1"]["go"]["Q3"] == Y.W_LINE, "鳴らない：全歩が線ちょうど")
 
     def restart(rows):
         return rows[:100] + [dict(paused=97), dict(resumed=97)] + rows[100:]
@@ -89,11 +89,12 @@ def main():
 
     code, runs = run(diff=3e-15)
     r = runs["S3_h_36_1"]
-    check(code == 0 and math.isclose(r["values"]["Q8"], 720*3e-15, rel_tol=.05) and r["go"]["Q8"].startswith("見込みより大きい") and "超えた" not in r["go"]["Q8"], "語：見込みより大きいが目安の内")
+    check(code == 0 and math.isclose(r["values"]["Q8"], 720*3e-15, rel_tol=.05) and r["go"]["Q8"].startswith("見込みより大きい") and "超えた" not in r["go"]["Q8"] and r["go"]["wa"] == Y.W_WA, "語：見込みより大きいが目安の内")
 
     code, runs = run(diff=-1e-10)
     r = runs["S3_h_36_1"]
-    check(code == 0 and math.isclose(r["bai"]["Q8"], 720e-10/(.1*h4), rel_tol=1e-3) and "超えた" in r["go"]["Q8"] and "超えた" in r["go"]["wa"] and "超えた" not in r["go"]["Q3"], "語：目安を超える（負の差は絶対値）")
+    check(code == 0 and math.isclose(r["bai"]["Q8"], 720e-10/(.1*h4), rel_tol=1e-3) and "超えた" in r["go"]["Q8"] and r["go"]["wa"] == Y.W_WAKARAN and r["go"]["Q3"] == Y.W_LINE, "語：⑧ は目安を超える、和は分からない（負の差は絶対値）")
+    check(Y.word("Q3", 2*Y.MEYASU) == Y.W_WAKARAN and Y.word("wa", 2*Y.MEYASU) == Y.W_WAKARAN, "語：超えた代理は分からない")
     check(math.isclose(r["values"]["wa"], r["values"]["Q3"] + r["values"]["Q8"], rel_tol=1e-15), "2 項の和")
 
     ochiru(lambda rows: None, "記録が無い", "読めない")
