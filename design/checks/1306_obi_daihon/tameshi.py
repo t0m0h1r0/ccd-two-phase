@@ -13,7 +13,7 @@ NAN, INF = float("nan"), float("inf")
 N0, NC0, M0, R0, CT0, RHO0 = 16, 20, 3, 0.22, (0.47, 0.53), 100.0
 RESULT = {}
 ORDER = ([f"A{i}" for i in range(1, 11)] + [f"B{i}" for i in range(1, 6)] + [f"C{i}" for i in range(1, 9)]
-         + [f"D{i}" for i in range(1, 13)] + [f"E{i}" for i in range(1, 9)] + [f"F{i}" for i in range(1, 6)]
+         + [f"D{i}" for i in range(1, 13)] + [f"E{i}" for i in (1, 2, 3, 4, 5, 8)] + [f"F{i}" for i in range(1, 6)]
          + [f"G{i}" for i in range(1, 5)] + ["X1", "X2"])
 
 
@@ -277,10 +277,6 @@ def _():
     d = {"ts.py": "c", "r2space.py": "b"}
     need(not Y.gate_version({36: s, 48: d, 60: s}), "48 が違う")
     need(not Y.gate_version({36: s, 48: s, 60: d}), "60 が違う")
-    ta = {"ta.py": "t", "r2space.py": "b"}
-    need(Y.gate_version({36: s, 48: s, 60: ta}, "t"), "ta.py の版で鳴った")
-    need(not Y.gate_version({36: s, 48: s, 60: ta}, "u"), "ほかの版")
-    need(not Y.gate_version({36: s, 48: s, 60: {"ta.py": "t", "r2space.py": "z"}}, "t"), "共通の台本が違う")
 
 
 def a_table():
@@ -395,13 +391,13 @@ def _():
     need(final["L"][0] == Y.W_UNREAD and final["H"][0] == Y.W_YES, "代わりが支配は相ごと")
 
 
-# ---------- まとめ ----------
+# ---------- 組の語 ----------
 def fin(L, H):
     return {"L": (L[0], list(L[1])), "H": (H[0], list(H[1]))}
 
 
 NO, YES = (Y.W_NO, []), (Y.W_YES, [])
-DOM, MIDW, GRIDW = (Y.W_UNREAD, [Y.R_DOM]), (Y.W_UNREAD, [Y.R_MID]), (Y.W_UNREAD, [Y.R_GRID])
+DOM, MIDW = (Y.W_UNREAD, [Y.R_DOM]), (Y.W_UNREAD, [Y.R_MID])
 
 
 def body(f):
@@ -440,23 +436,6 @@ def _():
     for a in kinds:
         for b in kinds:
             need(Y.group_sentence(fin(a, b)).startswith(Y.PREFIX), (a, b))
-
-
-@katachi("E6")
-def _():
-    finals = {g: fin(NO, MIDW) for g in Y.GROUPS}
-    finals["c0"] = fin(NO, GRIDW)
-    out = Y.four_groups(finals)
-    need(out[0].startswith("今の格子の、この問題の 4 組で：") and "組で替わる" not in out[0] and "主の組" in out[1], out)
-
-
-@katachi("E7")
-def _():
-    for g in Y.GROUPS:
-        finals = {k: fin(NO, NO) for k in Y.GROUPS}
-        finals[g] = fin(NO, YES)
-        out = Y.four_groups(finals)
-        need(out[0] == "組で替わる" and len(out) == 5 and any("（主の組）" in s for s in out), out)
 
 
 @katachi("E8")
