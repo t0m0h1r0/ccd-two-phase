@@ -1,0 +1,271 @@
+[
+ {
+  "gumi": "M4 段 1",
+  "ver": "242c7efd8fe4379ca98ec1edf45500895c6a62a0",
+  "hyou": "cda16166:design/checks/980_LINES_M4_256.md",
+  "hyou_sha256": "5079d2778f08b3798aebed0543a518ef2d6b65ffd4033310509ee12358ad7270",
+  "hashiri": 2,
+  "yomenai": [],
+  "files": [
+   "fastA.py",
+   "fastpy.py",
+   "kn980.py",
+   "kotei980.json",
+   "kotei980.py",
+   "mondai980.py",
+   "nami980.py",
+   "r2move.py",
+   "r2space.py",
+   "r3g.py",
+   "r3o2.py",
+   "r3r_d.py",
+   "r3t.py",
+   "run980.py",
+   "start145.py",
+   "stop.py",
+   "theta.py"
+  ],
+  "n": 34,
+  "chigau": {},
+  "nai": [],
+  "hyou_go": {
+   "同じ": 2
+  },
+  "notes": {},
+  "commit": {
+   "同じ": 2
+  }
+ },
+ {
+  "gumi": "M4 段 2",
+  "ver": "242c7efd8fe4379ca98ec1edf45500895c6a62a0",
+  "hyou": "cda16166:design/checks/980_LINES_M4_256.md",
+  "hyou_sha256": "5079d2778f08b3798aebed0543a518ef2d6b65ffd4033310509ee12358ad7270",
+  "hashiri": 8,
+  "yomenai": [],
+  "files": [
+   "fastA.py",
+   "fastpy.py",
+   "kn980.py",
+   "kotei980.json",
+   "kotei980.py",
+   "mondai980.py",
+   "nami980.py",
+   "r2move.py",
+   "r2space.py",
+   "r3g.py",
+   "r3o2.py",
+   "r3r_d.py",
+   "r3t.py",
+   "run980.py",
+   "start145.py",
+   "stop.py",
+   "theta.py"
+  ],
+  "n": 136,
+  "chigau": {},
+  "nai": [],
+  "hyou_go": {
+   "同じ": 8
+  },
+  "notes": {},
+  "commit": {
+   "同じ": 8
+  }
+ },
+ {
+  "gumi": "M4 の d",
+  "ver": "827f41410103afb1b12e9bae06619cd79c38b43e",
+  "hyou": "5085c57b:design/checks/980_LINES_M4_d.md",
+  "hyou_sha256": "3a7a505a8a2c32b54e383e6740ee34682ac332b7dddfbaa9a5a5c6a7c3154017",
+  "hashiri": 2,
+  "yomenai": [],
+  "files": [
+   "fastA.py",
+   "fastpy.py",
+   "kn980.py",
+   "kotei980.json",
+   "kotei980.py",
+   "mondai980.py",
+   "nami980.py",
+   "r2move.py",
+   "r2space.py",
+   "r3g.py",
+   "r3o2.py",
+   "r3r_d.py",
+   "r3t.py",
+   "run980.py",
+   "start145.py",
+   "stop.py",
+   "theta.py"
+  ],
+  "n": 34,
+  "chigau": {},
+  "nai": [],
+  "hyou_go": {
+   "同じ": 2
+  },
+  "notes": {},
+  "commit": {
+   "同じ": 2
+  }
+ },
+ {
+  "gumi": "G7 段 1",
+  "ver": "1ac5b3661cbaa6545c041132f07030537a9f6276",
+  "hyou": "ea294080:design/checks/980_LINES_G7_256.md",
+  "hyou_sha256": "8c738eb8383bac42355b060465c7cc7af584dbc279668c63300b2e60e5d52bc7",
+  "hashiri": 4,
+  "yomenai": [],
+  "files": [
+   "fastA.py",
+   "fastpy.py",
+   "kn980.py",
+   "kotei980.json",
+   "kotei980.py",
+   "mondai980.py",
+   "nami980.py",
+   "r2move.py",
+   "r2space.py",
+   "r3g.py",
+   "r3o2.py",
+   "r3r_d.py",
+   "r3t.py",
+   "run980.py",
+   "start145.py",
+   "stop.py",
+   "theta.py"
+  ],
+  "n": 68,
+  "chigau": {},
+  "nai": [],
+  "hyou_go": {
+   "同じ": 4
+  },
+  "notes": {},
+  "commit": {
+   "同じ": 4
+  }
+ },
+ {
+  "gumi": "波 W（軽）段 1",
+  "ver": "f14db4ffaba82f4ad487ba5900d69b877bec9f41",
+  "hyou": "ec57618c:design/checks/980_LINES_W_light_256.md",
+  "hyou_sha256": "83315623e1bacb302e98a7389a23c9032ab8a17041d5d7c87a89b3b8f728d5ae",
+  "hashiri": 2,
+  "yomenai": [],
+  "files": [
+   "fastA.py",
+   "fastpy.py",
+   "kn980.py",
+   "kotei980.json",
+   "kotei980.py",
+   "mondai980.py",
+   "nami980.py",
+   "r2move.py",
+   "r2space.py",
+   "r3g.py",
+   "r3o2.py",
+   "r3r_d.py",
+   "r3t.py",
+   "run980.py",
+   "start145.py",
+   "stop.py",
+   "theta.py"
+  ],
+  "n": 34,
+  "chigau": {},
+  "nai": [],
+  "hyou_go": {
+   "同じ": 2
+  },
+  "notes": {},
+  "commit": {
+   "同じ": 2
+  }
+ },
+ {
+  "gumi": "波 W（軽）段 2",
+  "ver": "f14db4ffaba82f4ad487ba5900d69b877bec9f41",
+  "hyou": "ec57618c:design/checks/980_LINES_W_light_256.md",
+  "hyou_sha256": "83315623e1bacb302e98a7389a23c9032ab8a17041d5d7c87a89b3b8f728d5ae",
+  "hashiri": 12,
+  "yomenai": [],
+  "files": [
+   "fastA.py",
+   "fastpy.py",
+   "kn980.py",
+   "kotei980.json",
+   "kotei980.py",
+   "mondai980.py",
+   "nami980.py",
+   "r2move.py",
+   "r2space.py",
+   "r3g.py",
+   "r3o2.py",
+   "r3r_d.py",
+   "r3t.py",
+   "run980.py",
+   "start145.py",
+   "stop.py",
+   "theta.py"
+  ],
+  "n": 204,
+  "chigau": {},
+  "nai": [],
+  "hyou_go": {
+   "同じ": 12
+  },
+  "notes": {},
+  "commit": {
+   "同じ": 12
+  }
+ },
+ {
+  "gumi": "重い W 段 1",
+  "ver": "dfb52b5f117d8023c27ee6a910149877f54c8acd",
+  "hyou": "f02234a8:design/checks/980_LINES_Wh_256.md",
+  "hyou_sha256": "990679831d645f5b8c41eba543db4c34b245b45e0dd876845a51cf4426c2c36c",
+  "hashiri": 4,
+  "yomenai": [],
+  "files": [
+   "fastA.py",
+   "fastpy.py",
+   "kn980.py",
+   "kotei980.json",
+   "kotei980.py",
+   "mondai980.py",
+   "nami980.py",
+   "r2move.py",
+   "r2space.py",
+   "r3g.py",
+   "r3o2.py",
+   "r3r_d.py",
+   "r3t.py",
+   "run980.py",
+   "start145.py",
+   "stop.py",
+   "theta.py"
+  ],
+  "n": 68,
+  "chigau": {},
+  "nai": [],
+  "hyou_go": {
+   "同じ": 4
+  },
+  "notes": {
+   "/wb980/wb980.py": {
+    "同じ": 4
+   },
+   "/wb980/nami_omoi980.py": {
+    "同じ": 4
+   },
+   "/wb980/kotei_wb980.json": {
+    "同じ": 4
+   }
+  },
+  "commit": {
+   "同じ": 4
+  }
+ }
+]
