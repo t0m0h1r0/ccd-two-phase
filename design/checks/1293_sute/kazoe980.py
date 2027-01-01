@@ -164,12 +164,16 @@ def jiken():
     finally: R.Curve = Curve
     ok("drop points", o["dropped"] > 0 and 0 < o["longest_dropped"] < 1e-15 and not o["invariant_broken"], o)
     # cut.py: two breaks one ulp apart; a curve shifted so that its largest x-extremum lies 5e-16 beyond / short of a grid line
+    DROP.clear(); cut.curve_pieces(c0, D.N); base = one("pieces")                  # the same curve, no added breaks
+    want = sum(1 for j in range(1, len(c0)) if np.nextafter(float(j), np.inf) - float(j) < 1e-15)   # added pieces shorter than the line (the others have j >= 8)
     orig = cut.crossings
     def near(c, N): return np.sort(np.r_[orig(c, N), np.nextafter(np.arange(1.0, len(c)), np.inf)])
     cut.crossings = near
     try: DROP.clear(); cut.curve_pieces(c0, D.N); o = one("pieces")
     finally: cut.crossings = orig
-    ok("drop curve_pieces", o["dropped"] >= len(c0) - 1 and 0 < o["longest_dropped"] < 1e-15 and not o["invariant_broken"], o)
+    added = o["evaluated"] - base["evaluated"]                                     # all len(c0) - 1 added pieces are looked at; want of them are dropped, the rest kept
+    ok("drop curve_pieces", base["dropped"] == 0 and added == len(c0) - 1 and o["dropped"] == want and 0 < want < added and 0 < o["longest_dropped"] < 1e-15 and not o["invariant_broken"],
+       dict(o, coefficients=len(c0), want=want, added=added, base_evaluated=base["evaluated"], base_dropped=base["dropped"]))
     ctr = D.CTR[0] + 1j*D.CTR[1]; c1 = ctr + (c0 - ctr)*np.exp(.3j); best = None   # turned, so that the extremum is inside a segment, not at a knot
     for j in range(len(c1)):
         q = cut.seg_poly(c1, j).real
