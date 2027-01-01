@@ -1,5 +1,6 @@
 """Daily core-hour ledger (limits decided by the user: 24 core-hours per UTC day, 24 GB at once; 192 core-hours from 2026-12-26 00:00 to 2027-01-06 15:00 UTC (= 2027-01-07 00:00 JST), all roles together (96 until the decision 8178195606 of 2026-12-29), #145 8077068024, 8096897196, 8103170482, extended by the decisions 8135443946 and 8268742271, raised by 8178195606: after that, or after "close", the tool is back at 24 by itself; 40 GB instead of 24 GB until the same 2027-01-06 15:00 UTC, #145 8096897196, 8107648647, back by itself too). CPU time is read from the kernel, so threads and gates count by themselves.
-  budget.py meter              sample every 20 s: CPU of every python process working under BUDGET_ROOT (all roles; one place, or several with ":" between them) -> state.json; pauses, of those under BUDGET_PAUSE (the places whose jobs may be stopped, same form), those above 60 s of CPU (SIGSTOP; short tools go on) when the day reaches STOP
+  budget.py meter              sample every 20 s: CPU of every python process working under BUDGET_ROOT (all roles; one place, or several with ":" between them) -> state.json; pauses, of those under BUDGET_PAUSE (the places whose jobs may be stopped, same form), those above 60 s of CPU (SIGSTOP; short tools go on) when the day reaches STOP; on a later day it continues (SIGCONT), one a round, the processes it stopped itself for that line, and no others; in doubt they stay stopped ("show" says why)
+  budget.py hold PID           leave a process that the meter stopped where it is: it is not continued on a later day (#1055)
   budget.py ask NAME H GB      admission before a start or a resume: H = estimate of run + gate still to be used (core-hours), GB = peak memory; NAME must be the last part of an argument of the process (runs/NAME). Exit 0 and a reservation, or exit 1 = do not start
   budget.py run NAME H GB -- COMMAND ...   the one way to start: asks, and only after a "yes" starts COMMAND; releases the reservation at its end; exit code of COMMAND (1 and nothing started after a "NO")
   budget.py done NAME          release the reservation, print the day
@@ -46,6 +47,73 @@ def pause(k):   # True if the process ran and is stopped now; with a made-up PRO
         if PROC == "/proc": os.kill(int(p), signal.SIGSTOP)
         return True
     except (OSError, ValueError): return False
+AVAIL = 16.   # GB of MemAvailable below which nothing stopped is continued
+def mark(p):   # (every thread is stopped, [CPU ticks, voluntary switches, parent]): the same while nobody continued it
+    n = cpu = sw = 0; every = True
+    for d in glob.glob(f"{PROC}/{p}/task/[0-9]*"):
+        x = open(d + "/stat").read(); f = x[x.rindex(")") + 2:].split(); every &= f[0] == "T"; cpu += int(f[11]) + int(f[12]); n += 1
+        sw += int(next(l for l in open(d + "/status") if l.startswith("voluntary_ctxt_switches")).split()[1])
+    return every and n > 0, [cpu, sw, int(fields(p)[1][1])]
+def settled(p):   # the mark right after our SIGSTOP, None if it did not show as stopped yet
+    for _ in range(50):
+        try: every, m = mark(p)
+        except (OSError, ValueError, IndexError, StopIteration): return None
+        if every: return m
+        time.sleep(.01)
+def available(): return int(next(l for l in open(PROC + "/meminfo") if l.startswith("MemAvailable:")).split()[1])/2**20
+def halted(p):   # a file "halt" in the folder of the process or above it, up to the root; unknown folder = halted
+    d = os.readlink(f"{PROC}/{p}/cwd"); root = next((r.rstrip("/") for r in ROOTS if (d + "/").startswith(r)), None)
+    while root is not None:
+        if os.path.lexists(os.path.join(d, "halt")): return True
+        if d == root: return False
+        d = os.path.dirname(d)
+    return True
+def memory_with(s, k):   # what memory() would say with this one continued and the other held ones still left out
+    others = set(s.d["held"]) - {k}; res = s.d["reserved"]; who = {x: owner(res, x, v[2]) for x, v in s.p.items()}
+    gone = {n for n in {who.get(x) for x in others} if n and all(x in others for x in who if who[x] == n)}
+    v = State(); v.p = {x: e for x, e in s.p.items() if x not in others}; v.d = dict(reserved={n: r for n, r in res.items() if n not in gone})
+    return memory(v, "", 0.)
+def why_not(s, k, e, m):   # None = may be continued now. In doubt: stays stopped
+    if e["mark"] is None: return "the meter did not see it stopped at once"
+    if m[:2] != e["mark"][:2]: return "someone continued it and stopped it again"
+    if m[2] != e["mark"][2]: return "its parent is gone"
+    if k not in s.d["reserved"].get(e["name"], {}).get("stopped", []): return "its reservation is gone"
+    if halted(k.split(":")[0]): return "stop flag (halt)"
+    if s.q["total"] >= s.stop: return "the day is at its line"
+    if memory_with(s, k) > memory_limit() or available() < AVAIL: return "memory"
+def resume(s):   # continue what this meter stopped at the line of an earlier day (#1055), one a round. held: key -> day, name, mark, why
+    held = s.d.setdefault("held", {}); sent = False
+    for k, e in list(held.items()):
+        p = k.split(":")[0]
+        try:
+            f = fields(p)[1]
+            if f[19] != k.split(":")[1] or f[0] in "ZRS": del held[k]; continue   # gone, or someone else continued it: a later stop is theirs
+            if f[0] != "T": continue
+            every, m = mark(p)
+            if not every or e["day"] == day(): continue
+            why = why_not(s, k, e, m)
+            if why:
+                if e.get("why") != why: print(f"{day()}: PID {p} stays stopped: {why}", flush=True)
+                e["why"] = why
+            elif not sent:
+                if PROC == "/proc": os.kill(int(p), signal.SIGCONT)
+                del held[k]; sent = True
+        except (ProcessLookupError, FileNotFoundError): held.pop(k, None)
+        except (OSError, ValueError, IndexError, KeyError, TypeError, StopIteration): pass
+def tick():   # one round of the meter
+    with State() as s:
+        s.q["meter"] = time.time()
+        resume(s)
+        if LOOSE == "stop":
+            for k, e in s.q["loose"]["heavy"].items():
+                if e.get("now") and pause(k): e["paused"] = time.strftime("%H:%M", time.gmtime())
+        if s.q["total"] >= s.stop:
+            for k, v in [(k, v) for k, v in s.p.items() if v[3] and v[0]*3600 > MIN]:
+                if pause(k):
+                    n = owner(s.d["reserved"], k, v[2])
+                    if n: s.d["reserved"][n].setdefault("stopped", []).append(k)
+                    s.d["held"][k] = dict(day=day(), name=n, mark=settled(k.split(":")[0]))
+            s.q["paused"] = s.q["paused"] or time.strftime("%H:%M", time.gmtime())
 class State:
     def __enter__(self):
         self.k = open(HERE + "/lock", "w"); fcntl.flock(self.k, fcntl.LOCK_EX); self.f = HERE + "/state.json"; self.d = json.load(open(self.f)) if os.path.exists(self.f) else None
@@ -86,14 +154,7 @@ def main(a):
         finally: main(["done", a[1]])
     if a[0] == "meter":
         while True:
-            with State() as s:
-                s.q["meter"] = time.time()
-                if LOOSE == "stop":
-                    for k, e in s.q["loose"]["heavy"].items():
-                        if e.get("now") and pause(k): e["paused"] = time.strftime("%H:%M", time.gmtime())
-                if s.q["total"] >= s.stop:
-                    for k in [k for k, v in s.p.items() if v[3] and v[0]*3600 > MIN]: pause(k)
-                    s.q["paused"] = s.q["paused"] or time.strftime("%H:%M", time.gmtime())
+            tick()
             time.sleep(DT)
     with State() as s:
         r = s.d["reserved"]
@@ -108,9 +169,14 @@ def main(a):
             k = next((k for k in s.p if k.split(":")[0] == a[2]), None)
             if a[1] not in r or k is None: print("take: no such reservation, or no counted process with this PID"); return 1
             r[a[1]].setdefault("keys", []).append(k); s.q["loose"]["heavy"].get(k, {}).pop("now", None); s.q["loose"]["heavy"].get(k, {}).pop("paused", None)
+        elif a[0] == "hold":
+            k = [k for k in s.d.get("held", {}) if k.split(":")[0] == a[1]]
+            if not k: print("hold: the meter holds no stopped process with this PID"); return 1
+            for x in k: del s.d["held"][x]
         elif a[0] == "loose": lo = s.q["loose"]; print(json.dumps(dict(day=day(), mode=LOOSE, places={k: round(v, 3) for k, v in lo["places"].items() if v >= 5e-4}, heavy=[dict(pid=int(k.split(":")[0]), place=e["place"], since=e["since"], cpu_h=round(e["cpu"], 3), cores=e["cores"], running=bool(e.get("now")), paused=e.get("paused"), cmd=e["cmd"]) for k, e in lo["heavy"].items()]), ensure_ascii=False)); return 0
         elif a[0] == "close": s.d["closed"] = time.strftime("%Y-%m-%dT%H:%M", time.gmtime()); s.lim, s.stop = limits(s.d)
         elif a[0] == "other": s.q["other"][a[1]] = s.q["other"].get(a[1], 0.) + float(a[2])
-        if a[0] != "ask": print(json.dumps(dict(day=day(), limit=s.lim, line=s.stop, limit_GB=memory_limit(), used=round(s.q["total"], 3), cpu=round(s.q["cpu"], 3), other=s.q["other"], GB=round(s.q["GB"], 2), peak_GB=round(s.q["peak_GB"], 2), paused=s.q["paused"], reserved={k: [v["h"], round(v["used"], 3), v["GB"]] for k, v in r.items()})))
+        held = {k.split(":")[0]: e.get("why") or "waiting" for k, e in s.d.get("held", {}).items()}
+        if a[0] != "ask": print(json.dumps(dict(**(dict(stopped=held) if held else {}), day=day(), limit=s.lim, line=s.stop, limit_GB=memory_limit(), used=round(s.q["total"], 3), cpu=round(s.q["cpu"], 3), other=s.q["other"], GB=round(s.q["GB"], 2), peak_GB=round(s.q["peak_GB"], 2), paused=s.q["paused"], reserved={k: [v["h"], round(v["used"], 3), v["GB"]] for k, v in r.items()})))
     return 0
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
