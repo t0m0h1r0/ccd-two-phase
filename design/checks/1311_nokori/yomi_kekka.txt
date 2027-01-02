@@ -1,0 +1,180 @@
+{
+ "hyo": "3ea8305ddf09bc4f5ff98ff88665e584a561d544",
+ "permit_main": "732f82ae929d91a3927db0cbb4aa33d6d2a64c01",
+ "yomi_sha256": "aff56e98de09b43b10c7d78c3fd09219a2da6555cc2b881d26d250ddd827e72d",
+ "sha_list_sha256": "24580a2c86dc697e5f2839cb869cc7988736aeff126975193ae016ea8851ab5c",
+ "meyasu": 5.953741807651273e-08,
+ "line": 8.269085843960102e-12,
+ "q8_ue": 1e-12,
+ "yomenai_bun": "③ の q′_n そのもの（厳密な結びの空間）と、③⑧ の丸めの分：読めない（この欄に無い）",
+ "runs": {
+  "MC_l_36_1": {
+   "values": {
+    "Q3": 9.524255442752175e-15,
+    "Q8": 1.1129985821867194e-14,
+    "wa": 2.065424126461937e-14
+   },
+   "log_sha256": "7ed008f87236e7fce49b61d878c80a4e1c635faf0cc37362304a7ae143a82316",
+   "files": {
+    "run980.py": "62607adc174418176d7c6523fa6128b56f0e8851469680e52d1ce4e8861d136a",
+    "kotei980.json": "964b0f7843788716170960b2e7d3603d0d2ad8eb871ca645efddb924a32945af",
+    "start145.py": "234ec29b68b6ae1369d1bca100f104c20a6d3d0288684c743300609956b10505",
+    "kotei980.py": "454b0ab668de2255f55738160c1d214af5c6519825df0cbcf6dbc54363a32048",
+    "mondai980.py": "a71927eb3b9f806f30aa5e16e9e59c917b6b9ab6519f17eec21a63e21094d18d",
+    "nami980.py": "00801b7736ab1ad0e71c63ea63cb3641f04c702742ac8ae374b0d521e8e303dd",
+    "kn980.py": "3212fb5e552ae5a2ef1dc0edd7334deeaaacf54659706e6cb3187c8b397b301a",
+    "stop.py": "fd91f0a4b282cfb90862d7be8f080c0b71fc7e325dc0424dab6fb9ccfccb2709",
+    "fastA.py": "8e289adfbe029fda83afcd91b718ea607c26331c325ba295b90f77bfea94e380",
+    "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6",
+    "r3t.py": "d67a98b2d88d8d742bca500c45438c983752f58d7f063f407734728f839a24a0",
+    "r3o2.py": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",
+    "r3r_d.py": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",
+    "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
+    "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+    "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+    "theta.py": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a"
+   },
+   "max_dual_e": 2.9670651122597426e-17,
+   "max_area_diff": 8.326672684688674e-17,
+   "bai": {
+    "Q3": 1.5997091829733637e-07,
+    "Q8": 1.869410226618129e-07,
+    "wa": 3.4691194095914927e-07
+   },
+   "go": {
+    "Q3": "停止の線から出る数（確かめ直し。代理）",
+    "Q8": "見込みの大きさの内",
+    "wa": "代理の和（語を付けない）"
+   },
+   "stop_py": "一致"
+  },
+  "MC_h_36_1": {
+   "values": {
+    "Q3": 3.039154650316501e-15,
+    "Q8": 1.0658141036401503e-14,
+    "wa": 1.3697295686718004e-14
+   },
+   "log_sha256": "578581e47deb5d10a14bb886f69fa152226fa2bcf6581025df66a5c06bbaf3a7",
+   "files": {
+    "run980.py": "62607adc174418176d7c6523fa6128b56f0e8851469680e52d1ce4e8861d136a",
+    "kotei980.json": "964b0f7843788716170960b2e7d3603d0d2ad8eb871ca645efddb924a32945af",
+    "start145.py": "234ec29b68b6ae1369d1bca100f104c20a6d3d0288684c743300609956b10505",
+    "kotei980.py": "454b0ab668de2255f55738160c1d214af5c6519825df0cbcf6dbc54363a32048",
+    "mondai980.py": "a71927eb3b9f806f30aa5e16e9e59c917b6b9ab6519f17eec21a63e21094d18d",
+    "nami980.py": "00801b7736ab1ad0e71c63ea63cb3641f04c702742ac8ae374b0d521e8e303dd",
+    "kn980.py": "3212fb5e552ae5a2ef1dc0edd7334deeaaacf54659706e6cb3187c8b397b301a",
+    "stop.py": "fd91f0a4b282cfb90862d7be8f080c0b71fc7e325dc0424dab6fb9ccfccb2709",
+    "fastA.py": "8e289adfbe029fda83afcd91b718ea607c26331c325ba295b90f77bfea94e380",
+    "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6",
+    "r3t.py": "d67a98b2d88d8d742bca500c45438c983752f58d7f063f407734728f839a24a0",
+    "r3o2.py": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",
+    "r3r_d.py": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",
+    "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
+    "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+    "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+    "theta.py": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a"
+   },
+   "max_dual_e": 1.001961843093776e-17,
+   "max_area_diff": 1.1102230246251565e-16,
+   "bai": {
+    "Q3": 5.1046127771459996e-08,
+    "Q8": 1.7901584214996547e-07,
+    "wa": 2.3006196992142547e-07
+   },
+   "go": {
+    "Q3": "停止の線から出る数（確かめ直し。代理）",
+    "Q8": "見込みの大きさの内",
+    "wa": "代理の和（語を付けない）"
+   },
+   "stop_py": "一致"
+  },
+  "S3_l_36_1": {
+   "values": {
+    "Q3": 1.3812779788614906e-21,
+    "Q8": 4.551914400963142e-15,
+    "wa": 4.551915782241121e-15
+   },
+   "log_sha256": "132a85860aafd1c2b37c462c5580e80f23fcdb4e06603073228fe8cc3c7ae396",
+   "files": {
+    "run980.py": "62607adc174418176d7c6523fa6128b56f0e8851469680e52d1ce4e8861d136a",
+    "kotei980.json": "debc3e2e6af2ad4e01071a0aeb998e0d78739b5936d74e06bc9323e50c2e014d",
+    "start145.py": "234ec29b68b6ae1369d1bca100f104c20a6d3d0288684c743300609956b10505",
+    "kotei980.py": "28ec013501235118cbc9b2ce59ba96e744a27ca6466efe943f0c7322e9df3d6e",
+    "mondai980.py": "a71927eb3b9f806f30aa5e16e9e59c917b6b9ab6519f17eec21a63e21094d18d",
+    "nami980.py": "00801b7736ab1ad0e71c63ea63cb3641f04c702742ac8ae374b0d521e8e303dd",
+    "kn980.py": "3212fb5e552ae5a2ef1dc0edd7334deeaaacf54659706e6cb3187c8b397b301a",
+    "stop.py": "fd91f0a4b282cfb90862d7be8f080c0b71fc7e325dc0424dab6fb9ccfccb2709",
+    "fastA.py": "8e289adfbe029fda83afcd91b718ea607c26331c325ba295b90f77bfea94e380",
+    "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6",
+    "r3t.py": "d67a98b2d88d8d742bca500c45438c983752f58d7f063f407734728f839a24a0",
+    "r3o2.py": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",
+    "r3r_d.py": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",
+    "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
+    "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+    "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+    "theta.py": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a"
+   },
+   "max_dual_e": 3.776877287593951e-24,
+   "max_area_diff": 1.1102230246251565e-16,
+   "bai": {
+    "Q3": 2.320016593743421e-14,
+    "Q8": 7.645468258488108e-08,
+    "wa": 7.645470578504702e-08
+   },
+   "go": {
+    "Q3": "停止の線から出る数（確かめ直し。代理）",
+    "Q8": "見込みの大きさの内",
+    "wa": "代理の和（語を付けない）"
+   },
+   "stop_py": "一致"
+  },
+  "S3_h_36_1": {
+   "values": {
+    "Q3": 6.823568977131941e-22,
+    "Q8": 4.468647674116255e-15,
+    "wa": 4.468648356473153e-15
+   },
+   "log_sha256": "8d7bbdb19d80d59b6f1d92ee0f2f13046e2213cf2670bd78bb36fbc088921a4a",
+   "files": {
+    "run980.py": "62607adc174418176d7c6523fa6128b56f0e8851469680e52d1ce4e8861d136a",
+    "kotei980.json": "debc3e2e6af2ad4e01071a0aeb998e0d78739b5936d74e06bc9323e50c2e014d",
+    "start145.py": "234ec29b68b6ae1369d1bca100f104c20a6d3d0288684c743300609956b10505",
+    "kotei980.py": "28ec013501235118cbc9b2ce59ba96e744a27ca6466efe943f0c7322e9df3d6e",
+    "mondai980.py": "a71927eb3b9f806f30aa5e16e9e59c917b6b9ab6519f17eec21a63e21094d18d",
+    "nami980.py": "00801b7736ab1ad0e71c63ea63cb3641f04c702742ac8ae374b0d521e8e303dd",
+    "kn980.py": "3212fb5e552ae5a2ef1dc0edd7334deeaaacf54659706e6cb3187c8b397b301a",
+    "stop.py": "fd91f0a4b282cfb90862d7be8f080c0b71fc7e325dc0424dab6fb9ccfccb2709",
+    "fastA.py": "8e289adfbe029fda83afcd91b718ea607c26331c325ba295b90f77bfea94e380",
+    "fastpy.py": "e8f24af7364df1de4f7e5fb1928401069a1997260f20d8b140db6c6dd10e24e6",
+    "r3t.py": "d67a98b2d88d8d742bca500c45438c983752f58d7f063f407734728f839a24a0",
+    "r3o2.py": "1ff1ebe89e5bd4019b914945d392de981828be258cea6cc9b1eda65b6808e36b",
+    "r3r_d.py": "1655e5f924594f91a7ad645051bbfbfe6c211e8aa049c5d72f36b9ad8ce4afbb",
+    "r2space.py": "6e90fd310b5b17a0cf1479cecd2568292647f04a42bd3c7e05ea6a6f97d04412",
+    "r2move.py": "29e600ef56d4ff4e8bbf48299738bb6d6a79016ea964dea22ba46f14b324773c",
+    "r3g.py": "d0f04e06beb6425a0ac8a1e4cb0e3fffd39cb524246e5752eb314c9126fb7536",
+    "theta.py": "521c204f148962763e38c70c04c12848106690b96b9b45f307fce39e87756a2a"
+   },
+   "max_dual_e": 1.8066721002891006e-24,
+   "max_area_diff": 1.1102230246251565e-16,
+   "bai": {
+    "Q3": 1.1460975631094442e-14,
+    "Q8": 7.505612131808448e-08,
+    "wa": 7.505613277906011e-08
+   },
+   "go": {
+    "Q3": "停止の線から出る数（確かめ直し。代理）",
+    "Q8": "見込みの大きさの内",
+    "wa": "代理の和（語を付けない）"
+   },
+   "stop_py": "一致"
+  }
+ }
+}
+| 走り | ③（代理）の和 | ③ ÷ .1h⁴ | ⑧ の和 | ⑧ ÷ .1h⁴ | 2 項の和 ÷ .1h⁴ | ③ の語 | ⑧ の語 | 2 項の和の語 |
+|---|---|---|---|---|---|---|---|---|
+| MC_l_36_1 | 9.524e-15 | 1.6e-07 | 1.113e-14 | 1.869e-07 | 3.469e-07 | 停止の線から出る数（確かめ直し。代理） | 見込みの大きさの内 | 代理の和（語を付けない） |
+| MC_h_36_1 | 3.039e-15 | 5.105e-08 | 1.066e-14 | 1.79e-07 | 2.301e-07 | 停止の線から出る数（確かめ直し。代理） | 見込みの大きさの内 | 代理の和（語を付けない） |
+| S3_l_36_1 | 1.381e-21 | 2.32e-14 | 4.552e-15 | 7.645e-08 | 7.645e-08 | 停止の線から出る数（確かめ直し。代理） | 見込みの大きさの内 | 代理の和（語を付けない） |
+| S3_h_36_1 | 6.824e-22 | 1.146e-14 | 4.469e-15 | 7.506e-08 | 7.506e-08 | 停止の線から出る数（確かめ直し。代理） | 見込みの大きさの内 | 代理の和（語を付けない） |
+③ の q′_n そのもの（厳密な結びの空間）と、③⑧ の丸めの分：読めない（この欄に無い）。
+添え：格子 36 の 1 点だけで、冪も次数も言わない。R の項は 13 の内の 2 つだけで、残りは測っていない（R が小さいとは言わない）。走りは 4 本を全部書き、平均も選びもしない。.1h⁴ は目安で、合否の線ではない。
