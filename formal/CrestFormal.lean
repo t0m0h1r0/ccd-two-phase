@@ -27,6 +27,7 @@ import CrestFormal.StepTheorem
 import CrestFormal.CcdTensor
 import CrestFormal.StepResidual
 import CrestFormal.RightInverse
+import CrestFormal.RightInverseShift
 import CrestFormal.SchurCorrection
 import CrestFormal.WindowGlue
 import CrestFormal.BlockNeumann
@@ -69,3 +70,5 @@ import CrestFormal.BoxCount
 import CrestFormal.StageLink
 import CrestFormal.BudgetTotal
 import CrestFormal.BudgetTotalLink
+import CrestFormal.SeamSum
+import CrestFormal.SeamSumZ
