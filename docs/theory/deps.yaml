@@ -283,7 +283,7 @@ items:
     lean: [StepExist.step_exists, StepExist.segGrad_secant, StepExist.segGrad_monotone, StepExist.length_gradient_monotone, Area.midpoint_map]
     checked: ["B:8016511713", "B:8016545577", "V:8118672650"]
     at:
-      - {note: "186", start: "| T3 解の存在・一意 | 1 歩の段 |", sha: "b4eef932bacc267b"}
+      - {note: "186", start: "| T3 解の存在・一意 | 1 歩の段 |", sha: "1ca70d78e8a5e80d"}
       - {note: "186", start: "| (H4) 段の解の存在 |", sha: "66880fe72f99affe"}
   - id: C.Sparts
     name: 186 の (S1)〜(S6)（安定・替わり・整合・Θ の分。(S4) は使わない）
@@ -985,7 +985,7 @@ items:
       - {id: P.W, meets: &mW {w1: "H.E1", w2: "H.V", w3: "H.E1p", w4: "H.N", w5: "H.S", w6: "H.Qquad", w7: "H.Qres", w9: "H.Qres", w10: "186 §16.3 の文", x1: "H.V", x2: "H.Qres"}}
       - {id: C.Sparts, meets: *mS}
     at:
-      - {note: "186", start: "| T1 物理的整合性 |", sha: "af7394afe4e478df"}
+      - {note: "186", start: "| T1 物理的整合性 |", sha: "75e13b08121f2afa"}
       - {note: "186", start: "**T1 の帰着の全部の行**", sha: "ccd312bc65f83caa"}
   - id: T.T2
     name: T2 CCD の近似
@@ -1000,7 +1000,7 @@ items:
       - {id: C.A4b, meets: *mA4}
     lean: [CcdSpace.space_satisfies_rows, CcdSpace.rows_solution_in_space, CcdConv.ccd_first_sixth, CcdConv.ccd_second_sixth, CcdField.ccd_field, CcdTensor.tensor_error, Finite.weights_reproduce, RightInverse.right_inverse, RightInverse.correct_bound]  # 部品：周期・単相の CCD の近似と、結びの重み・一般の右逆。切れたセル・結び・拘束の後の次数は Lean の外
     at:
-      - {note: "186", start: "| T2 CCD の近似 | S・相への制限", sha: "ed7d51f46cc4d9ff"}
+      - {note: "186", start: "| T2 CCD の近似 | S・相への制限", sha: "834235daf49f69e6"}
       - {note: "186", start: "### 6.0 収束の証明が使う近似の文の表", sha: "fc6b7b878eccd417"}
   - id: T.T4
     name: T4 保存（相の質量・全運動量・非圧縮）
@@ -1015,7 +1015,7 @@ items:
       - {id: T.Theta, meets: &mTh4 {h1: "186 §5 の Θ の表の (H1) の行", h2: "H.Qquad", h3: "induction", h4: "construction", h5: "187 の【仮 3】（可縮）と 6 節の 2 行め（交差なし）", x1: "186 §16.1 の目標の表（Θ の残りを除く）", x2: "186 §15 の (S6)"}}
     lean: [L1.StepD.phase_mass, L1.StepD.step, Steps.midpoint_area, CcdFacts.stream_divergence]  # 部品：相の質量、運動量、面積、点ごとの発散 0。帰着の仮定を CREST が満たす事は Lean の外
     at:
-      - {note: "186", start: "| T4 保存 | 質量・運動量・非圧縮 |", sha: "8b729f4035ca4cad"}
+      - {note: "186", start: "| T4 保存 | 質量・運動量・非圧縮 |", sha: "04e3a6ced94587c3"}
   - id: T.T5
     name: T5 エネルギー
     kind: theorem
@@ -1031,14 +1031,14 @@ items:
       - {id: P.E, meets: {e1: "H.E1", e2: "H.V", e3: "H.E1p", e4: "H.N", e5: "H.S", e6: "H.Qquad", e7: "H.Qres", e9: "H.Qres", x1: "186 §16.4 の「粘性が違う時」の行", x2: "H.Qres", x3: "H.V"}}
     lean: [StepTheorem.step_theorem, StepTheorem.seam_growth, StepResidual.step_points, L1.StepD.step]  # 部品：1 歩のエネルギーの不等式と継ぎ目つきの n 歩。命題 E の側・連続の収支への極限はここに含めない
     at:
-      - {note: "186", start: "| T5 エネルギー | 不等式と", sha: "bcd3e83f6331f63f"}
+      - {note: "186", start: "| T5 エネルギー | 不等式と", sha: "ec1511e8bd4bf264"}
   - id: T.T6
     name: T6 安定・頑健（長い時間の一部は 1 人）
     kind: theorem
     level: paper1
     state: active
     needs: [H.E1, H.V, H.E1p, H.N, H.S, H.Qquad, H.Qmass, H.Qres]
-    exceptions: {x1: "滑らかな解の近くだけ", x2: "並進の T の 1 次と流れが伸ばす指数は外せない", x3: "16.4 の表の −a∂_sη の行と誤差のすべりは D4・D1 の 2 人、K* の 3 条件の全時刻の一様は D1 の 1 人（#685 8022937698）", x4: "弱い外力（B）は T≤ch^{-3/2} まで（密度か粘性が違うか、継ぎ目が全運動量を厳密に保たなければ c/h）", x5: "各時刻の量は 𝓔（速度の L²・界面の H¹）。段の勾配は長さ 1 の窓の時間の 2 乗平均（186 §16.1）", x6: "残差 0 を要る文が在る（A の外側の定理 2・(J_f) を使う B の範囲・(Sh) の下で T に依らない ΣD_num など）。反復・丸めの残差が h⁴ 以下の文でも、接線の残差が間隔に積もり続ける分は通していない", x7: "密度か粘性が違う時の 4 次は (E2)（有限の時間と、その先は窓ごと）。無ければ 3.5 次", x8: "186 §16.4 の、粘性が違う時の長い時間の文の全部（U2-L・U3-L、外側の定理 2、U6・U6′、U7、落ち続ける滴ほか）は未確認：直し r(ξ) の法線の分に m が付く事を引いていない（同じ節の「長い時間（T6）」の頭。#1257 の 8259155875、#1260 の 8259352504）", x9: "186 §16.4 の長い時間の文の全部（U1-L・U2-L・U3-L、外側の定理 2、U5〜U7、落ち続ける滴ほか）は、粘性が同じ時も未確認：Θ が終わりの点を動かす分の求積の率が、187 の今の字では C（h の余りなし）なのに、186 §16.4 は Ch と読んでいる。m が付く事は引いていない。B の c/h＜T は、間隔の行 1 つも別に未確認（同じ節の「求積の率の限り」。#1397・#1400）"}
+    exceptions: {x1: "滑らかな解の近くだけ", x2: "並進の T の 1 次と流れが伸ばす指数は外せない", x3: "16.4 の表の −a∂_sη の行と誤差のすべりは D4・D1 の 2 人、K* の 3 条件の全時刻の一様は D1 の 1 人（#685 8022937698）", x4: "弱い外力（B）は T≤c/h まで。その先（前の字の ch^{-3/2} まで）は未確認（間隔の表の行 G）", x5: "各時刻の量は 𝓔（速度の L²・界面の H¹）。段の勾配は長さ 1 の窓の時間の 2 乗平均（186 §16.1）", x6: "長い時間の文は、全部が残差 0 の列（Θ の止めた残りと丸めも 0）の文。残差の在る列で言うのは、186 §16.4 の頭の「接線の残差だけの列」の表（粘性が同じ時）だけで、ほかの残差の在る列は未確認。今の走りがその条件を満たすとは言わない", x7: "密度か粘性が違う時の 4 次は (E2)（有限の時間と、その先は窓ごと）。無ければ 3.5 次。ただし (E2) の無い、止まった滴・軸に平行な滴の全部の時刻は未確認（T* でのずれ h^{3.5} が帯 d* に収まる事を引いていない）", x8: "粘性が違う時の長い時間の文は、残差 0 の列だけ（直し r(ξ) の法線の分に m が付く引きは書き手 1 人・独立 1 人：#1396）。(Sh) が無い時の動く滴は T≤c/h まで、先は未確認。落ち続ける滴は未確認（186 §16.4 の頭の「長い時間の文の限り」）", x9: "粘性が同じ時の長い時間の文は、残差 0 の列（Θ の分の求積の残りに m が付く引き〔補題 Qm〕は書き手 1 人・独立 1 人：#1400）。(Sh) が無い時の動く滴は T≤c/h まで、先は未確認（速度の平均が Ch⁵T 積もる：#1406 の独立。形と、平均を引いた速度だけなら ch^{-7/2}、密度が違い (E2) も無ければ ch^{-3}：#1402）。B の c/h＜T と、落ち続ける滴は未確認（186 §16.4 の頭の「長い時間の文の限り」）"}
     uses:
       - {id: T.T3, meets: *mT3}
       - {id: T.D, meets: *mD}
@@ -1049,10 +1049,11 @@ items:
       - {id: C.GridRows, meets: *mGR}
     lean: [L2.Powers.sum_power, L2.Powers.row_iff, L2.Bootstrap.window_contraction]  # 部品：長い時間の冪の数えと窓ごとの縮みの骨。1 歩の大きさと縮みそのものは仮定
     at:
-      - {note: "186", start: "| T6 安定・頑健 | 擾乱・長い時間", sha: "4705d5ecdad82b4e"}
-      - {note: "186", start: "**長い時間（T6）**", sha: "85f422f99d86afe5"}
-      - {note: "186", start: "**粘性が違う時の限り**（2026-12-31、#1244・#1257", sha: "aba8512bf438d4a7"}
-      - {note: "186", start: "**求積の率の限り**（2027-01-02、#1397・#1400", sha: "38ffe5a661b123e1"}
+      - {note: "186", start: "| T6 安定・頑健 | 擾乱・長い時間", sha: "f412f6c957701a75"}
+      - {note: "186", start: "**長い時間（T6）**", sha: "76f5bc8eaa329c25"}
+      - {note: "186", start: "**長い時間の文の限り**（2027-01-02、#1396", sha: "6bb574e08a48a674"}
+      - {note: "186", start: "**接線の残差だけの列**（#1397・#1404）", sha: "1097028d394d0f5f"}
+      - {note: "186", start: "**補題 Qm（終わりの射影の求積の残りに m が付く", sha: "aa5681cddd9e5942"}
   - id: T.T7
     name: T7 収束（元の方程式へ）
     kind: theorem
