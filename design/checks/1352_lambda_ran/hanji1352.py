@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))          # design/checks/1352_lambda_ran に置く前提
 MYPATH = "design/checks/1352_lambda_ran/hanji1352.py"
 KUMI = "1352-lambda-dan1"
-JUDGE_FIXED = False        # 版 6 では False。True にするのは紙の「開く手順」の 3 だけ
+JUDGE_FIXED = True         # 版 6 では False。True にするのは紙の「開く手順」の 3 だけ
 
 # ---- 固定の字（紙の 1・3 節） ----
 V_S = "7b53d4572e6d6eeab5b2afc6b66b8a6938dfadb9"
