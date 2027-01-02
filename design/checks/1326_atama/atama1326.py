@@ -14,7 +14,9 @@ GUMI = {"G7 段 2": ("1ac5b3661cbaa6545c041132f07030537a9f6276", "ea294080186557
         "重い W 段 2": ("dfb52b5f117d8023c27ee6a910149877f54c8acd", "f02234a8672d408ecd2569a40c387ce7d24baaec",
                     "design/checks/980_LINES_Wh_256.md", "Wh_256/hon", 256, {48: 480}),
         "S 段 4": ("518dbfa25892275e9ebfa3f620d37662d68449bc", "f3e581bf41e6be8f880993bbf08a49eeed3b9954",
-                  "design/checks/980_LINES.md", "S_dan4/hon", 64, {48: 1280})}
+                  "design/checks/980_LINES.md", "S_dan4/hon", 64, {48: 1280}),
+        "M4 段 3": ("242c7efd8fe4379ca98ec1edf45500895c6a62a0", "cda161667c80a5208f7cf85c57c653155624541b",
+                   "design/checks/980_LINES_M4_256.md", "M4_256/hon", 256, {48: 1280})}
 FILES = 17
 
 
@@ -51,18 +53,21 @@ def hashiru(oya, repo, gumi, hon):
         if p not in memo: memo[p] = A.sha(A.git(repo, "show", f"{ver}:{p}"))
         return memo[p]
     hsha = A.sha(A.git(repo, "show", f"{hver}:{hmichi}"))
-    chigau, nai, yomenai = {}, {}, []
+    chigau, nai, yomenai, mada = {}, {}, [], []
     for x in hon:
         d = os.path.join(oya, oki, x)
         try:
             with open(os.path.join(d, "log")) as f: head = json.loads(f.readline())["head"]
-            with open(os.path.join(d, "deguchi.json")) as f: commit = json.load(f).get("commit")
+            g = os.path.join(d, "deguchi.json")
+            if os.path.exists(g):
+                with open(g) as f: commit = json.load(f).get("commit")
+            else: commit = ver; mada.append(x)      # 門の前：commit の欄はまだ無い。頭の他の欄だけを照らし、名を commit_mada に出す
             ng, m = terasu(head, commit, x, ver, ten, ayumi, na_ki, blob, hsha)
         except (OSError, ValueError, KeyError, AttributeError, TypeError, IndexError):
             yomenai.append(x); continue
         for k in ng: chigau.setdefault(k, []).append(x)
         for k in m: nai.setdefault(k, []).append(x)
-    return dict(gumi=gumi, ver=ver, hyou=f"{hver[:8]}:{hmichi}", hyou_sha256=hsha, hashiri=len(hon), yomenai=yomenai,
+    return dict(gumi=gumi, ver=ver, hyou=f"{hver[:8]}:{hmichi}", hyou_sha256=hsha, hashiri=len(hon), yomenai=yomenai, commit_mada=mada,
                 chigau=chigau, ki_ni_nai=nai)
 
 
