@@ -1050,7 +1050,7 @@ items:
     lean: [L2.Powers.sum_power, L2.Powers.row_iff, L2.Bootstrap.window_contraction]  # 部品：長い時間の冪の数えと窓ごとの縮みの骨。1 歩の大きさと縮みそのものは仮定
     at:
       - {note: "186", start: "| T6 安定・頑健 | 擾乱・長い時間", sha: "f412f6c957701a75"}
-      - {note: "186", start: "**長い時間（T6）**", sha: "76f5bc8eaa329c25"}
+      - {note: "186", start: "**長い時間（T6）**", sha: "ef722377f743ab0d"}
       - {note: "186", start: "**長い時間の文の限り**（2027-01-02、#1396", sha: "6bb574e08a48a674"}
       - {note: "186", start: "**接線の残差だけの列**（#1397・#1404）", sha: "1097028d394d0f5f"}
       - {note: "186", start: "**補題 Qm（終わりの射影の求積の残りに m が付く", sha: "aa5681cddd9e5942"}
