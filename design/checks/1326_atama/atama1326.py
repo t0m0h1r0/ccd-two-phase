@@ -13,6 +13,8 @@ GUMI = {"G7 段 2": ("1ac5b3661cbaa6545c041132f07030537a9f6276", "ea294080186557
                     "design/checks/980_LINES_Wh_256.md", "Wh_256/hon", 256, {48: 480}),
         "重い W 段 2": ("dfb52b5f117d8023c27ee6a910149877f54c8acd", "f02234a8672d408ecd2569a40c387ce7d24baaec",
                     "design/checks/980_LINES_Wh_256.md", "Wh_256/hon", 256, {48: 480}),
+        "B": ("dfb52b5f117d8023c27ee6a910149877f54c8acd", "f02234a8672d408ecd2569a40c387ce7d24baaec",
+              "design/checks/980_LINES_B_256.md", "B_256/hon", 256, {48: 480}),
         "S 段 4": ("518dbfa25892275e9ebfa3f620d37662d68449bc", "f3e581bf41e6be8f880993bbf08a49eeed3b9954",
                   "design/checks/980_LINES.md", "S_dan4/hon", 64, {48: 1280}),
         "M4 段 3": ("242c7efd8fe4379ca98ec1edf45500895c6a62a0", "cda161667c80a5208f7cf85c57c653155624541b",
