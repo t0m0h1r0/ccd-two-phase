@@ -38,8 +38,9 @@ def kazu(q, *p):
 def hiraku(d):
     """(走りの名, 歩 1〜M の rec の並び, E_next)"""
     name = os.path.basename(os.path.normpath(d))
-    if name not in HON or os.path.basename(os.path.realpath(d)) != name:
-        raise Kobamu(f"{name}：#1439 の 14 本の名でない。開かない")
+    real = os.path.realpath(d)
+    if name not in HON or os.path.basename(real) != name or os.path.basename(os.path.dirname(real)) != "hon":      # 本の走りの置き場 OUT/hon/名 だけ（道具の走りの同じ名は開かない）
+        raise Kobamu(f"{name}：#1439 の 14 本の名でないか、本の走りの置き場でない。開かない")
     h, r, e = None, [], None
     with open(os.path.join(d, "log")) as f:
         for i, l in enumerate(f, 1):
@@ -144,11 +145,20 @@ def kurabe(x, y):
     if x["riyuu"] or y["riyuu"]:
         return MI
     p, q = x["kou"]["U"], y["kou"]["U"]
+    if p["wa_ue"] is None or p["wa_ue"] <= 0.:      # 24 の上の端が 0 の時、「36 の下の端 ≥ 0」はいつも成るので読まない
+        return MI
     if q["wa_ue"] is not None and p["wa_shita"] is not None and q["wa_ue"] < p["wa_shita"]:
         return "縮む"
     if q["wa_shita"] is not None and p["wa_ue"] is not None and q["wa_shita"] >= p["wa_ue"]:
         return "縮まない"
     return MI
+
+
+def soroi(dirs):
+    """14 本が 1 度ずつか。違えば Kobamu（開く前に）"""
+    na = sorted(os.path.basename(os.path.normpath(d)) for d in dirs)
+    if na != sorted(HON):
+        raise Kobamu("14 本が 1 度ずつでない。開かない")
 
 
 def main():
@@ -157,6 +167,7 @@ def main():
     p.add_argument("--json")
     a = p.parse_args()
     try:
+        soroi(a.dirs)
         O = [yomu(d) for d in a.dirs]
     except Kobamu as x:
         print(x, file=sys.stderr)

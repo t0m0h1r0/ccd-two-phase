@@ -12,7 +12,7 @@ WARUI = []
 
 def tsukuru(oya, name, e0, f, av=None, kowasu=None, hyou=Y.HYOU):
     """f(n, e) -> (Φ, s)。e ＝歩 n の頭の before_U。after_U = e − Φ、次の before_U = after_U + s"""
-    d = os.path.join(oya, name)
+    d = os.path.join(oya, "hon", name)
     os.makedirs(d)
     M, e, R = Y.HON[name], e0, [dict(k=0)]
     for n in range(1, M + 1):
@@ -74,6 +74,11 @@ def main(oya):
         miru("5 縮む", Y.kurabe(x, y) == "縮む", Y.kurabe(x, y))
         miru("5 縮まない", Y.kurabe(y, x) == "縮まない", Y.kurabe(y, x))
         miru("5 読めない歩が在っても払えている", go(y, "U") == (Y.OK, Y.OK) and y["kou"]["U"]["n_mi"] > 0, go(y, "U"))
+        miru("5 端が重なる（同じ比）は読めない", Y.kurabe(x, x) == Y.MI, Y.kurabe(x, x))
+        z = Y.yomu(tsukuru(oki("5z"), "PS_l_36_1", 1e-7, lambda n, e: (.05*e, .05e-2*1.0001*e)))
+        miru("5 端が重なる（床の内の差）は読めない", Y.kurabe(x, z) == Y.MI, Y.kurabe(x, z))
+        m = Y.yomu(tsukuru(oki("5m"), "PS_l_24_1", 1e-7, lambda n, e: (.05*e, -.05e-2*e)))
+        miru("5 24 の上の端が 0 は読めない", m["kou"]["U"]["wa_ue"] == 0. and Y.kurabe(m, y) == Y.MI, Y.kurabe(m, y))
         # 6 欄の欠け・固定の表の違い・14 本の外
         o = Y.yomu(tsukuru(oki("6"), "PS_l_24_1", 1e-7, lambda n, e: (.05*e, .05e-3*e), kowasu=lambda R: R[5]["kn"].pop("before_U")))
         miru("6 欄の欠けは読めない", "before_U" in o["riyuu"] and Y.kurabe(o, y) == Y.MI, o["riyuu"])
@@ -84,6 +89,17 @@ def main(oya):
             miru("6 14 本の外は開かない", False)
         except Y.Kobamu:
             miru("6 14 本の外は開かない", True)
+    for na, dirs in (("不足", [f"hon/{n}" for n in list(Y.HON)[1:]]), ("重複", [f"hon/{n}" for n in list(Y.HON)] + [f"hon/{list(Y.HON)[0]}"])):
+        try:
+            Y.soroi(dirs)
+            miru(f"6 14 本の{na}は開かない", False)
+        except Y.Kobamu:
+            miru(f"6 14 本の{na}は開かない", True)
+    try:
+        Y.hiraku("/nonexistent/dougu/PS_l_24_1")      # 本の走りの置き場でない：開く前に断る
+        miru("6 本の置き場でない物は開かない", False)
+    except Y.Kobamu:
+        miru("6 本の置き場でない物は開かない", True)
     print("全部 合う" if not WARUI else f"違う {len(WARUI)}：" + "・".join(WARUI))
     return 1 if WARUI else 0
 
