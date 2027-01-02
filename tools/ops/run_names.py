@@ -10,8 +10,6 @@
                                                  # tori は、hajime を呼んだ後で始められなかった本（呼ぶ側の本だけ）
 同時に何本も流す台本は、「組が止まったかを見る」と hajime を n.lock の中で続けて行う（組を止める側は、止めた印を置いてから tome を呼ぶ）。
 渡す行と記録には、値も訳の字も入れない（名だけ）。渡す期限は「分かったその回のうち」。
-段 2：`Namae` の始めに、記録の道の上に `session-<役の字>` と `.arh-team` の印の場所が在れば、その場所の `.arh-hashiri` に記録の道と役を 1 行足す
-（基盤の Stop の hook が、送っていない知らせを読む）。無ければ、足せなければ、「hook は見ない」と 1 行出す。走りは止めない。
 
 読む側（何も書かない）：python3 -I tools/ops/run_names.py show OUT/namae.jsonl
     符号 0：止まった・始めないが無い。4：在る（渡す行も出す）か、読めない行か「分からない」本が在る。2：記録が無い・予定の行が無い。
@@ -27,7 +25,7 @@
     後ろの命令の時間の上限（最大 2 時間）で切られないよう、1 回の待ちは --uchikiri 秒（既定・最大 6600）で自分で終わる。
     符号 0：知らせが済みだけ、または新しい知らせ無しで終わった。4：止まった・始めない・台本が居ないのに残りが在る・読めない行。
     5：打ち切り（走りは続いている。掛け直す）。3：掛け直さずに見る（見込みの 2 倍を超えた、または打ち切りの時に全部の本が済みか止まった）。2：待てない。"""
-import argparse, json, os, re, shlex, subprocess, sys, threading, time
+import argparse, json, os, shlex, subprocess, sys, threading, time
 
 KIGEN = "分かったその回のうち"
 
@@ -91,29 +89,6 @@ def ikiteru(e):
     return start == e["start"]
 
 
-def touroku(path):
-    """記録の道を、基盤の hook が読む一覧（5 役の場所の .arh-hashiri）に 1 行足す。足せた時だけ真"""
-    path = os.path.abspath(path)
-    parts = path.split(os.sep)[:-1]
-    roles = [m.group(1) for m in map(re.compile(r"session-([a-z])").fullmatch, parts) if m]
-    d = os.path.dirname(path)
-    while not os.path.isfile(os.path.join(d, ".arh-team")):
-        if os.path.dirname(d) == d:
-            return False
-        d = os.path.dirname(d)
-    if not roles:
-        return False
-    try:
-        data = ("\n" + json.dumps(dict(path=path, role=roles[-1]), ensure_ascii=False) + "\n").encode()   # 前の書きかけの行に続けない
-        fd = os.open(os.path.join(d, ".arh-hashiri"), os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
-        try:
-            return os.write(fd, data) == len(data)
-        finally:
-            os.close(fd)
-    except (OSError, UnicodeError):
-        return False
-
-
 def read(path):
     """記録を読んで (組→本の名, 本の名→状態, 渡し先, 予定の行, 書いた台本が居ない走行中の名, 読めない行の数, 居るか分からない走行中の名)。
     読めない行（書きかけ・字の途中で切れた行・形の違う行）は飛ばして数える。予定の行を重ねた時は、名を足し合わせる（減らない）"""
@@ -165,11 +140,6 @@ class Namae:
         self.path, self.lock = path, threading.RLock()
         self.me = _watashi()
         self._write(e="yotei", kumi=kumi, watashisaki=watashisaki, **self.me)
-        if not touroku(path):
-            try:   # 知らせの字が出せなくても、走りは止めない
-                print("hook は見ない（5 役の場所の .arh-hashiri に足せない記録）", flush=True)
-            except (OSError, ValueError):
-                pass
 
     def _write(self, **e):
         line = json.dumps(dict(utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **e), ensure_ascii=False)
@@ -253,8 +223,10 @@ def show(path, out=print):
         lines.append(f"{to} へ 1 行（{KIGEN}）：台本のプロセスが居ないのに、始まっていない本が在る（{'・'.join(nokori)}）。止まった疑い")
     elif iru is None:
         lines.append(f"分からない：台本のプロセスが居るか確かめられず、始まっていない本が在る（{'・'.join(nokori)}）。人が見る")
+        lines.append(f"{to} へ 1 行（{KIGEN}）：台本のプロセスが居るか分からず、始まっていない本が在る（{'・'.join(nokori)}）。人が見る")
     if fumei:
         lines.append(f"分からない：走行中の本の台本が居るか確かめられない（{'・'.join(fumei)}）。人が見る")
+        lines.append(f"{to} へ 1 行（{KIGEN}）：止まったか分からない本が在る（{'・'.join(fumei)}）。人が見る")
     if broken:
         lines.append(f"読めない行が {broken} 行在る（状態が欠けているかも知れない）。記録を人が見る")
     for x in lines:

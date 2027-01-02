@@ -12,7 +12,7 @@ import run_names as RN
 
 T = os.path.abspath(sys.argv[1])
 assert not os.path.exists(T) or not os.listdir(T), "空の置き場が要る"
-d = T   # 5 役の場所の印の下では流さない（偽の「止まった」本の道が、本物の一覧に足されるので）
+d = T   # 5 役の場所の印の下では流さない
 while True:
     if os.path.exists(os.path.join(d, ".arh-team")):
         sys.exit("置き場が 5 役の場所の下に在る。流さない")
@@ -155,6 +155,12 @@ r, o = kaeru("onajikido")
 row("同じ起動で処理が居れば、数えない", r == 0 and "走行中（1）：a" in o, o)
 r, o = kaeru("noin", init=None)
 row("起動の印が行に無ければ「分からない」", r == 4 and "分からない" in o and "止まった（0）" in o, o)
+q = T + "/furui.jsonl"; m = RN.Namae(q, {"M4": ["a", "b"]}, "P 統括"); m.hajime("a")
+rows = [{k: v for k, v in json.loads(x).items() if k not in ("boot", "init", "ns")} for x in open(q, encoding="utf-8")]
+open(q, "w", encoding="utf-8").writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in rows)
+r, o = show(q)
+watasu = [x for x in o.splitlines() if x.startswith("P 統括 へ 1 行")]
+row("起動の印が無い前の版の記録でも、show は走行中と未開始の両方で渡し先へ 1 行を出す", r == 4 and len(watasu) == 2 and "（a）" in watasu[1] and "（b）" in watasu[0], o)
 m = RN._watashi()
 row("起動の印の値は、show の画面に出ない", all(str(m[k]) not in o and str(m[k]) not in kaeru("deta", start="1")[1] for k in ("boot", "ns")), "")
 for name, kae in (("ns", dict(ns="pid:[1]")), ("nostart", dict(start=None)), ("noboot", dict(boot=None)), ("nons", dict(ns=None)), ("nopid", dict(pid=None)), ("yomenai", dict(pid="x"))):

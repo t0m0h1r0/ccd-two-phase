@@ -45,7 +45,7 @@ open(__file__ + ".used", "a").write(" ".join(sys.argv[1:3]) + "\\n")
 sys.exit(subprocess.run(sys.argv[i + 1:]).returncode)
 """
 T = tempfile.mkdtemp(prefix="t1046-")
-_d = T   # 5 役の場所の印の下では流さない（偽の「止まった」本の道が、本物の一覧に足されるので）
+_d = T   # 5 役の場所の印の下では流さない
 while True:
     if os.path.exists(os.path.join(_d, ".arh-team")):
         os.rmdir(T)
