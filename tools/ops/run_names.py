@@ -119,15 +119,17 @@ def read(path):
     return kumi, st, to, who, shinda, broken, [x for x, v in iru.items() if v is None]
 
 
-def okuru(kumi, st, to, only=None):
-    """渡す行（組ごと）。止まった本も始めない本も無い組は出さない"""
+def okuru(kumi, st, to, only=None, fumei=()):
+    """渡す行（組ごと）。止まった本も始めない本も、fumei（居るか分からず、名を落とせない本）も無い組は出さない"""
     out = []
     for k, names in kumi.items():
         if only is not None and k not in only:
             continue
         a, b = ([x for x in names if st[x] == s] for s in ("止まった", "始めない"))
-        if a or b:
-            out.append(f"{to} へ 1 行（{KIGEN}）：組 {k}｜止まった本 {'・'.join(a) or '無し'}｜始まらない本 {'・'.join(b) or '無し'}")
+        c = [x for x in names if x in fumei]
+        if a or b or c:
+            out.append(f"{to} へ 1 行（{KIGEN}）：組 {k}｜止まった本 {'・'.join(a) or '無し'}｜始まらない本 {'・'.join(b) or '無し'}"
+                       + (f"｜止まったか分からない本 {'・'.join(c)}" if c else ""))
     return out
 
 
@@ -139,6 +141,7 @@ class Namae:
             raise ValueError("始まるはずの本の名（組ごと、重なり無し）と、渡し先が要る")
         self.path, self.lock = path, threading.RLock()
         self.me = _watashi()
+        self._jibun, self._watashita = set(), set()   # この台本が始めた本／「分からない」として渡し済みの本
         self._write(e="yotei", kumi=kumi, watashisaki=watashisaki, **self.me)
 
     def _write(self, **e):
@@ -160,13 +163,14 @@ class Namae:
 
     def hajime(self, name):
         self._set("走行中", [name])
+        self._jibun.add(name)
 
     def sumi(self, name):
         self._set("済み", [name])
 
-    def _watasu(self, only):
+    def _watasu(self, only, fumei=()):
         all_, st, to = read(self.path)[:3]
-        lines = okuru(all_, st, to, only)
+        lines = okuru(all_, st, to, only, fumei)
         for x in lines:
             self._write(e="渡す", line=x)   # 行そのものも記録に残す
         return lines
@@ -176,17 +180,19 @@ class Namae:
         with self.lock:
             if tomatta:
                 self._set("止まった", tomatta)
-            all_, st, _, _, shinda = read(self.path)[:5]
+            all_, st, _, _, shinda, _, fumei = read(self.path)
             names = [x for k in kumi for x in all_[k]]
+            unk = [x for x in names if x in fumei and x not in self._jibun and x not in self._watashita]
             dead = [x for x in names if x in shinda]
             rest = [x for x in names if st[x] == "予定"]
-            if not (rest or dead or tomatta):
+            if not (rest or dead or tomatta or unk):
                 return []   # 前に渡した物を、くり返し出さない
             if dead:
                 self._set("止まった", dead)
             if rest:
                 self._set("始めない", rest)
-            lines = self._watasu(set(kumi) | {k for k, v in all_.items() if set(v) & set(tomatta)})
+            lines = self._watasu(set(kumi) | {k for k, v in all_.items() if set(v) & set(tomatta)}, unk)
+            self._watashita.update(unk)
         for x in lines:
             print(x, flush=True)
         return lines
@@ -298,10 +304,20 @@ def _shirase(path, yonda):
     dead = [x for x in shinda if not iru or nagashi or x in hajime]
     got["止まった"] = list(dict.fromkeys(got["止まった"] + dead))
     broken = sum(e is None for e in new)
+    # 流し直し：今の予定の行より前から走行中で、居るか分からない本は、台本が生きていても名を出す
+    mae = []
+    if nagashi and iru:
+        ima = set()
+        for e in _events(b):
+            if e and e["e"] == "yotei":
+                ima = set()
+            elif e and e["e"] == "走行中":
+                ima.update(e["names"])
+        mae = [x for x in fumei if x not in ima]
     # 流し直しでは、前の台本の「済み・止まった・始めない」は、今の台本が触れるまで残りの本
     nokori = [x for x, s in st.items() if s in ("予定", "走行中") or x not in fureta]
     owari = all(v == "済み" and x in fureta for x, v in st.items())   # 止まった本が残る間は、台本が居なくなるまで待つ
-    if iru and not owari and not broken and not any(got.values()):
+    if iru and not owari and not broken and not mae and not any(got.values()):
         return None
     out = [f"{s}（{len(v)}）：{'・'.join(v)}" for s, v in got.items() if v]
     bad = bool(got["止まった"] or got["始めない"] or broken)
@@ -312,6 +328,10 @@ def _shirase(path, yonda):
             bad = True
     touched = {k for k, v in kumi.items() if set(v) & set(got["止まった"] + got["始めない"] + ([] if iru else nokori))}
     out += okuru(kumi, st, to, touched)
+    if mae:
+        bad = True
+        out.append(f"分からない：走行中の本の台本が居るか確かめられない（{'・'.join(mae)}）。人が見る")
+        out.append(f"{to} へ 1 行（{KIGEN}）：流し直しの前の本が、止まったか分からない（{'・'.join(mae)}）。人が見る")
     if not iru and fumei:   # 起動の印が無い行などで、止まったと言い切れない走行中の本。名を落とさない
         bad = True
         out.append(f"分からない：走行中の本の台本が居るか確かめられない（{'・'.join(fumei)}）。人が見る")

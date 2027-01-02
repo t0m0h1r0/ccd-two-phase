@@ -3,7 +3,7 @@
 木を渡すと、掘りの紙の 6 節の形：n/980-dai の b6c9030a の木の写しで、偽の台帳・偽の走り（tameshi_dan980.py の物）を使い、段 2 の MA_h_36_2 だけを途中で止める。
 直しの無い台本（落ちるべき形）と、下の 5 所を足した写し、対照（全部済む）を比べる。本物の台帳・gh・走りは呼ばない。木の dan980.py は書き替えて、終わりに戻す。
 呼んだ側の環境と HOME は引き継がない。偽の gh などが先に当たる事を確かめ、違えば止まる（kakuri）。"""
-import json, os, subprocess, sys, shutil
+import contextlib, io, json, os, subprocess, sys, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.abspath(HERE + "/../../../tools/ops/run_names.py")
@@ -161,6 +161,20 @@ open(q, "w", encoding="utf-8").writelines(json.dumps(x, ensure_ascii=False) + "\
 r, o = show(q)
 watasu = [x for x in o.splitlines() if x.startswith("P 統括 へ 1 行")]
 row("起動の印が無い前の版の記録でも、show は走行中と未開始の両方で渡し先へ 1 行を出す", r == 4 and len(watasu) == 2 and "（a）" in watasu[1] and "（b）" in watasu[0], o)
+q = T + "/nagashi.jsonl"; m = RN.Namae(q, {"M4": ["a"], "S": ["b"]}, "P 統括"); m.hajime("a")
+rows = [{k: v for k, v in json.loads(x).items() if k not in ("boot", "init", "ns")} for x in open(q, encoding="utf-8")]
+open(q, "w", encoding="utf-8").writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in rows)
+yonda = os.path.getsize(q)
+m = RN.Namae(q, {"M4": ["a"], "S": ["b"]}, "P 統括")
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    r = RN.matsu(q, yonda, 60, kankaku=0.05, uchikiri=1)
+o = buf.getvalue()
+row("流し直した台本が生きていても、matsu は前の版の走行中の本を渡し先へ出して 4", r == 4 and any(x.startswith("P 統括 へ 1 行") and "（a）" in x for x in o.splitlines()), o)
+with contextlib.redirect_stdout(io.StringIO()):
+    lines = m.tome(["M4"])
+    nido = m.tome(["M4"])
+row("流し直した台本の tome は、前の版の走行中の本を名で渡す（2 度目は出さない）", len(lines) == 1 and "止まったか分からない本 a" in lines[0] and nido == [], str(lines))
 m = RN._watashi()
 row("起動の印の値は、show の画面に出ない", all(str(m[k]) not in o and str(m[k]) not in kaeru("deta", start="1")[1] for k in ("boot", "ns")), "")
 for name, kae in (("ns", dict(ns="pid:[1]")), ("nostart", dict(start=None)), ("noboot", dict(boot=None)), ("nons", dict(ns=None)), ("nopid", dict(pid=None)), ("yomenai", dict(pid="x"))):
