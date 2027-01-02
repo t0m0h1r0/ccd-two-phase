@@ -8,19 +8,23 @@ import atama as A
 
 # 組：走りの版, 固定の表の commit, 表の道, 置き場, ten, 格子 -> 歩の数
 GUMI = {"G7 段 2": ("1ac5b3661cbaa6545c041132f07030537a9f6276", "ea294080186557580102c8af618acd27bfdeb43c",
-                   "design/checks/980_LINES_G7_256.md", "G7_256b/hon", 256, {36: 720})}
+                   "design/checks/980_LINES_G7_256.md", "G7_256b/hon", 256, {36: 720}),
+        "重い W 段 2": ("dfb52b5f117d8023c27ee6a910149877f54c8acd", "f02234a8672d408ecd2569a40c387ce7d24baaec",
+                    "design/checks/980_LINES_Wh_256.md", "Wh_256/hon", 256, {48: 480}),
+        "S 段 4": ("518dbfa25892275e9ebfa3f620d37662d68449bc", "f3e581bf41e6be8f880993bbf08a49eeed3b9954",
+                  "design/checks/980_LINES.md", "S_dan4/hon", 64, {48: 1280})}
 FILES = 17
 
 
 def settei(head, name, ten, ayumi):
-    """名と固定の表から決まる欄のうち、違う欄の名"""
+    """名と固定の表から決まる欄のうち、違う欄の名。名の 5 つ目（_60 など）は、刻みを替えた本の歩の数"""
     a = name.split("_"); kind, drop, n, pos = a[0], a[1], int(a[2]), a[3]
     nc = 2 * n // 3
     kitai = dict(name=name, kind=kind, drop=drop, pos=pos, N=n, Nc=nc, ten=ten, NTH=ten * nc, kn=True)
     ng = [k for k, v in kitai.items() if type(head.get(k)) is not type(v) or head.get(k) != v]
     try:
         s = head["T"] / head["tau"]
-        if abs(s - ayumi[n]) > 1e-6: ng.append("歩の数(T/tau)")
+        if abs(s - (int(a[4]) if len(a) > 4 else ayumi[n])) > 1e-6: ng.append("歩の数(T/tau)")
     except (KeyError, TypeError, ZeroDivisionError):
         ng.append("歩の数(T/tau)")
     return ng
