@@ -1,5 +1,5 @@
 """#1352 の対照（紙の 7 節。読む所・d_m と、5 節の対照 1〜7・平行移動の対照）。走りの置き場と値は読まない。
-作った曲線と偽のファイルだけ。版 6 のこの字は一度も流していない。
+作った曲線と偽のファイルだけ。版 7 のこの字は一度も流していない（版 6 の字は 53/53。版 7 は対照を足した）。
 
 taisho1352.py --ki TREE --out OUT      OUT は新しい置き場（偽のファイルは OUT の下にだけ作る）。1 つでも落ちれば exit 1
 判じは hanji1352.judge() をそのまま呼ぶ（JUDGE_FIXED に依らない）。
@@ -227,6 +227,57 @@ def main(argv):
     ok("s_000 が無い：欄", whys(r) == ["欄"])
     r = go("hiyuugen", "S0_l_24_1", 1, [(ct * np.nan, c1, 1)])
     ok("有限でない cm：欄", whys(r) == ["欄"])
+
+    # ---- 版 7 の足し (a)：作った数だけで judge() の表の 1〜10 の全部を呼ぶ。期待の字は紙の 5.2・5.6 の表から ----
+    def made(alpha0=1.0, s=1.0, a=0.01, p=0.0, dAt=0.0, lhs_a=0.0, d_ok=True):
+        # A0 = 1。alpha0 = 1 なら t = 1、rho = s、kappa = |a|。dAt は (b) の左辺に成る外れ
+        A0 = 1.0
+        A1 = A0 + p
+        At = A1 + (A0 / alpha0) * s + (A0 / alpha0) ** 2 * a + dAt if alpha0 > 0 else None
+        return dict(d_ok=d_ok, lhs_a=lhs_a, rhs_a=1e-10, alpha0=alpha0, s=s, a=a, A0=A0, A1=A1, p=p, At=At)
+
+    M_ = "未判定"
+    for tag, v_, want in (
+            ("順 1 欄（d が有限でない）", made(d_ok=False), (1, M_, "欄")),
+            ("順 1 欄（alpha0 が有限でない）", made(alpha0=math.nan), (1, M_, "欄")),
+            ("順 2", made(lhs_a=1e-6), (2, M_, "行列")),
+            ("順 3", made(alpha0=-1.0), (3, M_, "前提")),
+            ("順 4", made(dAt=1e-6), (4, M_, "積み方")),
+            ("順 5", made(a=0.0), (5, M_, "1 次式と分けられない")),
+            ("順 6", made(a=1e7), (6, M_, "2 つの実根が在ると言えない")),
+            ("順 7 正", made(s=0.5, p=1e-6), (7, M_, "面積が合わない・正")),
+            ("順 7 負", made(s=-0.5, p=1e-6), (7, M_, "面積が合わない・負")),
+            ("順 7 不明", made(s=0.1, p=1e-6), (7, M_, "面積が合わない・不明")),
+            ("順 8", made(s=0.1), (8, M_, "傾きが小さい")),
+            ("順 9", made(s=1.0), (9, "仮定の下で居た", None)),
+            ("順 10", made(s=-1.0), (10, "仮定の下で居ない", None))):
+        got = H.judge(v_)
+        ok(f"作った数：{tag}", got == want, dict(got=got))
+
+    # ---- 版 7 の足し (b)：読む曲線 4 つ（s_000・前の歩の s・この歩の s・st）を 1 つずつ違える（偽のファイル、歩 2） ----
+    mid = complex(.5 + OFF[0] / H.N_GRID, .5 + OFF[1] / H.N_GRID)
+    around = lambda c, k: mid + k * (c - mid)          # 曲線を中心のまわりに k 倍
+
+    def step2(tag, start=c0, prev=c0, now=c1, pred=ct):
+        r_ = go("kyokusen_" + tag, "S0_l_24_1", 2, [(ct, prev, 1), (pred, now, 2)], start=start)
+        why, v_ = r_["steps"][2]
+        return (None, None) if why is not None else (v_, H.judge(v_))
+
+    base_v, base_j = step2("moto")
+    ok("違えた曲線の基：順 9（居た）", base_j == (9, "仮定の下で居た", None), dict(got=base_j))
+    for tag, kw, changed, want in (
+            # 始めの曲線を 1.001 倍：A0 が増え、p が線を超える。傾きは正のまま
+            ("s_000", dict(start=around(c0, 1.001)), "A0", (7, M_, "面積が合わない・正")),
+            # 前の歩の曲線を 3 倍：alpha0 が 3 倍に成り、rho は約 1/3
+            ("mae_no_s", dict(prev=around(c0, 3.0)), "alpha0", (8, M_, "傾きが小さい")),
+            # この歩の曲線をもう 1 つの根の側（紙の対照 1 の c1'）に
+            ("kono_s", dict(now=other), "s", (10, "仮定の下で居ない", None)),
+            # 予測の曲線を中心で点対称に：d_m の向きが逆に成り、alpha0 < 0
+            ("st", dict(pred=around(ct, -1.0)), "alpha0", (3, M_, "前提"))):
+        v_, got = step2(tag, **kw)
+        differs = v_ is not None and base_v is not None and not near(v_[changed], base_v[changed])
+        ok(f"違えた曲線 {tag}：量 {changed} が基と違い、順 {want[0]} に成る", differs and got == want,
+           dict(got=got, moto=None if base_v is None else base_v[changed], ima=None if v_ is None else v_[changed]))
 
     # 1 歩の時間（読む所と判じ。1 本の 320 歩と 12 本ぶんは掛け算の目安）
     d_ = f"{out}/yomu/S0_l_24_1"
