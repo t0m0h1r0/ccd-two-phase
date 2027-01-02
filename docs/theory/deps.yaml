@@ -413,7 +413,7 @@ items:
     checked: ["C:8089510238"]
     post: 8089491856
     at:
-      - {note: "187", start: "> **補題 L**。(L1)〜(L4) の下で", sha: "ff66900b8bda6f7e"}
+      - {note: "187", start: "> **補題 L**。(L1)〜(L4) の下で", sha: "c23a2ea8a214097f"}
   - id: C.Gamma
     name: 補題 Γ（γ>0 と法線の応力の条件から、界面は L²(0,T;H^{6.5+δ})∩C([0,T];H^{6+δ})）
     kind: theorem
