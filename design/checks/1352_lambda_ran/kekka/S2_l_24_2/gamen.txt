@@ -1,0 +1,14 @@
+S0_l_24_1 開いていない None 居た None 居ない None {}
+S0_h_24_1 開いていない None 居た None 居ない None {}
+MA_l_24_1 開いていない None 居た None 居ない None {}
+MA_h_24_1 開いていない None 居た None 居ない None {}
+S1_l_24_1 開いていない None 居た None 居ない None {}
+S1_h_24_1 開いていない None 居た None 居ない None {}
+S2_l_24_1 開いていない None 居た None 居ない None {}
+S2_h_24_1 開いていない None 居た None 居ない None {}
+S2_l_24_2 仮定の下で居た done 居た 320 居ない 0 {}
+S2_h_24_2 開いていない None 居た None 居ない None {}
+S2_l_24_3 開いていない None 居た None 居ない None {}
+S2_h_24_3 開いていない None 居た None 居ない None {}
+cpu 384.688 39.363
+exit 0

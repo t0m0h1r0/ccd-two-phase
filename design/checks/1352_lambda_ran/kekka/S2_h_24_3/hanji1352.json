@@ -1,0 +1,70 @@
+{
+ "head": {
+  "kumi": "1352-lambda-dan1",
+  "kotei": "a7ada00a681575eb99f807c015c478da577beb0a",
+  "hashiri": {
+   "S": "7b53d4572e6d6eeab5b2afc6b66b8a6938dfadb9",
+   "M4": "242c7efd8fe4379ca98ec1edf45500895c6a62a0"
+  },
+  "numpy": "2.5.5",
+  "python": "3.13.5",
+  "threads": "1"
+ },
+ "runs": [
+  {
+   "name": "S0_l_24_1",
+   "word": "開いていない"
+  },
+  {
+   "name": "S0_h_24_1",
+   "word": "開いていない"
+  },
+  {
+   "name": "MA_l_24_1",
+   "word": "開いていない"
+  },
+  {
+   "name": "MA_h_24_1",
+   "word": "開いていない"
+  },
+  {
+   "name": "S1_l_24_1",
+   "word": "開いていない"
+  },
+  {
+   "name": "S1_h_24_1",
+   "word": "開いていない"
+  },
+  {
+   "name": "S2_l_24_1",
+   "word": "開いていない"
+  },
+  {
+   "name": "S2_h_24_1",
+   "word": "開いていない"
+  },
+  {
+   "name": "S2_l_24_2",
+   "word": "開いていない"
+  },
+  {
+   "name": "S2_h_24_2",
+   "word": "開いていない"
+  },
+  {
+   "name": "S2_l_24_3",
+   "word": "開いていない"
+  },
+  {
+   "name": "S2_h_24_3",
+   "word": "仮定の下で居た",
+   "end": "done",
+   "M": 320,
+   "n_ita": 320,
+   "n_inai": 0,
+   "n_mihan": {},
+   "k_inai": [],
+   "k_mihan": {}
+  }
+ ]
+}
